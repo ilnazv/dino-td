@@ -48,6 +48,8 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - Each PR leaves the game working and does not mix in unrelated changes. Note those for later.
 - Build one PR at a time. If the work outgrows its PR, stop and propose a new split.
 - Fill in `.github/pull_request_template.md`, with steps to check each criterion.
+- GitHub always runs `npm run check`. It skips the browser tests when only docs, `.claude/`, `scripts/` or
+  unit tests changed; the list is in `.github/workflows/ci.yml`.
 
 ## Docs
 
