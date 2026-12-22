@@ -1,7 +1,8 @@
 # Roadmap
 
 Each numbered item under "Next" is one small pull request, built in order. The pull request copies
-its criteria into its description and moves the item to "Done" as a single line. Costs, ranges and other numbers are in [game-design.md](game-design.md).
+its criteria into its description and moves the item to "Done" as a single line. Costs, ranges
+and other numbers are in [game-design.md](game-design.md).
 
 ## Done
 
