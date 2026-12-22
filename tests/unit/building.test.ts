@@ -3,7 +3,14 @@ import { raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { spearThrower } from '../../src/data/towers';
 import type { Vec2 } from '../../src/sim/types';
-import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  canBuild,
+  createWorld,
+  salePrice,
+  stepWorld,
+  type World,
+} from '../../src/sim/world';
 
 const grass = { x: 6, y: 4 };
 
@@ -71,5 +78,80 @@ describe('building a spear thrower', () => {
     expect(world.status).toBe('won');
     build(world, grass);
     expect(world.towers).toEqual([]);
+  });
+});
+
+describe('selling a tower', () => {
+  const sell = (world: World, id: number) => applyCommand(world, { type: 'sellTower', id });
+
+  it('pays 70% of the cost, rounded down to whole money', () => {
+    const price = (cost: number, level = valleyLevel) =>
+      salePrice(level, { ...spearThrower, cost });
+    expect([50, 75, 100, 1].map((cost) => price(cost))).toEqual([35, 52, 70, 0]);
+    // In floating point, 0.57 * 100 is slightly less than 57.
+    expect(price(100, { ...valleyLevel, refundPercent: 57 })).toBe(57);
+  });
+
+  it('removes only that tower, returns the money and frees the tile', () => {
+    const world = createWorld(valleyLevel, 1);
+    build(world, grass);
+    build(world, { x: 7, y: 4 });
+    sell(world, 1);
+    expect(world).toMatchObject({ money: 85, towers: [{ id: 2 }] });
+    build(world, grass);
+    expect(world).toMatchObject({ money: 35, towers: [{ id: 2 }, { id: 3, tile: grass }] });
+  });
+
+  it('is ignored for a tower that never existed or was already sold', () => {
+    const world = createWorld(valleyLevel, 1);
+    build(world, grass);
+    sell(world, 99);
+    expect(world).toMatchObject({ money: 100, towers: [{ id: 1 }] });
+    sell(world, 1);
+    sell(world, 1);
+    expect(world).toMatchObject({ money: 135, towers: [] });
+  });
+
+  it('works during a wave and while paused', () => {
+    const world = createWorld(valleyLevel, 1);
+    build(world, grass);
+    build(world, { x: 7, y: 4 });
+    applyCommand(world, { type: 'startWave' });
+    stepWorld(world);
+    sell(world, 1);
+    expect(world).toMatchObject({ money: 85, towers: [{ id: 2 }] });
+    applyCommand(world, { type: 'togglePause' });
+    sell(world, 2);
+    expect(world).toMatchObject({ money: 120, towers: [], paused: true });
+  });
+
+  it('stops its attacks', () => {
+    // Slow enough to stay in range.
+    const enemy = { ...raptor, speed: 0.1 };
+    const waves = [[{ enemy, count: 1, start: 0, interval: 1 }]];
+    const world = createWorld({ ...valleyLevel, waves }, 1);
+    build(world, { x: 0, y: 1 });
+    applyCommand(world, { type: 'startWave' });
+    stepWorld(world);
+    const health = raptor.health - spearThrower.damage;
+    expect(world.enemies[0]?.health).toBe(health);
+    sell(world, 1);
+    for (let i = 0; i < 120; i++) stepWorld(world);
+    expect(world.enemies[0]?.health).toBe(health);
+  });
+
+  it.each([
+    ['won', 20],
+    ['lost', 1],
+  ])('is refused once the game is %s', (status, startingLives) => {
+    const waves = [[{ enemy: raptor, count: 1, start: 0, interval: 1 }]];
+    const world = createWorld({ ...valleyLevel, waves, startingLives }, 1);
+    // Out of range of the path, so the raptor escapes.
+    build(world, { x: 0, y: 8 });
+    applyCommand(world, { type: 'startWave' });
+    for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
+    expect(world.status).toBe(status);
+    sell(world, 1);
+    expect(world).toMatchObject({ money: 100, towers: [{ id: 1 }] });
   });
 });

@@ -1,11 +1,13 @@
 import type { TowerDef, Vec2 } from '../sim/types';
-import type { World } from '../sim/world';
+import { salePrice, towerAt, type World } from '../sim/world';
 import { getElement } from './dom';
 
 export interface HudHandlers {
   onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
+  /** Sells the selected tower. */
+  onSellTower(): void;
   onRestart(): void;
 }
 
@@ -17,6 +19,10 @@ export class Hud {
   private readonly selected = getElement('selected', HTMLOutputElement);
   private readonly startWave = getElement('start-wave', HTMLButtonElement);
   private readonly pause = getElement('pause', HTMLButtonElement);
+  private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
+  private readonly towerName = getElement('tower-name', HTMLOutputElement);
+  private readonly towerRange = getElement('tower-range', HTMLOutputElement);
+  private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly towerButtons = new Map<TowerDef, HTMLButtonElement>();
@@ -24,6 +30,7 @@ export class Hud {
   constructor(towers: readonly TowerDef[], handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
+    this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
 
     const towerBar = getElement('towers', HTMLDivElement);
@@ -56,6 +63,7 @@ export class Hud {
       const pressed = String(tower === picked);
       if (button.ariaPressed !== pressed) button.ariaPressed = pressed;
     }
+    this.updateTowerPanel(world, selected, over);
     if (over) {
       setText(
         this.resultText,
@@ -63,6 +71,19 @@ export class Hud {
       );
     }
     if (this.result.hidden === over) this.result.hidden = !over;
+  }
+
+  private updateTowerPanel(world: World, selected: Vec2 | null, over: boolean): void {
+    const tower = selected && towerAt(world, selected);
+    if (tower) {
+      setText(this.towerName, tower.def.name);
+      setText(this.towerRange, `${tower.def.range} tiles`);
+      setText(this.sell, `Sell for ${salePrice(world.level, tower.def)}`);
+    }
+    const open = Boolean(tower);
+    // Also disabled while hidden, so that it gives up focus.
+    setEnabled(this.sell, open && !over);
+    if (this.towerPanel.hidden === open) this.towerPanel.hidden = !open;
   }
 }
 

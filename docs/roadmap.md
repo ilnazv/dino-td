@@ -12,14 +12,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Placing spear throwers on grass tiles
 - Spear throwers defeat dinos, which have health and armor and pay rewards
 - Shots fly from towers to dinos, and damaged dinos show health bars
+- Selecting towers to see their name and range, and selling them for 70% of their cost
 
 ## Next: first playable version
-
-### 4. Select and sell towers
-
-- [ ] Clicking a tower shows its name, range and sale price.
-- [ ] Selling removes it, returns 70% of its cost and frees the tile.
-- [ ] Clicking elsewhere, right-click or Esc closes the selection.
 
 ### 5. Catapult
 
