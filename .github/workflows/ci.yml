@@ -12,8 +12,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      game: ${{ steps.changes.outputs.game }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # Only the files listed here can skip the browser tests. If the comparison fails, they run.
+      - name: Could this change affect the game?
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs' ':!.claude' ':!scripts' ':!tests/unit'; then
+            echo "game=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "game=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v6
         with:
           node-version: 26
@@ -22,6 +37,8 @@ jobs:
       - run: npm run check
 
   browser:
+    needs: check
+    if: needs.check.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
