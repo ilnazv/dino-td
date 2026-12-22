@@ -51,7 +51,7 @@ better.
 | ------------------ | ---------------------- | ----- |
 | Left-click         | Select a tile          | Yes   |
 | Left-click         | Build the picked tower | Yes   |
-| Left-click         | Select a tower         | No    |
+| Left-click         | Select a tower         | Yes   |
 | Right-click or Esc | Cancel                 | Yes   |
 | W A S D            | Move the camera        | Yes   |
 | Mouse wheel        | Zoom                   | Yes   |

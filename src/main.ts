@@ -4,7 +4,7 @@ import { Controls } from './input/controls';
 import { GameView } from './render/view';
 import { STEP_SECONDS } from './sim/time';
 import type { TowerDef, Vec2 } from './sim/types';
-import { applyCommand, createWorld, isRunning, stepWorld } from './sim/world';
+import { applyCommand, createWorld, isRunning, stepWorld, towerAt } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
 
@@ -33,6 +33,11 @@ const hud = new Hud(towers, {
   onPickTower,
   onStartWave,
   onTogglePause,
+  onSellTower: () => {
+    const tower = selected && towerAt(world, selected);
+    if (tower) applyCommand(world, { type: 'sellTower', id: tower.id });
+    selected = null;
+  },
   onRestart: () => {
     world = createWorld(level, Date.now());
     selected = null;
@@ -40,9 +45,12 @@ const hud = new Hud(towers, {
     view.reset();
   },
 });
+/** Building aims at the ground; selecting also reacts to the towers standing on it. */
+const tileUnder = (clientX: number, clientY: number) =>
+  picked ? view.tileAt(clientX, clientY) : view.towerOrTileAt(clientX, clientY);
 const controls = new Controls(canvas, {
   onSelect: (clientX, clientY) => {
-    const tile = view.tileAt(clientX, clientY);
+    const tile = tileUnder(clientX, clientY);
     if (!picked) selected = tile;
     else if (tile) applyCommand(world, { type: 'buildTower', tower: picked, tile });
   },
@@ -73,7 +81,7 @@ function frame(time: number): void {
   if (right !== 0 || up !== 0) view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);
 
   const { pointer } = controls;
-  const hovered = pointer ? view.tileAt(pointer.clientX, pointer.clientY) : null;
+  const hovered = pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
   view.render(world, unsimulated / STEP_SECONDS, { hovered, selected, picked });
   hud.update(world, selected, picked);
   requestAnimationFrame(frame);

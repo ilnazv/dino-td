@@ -11,6 +11,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Lives, starting money, ten player-started waves of three dinos, and winning or losing
 - Placing spear throwers on grass tiles
 - Spear throwers defeat dinos, which have health and armor and pay rewards
+- Selecting towers to see their name and range, and selling them for 70% of their cost
 
 ## Next: first playable version
 
@@ -19,12 +20,6 @@ and other numbers are in [game-design.md](game-design.md).
 - [ ] Each shot is visible from the tower to its target.
 - [ ] Damaged dinos show a health bar; unhurt ones do not.
 - [ ] Shots and health bars stand still while the game is paused.
-
-### 4. Select and sell towers
-
-- [ ] Clicking a tower shows its name, range and sale price.
-- [ ] Selling removes it, returns 70% of its cost and frees the tile.
-- [ ] Clicking elsewhere, right-click or Esc closes the selection.
 
 ### 5. Catapult
 

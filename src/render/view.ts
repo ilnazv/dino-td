@@ -23,7 +23,7 @@ import {
 } from 'three';
 import { pathTiles, pointAt, tileKey } from '../sim/path';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, type World } from '../sim/world';
+import { canBuild, towerAt, type World } from '../sim/world';
 import { createDino } from './dino';
 import { createTower } from './tower';
 
@@ -96,12 +96,7 @@ export class GameView {
 
   /** The tile under a point given in page pixels, or null when it is off the map. */
   tileAt(clientX: number, clientY: number): Vec2 | null {
-    const bounds = this.canvas.getBoundingClientRect();
-    const pointer = new Vector2(
-      ((clientX - bounds.left) / bounds.width) * 2 - 1,
-      1 - ((clientY - bounds.top) / bounds.height) * 2,
-    );
-    this.raycaster.setFromCamera(pointer, this.camera);
+    this.aimRaycaster(clientX, clientY);
     const hit = this.raycaster.ray.intersectPlane(this.ground, new Vector3());
     if (!hit) return null;
     const x = Math.round(hit.x);
@@ -109,6 +104,14 @@ export class GameView {
     if (x < 0 || y < 0 || x >= this.map.width || y >= this.map.height) return null;
     // Adding 0 turns -0 into 0.
     return { x: x + 0, y: y + 0 };
+  }
+
+  /** Like `tileAt`, but a tower counts as its own tile even where it covers the ground behind it. */
+  towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
+    this.aimRaycaster(clientX, clientY);
+    const tower = this.raycaster.intersectObjects([...this.towers.values()])[0]?.object.parent;
+    if (tower) return { x: tower.position.x, y: tower.position.z };
+    return this.tileAt(clientX, clientY);
   }
 
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
@@ -126,10 +129,21 @@ export class GameView {
     this.renderer.render(this.scene, this.camera);
   }
 
+  private aimRaycaster(clientX: number, clientY: number): void {
+    const bounds = this.canvas.getBoundingClientRect();
+    const pointer = new Vector2(
+      ((clientX - bounds.left) / bounds.width) * 2 - 1,
+      1 - ((clientY - bounds.top) / bounds.height) * 2,
+    );
+    this.raycaster.setFromCamera(pointer, this.camera);
+  }
+
   private updateMarkers(world: World, { hovered, selected, picked }: Pointing): void {
     placeMarker(this.hoverMarker, hovered);
     placeMarker(this.selectionMarker, selected);
-    placeMarker(this.rangeMarker, picked ? hovered : null);
+    const tower = selected && towerAt(world, selected);
+    placeMarker(this.rangeMarker, picked ? hovered : (tower?.tile ?? null));
+    if (tower) this.rangeMarker.scale.setScalar(tower.def.range);
     let color = HOVER_COLOR;
     if (picked && hovered) {
       color = canBuild(world, picked, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
@@ -141,12 +155,19 @@ export class GameView {
   }
 
   private updateTowers(world: World): void {
+    const standing = new Set<number>();
     for (const { id, tile } of world.towers) {
+      standing.add(id);
       if (this.towers.has(id)) continue;
       const tower = createTower();
       tower.position.set(tile.x, 0, tile.y);
       this.towers.set(id, tower);
       this.scene.add(tower);
+    }
+    for (const [id, tower] of this.towers) {
+      if (standing.has(id)) continue;
+      this.scene.remove(tower);
+      this.towers.delete(id);
     }
   }
 

@@ -60,7 +60,8 @@ export interface World {
 export type Command =
   | { readonly type: 'startWave' }
   | { readonly type: 'togglePause' }
-  | { readonly type: 'buildTower'; readonly tower: TowerDef; readonly tile: Vec2 };
+  | { readonly type: 'buildTower'; readonly tower: TowerDef; readonly tile: Vec2 }
+  | { readonly type: 'sellTower'; readonly id: number };
 
 export function createWorld(level: LevelDef, seed: number): World {
   return {
@@ -87,6 +88,17 @@ export function isRunning(world: World): boolean {
   return world.status === 'wave' && !world.paused;
 }
 
+/** The tower standing on this tile, if any. */
+export function towerAt(world: World, tile: Vec2): Tower | undefined {
+  return world.towers.find((tower) => tower.tile.x === tile.x && tower.tile.y === tile.y);
+}
+
+/** Money paid back for selling this tower, rounded down. */
+export function salePrice(level: LevelDef, tower: TowerDef): number {
+  // Multiplying whole numbers before dividing avoids floating point error.
+  return Math.floor((tower.cost * level.refundPercent) / 100);
+}
+
 /** Whether the player can build and pay for this tower on this tile right now. */
 export function canBuild(world: World, tower: TowerDef, tile: Vec2): boolean {
   const { width, height } = world.level.map;
@@ -98,7 +110,7 @@ export function canBuild(world: World, tower: TowerDef, tile: Vec2): boolean {
     tile.x < width &&
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
-    !world.towers.some((built) => built.tile.x === tile.x && built.tile.y === tile.y)
+    !towerAt(world, tile)
   );
 }
 
@@ -116,6 +128,9 @@ export function applyCommand(world: World, command: Command): void {
       break;
     case 'buildTower':
       buildTower(world, command.tower, command.tile);
+      break;
+    case 'sellTower':
+      sellTower(world, command.id);
       break;
   }
 }
@@ -157,6 +172,13 @@ function buildTower(world: World, def: TowerDef, tile: Vec2): void {
   if (!canBuild(world, def, tile)) return;
   world.money -= def.cost;
   world.towers.push({ id: world.nextTowerId++, def, tile, cooldown: 0 });
+}
+
+function sellTower(world: World, id: number): void {
+  const tower = world.towers.find((built) => built.id === id);
+  if (!tower || world.status === 'won' || world.status === 'lost') return;
+  world.money += salePrice(world.level, tower.def);
+  world.towers = world.towers.filter((built) => built !== tower);
 }
 
 function spawnDueEnemies(world: World): void {

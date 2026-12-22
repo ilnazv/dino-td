@@ -39,4 +39,5 @@ export const valleyLevel: LevelDef = {
   waves,
   startingMoney: 150,
   startingLives: 20,
+  refundPercent: 70,
 };

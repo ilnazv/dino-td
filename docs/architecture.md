@@ -40,14 +40,14 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 ## Rendering
 
 `src/render/view.ts` owns the Three.js scene and an orthographic camera at a fixed angle. It matches
-enemies to models by id, adding and removing models as enemies come and go. It also works out which
-tile is under the mouse.
+enemies and towers to models by id, adding and removing models as they come and go. It also works out
+which tile or tower is under the mouse.
 
 ## What belongs outside the simulation
 
 Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,
 so they stay in `main.ts` and the view. The build preview asks the simulation's `canBuild`, so it always
-agrees with what a click will do.
+agrees with what a click will do. The selected tower is whichever one stands on the selected tile.
 
 ## What enforces this
 
