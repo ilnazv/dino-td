@@ -36,11 +36,23 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
    running.
 3. Docs that the change made untrue are updated in the same commit.
 
+## Pull requests
+
+- Keep each PR small: one behavior that a reviewer can check in a few minutes. Aim for under 300
+  changed lines, not counting tests, docs and lock files.
+- Before starting a task that will not fit, split it into PRs in `docs/roadmap.md`, each with
+  acceptance criteria, and get the split approved.
+- Acceptance criteria are things a person can see in the game or a test can prove, not descriptions
+  of code.
+- Each PR leaves the game working and does not mix in unrelated changes. Note those for later.
+- Build one PR at a time. If the work outgrows its PR, stop and propose a new split.
+- Fill in `.github/pull_request_template.md`, with steps to check each criterion.
+
 ## Docs
 
 - `docs/game-design.md`: what the game is. Read before adding or changing gameplay.
 - `docs/architecture.md`: how the code works now. Read before structural changes.
-- `docs/roadmap.md`: what is done and what is next.
+- `docs/roadmap.md`: what is done, and the next PRs with their acceptance criteria.
 - `docs/decisions/`: why things are the way they are. Do not reverse a decision without asking; add
   a new record that replaces the old one.
 
