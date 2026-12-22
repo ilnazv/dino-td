@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino TD</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Game map"></canvas>
+    <div id="hud">
+      <div class="panel" id="stats">
+        <span>Escaped: <output id="escaped">0</output></span>
+        <span>Tile: <output id="selected">none</output></span>
+        <button type="button" id="pause">Pause</button>
+      </div>
+      <p class="panel" id="help">
+        Click: select · Right-click / Esc: cancel · WASD: pan · Wheel: zoom · Space: pause
+      </p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
