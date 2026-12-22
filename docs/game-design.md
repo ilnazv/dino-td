@@ -4,6 +4,8 @@
 
 - A tower defense game about dinosaurs, played in a desktop browser.
 - A 2.5D look: 3D models seen from a fixed angle.
+- A low-poly toy style: chunky faceted shapes, bright colours and soft shadows, like a tabletop diorama.
+  Models are built in code, not loaded from files.
 - Mouse and keyboard controls.
 - Dinos follow a fixed path across a grid map. The player stops them from reaching the end.
 
@@ -60,7 +62,3 @@ better.
 | 1                  | Pick the spear thrower | Yes   |
 | 2                  | Pick the catapult      | Yes   |
 | 3                  | Pick the tar sprayer   | Yes   |
-
-## Open questions
-
-- What art style replaces the placeholder shapes?

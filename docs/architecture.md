@@ -49,6 +49,17 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 enemies, towers and shots to models by id, adding and removing models as they come and go. It also
 works out which tile or tower is under the mouse.
 
+`src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
+
+## Playground
+
+`/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
+what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
+The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
+
+`npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
+never imports it.
+
 ## Balance
 
 `scripts/balance/` plays whole games on the simulation alone, following fixed building plans, so a game

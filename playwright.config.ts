@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Set E2E_PORT to run the tests from two copies of the project at once.
 const port = Number(process.env.E2E_PORT ?? 4173);
 const url = `http://localhost:${port}`;
+// The Playground is not in the built game, so its tests need the development server.
+const devPort = port + 100;
+const devUrl = `http://localhost:${devPort}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -11,10 +14,28 @@ export default defineConfig({
   timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL: url, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `npm run build && npm run preview -- --port ${port} --strictPort`,
-    url,
-    reuseExistingServer: false,
-  },
+  projects: [
+    {
+      name: 'game',
+      testIgnore: 'playground.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'playground',
+      testMatch: 'playground.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: devUrl },
+    },
+  ],
+  webServer: [
+    {
+      command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+      url,
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run dev -- --port ${devPort} --strictPort`,
+      url: devUrl,
+      reuseExistingServer: false,
+    },
+  ],
 });

@@ -16,12 +16,38 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults, whose slow shots hit every dino near where they land
 - Tar sprayers slow dinos in range by 40%, and slowed dinos are covered in tar
 - Ten waves that a mix of towers can win and one kind alone cannot, checked by simulated games
+- Playground page that shows one dino or tower from any angle, on the game's own ground and light
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: Playground
+
+A development page for improving the visuals. It always draws with the game's own code.
+
+### 8. Line-up
+
+- [ ] All dinos, all towers, or both stand side by side at true scale with names.
+- [ ] New kinds of dino or tower appear without changing the Playground.
+
+### 9. Object states
+
+- [ ] A dino can be shown walking, damaged or covered in tar.
+- [ ] A spear thrower or catapult fires at a dummy target on repeat, including the splash.
+- [ ] Time can be paused and slowed down.
+
+### 10. Map and light
+
+- [ ] The whole map appears with no interface or running game, from any angle or the game camera.
+- [ ] It can be shown empty or with sample towers.
+
+### 11. Staged battle
+
+- [ ] A busy moment from a real wave looks identical every time it opens.
+- [ ] It can be frozen, played in slow motion or moved to another moment.
 
 ## Later
 
