@@ -25,6 +25,8 @@ import { pathTiles, pointAt, tileKey } from '../sim/path';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt, type World } from '../sim/world';
 import { createDino } from './dino';
+import { HealthBar } from './healthBar';
+import { createShot, placeShot } from './shot';
 import { createTower } from './tower';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
@@ -37,6 +39,11 @@ const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
 const BLOCKED_COLOR = 0xef4444;
 const tileShape = new PlaneGeometry(0.94, 0.94);
+
+interface Dino {
+  readonly model: Group;
+  readonly bar: HealthBar;
+}
 
 /** What the player is pointing at, drawn on top of the world. */
 export interface Pointing {
@@ -57,7 +64,8 @@ export class GameView {
   private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
-  private readonly dinos = new Map<number, Group>();
+  private readonly dinos = new Map<number, Dino>();
+  private readonly shots = new Map<number, Mesh>();
   private readonly towers = new Map<number, Group>();
   private readonly canvas: HTMLCanvasElement;
   private readonly map: MapDef;
@@ -117,6 +125,7 @@ export class GameView {
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     for (const id of this.dinos.keys()) this.removeDino(id);
+    for (const id of this.shots.keys()) this.removeShot(id);
     for (const tower of this.towers.values()) this.scene.remove(tower);
     this.towers.clear();
   }
@@ -126,6 +135,7 @@ export class GameView {
     this.updateMarkers(world, pointing);
     this.updateTowers(world);
     this.updateDinos(world, blend);
+    this.updateShots(world, blend);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -177,14 +187,16 @@ export class GameView {
       alive.add(enemy.id);
       let dino = this.dinos.get(enemy.id);
       if (!dino) {
-        dino = createDino(enemy.def.kind);
+        const { kind } = enemy.def;
+        dino = { model: createDino(kind), bar: new HealthBar(kind, this.camera.quaternion) };
         this.dinos.set(enemy.id, dino);
-        this.scene.add(dino);
+        this.scene.add(dino.model, dino.bar.model);
       }
       const distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       const point = pointAt(this.map.path, distance);
-      dino.position.set(point.x, 0, point.y);
-      dino.rotation.y = -point.heading;
+      dino.model.position.set(point.x, 0, point.y);
+      dino.model.rotation.y = -point.heading;
+      dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
     }
     for (const id of this.dinos.keys()) {
       if (!alive.has(id)) this.removeDino(id);
@@ -193,8 +205,31 @@ export class GameView {
 
   private removeDino(id: number): void {
     const dino = this.dinos.get(id);
-    if (dino) this.scene.remove(dino);
+    if (dino) this.scene.remove(dino.model, dino.bar.model);
     this.dinos.delete(id);
+  }
+
+  private updateShots(world: World, blend: number): void {
+    const flying = new Set<number>();
+    for (const shot of world.shots) {
+      flying.add(shot.id);
+      let mesh = this.shots.get(shot.id);
+      if (!mesh) {
+        mesh = createShot(shot);
+        this.shots.set(shot.id, mesh);
+        this.scene.add(mesh);
+      }
+      placeShot(mesh, shot, blend);
+    }
+    for (const id of this.shots.keys()) {
+      if (!flying.has(id)) this.removeShot(id);
+    }
+  }
+
+  private removeShot(id: number): void {
+    const mesh = this.shots.get(id);
+    if (mesh) this.scene.remove(mesh);
+    this.shots.delete(id);
   }
 
   private placeCamera(): void {

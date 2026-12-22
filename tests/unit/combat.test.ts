@@ -84,6 +84,57 @@ describe('spear throwers', () => {
   });
 });
 
+describe('shots', () => {
+  const slow = { ...raptor, speed: 0.1 };
+
+  it('fly from the tower to where the target was, then disappear', () => {
+    const world = start(straight(slow), [{ x: 0, y: 1 }]);
+    expect(world.shots).toEqual([]);
+    stepWorld(world);
+    const to = { x: world.enemies[0]?.distance, y: 0 };
+    expect(world.shots).toEqual([{ id: 1, from: { x: 0, y: 1 }, to, age: 0, duration: 9 }]);
+    for (let i = 0; i < 9; i++) stepWorld(world);
+    expect(world.shots).toMatchObject([{ id: 1, to, age: 9 }]);
+    stepWorld(world);
+    expect(world.shots).toEqual([]);
+    // The next one is fired half a second after the first.
+    for (let i = 0; i < 20; i++) stepWorld(world);
+    expect(world.shots).toMatchObject([{ id: 2, age: 0 }]);
+  });
+
+  it('stand still while the game is paused', () => {
+    const world = start(straight(slow), [{ x: 0, y: 1 }]);
+    for (let i = 0; i < 4; i++) stepWorld(world);
+    applyCommand(world, { type: 'togglePause' });
+    for (let i = 0; i < 120; i++) stepWorld(world);
+    expect(world.shots).toMatchObject([{ id: 1, age: 3 }]);
+    applyCommand(world, { type: 'togglePause' });
+    stepWorld(world);
+    expect(world.shots).toMatchObject([{ id: 1, age: 4 }]);
+  });
+
+  it('keep flying after their target is defeated', () => {
+    const world = start(straight({ ...compy, health: 10 }, 2), [{ x: 0, y: 1 }]);
+    stepWorld(world);
+    expect(world.enemies).toEqual([]);
+    stepWorld(world);
+    expect(world.shots).toMatchObject([{ id: 1, age: 1 }]);
+  });
+
+  it('are gone once the wave ends', () => {
+    // The dino reaches the second tower, which defeats it, while the first one's shot is flying.
+    const world = start(straight({ ...compy, speed: 6 }), [
+      { x: 2, y: 1 },
+      { x: 2, y: 2 },
+    ]);
+    stepWorld(world);
+    expect(world.shots).toHaveLength(1);
+    for (let i = 0; i < 9 && world.status === 'wave'; i++) stepWorld(world);
+    expect(world.status).toBe('won');
+    expect(world.shots).toEqual([]);
+  });
+});
+
 describe('defeated dinos', () => {
   it('disappear, pay their reward once and cost no lives', () => {
     // Two towers strike the last blow in the same step.

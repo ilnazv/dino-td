@@ -1,4 +1,4 @@
-import { fireTowers } from './combat';
+import { ageShots, fireTowers } from './combat';
 import { pathLength, pathTiles, tileKey } from './path';
 import { createRng, type Rng } from './rng';
 import { STEP_SECONDS, toSteps } from './time';
@@ -24,6 +24,18 @@ export interface Tower {
   readonly tile: Vec2;
   /** Steps until it can attack again. */
   cooldown: number;
+}
+
+/** A shot in flight, for show only: its target was already hit when it was fired. */
+export interface Shot {
+  readonly id: number;
+  readonly from: Vec2;
+  /** Where the target was when the shot was fired. */
+  readonly to: Vec2;
+  /** Steps since it was fired. */
+  age: number;
+  /** Steps it takes to arrive. */
+  readonly duration: number;
 }
 
 interface Spawn {
@@ -55,6 +67,8 @@ export interface World {
   nextEnemyId: number;
   towers: Tower[];
   nextTowerId: number;
+  shots: Shot[];
+  nextShotId: number;
 }
 
 export type Command =
@@ -80,6 +94,8 @@ export function createWorld(level: LevelDef, seed: number): World {
     nextEnemyId: 1,
     towers: [],
     nextTowerId: 1,
+    shots: [],
+    nextShotId: 1,
   };
 }
 
@@ -143,6 +159,7 @@ export function stepWorld(world: World): void {
   world.waveStep++;
   moveEnemies(world);
   removeEscaped(world);
+  ageShots(world);
   fireTowers(world);
 
   if (world.lives === 0) {
@@ -150,6 +167,8 @@ export function stepWorld(world: World): void {
   } else if (world.spawns.length === 0 && world.enemies.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
+  // Steps stop between waves, which would leave shots hanging in the air.
+  if (world.status !== 'wave') world.shots = [];
 }
 
 function startWave(world: World): void {
