@@ -1,4 +1,4 @@
-import type { SpearDef, TarDef, TowerDef } from '../sim/types';
+import type { CatapultDef, SpearDef, TarDef, TowerDef } from '../sim/types';
 
 export const spearThrower: SpearDef = {
   kind: 'spear',
@@ -7,6 +7,17 @@ export const spearThrower: SpearDef = {
   range: 2.5,
   damage: 10,
   shotsPerSecond: 2,
+};
+
+export const catapult: CatapultDef = {
+  kind: 'catapult',
+  name: 'Catapult',
+  cost: 100,
+  range: 3.5,
+  damage: 30,
+  shotsPerSecond: 0.5,
+  splashRadius: 1,
+  flightTime: 0.5,
 };
 
 export const tarSprayer: TarDef = {
@@ -18,4 +29,4 @@ export const tarSprayer: TarDef = {
 };
 
 /** Towers the player can build, in the order of their number keys. */
-export const towers: readonly TowerDef[] = [spearThrower, tarSprayer];
+export const towers: readonly TowerDef[] = [spearThrower, catapult, tarSprayer];

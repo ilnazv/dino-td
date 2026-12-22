@@ -16,11 +16,13 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
 
 Each step sends in new enemies, moves them, removes those that escaped, and then lets towers attack.
-Moving
-also applies the strongest slow from the tar sprayers in range, so building or selling one counts from
-the next step. The other towers live in `src/sim/combat.ts`. A hit does its damage at once. The `Shot`
-it adds to the world is only there to be drawn, and it flies in game steps so that it stops when the
-game is paused.
+Moving also applies the strongest slow from the tar sprayers in range, so building or selling one counts
+from the next step.
+
+The other towers live in `src/sim/combat.ts`. A spear does its damage at once, and the `Shot` it adds to
+the world is only there to be drawn. A catapult's shot carries its splash instead: it damages everyone
+near its landing point in the step in which it lands, even if the catapult has been sold. Shots fly in
+game steps, so they stop when the game is paused.
 
 A `LevelDef` from `src/data/levels.ts` supplies the map, waves, and starting money and lives. A world's
 `status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a

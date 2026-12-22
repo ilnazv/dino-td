@@ -74,9 +74,30 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('a tar sprayer can be picked with its button and built for 75', async ({ page }) => {
+test('a catapult can be picked by key or button and costs 100', async ({ page }) => {
   await page.goto('/');
-  const sprayer = page.getByRole('button', { name: /Tar sprayer/ });
+  const money = page.locator('#money');
+  const catapult = page.getByRole('button', { name: '2: Catapult (100)' });
+
+  await page.keyboard.press('2');
+  await expect(catapult).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('2');
+  await expect(catapult).toHaveAttribute('aria-pressed', 'false');
+
+  await catapult.click();
+  await expect(catapult).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#game').click();
+  await expect(money).toHaveText('50');
+});
+
+test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
+  await page.goto('/');
+  const sprayer = page.getByRole('button', { name: '3: Tar sprayer (75)' });
+  await page.keyboard.press('3');
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('3');
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'false');
+
   await sprayer.click();
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#game').click();

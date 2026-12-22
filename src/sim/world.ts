@@ -29,7 +29,17 @@ export interface Tower {
   cooldown: number;
 }
 
-/** A shot in flight, for show only: its target was already hit when it was fired. */
+/** Damage done to everyone near the point where a shot lands. */
+export interface Splash {
+  readonly damage: number;
+  /** Tiles from the landing point. */
+  readonly radius: number;
+}
+
+/**
+ * A shot in flight. Without a splash it is for show only: its target was already hit when it was
+ * fired. With one, it does its damage on landing and then stays a moment to mark the spot.
+ */
 export interface Shot {
   readonly id: number;
   readonly from: Vec2;
@@ -39,6 +49,7 @@ export interface Shot {
   age: number;
   /** Steps it takes to arrive. */
   readonly duration: number;
+  readonly splash?: Splash;
 }
 
 interface Spawn {
