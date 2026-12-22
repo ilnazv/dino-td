@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://localhost:4173';
+// Set E2E_PORT to run the tests from two copies of the project at once.
+const port = Number(process.env.E2E_PORT ?? 4173);
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -11,7 +13,7 @@ export default defineConfig({
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command: `npm run build && npm run preview -- --port ${port} --strictPort`,
     url,
     reuseExistingServer: false,
   },
