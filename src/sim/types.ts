@@ -18,6 +18,11 @@ export interface EnemyDef {
   readonly kind: EnemyKind;
   /** Tiles per second. */
   readonly speed: number;
+  readonly health: number;
+  /** Subtracted from the damage of every hit. */
+  readonly armor: number;
+  /** Money paid for defeating it. */
+  readonly reward: number;
   /** Lives the player loses if it escapes. */
   readonly livesLost: number;
 }
@@ -30,6 +35,8 @@ export interface TowerDef {
   readonly cost: number;
   /** Tiles from the tower's centre. */
   readonly range: number;
+  readonly damage: number;
+  readonly shotsPerSecond: number;
 }
 
 /** A run of identical enemies within a wave. */

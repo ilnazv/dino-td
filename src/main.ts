@@ -2,8 +2,9 @@ import { valleyLevel } from './data/levels';
 import { towers } from './data/towers';
 import { Controls } from './input/controls';
 import { GameView } from './render/view';
+import { STEP_SECONDS } from './sim/time';
 import type { TowerDef, Vec2 } from './sim/types';
-import { applyCommand, createWorld, isRunning, STEP_SECONDS, stepWorld } from './sim/world';
+import { applyCommand, createWorld, isRunning, stepWorld } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
 
