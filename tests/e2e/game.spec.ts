@@ -75,8 +75,9 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
 });
 
 test('an undefended game is lost and can be played again', async ({ page }) => {
-  // Drawing is the slow part of running time forward, so draw only five times per game second.
-  // The simulation still takes every step.
+  // Drawing is the slow part of running time forward, above all on CI, which has no graphics card.
+  // So draw a small picture, only five times per game second. The simulation still takes every step.
+  await page.setViewportSize({ width: 480, height: 360 });
   await page.clock.install();
   await page.addInitScript(() => {
     window.requestAnimationFrame = (callback) =>
