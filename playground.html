@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino TD Playground</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/playground/playground.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Model preview"></canvas>
+    <div id="hud">
+      <div class="panel" id="models">
+        <fieldset class="row" id="dino-list" aria-label="Dinos"></fieldset>
+        <fieldset class="row" id="tower-list" aria-label="Towers"></fieldset>
+      </div>
+      <div class="panel row">
+        <button type="button" id="game-camera">Game camera</button>
+        <span>Drag: rotate · Wheel: zoom</span>
+      </div>
+    </div>
+    <script type="module" src="/src/playground/main.ts"></script>
+  </body>
+</html>

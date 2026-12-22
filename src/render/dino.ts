@@ -47,6 +47,9 @@ const looks: Record<EnemyKind, Look> = {
   triceratops: createLook(0x6f8fa8, 0x3d5468, 1.1, horned),
 };
 
+/** Every kind of dino that can be drawn. */
+export const dinoKinds = Object.keys(looks) as readonly EnemyKind[];
+
 /** Placeholder dino built from boxes. It faces +x and stands on y = 0. */
 export function createDino(kind: EnemyKind): Group {
   const look = looks[kind];

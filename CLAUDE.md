@@ -5,7 +5,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 
 ## Commands
 
-- `npm run dev`: play locally
+- `npm run dev`: play locally; `/playground.html` shows single models
 - `npm run check`: types, lint and unit tests
 - `npm run test:e2e`: build the game and test it in Chromium
 - `npm run balance`: simulate whole games with several building plans and show which ones win
@@ -23,14 +23,15 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
   your branch and run the checks again.
 ## Code map
 
-| Folder        | Holds                                          | May import    |
-| ------------- | ---------------------------------------------- | ------------- |
-| `src/sim/`    | Game rules and state                           | `sim`, `data` |
-| `src/data/`   | Maps, enemies, towers and waves, as plain data | `sim` types   |
-| `src/render/` | Three.js drawing                               | `sim`         |
-| `src/input/`  | Mouse and keyboard                             | nothing       |
-| `src/ui/`     | HTML overlay                                   | `sim`         |
-| `src/main.ts` | Wires it together and runs the loop            | everything    |
+| Folder            | Holds                                          | May import    |
+| ----------------- | ---------------------------------------------- | ------------- |
+| `src/sim/`        | Game rules and state                           | `sim`, `data` |
+| `src/data/`       | Maps, enemies, towers and waves, as plain data | `sim` types   |
+| `src/render/`     | Three.js drawing                               | `sim`         |
+| `src/input/`      | Mouse and keyboard                             | nothing       |
+| `src/ui/`         | HTML overlay                                   | `sim`         |
+| `src/playground/` | Page for looking at models, development only   | everything    |
+| `src/main.ts`     | Wires it together and runs the loop            | everything    |
 
 ## Rules
 

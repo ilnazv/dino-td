@@ -1,39 +1,32 @@
 import {
-  BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
-  Color,
-  DirectionalLight,
   type Group,
-  HemisphereLight,
-  InstancedMesh,
   MathUtils,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   OrthographicCamera,
   Plane,
   PlaneGeometry,
   Raycaster,
-  Scene,
+  type Scene,
   Vector2,
   Vector3,
-  WebGLRenderer,
+  type WebGLRenderer,
 } from 'three';
-import { pathTiles, pointAt, tileKey } from '../sim/path';
+import { pointAt } from '../sim/path';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt, type World } from '../sim/world';
 import { createDino, paintDino } from './dino';
 import { HealthBar } from './healthBar';
 import { createShot, placeShot } from './shot';
+import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower } from './tower';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 3;
-const CAMERA_OFFSET = new Vector3(20, 20, 20);
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -56,7 +49,7 @@ export interface Pointing {
 /** Draws a world with Three.js. Grid x maps to scene x, grid y to scene z; ground is y = 0. */
 export class GameView {
   private readonly renderer: WebGLRenderer;
-  private readonly scene = new Scene();
+  private readonly scene: Scene;
   private readonly camera = new OrthographicCamera();
   private readonly cameraTarget: Vector3;
   private readonly raycaster = new Raycaster();
@@ -73,15 +66,14 @@ export class GameView {
   constructor(canvas: HTMLCanvasElement, map: MapDef) {
     this.canvas = canvas;
     this.map = map;
-    this.renderer = new WebGLRenderer({ canvas, antialias: true });
-    this.renderer.shadowMap.enabled = true;
-    this.scene.background = new Color(0x9fc5c9);
-    this.cameraTarget = new Vector3((map.width - 1) / 2, 0, (map.height - 1) / 2);
+    const { renderer, scene, centre } = createStage(canvas, map);
+    this.renderer = renderer;
+    this.scene = scene;
+    this.cameraTarget = centre.clone();
     this.camera.near = 0.1;
     this.camera.far = 100;
 
-    this.scene.add(new HemisphereLight(0xffffff, 0x6b7f5a, 1.8), createSun(this.cameraTarget));
-    this.scene.add(createGround(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
+    this.scene.add(this.hoverMarker, this.selectionMarker, this.rangeMarker);
 
     this.placeCamera();
     this.resize();
@@ -234,18 +226,15 @@ export class GameView {
   }
 
   private placeCamera(): void {
-    this.camera.position.copy(this.cameraTarget).add(CAMERA_OFFSET);
+    this.camera.position.copy(this.cameraTarget).add(GAME_CAMERA_OFFSET);
     this.camera.lookAt(this.cameraTarget);
     this.camera.updateMatrixWorld();
   }
 
   private resize(): void {
-    const { clientWidth, clientHeight } = this.canvas;
-    if (clientWidth === 0 || clientHeight === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(clientWidth, clientHeight, false);
+    const aspect = resizeRenderer(this.renderer, this.canvas);
+    if (aspect === null) return;
     // Tall, narrow windows show more height so that the map's full width still fits.
-    const aspect = clientWidth / clientHeight;
     const mapWidth = (this.map.width + this.map.height) * Math.SQRT1_2 + 1;
     const halfHeight = Math.max(VIEW_HEIGHT, mapWidth / aspect) / 2;
     const halfWidth = halfHeight * aspect;
@@ -255,41 +244,6 @@ export class GameView {
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
   }
-}
-
-function createGround(map: MapDef): InstancedMesh {
-  const height = 0.4;
-  const tiles = new InstancedMesh(
-    new BoxGeometry(1, height, 1),
-    new MeshStandardMaterial(),
-    map.width * map.height,
-  );
-  const onPath = pathTiles(map.path);
-  const grass = [new Color(0x7fae5a), new Color(0x76a452)] as const;
-  const dirt = new Color(0xcfa871);
-  const matrix = new Matrix4();
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      const index = y * map.width + x;
-      const grassShade = (x + y) % 2 === 0 ? grass[0] : grass[1];
-      tiles.setMatrixAt(index, matrix.makeTranslation(x, -height / 2, y));
-      tiles.setColorAt(index, onPath.has(tileKey({ x, y })) ? dirt : grassShade);
-    }
-  }
-  tiles.receiveShadow = true;
-  return tiles;
-}
-
-function createSun(target: Vector3): DirectionalLight {
-  const sun = new DirectionalLight(0xfff2d6, 2.4);
-  sun.position.copy(target).add(new Vector3(-6, 14, 5));
-  sun.target.position.copy(target);
-  sun.target.updateMatrixWorld();
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -12;
-  sun.shadow.camera.right = sun.shadow.camera.top = 12;
-  return sun;
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;
