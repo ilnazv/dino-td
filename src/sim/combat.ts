@@ -2,6 +2,15 @@ import { pointAt } from './path';
 import { toSteps } from './time';
 import type { Enemy, Tower, World } from './world';
 
+/** How long a shot is seen flying. */
+const SHOT_SECONDS = 0.15;
+
+/** Moves shots along and drops those that arrived in an earlier step. */
+export function ageShots(world: World): void {
+  for (const shot of world.shots) shot.age++;
+  world.shots = world.shots.filter((shot) => shot.age <= shot.duration);
+}
+
 /** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
 export function fireTowers(world: World): void {
   for (const tower of world.towers) {
@@ -10,6 +19,7 @@ export function fireTowers(world: World): void {
     const target = findTarget(world, tower);
     if (!target) continue;
     hit(target, tower.def.damage);
+    addShot(world, tower, target);
     tower.cooldown = toSteps(1 / tower.def.shotsPerSecond);
   }
   removeDefeated(world);
@@ -28,6 +38,17 @@ function findTarget(world: World, tower: Tower): Enemy | null {
 
 function hit(enemy: Enemy, damage: number): void {
   enemy.health -= Math.max(0, damage - enemy.def.armor);
+}
+
+function addShot(world: World, tower: Tower, target: Enemy): void {
+  const { x, y } = pointAt(world.level.map.path, target.distance);
+  world.shots.push({
+    id: world.nextShotId++,
+    from: tower.tile,
+    to: { x, y },
+    age: 0,
+    duration: toSteps(SHOT_SECONDS),
+  });
 }
 
 function removeDefeated(world: World): void {

@@ -16,7 +16,8 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
 
 Each step sends in new enemies, moves them, removes those that escaped, and then lets towers attack.
-Towers live in `src/sim/combat.ts`.
+Towers live in `src/sim/combat.ts`. A hit does its damage at once. The `Shot` it adds to the world is only
+there to be drawn, and it flies in game steps so that it stops when the game is paused.
 
 A `LevelDef` from `src/data/levels.ts` supplies the map, waves, and starting money and lives. A world's
 `status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
@@ -40,8 +41,8 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 ## Rendering
 
 `src/render/view.ts` owns the Three.js scene and an orthographic camera at a fixed angle. It matches
-enemies to models by id, adding and removing models as enemies come and go. It also works out which
-tile is under the mouse.
+enemies and shots to models by id, adding and removing models as they come and go. It also works out
+which tile is under the mouse.
 
 ## What belongs outside the simulation
 
