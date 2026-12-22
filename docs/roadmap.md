@@ -1,26 +1,16 @@
 # Roadmap
 
-Each numbered item under "Next" is one small pull request, built in order. When it is merged, move it
-to "Done" as a single line. Costs, ranges and other numbers are in [game-design.md](game-design.md).
+Each numbered item under "Next" is one small pull request, built in order. The pull request copies
+its criteria into its description and moves the item to "Done" as a single line. Costs, ranges and other numbers are in [game-design.md](game-design.md).
 
 ## Done
 
 - Project setup: tools, tests, automatic checks and docs
 - Grid map, camera, tile selection and pause
 - Lives, starting money, ten player-started waves of three dinos, and winning or losing
+- Placing spear throwers on grass tiles; they do not attack yet
 
 ## Next: first playable version
-
-### 1. Place a spear thrower
-
-The tower stands on the map but does not attack yet.
-
-- [ ] Pressing 1 or clicking its button picks the spear thrower; right-click or Esc cancels.
-- [ ] While it is picked, the tile under the mouse shows the tower's range and whether it can be built
-      there.
-- [ ] Clicking a free grass tile builds it and takes 50 money.
-- [ ] Nothing is built or paid for on the path, on another tower, or with too little money.
-- [ ] Building works before a wave, during one and while paused.
 
 ### 2. Spear throwers defeat dinos
 

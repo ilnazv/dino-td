@@ -22,6 +22,16 @@ export interface EnemyDef {
   readonly livesLost: number;
 }
 
+export type TowerKind = 'spear';
+
+export interface TowerDef {
+  readonly kind: TowerKind;
+  readonly name: string;
+  readonly cost: number;
+  /** Tiles from the tower's centre. */
+  readonly range: number;
+}
+
 /** A run of identical enemies within a wave. */
 export interface EnemyGroup {
   readonly enemy: EnemyDef;

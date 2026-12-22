@@ -1,5 +1,7 @@
 import {
   BoxGeometry,
+  type BufferGeometry,
+  CircleGeometry,
   Color,
   DirectionalLight,
   type Group,
@@ -20,15 +22,29 @@ import {
   WebGLRenderer,
 } from 'three';
 import { pathTiles, pointAt, tileKey } from '../sim/path';
-import type { MapDef, Vec2 } from '../sim/types';
-import type { World } from '../sim/world';
+import type { MapDef, TowerDef, Vec2 } from '../sim/types';
+import { canBuild, type World } from '../sim/world';
 import { createDino } from './dino';
+import { createTower } from './tower';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 3;
 const CAMERA_OFFSET = new Vector3(20, 20, 20);
+
+const HOVER_COLOR = 0xffffff;
+const ALLOWED_COLOR = 0x4ade80;
+const BLOCKED_COLOR = 0xef4444;
+const tileShape = new PlaneGeometry(0.94, 0.94);
+
+/** What the player is pointing at, drawn on top of the world. */
+export interface Pointing {
+  readonly hovered: Vec2 | null;
+  readonly selected: Vec2 | null;
+  /** The tower about to be placed. */
+  readonly picked: TowerDef | null;
+}
 
 /** Draws a world with Three.js. Grid x maps to scene x, grid y to scene z; ground is y = 0. */
 export class GameView {
@@ -38,9 +54,11 @@ export class GameView {
   private readonly cameraTarget: Vector3;
   private readonly raycaster = new Raycaster();
   private readonly ground = new Plane(new Vector3(0, 1, 0), 0);
-  private readonly hoverMarker = createMarker(0xffffff, 0.35);
-  private readonly selectionMarker = createMarker(0xffd65c, 0.75);
+  private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
+  private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
+  private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
   private readonly dinos = new Map<number, Group>();
+  private readonly towers = new Map<number, Group>();
   private readonly canvas: HTMLCanvasElement;
   private readonly map: MapDef;
 
@@ -55,7 +73,7 @@ export class GameView {
     this.camera.far = 100;
 
     this.scene.add(new HemisphereLight(0xffffff, 0x6b7f5a, 1.8), createSun(this.cameraTarget));
-    this.scene.add(createGround(map), this.hoverMarker, this.selectionMarker);
+    this.scene.add(createGround(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
 
     this.placeCamera();
     this.resize();
@@ -96,14 +114,40 @@ export class GameView {
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     for (const id of this.dinos.keys()) this.removeDino(id);
+    for (const tower of this.towers.values()) this.scene.remove(tower);
+    this.towers.clear();
   }
 
   /** `blend` is how far real time has moved from the previous step (0) to the latest one (1). */
-  render(world: World, blend: number, hovered: Vec2 | null, selected: Vec2 | null): void {
-    placeMarker(this.hoverMarker, hovered);
-    placeMarker(this.selectionMarker, selected);
+  render(world: World, blend: number, pointing: Pointing): void {
+    this.updateMarkers(world, pointing);
+    this.updateTowers(world);
     this.updateDinos(world, blend);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  private updateMarkers(world: World, { hovered, selected, picked }: Pointing): void {
+    placeMarker(this.hoverMarker, hovered);
+    placeMarker(this.selectionMarker, selected);
+    placeMarker(this.rangeMarker, picked ? hovered : null);
+    let color = HOVER_COLOR;
+    if (picked && hovered) {
+      color = canBuild(world, picked, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
+      this.rangeMarker.scale.setScalar(picked.range);
+    }
+    this.hoverMarker.material.color.set(color);
+    this.hoverMarker.material.opacity = picked ? 0.7 : 0.35;
+    this.rangeMarker.material.color.set(color);
+  }
+
+  private updateTowers(world: World): void {
+    for (const { id, tile } of world.towers) {
+      if (this.towers.has(id)) continue;
+      const tower = createTower();
+      tower.position.set(tile.x, 0, tile.y);
+      this.towers.set(id, tower);
+      this.scene.add(tower);
+    }
   }
 
   private updateDinos(world: World, blend: number): void {
@@ -191,9 +235,11 @@ function createSun(target: Vector3): DirectionalLight {
   return sun;
 }
 
-function createMarker(color: number, opacity: number): Mesh {
+type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;
+
+function createMarker(shape: BufferGeometry, color: number, opacity: number): Marker {
   const marker = new Mesh(
-    new PlaneGeometry(0.94, 0.94),
+    shape,
     new MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false }),
   );
   marker.rotation.x = -Math.PI / 2;

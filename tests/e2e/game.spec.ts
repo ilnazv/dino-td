@@ -42,6 +42,38 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a spear thrower can be picked, placed and cancelled', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('#game');
+  const money = page.locator('#money');
+  const selected = page.locator('#selected');
+  const spear = page.getByRole('button', { name: /Spear thrower/ });
+
+  // The middle of the map is grass. The tower stays picked, but the tile is now taken.
+  await page.keyboard.press('1');
+  await expect(spear).toHaveAttribute('aria-pressed', 'true');
+  await canvas.click();
+  await expect(money).toHaveText('100');
+  await canvas.click();
+  await expect(money).toHaveText('100');
+  await expect(selected).toHaveText('none');
+
+  // Once cancelled, clicking selects tiles again.
+  await canvas.click({ button: 'right' });
+  await expect(spear).toHaveAttribute('aria-pressed', 'false');
+  await canvas.click();
+  await expect(selected).toHaveText(/^\d+, \d+$/);
+
+  // Clicking the button must not stop Enter from starting a wave.
+  await spear.click();
+  await expect(spear).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await expect(spear).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(spear).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('an undefended game is lost and can be played again', async ({ page }) => {
   // Drawing is the slow part of running time forward, so draw only five times per game second.
   // The simulation still takes every step.

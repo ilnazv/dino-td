@@ -1,8 +1,9 @@
-import type { Vec2 } from '../sim/types';
+import type { TowerDef, Vec2 } from '../sim/types';
 import type { World } from '../sim/world';
 import { getElement } from './dom';
 
 export interface HudHandlers {
+  onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
   onRestart(): void;
@@ -18,14 +19,29 @@ export class Hud {
   private readonly pause = getElement('pause', HTMLButtonElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
+  private readonly towerButtons = new Map<TowerDef, HTMLButtonElement>();
 
-  constructor(handlers: HudHandlers) {
+  constructor(towers: readonly TowerDef[], handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
+
+    const towerBar = getElement('towers', HTMLDivElement);
+    towers.forEach((tower, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${index + 1}: ${tower.name} (${tower.cost})`;
+      button.addEventListener('click', (event) => {
+        handlers.onPickTower(index);
+        // After a mouse click, give Enter and Space back to the game.
+        if (event.detail > 0) button.blur();
+      });
+      towerBar.append(button);
+      this.towerButtons.set(tower, button);
+    });
   }
 
-  update(world: World, selected: Vec2 | null): void {
+  update(world: World, selected: Vec2 | null, picked: TowerDef | null): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
@@ -35,6 +51,11 @@ export class Hud {
     setEnabled(this.pause, world.status === 'wave');
 
     const over = world.status === 'won' || world.status === 'lost';
+    for (const [tower, button] of this.towerButtons) {
+      setEnabled(button, !over);
+      const pressed = String(tower === picked);
+      if (button.ariaPressed !== pressed) button.ariaPressed = pressed;
+    }
     if (over) {
       setText(
         this.resultText,

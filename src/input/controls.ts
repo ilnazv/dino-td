@@ -2,6 +2,8 @@ export interface ControlHandlers {
   onSelect(clientX: number, clientY: number): void;
   onCancel(): void;
   onZoom(factor: number): void;
+  /** `index` counts from 0, so key 1 gives 0. */
+  onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
 }
@@ -45,6 +47,8 @@ export class Controls {
       if (PAN_KEYS.has(event.code)) this.held.add(event.code);
       if (event.repeat) return;
       if (event.code === 'Escape') handlers.onCancel();
+      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code)?.[1];
+      if (digit) handlers.onPickTower(Number(digit) - 1);
       // A focused button already reacts to Space and Enter by itself.
       if (event.target instanceof HTMLButtonElement) return;
       if (event.code === 'Enter' || event.code === 'NumpadEnter') handlers.onStartWave();

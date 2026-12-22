@@ -2,8 +2,8 @@
 
 A tower defense game with dinosaurs, played in the browser.
 
-It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. There are no
-towers yet, so you always lose.
+It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. You can
+place spear throwers, but they do not attack yet, so you always lose.
 
 ## Run it
 
@@ -20,8 +20,9 @@ Then open the address it prints.
 
 | Input              | Action               |
 | ------------------ | -------------------- |
-| Left-click         | Select a tile        |
-| Right-click or Esc | Cancel the selection |
+| 1                  | Pick a spear thrower |
+| Left-click         | Build, or select     |
+| Right-click or Esc | Cancel               |
 | W A S D            | Move the camera      |
 | Mouse wheel        | Zoom                 |
 | Enter              | Start the next wave  |

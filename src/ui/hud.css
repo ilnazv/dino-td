@@ -53,6 +53,10 @@ body {
   margin: 0 0 16px;
 }
 
+#towers {
+  margin: auto 0 8px;
+}
+
 #help {
   font-size: 14px;
 }
@@ -67,6 +71,10 @@ body {
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
+}
+
+#hud button[aria-pressed="true"] {
+  outline: 3px solid #fff;
 }
 
 #hud button:disabled {

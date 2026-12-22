@@ -47,16 +47,18 @@ better.
 
 ## Controls
 
-| Input              | Action                  | Built |
-| ------------------ | ----------------------- | ----- |
-| Left-click         | Select a tile           | Yes   |
-| Left-click         | Build or select a tower | No    |
-| Right-click or Esc | Cancel                  | Yes   |
-| W A S D            | Move the camera         | Yes   |
-| Mouse wheel        | Zoom                    | Yes   |
-| Enter              | Start the next wave     | Yes   |
-| Space              | Pause or resume         | Yes   |
-| 1–3                | Pick a tower to build   | No    |
+| Input              | Action                 | Built |
+| ------------------ | ---------------------- | ----- |
+| Left-click         | Select a tile          | Yes   |
+| Left-click         | Build the picked tower | Yes   |
+| Left-click         | Select a tower         | No    |
+| Right-click or Esc | Cancel                 | Yes   |
+| W A S D            | Move the camera        | Yes   |
+| Mouse wheel        | Zoom                   | Yes   |
+| Enter              | Start the next wave    | Yes   |
+| Space              | Pause or resume        | Yes   |
+| 1                  | Pick the spear thrower | Yes   |
+| 2, 3               | Pick the other towers  | No    |
 
 ## Open questions
 

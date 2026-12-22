@@ -1,6 +1,6 @@
-import { pathLength } from './path';
+import { pathLength, pathTiles, tileKey } from './path';
 import { createRng, type Rng } from './rng';
-import type { EnemyDef, LevelDef } from './types';
+import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
 
 /** Seconds of game time per step. */
 export const STEP_SECONDS = 1 / 60;
@@ -18,6 +18,12 @@ export interface Enemy {
   previousDistance: number;
 }
 
+export interface Tower {
+  readonly id: number;
+  readonly def: TowerDef;
+  readonly tile: Vec2;
+}
+
 interface Spawn {
   readonly def: EnemyDef;
   /** Steps after the wave began. */
@@ -30,6 +36,8 @@ export type GameStatus = 'ready' | 'wave' | 'won' | 'lost';
 export interface World {
   readonly level: LevelDef;
   readonly pathLength: number;
+  /** Keys of the tiles enemies walk on. */
+  readonly pathTiles: ReadonlySet<string>;
   readonly rng: Rng;
   status: GameStatus;
   /** Only a running wave can be paused. */
@@ -43,14 +51,20 @@ export interface World {
   spawns: Spawn[];
   enemies: Enemy[];
   nextEnemyId: number;
+  towers: Tower[];
+  nextTowerId: number;
 }
 
-export type Command = { readonly type: 'startWave' } | { readonly type: 'togglePause' };
+export type Command =
+  | { readonly type: 'startWave' }
+  | { readonly type: 'togglePause' }
+  | { readonly type: 'buildTower'; readonly tower: TowerDef; readonly tile: Vec2 };
 
 export function createWorld(level: LevelDef, seed: number): World {
   return {
     level,
     pathLength: pathLength(level.map.path),
+    pathTiles: pathTiles(level.map.path),
     rng: createRng(seed),
     status: 'ready',
     paused: false,
@@ -61,12 +75,29 @@ export function createWorld(level: LevelDef, seed: number): World {
     spawns: [],
     enemies: [],
     nextEnemyId: 1,
+    towers: [],
+    nextTowerId: 1,
   };
 }
 
 /** Whether stepping the world changes anything. */
 export function isRunning(world: World): boolean {
   return world.status === 'wave' && !world.paused;
+}
+
+/** Whether the player can build and pay for this tower on this tile right now. */
+export function canBuild(world: World, tower: TowerDef, tile: Vec2): boolean {
+  const { width, height } = world.level.map;
+  return (
+    (world.status === 'ready' || world.status === 'wave') &&
+    world.money >= tower.cost &&
+    tile.x >= 0 &&
+    tile.y >= 0 &&
+    tile.x < width &&
+    tile.y < height &&
+    !world.pathTiles.has(tileKey(tile)) &&
+    !world.towers.some((built) => built.tile.x === tile.x && built.tile.y === tile.y)
+  );
 }
 
 /**
@@ -80,6 +111,9 @@ export function applyCommand(world: World, command: Command): void {
       break;
     case 'togglePause':
       if (world.status === 'wave') world.paused = !world.paused;
+      break;
+    case 'buildTower':
+      buildTower(world, command.tower, command.tile);
       break;
   }
 }
@@ -114,6 +148,12 @@ function startWave(world: World): void {
       })),
     )
     .sort((a, b) => a.step - b.step);
+}
+
+function buildTower(world: World, def: TowerDef, tile: Vec2): void {
+  if (!canBuild(world, def, tile)) return;
+  world.money -= def.cost;
+  world.towers.push({ id: world.nextTowerId++, def, tile });
 }
 
 function spawnDueEnemies(world: World): void {
