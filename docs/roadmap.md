@@ -9,17 +9,10 @@ and other numbers are in [game-design.md](game-design.md).
 - Project setup: tools, tests, automatic checks and docs
 - Grid map, camera, tile selection and pause
 - Lives, starting money, ten player-started waves of three dinos, and winning or losing
-- Placing spear throwers on grass tiles; they do not attack yet
+- Placing spear throwers on grass tiles
+- Spear throwers defeat dinos, which have health and armor and pay rewards
 
 ## Next: first playable version
-
-### 2. Spear throwers defeat dinos
-
-- [ ] A spear thrower hits the dino in range that is furthest along the path, twice a second.
-- [ ] Armor is subtracted from each hit.
-- [ ] A dino with no health left disappears, pays its reward once and costs no lives.
-- [ ] Dinos out of range are not hit.
-- [ ] A test plays a wave with towers and ends with more money and lives than the same wave without.
 
 ### 3. Show the fight
 

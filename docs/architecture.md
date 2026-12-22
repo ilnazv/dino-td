@@ -15,6 +15,9 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
   requests that make no sense at the moment.
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
 
+Each step sends in new enemies, moves them, removes those that escaped, and then lets towers attack.
+Towers live in `src/sim/combat.ts`.
+
 A `LevelDef` from `src/data/levels.ts` supplies the map, waves, and starting money and lives. A world's
 `status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
 new world.

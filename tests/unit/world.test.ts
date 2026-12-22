@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { compy, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
+import { STEP_SECONDS } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, WaveDef } from '../../src/sim/types';
-import {
-  applyCommand,
-  createWorld,
-  STEP_SECONDS,
-  stepWorld,
-  type World,
-} from '../../src/sim/world';
+import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
 const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
   { enemy, count, start: 0, interval },

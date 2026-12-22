@@ -1,9 +1,8 @@
+import { fireTowers } from './combat';
 import { pathLength, pathTiles, tileKey } from './path';
 import { createRng, type Rng } from './rng';
+import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
-
-/** Seconds of game time per step. */
-export const STEP_SECONDS = 1 / 60;
 
 /** Each enemy's speed varies by up to this fraction either way. */
 const SPEED_VARIATION = 0.1;
@@ -12,6 +11,7 @@ export interface Enemy {
   readonly id: number;
   readonly def: EnemyDef;
   readonly speed: number;
+  health: number;
   /** Tiles travelled along the path. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -22,6 +22,8 @@ export interface Tower {
   readonly id: number;
   readonly def: TowerDef;
   readonly tile: Vec2;
+  /** Steps until it can attack again. */
+  cooldown: number;
 }
 
 interface Spawn {
@@ -126,6 +128,7 @@ export function stepWorld(world: World): void {
   world.waveStep++;
   moveEnemies(world);
   removeEscaped(world);
+  fireTowers(world);
 
   if (world.lives === 0) {
     world.status = 'lost';
@@ -144,7 +147,7 @@ function startWave(world: World): void {
     .flatMap((group) =>
       Array.from({ length: group.count }, (_, i) => ({
         def: group.enemy,
-        step: Math.round((group.start + i * group.interval) / STEP_SECONDS),
+        step: toSteps(group.start + i * group.interval),
       })),
     )
     .sort((a, b) => a.step - b.step);
@@ -153,7 +156,7 @@ function startWave(world: World): void {
 function buildTower(world: World, def: TowerDef, tile: Vec2): void {
   if (!canBuild(world, def, tile)) return;
   world.money -= def.cost;
-  world.towers.push({ id: world.nextTowerId++, def, tile });
+  world.towers.push({ id: world.nextTowerId++, def, tile, cooldown: 0 });
 }
 
 function spawnDueEnemies(world: World): void {
@@ -165,6 +168,7 @@ function spawnDueEnemies(world: World): void {
       id: world.nextEnemyId++,
       def,
       speed: def.speed * variation,
+      health: def.health,
       distance: 0,
       previousDistance: 0,
     });
