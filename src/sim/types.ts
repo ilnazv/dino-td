@@ -41,7 +41,18 @@ export interface SpearDef extends TowerBase {
   readonly shotsPerSecond: number;
 }
 
-export type TowerDef = SpearDef;
+/** Lobs a stone at where an enemy is, hitting everyone near the spot when it lands. */
+export interface CatapultDef extends TowerBase {
+  readonly kind: 'catapult';
+  readonly damage: number;
+  readonly shotsPerSecond: number;
+  /** Tiles from the landing point. */
+  readonly splashRadius: number;
+  /** Seconds a stone is in the air, whatever the distance. */
+  readonly flightTime: number;
+}
+
+export type TowerDef = SpearDef | CatapultDef;
 export type TowerKind = TowerDef['kind'];
 
 /** A run of identical enemies within a wave. */

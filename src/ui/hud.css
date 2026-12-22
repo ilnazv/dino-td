@@ -66,6 +66,9 @@ body {
 }
 
 #towers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: auto 0 8px;
 }
 
