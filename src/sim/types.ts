@@ -56,4 +56,6 @@ export interface LevelDef {
   readonly waves: readonly WaveDef[];
   readonly startingMoney: number;
   readonly startingLives: number;
+  /** Share of a tower's cost paid back when it is sold, in whole percent. */
+  readonly refundPercent: number;
 }

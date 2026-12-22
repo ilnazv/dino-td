@@ -74,6 +74,55 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a tower can be selected and sold', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('#game');
+  const money = page.locator('#money');
+  const selected = page.locator('#selected');
+  const panel = page.locator('#tower-panel');
+  const sell = page.getByRole('button', { name: 'Sell for 35' });
+
+  await page.keyboard.press('1');
+  await canvas.click();
+  await expect(money).toHaveText('100');
+  await expect(panel).toBeHidden();
+  await page.keyboard.press('Escape');
+
+  await canvas.click();
+  await expect(panel).toContainText('Spear thrower');
+  await expect(panel).toContainText('Range: 2.5 tiles');
+  await expect(sell).toBeVisible();
+  const towerTile = (await selected.textContent()) ?? '';
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+
+  // The top of the tower covers the tile behind it, but clicking it still selects the tower.
+  await canvas.click({ position: { x: 660, y: 326 } });
+  await expect(panel).toBeVisible();
+  await expect(selected).toHaveText(towerTile);
+  await canvas.click({ button: 'right' });
+  await expect(panel).toBeHidden();
+
+  await canvas.click();
+  await expect(panel).toBeVisible();
+  await canvas.click({ position: { x: 760, y: 360 } });
+  await expect(panel).toBeHidden();
+  await expect(selected).toHaveText(/^\d+, \d+$/);
+
+  await canvas.click();
+  await sell.click();
+  await expect(money).toHaveText('135');
+  await expect(panel).toBeHidden();
+  await expect(selected).toHaveText('none');
+
+  // Selling must not stop Enter from starting a wave, and the tile is free again.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.keyboard.press('1');
+  await canvas.click();
+  await expect(money).toHaveText('85');
+});
+
 test('an undefended game is lost and can be played again', async ({ page }) => {
   // Drawing is the slow part of running time forward, above all on CI, which has no graphics card.
   // So draw a small picture, only five times per game second. The simulation still takes every step.
