@@ -11,6 +11,16 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `npm run balance`: simulate whole games with several building plans and show which ones win
 - `npm run format`: fix formatting and safe lint issues
 
+## Working in parallel
+
+- Give each session its own worktree, and run `npm ci` in it:
+  `git worktree add .claude/worktrees/<name> -b <branch> origin/main`
+- Give each worktree its own port for browser tests, by setting `E2E_PORT` to 4181, 4182 and so on.
+- Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
+- Merge only when the user asks. Wait for `gh pr checks <number> --watch` to pass, then run
+  `gh pr merge <number> --squash`.
+- Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
+  your branch and run the checks again.
 ## Code map
 
 | Folder        | Holds                                          | May import    |
