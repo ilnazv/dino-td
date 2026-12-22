@@ -1,6 +1,6 @@
 import { pathLength } from './path';
 import { createRng, type Rng } from './rng';
-import type { EnemyDef, MapDef } from './types';
+import type { EnemyDef, LevelDef } from './types';
 
 /** Seconds of game time per step. */
 export const STEP_SECONDS = 1 / 60;
@@ -18,65 +18,131 @@ export interface Enemy {
   previousDistance: number;
 }
 
-export interface World {
-  readonly map: MapDef;
-  readonly enemyDef: EnemyDef;
-  readonly pathLength: number;
-  readonly rng: Rng;
-  enemies: Enemy[];
-  nextEnemyId: number;
-  escaped: number;
-  paused: boolean;
+interface Spawn {
+  readonly def: EnemyDef;
+  /** Steps after the wave began. */
+  readonly step: number;
 }
 
-export type Command = { readonly type: 'togglePause' };
+/** `ready` means waiting for the player to start the next wave. */
+export type GameStatus = 'ready' | 'wave' | 'won' | 'lost';
 
-export function createWorld(map: MapDef, enemyDef: EnemyDef, seed: number): World {
+export interface World {
+  readonly level: LevelDef;
+  readonly pathLength: number;
+  readonly rng: Rng;
+  status: GameStatus;
+  /** Only a running wave can be paused. */
+  paused: boolean;
+  money: number;
+  lives: number;
+  /** Waves started so far, so also the number of the current or latest wave. */
+  wave: number;
+  waveStep: number;
+  /** Enemies of this wave still to come, soonest first. */
+  spawns: Spawn[];
+  enemies: Enemy[];
+  nextEnemyId: number;
+}
+
+export type Command = { readonly type: 'startWave' } | { readonly type: 'togglePause' };
+
+export function createWorld(level: LevelDef, seed: number): World {
   return {
-    map,
-    enemyDef,
-    pathLength: pathLength(map.path),
+    level,
+    pathLength: pathLength(level.map.path),
     rng: createRng(seed),
+    status: 'ready',
+    paused: false,
+    money: level.startingMoney,
+    lives: level.startingLives,
+    wave: 0,
+    waveStep: 0,
+    spawns: [],
     enemies: [],
     nextEnemyId: 1,
-    escaped: 0,
-    paused: false,
   };
 }
 
-/** The only way for code outside the simulation to change a world. */
+/** Whether stepping the world changes anything. */
+export function isRunning(world: World): boolean {
+  return world.status === 'wave' && !world.paused;
+}
+
+/**
+ * Carries out a player's request, and is the only way for outside code to make one.
+ * Requests that make no sense at the moment are ignored.
+ */
 export function applyCommand(world: World, command: Command): void {
   switch (command.type) {
+    case 'startWave':
+      startWave(world);
+      break;
     case 'togglePause':
-      world.paused = !world.paused;
+      if (world.status === 'wave') world.paused = !world.paused;
       break;
   }
 }
 
 /** Advances the world by STEP_SECONDS. */
 export function stepWorld(world: World): void {
-  if (world.paused) return;
+  if (!isRunning(world)) return;
 
-  // Waves will replace this: for now, one dino is always on its way.
-  if (world.enemies.length === 0) spawnEnemy(world);
+  spawnDueEnemies(world);
+  world.waveStep++;
+  moveEnemies(world);
+  removeEscaped(world);
 
+  if (world.lives === 0) {
+    world.status = 'lost';
+  } else if (world.spawns.length === 0 && world.enemies.length === 0) {
+    world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
+  }
+}
+
+function startWave(world: World): void {
+  const wave = world.level.waves[world.wave];
+  if (world.status !== 'ready' || !wave) return;
+  world.status = 'wave';
+  world.wave++;
+  world.waveStep = 0;
+  world.spawns = wave
+    .flatMap((group) =>
+      Array.from({ length: group.count }, (_, i) => ({
+        def: group.enemy,
+        step: Math.round((group.start + i * group.interval) / STEP_SECONDS),
+      })),
+    )
+    .sort((a, b) => a.step - b.step);
+}
+
+function spawnDueEnemies(world: World): void {
+  while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
+    const { def } = world.spawns[0];
+    world.spawns.shift();
+    const variation = 1 + (world.rng() * 2 - 1) * SPEED_VARIATION;
+    world.enemies.push({
+      id: world.nextEnemyId++,
+      def,
+      speed: def.speed * variation,
+      distance: 0,
+      previousDistance: 0,
+    });
+  }
+}
+
+function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
     enemy.distance += enemy.speed * STEP_SECONDS;
   }
-
-  const walking = world.enemies.filter((enemy) => enemy.distance < world.pathLength);
-  world.escaped += world.enemies.length - walking.length;
-  world.enemies = walking;
 }
 
-function spawnEnemy(world: World): void {
-  const variation = 1 + (world.rng() * 2 - 1) * SPEED_VARIATION;
-  world.enemies.push({
-    id: world.nextEnemyId++,
-    def: world.enemyDef,
-    speed: world.enemyDef.speed * variation,
-    distance: 0,
-    previousDistance: 0,
-  });
+function removeEscaped(world: World): void {
+  const walking: Enemy[] = [];
+  for (const enemy of world.enemies) {
+    if (enemy.distance < world.pathLength) walking.push(enemy);
+    else world.lives = Math.max(0, world.lives - enemy.def.livesLost);
+  }
+  world.enemies = walking;
 }

@@ -11,12 +11,20 @@
     <canvas id="game" aria-label="Game map"></canvas>
     <div id="hud">
       <div class="panel" id="stats">
-        <span>Escaped: <output id="escaped">0</output></span>
-        <span>Tile: <output id="selected">none</output></span>
+        <span>Lives: <output id="lives"></output></span>
+        <span>Money: <output id="money"></output></span>
+        <span>Wave: <output id="wave"></output></span>
+        <span>Tile: <output id="selected"></output></span>
+        <button type="button" id="start-wave">Start wave</button>
         <button type="button" id="pause">Pause</button>
       </div>
+      <div class="panel" id="result" role="status" hidden>
+        <p id="result-text"></p>
+        <button type="button" id="restart">Play again</button>
+      </div>
       <p class="panel" id="help">
-        Click: select · Right-click / Esc: cancel · WASD: pan · Wheel: zoom · Space: pause
+        Click: select · Right-click / Esc: cancel · WASD: pan · Wheel: zoom · Enter: start wave ·
+        Space: pause
       </p>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -12,8 +12,31 @@ export interface MapDef {
   readonly path: readonly Vec2[];
 }
 
+export type EnemyKind = 'compy' | 'raptor' | 'triceratops';
+
 export interface EnemyDef {
-  readonly id: string;
+  readonly kind: EnemyKind;
   /** Tiles per second. */
   readonly speed: number;
+  /** Lives the player loses if it escapes. */
+  readonly livesLost: number;
+}
+
+/** A run of identical enemies within a wave. */
+export interface EnemyGroup {
+  readonly enemy: EnemyDef;
+  readonly count: number;
+  /** Seconds from the start of the wave to the group's first enemy. */
+  readonly start: number;
+  /** Seconds between enemies. */
+  readonly interval: number;
+}
+
+export type WaveDef = readonly EnemyGroup[];
+
+export interface LevelDef {
+  readonly map: MapDef;
+  readonly waves: readonly WaveDef[];
+  readonly startingMoney: number;
+  readonly startingLives: number;
 }

@@ -1,6 +1,6 @@
 # Game design
 
-## Agreed
+## The game
 
 - A tower defense game about dinosaurs, played in a desktop browser.
 - A 2.5D look: 3D models seen from a fixed angle.
@@ -9,10 +9,41 @@
 
 ## First playable version
 
-- One map, three towers, three dinos, ten waves.
-- The player starts with money and lives. Defeated dinos pay money; escaped dinos cost lives.
+One map, three towers, three dinos, ten waves. The numbers below are starting guesses to tune with
+simulated games. Once something is built, its numbers live in `src/data/` and that is the truth.
+
+### Rules
+
+- The player starts with 150 money and 20 lives.
+- Defeated dinos pay money. Escaped dinos cost lives.
+- The player starts each wave when ready. Compys come first, raptors join from wave 3 and
+  triceratops from wave 5.
 - The player wins by surviving every wave and loses when lives run out.
-- Towers go on grass tiles, not on the path.
+- Towers go on grass tiles, not on the path. Building while paused is allowed.
+- Selling a tower refunds 70% of its cost.
+- There are no upgrades in this version, so the basics can be balanced first.
+
+### Dinos
+
+| Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
+| ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
+| Compy       | Swarm, in tight groups of 6 to 10 | 20     | 2.2             | 0     | 3      | 1          |
+| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 8      | 1          |
+| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 20     | 3          |
+
+Armor is subtracted from every hit.
+
+### Towers
+
+| Key | Tower         | Cost | Range (tiles) | Damage | Shots per second | Special                               |
+| --- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------- |
+| 1   | Spear thrower | 50   | 2.5           | 10     | 2                | Never misses                          |
+| 2   | Catapult      | 100  | 3.5           | 30     | 0.5              | Hits all within 1 tile of the landing |
+| 3   | Tar sprayer   | 75   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
+
+The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
+enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
+better.
 
 ## Controls
 
@@ -23,13 +54,10 @@
 | Right-click or Esc | Cancel                  | Yes   |
 | W A S D            | Move the camera         | Yes   |
 | Mouse wheel        | Zoom                    | Yes   |
+| Enter              | Start the next wave     | Yes   |
 | Space              | Pause or resume         | Yes   |
-| 1–9                | Pick a tower to build   | No    |
+| 1–3                | Pick a tower to build   | No    |
 
 ## Open questions
 
-- Which three towers and three dinos come first, and what makes each different?
-- Can the player build while the game is paused?
-- Do waves start by themselves or when the player is ready?
-- Can towers be upgraded and sold in the first version?
 - What art style replaces the placeholder shapes?

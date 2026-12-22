@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { raptor } from '../../src/data/enemies';
-import { valley } from '../../src/data/maps';
+import { compy, raptor, triceratops } from '../../src/data/enemies';
+import { valleyLevel } from '../../src/data/levels';
+import type { EnemyDef, LevelDef, WaveDef } from '../../src/sim/types';
 import {
   applyCommand,
   createWorld,
@@ -9,38 +10,113 @@ import {
   type World,
 } from '../../src/sim/world';
 
+const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
+  { enemy, count, start: 0, interval },
+];
+
+function level(waves: readonly WaveDef[], startingLives = 20): LevelDef {
+  return { ...valleyLevel, waves, startingLives };
+}
+
 function run(world: World, seconds: number): void {
   const steps = Math.round(seconds / STEP_SECONDS);
   for (let i = 0; i < steps; i++) stepWorld(world);
 }
 
-/** The parts of a world that can be compared. */
-function snapshot({ enemies, escaped }: World) {
-  return structuredClone({ enemies, escaped });
+/** Starts the next wave and plays until it ends, one way or another. */
+function playWave(world: World): void {
+  applyCommand(world, { type: 'startWave' });
+  for (let i = 0; i < 100_000 && world.status === 'wave'; i++) stepWorld(world);
 }
 
-describe('world', () => {
-  it('walks a dino along the path at close to its listed speed', () => {
-    const world = createWorld(valley, raptor, 1);
+/** The parts of a world that change and can be compared. */
+function snapshot({ rng, level, ...state }: World) {
+  return structuredClone(state);
+}
+
+describe('waves', () => {
+  it('wait for the player to start them', () => {
+    const world = createWorld(level([wave(raptor)]), 1);
+    run(world, 5);
+    expect(world).toMatchObject({ status: 'ready', wave: 0, enemies: [] });
+    applyCommand(world, { type: 'startWave' });
     run(world, 1);
+    expect(world).toMatchObject({ status: 'wave', wave: 1 });
     expect(world.enemies).toHaveLength(1);
+  });
+
+  it('send enemies at their set times', () => {
+    const world = createWorld(level([wave(compy, 3, 1)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    const seen = [0.5, 1, 1].map((seconds) => {
+      run(world, seconds);
+      return world.enemies.length;
+    });
+    expect(seen).toEqual([1, 2, 3]);
+  });
+
+  it('cannot be started while one is running', () => {
+    const world = createWorld(level([wave(raptor), wave(raptor)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    run(world, 1);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.wave).toBe(1);
+  });
+
+  it('move enemies at close to their listed speed', () => {
+    const world = createWorld(level([wave(raptor)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    run(world, 1);
     const distance = world.enemies[0]?.distance ?? 0;
     expect(distance).toBeGreaterThan(raptor.speed * 0.89);
     expect(distance).toBeLessThan(raptor.speed * 1.11);
   });
+});
 
-  it('counts a dino that reaches the end and sends another', () => {
-    const world = createWorld(valley, raptor, 1);
-    while (world.escaped === 0 && world.nextEnemyId < 3) stepWorld(world);
-    stepWorld(world);
-    expect(world.escaped).toBe(1);
-    expect(world.enemies.map((enemy) => enemy.id)).toEqual([2]);
+describe('lives, winning and losing', () => {
+  it('starts with the level’s money and lives', () => {
+    expect(createWorld(valleyLevel, 1)).toMatchObject({ money: 150, lives: 20 });
   });
 
+  it('takes the lives each escaped enemy costs, then waits for the next wave', () => {
+    const world = createWorld(level([wave(raptor, 2), wave(triceratops), wave(raptor)]), 1);
+    playWave(world);
+    expect(world).toMatchObject({ status: 'ready', lives: 18 });
+    playWave(world);
+    expect(world).toMatchObject({ status: 'ready', lives: 15 });
+  });
+
+  it('is won by surviving the last wave', () => {
+    const world = createWorld(level([wave(raptor), wave(raptor)]), 1);
+    playWave(world);
+    playWave(world);
+    expect(world).toMatchObject({ status: 'won', lives: 18 });
+  });
+
+  it('is lost when lives run out, even on the last wave, and never goes below zero', () => {
+    const world = createWorld(level([wave(triceratops)], 2), 1);
+    playWave(world);
+    expect(world).toMatchObject({ status: 'lost', lives: 0 });
+  });
+
+  it('stays over once it is over', () => {
+    const world = createWorld(level([wave(raptor, 3), wave(raptor)], 1), 1);
+    playWave(world);
+    const before = snapshot(world);
+    expect(before.enemies.length).toBeGreaterThan(0);
+    applyCommand(world, { type: 'startWave' });
+    applyCommand(world, { type: 'togglePause' });
+    run(world, 5);
+    expect(snapshot(world)).toEqual(before);
+  });
+});
+
+describe('time', () => {
   it('plays out the same way for the same seed, and differently for another', () => {
     const [a, b, c] = [7, 7, 8].map((seed) => {
-      const world = createWorld(valley, raptor, seed);
-      run(world, 30);
+      const world = createWorld(valleyLevel, seed);
+      applyCommand(world, { type: 'startWave' });
+      run(world, 5);
       return snapshot(world);
     });
     expect(a).toEqual(b);
@@ -48,14 +124,32 @@ describe('world', () => {
   });
 
   it('stands still while paused', () => {
-    const world = createWorld(valley, raptor, 1);
+    const world = createWorld(level([wave(raptor)]), 1);
+    applyCommand(world, { type: 'startWave' });
     run(world, 1);
-    const before = snapshot(world);
     applyCommand(world, { type: 'togglePause' });
+    const before = snapshot(world);
     run(world, 1);
     expect(snapshot(world)).toEqual(before);
     applyCommand(world, { type: 'togglePause' });
     run(world, 1);
-    expect(snapshot(world)).not.toEqual(before);
+    expect(world.enemies[0]?.distance).toBeGreaterThan(before.enemies[0]?.distance ?? 0);
+  });
+});
+
+describe('valley level', () => {
+  const kinds = valleyLevel.waves.map((groups) => groups.map((group) => group.enemy.kind));
+
+  it('has ten waves that bring in each dino when the design says', () => {
+    expect(kinds).toHaveLength(10);
+    expect(kinds.findIndex((wave) => wave.includes('compy'))).toBe(0);
+    expect(kinds.findIndex((wave) => wave.includes('raptor'))).toBe(2);
+    expect(kinds.findIndex((wave) => wave.includes('triceratops'))).toBe(4);
+  });
+
+  it('is lost without any towers', () => {
+    const world = createWorld(valleyLevel, 1);
+    for (let i = 0; i < kinds.length; i++) playWave(world);
+    expect(world.status).toBe('lost');
   });
 });

@@ -4,6 +4,7 @@ const url = 'http://localhost:4173';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

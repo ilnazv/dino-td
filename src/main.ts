@@ -1,9 +1,8 @@
-import { raptor } from './data/enemies';
-import { valley } from './data/maps';
+import { valleyLevel } from './data/levels';
 import { Controls } from './input/controls';
 import { GameView } from './render/view';
 import type { Vec2 } from './sim/types';
-import { applyCommand, createWorld, STEP_SECONDS, stepWorld } from './sim/world';
+import { applyCommand, createWorld, isRunning, STEP_SECONDS, stepWorld } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
 
@@ -12,13 +11,23 @@ const PAN_SPEED = 9;
 /** Longest frame to catch up on, so returning to a hidden tab does not fast-forward the game. */
 const MAX_FRAME_SECONDS = 0.25;
 
+const level = valleyLevel;
 const canvas = getElement('game', HTMLCanvasElement);
-const world = createWorld(valley, raptor, Date.now());
-const view = new GameView(canvas, valley);
+const view = new GameView(canvas, level.map);
+let world = createWorld(level, Date.now());
 let selected: Vec2 | null = null;
 
-const togglePause = () => applyCommand(world, { type: 'togglePause' });
-const hud = new Hud(togglePause);
+const onStartWave = () => applyCommand(world, { type: 'startWave' });
+const onTogglePause = () => applyCommand(world, { type: 'togglePause' });
+const hud = new Hud({
+  onStartWave,
+  onTogglePause,
+  onRestart: () => {
+    world = createWorld(level, Date.now());
+    selected = null;
+    view.reset();
+  },
+});
 const controls = new Controls(canvas, {
   onSelect: (clientX, clientY) => {
     selected = view.tileAt(clientX, clientY);
@@ -27,7 +36,8 @@ const controls = new Controls(canvas, {
     selected = null;
   },
   onZoom: (factor) => view.zoomBy(factor),
-  onTogglePause: togglePause,
+  onStartWave,
+  onTogglePause,
 });
 
 let lastTime = performance.now();
@@ -37,7 +47,7 @@ function frame(time: number): void {
   const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
   lastTime = time;
 
-  if (!world.paused) unsimulated += elapsed;
+  if (isRunning(world)) unsimulated += elapsed;
   while (unsimulated >= STEP_SECONDS) {
     stepWorld(world);
     unsimulated -= STEP_SECONDS;
