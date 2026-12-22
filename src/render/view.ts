@@ -93,6 +93,11 @@ export class GameView {
     return { x: x + 0, y: y + 0 };
   }
 
+  /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
+  reset(): void {
+    for (const id of this.dinos.keys()) this.removeDino(id);
+  }
+
   /** `blend` is how far real time has moved from the previous step (0) to the latest one (1). */
   render(world: World, blend: number, hovered: Vec2 | null, selected: Vec2 | null): void {
     placeMarker(this.hoverMarker, hovered);
@@ -107,20 +112,24 @@ export class GameView {
       alive.add(enemy.id);
       let dino = this.dinos.get(enemy.id);
       if (!dino) {
-        dino = createDino();
+        dino = createDino(enemy.def.kind);
         this.dinos.set(enemy.id, dino);
         this.scene.add(dino);
       }
       const distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
-      const point = pointAt(world.map.path, distance);
+      const point = pointAt(this.map.path, distance);
       dino.position.set(point.x, 0, point.y);
       dino.rotation.y = -point.heading;
     }
-    for (const [id, dino] of this.dinos) {
-      if (alive.has(id)) continue;
-      this.scene.remove(dino);
-      this.dinos.delete(id);
+    for (const id of this.dinos.keys()) {
+      if (!alive.has(id)) this.removeDino(id);
     }
+  }
+
+  private removeDino(id: number): void {
+    const dino = this.dinos.get(id);
+    if (dino) this.scene.remove(dino);
+    this.dinos.delete(id);
   }
 
   private placeCamera(): void {

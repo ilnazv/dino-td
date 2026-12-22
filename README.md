@@ -2,7 +2,8 @@
 
 A tower defense game with dinosaurs, played in the browser.
 
-It is at an early stage: one map with a placeholder dino walking along it. There are no towers yet.
+It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. There are no
+towers yet, so you always lose.
 
 ## Run it
 
@@ -23,6 +24,7 @@ Then open the address it prints.
 | Right-click or Esc | Cancel the selection |
 | W A S D            | Move the camera      |
 | Mouse wheel        | Zoom                 |
+| Enter              | Start the next wave  |
 | Space              | Pause or resume      |
 
 ## Check it

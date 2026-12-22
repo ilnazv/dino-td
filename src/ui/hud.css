@@ -37,15 +37,27 @@ body {
 
 #stats {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 8px 20px;
+}
+
+#result {
+  align-self: center;
+  padding: 24px 40px;
+  text-align: center;
+  font-size: 24px;
+}
+
+#result-text {
+  margin: 0 0 16px;
 }
 
 #help {
   font-size: 14px;
 }
 
-#pause {
+#hud button {
   min-width: 84px;
   padding: 6px 12px;
   border: 0;
@@ -55,4 +67,9 @@ body {
   font: inherit;
   cursor: pointer;
   pointer-events: auto;
+}
+
+#hud button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

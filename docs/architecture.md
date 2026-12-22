@@ -11,8 +11,13 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
 
 `src/sim/world.ts` holds the whole game state in a `World`. Two functions change it:
 
-- `applyCommand(world, command)` carries out a player's request, such as pausing.
+- `applyCommand(world, command)` carries out a player's request, such as starting a wave. It ignores
+  requests that make no sense at the moment.
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
+
+A `LevelDef` from `src/data/levels.ts` supplies the map, waves, and starting money and lives. A world's
+`status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
+new world.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.

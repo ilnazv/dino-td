@@ -29,10 +29,44 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   await canvas.click({ button: 'right' });
   await expect(selected).toHaveText('none');
 
+  // Shortcuts still work after the button that was clicked becomes disabled.
+  await expect(pause).toBeDisabled();
+  await page.locator('#start-wave').click();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await expect(page.locator('#start-wave')).toBeDisabled();
   await page.keyboard.press('Space');
   await expect(pause).toHaveText('Resume');
   await pause.click();
   await expect(pause).toHaveText('Pause');
 
   expect(errors).toEqual([]);
+});
+
+test('an undefended game is lost and can be played again', async ({ page }) => {
+  // Drawing is the slow part of running time forward, so draw only five times per game second.
+  // The simulation still takes every step.
+  await page.clock.install();
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 200);
+  });
+  await page.goto('/');
+  const result = page.locator('#result');
+  const start = page.locator('#start-wave');
+
+  for (let wave = 1; wave <= 3; wave++) {
+    await expect(start).toBeEnabled();
+    await expect(result).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#wave')).toHaveText(`${wave} / 10`);
+    await page.clock.runFor(20_000);
+  }
+
+  await expect(result).toContainText('The dinos got through.');
+  await expect(page.locator('#lives')).toHaveText('0');
+  await page.locator('#restart').click();
+  await expect(result).toBeHidden();
+  await expect(page.locator('#lives')).toHaveText('20');
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+  await expect(start).toBeEnabled();
 });
