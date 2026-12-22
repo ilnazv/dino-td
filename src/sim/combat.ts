@@ -19,6 +19,9 @@ export function fireTowers(world: World): void {
       case 'spear':
         throwSpear(world, tower, tower.def);
         break;
+      case 'tar':
+        // Never fires: it slows enemies as they move.
+        break;
     }
   }
   removeDefeated(world);

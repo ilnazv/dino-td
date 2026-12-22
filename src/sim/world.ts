@@ -1,5 +1,5 @@
 import { ageShots, fireTowers } from './combat';
-import { pathLength, pathTiles, tileKey } from './path';
+import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { createRng, type Rng } from './rng';
 import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
@@ -10,7 +10,10 @@ const SPEED_VARIATION = 0.1;
 export interface Enemy {
   readonly id: number;
   readonly def: EnemyDef;
+  /** Tiles per second when nothing slows it. */
   readonly speed: number;
+  /** Speed lost to tar in the latest step, in percent. */
+  slowPercent: number;
   health: number;
   /** Tiles travelled along the path. */
   distance: number;
@@ -209,6 +212,7 @@ function spawnDueEnemies(world: World): void {
       id: world.nextEnemyId++,
       def,
       speed: def.speed * variation,
+      slowPercent: 0,
       health: def.health,
       distance: 0,
       previousDistance: 0,
@@ -219,8 +223,19 @@ function spawnDueEnemies(world: World): void {
 function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
-    enemy.distance += enemy.speed * STEP_SECONDS;
+    enemy.slowPercent = strongestSlow(world, enemy);
+    enemy.distance += enemy.speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
   }
+}
+
+function strongestSlow(world: World, enemy: Enemy): number {
+  const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  let strongest = 0;
+  for (const { def, tile } of world.towers) {
+    if (def.kind !== 'tar' || Math.hypot(x - tile.x, y - tile.y) > def.range) continue;
+    strongest = Math.max(strongest, def.slowPercent);
+  }
+  return strongest;
 }
 
 function removeEscaped(world: World): void {

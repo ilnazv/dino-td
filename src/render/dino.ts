@@ -1,18 +1,23 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
+import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
 import type { EnemyKind } from '../sim/types';
 
 type Triple = readonly [number, number, number];
 /** Which of the look's two colours to use, then the box's size and centre. */
 type Part = readonly ['skin' | 'dark', Triple, Triple];
 
+type Paint = Readonly<Record<Part[0], MeshStandardMaterial>>;
+
 interface Look {
-  readonly skin: MeshStandardMaterial;
-  readonly dark: MeshStandardMaterial;
+  readonly clean: Paint;
+  readonly tarred: Paint;
   readonly scale: number;
   readonly parts: readonly Part[];
 }
 
 const box = new BoxGeometry(1, 1, 1);
+const tar = new Color(0x1d1822);
+/** How much of a slowed dino's colour is tar. */
+const TAR_COVER = 0.75;
 
 const twoLegged: readonly Part[] = [
   ['skin', [0.5, 0.28, 0.26], [0, 0.42, 0]],
@@ -47,7 +52,7 @@ export function createDino(kind: EnemyKind): Group {
   const look = looks[kind];
   const dino = new Group();
   for (const [material, size, position] of look.parts) {
-    const mesh = new Mesh(box, look[material]);
+    const mesh = new Mesh(box, look.clean[material]);
     mesh.scale.set(...size);
     mesh.position.set(...position);
     mesh.castShadow = true;
@@ -57,11 +62,24 @@ export function createDino(kind: EnemyKind): Group {
   return dino;
 }
 
+/** Covers a dino in tar while it is slowed. All dinos of a kind share their materials. */
+export function paintDino(dino: Group, kind: EnemyKind, slowed: boolean): void {
+  const { clean, tarred, parts } = looks[kind];
+  const paint = slowed ? tarred : clean;
+  parts.forEach(([material], i) => {
+    const mesh = dino.children[i];
+    if (mesh instanceof Mesh) mesh.material = paint[material];
+  });
+}
+
 function createLook(skin: number, dark: number, scale: number, parts: readonly Part[]): Look {
-  return {
-    skin: new MeshStandardMaterial({ color: skin, flatShading: true }),
-    dark: new MeshStandardMaterial({ color: dark, flatShading: true }),
-    scale,
-    parts,
-  };
+  const paint = (cover: number): Paint => ({
+    skin: createMaterial(skin, cover),
+    dark: createMaterial(dark, cover),
+  });
+  return { clean: paint(0), tarred: paint(TAR_COVER), scale, parts };
+}
+
+function createMaterial(color: number, cover: number): MeshStandardMaterial {
+  return new MeshStandardMaterial({ color: new Color(color).lerp(tar, cover), flatShading: true });
 }

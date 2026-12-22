@@ -58,7 +58,8 @@ better.
 | Enter              | Start the next wave    | Yes   |
 | Space              | Pause or resume        | Yes   |
 | 1                  | Pick the spear thrower | Yes   |
-| 2, 3               | Pick the other towers  | No    |
+| 2                  | Pick the catapult      | No    |
+| 3                  | Pick the tar sprayer   | Yes   |
 
 ## Open questions
 

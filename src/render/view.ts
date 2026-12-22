@@ -24,7 +24,7 @@ import {
 import { pathTiles, pointAt, tileKey } from '../sim/path';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt, type World } from '../sim/world';
-import { createDino } from './dino';
+import { createDino, paintDino } from './dino';
 import { HealthBar } from './healthBar';
 import { createShot, placeShot } from './shot';
 import { createTower } from './tower';
@@ -196,6 +196,7 @@ export class GameView {
       const point = pointAt(this.map.path, distance);
       dino.model.position.set(point.x, 0, point.y);
       dino.model.rotation.y = -point.heading;
+      paintDino(dino.model, enemy.def.kind, enemy.slowPercent > 0);
       dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
     }
     for (const id of this.dinos.keys()) {

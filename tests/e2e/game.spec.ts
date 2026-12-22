@@ -74,6 +74,20 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('a tar sprayer can be picked with its button and built for 75', async ({ page }) => {
+  await page.goto('/');
+  const sprayer = page.getByRole('button', { name: /Tar sprayer/ });
+  await sprayer.click();
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#game').click();
+  await expect(page.locator('#money')).toHaveText('75');
+
+  await page.keyboard.press('Escape');
+  await page.locator('#game').click();
+  await expect(page.locator('#tower-panel')).toContainText('Tar sprayer');
+  await expect(page.locator('#tower-panel')).toContainText('Range: 2 tiles');
+});
+
 test('a tower can be selected and sold', async ({ page }) => {
   await page.goto('/');
   const canvas = page.locator('#game');
