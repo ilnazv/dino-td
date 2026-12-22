@@ -1,6 +1,6 @@
-import type { TowerDef } from '../sim/types';
+import type { SpearDef, TowerDef } from '../sim/types';
 
-export const spearThrower: TowerDef = {
+export const spearThrower: SpearDef = {
   kind: 'spear',
   name: 'Spear thrower',
   cost: 50,

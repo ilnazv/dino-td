@@ -1,5 +1,6 @@
 import { pointAt } from './path';
 import { toSteps } from './time';
+import type { SpearDef } from './types';
 import type { Enemy, Tower, World } from './world';
 
 /** How long a shot is seen flying. */
@@ -14,15 +15,23 @@ export function ageShots(world: World): void {
 /** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
 export function fireTowers(world: World): void {
   for (const tower of world.towers) {
-    if (tower.cooldown > 0) tower.cooldown--;
-    if (tower.cooldown > 0) continue;
-    const target = findTarget(world, tower);
-    if (!target) continue;
-    hit(target, tower.def.damage);
-    addShot(world, tower, target);
-    tower.cooldown = toSteps(1 / tower.def.shotsPerSecond);
+    switch (tower.def.kind) {
+      case 'spear':
+        throwSpear(world, tower, tower.def);
+        break;
+    }
   }
   removeDefeated(world);
+}
+
+function throwSpear(world: World, tower: Tower, def: SpearDef): void {
+  if (tower.cooldown > 0) tower.cooldown--;
+  if (tower.cooldown > 0) return;
+  const target = findTarget(world, tower);
+  if (!target) return;
+  hit(target, def.damage);
+  addShot(world, tower, target);
+  tower.cooldown = toSteps(1 / def.shotsPerSecond);
 }
 
 /** The living enemy in range that is furthest along the path. */
