@@ -29,7 +29,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
 | Compy       | Swarm, in tight groups of 6 to 10 | 20     | 2.2             | 0     | 3      | 1          |
 | Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 8      | 1          |
-| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 20     | 3          |
+| Triceratops | Tank, shrugs off small hits       | 250    | 1               | 8     | 20     | 3          |
 
 Armor is subtracted from every hit.
 

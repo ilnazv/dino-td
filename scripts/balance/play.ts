@@ -1,0 +1,87 @@
+import { pointAt } from '../../src/sim/path';
+import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
+import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+
+/** A way to play: which towers to buy, in order. When the list runs out, it starts again. */
+export interface Plan {
+  readonly name: string;
+  readonly buy: readonly TowerDef[];
+}
+
+export interface Result {
+  readonly won: boolean;
+  readonly lives: number;
+  /** The last wave that was started. */
+  readonly wave: number;
+  readonly towers: number;
+}
+
+/** Plays a whole level, building the next tower of the plan as soon as there is money for it. */
+export function play(level: LevelDef, plan: Plan, seed: number): Result {
+  const world = createWorld(level, seed);
+  let queue: readonly TowerDef[] = [];
+  let useful = plan.buy;
+  const buy = () => {
+    while (useful.length > 0) {
+      if (queue.length === 0) queue = useful;
+      const [tower, ...rest] = queue;
+      if (!tower || world.money < tower.cost) return;
+      queue = rest;
+      const tile = bestTile(world, tower);
+      if (tile) applyCommand(world, { type: 'buildTower', tower, tile });
+      // Nowhere left where this kind would help, so stop buying it.
+      else useful = useful.filter((other) => other !== tower);
+    }
+  };
+
+  while (world.status === 'ready' || world.status === 'wave') {
+    if (world.status === 'ready') applyCommand(world, { type: 'startWave' });
+    buy();
+    stepWorld(world);
+  }
+  return {
+    won: world.status === 'won',
+    lives: world.lives,
+    wave: world.wave,
+    towers: world.towers.length,
+  };
+}
+
+/** Attackers go where they cover the most path; tar goes where it helps the most attackers. */
+function bestTile(world: World, tower: TowerDef): Vec2 | null {
+  const { map } = world.level;
+  let best: Vec2 | null = null;
+  let bestScore = 0;
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const tile = { x, y };
+      if (!canBuild(world, tower, tile)) continue;
+      const score = scoreTile(world, tower, tile);
+      if (score > bestScore) [best, bestScore] = [tile, score];
+    }
+  }
+  return best;
+}
+
+function scoreTile(world: World, tower: TowerDef, tile: Vec2): number {
+  let score = 0;
+  for (const point of samplePath(world)) {
+    if (!covers(tower, tile, point)) continue;
+    const covering = world.towers.filter((built) => covers(built.def, built.tile, point));
+    const tarred = covering.some((built) => built.def.kind === 'tar');
+    // The small base value lets a first tar sprayer be placed before any attacker.
+    if (tower.kind === 'tar') score += tarred ? 0 : 0.01 + covering.length;
+    else score += tarred ? 1.5 : 1;
+  }
+  return score;
+}
+
+function covers(tower: TowerDef, tile: Vec2, point: Vec2): boolean {
+  return Math.hypot(point.x - tile.x, point.y - tile.y) <= tower.range;
+}
+
+/** Points along the path, a quarter of a tile apart. */
+function samplePath({ level, pathLength }: World): Vec2[] {
+  const count = Math.floor(pathLength * 4) + 1;
+  return Array.from({ length: count }, (_, i) => pointAt(level.map.path, i / 4));
+}

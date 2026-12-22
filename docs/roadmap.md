@@ -15,14 +15,12 @@ and other numbers are in [game-design.md](game-design.md).
 - Selecting towers to see their name and range, and selling them for 70% of their cost
 - Catapults, whose slow shots hit every dino near where they land
 - Tar sprayers slow dinos in range by 40%, and slowed dinos are covered in tar
+- Ten waves that a mix of towers can win and one kind alone cannot, checked by simulated games
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
-- [ ] A script plays the game with several building plans and reports the result of each.
-- [ ] At least one plan that mixes towers wins.
-- [ ] Building only one kind of tower loses.
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
 ## Later
