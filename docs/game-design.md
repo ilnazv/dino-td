@@ -59,7 +59,7 @@ better.
 | Space              | Pause or resume        | Yes   |
 | 1                  | Pick the spear thrower | Yes   |
 | 2                  | Pick the catapult      | Yes   |
-| 3                  | Pick the tar sprayer   | No    |
+| 3                  | Pick the tar sprayer   | Yes   |
 
 ## Open questions
 

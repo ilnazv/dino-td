@@ -3,7 +3,7 @@
 A tower defense game with dinosaurs, played in the browser.
 
 It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. Spear
-throwers and catapults defeat them for money. Another tower is on the way.
+throwers and catapults defeat them for money, and tar sprayers slow them down.
 
 ## Run it
 
@@ -22,6 +22,7 @@ Then open the address it prints.
 | ------------------ | -------------------- |
 | 1                  | Pick a spear thrower |
 | 2                  | Pick a catapult      |
+| 3                  | Pick a tar sprayer   |
 | Left-click         | Build, or select     |
 | Right-click or Esc | Cancel               |
 | W A S D            | Move the camera      |

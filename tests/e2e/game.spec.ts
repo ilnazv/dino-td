@@ -90,6 +90,25 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
   await expect(money).toHaveText('50');
 });
 
+test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
+  await page.goto('/');
+  const sprayer = page.getByRole('button', { name: '3: Tar sprayer (75)' });
+  await page.keyboard.press('3');
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('3');
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'false');
+
+  await sprayer.click();
+  await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#game').click();
+  await expect(page.locator('#money')).toHaveText('75');
+
+  await page.keyboard.press('Escape');
+  await page.locator('#game').click();
+  await expect(page.locator('#tower-panel')).toContainText('Tar sprayer');
+  await expect(page.locator('#tower-panel')).toContainText('Range: 2 tiles');
+});
+
 test('a tower can be selected and sold', async ({ page }) => {
   await page.goto('/');
   const canvas = page.locator('#game');

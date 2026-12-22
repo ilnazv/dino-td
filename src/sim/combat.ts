@@ -36,6 +36,9 @@ export function fireTowers(world: World): void {
       case 'catapult':
         lobStone(world, tower, tower.def);
         break;
+      case 'tar':
+        // Never fires: it slows enemies as they move.
+        break;
     }
   }
   removeDefeated(world);

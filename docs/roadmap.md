@@ -14,15 +14,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Shots fly from towers to dinos, and damaged dinos show health bars
 - Selecting towers to see their name and range, and selling them for 70% of their cost
 - Catapults, whose slow shots hit every dino near where they land
+- Tar sprayers slow dinos in range by 40%, and slowed dinos are covered in tar
 
 ## Next: first playable version
-
-### 6. Tar sprayer
-
-- [ ] Pressing 3 or clicking its button picks the tar sprayer, which costs 75.
-- [ ] Dinos in range move 40% slower and return to full speed when they leave.
-- [ ] Two tar sprayers over the same tile slow no more than one.
-- [ ] Slowed dinos look different.
 
 ### 7. Balance the ten waves
 

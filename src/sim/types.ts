@@ -52,7 +52,14 @@ export interface CatapultDef extends TowerBase {
   readonly flightTime: number;
 }
 
-export type TowerDef = SpearDef | CatapultDef;
+/** Slows every enemy in range, all the time. */
+export interface TarDef extends TowerBase {
+  readonly kind: 'tar';
+  /** Speed taken away, in whole percent. Slows do not add up: the strongest one applies. */
+  readonly slowPercent: number;
+}
+
+export type TowerDef = SpearDef | CatapultDef | TarDef;
 export type TowerKind = TowerDef['kind'];
 
 /** A run of identical enemies within a wave. */
