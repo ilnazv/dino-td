@@ -42,8 +42,9 @@ tile is under the mouse.
 
 ## What belongs outside the simulation
 
-Camera position, hovered tile and selected tile do not affect the rules, so they stay in `main.ts`
-and the view.
+Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,
+so they stay in `main.ts` and the view. The build preview asks the simulation's `canBuild`, so it always
+agrees with what a click will do.
 
 ## What enforces this
 

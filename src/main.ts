@@ -1,7 +1,8 @@
 import { valleyLevel } from './data/levels';
+import { towers } from './data/towers';
 import { Controls } from './input/controls';
 import { GameView } from './render/view';
-import type { Vec2 } from './sim/types';
+import type { TowerDef, Vec2 } from './sim/types';
 import { applyCommand, createWorld, isRunning, STEP_SECONDS, stepWorld } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -16,26 +17,40 @@ const canvas = getElement('game', HTMLCanvasElement);
 const view = new GameView(canvas, level.map);
 let world = createWorld(level, Date.now());
 let selected: Vec2 | null = null;
+let picked: TowerDef | null = null;
 
 const onStartWave = () => applyCommand(world, { type: 'startWave' });
 const onTogglePause = () => applyCommand(world, { type: 'togglePause' });
-const hud = new Hud({
+/** Picks a tower to place, or puts it back if it was already picked. */
+const onPickTower = (index: number) => {
+  const tower = towers[index];
+  if (!tower || world.status === 'won' || world.status === 'lost') return;
+  picked = picked === tower ? null : tower;
+  selected = null;
+};
+const hud = new Hud(towers, {
+  onPickTower,
   onStartWave,
   onTogglePause,
   onRestart: () => {
     world = createWorld(level, Date.now());
     selected = null;
+    picked = null;
     view.reset();
   },
 });
 const controls = new Controls(canvas, {
   onSelect: (clientX, clientY) => {
-    selected = view.tileAt(clientX, clientY);
+    const tile = view.tileAt(clientX, clientY);
+    if (!picked) selected = tile;
+    else if (tile) applyCommand(world, { type: 'buildTower', tower: picked, tile });
   },
   onCancel: () => {
     selected = null;
+    picked = null;
   },
   onZoom: (factor) => view.zoomBy(factor),
+  onPickTower,
   onStartWave,
   onTogglePause,
 });
@@ -58,8 +73,8 @@ function frame(time: number): void {
 
   const { pointer } = controls;
   const hovered = pointer ? view.tileAt(pointer.clientX, pointer.clientY) : null;
-  view.render(world, unsimulated / STEP_SECONDS, hovered, selected);
-  hud.update(world, selected);
+  view.render(world, unsimulated / STEP_SECONDS, { hovered, selected, picked });
+  hud.update(world, selected, picked);
   requestAnimationFrame(frame);
 }
 
