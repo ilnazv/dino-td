@@ -63,12 +63,12 @@ describe('catapults', () => {
   it('hit everyone within 1 tile of the landing point, less the armor of each', () => {
     // The third one is the target, because those ahead of it are out of range.
     const dinos = [
-      { distance: 4.3, armor: 0, health: 200 },
-      { distance: 4.1, armor: 0, health: 170 },
-      { distance: 3.2, armor: 8, health: 178 },
-      { distance: 2.9, armor: 99, health: 200 },
-      { distance: 2.3, armor: 0, health: 170 },
-      { distance: 2.1, armor: 0, health: 200 },
+      { distance: 4.3, armor: 0, lost: 0 },
+      { distance: 4.1, armor: 0, lost: 30 },
+      { distance: 3.2, armor: 8, lost: 22 },
+      { distance: 2.9, armor: 99, lost: 0 },
+      { distance: 2.3, armor: 0, lost: 30 },
+      { distance: 2.1, armor: 0, lost: 0 },
     ];
     const wave = dinos.flatMap(({ armor }) => alone({ ...still, armor }));
     const world = start(wave, []);
@@ -81,7 +81,7 @@ describe('catapults', () => {
     expect(world.shots).toMatchObject([{ to: { y: 0 } }]);
     expect(world.shots[0]?.to.x).toBeCloseTo(3.2);
     step(world, FLIGHT_STEPS);
-    expect(healths(world)).toEqual(dinos.map(({ health }) => health));
+    expect(healths(world)).toEqual(dinos.map(({ lost }) => still.health - lost));
   });
 
   it('fire once every two seconds', () => {

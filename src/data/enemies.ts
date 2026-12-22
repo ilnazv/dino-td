@@ -24,7 +24,7 @@ export const raptor: EnemyDef = {
 export const triceratops: EnemyDef = {
   kind: 'triceratops',
   speed: 1,
-  health: 200,
+  health: 250,
   armor: 8,
   reward: 20,
   livesLost: 3,

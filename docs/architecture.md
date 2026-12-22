@@ -49,6 +49,13 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 enemies, towers and shots to models by id, adding and removing models as they come and go. It also
 works out which tile or tower is under the mouse.
 
+## Balance
+
+`scripts/balance/` plays whole games on the simulation alone, following fixed building plans, so a game
+takes milliseconds. `npm run balance` reports how each plan does, and `tests/unit/balance.test.ts` fails if
+one kind of tower wins alone or no mix always wins. The plans place towers sensibly but do not sell or
+adapt, so they show which strategies are too strong or too weak, not how hard the game feels.
+
 ## What belongs outside the simulation
 
 Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,

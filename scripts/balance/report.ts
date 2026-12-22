@@ -1,0 +1,22 @@
+import { valleyLevel } from '../../src/data/levels';
+import { mixedPlans, singleKindPlans } from './plans';
+import { play } from './play';
+
+const SEEDS = 20;
+
+/** Prints how each plan does over several games. Run it with `npm run balance`. */
+export function report(): void {
+  const rows = [...singleKindPlans, ...mixedPlans].map((plan) => {
+    const results = Array.from({ length: SEEDS }, (_, seed) => play(valleyLevel, plan, seed));
+    const average = (value: (result: (typeof results)[number]) => number) =>
+      Math.round((results.reduce((sum, result) => sum + value(result), 0) / SEEDS) * 10) / 10;
+    return {
+      plan: plan.name,
+      won: `${results.filter((result) => result.won).length} of ${SEEDS}`,
+      'lives left': average((result) => result.lives),
+      'last wave': average((result) => result.wave),
+      towers: average((result) => result.towers),
+    };
+  });
+  console.table(rows);
+}
