@@ -13,15 +13,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Spear throwers defeat dinos, which have health and armor and pay rewards
 - Shots fly from towers to dinos, and damaged dinos show health bars
 - Selecting towers to see their name and range, and selling them for 70% of their cost
+- Catapults, whose slow shots hit every dino near where they land
 
 ## Next: first playable version
-
-### 5. Catapult
-
-- [ ] Pressing 2 or clicking its button picks the catapult, which costs 100.
-- [ ] It aims at where the dino is when it fires, and the shot takes time to land.
-- [ ] Every dino within 1 tile of the landing point is hit.
-- [ ] Tests show it hitting a group of compys and missing a raptor running at full speed.
 
 ### 6. Tar sprayer
 

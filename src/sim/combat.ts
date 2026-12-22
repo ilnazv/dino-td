@@ -1,28 +1,66 @@
 import { pointAt } from './path';
 import { toSteps } from './time';
-import type { Enemy, Tower, World } from './world';
+import type { CatapultDef, SpearDef } from './types';
+import type { Enemy, Shot, Splash, Tower, World } from './world';
 
-/** How long a shot is seen flying. */
-const SHOT_SECONDS = 0.15;
+/** How long a spear is seen flying. */
+const SPEAR_SECONDS = 0.15;
+/** How long a splash is seen after landing. */
+const SPLASH_SECONDS = 0.25;
 
-/** Moves shots along and drops those that arrived in an earlier step. */
+/** Moves shots along, lands those that arrive and drops those that have been seen long enough. */
 export function ageShots(world: World): void {
-  for (const shot of world.shots) shot.age++;
-  world.shots = world.shots.filter((shot) => shot.age <= shot.duration);
+  for (const shot of world.shots) {
+    shot.age++;
+    if (shot.splash && shot.age === shot.duration) land(world, shot, shot.splash);
+  }
+  world.shots = world.shots.filter(
+    ({ age, duration, splash }) => age <= duration + (splash ? toSteps(SPLASH_SECONDS) : 0),
+  );
+}
+
+function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
+  for (const enemy of world.enemies) {
+    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    if (Math.hypot(x - to.x, y - to.y) <= radius) hit(enemy, damage);
+  }
 }
 
 /** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
 export function fireTowers(world: World): void {
   for (const tower of world.towers) {
-    if (tower.cooldown > 0) tower.cooldown--;
-    if (tower.cooldown > 0) continue;
-    const target = findTarget(world, tower);
-    if (!target) continue;
-    hit(target, tower.def.damage);
-    addShot(world, tower, target);
-    tower.cooldown = toSteps(1 / tower.def.shotsPerSecond);
+    switch (tower.def.kind) {
+      case 'spear':
+        throwSpear(world, tower, tower.def);
+        break;
+      case 'catapult':
+        lobStone(world, tower, tower.def);
+        break;
+    }
   }
   removeDefeated(world);
+}
+
+function throwSpear(world: World, tower: Tower, def: SpearDef): void {
+  const target = takeAim(world, tower, def.shotsPerSecond);
+  if (!target) return;
+  hit(target, def.damage);
+  addShot(world, tower, target, SPEAR_SECONDS);
+}
+
+function lobStone(world: World, tower: Tower, def: CatapultDef): void {
+  const target = takeAim(world, tower, def.shotsPerSecond);
+  if (!target) return;
+  addShot(world, tower, target, def.flightTime, { damage: def.damage, radius: def.splashRadius });
+}
+
+/** The enemy to shoot at in this step, if the tower is ready and has one in range. */
+function takeAim(world: World, tower: Tower, shotsPerSecond: number): Enemy | null {
+  if (tower.cooldown > 0) tower.cooldown--;
+  if (tower.cooldown > 0) return null;
+  const target = findTarget(world, tower);
+  if (target) tower.cooldown = toSteps(1 / shotsPerSecond);
+  return target;
 }
 
 /** The living enemy in range that is furthest along the path. */
@@ -40,14 +78,21 @@ function hit(enemy: Enemy, damage: number): void {
   enemy.health -= Math.max(0, damage - enemy.def.armor);
 }
 
-function addShot(world: World, tower: Tower, target: Enemy): void {
+function addShot(
+  world: World,
+  tower: Tower,
+  target: Enemy,
+  seconds: number,
+  splash?: Splash,
+): void {
   const { x, y } = pointAt(world.level.map.path, target.distance);
   world.shots.push({
     id: world.nextShotId++,
     from: tower.tile,
     to: { x, y },
     age: 0,
-    duration: toSteps(SHOT_SECONDS),
+    duration: toSteps(seconds),
+    splash,
   });
 }
 

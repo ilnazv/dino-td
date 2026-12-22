@@ -166,10 +166,10 @@ export class GameView {
 
   private updateTowers(world: World): void {
     const standing = new Set<number>();
-    for (const { id, tile } of world.towers) {
+    for (const { id, def, tile } of world.towers) {
       standing.add(id);
       if (this.towers.has(id)) continue;
-      const tower = createTower();
+      const tower = createTower(def.kind);
       tower.position.set(tile.x, 0, tile.y);
       this.towers.set(id, tower);
       this.scene.add(tower);
