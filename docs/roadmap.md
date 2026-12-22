@@ -27,6 +27,7 @@ and other numbers are in [game-design.md](game-design.md).
 
 Split these into pull requests with acceptance criteria before starting them.
 
+- Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - Dino and tower models with animation
 - Sound and music
 - More maps
