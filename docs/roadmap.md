@@ -36,6 +36,7 @@ and other numbers are in [game-design.md](game-design.md).
 - One place for stats: a tower's or dino's numbers in a game come from `src/sim/stats.ts`
 - The game is online at <https://ilnazv.github.io/dino-td/>, updated after each merge that passes the checks
 - One game session class runs a game without a browser, for the page and the balance simulation alike
+- Each level names a theme, such as the jungle with its village, or a plain one for a theme with no look
 
 ## Next: first playable version
 
@@ -60,11 +61,6 @@ otherwise, the game plays and looks exactly as before.
 - [ ] A spear does its damage when it arrives, not when it is thrown. It still never misses.
 - [ ] Towers do not aim at dinos that spears already in the air will defeat.
 - [ ] `npm run balance` gives the same wins as before, and nearly the same lives left.
-
-### 22. Themes
-
-- [ ] The jungle, the village and the ground's colours form one theme, and each level names its theme.
-- [ ] A test draws a level with a second, plain theme.
 
 ### 23. Second renderer
 

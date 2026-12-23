@@ -6,13 +6,14 @@ import {
   MeshLambertMaterial,
   Vector3,
 } from 'three';
-import type { PathPoint } from '../sim/path';
-import type { MapDef } from '../sim/types';
-import type { EnemyView, WorldView } from '../sim/worldView';
-import { type Part, shapeOf } from './bake';
-import type { DinoModel } from './dino';
-import type { Favorite } from './dinos/look';
-import { Burst, DustCloud, type Effects, woodChips } from './effects';
+import type { PathPoint } from '../../../sim/path';
+import type { MapDef } from '../../../sim/types';
+import type { EnemyView, WorldView } from '../../../sim/worldView';
+import { type Part, shapeOf } from '../../bake';
+import type { DinoModel } from '../../dino';
+import type { Favorite } from '../../dinos/look';
+import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
+import type { RoadEnd } from '../look';
 import { besideRoad, exitOf, GROUND_LEVEL } from './jungleLayout';
 import { Raid } from './raid';
 import { type Breakable, breakables, favorites, ground } from './villageParts';
@@ -25,7 +26,7 @@ const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0)
  * The village that the dinos are after, where the road leaves the map. Its damage follows the lives
  * lost: each dino that gets through attacks its share of the things that still stand.
  */
-export class Village {
+export class Village implements RoadEnd {
   readonly model = new Group();
   private readonly buildings = new Mesh(
     new BufferGeometry(),

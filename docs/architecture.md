@@ -27,13 +27,12 @@ and the `Shot` it adds to the world is only there to be drawn. A lobbed shot, su
 carries its splash instead: it damages everyone near its landing point in the step in which it lands, even if
 the tower has been sold. Shots fly in game steps, so they stop when the game is paused.
 
-A `LevelDef` from `src/data/levels.ts` describes a whole game: the map, the waves, the towers on offer, and
-starting money and lives. The simulation reaches every definition through it and has no list of its own, so a
-level with changed numbers plays by them. Dinos, towers and levels have ids. A new dino needs no new type, only
-data, though the renderer still needs a look for its id. The `buildTower` command names a tower by its id,
-and a tower the level does not offer cannot be built. A world's
-`status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
-new world.
+A `LevelDef` from `src/data/levels.ts` describes a whole game: the map, the waves, the towers on offer,
+starting money and lives, and which theme it is drawn in. The simulation reaches every definition through it
+and has no list of its own, so a level with changed numbers plays by them. Dinos, towers and levels have ids.
+A new dino needs no new type, only data, though the renderer still needs a look for its id. The `buildTower`
+command names a tower by its id, and a tower the level does not offer cannot be built. A world's `status`
+moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a new world.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
@@ -123,7 +122,8 @@ that back until the spear arrives. Whenever the health it shows drops, the dino 
 left. A defeated dino is gone from the world by then, so the herd keeps it walking until the spear arrives.
 Dinos that escaped just leave.
 
-`src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
+`src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it, and
+give it the colours of the ground.
 
 ### Adding a dino or tower
 
@@ -140,11 +140,26 @@ A tower, after its numbers in `src/data/towers.ts`:
 
 `tests/unit/looks.test.ts` fails while one in the data has no look.
 
-## Jungle
+## Themes
 
-The jungle around the map is only for show: the simulation knows nothing about it and clicks ignore it.
-`src/render/jungleLayout.ts` decides where plants stand from the map and its id, so a map always gets the
-same jungle, and `src/render/jungle.ts` draws it.
+A `Theme` (`src/render/themes/look.ts`) is how the world around a map looks: the background colour, the colours
+of the map's ground, the scenery, and a `RoadEnd`, which stands where the road leaves the map and takes over
+the dinos that get through. It is only for show: the simulation knows nothing about it and clicks ignore it.
+A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
+theme of `plain.ts`: bare ground, nothing around it, and dinos that walk off and disappear. The light is the
+same in every theme.
+
+To add a theme:
+
+1. `src/render/themes/<id>/theme.ts`: its `Theme`, with what only it uses beside it.
+2. `src/render/themes/index.ts`: add it to the table.
+3. Name it in a level in `src/data/levels.ts`. `tests/unit/themes.test.ts` fails while a level names one that
+   does not exist.
+
+### Jungle
+
+The first theme is in `src/render/themes/jungle/`. `jungleLayout.ts` decides where plants stand from the map
+and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
@@ -156,11 +171,11 @@ same jungle, and `src/render/jungle.ts` draws it.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 
-The village stands where the road leaves the map, also only for show. `src/render/village.ts` builds it with
-the same worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps
-plants off it and from covering it. A dino that reaches the end of the path leaves the simulation at once.
-`Herd` then hands its model to the `Village`, which picks what it attacks and sends it there with a `Raid`
-effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. When
+The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
+worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants
+off it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
+hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
+with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. When
 something breaks, the single mesh of all buildings is built again. The number of things that can break and the
 lives lost decide how much each dino attacks, so any number of lives works.
 

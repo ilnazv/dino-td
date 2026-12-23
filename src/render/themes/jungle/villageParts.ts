@@ -6,8 +6,8 @@ import {
   CylinderGeometry,
   IcosahedronGeometry,
 } from 'three';
-import type { Part } from './bake';
-import type { Favorite } from './dinos/look';
+import type { Part } from '../../bake';
+import type { Favorite } from '../../dinos/look';
 import { VILLAGE } from './jungleLayout';
 
 const WOOD = 0x8a5a34;

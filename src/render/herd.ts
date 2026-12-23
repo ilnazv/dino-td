@@ -8,7 +8,7 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fall } from './fall';
 import { HealthBar } from './healthBar';
-import type { Village } from './village';
+import type { RoadEnd } from './themes/look';
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -37,14 +37,14 @@ export class Herd {
   private readonly path: readonly Vec2[];
   private readonly effects: Effects;
   private readonly facing: Quaternion;
-  private readonly village: Village;
+  private readonly roadEnd: RoadEnd;
 
   /** `facing` is the camera's rotation, for the health bars. */
-  constructor(path: readonly Vec2[], effects: Effects, facing: Quaternion, village: Village) {
+  constructor(path: readonly Vec2[], effects: Effects, facing: Quaternion, roadEnd: RoadEnd) {
     this.path = path;
     this.effects = effects;
     this.facing = facing;
-    this.village = village;
+    this.roadEnd = roadEnd;
   }
 
   /** Moves every dino. `blend` is how far to draw between the previous step (0) and the latest (1). */
@@ -89,7 +89,7 @@ export class Herd {
       if (defeated) {
         this.effects.add(new Fall(body.model, enemy.def.id, id % 2 === 0 ? 1 : -1));
       } else {
-        this.village.enter(body, enemy, distance, world);
+        this.roadEnd.enter(body, enemy, distance, world);
       }
     }
   }
