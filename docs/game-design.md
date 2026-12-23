@@ -37,10 +37,13 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Levels
 
-| Level        | Map     | What is special                                                                  |
-| ------------ | ------- | -------------------------------------------------------------------------------- |
-| 1. Valley    | 14 × 9  | A short path with two bends                                                      |
-| 2. Horseshoe | 12 × 11 | A longer path around a big field, and more triceratops, which spears hardly hurt |
+| Level         | Map     | What is special                                                                                    |
+| ------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| 1. Valley     | 14 × 9  | A short path with two bends                                                                        |
+| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and more triceratops, which spears hardly hurt                   |
+| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and triceratops come closer together                 |
+| 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Herds of triceratops come |
+| 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The biggest herds                  |
 
 ### Dinos
 

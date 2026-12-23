@@ -43,6 +43,7 @@ and other numbers are in [game-design.md](game-design.md).
 - A main menu with Start and a list of won levels, and buttons to restart a game or leave it for the menu
 - Each wave is announced before it starts: how many dinos of each kind, and their stats
 - A second level, Horseshoe, with its own map and waves; tests check the path and balance of every level
+- Three more levels: Switchback, Crossing and Spiral, where paths cross themselves and shadows fit any map
 
 ## Next: first playable version
 
@@ -70,12 +71,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 13. Three more levels
-
-- [ ] Switchback, Crossing and Spiral are in the list and pass the same tests.
-- [ ] On the largest map, shadows reach every tile and the camera can show every corner.
-- [ ] On Crossing and Spiral, dinos walk straight over the places where the path crosses itself.
 
 ### 14. Natural ground
 
