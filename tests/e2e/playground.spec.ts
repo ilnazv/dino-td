@@ -94,3 +94,9 @@ for (const [model, action] of [
     await expectMovement();
   });
 }
+
+test('buttons and panels have the colours of the jungle', async ({ page }) => {
+  await page.goto('/playground.html');
+  await expect(page.locator('#game-camera')).toHaveCSS('background-image', /gradient/);
+  await expect(page.locator('#models')).toHaveCSS('background-color', 'rgba(28, 38, 32, 0.85)');
+});
