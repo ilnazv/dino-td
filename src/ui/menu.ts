@@ -23,12 +23,12 @@ export class Menu {
     this.backButton.addEventListener('click', () => this.back());
   }
 
-  /** Opens the main menu. Only finished levels can be chosen from its list. */
-  open(levels: readonly LevelDef[], isFinished: (level: LevelDef) => boolean): void {
+  /** Opens the main menu. Only unlocked levels can be chosen from its list. */
+  open(levels: readonly LevelDef[], isUnlocked: (level: LevelDef) => boolean): void {
     this.levelList.replaceChildren(
-      ...levels.map((level, index) => this.createLevel(level, index + 1, isFinished(level))),
+      ...levels.map((level, index) => this.createLevel(level, index + 1, isUnlocked(level))),
     );
-    this.levelHint.hidden = levels.some(isFinished);
+    this.levelHint.hidden = levels.every(isUnlocked);
     this.root.hidden = false;
     this.showHome();
     this.start.focus();
@@ -57,11 +57,11 @@ export class Menu {
     (open ?? this.backButton).focus();
   }
 
-  private createLevel(level: LevelDef, number: number, finished: boolean): HTMLLIElement {
+  private createLevel(level: LevelDef, number: number, unlocked: boolean): HTMLLIElement {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = `${number}. ${level.name}${finished ? '' : ' (locked)'}`;
-    button.disabled = !finished;
+    button.textContent = `${number}. ${level.name}${unlocked ? '' : ' (locked)'}`;
+    button.disabled = !unlocked;
     button.addEventListener('click', () => this.handlers.onChooseLevel(level));
     const item = document.createElement('li');
     item.append(button);
