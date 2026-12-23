@@ -242,8 +242,9 @@ never imports it.
 ## Balance
 
 `scripts/balance/` plays whole games on the simulation alone, following fixed building plans. It steps a
-`GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does,
-and `tests/unit/balance.test.ts` fails if one kind of tower wins alone or no mix always wins. The plans place
+`GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does
+on every level, and `tests/unit/balance.test.ts` fails if on any of them one kind of tower wins alone or no mix
+always wins. The plans place
 towers sensibly but do not sell or adapt, so they show which strategies are too strong or too weak, not how
 hard the game feels.
 

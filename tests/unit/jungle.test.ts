@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { levels } from '../../src/data/levels';
 import { valley } from '../../src/data/maps';
 import {
   clearHeight,
@@ -9,23 +10,22 @@ import {
   villageArea,
 } from '../../src/render/themes/jungle/jungleLayout';
 
-const { width, height } = valley;
-
-describe('jungle', () => {
-  const plants = plantJungle(valley);
+describe.each(levels)('jungle around $name', ({ map }) => {
+  const { width, height } = map;
+  const plants = plantJungle(map);
 
   it('is the same every time for one map, and different for another', () => {
-    expect(plantJungle(valley)).toEqual(plants);
-    expect(plantJungle({ ...valley, id: 'other' })).not.toEqual(plants);
+    expect(plantJungle(map)).toEqual(plants);
+    expect(plantJungle({ ...map, id: 'other' })).not.toEqual(plants);
   });
 
   it('never covers a playable tile or the village', () => {
-    expect(plants.filter((plant) => !isClear(valley, plant))).toEqual([]);
+    expect(plants.filter((plant) => !isClear(map, plant))).toEqual([]);
   });
 
   it('surrounds the map with trees, except at the village', () => {
     const tall = plants.filter((plant) => plant.height > 1.5);
-    const village = villageArea(valley);
+    const village = villageArea(map);
     const near = (x: number, z: number) =>
       (x > village.left && x < village.right && z > village.top && z < village.bottom) ||
       tall.some((plant) => Math.hypot(plant.x - x, plant.z - z) < 4);
@@ -40,7 +40,7 @@ describe('jungle', () => {
   });
 
   it('keeps the road free', () => {
-    for (const { x, y } of roadsOut(valley)) {
+    for (const { x, y } of roadsOut(map)) {
       const closest = Math.min(...plants.map((plant) => Math.hypot(plant.x - x, plant.z - y)));
       expect(closest).toBeGreaterThan(0.6);
     }
@@ -48,6 +48,8 @@ describe('jungle', () => {
 });
 
 describe('clearHeight', () => {
+  const { width, height } = valley;
+
   it('limits things in front of the map by their distance, and nothing behind it', () => {
     expect(clearHeight(playableArea(valley), width + 1.5, 4)).toBe(2);
     expect(clearHeight(playableArea(valley), 5, height + 2.5)).toBe(3);

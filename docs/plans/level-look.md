@@ -1,6 +1,6 @@
 # Plan: how the five levels look
 
-**Status:** agreed from pictures on 2026-12-23, and built in pull requests 12 to 18 of the
+**Status:** agreed from pictures on 2026-12-23, and built step by step in the pull requests of the
 [roadmap](../roadmap.md). Once something is built, the code is the truth.
 
 The pictures came from throwaway code on the local branch `prototype/level-look`, which shows one way to draw

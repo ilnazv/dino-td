@@ -11,7 +11,7 @@
 
 ## First playable version
 
-One map, three towers, three dinos, ten waves. The numbers below are starting guesses to tune with
+Three towers, three dinos, and levels of ten waves each. The numbers below are starting guesses to tune with
 simulated games. Once something is built, its numbers live in `src/data/` and that is the truth.
 
 ### Rules
@@ -28,12 +28,19 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Defeated dinos pay money. Escaped dinos cost lives.
 - Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
   lost if they get through, and reward. It closes when the wave starts.
-- The player starts each wave when ready. Compys come first, raptors join from wave 3 and
+- The player starts each wave when ready. In every level compys come first, raptors join from wave 3 and
   triceratops from wave 5.
 - The player wins by surviving every wave and loses when lives run out.
 - Towers go on grass tiles, not on the path. Building while paused is allowed.
 - Selling a tower refunds 70% of its cost.
 - There are no upgrades in this version, so the basics can be balanced first.
+
+### Levels
+
+| Level        | Map     | What is special                                                                  |
+| ------------ | ------- | -------------------------------------------------------------------------------- |
+| 1. Valley    | 14 × 9  | A short path with two bends                                                      |
+| 2. Horseshoe | 12 × 11 | A longer path around a big field, and more triceratops, which spears hardly hurt |
 
 ### Dinos
 

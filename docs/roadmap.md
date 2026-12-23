@@ -42,6 +42,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Spears do their damage when they arrive, and towers leave alone the dinos that spears in the air will defeat
 - A main menu with Start and a list of won levels, and buttons to restart a game or leave it for the menu
 - Each wave is announced before it starts: how many dinos of each kind, and their stats
+- A second level, Horseshoe, with its own map and waves; tests check the path and balance of every level
 
 ## Next: first playable version
 
@@ -69,13 +70,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 12. A second level
-
-- [ ] Horseshoe follows Valley: winning Valley makes Start play it, and the main menu lists both.
-- [ ] It has its own size, path and waves. The jungle and the village fit around it.
-- [ ] A test proves for every level that its path is valid, that a mix of towers can win and that one kind
-      alone cannot.
 
 ### 13. Three more levels
 
