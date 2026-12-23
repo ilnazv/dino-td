@@ -1,16 +1,14 @@
 import {
-  BufferGeometry,
+  type BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
-  Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
-  Mesh,
-  MeshBasicMaterial,
   Vector3,
 } from 'three';
 import type { MapDef } from '../../../sim/types';
-import { bake, type Facets, type Part } from '../../bake';
+import { bake, type Part } from '../../bake';
+import { Blocks } from '../../blocks';
 import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
 import { createJungleFloor, FLOOR } from './jungleFloor';
@@ -19,9 +17,6 @@ import { createUndergrowth } from './smallThings';
 
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
 export const floorColor = bakeLight(FLOOR, new Vector3(0, 1, 0));
-
-/** Three.js skips blocks of jungle that are off the screen. This is their width in tiles. */
-const BLOCK_SIZE = 8;
 
 /** Plants 1 high whose leaves reach 1 from the middle. */
 const shapes: Record<PlantKind, readonly Part[]> = {
@@ -51,34 +46,17 @@ const plantKinds = Object.keys(shapes) as PlantKind[];
 export function createJungle(map: MapDef): Group {
   const jungle = new Group();
   const baked = new Map(plantKinds.map((kind) => [kind, bake(shapes[kind])]));
-  const blocks = new Map<string, Facets>();
+  const blocks = new Blocks();
   // Plants nearest the camera come first, so that what they hide is skipped quickly.
   const plants = plantJungle(map).sort((a, b) => b.x + b.z - a.x - a.z);
   for (const { kind, x, z, height, radius, shade } of plants) {
-    const key = `${Math.floor(x / BLOCK_SIZE)},${Math.floor(z / BLOCK_SIZE)}`;
-    const block = blocks.get(key) ?? { positions: [], colors: [] };
-    blocks.set(key, block);
     const plant = baked.get(kind);
-    if (!plant) continue;
-    for (let i = 0; i < plant.positions.length; i += 3) {
-      const [px = 0, py = 0, pz = 0] = plant.positions.slice(i, i + 3);
-      block.positions.push(x + px * radius, py * height, z + pz * radius);
-    }
-    for (const color of plant.colors) block.colors.push(color * shade);
+    if (plant) blocks.add(plant, { x, z, width: radius, height, tint: shade });
   }
-  const material = new MeshBasicMaterial({ vertexColors: true });
-  for (const { positions, colors } of blocks.values()) {
-    const shape = new BufferGeometry();
-    shape.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    shape.setAttribute('color', new Float32BufferAttribute(colors, 3));
-    jungle.add(new Mesh(shape, material));
-  }
+  jungle.add(...blocks.build());
 
   const floor = createJungleFloor(map, plants);
-  const undergrowth = createUndergrowth(map, dirtRoad(map));
-  // Drawn last, so that no time goes into parts that the map or the trees cover.
-  floor.renderOrder = 1;
-  return jungle.add(floor, undergrowth);
+  return jungle.add(floor, createUndergrowth(map, dirtRoad(map)));
 }
 
 function trunk(height: number, radius: number): BufferGeometry {

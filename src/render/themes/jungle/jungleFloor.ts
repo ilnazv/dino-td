@@ -1,10 +1,11 @@
-import { Color, type Mesh } from 'three';
+import { Color, Group, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
 import type { MapDef } from '../../../sim/types';
 import { patches, smooth } from '../../noise';
+import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
-import { type Area, type Plant, playableArea } from './jungleLayout';
+import { type Area, besideRoad, EXIT_WALK, exitOf, type Plant, playableArea } from './jungleLayout';
 import { addStrokes, groundColor } from './paintedGround';
-import { blend, createPainting, fill, layDown, type Rgb } from './painting';
+import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
 const PLAIN: Rgb = [71, 118, 61];
 /** The colour of the floor where it is no longer painted. */
@@ -12,6 +13,10 @@ export const FLOOR = new Color(0x47763d);
 
 /** Tiles around the map with a painted floor. Trees hide nearly everything further out. */
 const MARGIN = 14;
+/** Tiles around the map, and to each side of the road out of it, where shadows show. */
+const SHADOWS = 2;
+/** Tiles around the map with brush strokes. Further out hardly any would be seen. */
+const STROKES = 8;
 /** Below the map's own ground, which covers it. */
 const LEVEL = -0.006;
 const PIXELS_PER_TILE = 44;
@@ -19,7 +24,7 @@ const SPOTS_PER_TILE = 22;
 const SHADE: Rgb = [18, 42, 20];
 
 /** The floor of the jungle, with a clearing around the map, and the road and the village's yard. */
-export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Mesh {
+export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group {
   const { left, right, top, bottom } = playableArea(map);
   const area = {
     left: left - MARGIN,
@@ -32,7 +37,8 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Mesh {
   if (painting) {
     fill(painting, area, SPOTS_PER_TILE, (x, y) => {
       const out = tilesOutside(map, x, y);
-      if (out === 0) return [...PLAIN, 255];
+      // The map covers this, but not quite at its edge.
+      if (tilesInside(map, x, y) > 0.5) return [...PLAIN, 255];
       const color = groundColor(road, x, y, wildness(out, x, y));
       return [...blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out)), 255];
     });
@@ -43,19 +49,57 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Mesh {
       seed: 170,
       wildAt: (x, y) => {
         const out = tilesOutside(map, x, y);
-        return out === 0 || out > MARGIN - 3 ? null : wildness(out, x, y);
+        return out === 0 || out > STROKES ? null : wildness(out, x, y);
       },
     });
   }
-  const floor = layDown(painting, area);
-  floor.position.y = LEVEL;
+  const texture = toTexture(painting);
+  const floor = new Group();
+  // Where shadows fall, it is lit like the map. The rest has the same light, worked out once.
+  const lit = new MeshLambertMaterial({ map: texture });
+  for (const piece of shadowed(map)) {
+    const mesh = layDown(piece, area, lit);
+    mesh.position.y = LEVEL;
+    mesh.receiveShadow = true;
+    floor.add(mesh);
+  }
+  const color = bakeLight(new Color(0xffffff), new Vector3(0, 1, 0));
+  const rest = layDown(area, area, new MeshBasicMaterial({ map: texture, color }));
+  rest.position.y = 2 * LEVEL;
+  floor.add(rest);
+  // Drawn last, so that no time goes into parts that the map or the trees cover.
+  floor.children.forEach((mesh, i) => {
+    mesh.renderOrder = i + 1;
+  });
   return floor;
+}
+
+/** Around the map, and along the road through the village: where towers and dinos cast shadows. */
+function shadowed(map: MapDef): Area[] {
+  const { left, right, top, bottom } = playableArea(map);
+  const exit = exitOf(map);
+  const [near, far] = [besideRoad(exit, 0, -SHADOWS), besideRoad(exit, EXIT_WALK, SHADOWS)];
+  return [
+    { left: left - SHADOWS, right: right + SHADOWS, top: top - SHADOWS, bottom: bottom + SHADOWS },
+    {
+      left: Math.min(near.x, far.x),
+      right: Math.max(near.x, far.x),
+      top: Math.min(near.y, far.y),
+      bottom: Math.max(near.y, far.y),
+    },
+  ];
 }
 
 /** Tiles between a spot and the map. 0 on the map. */
 export function tilesOutside(map: MapDef, x: number, y: number): number {
   const { left, right, top, bottom } = playableArea(map);
   return Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
+}
+
+/** Tiles between a spot and the nearest edge of the map around it. Negative outside. */
+function tilesInside(map: MapDef, x: number, y: number): number {
+  const { left, right, top, bottom } = playableArea(map);
+  return Math.min(x - left, right - x, y - top, bottom - y);
 }
 
 /** The grass of the map ends within a tile of its edge, sooner here and later there. */

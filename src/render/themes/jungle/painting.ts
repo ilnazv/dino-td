@@ -1,4 +1,11 @@
-import { CanvasTexture, Mesh, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import {
+  CanvasTexture,
+  type Material,
+  Mesh,
+  PlaneGeometry,
+  SRGBColorSpace,
+  type Texture,
+} from 'three';
 import { mix } from '../../noise';
 import type { Area } from './jungleLayout';
 
@@ -14,7 +21,8 @@ export function createPainting(area: Area, pixelsPerTile: number): CanvasRenderi
   const canvas = document.createElement('canvas');
   canvas.width = (area.right - area.left) * pixelsPerTile;
   canvas.height = (area.bottom - area.top) * pixelsPerTile;
-  const context = canvas.getContext('2d');
+  // Kept in normal memory, which is much quicker to hand to WebGL without a graphics card.
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   context?.setTransform(
     pixelsPerTile,
     0,
@@ -50,19 +58,25 @@ export function fill(
   painting.drawImage(layer.canvas, left, top, right - left, bottom - top);
 }
 
-/** Lays a painting on the ground. */
-export function layDown(painting: CanvasRenderingContext2D | null, area: Area): Mesh {
-  const material = new MeshLambertMaterial();
-  if (painting) {
-    material.map = new CanvasTexture(painting.canvas);
-    material.map.colorSpace = SRGBColorSpace;
-    // The camera looks at the ground at an angle, which would blur it.
-    material.map.anisotropy = 4;
+/** A painting to lay on the ground. */
+export function toTexture(painting: CanvasRenderingContext2D | null): Texture | null {
+  if (!painting) return null;
+  const texture = new CanvasTexture(painting.canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+/** Lays the piece of a painting that belongs on `piece` there. The painting covers `area`. */
+export function layDown(piece: Area, area: Area, material: Material): Mesh {
+  const { left, top, right, bottom } = piece;
+  const shape = new PlaneGeometry(right - left, bottom - top)
+    .rotateX(-Math.PI / 2)
+    .translate((left + right) / 2, 0, (top + bottom) / 2);
+  const [corners, uv] = [shape.getAttribute('position'), shape.getAttribute('uv')];
+  for (let i = 0; i < corners.count; i++) {
+    const across = (corners.getX(i) - area.left) / (area.right - area.left);
+    const down = (corners.getZ(i) - area.top) / (area.bottom - area.top);
+    uv.setXY(i, across, 1 - down);
   }
-  const { left, top, right, bottom } = area;
-  const shape = new PlaneGeometry(right - left, bottom - top).rotateX(-Math.PI / 2);
-  const mesh = new Mesh(shape, material);
-  mesh.position.set((left + right) / 2, 0, (top + bottom) / 2);
-  mesh.receiveShadow = true;
-  return mesh;
+  return new Mesh(shape, material);
 }

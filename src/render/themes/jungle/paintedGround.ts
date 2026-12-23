@@ -3,7 +3,7 @@ import type { MapDef } from '../../../sim/types';
 import { noise, patches, rand, smooth } from '../../noise';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { type Area, playableArea } from './jungleLayout';
-import { blend, createPainting, fill, layDown, type Rgb } from './painting';
+import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
 /** From dark to light: grass in the open, and the floor of the jungle. */
 const GRASS: readonly [Rgb, Rgb, Rgb] = [
@@ -35,6 +35,8 @@ const BOARD_SIDE = 0x76a452;
 const BOARD_HEIGHT = 0.4;
 
 const PIXELS_PER_TILE = 72;
+/** The colours below the strokes change slowly, so fewer are worked out. */
+const SPOTS_PER_TILE = 36;
 /** Where every random choice in the painting starts from. */
 const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70 } as const;
 
@@ -47,7 +49,7 @@ export function createPaintedGround(map: MapDef): Group {
   const road = dirtRoad(map);
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
-    fill(painting, area, PIXELS_PER_TILE, (x, y) => [...groundColor(road, x, y), 255]);
+    fill(painting, area, SPOTS_PER_TILE, (x, y) => [...groundColor(road, x, y), 255]);
     addStrokes(painting, area, road, { perTile: 150, width: 0.022, seed: SEED.strokes });
   }
   const board = new Mesh(
@@ -55,7 +57,12 @@ export function createPaintedGround(map: MapDef): Group {
     new MeshLambertMaterial({ color: BOARD_SIDE }),
   );
   board.position.set((map.width - 1) / 2, -BOARD_HEIGHT / 2 - 0.01, (map.height - 1) / 2);
-  return new Group().add(layDown(painting, area), board);
+  const texture = toTexture(painting);
+  // The camera looks at the ground at an angle, which would blur it.
+  if (texture) texture.anisotropy = 4;
+  const top = layDown(area, area, new MeshLambertMaterial({ map: texture }));
+  top.receiveShadow = true;
+  return new Group().add(top, board);
 }
 
 /** The colour below the brush strokes. `wild` goes from 0 in the open to 1 deep in the jungle. */

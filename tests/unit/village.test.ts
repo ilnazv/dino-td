@@ -196,7 +196,7 @@ describe('a dino that got through', () => {
     expect(raid.update(1)).toBe(true);
     expect(position.x).toBeCloseTo(15);
     expect(position.z).toBeCloseTo(3);
-    // The map is a raised board, and it has stepped down from it.
+    // On the ground.
     expect(position.y).toBeCloseTo(0);
     expect(raid.update(EXIT_WALK / 2)).toBe(false);
   });
