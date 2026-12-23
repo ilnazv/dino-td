@@ -1,15 +1,16 @@
 import { Group } from 'three';
+import { DefeatShow } from '../render/defeat';
 import { DinoModel } from '../render/dino';
+import type { Defeat } from '../render/dinos/defeats';
 import { Effects } from '../render/effects';
-import { Fall } from '../render/fall';
 import type { EnemyDef } from '../sim/types';
 import type { Figure } from './modelView';
 
-/** How long it walks before it falls. */
+/** How long it walks before it is defeated. */
 const WALK_SECONDS = 0.7;
 
-/** A dino that walks on the spot, falls and gets up again as a new one. */
-export function createFallLoop({ id, speed }: EnemyDef): Figure {
+/** A dino that walks on the spot, is defeated and comes back as a new one. */
+export function createDefeatLoop({ id, speed }: EnemyDef, defeat: Defeat): Figure {
   const model = new Group();
   const effects = new Effects();
   model.add(effects.model);
@@ -27,7 +28,7 @@ export function createFallLoop({ id, speed }: EnemyDef): Figure {
       walked += seconds;
       dino.walk(walked * speed);
       if (walked < WALK_SECONDS) return;
-      effects.add(new Fall(dino.model, id, side));
+      effects.add(new DefeatShow(dino, defeat, side));
     } else if (effects.model.children.length === 0) {
       side = -side;
       walked = 0;

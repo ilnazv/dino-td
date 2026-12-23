@@ -9,7 +9,9 @@ import {
   Vector3,
 } from 'three';
 import { dinoLook } from './dinos';
+import type { Size } from './dinos/defeats';
 import type { Build, DinoLook, Joint, Leg } from './dinos/look';
+import type { Pose } from './dinos/walks';
 
 /** How long a hit dino flashes, in seconds. */
 const FLASH_SECONDS = 0.1;
@@ -52,6 +54,7 @@ const builds = new Map<DinoLook, Build>();
 export class DinoModel {
   readonly model = new Group();
   readonly look: DinoLook;
+  readonly size: Size;
   private readonly middle: Vector3;
   private readonly body: Group;
   private readonly neck: Group;
@@ -69,6 +72,7 @@ export class DinoModel {
     this.look = dinoLook(id);
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
+    this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
@@ -96,7 +100,7 @@ export class DinoModel {
     this.distance = distance;
     const { scale, walk } = this.look;
     const cycles = (distance * walk.planted) / (2 * walk.reach * scale);
-    this.moveBody(cycles);
+    this.pose(walk.pose(cycles));
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (walk.lands[i] ?? 0), 1));
     });
@@ -124,13 +128,14 @@ export class DinoModel {
     this.walk(this.distance);
   }
 
-  private moveBody(cycles: number): void {
+  /** Bends everything but the legs. */
+  pose(pose: Pose): void {
     const { body, neck, head, jaw, jerk } = this;
-    const pose = this.look.walk.pose(cycles);
     const pitch = (pose.pitch ?? 0) + FLINCH_ANGLE * jerk;
     body.rotation.set(pose.roll ?? 0, pose.yaw ?? 0, pitch);
     // Turns around its middle, not around the ground.
     body.position.copy(this.middle).applyEuler(body.rotation).negate().add(this.middle);
+    body.position.x += pose.x ?? 0;
     body.position.y += pose.y ?? 0;
     body.updateMatrix();
     neck.rotation.set(0, pose.neckYaw ?? 0, (pose.neck ?? 0) + 0.3 * jerk);
@@ -142,6 +147,26 @@ export class DinoModel {
     });
     this.arms.forEach((arm, i) => {
       arm.rotation.z = pose.arms?.[i] ?? 0;
+    });
+  }
+
+  /** Keeps its feet where they are when it stands, and bends its legs to reach them. */
+  stand(): void {
+    for (const leg of this.legs) this.placeFoot(leg, 0, 0, 0);
+  }
+
+  /** Lets its legs hang from the body. Angles are of the thigh, the knee and the foot. */
+  dangle(angles: (leg: number) => readonly [number, number, number]): void {
+    this.legs.forEach(({ leg, hip, thigh, shin, foot }, i) => {
+      const [forward, bend, toes] = angles(i);
+      thigh.position.copy(hip).applyMatrix4(this.body.matrix);
+      thigh.rotation.set(0, 0, forward);
+      shin.rotation.z = -leg.knee * bend;
+      const lower = forward - leg.knee * bend;
+      foot.position.copy(thigh.position);
+      foot.position.x += Math.sin(forward) * leg.thigh + Math.sin(lower) * leg.shin;
+      foot.position.y -= Math.cos(forward) * leg.thigh + Math.cos(lower) * leg.shin;
+      foot.rotation.z = toes;
     });
   }
 
@@ -164,9 +189,14 @@ export class DinoModel {
       const flatten = Math.cos((Math.max(0, share - 0.35) / 0.65) * (Math.PI / 2)) ** 0.8;
       toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
+    this.placeFoot(model, forward * reach, up, toes);
+  }
+
+  /** `forward` and `up` are from where it stands, and `toes` is how far it is tilted. */
+  private placeFoot(model: LegModel, forward: number, up: number, toes: number): void {
     const { hip, stand, ankle } = model.leg;
     const [along, high] = ankle;
-    const x = hip[0] + stand + forward * reach + along * Math.cos(toes) - high * Math.sin(toes);
+    const x = hip[0] + stand + forward + along * Math.cos(toes) - high * Math.sin(toes);
     const y = up + along * Math.sin(toes) + high * Math.cos(toes);
     model.foot.position.set(x, y, hip[2]);
     model.foot.rotation.z = toes;
