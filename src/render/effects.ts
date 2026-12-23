@@ -116,7 +116,7 @@ const PUFFS = 11;
 const PUFF_RADIUS = 0.24;
 const MARK_OPACITY = 0.55;
 const puffShape = new DodecahedronGeometry(PUFF_RADIUS);
-const puffMaterial = new MeshStandardMaterial({ color: 0xe6cfa3, flatShading: true });
+export const puffMaterial = new MeshStandardMaterial({ color: 0xe6cfa3, flatShading: true });
 const markShape = new CircleGeometry(1, 40).rotateX(-Math.PI / 2);
 
 /** Dust thrown up around a landing stone. The mark on the ground is exactly the area that was hit. */

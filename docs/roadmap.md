@@ -58,6 +58,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Raptors are Tiger: orange with dark stripes, red spikes and a big claw on each foot
 - Triceratops are Classic: blue-grey, with three horns and eyes painted on their frill
 - The Playground is online too, at <https://ilnazv.github.io/dino-td/playground.html>
+- Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
 
 ## Next: first playable version
 
@@ -70,12 +71,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 16. Three defeats for each dino
-
-- [ ] Each kind has the three defeats of the plan, and all of them are seen during a game.
-- [ ] The Playground shows each defeat by name.
-- [ ] A test shows that the same game gives each dino the same defeat again.
 
 ### 17. A look for each theme, and three more compies
 

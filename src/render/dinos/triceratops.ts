@@ -1,3 +1,4 @@
+import { bellyUp, bowOut, topple } from './defeats';
 import { disc, horned, studs } from './horned';
 import type { DinoLook } from './look';
 import { both } from './theropod';
@@ -46,7 +47,8 @@ export const triceratopsLook: DinoLook = {
   scale: 1.08,
   build: classic,
   walk: heavyPlod,
-  fall: { tip: 0.6, halfWidth: 0.31 },
+  defeats: [bowOut, bellyUp, topple(0.6)],
+  halfWidth: 0.29,
   healthBar: { width: 1.1, above: 1.4 },
   raid: { favorite: 'huts', carriesOff: false },
 };
