@@ -1,49 +1,52 @@
-import { type Build, boxes, boxJoint, type DinoLook, type Leg } from './look';
+import { disc, horned, studs } from './horned';
+import type { DinoLook } from './look';
+import { both } from './theropod';
 import { heavyPlod } from './walks';
 
-const skin = 0x6f8fa8;
-const dark = 0x3d5468;
-
-function build(): Build {
-  // Its hind knees bend forwards and its front ones backwards.
-  const leg = (x: number, z: number): Leg => ({
-    hip: [x, 0.42, z],
-    thigh: 0.2,
-    shin: 0.19,
-    knee: x < 0 ? 1 : -1,
-    ankle: [-0.07, 0.09],
-    stand: 0.07,
-    shapes: {
-      thigh: boxes([[dark, [0.17, 0.24, 0.14], [0, -0.09, 0]]]),
-      shin: boxes([[dark, [0.13, 0.22, 0.12], [0, -0.09, 0]]]),
-      foot: boxes([[dark, [0.15, 0.1, 0.14], [-0.005, -0.04, 0]]]),
+/** Classic: blue-grey, with eyes painted on its frill. */
+const classic = () =>
+  horned(
+    {
+      back: 0x3f6f93,
+      side: 0x6a9cbb,
+      belly: 0xefe6cc,
+      leg: 0x568aaa,
+      foot: 0x35556e,
+      claw: 0xf5ecd4,
     },
-  });
-  return {
-    body: boxes([[skin, [0.8, 0.42, 0.48], [-0.05, 0.47, 0]]]),
-    middle: 0.5,
-    neck: boxJoint([0.32, 0.52, 0], [skin, [0.2, 0.26, 0.28], [0.38, 0.53, 0]]),
-    head: boxJoint(
-      [0.42, 0.54, 0],
-      [dark, [0.1, 0.56, 0.62], [0.42, 0.64, 0]],
-      [skin, [0.36, 0.22, 0.3], [0.6, 0.54, 0]],
-      [dark, [0.3, 0.06, 0.06], [0.76, 0.71, 0.1]],
-      [dark, [0.3, 0.06, 0.06], [0.76, 0.71, -0.1]],
-    ),
-    jaw: boxJoint([0.47, 0.42, 0], [dark, [0.28, 0.07, 0.24], [0.6, 0.4, 0]]),
-    tail: [
-      boxJoint([-0.42, 0.5, 0], [skin, [0.2, 0.16, 0.16], [-0.5, 0.47, 0]]),
-      boxJoint([-0.57, 0.47, 0], [skin, [0.2, 0.11, 0.11], [-0.65, 0.45, 0]]),
-    ],
-    legs: [leg(-0.3, 0.14), leg(0.22, 0.14), leg(-0.3, -0.14), leg(0.22, -0.14)],
-  };
-}
+    { radius: 0.44, bands: [0x6a9cbb, 0xf3a43a, 0xd9563a], under: 0x3f6f93 },
+    { brow: 1, nose: 1, color: 0xefdfb8, tip: 0xfffaf0 },
+    { iris: 0xffd55a, lid: 0x3f6f93, angry: 0.2 },
+    ({ body, head, thighs, tailAt, tubes, onFrill }) => {
+      const dark = 0x2c5373;
+      [0.2, 0.36, 0.52, 0.68, 0.84].forEach((t, i) => {
+        tubes.body.stripe(body, t, 0.08, i % 2 ? 1.6 : 1.2, dark);
+      });
+      for (const t of [0.15, 0.32, 0.55, 0.74]) tubes.tail.stripe(tailAt(t), t, 0.06, 1.7, dark);
+      // Eyes painted on the frill, to scare.
+      for (const side of both) {
+        disc(head, onFrill, side * 0.62, 0.62, 0.1, 0xfff1d0, 0.03);
+        disc(head, onFrill, side * 0.62, 0.62, 0.066, 0x2f7fa6, 0.036);
+        disc(head, onFrill, side * 0.62, 0.62, 0.032, 0x1b2430, 0.042);
+        disc(head, onFrill, side * 1.45, 0.66, 0.055, 0xfff1d0, 0.03);
+        for (const thigh of thighs) tubes.leg.stripe(thigh, 0.45, 0.045, 0.8, dark, side * 1.5);
+      }
+      studs(head, onFrill, 11, 0.075, 0xefdfb8, 0xfffaf0);
+      tubes.body.crest(
+        body,
+        { from: 0.14, until: 0.86, count: 7, width: 0.1, lean: 0.4, thick: 0.6 },
+        () => 0.05,
+        0xefdfb8,
+        0xfffaf0,
+      );
+    },
+  );
 
 export const triceratopsLook: DinoLook = {
-  scale: 1.1,
-  build,
+  scale: 1.08,
+  build: classic,
   walk: heavyPlod,
-  fall: { tip: 0.6, halfWidth: 0.28 },
-  healthBar: { width: 1.1, above: 1.35 },
+  fall: { tip: 0.6, halfWidth: 0.31 },
+  healthBar: { width: 1.1, above: 1.4 },
   raid: { favorite: 'huts', carriesOff: false },
 };

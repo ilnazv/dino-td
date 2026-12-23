@@ -5,7 +5,7 @@ import { type Ring, Sculpt, Tube, v } from './sculpt';
 /** The left and the right side. */
 export const both = [1, -1] as const;
 
-const MOUTH = 0xb8485a;
+export const MOUTH = 0xb8485a;
 
 /** Its colours. */
 export interface Skin {
