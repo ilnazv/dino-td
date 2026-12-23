@@ -1,5 +1,6 @@
 import { Group } from 'three';
 import type { TowerKind } from '../sim/types';
+import { Catapult } from './catapult';
 import { addParts, copper, type Part, stone, tar, wood } from './parts';
 import { SpearThrower } from './spearThrower';
 
@@ -12,23 +13,11 @@ export interface TowerModel {
   fire(heading: number): void;
 }
 
-/** The parts of each tower that stand still. */
-const parts: Record<TowerKind, readonly Part[]> = {
+/** The parts that stand still. A catapult turns as a whole, so it has none. */
+const bases: Record<Exclude<TowerKind, 'catapult'>, readonly Part[]> = {
   spear: [
     [stone, [0.72, 0.24, 0.72], [0, 0.12, 0]],
     [wood, [0.34, 0.6, 0.34], [0, 0.54, 0]],
-  ],
-  catapult: [
-    [wood, [0.86, 0.14, 0.14], [0, 0.15, 0.3]],
-    [wood, [0.86, 0.14, 0.14], [0, 0.15, -0.3]],
-    [wood, [0.14, 0.12, 0.6], [-0.3, 0.15, 0]],
-    [wood, [0.14, 0.6, 0.12], [0.14, 0.5, 0.3]],
-    [wood, [0.14, 0.6, 0.12], [0.14, 0.5, -0.3]],
-    [wood, [0.1, 0.1, 0.6], [0.14, 0.74, 0]],
-    [wood, [0.84, 0.08, 0.1], [-0.08, 0.83, 0]],
-    [wood, [0.32, 0.08, 0.32], [-0.36, 0.9, 0]],
-    [stone, [0.2, 0.2, 0.2], [-0.36, 1.02, 0]],
-    [stone, [0.24, 0.3, 0.3], [0.38, 0.72, 0]],
   ],
   // A copper vat of tar with a spout on every side.
   tar: [
@@ -44,8 +33,9 @@ const parts: Record<TowerKind, readonly Part[]> = {
 
 /** A tower built from boxes. It aims along +x at first and stands on y = 0. */
 export function createTower(kind: TowerKind): TowerModel {
+  if (kind === 'catapult') return new Catapult();
   const model = new Group();
-  addParts(model, parts[kind]);
+  addParts(model, bases[kind]);
   if (kind === 'spear') return new SpearThrower(model);
   return { model, update: () => {}, fire: () => {} };
 }

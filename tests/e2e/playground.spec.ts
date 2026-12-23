@@ -64,6 +64,7 @@ test('a broken address still shows a model', async ({ page }) => {
 for (const [model, action] of [
   ['raptor', 'Walk'],
   ['spear', 'Fire'],
+  ['catapult', 'Fire'],
 ] as const) {
   test(`${model}: ${action} moves it until told to stop`, async ({ page }) => {
     await page.goto(`/playground.html?show=${model}`);
@@ -93,6 +94,6 @@ for (const [model, action] of [
 }
 
 test('a model that cannot move has its button switched off', async ({ page }) => {
-  await page.goto('/playground.html?show=catapult&move=1');
+  await page.goto('/playground.html?show=tar&move=1');
   await expect(page.getByRole('button', { name: 'Fire' })).toBeDisabled();
 });

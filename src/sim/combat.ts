@@ -5,18 +5,14 @@ import type { Enemy, Shot, Splash, Tower, World } from './world';
 
 /** How long a spear is seen flying. */
 export const SPEAR_SECONDS = 0.15;
-/** How long a splash is seen after landing. */
-const SPLASH_SECONDS = 0.25;
 
-/** Moves shots along, lands those that arrive and drops those that have been seen long enough. */
+/** Moves shots along, and lands those that arrive. They are gone in the step after that. */
 export function ageShots(world: World): void {
   for (const shot of world.shots) {
     shot.age++;
     if (shot.splash && shot.age === shot.duration) land(world, shot, shot.splash);
   }
-  world.shots = world.shots.filter(
-    ({ age, duration, splash }) => age <= duration + (splash ? toSteps(SPLASH_SECONDS) : 0),
-  );
+  world.shots = world.shots.filter(({ age, duration }) => age <= duration);
 }
 
 function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
