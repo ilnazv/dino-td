@@ -27,7 +27,7 @@ interface Action {
 
 const dinos: readonly Exhibit[] = enemies.map((def) => ({
   id: def.id,
-  label: def.id.charAt(0).toUpperCase() + def.id.slice(1),
+  label: def.name,
   actions: [
     { name: 'Walk', create: () => createWalker(def) },
     { name: 'Hit', create: () => createHitLoop(def) },

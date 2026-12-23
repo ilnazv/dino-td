@@ -3,6 +3,7 @@ import type { TowerDef, Vec2 } from '../sim/types';
 import { salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
+import { WaveAnnouncement } from './waveAnnouncement';
 
 export interface HudHandlers {
   onPickTower(index: number): void;
@@ -29,6 +30,7 @@ export class Hud {
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
+  private readonly announcement = new WaveAnnouncement();
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
     TowerDef,
@@ -85,6 +87,7 @@ export class Hud {
       const pressed = String(tower === picked);
       if (button.ariaPressed !== pressed) button.ariaPressed = pressed;
     }
+    this.announcement.update(world);
     this.updateTowerPanel(world, selected, over);
     if (over) {
       setText(
