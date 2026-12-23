@@ -1,18 +1,13 @@
 import {
-  BoxGeometry,
   Color,
   DirectionalLight,
   HemisphereLight,
-  InstancedMesh,
-  Matrix4,
-  MeshStandardMaterial,
+  type Object3D,
   Scene,
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { pathTiles, tileKey } from '../sim/path';
 import type { MapDef } from '../sim/types';
-import type { GroundColors } from './themes/look';
 
 /** From the point the game's camera looks at to the camera. Only its direction shows. */
 export const GAME_CAMERA_OFFSET = new Vector3(20, 20, 20);
@@ -29,8 +24,8 @@ export interface Stage {
   readonly centre: Vector3;
 }
 
-/** The ground, sky and light that the game and the Playground share, so both look the same. */
-export function createStage(canvas: HTMLCanvasElement, map: MapDef, colors: GroundColors): Stage {
+/** The sky and light that the game and the Playground share, so both look the same. */
+export function createStage(canvas: HTMLCanvasElement, map: MapDef, ground: Object3D): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: hasGraphicsCard() });
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
@@ -39,7 +34,7 @@ export function createStage(canvas: HTMLCanvasElement, map: MapDef, colors: Grou
   scene.add(
     new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity),
     createSun(centre, map),
-    createGround(map, colors),
+    ground,
   );
   return { renderer, scene, centre };
 }
@@ -80,29 +75,6 @@ export function bakeLight(surface: Color, normal: Vector3): Color {
   const facing = Math.max(0, normal.dot(SUN.offset.clone().normalize()));
   light.add(SUN.color.clone().multiplyScalar(SUN.intensity * facing));
   return light.multiply(surface).multiplyScalar(1 / Math.PI);
-}
-
-function createGround(map: MapDef, colors: GroundColors): InstancedMesh {
-  const height = 0.4;
-  const tiles = new InstancedMesh(
-    new BoxGeometry(1, height, 1),
-    new MeshStandardMaterial(),
-    map.width * map.height,
-  );
-  const onPath = pathTiles(map.path);
-  const grass = [new Color(colors.grass[0]), new Color(colors.grass[1])] as const;
-  const dirt = new Color(colors.path);
-  const matrix = new Matrix4();
-  for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) {
-      const index = y * map.width + x;
-      const grassShade = (x + y) % 2 === 0 ? grass[0] : grass[1];
-      tiles.setMatrixAt(index, matrix.makeTranslation(x, -height / 2, y));
-      tiles.setColorAt(index, onPath.has(tileKey({ x, y })) ? dirt : grassShade);
-    }
-  }
-  tiles.receiveShadow = true;
-  return tiles;
 }
 
 /** Casts shadows on the whole map, and a little past its edges. */

@@ -25,6 +25,7 @@ import type { LevelDef, MapDef, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
+import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { Pointing, Renderer } from './renderer';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
@@ -58,6 +59,7 @@ export class GameView implements Renderer {
   private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
+  private readonly grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
   private readonly herd: Herd;
@@ -72,7 +74,7 @@ export class GameView implements Renderer {
     // Sized here, so that the canvas fills its host on any page.
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.append(this.canvas);
-    const { renderer, scene, centre } = createStage(this.canvas, map, look.ground);
+    const { renderer, scene, centre } = createStage(this.canvas, map, look.createGround(map));
     this.renderer = renderer;
     this.scene = scene;
     this.cameraTarget = centre.clone();
@@ -80,8 +82,10 @@ export class GameView implements Renderer {
     this.camera.far = 100;
 
     this.scene.background = look.background;
+    this.grid = createGrid(map);
     this.scene.add(
       look.createScenery(map),
+      this.grid,
       this.hoverMarker,
       this.selectionMarker,
       this.rangeMarker,
@@ -174,6 +178,7 @@ export class GameView implements Renderer {
   }
 
   private updateMarkers(world: WorldView, { hovered, selected, picked }: Pointing): void {
+    this.grid.visible = picked !== null;
     placeMarker(this.hoverMarker, hovered);
     placeMarker(this.selectionMarker, selected);
     const tower = selected && towerAt(world, selected);

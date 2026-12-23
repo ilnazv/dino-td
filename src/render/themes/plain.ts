@@ -1,5 +1,6 @@
-import { Color, Group } from 'three';
-import { pathLength, pointAt } from '../../sim/path';
+import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, MeshStandardMaterial } from 'three';
+import { pathLength, pathTiles, pointAt, tileKey } from '../../sim/path';
+import type { MapDef } from '../../sim/types';
 import type { Theme } from './look';
 
 /** Tiles that a dino that got through walks on before it disappears. */
@@ -8,7 +9,7 @@ const WALK_OFF = 2;
 /** Bare ground with nothing around it, for a level whose theme has no look of its own yet. */
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
-  ground: { grass: [0xa9aba6, 0x9fa19c], path: 0xd6d1c4 },
+  createGround: createTiles,
   createScenery: () => new Group(),
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));
@@ -33,3 +34,27 @@ export const plainTheme: Theme = {
     };
   },
 };
+
+/** One block for each tile, in two shades of grey, with a lighter path. */
+function createTiles(map: MapDef): InstancedMesh {
+  const height = 0.4;
+  const tiles = new InstancedMesh(
+    new BoxGeometry(1, height, 1),
+    new MeshStandardMaterial(),
+    map.width * map.height,
+  );
+  const onPath = pathTiles(map.path);
+  const shades = [new Color(0xa9aba6), new Color(0x9fa19c)] as const;
+  const path = new Color(0xd6d1c4);
+  const matrix = new Matrix4();
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const index = y * map.width + x;
+      const shade = (x + y) % 2 === 0 ? shades[0] : shades[1];
+      tiles.setMatrixAt(index, matrix.makeTranslation(x, -height / 2, y));
+      tiles.setColorAt(index, onPath.has(tileKey({ x, y })) ? path : shade);
+    }
+  }
+  tiles.receiveShadow = true;
+  return tiles;
+}

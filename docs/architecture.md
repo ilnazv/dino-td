@@ -162,8 +162,8 @@ it sprays while the simulation finds it a target.
 `src/render/herd.ts` draws the dinos. Whenever one's health drops, it flinches. When the world drops one, it
 falls if it has no health left. Dinos that escaped just leave.
 
-`src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it, and
-give it the colours of the ground.
+`src/render/stage.ts` makes the sky, sun and shadows. The game and the Playground both use it, and give it
+the ground of a theme.
 
 ### Adding a dino or tower
 
@@ -182,11 +182,11 @@ A tower, after its numbers in `src/data/towers.ts`:
 
 ## Themes
 
-A `Theme` (`src/render/themes/look.ts`) is how the world around a map looks: the background colour, the colours
-of the map's ground, the scenery, and a `RoadEnd`, which stands where the road leaves the map and takes over
+A `Theme` (`src/render/themes/look.ts`) is how a map and the world around it look: the background colour, the
+map's ground, the scenery, and a `RoadEnd`, which stands where the road leaves the map and takes over
 the dinos that get through. It is only for show: the simulation knows nothing about it and clicks ignore it.
 A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
-theme of `plain.ts`: bare ground, nothing around it, and dinos that walk off and disappear. The light is the
+theme of `plain.ts`: grey tiles, nothing around them, and dinos that walk off and disappear. The light is the
 same in every theme.
 
 To add a theme:
@@ -203,6 +203,10 @@ To add a theme:
 The first theme is in `src/render/themes/jungle/`. `jungleLayout.ts` decides where plants stand from the map
 and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 
+- `paintedGround.ts` paints the grass and the road once, when a level opens, on a canvas that covers the map.
+  Tiles play no part in it. `dirtRoad.ts` works out the road's shape from the path, with round corners that
+  dinos still stay on, though they turn sharply. All chance comes from `src/render/noise.ts`, which always
+  gives the same numbers for the same place.
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
   around the map must stay below it.
