@@ -121,6 +121,12 @@ export class Tube {
     this.length = length;
   }
 
+  /** The same shape a little thicker, to draw something over part of it. */
+  thicker(by: number): Tube {
+    const rings = this.rings.map(([x, y, high, wide]): Ring => [x, y, high + by, wide + by]);
+    return new Tube(rings, { backwards: this.flip < 0, z: this.z, boxy: this.boxy });
+  }
+
   /** A smooth curve through all rings. */
   private ring(t: number): Ring {
     const last = this.rings.length - 1;

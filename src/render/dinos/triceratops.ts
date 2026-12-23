@@ -1,6 +1,6 @@
 import { bellyUp, bowOut, topple } from './defeats';
 import { disc, horned, studs } from './horned';
-import type { DinoLook } from './look';
+import type { DinoLooks } from './look';
 import { both } from './theropod';
 import { heavyPlod } from './walks';
 
@@ -43,12 +43,14 @@ const classic = () =>
     },
   );
 
-export const triceratopsLook: DinoLook = {
+const triceratops = {
   scale: 1.08,
-  build: classic,
-  walk: heavyPlod,
   defeats: [bowOut, bellyUp, topple(0.6)],
   halfWidth: 0.29,
   healthBar: { width: 1.1, above: 1.4 },
   raid: { favorite: 'huts', carriesOff: false },
-};
+} as const;
+
+export const triceratopsLooks: DinoLooks = [
+  { ...triceratops, name: 'Classic', build: classic, walk: heavyPlod },
+];

@@ -60,6 +60,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Playground is online too, at <https://ilnazv.github.io/dino-td/playground.html>
 - The balance command plays as four players, from beginner to expert, and compares their wins with targets
 - Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
+- A theme chooses the look of each kind of dino, and compies have three more: Jungle chick, Gecko and Bandit
 
 ## Next: first playable version
 
@@ -89,12 +90,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 17. A look for each theme, and three more compies
-
-- [ ] A theme names the look of each dino. A test shows that all dinos of a kind on a map have the same look.
-- [ ] The jungle, and a theme that names no looks, have Sunny, Tiger and Classic.
-- [ ] The Playground has a button for each look, and shows Jungle chick, Gecko and Bandit with their own walks.
 
 ### 18. Three more raptors
 

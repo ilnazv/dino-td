@@ -68,8 +68,9 @@ export class DinoModel {
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
 
-  constructor(id: string) {
-    this.look = dinoLook(id);
+  /** `look` is the name of one of its looks. */
+  constructor(id: string, look?: string) {
+    this.look = dinoLook(id, look);
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
     this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
@@ -139,7 +140,7 @@ export class DinoModel {
     body.position.y += pose.y ?? 0;
     body.updateMatrix();
     neck.rotation.set(0, pose.neckYaw ?? 0, (pose.neck ?? 0) + 0.3 * jerk);
-    head.rotation.set(pose.headRoll ?? 0, 0, (pose.head ?? 0) + 0.25 * jerk);
+    head.rotation.set(pose.headRoll ?? 0, pose.headYaw ?? 0, (pose.head ?? 0) + 0.25 * jerk);
     jaw.rotation.z = -Math.max(pose.jaw ?? 0, 0.55 * jerk);
     this.tail.forEach((part, i) => {
       const [side, up] = pose.tail?.(i) ?? [0, 0];

@@ -8,6 +8,8 @@ export interface CameraState {
 export interface Address {
   /** The id of the model on show. */
   readonly show: string | null;
+  /** The name of its look, unless that is the first one. */
+  readonly look: string | null;
   readonly camera: CameraState;
   /** The name of what the model is doing, or null when it stands still. */
   readonly action: string | null;
@@ -24,6 +26,7 @@ export function readAddress(query: string): Address {
   const tilt = number('tilt');
   return {
     show: params.get('show'),
+    look: params.get('look'),
     camera: {
       angle: turn === null || tilt === null ? null : { turn, tilt },
       zoom: number('zoom') ?? 1,
@@ -32,9 +35,10 @@ export function readAddress(query: string): Address {
   };
 }
 
-export function writeAddress({ show, camera: { angle, zoom }, action }: Address): string {
+export function writeAddress({ show, look, camera: { angle, zoom }, action }: Address): string {
   const params = new URLSearchParams();
   if (show) params.set('show', show);
+  if (look) params.set('look', look);
   if (angle) {
     params.set('turn', angle.turn.toFixed(1));
     params.set('tilt', angle.tilt.toFixed(1));

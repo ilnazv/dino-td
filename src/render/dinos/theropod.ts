@@ -60,7 +60,8 @@ export function shaded({ back, side, belly }: Pick<Skin, 'back' | 'side' | 'bell
 
 export interface Eyes {
   readonly iris: number;
-  readonly lid: number;
+  /** The colour of the brows, if it has any. */
+  readonly lid?: number;
   /** Narrow pupils. */
   readonly cat?: boolean;
   /** How far the brows are tilted, in radians. */
@@ -82,6 +83,7 @@ export function eye(
     to.add(place(pupil, 0.24, 0.2, 0.42), 0x17131c);
     const glint = new IcosahedronGeometry(radius * 0.24, 0);
     to.add(place(glint, 0.46, 0.62, 0.66), 0xffffff);
+    if (lid === undefined) continue;
     const brow = new IcosahedronGeometry(radius * 1.12, 1).scale(1.2, 0.34, 0.6).rotateZ(-angry);
     to.add(place(brow, 0.02, 0.8, -0.38), lid);
   }

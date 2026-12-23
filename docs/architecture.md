@@ -159,7 +159,7 @@ on two legs from its proportions and colours, and `horned.ts` one with horns and
 its own details.
 
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
-`DinoLook` for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a
+list of `DinoLook`s for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a
 `TowerLook` for each tower, which builds its model and shows its shots. The `index.ts` of each folder finds a
 look by id, and gives a grey placeholder for an id that has none.
 
@@ -183,8 +183,8 @@ the ground of a theme.
 
 A dino, after its numbers in `src/data/enemies.ts`:
 
-1. `src/render/dinos/<id>.ts`: its `DinoLook`. A two-legged one can start from
-   `theropod.ts`. Walks are in `walks.ts`, and defeats in `defeats.ts`.
+1. `src/render/dinos/<id>.ts`: its looks, one or more. Themes get the first by default. A two-legged one can
+   start from `theropod.ts`. Walks are in `walks.ts`, and defeats in `defeats.ts`.
 2. `src/render/dinos/index.ts`: add it to the table.
 
 A tower, after its numbers in `src/data/towers.ts`:
@@ -204,6 +204,9 @@ about it, and clicks notice only the objects.
 A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
 theme of `plain.ts`: grey tiles, nothing around them, and dinos that walk off and disappear. The light is the
 same in every theme.
+
+A dino can have several looks, and `dinos` in a theme names the one that each kind has there. All dinos of a kind
+on a map therefore look the same. The jungle has Sunny, Tiger and Classic. The Playground shows every look.
 
 To add a theme:
 

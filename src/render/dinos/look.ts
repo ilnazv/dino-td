@@ -52,7 +52,10 @@ export interface Build {
 /** A kind of thing in the village. */
 export type Favorite = 'baskets' | 'wall' | 'huts';
 
+/** One way to draw a kind of dino. */
 export interface DinoLook {
+  /** Themes use it to choose this look. */
+  readonly name: string;
   readonly scale: number;
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
@@ -70,6 +73,9 @@ export interface DinoLook {
     readonly carriesOff: boolean;
   };
 }
+
+/** The first is what a theme gets that does not choose. */
+export type DinoLooks = readonly [DinoLook, ...DinoLook[]];
 
 /** A box's colour, size and centre. */
 export type Box = readonly [number, Triple, Triple];
@@ -130,6 +136,7 @@ export function twoLegged(skin: number, dark: number): Build {
 
 /** A grey box dino, for one that has no look of its own yet. */
 export const placeholderDino: DinoLook = {
+  name: 'Placeholder',
   scale: 1,
   build: () => twoLegged(0x9d9d9d, 0x5f5f5f),
   walk: scurry,

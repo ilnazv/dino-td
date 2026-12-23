@@ -103,7 +103,7 @@ export class GameView implements Renderer {
     for (const model of this.obstacles) this.scene.add(model);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
-    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd);
+    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
     this.scene.add(this.roadEnd.model, this.effects.model, this.herd.model);
     this.resize();
     this.resizing.observe(this.canvas);

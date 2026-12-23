@@ -10,11 +10,11 @@ import type { Figure } from './modelView';
 const WALK_SECONDS = 0.7;
 
 /** A dino that walks on the spot, is defeated and comes back as a new one. */
-export function createDefeatLoop({ id, speed }: EnemyDef, defeat: Defeat): Figure {
+export function createDefeatLoop({ id, speed }: EnemyDef, look: string, defeat: Defeat): Figure {
   const model = new Group();
   const effects = new Effects();
   model.add(effects.model);
-  let dino = new DinoModel(id);
+  let dino = new DinoModel(id, look);
   model.add(dino.model);
 
   let last = 0;
@@ -32,7 +32,7 @@ export function createDefeatLoop({ id, speed }: EnemyDef, defeat: Defeat): Figur
     } else if (effects.model.children.length === 0) {
       side = -side;
       walked = 0;
-      dino = new DinoModel(id);
+      dino = new DinoModel(id, look);
       model.add(dino.model);
     }
   };

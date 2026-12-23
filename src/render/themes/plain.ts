@@ -27,6 +27,7 @@ export const plainTheme: Theme = {
     return block;
   },
   createScenery: () => new Group(),
+  dinos: {},
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));
     return {
