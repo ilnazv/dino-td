@@ -14,7 +14,7 @@ test('winning a level unlocks it, and Start goes on to the next one', async ({ p
     const response = await route.fetch();
     const source = await response.text();
     const body = source.replace(
-      /export const levels\b.*/,
+      /export const levels\b[^;]*;/,
       `export const levels = [
         { ...valleyLevel, waves: [[{ ...compys(1)}]] },
         { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain',
@@ -44,7 +44,7 @@ test('winning a level unlocks it, and Start goes on to the next one', async ({ p
   await expect(first).toBeEnabled();
   await expect(second).toBeDisabled();
   await expect(page.locator('#level-hint')).toBeHidden();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
 
   await page.locator('#start').click();
   await expect(towers).toHaveText(['1: Catapult (100)']);

@@ -19,6 +19,8 @@ export const GAME_CAMERA_OFFSET = new Vector3(20, 20, 20);
 
 const AMBIENT = { sky: new Color(0xffffff), ground: new Color(0x6b7f5a), intensity: 1.8 };
 const SUN = { color: new Color(0xfff2d6), intensity: 2.4, offset: new Vector3(-6, 14, 5) };
+/** Tiles past the corners of the map where things still cast shadows, such as raiding dinos. */
+const SHADOW_MARGIN = 4;
 
 export interface Stage {
   readonly renderer: WebGLRenderer;
@@ -33,13 +35,18 @@ export function createStage(canvas: HTMLCanvasElement, map: MapDef, colors: Grou
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
   scene.background = new Color(0x9fc5c9);
-  const centre = new Vector3((map.width - 1) / 2, 0, (map.height - 1) / 2);
+  const centre = middleOf(map);
   scene.add(
     new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity),
-    createSun(centre),
+    createSun(centre, map),
     createGround(map, colors),
   );
   return { renderer, scene, centre };
+}
+
+/** The middle of the map, at ground level. */
+export function middleOf({ width, height }: MapDef): Vector3 {
+  return new Vector3((width - 1) / 2, 0, (height - 1) / 2);
 }
 
 /** Renderers that make the processor do all the drawing. */
@@ -98,14 +105,16 @@ function createGround(map: MapDef, colors: GroundColors): InstancedMesh {
   return tiles;
 }
 
-function createSun(target: Vector3): DirectionalLight {
+/** Casts shadows on the whole map, and a little past its edges. */
+export function createSun(target: Vector3, { width, height }: MapDef): DirectionalLight {
   const sun = new DirectionalLight(SUN.color, SUN.intensity);
   sun.position.copy(target).add(SUN.offset);
   sun.target.position.copy(target);
   sun.target.updateMatrixWorld();
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -12;
-  sun.shadow.camera.right = sun.shadow.camera.top = 12;
+  const reach = Math.hypot(width, height) / 2 + SHADOW_MARGIN;
+  sun.shadow.camera.left = sun.shadow.camera.bottom = -reach;
+  sun.shadow.camera.right = sun.shadow.camera.top = reach;
   return sun;
 }

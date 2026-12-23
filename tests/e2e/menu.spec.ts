@@ -35,7 +35,7 @@ test('a level cannot be chosen before it is finished', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Valley/ })).toBeDisabled();
   await expect(page.locator('#level-hint')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.locator('#start')).toBeVisible();
   await page.getByRole('button', { name: 'Choose level' }).click();
   await page.keyboard.press('Escape');

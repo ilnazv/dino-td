@@ -30,3 +30,56 @@ export const horseshoe: MapDef = {
     { x: 0, y: 9 },
   ],
 };
+
+/** A long road that runs back and forth across a wide map. */
+export const switchback: MapDef = {
+  id: 'switchback',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 9 },
+    { x: 3, y: 9 },
+    { x: 3, y: 1 },
+    { x: 7, y: 1 },
+    { x: 7, y: 6 },
+    { x: 11, y: 6 },
+    { x: 11, y: 3 },
+    { x: 14, y: 3 },
+    { x: 14, y: 9 },
+    { x: 17, y: 9 },
+  ],
+};
+
+/** The path crosses itself twice, so one tower can attack the same dinos again. */
+export const crossing: MapDef = {
+  id: 'crossing',
+  width: 15,
+  height: 13,
+  path: [
+    { x: 0, y: 4 },
+    { x: 12, y: 4 },
+    { x: 12, y: 10 },
+    { x: 8, y: 10 },
+    { x: 8, y: 1 },
+    { x: 4, y: 1 },
+    { x: 4, y: 12 },
+  ],
+};
+
+/** The path winds inwards, and leaves across its own outer turns. */
+export const spiral: MapDef = {
+  id: 'spiral',
+  width: 13,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 11, y: 1 },
+    { x: 11, y: 9 },
+    { x: 2, y: 9 },
+    { x: 2, y: 4 },
+    { x: 8, y: 4 },
+    { x: 8, y: 6 },
+    { x: 5, y: 6 },
+    { x: 5, y: 0 },
+  ],
+};
