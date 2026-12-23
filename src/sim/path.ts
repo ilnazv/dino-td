@@ -15,9 +15,12 @@ export function pathLength(path: readonly Vec2[]): number {
   return total;
 }
 
-/** The point `distance` tiles along the path, clamped to its ends. */
+/**
+ * The point `distance` tiles along the path. Below 0 it lies straight back from the start, outside the
+ * map. Past the end it stays there.
+ */
 export function pointAt(path: readonly Vec2[], distance: number): PathPoint {
-  let remaining = Math.max(0, distance);
+  let remaining = distance;
   for (let i = 1; i < path.length; i++) {
     const from = path[i - 1];
     const to = path[i];

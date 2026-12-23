@@ -37,6 +37,8 @@ const waves: readonly WaveDef[] = [
 export const valleyLevel: LevelDef = {
   map: valley,
   waves,
+  // Far enough for the trees to hide a triceratops when it appears.
+  approach: 3.5,
   startingMoney: 150,
   startingLives: 20,
   refundPercent: 70,

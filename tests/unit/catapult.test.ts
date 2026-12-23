@@ -13,6 +13,7 @@ const seeds = Array.from({ length: 50 }, (_, i) => i + 1);
 function start(wave: WaveDef, tiles: readonly Vec2[], seed = 1): World {
   const level: LevelDef = {
     ...valleyLevel,
+    approach: 0,
     map: {
       id: 'straight',
       width: 21,

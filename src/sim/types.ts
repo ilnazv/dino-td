@@ -77,6 +77,8 @@ export type WaveDef = readonly EnemyGroup[];
 export interface LevelDef {
   readonly map: MapDef;
   readonly waves: readonly WaveDef[];
+  /** Tiles that enemies walk outside the map before they reach the path's first tile. */
+  readonly approach: number;
   readonly startingMoney: number;
   readonly startingLives: number;
   /** Share of a tower's cost paid back when it is sold, in whole percent. */

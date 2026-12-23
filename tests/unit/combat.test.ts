@@ -9,6 +9,7 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 function straight(enemy: EnemyDef, count = 1): LevelDef {
   return {
     ...valleyLevel,
+    approach: 0,
     map: {
       id: 'straight',
       width: 21,
