@@ -25,6 +25,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos flash and flinch, and their health bars drop, when a shot that harms them arrives
 - Jungle around the map, with dinos walking out from under the trees
 - A village where the road leaves the map, which dinos that get through walk into
+- The village breaks piece by piece as lives are lost, and is in ruins when the game is lost
 
 ## Next: first playable version
 
@@ -59,12 +60,6 @@ A development page for improving the visuals. It always draws with the game's ow
 ## Next: a village to protect
 
 Only for show: the player still has 20 lives, and each dino costs the same number as before.
-
-### 14. Dinos damage the village
-
-- [ ] As lives drop, the baskets go first, then the fence breaks, then the huts are damaged.
-- [ ] Each thing breaks in a cloud of dust as a dino reaches it, and stays broken between waves.
-- [ ] It is in ruins when the game is lost, and whole again in a new game.
 
 ### 15. Dinos raid the village
 

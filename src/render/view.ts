@@ -24,7 +24,7 @@ import { createJungle, floorColor } from './jungle';
 import { headingTo, launch } from './launch';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
-import { createVillage } from './village';
+import { Village } from './village';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
@@ -61,6 +61,7 @@ export class GameView {
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
   private readonly herd: Herd;
+  private readonly village: Village;
   /** Shots up to this id have been seen leaving their tower. */
   private lastShotId = 0;
   private readonly canvas: HTMLCanvasElement;
@@ -79,8 +80,9 @@ export class GameView {
     this.scene.background = floorColor;
     this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
     this.placeCamera();
-    this.herd = new Herd(map.path, this.effects, this.camera.quaternion);
-    this.scene.add(createVillage(map), this.effects.model, this.herd.model);
+    this.village = new Village(map, this.effects);
+    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.village);
+    this.scene.add(this.village.model, this.effects.model, this.herd.model);
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
@@ -124,6 +126,7 @@ export class GameView {
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     this.herd.clear();
+    this.village.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.effects.clear();

@@ -1,5 +1,5 @@
 import { Group, MathUtils, type Quaternion } from 'three';
-import { pathLength, pointAt } from '../sim/path';
+import { pointAt } from '../sim/path';
 import type { Vec2 } from '../sim/types';
 import type { Enemy, World } from '../sim/world';
 import { DinoModel } from './dino';
@@ -7,7 +7,7 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fall } from './fall';
 import { HealthBar } from './healthBar';
-import { Raid } from './raid';
+import type { Village } from './village';
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -36,12 +36,14 @@ export class Herd {
   private readonly path: readonly Vec2[];
   private readonly effects: Effects;
   private readonly facing: Quaternion;
+  private readonly village: Village;
 
   /** `facing` is the camera's rotation, for the health bars. */
-  constructor(path: readonly Vec2[], effects: Effects, facing: Quaternion) {
+  constructor(path: readonly Vec2[], effects: Effects, facing: Quaternion, village: Village) {
     this.path = path;
     this.effects = effects;
     this.facing = facing;
+    this.village = village;
   }
 
   /** Moves every dino. `blend` is how far to draw between the previous step (0) and the latest (1). */
@@ -86,8 +88,7 @@ export class Herd {
       if (defeated) {
         this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
       } else {
-        const exit = pointAt(this.path, pathLength(this.path));
-        this.effects.add(new Raid(body, enemy.speed, exit, distance));
+        this.village.enter(body, enemy.speed, distance, world);
       }
     }
   }

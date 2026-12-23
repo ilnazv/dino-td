@@ -56,6 +56,13 @@ export const stoneChips: Chips = {
   speed: 2.3,
   seconds: 0.5,
 };
+export const woodChips: Chips = {
+  material: new MeshStandardMaterial({ color: 0x8a5a34, flatShading: true }),
+  count: 9,
+  size: 0.15,
+  speed: 2,
+  seconds: 0.55,
+};
 
 const GRAVITY = 7;
 const chipShape = new BoxGeometry(1, 1, 1);
