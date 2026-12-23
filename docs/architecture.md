@@ -38,6 +38,14 @@ new world.
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
 
+## Copying a game
+
+A world is plain data apart from the definitions it points to, down to how far its random numbers have got.
+`src/sim/save.ts` turns it into a `SavedWorld` that survives JSON: definitions are named by their ids, and
+what the level can work out again is left out. `loadWorld` rebuilds the world on the same level, and the copy
+plays on exactly like the original. The saved shapes must list every field of the running ones, so a new field
+is a type error there until it is saved too.
+
 ## Game loop
 
 `src/main.ts` runs once per screen frame. It takes as many simulation steps as real time calls for,

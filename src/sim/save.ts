@@ -1,0 +1,126 @@
+import type { RngState } from './rng';
+import type { LevelDef, Vec2 } from './types';
+import {
+  createWorld,
+  type Enemy,
+  type Shot,
+  type Spawn,
+  type Splash,
+  type Tower,
+  type World,
+} from './world';
+
+/**
+ * A saved shape, which must have every field of the running one. A field added to the running one is
+ * then a type error here until someone decides how to save it.
+ */
+type Saved<Running, Shape extends Record<keyof Running, unknown>> = Shape;
+
+/** Definitions are saved by their ids. */
+type SavedSpawn = Saved<Spawn, { readonly def: string; readonly step: number }>;
+
+type SavedEnemy = Saved<
+  Enemy,
+  {
+    readonly id: number;
+    readonly def: string;
+    readonly speed: number;
+    readonly slowPercent: number;
+    readonly health: number;
+    readonly distance: number;
+    readonly previousDistance: number;
+  }
+>;
+
+type SavedTower = Saved<
+  Tower,
+  {
+    readonly id: number;
+    readonly def: string;
+    readonly tile: Vec2;
+    readonly cooldown: number;
+  }
+>;
+
+type SavedShot = Saved<
+  Shot,
+  {
+    readonly id: number;
+    readonly from: Vec2;
+    readonly to: Vec2;
+    readonly targetId: number;
+    readonly harm: number;
+    readonly age: number;
+    readonly duration: number;
+    /** JSON has no `undefined`. */
+    readonly splash: Splash | null;
+  }
+>;
+
+/** A world as plain data that survives JSON. What the level can work out again is left out. */
+export type SavedWorld = Saved<
+  Omit<World, 'pathLength' | 'pathTiles'>,
+  {
+    /** The level's id. */
+    readonly level: string;
+    readonly rng: Readonly<RngState>;
+    readonly status: World['status'];
+    readonly paused: boolean;
+    readonly money: number;
+    readonly lives: number;
+    readonly wave: number;
+    readonly waveStep: number;
+    readonly spawns: readonly SavedSpawn[];
+    readonly enemies: readonly SavedEnemy[];
+    readonly nextEnemyId: number;
+    readonly towers: readonly SavedTower[];
+    readonly nextTowerId: number;
+    readonly shots: readonly SavedShot[];
+    readonly nextShotId: number;
+  }
+>;
+
+export function saveWorld(world: World): SavedWorld {
+  const { level, pathLength, pathTiles, ...state } = world;
+  return {
+    ...state,
+    level: level.id,
+    rng: { ...state.rng },
+    spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
+    enemies: state.enemies.map((enemy) => ({ ...enemy, def: enemy.def.id })),
+    towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
+    shots: state.shots.map((shot) => ({ ...shot, splash: shot.splash ?? null })),
+  };
+}
+
+/** Looks up the definitions that a saved game names. */
+function finder<Def extends { readonly id: string }>(kind: string, defs: readonly Def[]) {
+  return (id: string): Def => {
+    const def = defs.find((candidate) => candidate.id === id);
+    if (!def) throw new Error(`The level has no ${kind} "${id}"`);
+    return def;
+  };
+}
+
+/** Rebuilds a saved game, to be played on the level it was saved on. */
+export function loadWorld(level: LevelDef, saved: SavedWorld): World {
+  if (saved.level !== level.id) {
+    throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
+  }
+  const enemyDef = finder(
+    'dino',
+    level.waves.flat().map((group) => group.enemy),
+  );
+  const towerDef = finder('tower', level.towers);
+  return {
+    // For what the level decides. The seed does not matter, as the saved state replaces it.
+    ...createWorld(level, 0),
+    ...saved,
+    level,
+    rng: { ...saved.rng },
+    spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
+    enemies: saved.enemies.map((enemy) => ({ ...enemy, def: enemyDef(enemy.def) })),
+    towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
+    shots: saved.shots.map((shot) => ({ ...shot, splash: shot.splash ?? undefined })),
+  };
+}
