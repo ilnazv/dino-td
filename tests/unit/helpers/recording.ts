@@ -42,7 +42,11 @@ export interface Game {
 function perform(world: World, action: Action): void {
   switch (action.do) {
     case 'build':
-      applyCommand(world, { type: 'buildTower', tower: towers[action.tower], tile: action.tile });
+      applyCommand(world, {
+        type: 'buildTower',
+        tower: towers[action.tower].id,
+        tile: action.tile,
+      });
       break;
     case 'sell': {
       const tower = towerAt(world, action.tile);

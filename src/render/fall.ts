@@ -1,5 +1,4 @@
 import { type Group, MathUtils, Quaternion, Vector3 } from 'three';
-import type { EnemyKind } from '../sim/types';
 import type { Effect } from './effects';
 
 interface Style {
@@ -9,7 +8,7 @@ interface Style {
   readonly halfWidth: number;
 }
 
-const styles: Record<EnemyKind, Style> = {
+const styles: Readonly<Record<string, Style>> = {
   compy: { tip: 0.3, halfWidth: 0.14 },
   raptor: { tip: 0.4, halfWidth: 0.14 },
   triceratops: { tip: 0.6, halfWidth: 0.28 },
@@ -31,9 +30,11 @@ export class Fall implements Effect {
   private age = 0;
 
   /** Takes over the model where it stands. `side` is 1 or -1. */
-  constructor(model: Group, kind: EnemyKind, side: number) {
+  constructor(model: Group, id: string, side: number) {
+    const style = styles[id];
+    if (!style) throw new Error(`No way to fall for the dino '${id}'`);
     this.model = model;
-    this.style = styles[kind];
+    this.style = style;
     this.side = side;
     this.ground = model.position.y;
     this.heading = model.quaternion.clone();

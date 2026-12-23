@@ -1,5 +1,4 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Quaternion } from 'three';
-import type { EnemyKind } from '../sim/types';
 
 const HEIGHT = 0.12;
 const BORDER = 0.03;
@@ -10,7 +9,7 @@ const BORDER = 0.03;
 const TOWARDS_CAMERA = 5;
 
 /** Bar width, and its height above the ground, for each kind. */
-const sizes: Record<EnemyKind, { readonly width: number; readonly above: number }> = {
+const sizes: Readonly<Record<string, { readonly width: number; readonly above: number }>> = {
   compy: { width: 0.5, above: 0.8 },
   raptor: { width: 0.75, above: 1.25 },
   triceratops: { width: 1.1, above: 1.35 },
@@ -29,8 +28,10 @@ export class HealthBar {
   private readonly above: number;
 
   /** `facing` is the camera's rotation, which never changes. */
-  constructor(kind: EnemyKind, facing: Quaternion) {
-    const { width, above } = sizes[kind];
+  constructor(id: string, facing: Quaternion) {
+    const size = sizes[id];
+    if (!size) throw new Error(`No health bar size for the dino '${id}'`);
+    const { width, above } = size;
     this.width = width;
     this.above = above;
     const back = new Mesh(shape, backMaterial);

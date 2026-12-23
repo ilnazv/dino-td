@@ -51,7 +51,7 @@ function start(map = valley) {
       previousDistance: 20,
       slowPercent: 0,
     };
-    const dino = new DinoModel(def.kind);
+    const dino = new DinoModel(def.id);
     village.enter(dino, enemy, 20, world);
     return dino;
   };
@@ -124,11 +124,11 @@ describe('village', () => {
 });
 
 describe('a raid', () => {
-  it.each([compy, raptor, triceratops])('leads a $kind off the road to its favorite', (def) => {
+  it.each([compy, raptor, triceratops])('leads a $id off the road to its favorite', (def) => {
     const { lose, run } = start();
     const { position } = lose(def.livesLost, def).model;
     const exit = exitOf(valley);
-    const [favorite] = favorites[def.kind];
+    const [favorite] = favorites[def.id] ?? [];
     if (!favorite) throw new Error('It has no favorite');
     expect(Math.abs(favorite.from.z)).toBeGreaterThan(0.5);
     let closest = Number.POSITIVE_INFINITY;

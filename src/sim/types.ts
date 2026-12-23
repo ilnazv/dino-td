@@ -12,10 +12,9 @@ export interface MapDef {
   readonly path: readonly Vec2[];
 }
 
-export type EnemyKind = 'compy' | 'raptor' | 'triceratops';
-
 export interface EnemyDef {
-  readonly kind: EnemyKind;
+  /** Tells this dino from every other, also to the renderer. */
+  readonly id: string;
   /** Tiles per second. */
   readonly speed: number;
   readonly health: number;
@@ -28,6 +27,8 @@ export interface EnemyDef {
 }
 
 interface TowerBase {
+  /** Names it in commands. Its `kind` says only how it attacks, which towers may come to share. */
+  readonly id: string;
   readonly name: string;
   readonly cost: number;
   /** Tiles from the tower's centre. */
@@ -74,8 +75,13 @@ export interface EnemyGroup {
 
 export type WaveDef = readonly EnemyGroup[];
 
+/** Everything the rules need to know to play one game. */
 export interface LevelDef {
+  readonly id: string;
+  readonly name: string;
   readonly map: MapDef;
+  /** The towers that can be built, in the order of their number keys. */
+  readonly towers: readonly TowerDef[];
   readonly waves: readonly WaveDef[];
   /** Tiles that enemies walk outside the map before they reach the path's first tile. */
   readonly approach: number;

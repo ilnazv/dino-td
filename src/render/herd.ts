@@ -86,7 +86,7 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
-        this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
+        this.effects.add(new Fall(body.model, enemy.def.id, id % 2 === 0 ? 1 : -1));
       } else {
         this.village.enter(body, enemy, distance, world);
       }
@@ -116,11 +116,11 @@ export class Herd {
   }
 
   private add(enemy: Enemy): Dino {
-    const { kind } = enemy.def;
+    const { id } = enemy.def;
     const dino: Dino = {
       enemy,
-      body: new DinoModel(kind),
-      bar: new HealthBar(kind, this.facing),
+      body: new DinoModel(id),
+      bar: new HealthBar(id, this.facing),
       dripper: new Dripper(),
       distance: 0,
       spears: [],

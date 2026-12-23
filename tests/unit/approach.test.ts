@@ -11,7 +11,7 @@ const MAP_EDGE = -0.5;
 /** Starts a wave with a tower right beside the first tile of the path. */
 function start(tower: TowerDef, wave: WaveDef): World {
   const world = createWorld({ ...valleyLevel, waves: [wave] }, 1);
-  applyCommand(world, { type: 'buildTower', tower, tile: { x: 0, y: 1 } });
+  applyCommand(world, { type: 'buildTower', tower: tower.id, tile: { x: 0, y: 1 } });
   expect(world.towers).toHaveLength(1);
   applyCommand(world, { type: 'startWave' });
   return world;

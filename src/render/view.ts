@@ -167,7 +167,7 @@ export class GameView {
     if (tower) this.rangeMarker.scale.setScalar(tower.def.range);
     let color = HOVER_COLOR;
     if (picked && hovered) {
-      color = canBuild(world, picked, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
+      color = canBuild(world, picked.id, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
       this.rangeMarker.scale.setScalar(picked.range);
     }
     this.hoverMarker.material.color.set(color);

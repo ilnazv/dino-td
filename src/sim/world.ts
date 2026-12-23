@@ -92,7 +92,7 @@ export interface World {
 export type Command =
   | { readonly type: 'startWave' }
   | { readonly type: 'togglePause' }
-  | { readonly type: 'buildTower'; readonly tower: TowerDef; readonly tile: Vec2 }
+  | { readonly type: 'buildTower'; readonly tower: string; readonly tile: Vec2 }
   | { readonly type: 'sellTower'; readonly id: number };
 
 export function createWorld(level: LevelDef, seed: number): World {
@@ -133,10 +133,16 @@ export function salePrice(level: LevelDef, tower: TowerDef): number {
   return Math.floor((tower.cost * level.refundPercent) / 100);
 }
 
-/** Whether the player can build and pay for this tower on this tile right now. */
-export function canBuild(world: World, tower: TowerDef, tile: Vec2): boolean {
+function offeredTower(level: LevelDef, id: string): TowerDef | undefined {
+  return level.towers.find((tower) => tower.id === id);
+}
+
+/** Whether the player can build and pay for the tower with this id on this tile right now. */
+export function canBuild(world: World, id: string, tile: Vec2): boolean {
+  const tower = offeredTower(world.level, id);
   const { width, height } = world.level.map;
   return (
+    tower !== undefined &&
     (world.status === 'ready' || world.status === 'wave') &&
     world.money >= tower.cost &&
     tile.x >= 0 &&
@@ -205,8 +211,9 @@ function startWave(world: World): void {
     .sort((a, b) => a.step - b.step);
 }
 
-function buildTower(world: World, def: TowerDef, tile: Vec2): void {
-  if (!canBuild(world, def, tile)) return;
+function buildTower(world: World, towerId: string, tile: Vec2): void {
+  const def = offeredTower(world.level, towerId);
+  if (!def || !canBuild(world, towerId, tile)) return;
   world.money -= def.cost;
   world.towers.push({ id: world.nextTowerId++, def, tile, cooldown: 0 });
 }

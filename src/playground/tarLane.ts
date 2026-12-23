@@ -17,7 +17,7 @@ export function createTarLane(def: TarDef): Figure {
   const model = new Group();
   const tower = createTower(def);
   const effects = new Effects();
-  const dino = new DinoModel(raptor.kind);
+  const dino = new DinoModel(raptor.id);
   let dripper = new Dripper();
   model.add(tower.model, effects.model);
 

@@ -27,7 +27,11 @@ the world is only there to be drawn. A catapult's shot carries its splash instea
 near its landing point in the step in which it lands, even if the catapult has been sold. Shots fly in
 game steps, so they stop when the game is paused.
 
-A `LevelDef` from `src/data/levels.ts` supplies the map, waves, and starting money and lives. A world's
+A `LevelDef` from `src/data/levels.ts` describes a whole game: the map, the waves, the towers on offer, and
+starting money and lives. The simulation reaches every definition through it and has no list of its own, so a
+level with changed numbers plays by them. Dinos, towers and levels have ids. A new dino needs no new type, only
+data, though the renderer still needs a look for its id. The `buildTower` command names a tower by its id,
+and a tower the level does not offer cannot be built. A tower's `kind` says how it attacks. A world's
 `status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
 new world.
 

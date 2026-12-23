@@ -2,10 +2,10 @@ import { pointAt } from '../../src/sim/path';
 import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
 
-/** A way to play: which towers to buy, in order. When the list runs out, it starts again. */
+/** A way to play: which towers to buy, by id and in order. When the list runs out, it starts again. */
 export interface Plan {
   readonly name: string;
-  readonly buy: readonly TowerDef[];
+  readonly buy: readonly string[];
 }
 
 export interface Result {
@@ -19,8 +19,9 @@ export interface Result {
 /** Plays a whole level, building the next tower of the plan as soon as there is money for it. */
 export function play(level: LevelDef, plan: Plan, seed: number): Result {
   const world = createWorld(level, seed);
+  // Costs and ranges come from the level, so that a changed level plays by its own numbers.
+  let useful = plan.buy.map((id) => offered(level, id));
   let queue: readonly TowerDef[] = [];
-  let useful = plan.buy;
   const buy = () => {
     while (useful.length > 0) {
       if (queue.length === 0) queue = useful;
@@ -28,7 +29,7 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
       if (!tower || world.money < tower.cost) return;
       queue = rest;
       const tile = bestTile(world, tower);
-      if (tile) applyCommand(world, { type: 'buildTower', tower, tile });
+      if (tile) applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
       // Nowhere left where this kind would help, so stop buying it.
       else useful = useful.filter((other) => other !== tower);
     }
@@ -47,6 +48,12 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
   };
 }
 
+function offered(level: LevelDef, id: string): TowerDef {
+  const tower = level.towers.find((one) => one.id === id);
+  if (!tower) throw new Error(`The level does not offer the tower '${id}'`);
+  return tower;
+}
+
 /** Attackers go where they cover the most path; tar goes where it helps the most attackers. */
 function bestTile(world: World, tower: TowerDef): Vec2 | null {
   const { map } = world.level;
@@ -55,7 +62,7 @@ function bestTile(world: World, tower: TowerDef): Vec2 | null {
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const tile = { x, y };
-      if (!canBuild(world, tower, tile)) continue;
+      if (!canBuild(world, tower.id, tile)) continue;
       const score = scoreTile(world, tower, tile);
       if (score > bestScore) [best, bestScore] = [tile, score];
     }

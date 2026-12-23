@@ -67,7 +67,9 @@ export class Hud {
     if (over) {
       setText(
         this.resultText,
-        world.status === 'won' ? 'You held the valley!' : 'The dinos got through.',
+        world.status === 'won'
+          ? `You held the ${world.level.name.toLowerCase()}!`
+          : 'The dinos got through.',
       );
     }
     if (this.result.hidden === over) this.result.hidden = !over;

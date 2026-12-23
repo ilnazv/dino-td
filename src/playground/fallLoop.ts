@@ -9,11 +9,11 @@ import type { Figure } from './modelView';
 const WALK_SECONDS = 0.7;
 
 /** A dino that walks on the spot, falls and gets up again as a new one. */
-export function createFallLoop({ kind, speed }: EnemyDef): Figure {
+export function createFallLoop({ id, speed }: EnemyDef): Figure {
   const model = new Group();
   const effects = new Effects();
   model.add(effects.model);
-  let dino = new DinoModel(kind);
+  let dino = new DinoModel(id);
   model.add(dino.model);
 
   let last = 0;
@@ -27,11 +27,11 @@ export function createFallLoop({ kind, speed }: EnemyDef): Figure {
       walked += seconds;
       dino.walk(walked * speed);
       if (walked < WALK_SECONDS) return;
-      effects.add(new Fall(dino.model, kind, side));
+      effects.add(new Fall(dino.model, id, side));
     } else if (effects.model.children.length === 0) {
       side = -side;
       walked = 0;
-      dino = new DinoModel(kind);
+      dino = new DinoModel(id);
       model.add(dino.model);
     }
   };

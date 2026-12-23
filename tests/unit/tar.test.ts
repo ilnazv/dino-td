@@ -8,6 +8,8 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 
 type Build = readonly [TowerDef, Vec2];
 
+const weak: TowerDef = { ...tarSprayer, id: 'weak tar', slowPercent: 10 };
+
 /** Sends one enemy down a long straight path along the top row, past these towers. */
 function start(enemy: EnemyDef, builds: readonly Build[]): World {
   const world = createWorld(
@@ -15,6 +17,7 @@ function start(enemy: EnemyDef, builds: readonly Build[]): World {
       ...valleyLevel,
       approach: 0,
       startingMoney: 1000,
+      towers: [...valleyLevel.towers, weak],
       map: {
         id: 'straight',
         width: 21,
@@ -28,7 +31,8 @@ function start(enemy: EnemyDef, builds: readonly Build[]): World {
     },
     1,
   );
-  for (const [tower, tile] of builds) applyCommand(world, { type: 'buildTower', tower, tile });
+  for (const [tower, tile] of builds)
+    applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
   expect(world.towers).toHaveLength(builds.length);
   applyCommand(world, { type: 'startWave' });
   return world;
@@ -43,7 +47,7 @@ function stepSpeed(world: World): number {
 }
 
 describe('tar sprayers', () => {
-  it.each([compy, raptor, triceratops])('slow a $kind only while it is in range', (enemy) => {
+  it.each([compy, raptor, triceratops])('slow a $id only while it is in range', (enemy) => {
     const world = start(enemy, [[tarSprayer, { x: 10, y: 1 }]]);
     const reach = Math.sqrt(tarSprayer.range ** 2 - 1);
     let slowSteps = 0;
@@ -70,7 +74,6 @@ describe('tar sprayers', () => {
   });
 
   it('apply the strongest slow, whichever was built first', () => {
-    const weak = { ...tarSprayer, slowPercent: 10 };
     const tiles = [
       { x: 0, y: 1 },
       { x: 1, y: 1 },
@@ -101,7 +104,7 @@ describe('tar sprayers', () => {
     expect(stepSpeed(world)).toBeCloseTo(1);
 
     applyCommand(world, { type: 'togglePause' });
-    applyCommand(world, { type: 'buildTower', tower: tarSprayer, tile: { x: 0, y: 1 } });
+    applyCommand(world, { type: 'buildTower', tower: tarSprayer.id, tile: { x: 0, y: 1 } });
     applyCommand(world, { type: 'togglePause' });
     expect(stepSpeed(world)).toBeCloseTo(0.6);
 

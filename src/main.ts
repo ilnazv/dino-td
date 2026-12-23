@@ -1,5 +1,4 @@
 import { valleyLevel } from './data/levels';
-import { towers } from './data/towers';
 import { Controls } from './input/controls';
 import { GameView } from './render/view';
 import { STEP_SECONDS } from './sim/time';
@@ -24,12 +23,12 @@ const onStartWave = () => applyCommand(world, { type: 'startWave' });
 const onTogglePause = () => applyCommand(world, { type: 'togglePause' });
 /** Picks a tower to place, or puts it back if it was already picked. */
 const onPickTower = (index: number) => {
-  const tower = towers[index];
+  const tower = level.towers[index];
   if (!tower || world.status === 'won' || world.status === 'lost') return;
   picked = picked === tower ? null : tower;
   selected = null;
 };
-const hud = new Hud(towers, {
+const hud = new Hud(level.towers, {
   onPickTower,
   onStartWave,
   onTogglePause,
@@ -52,7 +51,7 @@ const controls = new Controls(canvas, {
   onSelect: (clientX, clientY) => {
     const tile = tileUnder(clientX, clientY);
     if (!picked) selected = tile;
-    else if (tile) applyCommand(world, { type: 'buildTower', tower: picked, tile });
+    else if (tile) applyCommand(world, { type: 'buildTower', tower: picked.id, tile });
   },
   onCancel: () => {
     selected = null;
