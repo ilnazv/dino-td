@@ -47,6 +47,7 @@ type SavedShot = Saved<
   {
     readonly id: number;
     readonly def: string;
+    readonly towerId: number;
     readonly from: Vec2;
     readonly to: Vec2;
     readonly targetId: number;

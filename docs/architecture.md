@@ -3,7 +3,7 @@
 ```text
 mouse, keyboard ──> input ──> main ──commands──> sim <── data
                                │                  │
-                               │            world (read only)
+                               │     world (read only), events
                                └──> render, ui <──┘
 ```
 
@@ -15,6 +15,8 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
   requests that make no sense at the moment.
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
 
+Both return the events they caused.
+
 Each step sends in new enemies, moves them, removes those that escaped, and then lets towers attack.
 An enemy's distance along the path starts below 0, outside the map. Until it crosses the map's edge,
 `isOnMap` in `src/sim/combat.ts` keeps towers from aiming at it, slowing it or hurting it.
@@ -23,7 +25,7 @@ Moving also applies the strongest slow from the slowing towers in range, such as
 building or selling one counts from the next step.
 
 The attacks that fire live in `src/sim/combat.ts`. A direct shot, such as a spear, does its damage at once,
-and the `Shot` it adds to the world is only there to be drawn. A lobbed shot, such as the catapult's stone,
+and the `Shot` it adds to the world is only there to be seen. A lobbed shot, such as the catapult's stone,
 carries its splash instead: it damages everyone near its landing point in the step in which it lands, even if
 the tower has been sold. Shots fly in game steps, so they stop when the game is paused.
 
@@ -39,6 +41,20 @@ Tests can play minutes of game time in milliseconds.
 
 The renderer and the interface get the world as a `WorldView` (`src/sim/worldView.ts`), which is read-only
 all the way down and has no random numbers. Changing the world through it is a type error.
+
+### Events
+
+What happened is reported as `GameEvent`s (`src/sim/events.ts`), told apart by their `type`, so that nothing
+has to guess it by comparing worlds: a shot was fired or landed, a dino was hit, defeated or escaped, and a
+wave started or ended. They come in the order they happened. The world does not store them, and there are no
+listeners: whoever calls `applyCommand` or `stepWorld` gets them.
+
+- Hits and defeats name the tower by its id and definition, also if it was sold while its shot was in the air.
+- Health and lives in events are what was really lost, never more than there was. A hit that armor absorbs is
+  still reported, with no harm.
+- A dino is defeated once, by the hit that took its last health, and is not hit again.
+- Every shot that arrives is reported as landed. Steps stop when a wave ends, so one still flying then never
+  lands.
 
 ### Towers and attacks
 
@@ -74,10 +90,11 @@ is a type error there until it is saved too.
 A `GameSession` (`src/sim/session.ts`) is one game being played: it owns the world and the time not yet
 simulated, carries out commands, restarts with a new seed, and shows the world only as a `WorldView`. It
 never reads a clock. `advance` takes the seconds that have passed and runs that many whole steps, and `step`
-runs exactly one.
+runs exactly one. Both return the events since either was last called, including those that commands caused,
+so nothing piles up in a game that nobody watches. Restarting drops what was not handed out.
 
 `src/main.ts` runs once per screen frame. It advances its session by the time since the last frame, then
-draws. A frame usually lands between two steps, so enemies keep their previous position and the renderer
+draws, giving the renderer the events of that time. A frame usually lands between two steps, so enemies keep their previous position and the renderer
 blends the two by the session's `blend`. This keeps movement smooth at any refresh rate. The page caps long
 gaps at a quarter of a second, so returning to a hidden tab does not fast-forward the game.
 
@@ -97,21 +114,22 @@ Three.js in it. A renderer is given an element of the page, puts its own canvas 
 `dispose`, so another can take its place. Mouse events reach `input` through that element.
 
 `GameView` in `src/render/view.ts` is the Three.js renderer. It owns the scene and an orthographic camera at a
-fixed angle. It matches enemies, towers and shots to models by id, adding and removing models as they come and
-go. It also works out which tile or tower is under the mouse. Its `dispose` also frees what it holds on the
+fixed angle. It matches enemies and towers to models by id, adding and removing models as they come and go.
+It sends a shot on its way when an event says it was fired, so none is missed when one frame covers many
+steps. It also works out which tile or tower is under the mouse. Its `dispose` also frees what it holds on the
 graphics card. Shapes and materials that several views share are uploaded again by the next one that draws them.
 
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
 
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
-`DinoLook` of plain data for each dino, and `src/render/towers/` has a `TowerLook` for each tower, which builds
-its model and shows its shots. The `index.ts` of each folder finds a look by id, and gives a grey placeholder for
-an id that has none.
+`DinoLook` of plain data for each dino, and `src/render/towers/` has a `TowerLook` for each tower, which
+builds its model and shows its shots. The `index.ts` of each folder finds a look by id, and gives a grey
+placeholder for an id that has none.
 
 `createTower` in `src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino it
-will attack and tells it when the simulation fires. A `Shot` says which kind of tower fired it, so it is drawn by
-that tower's look, even if the tower has been sold. Shots in the air, bursts, dust and tower motion run on the
+will attack and tells it when the simulation fires. A `Shot` says which tower and which kind of tower fired it,
+so it is drawn by that kind's look, even if the tower has been sold. Shots in the air, bursts, dust and tower motion run on the
 view's own clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop.
 A spear follows its target as it flies, because its damage was already done when it was thrown. A stone
 lands where its target was, just as the simulation does its damage.
@@ -173,11 +191,11 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants
-off it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
-hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
-with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. When
-something breaks, the single mesh of all buildings is built again. The number of things that can break and the
-lives lost decide how much each dino attacks, so any number of lives works.
+off it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd`
+then hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it
+there with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for
+first. When something breaks, the single mesh of all buildings is built again. The number of things that can
+break and the lives lost decide how much each dino attacks, so any number of lives works.
 
 ## Flat renderer
 

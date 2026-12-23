@@ -1,3 +1,4 @@
+import type { GameEvent } from './events';
 import { STEP_SECONDS } from './time';
 import type { LevelDef } from './types';
 import { applyCommand, type Command, createWorld, isRunning, stepWorld, type World } from './world';
@@ -11,6 +12,8 @@ export class GameSession {
   private current: World;
   /** Time passed that does not yet make up a whole step. */
   private unsimulated = 0;
+  /** What has happened since events were last handed out. */
+  private events: GameEvent[] = [];
 
   constructor(
     private readonly level: LevelDef,
@@ -30,25 +33,41 @@ export class GameSession {
   }
 
   apply(command: Command): void {
-    applyCommand(this.current, command);
+    this.events.push(...applyCommand(this.current, command));
   }
 
-  /** Lets this much time pass. Time does not count while the game is paused or between waves. */
-  advance(seconds: number): void {
+  /**
+   * Lets this much time pass. Time does not count while the game is paused or between waves. Returns
+   * everything that has happened since this or `step` last did, also because of commands.
+   */
+  advance(seconds: number): readonly GameEvent[] {
     if (isRunning(this.current)) this.unsimulated += seconds;
     while (this.unsimulated >= STEP_SECONDS) {
-      this.step();
+      this.runStep();
       this.unsimulated -= STEP_SECONDS;
     }
+    return this.handOut();
   }
 
-  /** Takes exactly one step, for running a game without following a clock. */
-  step(): void {
-    stepWorld(this.current);
+  /** Takes exactly one step, for running a game without following a clock. Returns as `advance` does. */
+  step(): readonly GameEvent[] {
+    this.runStep();
+    return this.handOut();
   }
 
   restart(seed: number): void {
     this.current = createWorld(this.level, seed);
     this.unsimulated = 0;
+    this.events = [];
+  }
+
+  private runStep(): void {
+    this.events.push(...stepWorld(this.current));
+  }
+
+  private handOut(): readonly GameEvent[] {
+    const { events } = this;
+    this.events = [];
+    return events;
   }
 }
