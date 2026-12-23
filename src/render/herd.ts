@@ -18,18 +18,15 @@ interface Dino {
   readonly dripper: Dripper;
   /** Tiles walked along the path, as drawn. */
   distance: number;
-  /** The health taken by each spear that is still on its way to it. */
-  readonly spears: number[];
-  /** Its health as drawn, which drops when a shot reaches it. */
+  /** Its health in the previous frame, to notice when it drops. */
   health: number;
   /** Seconds since that last dropped. */
   sinceHit: number;
 }
 
 /**
- * Draws the dinos. A spear does its damage when it is thrown, but here nothing shows until it arrives.
- * Then the dino's health bar drops and it flinches, or falls. By that time, a defeated one is already
- * gone from the world, so it keeps walking here until then.
+ * Draws the dinos. When one loses health, it flinches and its health bar drops. One that leaves the
+ * world falls, if it was defeated, or else goes on into what stands at the end of the road.
  */
 export class Herd {
   readonly model = new Group();
@@ -47,7 +44,10 @@ export class Herd {
     this.roadEnd = roadEnd;
   }
 
-  /** Moves every dino. `blend` is how far to draw between the previous step (0) and the latest (1). */
+  /**
+   * Moves every dino, shows what hits did to them, and lets go of those that are defeated or escaped.
+   * `blend` is how far to draw between the previous step (0) and the latest (1).
+   */
   update(world: WorldView, blend: number, seconds: number): void {
     const alive = new Set(world.enemies);
     for (const enemy of world.enemies) {
@@ -55,34 +55,18 @@ export class Herd {
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
-    for (const dino of this.dinos.values()) {
-      dino.sinceHit += seconds;
-      const { speed, slowPercent, health } = dino.enemy;
-      if (alive.has(dino.enemy) || health > 0) continue;
-      dino.distance += speed * (1 - slowPercent / 100) * seconds;
-      this.place(dino);
-    }
-  }
-
-  /**
-   * Shows what hits did to the dinos, and lets go of those that are defeated or escaped. Call after new
-   * spears have been counted.
-   */
-  settle(world: WorldView): void {
-    const alive = new Set(world.enemies);
     for (const [id, dino] of this.dinos) {
-      const { enemy, body, bar, spears, distance } = dino;
-      const health = spears.reduce((sum, harm) => sum + harm, enemy.health);
-      if (health < dino.health) dino.sinceHit = 0;
-      dino.health = health;
-      const defeated = health <= 0;
-      const escaped = enemy.health > 0 && !alive.has(enemy);
+      const { enemy, body, bar, distance } = dino;
+      dino.sinceHit = enemy.health < dino.health ? 0 : dino.sinceHit + seconds;
+      dino.health = enemy.health;
+      const defeated = enemy.health <= 0;
+      const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
       body.paint(enemy.slowPercent > 0, sinceHit);
       body.flinch(sinceHit);
       const { x, z } = body.model.position;
-      bar.update(x, z, health / dinoStats(world, enemy).health);
+      bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
@@ -100,17 +84,6 @@ export class Herd {
     return at ? { x: at.x, y: at.z } : null;
   }
 
-  /** `harm` is the health that the spear takes from the dino. */
-  spearThrown(id: number, harm: number): void {
-    this.dinos.get(id)?.spears.push(harm);
-  }
-
-  spearLanded(id: number, harm: number): void {
-    const spears = this.dinos.get(id)?.spears;
-    const index = spears?.indexOf(harm) ?? -1;
-    if (index >= 0) spears?.splice(index, 1);
-  }
-
   clear(): void {
     this.dinos.clear();
     this.model.clear();
@@ -124,7 +97,6 @@ export class Herd {
       bar: new HealthBar(id, this.facing),
       dripper: new Dripper(),
       distance: 0,
-      spears: [],
       health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
     };

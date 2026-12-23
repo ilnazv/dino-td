@@ -32,17 +32,7 @@ export interface Tower {
   cooldown: number;
 }
 
-/** Damage done to everyone near the point where a shot lands. */
-export interface Splash {
-  readonly damage: number;
-  /** Tiles from the landing point. */
-  readonly radius: number;
-}
-
-/**
- * A shot in flight. Without a splash it is for show only: its target was already hit when it was
- * fired. With one, it does its damage on landing.
- */
+/** A shot in flight, which does its damage when it lands. */
 export interface Shot {
   readonly id: number;
   /** The kind of tower that fired it, which is still known if that tower is sold. */
@@ -53,13 +43,17 @@ export interface Shot {
   readonly to: Vec2;
   /** The enemy it was aimed at, which may be gone by now. */
   readonly targetId: number;
-  /** Health the target lost when the shot was fired. 0 with a splash, which does its damage later. */
-  readonly harm: number;
+  /** The damage it does on landing, before armor. */
+  readonly damage: number;
+  /**
+   * Tiles around `to` within which it hits everyone, or null if it hits only its target, wherever
+   * that is by then.
+   */
+  readonly splashRadius: number | null;
   /** Steps since it was fired. */
   age: number;
   /** Steps it takes to arrive. */
   readonly duration: number;
-  readonly splash?: Splash;
 }
 
 export interface Spawn {

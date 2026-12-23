@@ -30,7 +30,6 @@ describe('the plain theme', () => {
       stepWorld(world);
       herd.update(world, 1, FRAME);
       effects.update(FRAME);
-      herd.settle(world);
     };
     while (world.lives === valleyLevel.startingLives) run();
     const [leaving] = effects.model.children;

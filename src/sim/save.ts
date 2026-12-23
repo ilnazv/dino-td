@@ -1,14 +1,6 @@
 import type { RngState } from './rng';
 import type { LevelDef, Vec2 } from './types';
-import {
-  createWorld,
-  type Enemy,
-  type Shot,
-  type Spawn,
-  type Splash,
-  type Tower,
-  type World,
-} from './world';
+import { createWorld, type Enemy, type Shot, type Spawn, type Tower, type World } from './world';
 
 /**
  * A saved shape, which must have every field of the running one. A field added to the running one is
@@ -51,11 +43,10 @@ type SavedShot = Saved<
     readonly from: Vec2;
     readonly to: Vec2;
     readonly targetId: number;
-    readonly harm: number;
+    readonly damage: number;
+    readonly splashRadius: number | null;
     readonly age: number;
     readonly duration: number;
-    /** JSON has no `undefined`. */
-    readonly splash: Splash | null;
   }
 >;
 
@@ -91,7 +82,7 @@ export function saveWorld(world: World): SavedWorld {
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map((enemy) => ({ ...enemy, def: enemy.def.id })),
     towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
-    shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id, splash: shot.splash ?? null })),
+    shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id })),
   };
 }
 
@@ -123,10 +114,6 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map((enemy) => ({ ...enemy, def: enemyDef(enemy.def) })),
     towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
-    shots: saved.shots.map((shot) => ({
-      ...shot,
-      def: towerDef(shot.def),
-      splash: shot.splash ?? undefined,
-    })),
+    shots: saved.shots.map((shot) => ({ ...shot, def: towerDef(shot.def) })),
   };
 }

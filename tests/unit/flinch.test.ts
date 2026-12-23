@@ -46,16 +46,18 @@ function start(enemy: EnemyDef, tower: TowerDef) {
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();
   const herd = new Herd(map.path, effects, new Quaternion(), new Village(map, effects));
-  let seen = 0;
   const step = () => {
     stepWorld(world);
     herd.update(world, 1, FRAME);
-    for (const { id, targetId, harm, splash } of world.shots) {
-      if (id <= seen) continue;
-      seen = id;
-      if (!splash) herd.spearThrown(targetId, harm);
-    }
-    herd.settle(world);
+  };
+  /** Steps until a spear is in the air, and returns it. */
+  const thrown = () => {
+    while (world.shots.length === 0) step();
+    return world.shots[0] ?? { duration: 0 };
+  };
+  /** Steps until just before the spear that was just thrown lands. */
+  const fly = () => {
+    for (let i = 1; i < thrown().duration; i++) step();
   };
   const look = () => {
     const [body, bar] = herd.model.children;
@@ -67,7 +69,7 @@ function start(enemy: EnemyDef, tower: TowerDef) {
       bar: bar.visible ? (bar.children[1]?.scale.x ?? 0) : null,
     };
   };
-  return { world, herd, effects, step, look };
+  return { world, herd, effects, step, thrown, fly, look };
 }
 
 /** The width of the bar of a dino with this share of its health. */
@@ -81,22 +83,21 @@ const once = { ...spearThrower, attack: { ...spearThrower.attack, shotsPerSecond
 
 describe('a dino hit by a spear', () => {
   it('flashes, jerks and loses health when the spear lands, not when it is thrown', () => {
-    const { world, herd, step, look } = start(raptor, once);
+    const { world, step, fly, look } = start(raptor, once);
     step();
-    while (world.shots.length === 0) step();
-    const { harm } = world.shots[0] ?? { harm: 0 };
-    expect(world.enemies[0]?.health).toBe(raptor.health - harm);
+    fly();
     const before = look();
+    expect(world.enemies[0]?.health).toBe(raptor.health);
     expect(before.lean).toBeCloseTo(0);
     expect(before.bar).toBeNull();
 
-    herd.spearLanded(1, harm);
     step();
     step();
+    const share = 1 - once.attack.damage / raptor.health;
     const hit = look();
     expect(hit.brightness).toBeGreaterThan(before.brightness);
     expect(hit.lean).toBeGreaterThan(0.03);
-    expect(hit.bar).toBeCloseTo(barWidth(raptor, 1 - harm / raptor.health) ?? 0);
+    expect(hit.bar).toBeCloseTo(barWidth(raptor, share) ?? 0);
 
     for (let i = 0; i < 20; i++) step();
     expect(look().brightness).toBe(before.brightness);
@@ -104,10 +105,9 @@ describe('a dino hit by a spear', () => {
   });
 
   it('is not slowed down', () => {
-    const { world, herd, step } = start(raptor, once);
+    const { world, herd, step, fly } = start(raptor, once);
     step();
-    while (world.shots.length === 0) step();
-    herd.spearLanded(1, world.shots[0]?.harm ?? 0);
+    fly();
     for (let i = 0; i < 10; i++) {
       step();
       expect(herd.positionOf(1)?.x).toBe(world.enemies[0]?.distance);
@@ -115,25 +115,21 @@ describe('a dino hit by a spear', () => {
   });
 
   it('shows nothing when its armor absorbs all the damage', () => {
-    const { world, herd, step, look } = start({ ...raptor, armor: 99 }, once);
+    const { step, fly, look } = start({ ...raptor, armor: 99 }, once);
     step();
     const before = look();
-    while (world.shots.length === 0) step();
-    expect(world.shots).toMatchObject([{ harm: 0 }]);
-    herd.spearLanded(1, 0);
+    fly();
     for (let i = 0; i < 5; i++) {
       step();
       expect(look()).toEqual(before);
     }
   });
 
-  it('keeps showing its health until the spear that defeats it lands', () => {
-    const { world, herd, step, look } = start({ ...compy, health: 10 }, { ...once, range: 1.02 });
+  it('keeps walking with no health bar until the spear that defeats it lands', () => {
+    const { herd, step, fly, look } = start({ ...compy, health: 10 }, { ...once, range: 1.02 });
     step();
-    while (world.shots.length === 0) step();
-    expect(world.enemies).toEqual([]);
+    fly();
     expect(look().bar).toBeNull();
-    herd.spearLanded(1, 10);
     step();
     expect(herd.positionOf(1)).toBeNull();
   });
