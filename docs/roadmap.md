@@ -18,12 +18,31 @@ and other numbers are in [game-design.md](game-design.md).
 - Ten waves that a mix of towers can win and one kind alone cannot, checked by simulated games
 - Playground page that shows one dino or tower from any angle, on the game's own ground and light
 - Dinos walk: legs step, bodies bob and tails sway, at a pace that matches their speed
+- Spear throwers turn to their target, throw and reload, and their spears hit with a burst
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: tower animation
+
+These change only how the game looks. Damage, timing and range stay the same, pausing freezes everything,
+and motion and effects finish when a wave ends.
+
+### Catapult
+
+- [ ] It turns to its target, the arm swings up and the stone leaves from the cup, then the arm winds back
+      down with a new stone.
+- [ ] The stone tumbles in the air and lands with a burst of dust and debris that still shows the area hit.
+- [ ] The Playground's Fire button works for it.
+
+### Tar sprayer
+
+- [ ] Tar bubbles in the vat, and the spouts spray drops only while a dino is in range.
+- [ ] Slowed dinos drip tar as they walk.
+- [ ] The Playground can show it spraying.
 
 ## Next: Playground
 
@@ -37,7 +56,6 @@ A development page for improving the visuals. It always draws with the game's ow
 ### 9. Object states
 
 - [ ] A dino can be shown damaged or covered in tar, as well as walking.
-- [ ] A spear thrower or catapult fires at a dummy target on repeat, including the splash.
 - [ ] Time can be paused and slowed down.
 
 ### 10. Map and light
@@ -56,7 +74,6 @@ Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - More dino animation, such as being hit and falling over when defeated
-- Tower animation, such as throwing and firing
 - Sound and music
 - More maps
 - Tower upgrades

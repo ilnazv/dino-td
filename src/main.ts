@@ -82,7 +82,7 @@ function frame(time: number): void {
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
-  view.render(world, unsimulated / STEP_SECONDS, { hovered, selected, picked });
+  view.render(world, unsimulated / STEP_SECONDS, elapsed, { hovered, selected, picked });
   hud.update(world, selected, picked);
   requestAnimationFrame(frame);
 }

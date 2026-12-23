@@ -61,31 +61,38 @@ test('a broken address still shows a model', async ({ page }) => {
   await expect(page).toHaveURL(/show=compy&zoom=0\.30/);
 });
 
-test('dinos walk until told to stop, and towers do not', async ({ page }) => {
-  await page.goto('/playground.html?show=raptor');
-  const walk = page.getByRole('button', { name: 'Walk' });
-  const expectMovement = async () => {
-    const first = await picture(page);
-    await expect.poll(async () => (await picture(page)).equals(first)).toBe(false);
-  };
-  // The pictures include the buttons, so keep the mouse in one place for all of them.
-  await walk.hover();
-  const standing = await picture(page);
-  await expect(walk).toHaveAttribute('aria-pressed', 'false');
+for (const [model, action] of [
+  ['raptor', 'Walk'],
+  ['spear', 'Fire'],
+] as const) {
+  test(`${model}: ${action} moves it until told to stop`, async ({ page }) => {
+    await page.goto(`/playground.html?show=${model}`);
+    const move = page.getByRole('button', { name: action });
+    const expectMovement = async () => {
+      const first = await picture(page);
+      await expect.poll(async () => (await picture(page)).equals(first)).toBe(false);
+    };
+    // The pictures include the buttons, so keep the mouse in one place for all of them.
+    await move.hover();
+    const standing = await picture(page);
+    await expect(move).toHaveAttribute('aria-pressed', 'false');
 
-  await walk.click();
-  await expect(walk).toHaveAttribute('aria-pressed', 'true');
-  await expectMovement();
-  await walk.click();
-  await expect(walk).toHaveAttribute('aria-pressed', 'false');
-  expect((await picture(page)).equals(standing)).toBe(true);
+    await move.click();
+    await expect(move).toHaveAttribute('aria-pressed', 'true');
+    await expectMovement();
+    await move.click();
+    await expect(move).toHaveAttribute('aria-pressed', 'false');
+    expect((await picture(page)).equals(standing)).toBe(true);
 
-  await walk.click();
-  await expect(page).toHaveURL(/walk=1/);
-  await page.reload();
-  await expect(walk).toHaveAttribute('aria-pressed', 'true');
-  await expectMovement();
+    await move.click();
+    await expect(page).toHaveURL(/move=1/);
+    await page.reload();
+    await expect(move).toHaveAttribute('aria-pressed', 'true');
+    await expectMovement();
+  });
+}
 
-  await page.getByRole('button', { name: 'Catapult' }).click();
-  await expect(walk).toBeDisabled();
+test('a model that cannot move has its button switched off', async ({ page }) => {
+  await page.goto('/playground.html?show=catapult&move=1');
+  await expect(page.getByRole('button', { name: 'Fire' })).toBeDisabled();
 });

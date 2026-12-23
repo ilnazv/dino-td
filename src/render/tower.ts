@@ -1,23 +1,22 @@
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
+import { Group } from 'three';
 import type { TowerKind } from '../sim/types';
+import { addParts, copper, type Part, stone, tar, wood } from './parts';
+import { SpearThrower } from './spearThrower';
 
-type Triple = readonly [number, number, number];
-/** Material, size and centre of a box. */
-type Part = readonly [MeshStandardMaterial, Triple, Triple];
+/** A tower as it is drawn. Headings are in radians: 0 is +x, a quarter turn is +z. */
+export interface TowerModel {
+  readonly model: Group;
+  /** Moves it along, turning towards `heading` unless that is null. */
+  update(heading: number | null, seconds: number): void;
+  /** Shows it attacking. */
+  fire(heading: number): void;
+}
 
-const box = new BoxGeometry(1, 1, 1);
-const stone = new MeshStandardMaterial({ color: 0x9a9a8c, flatShading: true });
-const wood = new MeshStandardMaterial({ color: 0x8a5a34, flatShading: true });
-const tar = new MeshStandardMaterial({ color: 0x2a2430, flatShading: true });
-const copper = new MeshStandardMaterial({ color: 0xc77b3f, flatShading: true });
-
+/** The parts of each tower that stand still. */
 const parts: Record<TowerKind, readonly Part[]> = {
   spear: [
     [stone, [0.72, 0.24, 0.72], [0, 0.12, 0]],
     [wood, [0.34, 0.6, 0.34], [0, 0.54, 0]],
-    [wood, [0.58, 0.1, 0.58], [0, 0.88, 0]],
-    [wood, [0.8, 0.07, 0.07], [0.1, 1.04, 0]],
-    [stone, [0.16, 0.12, 0.12], [0.56, 1.04, 0]],
   ],
   catapult: [
     [wood, [0.86, 0.14, 0.14], [0, 0.15, 0.3]],
@@ -43,15 +42,10 @@ const parts: Record<TowerKind, readonly Part[]> = {
   ],
 };
 
-/** Placeholder tower built from boxes. It aims along +x and stands on y = 0. */
-export function createTower(kind: TowerKind): Group {
-  const tower = new Group();
-  for (const [material, size, position] of parts[kind]) {
-    const mesh = new Mesh(box, material);
-    mesh.scale.set(...size);
-    mesh.position.set(...position);
-    mesh.castShadow = true;
-    tower.add(mesh);
-  }
-  return tower;
+/** A tower built from boxes. It aims along +x at first and stands on y = 0. */
+export function createTower(kind: TowerKind): TowerModel {
+  const model = new Group();
+  addParts(model, parts[kind]);
+  if (kind === 'spear') return new SpearThrower(model);
+  return { model, update: () => {}, fire: () => {} };
 }
