@@ -151,3 +151,36 @@ describe('game sessions', () => {
     expect(saved(stepped)).toEqual(saved(advanced));
   });
 });
+
+describe('what a session reports', () => {
+  const waveStarted = { type: 'waveStarted', wave: 1 };
+
+  it('includes what commands caused, and is handed out once', () => {
+    const advanced = started(1);
+    expect(advanced.advance(0)).toEqual([waveStarted]);
+    expect(advanced.advance(0)).toEqual([]);
+
+    const stepped = started(1);
+    expect(stepped.step()).toContainEqual(waveStarted);
+    expect(stepped.step()).not.toContainEqual(waveStarted);
+  });
+
+  it('is everything since the last time, however many steps that was', () => {
+    const whole = started(1);
+    const sliced = started(1);
+    const events = whole.advance(600.5 * STEP_SECONDS);
+    const pieces = Array.from({ length: 1000 }, () =>
+      sliced.advance((600.5 * STEP_SECONDS) / 1000),
+    ).flat();
+
+    expect(events.map(({ type }) => type)).toContain('shotFired');
+    expect(pieces).toEqual(events);
+    expect(whole.advance(0)).toEqual([]);
+  });
+
+  it('drops what was not handed out when it restarts', () => {
+    const session = started(1);
+    session.restart(2);
+    expect(session.advance(0)).toEqual([]);
+  });
+});

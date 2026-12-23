@@ -31,7 +31,8 @@ test('a level with the plain theme is drawn while dinos get through', async ({ p
     // Ten steps to a picture, as drawing is slow without a graphics card.
     const draw = () => {
       for (let step = 0; step < 10; step++) sim.stepWorld(world);
-      game.render(world, 1, 10 / 60, pointing);
+      // Without towers, nothing is fired for it to show.
+      game.render(world, 1, 10 / 60, pointing, []);
     };
     while (world.status === 'wave') draw();
     // Long enough for the last one to walk off.

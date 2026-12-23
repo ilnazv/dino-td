@@ -17,6 +17,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { findTarget } from '../sim/combat';
+import type { GameEvent } from '../sim/events';
 import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
@@ -61,8 +62,6 @@ export class GameView implements Renderer {
   private readonly effects = new Effects();
   private readonly herd: Herd;
   private readonly roadEnd: RoadEnd;
-  /** Shots up to this id have been seen leaving their tower. */
-  private lastShotId = 0;
   private readonly canvas = document.createElement('canvas');
   private readonly resizing = new ResizeObserver(() => this.resize());
   private readonly map: MapDef;
@@ -134,7 +133,6 @@ export class GameView implements Renderer {
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.effects.clear();
-    this.lastShotId = 0;
   }
 
   dispose(): void {
@@ -148,7 +146,13 @@ export class GameView implements Renderer {
     this.canvas.remove();
   }
 
-  render(world: WorldView, blend: number, elapsed: number, pointing: Pointing): void {
+  render(
+    world: WorldView,
+    blend: number,
+    elapsed: number,
+    pointing: Pointing,
+    events: readonly GameEvent[],
+  ): void {
     // Steps stop between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.updateMarkers(world, pointing);
@@ -156,7 +160,7 @@ export class GameView implements Renderer {
     this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
     this.roadEnd.update(seconds);
-    this.launchShots(world);
+    this.launchShots(events);
     this.herd.settle(world);
     this.renderer.render(this.scene, this.camera);
   }
@@ -212,12 +216,12 @@ export class GameView implements Renderer {
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */
-  private launchShots(world: WorldView): void {
-    for (const { id, def, from, to, targetId, harm, duration, splash } of world.shots) {
-      if (id <= this.lastShotId) continue;
-      this.lastShotId = id;
-      const tower = towerAt(world, from);
-      if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
+  private launchShots(events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'shotFired') continue;
+      const { def, towerId, from, to, targetId, harm, duration, splash } = event.shot;
+      // A tower sold since it fired has no model any more.
+      this.towers.get(towerId)?.fire(headingTo(from, to));
       // Without a splash its damage is already done, and the herd holds that back until it lands.
       if (!splash) this.herd.spearThrown(targetId, harm);
       towerLook(def.id).launch(this.effects, {

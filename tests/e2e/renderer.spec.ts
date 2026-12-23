@@ -44,7 +44,9 @@ test('a renderer can be shut down and another started on the same page', async (
     const drawAndDispose = () => {
       const game = new GameView(host, level);
       const pointing = { hovered: { x: 2, y: 3 }, selected: { x: 3, y: 3 }, picked: null };
-      game.render(world, 1, 1 / 60, pointing);
+      // The shots that are in the air at this moment.
+      const fired = world.shots.map((shot) => ({ type: 'shotFired' as const, shot }));
+      game.render(world, 1, 1 / 60, pointing, fired);
       const { renderer } = game as unknown as { renderer: WebGLRenderer };
       const canvases = host.querySelectorAll('canvas').length;
       // Read in the same task as the drawing, before the browser clears it.
@@ -118,7 +120,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     });
     const { rangeMarker } = game as unknown as { rangeMarker: { scale: { x: number } } };
     const drawnRange = (picked: (typeof level.towers)[number] | null) => {
-      game.render(world, 1, 0, { hovered: picked ? tile : null, selected: tile, picked });
+      game.render(world, 1, 0, { hovered: picked ? tile : null, selected: tile, picked }, []);
       return rangeMarker.scale.x;
     };
     const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
@@ -128,4 +130,59 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
 
   expect(ranges).toEqual({ built: 5, picked: 5 });
   await expect(page.locator('#tower-range')).toHaveText('5 tiles');
+});
+
+test('every shot is drawn when each picture covers many steps', async ({ page }) => {
+  await page.route('**/empty', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><link rel="icon" href="data:,"><div id="host" style="width: 320px; height: 180px"></div>',
+    }),
+  );
+  await page.goto('/empty');
+
+  const shots = await page.evaluate(async () => {
+    const load = (path: string) => import(path);
+    const view = '/src/render/view.ts';
+    const { GameView } = (await load(view)) as typeof import('../../src/render/view');
+    const spear = (await load(
+      '/src/render/towers/spear.ts',
+    )) as typeof import('../../src/render/towers/spear');
+    const { GameSession } = (await load(
+      '/src/sim/session.ts',
+    )) as typeof import('../../src/sim/session');
+    const levels = (await load('/src/data/levels.ts')) as typeof import('../../src/data/levels');
+
+    const level = { ...levels.valleyLevel, startingMoney: 1000 };
+    const session = new GameSession(level, 1);
+    for (const tile of [
+      { x: 3, y: 4 },
+      { x: 5, y: 4 },
+      { x: 8, y: 4 },
+    ]) {
+      session.apply({ type: 'buildTower', tower: 'spear', tile });
+    }
+    session.apply({ type: 'startWave' });
+
+    const game = new GameView(document.getElementById('host') as HTMLElement, level);
+    const { effects } = game as unknown as { effects: { add: (effect: object) => void } };
+    let drawn = 0;
+    const add = effects.add.bind(effects);
+    effects.add = (effect) => {
+      if (effect instanceof spear.SpearFlight) drawn++;
+      add(effect);
+    };
+    const pointing = { hovered: null, selected: null, picked: null };
+    // 12 or 13 steps to a picture, longer than a spear stays in the world.
+    const seconds = 12.5 / 60;
+    while (session.world.status === 'wave') {
+      const events = session.advance(seconds);
+      game.render(session.world, session.blend, seconds, pointing, events);
+    }
+    game.dispose();
+    return { drawn, fired: session.world.nextShotId - 1 };
+  });
+
+  expect(shots.fired).toBeGreaterThan(5);
+  expect(shots.drawn).toBe(shots.fired);
 });

@@ -74,14 +74,14 @@ function frame(time: number): void {
   const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
   lastTime = time;
 
-  session.advance(elapsed);
+  const events = session.advance(elapsed);
 
   const { right, up } = controls.panDirection();
   if (right !== 0 || up !== 0) view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
-  view.render(session.world, session.blend, elapsed, { hovered, selected, picked });
+  view.render(session.world, session.blend, elapsed, { hovered, selected, picked }, events);
   hud.update(session.world, selected, picked);
   requestAnimationFrame(frame);
 }

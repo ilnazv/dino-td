@@ -1,7 +1,7 @@
 import type { Enemy, Tower, World } from './world';
 
 /** `T` with nothing in it that can be assigned to, added to or removed from. */
-type DeepReadonly<T> = T extends (...args: never[]) => unknown
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
   ? T
   : T extends ReadonlySet<infer Item>
     ? ReadonlySet<DeepReadonly<Item>>

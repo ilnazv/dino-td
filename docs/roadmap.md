@@ -38,6 +38,7 @@ and other numbers are in [game-design.md](game-design.md).
 - One game session class runs a game without a browser, for the page and the balance simulation alike
 - Each level names a theme, such as the jungle with its village, or a plain one for a theme with no look
 - A flat renderer for developers, without Three.js, at `/?renderer=2d`; the built game leaves it out
+- The simulation reports what happened as events, and the renderer draws every shot from them
 
 ## Next: first playable version
 
@@ -50,12 +51,6 @@ and other numbers are in [game-design.md](game-design.md).
 Prepares the code for more levels, dinos, towers, upgrades, perks and worlds, for games that run without
 being drawn, and for more than one renderer. Built before the Playground items below. Unless an item says
 otherwise, the game plays and looks exactly as before.
-
-### 15. Events
-
-- [ ] Each step reports what happened: shots, landings, hits, defeats, escapes, and waves starting and ending.
-- [ ] Hits and defeats name the tower that caused them.
-- [ ] The renderer draws every shot, even when one frame covers many steps.
 
 ### 16. Damage on impact
 

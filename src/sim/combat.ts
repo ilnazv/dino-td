@@ -1,3 +1,4 @@
+import type { GameEvent } from './events';
 import { pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { toSteps } from './time';
@@ -14,32 +15,36 @@ export function isOnMap(enemy: EnemyView): boolean {
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
-export function ageShots(world: World): void {
+export function ageShots(world: World, events: GameEvent[]): void {
   for (const shot of world.shots) {
     shot.age++;
-    if (shot.splash && shot.age === shot.duration) land(world, shot, shot.splash);
+    if (shot.age !== shot.duration) continue;
+    events.push({ type: 'shotLanded', shot: { ...shot } });
+    if (shot.splash) land(world, shot, shot.splash, events);
   }
   world.shots = world.shots.filter(({ age, duration }) => age <= duration);
 }
 
-function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
+function land(world: World, shot: Shot, { damage, radius }: Splash, events: GameEvent[]): void {
+  const { to, towerId, def } = shot;
   for (const enemy of world.enemies) {
-    if (!isOnMap(enemy)) continue;
+    if (enemy.health <= 0 || !isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
-    if (Math.hypot(x - to.x, y - to.y) <= radius) hit(world, enemy, damage);
+    if (Math.hypot(x - to.x, y - to.y) > radius) continue;
+    hit(world, enemy, harmOf(world, enemy, damage), { id: towerId, def }, events);
   }
 }
 
-/** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
-export function fireTowers(world: World): void {
+/** Lets every tower that is ready attack, then removes defeated enemies. */
+export function fireTowers(world: World, events: GameEvent[]): void {
   for (const tower of world.towers) {
     const { attack } = towerStats(world, tower);
     switch (attack.kind) {
       case 'direct':
-        shootDirect(world, tower, attack);
+        shootDirect(world, tower, attack, events);
         break;
       case 'lobbed':
-        shootLobbed(world, tower, attack);
+        shootLobbed(world, tower, attack, events);
         break;
       case 'slow':
         // Never fires: it slows enemies as they move.
@@ -49,20 +54,21 @@ export function fireTowers(world: World): void {
         attack satisfies never;
     }
   }
-  removeDefeated(world);
+  world.enemies = world.enemies.filter((enemy) => enemy.health > 0);
 }
 
-function shootDirect(world: World, tower: Tower, attack: DirectAttack): void {
+function shootDirect(world: World, tower: Tower, attack: DirectAttack, events: GameEvent[]): void {
   const target = takeAim(world, tower, attack.shotsPerSecond);
   if (!target) return;
-  const harm = hit(world, target, attack.damage);
-  addShot(world, tower, target, harm, attack.flightTime);
+  const harm = harmOf(world, target, attack.damage);
+  addShot(world, events, tower, target, harm, attack.flightTime);
+  hit(world, target, harm, tower, events);
 }
 
-function shootLobbed(world: World, tower: Tower, attack: LobbedAttack): void {
+function shootLobbed(world: World, tower: Tower, attack: LobbedAttack, events: GameEvent[]): void {
   const target = takeAim(world, tower, attack.shotsPerSecond);
   if (!target) return;
-  addShot(world, tower, target, 0, attack.flightTime, {
+  addShot(world, events, tower, target, 0, attack.flightTime, {
     damage: attack.damage,
     radius: attack.splashRadius,
   });
@@ -93,15 +99,32 @@ export function findTarget<E extends EnemyView>(
   return target;
 }
 
-/** Returns the health that the enemy lost, which is none if its armor absorbs all the damage. */
-function hit(world: World, enemy: Enemy, damage: number): number {
-  const harm = Math.max(0, damage - dinoStats(world, enemy).armor);
+/** The health a hit takes, which is none if the enemy's armor absorbs all the damage. */
+function harmOf(world: World, enemy: Enemy, damage: number): number {
+  return Math.max(0, damage - dinoStats(world, enemy).armor);
+}
+
+/** Takes the health from a living enemy, and pays for it if that was the last of it. */
+function hit(
+  world: World,
+  enemy: Enemy,
+  harm: number,
+  { id, def }: Pick<Tower, 'id' | 'def'>,
+  events: GameEvent[],
+): void {
+  const source = { enemy: { id: enemy.id, def: enemy.def }, tower: { id, def } };
+  // A dino cannot lose more health than it has.
+  events.push({ type: 'dinoHit', ...source, harm: Math.min(harm, enemy.health) });
   enemy.health -= harm;
-  return harm;
+  if (enemy.health > 0) return;
+  const { reward } = dinoStats(world, enemy);
+  world.money += reward;
+  events.push({ type: 'dinoDefeated', ...source, reward });
 }
 
 function addShot(
   world: World,
+  events: GameEvent[],
   tower: Tower,
   target: Enemy,
   harm: number,
@@ -109,9 +132,10 @@ function addShot(
   splash?: Splash,
 ): void {
   const { x, y } = pointAt(world.level.map.path, target.distance);
-  world.shots.push({
+  const shot: Shot = {
     id: world.nextShotId++,
     def: tower.def,
+    towerId: tower.id,
     from: tower.tile,
     to: { x, y },
     targetId: target.id,
@@ -119,14 +143,7 @@ function addShot(
     age: 0,
     duration: toSteps(seconds),
     splash,
-  });
-}
-
-function removeDefeated(world: World): void {
-  const alive: Enemy[] = [];
-  for (const enemy of world.enemies) {
-    if (enemy.health > 0) alive.push(enemy);
-    else world.money += dinoStats(world, enemy).reward;
-  }
-  world.enemies = alive;
+  };
+  world.shots.push(shot);
+  events.push({ type: 'shotFired', shot: { ...shot } });
 }

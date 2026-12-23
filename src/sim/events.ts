@@ -1,0 +1,32 @@
+import type { EnemyDef, TowerDef } from './types';
+import type { Shot } from './world';
+import type { DeepReadonly } from './worldView';
+
+/** The tower that caused something, which may have been sold since. */
+interface TowerSource {
+  readonly id: number;
+  readonly def: TowerDef;
+}
+
+/** The dino something happened to, which may be gone from the world by now. */
+interface EnemySource {
+  readonly id: number;
+  readonly def: EnemyDef;
+}
+
+type Happening =
+  /** The shot as it left its tower. */
+  | { type: 'shotFired'; shot: Shot }
+  /** The shot arrived. One still flying when its wave ends never does. */
+  | { type: 'shotLanded'; shot: Shot }
+  /** `harm` is the health the dino lost, which is none if its armor absorbed the hit. */
+  | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
+  /** By the hit that took its last health. `reward` is the money paid for it. */
+  | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
+  | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
+  | { type: 'waveStarted'; wave: number }
+  /** Also when the game is won or lost with it. */
+  | { type: 'waveEnded'; wave: number };
+
+/** Something that happened in the game. The world does not keep these: whoever causes them gets them. */
+export type GameEvent = DeepReadonly<Happening>;
