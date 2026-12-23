@@ -38,6 +38,12 @@ function importsOf(file: string) {
 
 const inAreas = (...areas: string[]) => files.filter((file) => areas.includes(areaOf(file)));
 
+const stat = '(cost|range|attack|speed|health|armor|reward|livesLost)';
+/** `def.range`, or `{ range } = tower.def`. */
+const readsStatFromDef = new RegExp(
+  `\\bdef\\??\\.${stat}\\b|\\{[^{}]*\\b${stat}\\b[^{}]*\\}\\s*=\\s*(\\w+\\.)*def\\b`,
+);
+
 describe('import boundaries', () => {
   it('has a rule for every part of the source', () => {
     expect(new Set(files.map(areaOf))).toEqual(new Set(Object.keys(mayImport)));
@@ -59,6 +65,15 @@ describe('import boundaries', () => {
     const areas = importsOf('src/render/renderer.ts').map(({ area }) => area);
     expect(new Set(areas)).toEqual(new Set(['sim']));
   });
+
+  // The Playground shows models with no game around them, so it reads definitions.
+  const playsGames = [...inAreas('sim', 'render', 'ui', 'main.ts'), 'scripts/balance/play.ts'];
+  it.each(playsGames.filter((file) => file !== 'src/sim/stats.ts'))(
+    '%s takes the numbers of towers and dinos from stats.ts',
+    (file) => {
+      expect(read(file)).not.toMatch(readsStatFromDef);
+    },
+  );
 
   it.each(inAreas('sim', 'data'))('%s avoids real time and unseeded randomness', (file) => {
     expect(read(file)).not.toMatch(/Math\.random|Date\.now|new Date|performance\./);

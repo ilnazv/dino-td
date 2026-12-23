@@ -1,8 +1,9 @@
 import { pointAt } from './path';
+import { dinoStats, towerStats } from './stats';
 import { toSteps } from './time';
-import type { DirectAttack, LevelDef, LobbedAttack } from './types';
+import type { DirectAttack, LobbedAttack } from './types';
 import type { Enemy, Shot, Splash, Tower, World } from './world';
-import type { EnemyView, TowerView } from './worldView';
+import type { EnemyView, TowerView, WorldView } from './worldView';
 
 /** Distance along the path at which enemies cross the map's edge, half a tile before its first tile. */
 const MAP_EDGE = -0.5;
@@ -25,14 +26,14 @@ function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
   for (const enemy of world.enemies) {
     if (!isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
-    if (Math.hypot(x - to.x, y - to.y) <= radius) hit(enemy, damage);
+    if (Math.hypot(x - to.x, y - to.y) <= radius) hit(world, enemy, damage);
   }
 }
 
 /** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
 export function fireTowers(world: World): void {
   for (const tower of world.towers) {
-    const { attack } = tower.def;
+    const { attack } = towerStats(world, tower);
     switch (attack.kind) {
       case 'direct':
         shootDirect(world, tower, attack);
@@ -54,7 +55,7 @@ export function fireTowers(world: World): void {
 function shootDirect(world: World, tower: Tower, attack: DirectAttack): void {
   const target = takeAim(world, tower, attack.shotsPerSecond);
   if (!target) return;
-  const harm = hit(target, attack.damage);
+  const harm = hit(world, target, attack.damage);
   addShot(world, tower, target, harm, attack.flightTime);
 }
 
@@ -78,9 +79,9 @@ function takeAim(world: World, tower: Tower, shotsPerSecond: number): Enemy | nu
 
 /** The living enemy on the map and within `reach`, normally the tower's range, that is furthest along. */
 export function findTarget<E extends EnemyView>(
-  world: { readonly enemies: readonly E[]; readonly level: LevelDef },
+  world: WorldView & { readonly enemies: readonly E[] },
   tower: TowerView,
-  reach = tower.def.range,
+  reach = towerStats(world, tower).range,
 ): E | null {
   let target: E | null = null;
   for (const enemy of world.enemies) {
@@ -93,8 +94,8 @@ export function findTarget<E extends EnemyView>(
 }
 
 /** Returns the health that the enemy lost, which is none if its armor absorbs all the damage. */
-function hit(enemy: Enemy, damage: number): number {
-  const harm = Math.max(0, damage - enemy.def.armor);
+function hit(world: World, enemy: Enemy, damage: number): number {
+  const harm = Math.max(0, damage - dinoStats(world, enemy).armor);
   enemy.health -= harm;
   return harm;
 }
@@ -125,7 +126,7 @@ function removeDefeated(world: World): void {
   const alive: Enemy[] = [];
   for (const enemy of world.enemies) {
     if (enemy.health > 0) alive.push(enemy);
-    else world.money += enemy.def.reward;
+    else world.money += dinoStats(world, enemy).reward;
   }
   world.enemies = alive;
 }

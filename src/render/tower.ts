@@ -1,5 +1,5 @@
 import type { Group } from 'three';
-import type { TowerDef } from '../sim/types';
+import type { TowerStats } from '../sim/stats';
 import { towerLook } from './towers';
 
 /** A tower as it is drawn. Headings are in radians: 0 is +x, a quarter turn is +z. */
@@ -14,7 +14,7 @@ export interface TowerModel {
   fire(heading: number): void;
 }
 
-/** A tower built from boxes. It aims along +x at first and stands on y = 0. */
-export function createTower(def: TowerDef): TowerModel {
-  return towerLook(def.id).create(def);
+/** Built from boxes, for a tower with these numbers. It aims along +x at first and stands on y = 0. */
+export function createTower(id: string, stats: TowerStats): TowerModel {
+  return towerLook(id).create(stats);
 }

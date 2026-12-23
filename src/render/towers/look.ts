@@ -1,4 +1,5 @@
-import type { TowerDef, Vec2 } from '../../sim/types';
+import type { TowerStats } from '../../sim/stats';
+import type { Vec2 } from '../../sim/types';
 import type { Effects } from '../effects';
 import type { TowerModel } from '../tower';
 
@@ -23,7 +24,7 @@ export function headingTo(from: Vec2, to: Vec2): number {
 
 /** Everything about how one kind of tower is drawn. */
 export interface TowerLook {
-  readonly create: (def: TowerDef) => TowerModel;
+  readonly create: (stats: TowerStats) => TowerModel;
   /** Sends one of its shots on its way, and shows it landing. */
   readonly launch: (effects: Effects, shot: Launch) => void;
 }

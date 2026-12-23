@@ -1,5 +1,6 @@
 import { Group, MathUtils, type Quaternion } from 'three';
 import { pointAt } from '../sim/path';
+import { dinoStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { DinoModel } from './dino';
@@ -50,7 +51,7 @@ export class Herd {
   update(world: WorldView, blend: number, seconds: number): void {
     const alive = new Set(world.enemies);
     for (const enemy of world.enemies) {
-      const dino = this.dinos.get(enemy.id) ?? this.add(enemy);
+      const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
@@ -81,7 +82,7 @@ export class Herd {
       body.paint(enemy.slowPercent > 0, sinceHit);
       body.flinch(sinceHit);
       const { x, z } = body.model.position;
-      bar.update(x, z, health / enemy.def.health);
+      bar.update(x, z, health / dinoStats(world, enemy).health);
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
@@ -115,7 +116,7 @@ export class Herd {
     this.model.clear();
   }
 
-  private add(enemy: EnemyView): Dino {
+  private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
     const dino: Dino = {
       enemy,
@@ -124,7 +125,7 @@ export class Herd {
       dripper: new Dripper(),
       distance: 0,
       spears: [],
-      health: enemy.def.health,
+      health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
     };
     this.dinos.set(enemy.id, dino);

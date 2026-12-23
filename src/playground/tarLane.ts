@@ -15,7 +15,7 @@ const END = 2.4;
 /** A tar sprayer with a raptor running past again and again, in and out of range. */
 export function createTarLane(def: TowerDef, { slowPercent }: SlowAttack): Figure {
   const model = new Group();
-  const tower = createTower(def);
+  const tower = createTower(def.id, def);
   const effects = new Effects();
   const dino = new DinoModel(raptor.id);
   let dripper = new Dripper();

@@ -33,6 +33,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Towers name their kind of attack, so a new tower with an existing attack is only data
 - A renderer contract: it can be shut down and replaced, only reads the world, and import rules are tested
 - One file per dino and tower look, with a grey placeholder for one that has none
+- One place for stats: a tower's or dino's numbers in a game come from `src/sim/stats.ts`
 
 ## Next: first playable version
 
@@ -63,11 +64,6 @@ otherwise, the game plays and looks exactly as before.
 - [ ] One class runs a game: its clock, commands, pausing and restarting. It needs no browser.
 - [ ] A test runs two sessions side by side, and each ends exactly as it does alone.
 - [ ] The balance simulation plays through the same class.
-
-### 19. One place for stats
-
-- [ ] The rules, the renderer and the interface get a tower's or dino's numbers from one function each.
-- [ ] A test proves that changing a tower's range there changes its aim, its drawn range and its panel.
 
 ### 22. Themes
 

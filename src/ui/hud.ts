@@ -1,3 +1,4 @@
+import { towerStats } from '../sim/stats';
 import type { TowerDef, Vec2 } from '../sim/types';
 import { salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
@@ -26,7 +27,10 @@ export class Hud {
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
-  private readonly towerButtons = new Map<TowerDef, HTMLButtonElement>();
+  private readonly towerButtons = new Map<
+    TowerDef,
+    { readonly button: HTMLButtonElement; readonly label: string }
+  >();
 
   constructor(towers: readonly TowerDef[], handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
@@ -38,14 +42,13 @@ export class Hud {
     towers.forEach((tower, index) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `${index + 1}: ${tower.name} (${tower.cost})`;
       button.addEventListener('click', (event) => {
         handlers.onPickTower(index);
         // After a mouse click, give Enter and Space back to the game.
         if (event.detail > 0) button.blur();
       });
       towerBar.append(button);
-      this.towerButtons.set(tower, button);
+      this.towerButtons.set(tower, { button, label: `${index + 1}: ${tower.name}` });
     });
   }
 
@@ -59,7 +62,9 @@ export class Hud {
     setEnabled(this.pause, world.status === 'wave');
 
     const over = world.status === 'won' || world.status === 'lost';
-    for (const [tower, button] of this.towerButtons) {
+    for (const [tower, { button, label }] of this.towerButtons) {
+      // The price is the one in this game.
+      setText(button, `${label} (${towerStats(world, { def: tower }).cost})`);
       setEnabled(button, !over);
       const pressed = String(tower === picked);
       if (button.ariaPressed !== pressed) button.ariaPressed = pressed;
@@ -80,8 +85,9 @@ export class Hud {
     const tower = selected && towerAt(world, selected);
     if (tower) {
       setText(this.towerName, tower.def.name);
-      setText(this.towerRange, `${tower.def.range} tiles`);
-      setText(this.sell, `Sell for ${salePrice(world.level, tower.def)}`);
+      const stats = towerStats(world, tower);
+      setText(this.towerRange, `${stats.range} tiles`);
+      setText(this.sell, `Sell for ${salePrice(world.level, stats)}`);
     }
     const open = Boolean(tower);
     // Also disabled while hidden, so that it gives up focus.
