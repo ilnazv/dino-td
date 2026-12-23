@@ -179,6 +179,13 @@ with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's lo
 something breaks, the single mesh of all buildings is built again. The number of things that can break and the
 lives lost decide how much each dino attacks, so any number of lives works.
 
+## Flat renderer
+
+`/?renderer=2d` draws the game with `FlatView` in `src/render2d/`: a second `Renderer`, on a 2D canvas and
+without Three.js, that shows from straight above what the rules are doing. Dinos and towers get a colour from
+their id and a letter, so new ones need no change to it. `main.ts` loads it only in development, so the built
+game leaves it out. It takes only the interface from `src/render/`.
+
 ## Playground
 
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
