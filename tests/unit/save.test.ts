@@ -63,7 +63,7 @@ const laterCommands: Record<number, Command> = {
 };
 
 const inFlight = (world: World, splashes: boolean) =>
-  world.shots.some((shot) => !!shot.splash === splashes && shot.age < shot.duration);
+  world.shots.some((shot) => (shot.splashRadius !== null) === splashes && shot.age < shot.duration);
 
 const moments: readonly (readonly [string, (world: World) => boolean])[] = [
   [

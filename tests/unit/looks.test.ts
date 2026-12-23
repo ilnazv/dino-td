@@ -1,5 +1,5 @@
 import { Quaternion } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { enemies, raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { spearThrower, towers } from '../../src/data/towers';
@@ -37,7 +37,6 @@ describe('a dino without a look', () => {
       herd.update(world, 1, FRAME);
       effects.update(FRAME);
       village.update(FRAME);
-      herd.settle(world);
     };
     return { world, herd, effects, run };
   }
@@ -75,14 +74,16 @@ describe('a tower without a look', () => {
     tower.update(2, FRAME, true);
 
     const effects = new Effects();
-    const onLand = vi.fn();
     const to = { x: 2, y: 0 };
     const from = { x: 0, y: 0 };
-    look.launch(effects, { from, to, duration: 0.2, splashRadius: 0, follow: () => null, onLand });
+    look.launch(effects, { from, to, duration: 0.2, splashRadius: 0, follow: () => null });
+    const [shot] = effects.model.children;
     effects.update(0.1);
-    expect(onLand).not.toHaveBeenCalled();
+    expect(effects.model.children).toEqual([shot]);
     effects.update(0.11);
-    expect(onLand).toHaveBeenCalledOnce();
+    // Gone, leaving only the burst where it hit.
+    expect(effects.model.children).toHaveLength(1);
+    expect(effects.model.children).not.toContain(shot);
     effects.update(1);
     expect(effects.model.children).toHaveLength(0);
   });

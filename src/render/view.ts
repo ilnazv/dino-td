@@ -22,7 +22,7 @@ import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, Vec2 } from '../sim/types';
-import { canBuild, towerAt } from '../sim/world';
+import { canBuild, type Shot, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
 import { Herd } from './herd';
@@ -160,8 +160,7 @@ export class GameView implements Renderer {
     this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
     this.roadEnd.update(seconds);
-    this.launchShots(events);
-    this.herd.settle(world);
+    this.launchShots(world, blend, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -216,21 +215,18 @@ export class GameView implements Renderer {
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */
-  private launchShots(events: readonly GameEvent[]): void {
+  private launchShots(world: WorldView, blend: number, events: readonly GameEvent[]): void {
     for (const event of events) {
       if (event.type !== 'shotFired') continue;
-      const { def, towerId, from, to, targetId, harm, duration, splash } = event.shot;
+      const { def, towerId, from, to, targetId, splashRadius } = event.shot;
       // A tower sold since it fired has no model any more.
       this.towers.get(towerId)?.fire(headingTo(from, to));
-      // Without a splash its damage is already done, and the herd holds that back until it lands.
-      if (!splash) this.herd.spearThrown(targetId, harm);
       towerLook(def.id).launch(this.effects, {
         from,
         to,
-        duration: duration * STEP_SECONDS,
-        splashRadius: splash?.radius ?? 0,
+        duration: secondsToLand(world, event.shot, blend),
+        splashRadius: splashRadius ?? 0,
         follow: () => this.herd.positionOf(targetId),
-        onLand: splash ? undefined : () => this.herd.spearLanded(targetId, harm),
       });
     }
   }
@@ -254,6 +250,17 @@ export class GameView implements Renderer {
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
   }
+}
+
+/**
+ * Seconds from the moment being drawn until a new shot lands. A frame comes part of a step after the
+ * latest one, and may cover several, so a shot drawn for its whole flight would arrive after its hit.
+ */
+function secondsToLand(world: WorldView, { id, duration }: Shot, blend: number): number {
+  // One that has already left the world has landed.
+  const age = world.shots.find((shot) => shot.id === id)?.age ?? duration;
+  // Never nothing, so that it is still seen.
+  return Math.max(1, duration - age - blend) * STEP_SECONDS;
 }
 
 /** Frees what an object holds on the graphics card. */

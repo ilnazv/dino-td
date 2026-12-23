@@ -173,5 +173,5 @@ function createSwarm(
 export const tarLook: TowerLook = {
   create: (stats) => new TarSprayer(stats),
   // It has no shots to show.
-  launch: (_effects, { onLand }) => onLand?.(),
+  launch: () => {},
 };

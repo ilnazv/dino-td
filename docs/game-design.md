@@ -22,6 +22,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The village shows the lives lost: each one breaks one more thing, which stays broken until a new game. Small
   dinos carry off food baskets, raptors smash the fence and gate, and triceratops ram the huts. When their
   favorites are gone, they take what is left. The villagers hide in the jungle meanwhile.
+- Towers hurt a dino when their shot reaches it, not when they fire. A shot still counts if its tower has
+  been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
+- Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.
 - Defeated dinos pay money. Escaped dinos cost lives.
 - The player starts each wave when ready. Compys come first, raptors join from wave 3 and
   triceratops from wave 5.

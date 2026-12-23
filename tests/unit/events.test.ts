@@ -13,6 +13,7 @@ import {
 } from '../../src/sim/world';
 
 const still: EnemyDef = { ...triceratops, speed: 0, armor: 0 };
+const SPEAR_STEPS = 9;
 const STONE_STEPS = 30;
 
 /** A long straight path along the top row, with one wave of these dinos all at once. */
@@ -63,27 +64,25 @@ const types = (events: readonly GameEvent[]) => events.map(({ type }) => type);
 const spearSource = { id: 1, def: spearThrower };
 
 describe('events', () => {
-  it('report a spear fired, what it did at once, and later its landing', () => {
+  it('report a spear fired, and later its landing and then its hit', () => {
     const world = start(level([still]), spearThrower);
     const enemy = { id: 1, def: still };
 
     const fired = stepWorld(world);
     const shot = { ...world.shots[0] };
     expect(shot).toMatchObject({ towerId: 1, def: spearThrower, targetId: 1, age: 0 });
-    expect(fired).toEqual([
-      { type: 'shotFired', shot },
-      { type: 'dinoHit', enemy, tower: spearSource, harm: 10 },
-    ]);
+    expect(fired).toEqual([{ type: 'shotFired', shot }]);
 
     expect(step(world, (shot.duration ?? 0) - 1)).toEqual([]);
     expect(stepWorld(world)).toEqual([
       { type: 'shotLanded', shot: { ...shot, age: shot.duration } },
+      { type: 'dinoHit', enemy, tower: spearSource, harm: 10 },
     ]);
   });
 
   it('report a hit that armor absorbs as losing no health', () => {
     const world = start(level([{ ...still, armor: 99 }]), spearThrower);
-    expect(ofType(stepWorld(world), 'dinoHit')).toMatchObject([{ harm: 0 }]);
+    expect(ofType(step(world, 1 + SPEAR_STEPS), 'dinoHit')).toMatchObject([{ harm: 0 }]);
   });
 
   it('report a stone landing before the hits of its splash, on every dino near it', () => {
@@ -110,7 +109,7 @@ describe('events', () => {
   it('report a dino defeated once, by the hit that took its last health', () => {
     const weak = { ...compy, speed: 0, health: 15 };
     const world = start(level([weak]), spearThrower, spearThrower, spearThrower);
-    const events = stepWorld(world);
+    const events = step(world, 1 + SPEAR_STEPS);
     const enemy = { id: 1, def: weak };
 
     // It has 5 health left for the second spear, and none for the third, which is not thrown.

@@ -57,10 +57,13 @@ const glue: TowerDef = { ...shared, id: 'glue', attack: { kind: 'slow', slowPerc
 const health = (world: World) => world.enemies[0]?.health;
 
 describe('a new tower made only of data', () => {
-  it('shoots directly: it hurts at once, and its shot flies as long as it says', () => {
+  it('shoots directly: it hurts when its shot lands, after as long as it says', () => {
     const world = fight(dummy, [sling]);
-    expect(health(world)).toBe(dummy.health - 7);
     expect(world.shots).toMatchObject([{ duration: 15 }]);
+    for (let i = 0; i < 14; i++) stepWorld(world);
+    expect(health(world)).toBe(dummy.health);
+    stepWorld(world);
+    expect(health(world)).toBe(dummy.health - 7);
   });
 
   it('lobs shots: they hurt when they land', () => {
@@ -87,8 +90,9 @@ describe('two towers with the same kind of attack', () => {
       attack: { kind: 'direct', damage: 20, shotsPerSecond: 0.5, flightTime: 0.5 },
     };
     const world = fight(dummy, [sling, heavy]);
-    expect(health(world)).toBe(dummy.health - 27);
     expect(world.shots.map(({ duration }) => duration)).toEqual([15, 30]);
+    for (let i = 0; i < 30; i++) stepWorld(world);
+    expect(health(world)).toBe(dummy.health - 27);
 
     // Over the next second only the faster one is ready again.
     for (let i = 0; i < 60; i++) stepWorld(world);
