@@ -47,7 +47,7 @@ describe('a dino without a look', () => {
     return { world, herd, effects, run };
   }
 
-  it('walks, flinches and falls', () => {
+  it('walks, flinches and is defeated', () => {
     const { world, herd, effects, run } = play(50);
     run();
     const [enemy] = world.enemies;

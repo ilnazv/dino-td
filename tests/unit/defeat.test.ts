@@ -1,11 +1,12 @@
-import { Box3, Mesh, MeshStandardMaterial, type Object3D, Quaternion, Vector3 } from 'three';
+import { Box3, Mesh, MeshStandardMaterial, type Object3D, Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
 import { compy, enemies } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower } from '../../src/data/towers';
+import { DefeatShow } from '../../src/render/defeat';
 import { DinoModel } from '../../src/render/dino';
+import { dinoLook } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
-import { Fall } from '../../src/render/fall';
 import { Herd } from '../../src/render/herd';
 import { Village } from '../../src/render/themes/jungle/village';
 import type { TowerDef } from '../../src/sim/types';
@@ -13,28 +14,43 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 
 const FRAME = 1 / 60;
 
-describe.each(Object.values(enemies))('a falling $id', ({ id }) => {
-  it('ends up on its side on the ground, and is out of sight when it is done', () => {
-    const { model } = new DinoModel(id);
+const all = [...enemies.map(({ id }) => id), 'unicorn'].flatMap((id) =>
+  dinoLook(id).defeats.map((defeat) => ({ id, name: defeat.name, defeat })),
+);
+
+describe.each(all)('$id: $name', ({ id, defeat }) => {
+  it.each([1, -1])('goes down on the spot and is out of sight in the end, side %i', (side) => {
+    const dino = new DinoModel(id);
+    const { model } = dino;
     model.position.set(3, 0, 2);
     model.rotation.y = 1;
-    const fall = new Fall(model, id, 1);
-    const top = () => new Box3().setFromObject(model, true).max.y;
-    fall.update(0);
-    const height = top();
+    const box = (part: Object3D = model) => new Box3().setFromObject(part, true);
+    const height = box().max.y;
+    const show = new DefeatShow(dino, defeat, side);
+    let age = 0;
+    const play = (until: number) => {
+      let going = true;
+      while (going && age < until) {
+        age += FRAME;
+        going = show.update(FRAME);
+      }
+      return going;
+    };
 
-    fall.update(0.75);
-    const up = new Vector3(0, 1, 0).applyQuaternion(model.quaternion);
-    expect(Math.abs(up.y)).toBeLessThan(0.15);
-    expect(top()).toBeLessThan(height * 0.8);
-    expect(top()).toBeGreaterThan(0.05);
-    expect(new Box3().setFromObject(model, true).min.y).toBeGreaterThan(-0.15);
-    expect(model.position.distanceTo(new Vector3(3, 0, 2))).toBeLessThan(1);
+    expect(play(defeat.down)).toBe(true);
+    if (!defeat.vanishes) {
+      expect(box().max.y).toBeLessThan(height * 0.95);
+      expect(box().max.y).toBeGreaterThan(0.1);
+      // Only what sticks out of its body, such as a frill, digs in.
+      const trunk = model.children[0]?.children[0];
+      expect(box(trunk).min.y).toBeGreaterThan(-0.12);
+      expect(box().min.y).toBeGreaterThan(-0.45);
+    }
+    expect(Math.hypot(model.position.x - 3, model.position.z - 2)).toBeLessThan(1.3);
 
-    let frames = 0;
-    while (fall.update(FRAME)) frames++;
-    expect(frames * FRAME).toBeLessThan(0.75);
-    expect(top()).toBeLessThan(0);
+    expect(play(2)).toBe(false);
+    if (defeat.vanishes) expect(model.scale.length()).toBeLessThan(0.05);
+    else expect(box().max.y).toBeLessThan(0);
   });
 });
 
@@ -120,8 +136,9 @@ describe('a herd', () => {
     world.enemies = [];
     herd.update(world, 1, FRAME);
     effects.update(0.3);
-    const fallen = effects.model.children.find((child) => colors(child).length === tarred.length);
-    expect(colors(fallen)).toEqual(tarred);
+    const fallen = effects.model.children.find((child) => colors(child).length > tarred.length);
+    // After the dino comes the dust.
+    expect(colors(fallen).slice(0, tarred.length)).toEqual(tarred);
   });
 
   it('lets a dino that escaped walk on instead of falling', () => {
@@ -136,5 +153,33 @@ describe('a herd', () => {
     const [escaped] = effects.model.children;
     expect(escaped?.position.x).toBeGreaterThan(5);
     expect(escaped?.rotation.x).toBe(0);
+  });
+
+  /** Defeats a swarm one by one, and tells how each one looks a moment later. */
+  function defeatSwarm(): string[] {
+    const wave = [{ enemy: compy, count: 6, start: 0, interval: 0.1 }];
+    const world = createWorld({ ...valleyLevel, waves: [wave] }, 1);
+    applyCommand(world, { type: 'startWave' });
+    const effects = new Effects();
+    const village = new Village(valleyLevel.map, effects);
+    const herd = new Herd(valleyLevel.map.path, effects, new Quaternion(), village);
+    while (world.enemies.length < 6) stepWorld(world);
+    return world.enemies.map((enemy) => {
+      herd.update(world, 1, FRAME);
+      enemy.health = 0;
+      world.enemies = world.enemies.filter((other) => other !== enemy);
+      herd.update(world, 1, FRAME);
+      const show = effects.model.children.at(-1);
+      effects.update(0.3);
+      const dino = show?.children[0];
+      effects.clear();
+      return [...(dino?.quaternion ?? []), ...(dino?.scale ?? [])].join();
+    });
+  }
+
+  it('gives a swarm all kinds of defeats, and the same ones in the same game', () => {
+    const looks = defeatSwarm();
+    expect(new Set(looks).size).toBeGreaterThanOrEqual(3);
+    expect(defeatSwarm()).toEqual(looks);
   });
 });

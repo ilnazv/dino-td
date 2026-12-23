@@ -65,7 +65,7 @@ test('a broken address still shows a model', async ({ page }) => {
 for (const [model, action] of [
   ['raptor', 'Walk'],
   ['raptor', 'Hit'],
-  ['raptor', 'Fall'],
+  ['raptor', 'Topple'],
   ['spear', 'Fire'],
   ['catapult', 'Fire'],
   ['tar', 'Spray'],

@@ -2,7 +2,8 @@
 
 /** Everything but the legs, which follow from it. Anything left out is 0. */
 export interface Pose {
-  /** Moves the body up. */
+  /** Moves the body forwards and up. */
+  readonly x?: number;
   readonly y?: number;
   readonly roll?: number;
   /** Positive lifts the front, and so it does for the neck and the head. */
