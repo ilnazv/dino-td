@@ -63,6 +63,7 @@ test('a broken address still shows a model', async ({ page }) => {
 
 for (const [model, action] of [
   ['raptor', 'Walk'],
+  ['raptor', 'Fall'],
   ['spear', 'Fire'],
   ['catapult', 'Fire'],
   ['tar', 'Spray'],
@@ -87,7 +88,7 @@ for (const [model, action] of [
     expect((await picture(page)).equals(standing)).toBe(true);
 
     await move.click();
-    await expect(page).toHaveURL(/move=1/);
+    await expect(page).toHaveURL(new RegExp(`move=${action.toLowerCase()}`));
     await page.reload();
     await expect(move).toHaveAttribute('aria-pressed', 'true');
     await expectMovement();

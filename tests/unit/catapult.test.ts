@@ -10,7 +10,7 @@ const still: EnemyDef = { ...triceratops, speed: 0, armor: 0 };
 const seeds = Array.from({ length: 50 }, (_, i) => i + 1);
 
 /** Starts a wave on a long straight path along the top row. */
-function start(wave: WaveDef, tiles: readonly Vec2[], seed = 1): World {
+function start(wave: WaveDef, tiles: readonly Vec2[], seed = 1, later: WaveDef[] = []): World {
   const level: LevelDef = {
     ...valleyLevel,
     map: {
@@ -22,7 +22,7 @@ function start(wave: WaveDef, tiles: readonly Vec2[], seed = 1): World {
         { x: 20, y: 0 },
       ],
     },
-    waves: [wave],
+    waves: [wave, ...later],
     startingMoney: 1000,
   };
   const world = createWorld(level, seed);
@@ -139,6 +139,20 @@ describe('catapults', () => {
       { x: 1, y: 1 },
     ]);
     step(world, 1 + FLIGHT_STEPS);
-    expect(world).toMatchObject({ status: 'won', money: 800 + compy.reward, shots: [] });
+    expect(world).toMatchObject({ status: 'won', money: 800 + compy.reward });
+  });
+
+  it('do no damage in the next wave with a stone from the last one', () => {
+    const world = start(alone(still), [{ x: 0, y: 1 }], 1, [alone(still)]);
+    step(world, 10);
+    // The wave ends while the stone is in the air.
+    if (world.enemies[0]) world.enemies[0].distance = world.pathLength;
+    step(world, 1);
+    expect(world).toMatchObject({ status: 'ready', shots: [{ age: 10 }] });
+    applyCommand(world, { type: 'sellTower', id: 1 });
+    applyCommand(world, { type: 'startWave' });
+    expect(world.shots).toEqual([]);
+    step(world, 2 * FLIGHT_STEPS);
+    expect(healths(world)).toEqual([still.health]);
   });
 });

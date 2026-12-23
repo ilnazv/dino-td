@@ -9,8 +9,8 @@ export interface Address {
   /** The id of the model on show. */
   readonly show: string | null;
   readonly camera: CameraState;
-  /** Whether the model moves. */
-  readonly moving: boolean;
+  /** The name of what the model is doing, or null when it stands still. */
+  readonly action: string | null;
 }
 
 /** Reads what to show from the page's query string. Anything missing or broken gets a default. */
@@ -28,11 +28,11 @@ export function readAddress(query: string): Address {
       angle: turn === null || tilt === null ? null : { turn, tilt },
       zoom: number('zoom') ?? 1,
     },
-    moving: params.get('move') === '1',
+    action: params.get('move'),
   };
 }
 
-export function writeAddress({ show, camera: { angle, zoom }, moving }: Address): string {
+export function writeAddress({ show, camera: { angle, zoom }, action }: Address): string {
   const params = new URLSearchParams();
   if (show) params.set('show', show);
   if (angle) {
@@ -40,6 +40,6 @@ export function writeAddress({ show, camera: { angle, zoom }, moving }: Address)
     params.set('tilt', angle.tilt.toFixed(1));
   }
   params.set('zoom', zoom.toFixed(2));
-  if (moving) params.set('move', '1');
+  if (action) params.set('move', action);
   return `?${params}`;
 }

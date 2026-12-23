@@ -123,7 +123,7 @@ describe('shots', () => {
     expect(world.shots).toMatchObject([{ id: 1, age: 1 }]);
   });
 
-  it('are gone once the wave ends', () => {
+  it('can still be seen when they end the wave', () => {
     // The dino reaches the second tower, which defeats it, while the first one's shot is flying.
     const world = start(straight({ ...compy, speed: 6 }), [
       { x: 2, y: 1 },
@@ -133,7 +133,7 @@ describe('shots', () => {
     expect(world.shots).toHaveLength(1);
     for (let i = 0; i < 9 && world.status === 'wave'; i++) stepWorld(world);
     expect(world.status).toBe('won');
-    expect(world.shots).toEqual([]);
+    expect(world.shots).toMatchObject([{ id: 1 }, { id: 2, age: 0 }]);
   });
 });
 

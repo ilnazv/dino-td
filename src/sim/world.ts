@@ -183,14 +183,14 @@ export function stepWorld(world: World): void {
   } else if (world.spawns.length === 0 && world.enemies.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  // Steps stop between waves, which would leave shots hanging in the air.
-  if (world.status !== 'wave') world.shots = [];
 }
 
 function startWave(world: World): void {
   const wave = world.level.waves[world.wave];
   if (world.status !== 'ready' || !wave) return;
   world.status = 'wave';
+  // Those of the last wave were kept so that its final throw could be seen. They must not land in this one.
+  world.shots = [];
   world.wave++;
   world.waveStep = 0;
   world.spawns = wave
