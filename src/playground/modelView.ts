@@ -25,6 +25,13 @@ const MAX_TILT = 88;
 /** Angles closer than this, in radians, count as the same. */
 const SAME_ANGLE = 1e-4;
 
+/** A model to show, and how it moves. */
+export interface Figure {
+  readonly model: Group;
+  /** Poses the model as it is some seconds after it started moving. */
+  readonly animate?: (seconds: number) => void;
+}
+
 /** Draws one model on the game's stage, seen by a camera that can circle it. */
 export class ModelView {
   /** Called when someone has finished turning or zooming. */
@@ -35,6 +42,7 @@ export class ModelView {
   private readonly centre: Vector3;
   private readonly draw: () => void;
   private model: Group | null = null;
+  private nextFrame = 0;
 
   constructor(canvas: HTMLCanvasElement, { angle, zoom }: CameraState) {
     const { renderer, scene, centre } = createStage(canvas, stageMap);
@@ -78,12 +86,21 @@ export class ModelView {
     new ResizeObserver(resize).observe(canvas);
   }
 
-  show(model: Group): void {
+  show({ model, animate }: Figure, moving: boolean): void {
+    cancelAnimationFrame(this.nextFrame);
     if (this.model) this.scene.remove(this.model);
     this.model = model;
     model.position.copy(this.centre);
     this.scene.add(model);
     this.draw();
+    if (!moving || !animate) return;
+    const start = performance.now();
+    const frame = () => {
+      animate((performance.now() - start) / 1000);
+      this.draw();
+      this.nextFrame = requestAnimationFrame(frame);
+    };
+    this.nextFrame = requestAnimationFrame(frame);
   }
 
   useGameAngle(): void {
