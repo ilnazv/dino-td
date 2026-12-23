@@ -203,6 +203,7 @@ test('an undefended game is lost and can be played again', async ({ page }) => {
   }
 
   await expect(result).toContainText('The dinos got through.');
+  await expect(page.locator('#next-level')).toBeHidden();
   await expect(page.locator('#lives')).toHaveText('0');
   await page.locator('#restart').click();
   await expect(result).toBeHidden();

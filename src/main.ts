@@ -47,10 +47,15 @@ function newGame(next: LevelDef): void {
   dressPage();
 }
 
+function levelAfter(each: LevelDef): LevelDef | undefined {
+  return levels[levels.indexOf(each) + 1];
+}
+
 /** Fits the interface to the level. */
 function dressPage(): void {
   document.documentElement.dataset.theme = level.theme;
   hud.showTowers(level.towers);
+  hud.hasNextLevel = levelAfter(level) !== undefined;
 }
 
 function play(next: LevelDef): void {
@@ -91,6 +96,10 @@ const hud = new Hud({
     selected = null;
   },
   onRestart: () => newGame(level),
+  onNextLevel: () => {
+    const next = levelAfter(level);
+    if (next) play(next);
+  },
   onMainMenu: () => {
     // Behind the menu, the level is as if nothing had happened.
     newGame(level);
