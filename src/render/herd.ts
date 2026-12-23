@@ -1,7 +1,7 @@
 import { Group, MathUtils, type Quaternion } from 'three';
 import { pointAt } from '../sim/path';
 import type { Vec2 } from '../sim/types';
-import type { Enemy, World } from '../sim/world';
+import type { EnemyView, WorldView } from '../sim/worldView';
 import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
@@ -11,7 +11,7 @@ import type { Village } from './village';
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
-  readonly enemy: Enemy;
+  readonly enemy: EnemyView;
   readonly body: DinoModel;
   readonly bar: HealthBar;
   readonly dripper: Dripper;
@@ -47,7 +47,7 @@ export class Herd {
   }
 
   /** Moves every dino. `blend` is how far to draw between the previous step (0) and the latest (1). */
-  update(world: World, blend: number, seconds: number): void {
+  update(world: WorldView, blend: number, seconds: number): void {
     const alive = new Set(world.enemies);
     for (const enemy of world.enemies) {
       const dino = this.dinos.get(enemy.id) ?? this.add(enemy);
@@ -67,7 +67,7 @@ export class Herd {
    * Shows what hits did to the dinos, and lets go of those that are defeated or escaped. Call after new
    * spears have been counted.
    */
-  settle(world: World): void {
+  settle(world: WorldView): void {
     const alive = new Set(world.enemies);
     for (const [id, dino] of this.dinos) {
       const { enemy, body, bar, spears, distance } = dino;
@@ -115,7 +115,7 @@ export class Herd {
     this.model.clear();
   }
 
-  private add(enemy: Enemy): Dino {
+  private add(enemy: EnemyView): Dino {
     const { id } = enemy.def;
     const dino: Dino = {
       enemy,

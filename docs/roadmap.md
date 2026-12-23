@@ -31,6 +31,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Ids for dinos, towers and levels, and each level lists the towers it offers
 - Games can be saved as plain data and loaded again, and then play on exactly as before
 - Towers name their kind of attack, so a new tower with an existing attack is only data
+- A renderer contract: it can be shut down and replaced, only reads the world, and import rules are tested
 
 ## Next: first playable version
 
@@ -66,13 +67,6 @@ otherwise, the game plays and looks exactly as before.
 
 - [ ] The rules, the renderer and the interface get a tower's or dino's numbers from one function each.
 - [ ] A test proves that changing a tower's range there changes its aim, its drawn range and its panel.
-
-### 20. Renderer contract
-
-- [ ] `main.ts` uses the renderer only through a small interface, which has a way to shut it down.
-- [ ] Shutting a renderer down and starting another on the same page works and frees its resources.
-- [ ] A test enforces the import rules in `CLAUDE.md` for every folder.
-- [ ] Code outside the simulation cannot change the world without a type error.
 
 ### 21. One file per look
 

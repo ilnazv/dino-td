@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Set E2E_PORT to run the tests from two copies of the project at once.
 const port = Number(process.env.E2E_PORT ?? 4173);
 const url = `http://localhost:${port}`;
-// The Playground is not in the built game, so its tests need the development server.
+// The Playground is not in the built game, and the renderer test imports source files, so these tests
+// need the development server.
+const devTests = ['playground.spec.ts', 'renderer.spec.ts'];
 const devPort = port + 100;
 const devUrl = `http://localhost:${devPort}`;
 
@@ -26,12 +28,12 @@ export default defineConfig({
   projects: [
     {
       name: 'game',
-      testIgnore: 'playground.spec.ts',
+      testIgnore: devTests,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'playground',
-      testMatch: 'playground.spec.ts',
+      testMatch: devTests,
       use: { ...devices['Desktop Chrome'], baseURL: devUrl },
     },
   ],

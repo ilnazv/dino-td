@@ -1,5 +1,6 @@
 import type { TowerDef, Vec2 } from '../sim/types';
-import { salePrice, towerAt, type World } from '../sim/world';
+import { salePrice, towerAt } from '../sim/world';
+import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 
 export interface HudHandlers {
@@ -48,7 +49,7 @@ export class Hud {
     });
   }
 
-  update(world: World, selected: Vec2 | null, picked: TowerDef | null): void {
+  update(world: WorldView, selected: Vec2 | null, picked: TowerDef | null): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
@@ -75,7 +76,7 @@ export class Hud {
     if (this.result.hidden === over) this.result.hidden = !over;
   }
 
-  private updateTowerPanel(world: World, selected: Vec2 | null, over: boolean): void {
+  private updateTowerPanel(world: WorldView, selected: Vec2 | null, over: boolean): void {
     const tower = selected && towerAt(world, selected);
     if (tower) {
       setText(this.towerName, tower.def.name);

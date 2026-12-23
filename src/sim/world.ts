@@ -3,6 +3,7 @@ import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
+import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
 const SPEED_VARIATION = 0.1;
@@ -118,12 +119,12 @@ export function createWorld(level: LevelDef, seed: number): World {
 }
 
 /** Whether stepping the world changes anything. */
-export function isRunning(world: World): boolean {
+export function isRunning(world: WorldView): boolean {
   return world.status === 'wave' && !world.paused;
 }
 
 /** The tower standing on this tile, if any. */
-export function towerAt(world: World, tile: Vec2): Tower | undefined {
+export function towerAt(world: WorldView, tile: Vec2): TowerView | undefined {
   return world.towers.find((tower) => tower.tile.x === tile.x && tower.tile.y === tile.y);
 }
 
@@ -138,7 +139,7 @@ function offeredTower(level: LevelDef, id: string): TowerDef | undefined {
 }
 
 /** Whether the player can build and pay for the tower with this id on this tile right now. */
-export function canBuild(world: World, id: string, tile: Vec2): boolean {
+export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   const tower = offeredTower(world.level, id);
   const { width, height } = world.level.map;
   return (

@@ -1,29 +1,66 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Keeps game rules free of graphics, browser code and hidden randomness.
-// See docs/decisions/0002-separate-simulation.md.
-const files = ['src/sim', 'src/data'].flatMap((folder) =>
-  readdirSync(folder, { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.ts'))
-    .map((name) => join(folder, name)),
-);
+// The code map in CLAUDE.md as a test. See docs/decisions/0002-separate-simulation.md and
+// 0004-renderer-contract.md.
+const mayImport: Readonly<Record<string, readonly string[]>> = {
+  sim: ['sim', 'data'],
+  data: ['data', 'sim'], // Only types from `sim`, checked below.
+  render: ['render', 'sim', 'three'],
+  input: ['input'],
+  ui: ['ui', 'sim'],
+  playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
+  'main.ts': ['sim', 'data', 'render', 'input', 'ui'],
+};
 
-describe('simulation boundaries', () => {
-  it('finds files to check', () => {
-    expect(files.length).toBeGreaterThan(0);
+const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+  .map((name) => name.replaceAll('\\', '/'))
+  .filter((name) => name.endsWith('.ts'))
+  .map((name) => `src/${name}`);
+
+const read = (file: string) => readFileSync(file, 'utf8');
+/** The folder under `src/` that holds a file, or the file's own name if it is not in one. */
+const areaOf = (file: string) => file.split('/')[1] ?? '';
+
+/** What a file imports: the area of one of our files, or the name of a package. */
+function importsOf(file: string) {
+  const statements = read(file).matchAll(
+    /(?:^(?:import|export)\s+(type\s)?(?:[^'";]*?\bfrom\s*)?|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm,
+  );
+  return [...statements].map(([, type, target = '']) => ({
+    typeOnly: type !== undefined,
+    area: target.startsWith('.')
+      ? areaOf(posix.join(posix.dirname(file), target))
+      : (target.split('/')[0] ?? ''),
+  }));
+}
+
+const inAreas = (...areas: string[]) => files.filter((file) => areas.includes(areaOf(file)));
+
+describe('import boundaries', () => {
+  it('has a rule for every part of the source', () => {
+    expect(new Set(files.map(areaOf))).toEqual(new Set(Object.keys(mayImport)));
   });
 
-  it.each(files)('%s imports only simulation and data files', (file) => {
-    const source = readFileSync(file, 'utf8');
-    const imports = [...source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)];
-    for (const [, target] of imports) {
-      expect(target).toMatch(/^(\.\/|\.\.\/(sim|data)\/)/);
-    }
+  it.each(files)('%s imports only what it may', (file) => {
+    for (const { area } of importsOf(file)) expect(mayImport[areaOf(file)]).toContain(area);
   });
 
-  it.each(files)('%s avoids real time and unseeded randomness', (file) => {
-    expect(readFileSync(file, 'utf8')).not.toMatch(/Math\.random|Date\.now|new Date|performance\./);
+  it.each(inAreas('data'))('%s takes only types from the simulation', (file) => {
+    for (const { area, typeOnly } of importsOf(file)) expect(area !== 'sim' || typeOnly).toBe(true);
+  });
+
+  it.each(inAreas('render', 'ui'))('%s does not change the world', (file) => {
+    expect(read(file)).not.toMatch(/\b(applyCommand|stepWorld|createWorld)\b/);
+  });
+
+  it('keeps the renderer interface free of Three.js', () => {
+    const areas = importsOf('src/render/renderer.ts').map(({ area }) => area);
+    expect(new Set(areas)).toEqual(new Set(['sim']));
+  });
+
+  it.each(inAreas('sim', 'data'))('%s avoids real time and unseeded randomness', (file) => {
+    expect(read(file)).not.toMatch(/Math\.random|Date\.now|new Date|performance\./);
   });
 });
