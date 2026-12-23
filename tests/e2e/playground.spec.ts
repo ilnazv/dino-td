@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const picture = (page: Page) => page.locator('#game').screenshot();
+/** What the canvas shows, without the buttons on top of it: their edges are not always drawn the same. */
+const picture = (page: Page) => page.locator('#game').screenshot({ style: '#hud { opacity: 0 }' });
 
 test('every model can be shown', async ({ page }) => {
   const errors: string[] = [];
@@ -63,6 +64,7 @@ test('a broken address still shows a model', async ({ page }) => {
 
 for (const [model, action] of [
   ['raptor', 'Walk'],
+  ['raptor', 'Fall'],
   ['spear', 'Fire'],
   ['catapult', 'Fire'],
   ['tar', 'Spray'],
@@ -74,8 +76,6 @@ for (const [model, action] of [
       const first = await picture(page);
       await expect.poll(async () => (await picture(page)).equals(first)).toBe(false);
     };
-    // The pictures include the buttons, so keep the mouse in one place for all of them.
-    await move.hover();
     const standing = await picture(page);
     await expect(move).toHaveAttribute('aria-pressed', 'false');
 
@@ -87,7 +87,7 @@ for (const [model, action] of [
     expect((await picture(page)).equals(standing)).toBe(true);
 
     await move.click();
-    await expect(page).toHaveURL(/move=1/);
+    await expect(page).toHaveURL(new RegExp(`move=${action.toLowerCase()}`));
     await page.reload();
     await expect(move).toHaveAttribute('aria-pressed', 'true');
     await expectMovement();
