@@ -1,34 +1,37 @@
 seed 3
 step 0: build catapult at 6,4: done
 step 0: build spear at 3,4: done
-step 303: wave 1 ended, lives 20, money 18
+step 303: wave 1 ended, lives 20, money 112
 step 590: sell at 6,4: done
 step 591: build tar at 3,3: done
-step 600: fingerprint cc5941d2
-step 1197: wave 2 ended, lives 20, money 49
-step 1200: fingerprint b2c52cb3
+step 600: fingerprint 7fa90101
+step 1197: wave 2 ended, lives 20, money 131
+step 1200: fingerprint e7102ee8
 step 1500: build spear at 5,4: done
-step 1644: wave 3 ended, lives 20, money 23
-step 1800: fingerprint 613871aa
+step 1644: wave 3 ended, lives 20, money 96
+step 1800: fingerprint eab5b24c
 step 1900: sell at 3,3: done
 step 1900: sell at 3,4: done
 step 1901: build catapult at 6,4: done
-step 2400: fingerprint ac335bb7
-step 2631: wave 4 ended, lives 18, money 42
-step 3000: fingerprint 0e95dbad
-step 3000: build spear at 8,4: ignored
-step 3600: fingerprint cc929427
+step 2400: fingerprint 58c85f6b
+step 2631: wave 4 ended, lives 18, money 104
+step 3000: fingerprint 3af88e09
+step 3000: build spear at 8,4: done
+step 3600: fingerprint 473531fb
 step 4000: sell at 5,4: done
-step 4041: wave 5 ended, lives 15, money 131
-step 4200: fingerprint 2c2a50bb
+step 4041: wave 5 ended, lives 15, money 125
+step 4200: fingerprint 24af204c
 step 4300: build catapult at 7,4: done
-step 4800: fingerprint 94cdfc03
-step 5335: wave 6 ended, lives 6, money 94
-step 5400: fingerprint 7329cf05
-step 6000: fingerprint ec96b030
+step 4800: fingerprint c8921dfa
+step 5212: wave 6 ended, lives 10, money 78
+step 5400: fingerprint 51b3fa46
+step 6000: fingerprint f75ff510
 step 6000: sell at 6,4: done
-step 6600: fingerprint 8bcd7814
-step 6831: wave 7 ended, lives 0, money 164
-result: lost, wave 7, lives 0, money 164
-steps: 6831
-fingerprint: cc848891
+step 6600: fingerprint b1d44096
+step 6832: wave 7 ended, lives 1, money 153
+step 7200: fingerprint b9313e07
+step 7800: fingerprint ee921ed6
+step 7804: wave 8 ended, lives 0, money 199
+result: lost, wave 8, lives 0, money 199
+steps: 7804
+fingerprint: b6739e0e

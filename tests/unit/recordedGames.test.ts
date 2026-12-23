@@ -88,6 +88,7 @@ const games: readonly Game[] = [
       build(11, 'tar', 3, 4),
       build(12, 'catapult', 6, 4),
       build(13, 'spear', 5, 4),
+      build(14, 'catapult', 8, 4),
       // Nothing more until dinos are already walking.
       build(1300, 'spear', 8, 4),
       build(2500, 'tar', 3, 3),

@@ -52,6 +52,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Every level has its own arrangement of objects, and still needs a mix of towers to win
 - The balance command also plays as a casual player, compares changed numbers, and uses all cores
 - An easier game: weaker triceratops in closer herds, bigger compy swarms, stronger spears, weaker catapults
+- Tighter money and levels that get harder one by one, with the money each level and wave needs in the balance report
 - Dinos have joints: knees, necks, jaws and tails bend, and each kind has its own walk
 
 ## Next: first playable version
@@ -101,6 +102,45 @@ looks for later themes. The rules of the game do not change.
 ### 19. Three more triceratops
 
 - [ ] The Playground shows Mossback, Sunset and Bone tank, with their own walks and all defeats.
+
+## Next: balancing screen
+
+The goal for balancing: a development page, `/balance.html`, where a person tunes the game by hand with sliders
+and sees at once what it does. Like the Playground it is served by `npm run dev` and left out of the built game,
+and it always uses the game's own rules.
+
+### 12. Tune the waves of a level
+
+- [ ] Any level can be picked, and its ten waves are listed with their groups of dinos.
+- [ ] Sliders change how many dinos a group has, when it starts and how far apart they walk. Groups can be added
+      and removed.
+- [ ] Each wave shows its number of dinos and the money it pays, which follow the sliders.
+- [ ] Changes survive a reload, are marked, and can be undone one by one or all together.
+
+### 13. Tune dinos, towers and money
+
+- [ ] Sliders change every number of each dino: health, speed, armor, reward and lives lost.
+- [ ] They change every number of each tower, and the starting money and lives.
+- [ ] A dino's numbers can be changed for every level or for the picked one only.
+
+### 14. Play what was tuned
+
+- [ ] A button starts the picked level in the real game with the changed numbers.
+- [ ] A game can start at any wave, with a chosen amount of money, to try a late wave without playing the first ones.
+- [ ] The game shows clearly that it runs on changed numbers.
+
+### 15. See the difficulty
+
+- [ ] A chart shows, for each wave, the money earned and the money needed, as in `npm run balance`.
+- [ ] It follows a change of a slider within a few seconds, while the page stays usable.
+- [ ] It shows the game's own numbers next to the changed ones, and all five levels next to each other.
+- [ ] It warns when one kind of tower wins alone or a level is easier than the one before.
+
+### 16. Keep the result
+
+- [ ] A button saves the changed numbers into the game's data files, and the game then plays by them.
+- [ ] The saved change shows only the numbers that were changed, so it can be reviewed in a pull request.
+- [ ] Numbers that make no sense, such as a speed of 0, cannot be saved.
 
 ## Next: Playground
 

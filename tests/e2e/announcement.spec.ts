@@ -14,7 +14,7 @@ test('each wave is announced until it starts', async ({ page }) => {
 
   await expect(announcement).toContainText('Wave 1 is coming');
   await expect(row).toHaveCount(1);
-  await expect(row.locator('th, td')).toHaveText(['6 × Compy', '20', '2.2 tiles/s', '0', '1', '3']);
+  await expect(row.locator('th, td')).toHaveText(['6 × Compy', '20', '2.2 tiles/s', '0', '1', '2']);
 
   await page.keyboard.press('Enter');
   await expect(announcement).toBeHidden();
