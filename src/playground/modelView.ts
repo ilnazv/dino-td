@@ -46,7 +46,11 @@ export class ModelView {
   private nextFrame = 0;
 
   constructor(canvas: HTMLCanvasElement, { angle, zoom }: CameraState) {
-    const { renderer, scene, centre } = createStage(canvas, stageMap, jungleTheme.ground);
+    const { renderer, scene, centre } = createStage(
+      canvas,
+      stageMap,
+      jungleTheme.createGround(stageMap),
+    );
     this.scene = scene;
     this.centre = centre;
     this.draw = () => renderer.render(scene, this.camera);
