@@ -48,7 +48,7 @@ interface LegModel {
 /** Made once for each look, and shared by all its dinos. */
 const builds = new Map<DinoLook, Build>();
 
-/** A dino with bending legs, neck, jaw and tail. It faces +x and stands on y = 0. */
+/** A dino with bending legs, neck, jaw, arms and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
   readonly model = new Group();
   readonly look: DinoLook;
@@ -58,6 +58,7 @@ export class DinoModel {
   private readonly head: Group;
   private readonly jaw: Group;
   private readonly tail: readonly Group[];
+  private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly meshes: Mesh[] = [];
   private distance = 0;
@@ -72,12 +73,14 @@ export class DinoModel {
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
     this.head = this.createJoint(this.neck, build.head, build.neck);
+    this.head.scale.setScalar(build.headScale ?? 1);
     this.jaw = this.createJoint(this.head, build.jaw, build.head);
     let parent = this.body;
     this.tail = build.tail.map((part, i) => {
       parent = this.createJoint(parent, part, build.tail[i - 1]);
       return parent;
     });
+    this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -136,6 +139,9 @@ export class DinoModel {
     this.tail.forEach((part, i) => {
       const [side, up] = pose.tail?.(i) ?? [0, 0];
       part.rotation.set(0, side, -up);
+    });
+    this.arms.forEach((arm, i) => {
+      arm.rotation.z = pose.arms?.[i] ?? 0;
     });
   }
 

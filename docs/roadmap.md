@@ -54,6 +54,8 @@ and other numbers are in [game-design.md](game-design.md).
 - An easier game: weaker triceratops in closer herds, bigger compy swarms, stronger spears, weaker catapults
 - Tighter money and levels that get harder one by one, with the money each level and wave needs in the balance report
 - Dinos have joints: knees, necks, jaws and tails bend, and each kind has its own walk
+- Compies are Sunny: yellow with tiger stripes, and with eyes, a mouth, arms and toes
+- Raptors are Tiger: orange with dark stripes, red spikes and a big claw on each foot
 
 ## Next: first playable version
 
@@ -66,17 +68,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 13. Sunny, the new compy
-
-- [ ] Compies are yellow with tiger stripes, and have eyes, a mouth, arms and toes instead of boxes.
-- [ ] Compies covered in tar or just hit are easy to tell from others in the game.
-- [ ] The pull request says how fast a busy wave is drawn without a graphics card, before and after.
-
-### 14. Tiger, the new raptor
-
-- [ ] Raptors are orange with dark stripes, red spikes and a big claw on each foot.
-- [ ] Raptors and compies are easy to tell apart at the size they have in the game.
 
 ### 15. Classic, the new triceratops
 

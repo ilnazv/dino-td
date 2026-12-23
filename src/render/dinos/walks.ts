@@ -14,6 +14,8 @@ export interface Pose {
   readonly headRoll?: number;
   /** How far the mouth is open. */
   readonly jaw?: number;
+  /** How far each arm swings back. */
+  readonly arms?: readonly [number, number];
   /** For each part of the tail, how far it bends sideways and up. */
   readonly tail?: (part: number) => readonly [number, number];
 }
@@ -49,13 +51,14 @@ function twoLegs(
 }
 
 /** Quick little steps. The body stays level, and the head pumps like a hen's. */
-export const scurry = twoLegs({ reach: 0.17, planted: 0.42, lift: 0.1 }, (m) => ({
+export const scurry = twoLegs({ reach: 0.15, planted: 0.42, lift: 0.1 }, (m) => ({
   y: -0.012 * wave(2 * m) - 0.01,
   pitch: -0.08,
   roll: 0.05 * wave(m),
   neck: -0.15 - 0.22 * wave(2 * m + 0.2),
   head: 0.2 + 0.22 * wave(2 * m + 0.2),
   jaw: 0.35 * burst(m / 4),
+  arms: [0.2 * wave(2 * m), 0.2 * wave(2 * m + 0.3)],
   tail: (i) => [0.22 * late(m - i * 0.12), 0.08 * wave(2 * m - i * 0.15)],
 }));
 
@@ -69,6 +72,7 @@ export const huntingSprint = twoLegs({ reach: 0.27, planted: 0.34, lift: 0.17 },
   neckYaw: -0.06 * late(m),
   head: 0.42 - 0.03 * wave(2 * m),
   jaw: 0.03 + 0.35 * burst(m / 4),
+  arms: [-0.5 + 0.15 * wave(m), -0.5 - 0.15 * wave(m)],
   tail: (i) => [0.1 * late(m - i * 0.1), 0.09 + 0.03 * wave(2 * m - i * 0.1)],
 }));
 
