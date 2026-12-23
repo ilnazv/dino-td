@@ -92,7 +92,9 @@ describe('shots', () => {
     expect(world.shots).toEqual([]);
     stepWorld(world);
     const to = { x: world.enemies[0]?.distance, y: 0 };
-    expect(world.shots).toEqual([{ id: 1, from: { x: 0, y: 1 }, to, age: 0, duration: 9 }]);
+    expect(world.shots).toEqual([
+      { id: 1, from: { x: 0, y: 1 }, to, targetId: 1, age: 0, duration: 9 },
+    ]);
     for (let i = 0; i < 9; i++) stepWorld(world);
     expect(world.shots).toMatchObject([{ id: 1, to, age: 9 }]);
     stepWorld(world);

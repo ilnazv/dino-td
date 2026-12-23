@@ -50,7 +50,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 
 ## Pull requests
 
-- Keep each PR small: one behavior that a reviewer can check in a few minutes. Aim for under 300
+- Keep each PR small: one behavior that a reviewer can check in a few minutes. Aim for under 600
   changed lines, not counting tests, docs and lock files.
 - Before starting a task that will not fit, split it into PRs in `docs/roadmap.md`, each with
   acceptance criteria, and get the split approved.

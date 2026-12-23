@@ -52,6 +52,11 @@ works out which tile or tower is under the mouse.
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
 
+`src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino it will attack
+and tells it when the simulation fires. Spears in the air, bursts and tower motion run on the view's own
+clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop. A
+spear follows its target as it flies, because its damage was already done when it was thrown.
+
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
 
 ## Playground
@@ -59,7 +64,8 @@ feet therefore do not slide, and tar or a pause slows or stops the steps without
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
 what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
 The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
-The Walk button makes a dino walk on the spot at its speed in the game.
+One button makes the model move: a dino walks on the spot at its speed in the game, and a spear thrower
+attacks a moving dummy.
 
 `npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
 never imports it.

@@ -5,6 +5,7 @@ import { createTower } from '../render/tower';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { type Figure, ModelView } from './modelView';
+import { createSpearRange } from './spearRange';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -12,7 +13,8 @@ interface Exhibit {
   readonly id: string;
   readonly label: string;
   readonly create: () => Figure;
-  readonly canWalk: boolean;
+  /** What the button that makes it move says. */
+  readonly action: string;
 }
 
 const dinos: readonly Exhibit[] = Object.values(enemies).map(({ kind, speed }) => ({
@@ -22,39 +24,41 @@ const dinos: readonly Exhibit[] = Object.values(enemies).map(({ kind, speed }) =
     const dino = new DinoModel(kind);
     return { model: dino.model, animate: (seconds) => dino.walk(seconds * speed) };
   },
-  canWalk: true,
+  action: 'Walk',
 }));
 const towerModels: readonly Exhibit[] = towers.map(({ kind, name }) => ({
   id: kind,
   label: name,
-  create: () => ({ model: createTower(kind) }),
-  canWalk: false,
+  create: () => (kind === 'spear' ? createSpearRange() : { model: createTower(kind).model }),
+  action: 'Fire',
 }));
 
 const address = readAddress(location.search);
 const buttons = new Map<string, HTMLButtonElement>();
 let shown: Exhibit | undefined;
-let { walking } = address;
+let { moving } = address;
 
 const view = new ModelView(getElement('game', HTMLCanvasElement), address.camera);
 const gameCamera = getElement('game-camera', HTMLButtonElement);
-const walk = getElement('walk', HTMLButtonElement);
+const move = getElement('move', HTMLButtonElement);
 
 function show(exhibit: Exhibit): void {
   shown = exhibit;
-  view.show(exhibit.create(), walking);
+  const figure = exhibit.create();
+  view.show(figure, moving);
   for (const [key, button] of buttons) {
     button.setAttribute('aria-pressed', String(key === exhibit.id));
   }
-  walk.disabled = !exhibit.canWalk;
-  walk.setAttribute('aria-pressed', String(walking));
+  move.textContent = exhibit.action;
+  move.disabled = !figure.animate;
+  move.setAttribute('aria-pressed', String(moving));
   remember();
 }
 
 /** Keeps the address up to date, so that reloading or sharing it gives the same picture. */
 function remember(): void {
   gameCamera.setAttribute('aria-pressed', String(view.usesGameAngle()));
-  const query = writeAddress({ show: shown?.id ?? null, camera: view.cameraState(), walking });
+  const query = writeAddress({ show: shown?.id ?? null, camera: view.cameraState(), moving });
   history.replaceState(null, '', query);
 }
 
@@ -77,8 +81,8 @@ gameCamera.addEventListener('click', () => {
   view.useGameAngle();
   remember();
 });
-walk.addEventListener('click', () => {
-  walking = !walking;
+move.addEventListener('click', () => {
+  moving = !moving;
   if (shown) show(shown);
 });
 
