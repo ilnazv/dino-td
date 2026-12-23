@@ -133,7 +133,7 @@ describe('time', () => {
 });
 
 describe('valley level', () => {
-  const kinds = valleyLevel.waves.map((groups) => groups.map((group) => group.enemy.kind));
+  const kinds = valleyLevel.waves.map((groups) => groups.map((group) => group.enemy.id));
 
   it('has ten waves that bring in each dino when the design says', () => {
     expect(kinds).toHaveLength(10);

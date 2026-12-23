@@ -25,9 +25,9 @@ interface Action {
   readonly create: () => Figure;
 }
 
-const dinos: readonly Exhibit[] = Object.values(enemies).map((def) => ({
-  id: def.kind,
-  label: def.kind.charAt(0).toUpperCase() + def.kind.slice(1),
+const dinos: readonly Exhibit[] = enemies.map((def) => ({
+  id: def.id,
+  label: def.id.charAt(0).toUpperCase() + def.id.slice(1),
   actions: [
     { name: 'Walk', create: () => createWalker(def) },
     { name: 'Hit', create: () => createHitLoop(def) },
@@ -35,7 +35,7 @@ const dinos: readonly Exhibit[] = Object.values(enemies).map((def) => ({
   ],
 }));
 const towerModels: readonly Exhibit[] = towers.map((def) => ({
-  id: def.kind,
+  id: def.id,
   label: def.name,
   actions: [
     def.kind === 'tar'
@@ -54,8 +54,8 @@ const gameCamera = getElement('game-camera', HTMLButtonElement);
 const actionList = getElement('actions', HTMLFieldSetElement);
 
 /** A dino walking on the spot. */
-function createWalker({ kind, speed }: EnemyDef): Figure {
-  const dino = new DinoModel(kind);
+function createWalker({ id, speed }: EnemyDef): Figure {
+  const dino = new DinoModel(id);
   return { model: dino.model, animate: (seconds) => dino.walk(seconds * speed) };
 }
 

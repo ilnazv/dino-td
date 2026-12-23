@@ -15,9 +15,9 @@ function feetAfter(dino: DinoModel, distance: number): Vector3[] {
     .map((leg) => leg.localToWorld(new Vector3(0, -0.4, 0)));
 }
 
-describe.each(Object.values(enemies))('a walking $kind', ({ kind }) => {
+describe.each(Object.values(enemies))('a walking $id', ({ id }) => {
   test('lifts every foot, and never slides one that is on the ground', () => {
-    const dino = new DinoModel(kind);
+    const dino = new DinoModel(id);
     let before = feetAfter(dino, 0);
     const lifted = new Set<number>();
     let planted = 0;

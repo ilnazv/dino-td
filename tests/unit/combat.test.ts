@@ -25,7 +25,8 @@ function straight(enemy: EnemyDef, count = 1): LevelDef {
 
 function start(level: LevelDef, tiles: readonly Vec2[]): World {
   const world = createWorld(level, 1);
-  for (const tile of tiles) applyCommand(world, { type: 'buildTower', tower: spearThrower, tile });
+  for (const tile of tiles)
+    applyCommand(world, { type: 'buildTower', tower: spearThrower.id, tile });
   expect(world.towers).toHaveLength(tiles.length);
   applyCommand(world, { type: 'startWave' });
   return world;

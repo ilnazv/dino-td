@@ -7,7 +7,7 @@ import {
   Vector3,
 } from 'three';
 import type { PathPoint } from '../sim/path';
-import type { EnemyKind, MapDef } from '../sim/types';
+import type { MapDef } from '../sim/types';
 import type { Enemy, World } from '../sim/world';
 import { type Part, shapeOf } from './bake';
 import type { DinoModel } from './dino';
@@ -54,14 +54,14 @@ export class Village {
     const due = Math.round((1 - lives / level.startingLives) * TOTAL);
     const targets = new Map<Breakable, number>();
     for (let count = sum(this.claimed); count < due; count++) {
-      const target = this.choose(def.kind);
+      const target = this.choose(def.id);
       if (!target) break;
       add(this.claimed, target);
       add(targets, target);
     }
     const visits = [...targets].map(([thing, times]) => ({
       ...thing.from,
-      hit: () => this.break(thing, times, def.kind === 'compy' ? dino : null),
+      hit: () => this.break(thing, times, def.id === 'compy' ? dino : null),
     }));
     const raid = new Raid(dino, speed, this.exit, distance, visits);
     this.raids.push(raid);
@@ -83,8 +83,10 @@ export class Village {
     this.build();
   }
 
-  private choose(kind: EnemyKind): Breakable | undefined {
-    return [...favorites[kind], ...breakables].find(
+  private choose(id: string): Breakable | undefined {
+    const liked = favorites[id];
+    if (!liked) throw new Error(`No favorites for the dino '${id}'`);
+    return [...liked, ...breakables].find(
       (thing) => (this.claimed.get(thing) ?? 0) < thing.states.length - 1,
     );
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
-import { spearThrower } from '../../src/data/towers';
+import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import type { Vec2 } from '../../src/sim/types';
 import {
   applyCommand,
@@ -15,7 +15,7 @@ import {
 const grass = { x: 6, y: 4 };
 
 function build(world: World, tile: Vec2): void {
-  applyCommand(world, { type: 'buildTower', tower: spearThrower, tile });
+  applyCommand(world, { type: 'buildTower', tower: spearThrower.id, tile });
 }
 
 describe('building a spear thrower', () => {
@@ -34,7 +34,7 @@ describe('building a spear thrower', () => {
     ['past the bottom edge', { x: 6, y: valleyLevel.map.height }],
   ])('is refused %s', (_, tile) => {
     const world = createWorld(valleyLevel, 1);
-    expect(canBuild(world, spearThrower, tile)).toBe(false);
+    expect(canBuild(world, spearThrower.id, tile)).toBe(false);
     build(world, tile);
     expect(world).toMatchObject({ money: 150, towers: [] });
   });
@@ -78,6 +78,36 @@ describe('building a spear thrower', () => {
     expect(world.status).toBe('won');
     build(world, grass);
     expect(world.towers).toEqual([]);
+  });
+});
+
+describe('the towers a level offers', () => {
+  const level = { ...valleyLevel, towers: [tarSprayer, spearThrower], startingMoney: 1000 };
+  const order = (world: World, tower: string, tile: Vec2) =>
+    applyCommand(world, { type: 'buildTower', tower, tile });
+
+  it('can be built', () => {
+    const world = createWorld(level, 1);
+    order(world, tarSprayer.id, grass);
+    order(world, spearThrower.id, { x: 7, y: 4 });
+    expect(world.towers).toMatchObject([{ def: tarSprayer }, { def: spearThrower }]);
+  });
+
+  it.each([
+    ['another tower', catapult.id],
+    ['an unknown id', 'cannon'],
+  ])('are the only ones: %s is refused even with money for it', (_, id) => {
+    const world = createWorld(level, 1);
+    expect(canBuild(world, id, grass)).toBe(false);
+    order(world, id, grass);
+    expect(world).toMatchObject({ money: 1000, towers: [] });
+  });
+
+  it('are built with the numbers this level gives them', () => {
+    const cheap = { ...spearThrower, cost: 1 };
+    const world = createWorld({ ...level, towers: [cheap] }, 1);
+    order(world, spearThrower.id, grass);
+    expect(world).toMatchObject({ money: 999, towers: [{ def: cheap }] });
   });
 });
 

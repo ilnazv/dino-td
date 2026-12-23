@@ -7,7 +7,6 @@ import {
   MeshStandardMaterial,
   type Object3D,
 } from 'three';
-import type { EnemyKind } from '../sim/types';
 
 type Triple = readonly [number, number, number];
 /** Which of the look's two colours to use, then the box's size and centre. */
@@ -105,7 +104,7 @@ const horned: Build = {
   gait: { swing: 0.35, planted: 0.5, lift: 0.06, bob: 0.015, roll: 0.05, nod: 0.05, tailSway: 0.2 },
 };
 
-const looks: Record<EnemyKind, Look> = {
+const looks: Readonly<Record<string, Look>> = {
   compy: createLook(0xe2c044, 0x8a6a1c, 0.6, twoLegged),
   raptor: createLook(0xc8643c, 0x7a3524, 1, twoLegged),
   triceratops: createLook(0x6f8fa8, 0x3d5468, 1.1, horned),
@@ -121,8 +120,10 @@ export class DinoModel {
   private readonly legs: readonly { readonly joint: Group; readonly leg: Leg }[];
   private readonly meshes: { readonly mesh: Mesh; readonly material: Part[0] }[] = [];
 
-  constructor(kind: EnemyKind) {
-    this.look = looks[kind];
+  constructor(id: string) {
+    const look = looks[id];
+    if (!look) throw new Error(`No look for the dino '${id}'`);
+    this.look = look;
     const { body, head, tail, legs } = this.look.build;
     this.addParts(this.body, body, [0, 0, 0]);
     this.head = this.createJoint(head);

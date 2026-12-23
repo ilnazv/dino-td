@@ -1,6 +1,7 @@
 import type { EnemyGroup, LevelDef, WaveDef } from '../sim/types';
 import { compy, raptor, triceratops } from './enemies';
 import { valley } from './maps';
+import { catapult, spearThrower, tarSprayer } from './towers';
 
 const compys = (count: number, start = 0): EnemyGroup => ({
   enemy: compy,
@@ -35,7 +36,10 @@ const waves: readonly WaveDef[] = [
 ];
 
 export const valleyLevel: LevelDef = {
+  id: 'valley',
+  name: 'Valley',
   map: valley,
+  towers: [spearThrower, catapult, tarSprayer],
   waves,
   // Far enough for the trees to hide a triceratops when it appears.
   approach: 3.5,

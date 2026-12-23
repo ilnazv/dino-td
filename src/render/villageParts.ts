@@ -6,7 +6,6 @@ import {
   CylinderGeometry,
   IcosahedronGeometry,
 } from 'three';
-import type { EnemyKind } from '../sim/types';
 import type { Part } from './bake';
 import { VILLAGE } from './jungleLayout';
 
@@ -88,7 +87,7 @@ const wall: readonly Breakable[] = [
 
 /** Everything that can break, in the order that dinos choose it once their favorites are gone. */
 export const breakables: readonly Breakable[] = [...allBaskets, ...wall, ...allHuts, campfire];
-export const favorites: Readonly<Record<EnemyKind, readonly Breakable[]>> = {
+export const favorites: Readonly<Record<string, readonly Breakable[]>> = {
   compy: allBaskets,
   raptor: wall,
   triceratops: allHuts,

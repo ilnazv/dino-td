@@ -13,12 +13,12 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 
 const FRAME = 1 / 60;
 
-describe.each(Object.values(enemies))('a falling $kind', ({ kind }) => {
+describe.each(Object.values(enemies))('a falling $id', ({ id }) => {
   it('ends up on its side on the ground, and is out of sight when it is done', () => {
-    const { model } = new DinoModel(kind);
+    const { model } = new DinoModel(id);
     model.position.set(3, 0, 2);
     model.rotation.y = 1;
-    const fall = new Fall(model, kind, 1);
+    const fall = new Fall(model, id, 1);
     const top = () => new Box3().setFromObject(model, true).max.y;
     fall.update(0);
     const height = top();
@@ -49,8 +49,9 @@ function start(tower: TowerDef | null): { world: World; herd: Herd; effects: Eff
     ],
   };
   const wave = [{ enemy: { ...compy, health: 10 }, count: 1, start: 0, interval: 0 }];
-  const world = createWorld({ ...valleyLevel, approach: 0, map, waves: [wave] }, 1);
-  if (tower) applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
+  const towers = tower ? [tower] : [];
+  const world = createWorld({ ...valleyLevel, approach: 0, map, towers, waves: [wave] }, 1);
+  if (tower) applyCommand(world, { type: 'buildTower', tower: tower.id, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();
   return {

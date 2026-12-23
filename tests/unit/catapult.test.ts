@@ -27,7 +27,7 @@ function start(wave: WaveDef, tiles: readonly Vec2[], seed = 1, later: WaveDef[]
     startingMoney: 1000,
   };
   const world = createWorld(level, seed);
-  for (const tile of tiles) applyCommand(world, { type: 'buildTower', tower: catapult, tile });
+  for (const tile of tiles) applyCommand(world, { type: 'buildTower', tower: catapult.id, tile });
   expect(world.towers).toHaveLength(tiles.length);
   applyCommand(world, { type: 'startWave' });
   return world;
@@ -77,7 +77,7 @@ describe('catapults', () => {
     world.enemies.forEach((enemy, i) => {
       enemy.distance = dinos[i]?.distance ?? 0;
     });
-    applyCommand(world, { type: 'buildTower', tower: catapult, tile: { x: 0, y: 1 } });
+    applyCommand(world, { type: 'buildTower', tower: catapult.id, tile: { x: 0, y: 1 } });
     step(world, 1);
     expect(world.shots).toMatchObject([{ to: { y: 0 } }]);
     expect(world.shots[0]?.to.x).toBeCloseTo(3.2);

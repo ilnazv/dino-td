@@ -1,8 +1,8 @@
-import type { EnemyDef, EnemyKind } from '../sim/types';
+import type { EnemyDef } from '../sim/types';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
-  kind: 'compy',
+  id: 'compy',
   speed: 2.2,
   health: 20,
   armor: 0,
@@ -12,7 +12,7 @@ export const compy: EnemyDef = {
 
 /** Fast: slips past slow weapons. */
 export const raptor: EnemyDef = {
-  kind: 'raptor',
+  id: 'raptor',
   speed: 3,
   health: 50,
   armor: 0,
@@ -22,7 +22,7 @@ export const raptor: EnemyDef = {
 
 /** Tank: slow and armored, and costly to let through. */
 export const triceratops: EnemyDef = {
-  kind: 'triceratops',
+  id: 'triceratops',
   speed: 1,
   health: 250,
   armor: 8,
@@ -31,4 +31,4 @@ export const triceratops: EnemyDef = {
 };
 
 /** Every kind of dino. */
-export const enemies: Readonly<Record<EnemyKind, EnemyDef>> = { compy, raptor, triceratops };
+export const enemies: readonly EnemyDef[] = [compy, raptor, triceratops];

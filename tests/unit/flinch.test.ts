@@ -38,8 +38,11 @@ function start(enemy: EnemyDef, tower: TowerDef) {
     ],
   };
   const wave = [{ enemy, count: 1, start: 0, interval: 0 }];
-  const world = createWorld({ ...valleyLevel, approach: 0, map, waves: [wave] }, 1);
-  applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
+  const world = createWorld(
+    { ...valleyLevel, approach: 0, map, towers: [tower], waves: [wave] },
+    1,
+  );
+  applyCommand(world, { type: 'buildTower', tower: tower.id, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();
   const herd = new Herd(map.path, effects, new Quaternion(), new Village(map, effects));
@@ -68,8 +71,8 @@ function start(enemy: EnemyDef, tower: TowerDef) {
 }
 
 /** The width of the bar of a dino with this share of its health. */
-function barWidth({ kind }: EnemyDef, share: number): number | undefined {
-  const bar = new HealthBar(kind, new Quaternion());
+function barWidth({ id }: EnemyDef, share: number): number | undefined {
+  const bar = new HealthBar(id, new Quaternion());
   bar.update(0, 0, share);
   return bar.model.children[1]?.scale.x;
 }
@@ -170,8 +173,8 @@ describe('a dino hit by a stone', () => {
   });
 });
 
-it.each(Object.values(enemies))('a $kind flinches the most early on, and then recovers', (def) => {
-  const dino = new DinoModel(def.kind);
+it.each(Object.values(enemies))('a $id flinches the most early on, and then recovers', (def) => {
+  const dino = new DinoModel(def.id);
   const lean = (sinceHit: number) => {
     dino.flinch(sinceHit);
     return dino.model.children[0]?.rotation.z ?? 0;
