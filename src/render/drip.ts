@@ -1,6 +1,6 @@
 import { DodecahedronGeometry, type Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { Effect, Effects } from './effects';
-import { splat } from './tarSprayer';
+import { splat } from './towers/tar';
 
 /** Tiles a slowed dino walks between two drips. */
 const SPACING = 0.2;

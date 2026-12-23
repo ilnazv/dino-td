@@ -46,6 +46,7 @@ type SavedShot = Saved<
   Shot,
   {
     readonly id: number;
+    readonly def: string;
     readonly from: Vec2;
     readonly to: Vec2;
     readonly targetId: number;
@@ -89,7 +90,7 @@ export function saveWorld(world: World): SavedWorld {
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map((enemy) => ({ ...enemy, def: enemy.def.id })),
     towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
-    shots: state.shots.map((shot) => ({ ...shot, splash: shot.splash ?? null })),
+    shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id, splash: shot.splash ?? null })),
   };
 }
 
@@ -121,6 +122,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map((enemy) => ({ ...enemy, def: enemyDef(enemy.def) })),
     towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
-    shots: saved.shots.map((shot) => ({ ...shot, splash: shot.splash ?? undefined })),
+    shots: saved.shots.map((shot) => ({
+      ...shot,
+      def: towerDef(shot.def),
+      splash: shot.splash ?? undefined,
+    })),
   };
 }

@@ -1,0 +1,29 @@
+import type { TowerDef, Vec2 } from '../../sim/types';
+import type { Effects } from '../effects';
+import type { TowerModel } from '../tower';
+
+/** What needs to be known about a shot to draw it. */
+export interface Launch {
+  readonly from: Vec2;
+  readonly to: Vec2;
+  /** Seconds from firing to landing. */
+  readonly duration: number;
+  /** Tiles around the landing point that are hit, or 0 if it only hits its target. */
+  readonly splashRadius: number;
+  /** Where the target is now, or null once it is gone. */
+  readonly follow: () => Vec2 | null;
+  /** Every look calls this when its shot arrives. */
+  readonly onLand?: (() => void) | undefined;
+}
+
+/** The direction from one tile to another, in radians: 0 is +x, a quarter turn is +y. */
+export function headingTo(from: Vec2, to: Vec2): number {
+  return Math.atan2(to.y - from.y, to.x - from.x);
+}
+
+/** Everything about how one kind of tower is drawn. */
+export interface TowerLook {
+  readonly create: (def: TowerDef) => TowerModel;
+  /** Sends one of its shots on its way, and shows it landing. */
+  readonly launch: (effects: Effects, shot: Launch) => void;
+}

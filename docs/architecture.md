@@ -88,10 +88,16 @@ graphics card. Shapes and materials that several views share are uploaded again 
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
 
-`src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino it will attack
-and tells it when the simulation fires. Shots in the air, bursts, dust and tower motion run on the view's own
-clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop. A
-spear follows its target as it flies, because its damage was already done when it was thrown. A stone
+Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
+`DinoLook` of plain data for each dino, and `src/render/towers/` has a `TowerLook` for each tower, which builds
+its model and shows its shots. The `index.ts` of each folder finds a look by id, and gives a grey placeholder for
+an id that has none.
+
+`createTower` in `src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino it
+will attack and tells it when the simulation fires. A `Shot` says which kind of tower fired it, so it is drawn by
+that tower's look, even if the tower has been sold. Shots in the air, bursts, dust and tower motion run on the
+view's own clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop.
+A spear follows its target as it flies, because its damage was already done when it was thrown. A stone
 lands where its target was, just as the simulation does its damage.
 A tar sprayer has no shots: it sprays while the simulation finds it a target.
 
@@ -101,6 +107,21 @@ left. A defeated dino is gone from the world by then, so the herd keeps it walki
 Dinos that escaped just leave.
 
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
+
+### Adding a dino or tower
+
+A dino, after its numbers in `src/data/enemies.ts`:
+
+1. `src/render/dinos/<id>.ts`: its `DinoLook`. Builds that dinos share are in `look.ts`.
+2. `src/render/dinos/index.ts`: add it to the table.
+
+A tower, after its numbers in `src/data/towers.ts`:
+
+1. `src/render/towers/<id>.ts`: its `TowerLook`. `launch` must call `onLand` when a shot arrives, or the dino
+   never shows the damage.
+2. `src/render/towers/index.ts`: add it to the table.
+
+`tests/unit/looks.test.ts` fails while one in the data has no look.
 
 ## Jungle
 
@@ -122,9 +143,9 @@ The village stands where the road leaves the map, also only for show. `src/rende
 the same worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps
 plants off it and from covering it. A dino that reaches the end of the path leaves the simulation at once.
 `Herd` then hands its model to the `Village`, which picks what it attacks and sends it there with a `Raid`
-effect. `villageParts.ts` holds what can break and each kind's favorites. When something breaks, the single
-mesh of all buildings is built again. The number of things that can break and the lives lost decide how much
-each dino attacks, so any number of lives works.
+effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. When
+something breaks, the single mesh of all buildings is built again. The number of things that can break and the
+lives lost decide how much each dino attacks, so any number of lives works.
 
 ## Playground
 

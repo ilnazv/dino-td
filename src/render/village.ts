@@ -11,10 +11,10 @@ import type { MapDef } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { type Part, shapeOf } from './bake';
 import type { DinoModel } from './dino';
-import { Burst, type Effects, woodChips } from './effects';
+import type { Favorite } from './dinos/look';
+import { Burst, DustCloud, type Effects, woodChips } from './effects';
 import { besideRoad, exitOf, GROUND_LEVEL } from './jungleLayout';
 import { Raid } from './raid';
-import { DustCloud } from './stone';
 import { type Breakable, breakables, favorites, ground } from './villageParts';
 import { Villagers } from './villagers';
 
@@ -52,21 +52,22 @@ export class Village {
   /** Lets in a dino that got through, after walking `distance` along the path. */
   enter(
     dino: DinoModel,
-    { def, speed }: EnemyView,
+    { speed }: EnemyView,
     distance: number,
     { lives, level }: WorldView,
   ): void {
+    const { favorite, carriesOff } = dino.look.raid;
     const due = Math.round((1 - lives / level.startingLives) * TOTAL);
     const targets = new Map<Breakable, number>();
     for (let count = sum(this.claimed); count < due; count++) {
-      const target = this.choose(def.id);
+      const target = this.choose(favorite);
       if (!target) break;
       add(this.claimed, target);
       add(targets, target);
     }
     const visits = [...targets].map(([thing, times]) => ({
       ...thing.from,
-      hit: () => this.break(thing, times, def.id === 'compy' ? dino : null),
+      hit: () => this.break(thing, times, carriesOff ? dino : null),
     }));
     const raid = new Raid(dino, speed, this.exit, distance, visits);
     this.raids.push(raid);
@@ -88,10 +89,8 @@ export class Village {
     this.build();
   }
 
-  private choose(id: string): Breakable | undefined {
-    const liked = favorites[id];
-    if (!liked) throw new Error(`No favorites for the dino '${id}'`);
-    return [...liked, ...breakables].find(
+  private choose(favorite: Favorite): Breakable | undefined {
+    return [...favorites[favorite], ...breakables].find(
       (thing) => (this.claimed.get(thing) ?? 0) < thing.states.length - 1,
     );
   }

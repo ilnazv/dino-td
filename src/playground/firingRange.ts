@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { Effects } from '../render/effects';
-import { launch } from '../render/launch';
 import { createTower } from '../render/tower';
+import { towerLook } from '../render/towers';
 import type { DirectAttack, LobbedAttack, TowerDef } from '../sim/types';
 import type { Figure } from './modelView';
 
@@ -39,11 +39,11 @@ export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAt
     shots = Math.floor(time * attack.shotsPerSecond) + 1;
     tower.fire(heading);
     const follow = () => ({ x: dummy.position.x, y: dummy.position.z });
-    launch(effects, {
+    towerLook(def.id).launch(effects, {
       from: { x: 0, y: 0 },
       to: follow(),
       duration: attack.flightTime,
-      splashRadius: attack.kind === 'lobbed' ? attack.splashRadius : undefined,
+      splashRadius: attack.kind === 'lobbed' ? attack.splashRadius : 0,
       follow,
     });
   };

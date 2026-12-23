@@ -7,6 +7,7 @@ import {
   IcosahedronGeometry,
 } from 'three';
 import type { Part } from './bake';
+import type { Favorite } from './dinos/look';
 import { VILLAGE } from './jungleLayout';
 
 const WOOD = 0x8a5a34;
@@ -87,10 +88,10 @@ const wall: readonly Breakable[] = [
 
 /** Everything that can break, in the order that dinos choose it once their favorites are gone. */
 export const breakables: readonly Breakable[] = [...allBaskets, ...wall, ...allHuts, campfire];
-export const favorites: Readonly<Record<string, readonly Breakable[]>> = {
-  compy: allBaskets,
-  raptor: wall,
-  triceratops: allHuts,
+export const favorites: Readonly<Record<Favorite, readonly Breakable[]>> = {
+  baskets: allBaskets,
+  wall,
+  huts: allHuts,
 };
 
 /** Trodden earth between the huts. */

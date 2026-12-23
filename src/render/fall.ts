@@ -1,18 +1,7 @@
 import { type Group, MathUtils, Quaternion, Vector3 } from 'three';
+import { dinoLook } from './dinos';
+import type { DinoLook } from './dinos/look';
 import type { Effect } from './effects';
-
-interface Style {
-  /** Seconds until it is down. */
-  readonly tip: number;
-  /** Half its thickness when it lies on its side, in tiles before scaling. */
-  readonly halfWidth: number;
-}
-
-const styles: Readonly<Record<string, Style>> = {
-  compy: { tip: 0.3, halfWidth: 0.14 },
-  raptor: { tip: 0.4, halfWidth: 0.14 },
-  triceratops: { tip: 0.6, halfWidth: 0.28 },
-};
 
 /** Seconds it lies still, and then takes to sink into the ground. */
 const LIE = 0.3;
@@ -23,7 +12,7 @@ const forwards = new Vector3(1, 0, 0);
 /** A defeated dino tipping onto its side, and then sinking out of sight. */
 export class Fall implements Effect {
   readonly model: Group;
-  private readonly style: Style;
+  private readonly style: DinoLook['fall'];
   private readonly side: number;
   private readonly ground: number;
   private readonly heading: Quaternion;
@@ -31,10 +20,8 @@ export class Fall implements Effect {
 
   /** Takes over the model where it stands. `side` is 1 or -1. */
   constructor(model: Group, id: string, side: number) {
-    const style = styles[id];
-    if (!style) throw new Error(`No way to fall for the dino '${id}'`);
     this.model = model;
-    this.style = style;
+    this.style = dinoLook(id).fall;
     this.side = side;
     this.ground = model.position.y;
     this.heading = model.quaternion.clone();

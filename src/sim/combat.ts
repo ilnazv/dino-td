@@ -110,6 +110,7 @@ function addShot(
   const { x, y } = pointAt(world.level.map.path, target.distance);
   world.shots.push({
     id: world.nextShotId++,
+    def: tower.def,
     from: tower.tile,
     to: { x, y },
     targetId: target.id,
