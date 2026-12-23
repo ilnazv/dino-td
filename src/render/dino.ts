@@ -1,4 +1,12 @@
-import { BoxGeometry, Color, Group, MathUtils, Mesh, MeshStandardMaterial } from 'three';
+import {
+  BoxGeometry,
+  Color,
+  Group,
+  MathUtils,
+  Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+} from 'three';
 import type { EnemyKind } from '../sim/types';
 
 type Triple = readonly [number, number, number];
@@ -168,6 +176,12 @@ export class DinoModel {
     const { clean, tarred, flashing } = this.look;
     const paint = sinceHit < FLASH_SECONDS ? flashing : slowed ? tarred : clean;
     for (const { mesh, material } of this.meshes) mesh.material = paint[material];
+  }
+
+  /** Puts something in its mouth. */
+  carry(load: Object3D): void {
+    load.position.set(0.5, 0, 0);
+    this.head.add(load);
   }
 
   /** Jerks the body back just after a hit. The legs keep walking. */

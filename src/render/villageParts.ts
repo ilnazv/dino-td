@@ -6,6 +6,7 @@ import {
   CylinderGeometry,
   IcosahedronGeometry,
 } from 'three';
+import type { EnemyKind } from '../sim/types';
 import type { Part } from './bake';
 import { VILLAGE } from './jungleLayout';
 
@@ -34,12 +35,6 @@ const baskets = [
   [3.1, 1.4, 0xe8a33a],
   [3.6, 1.6, 0x9b59a8],
 ] as const;
-const villagers = [
-  [5, -1.3, 0x4f7fa8],
-  [6.9, 0.95, 0xa8483a],
-  [6.3, -1.05, 0x7a8f3c],
-] as const;
-
 /** Something that dinos can break, in tiles from the end of the path and aside from the road. */
 export interface Breakable {
   readonly x: number;
@@ -48,6 +43,10 @@ export interface Breakable {
   readonly size: number;
   /** Its shapes: whole first, and then after each time it is broken. */
   readonly states: readonly (() => Part[])[];
+  /** Where a dino stands to attack it. */
+  readonly from: { readonly x: number; readonly z: number };
+  /** What a small dino carries off, which leaves only `crumbs` behind. */
+  readonly loot?: { readonly load: () => Part[]; readonly crumbs: () => Part[] };
 }
 
 const allHuts = huts.map(([x, z, size, turn]): Breakable => {
@@ -55,37 +54,48 @@ const allHuts = huts.map(([x, z, size, turn]): Breakable => {
     shape.rotateY(turn).scale(size, size, size).translate(x, 0, z);
   const build = (parts: () => Part[]) => () =>
     parts().map(([shape, color]): Part => [place(shape), color]);
-  return { x, z, size, states: [build(hut), build(hutWithoutRoof), build(hutRuin)] };
+  const from = { x, z: Math.sign(z) * (Math.abs(z) - size * 0.75 - 0.75) };
+  return { x, z, size, from, states: [build(hut), build(hutWithoutRoof), build(hutRuin)] };
 });
 const campfire: Breakable = {
   x: 5.1,
   z: 0.95,
   size: 0.5,
+  from: { x: 5.1, z: 0.1 },
   states: [() => fire(true), () => fire(false)],
 };
 
-/** What breaks, in this order. Huts are in it twice: they lose their roof first, and then fall down. */
-export const breakOrder: readonly Breakable[] = [
-  ...baskets.map(([x, z, fruit]) => ({
+const allBaskets = baskets.map(
+  ([x, z, fruit]): Breakable => ({
     x,
     z,
     size: 0.4,
+    from: { x, z: Math.sign(z) * (Math.abs(z) - 0.75) },
     states: [() => basket(x, z, fruit), () => spilledBasket(x, z, fruit)],
-  })),
+    loot: { load: () => basket(0, 0, fruit), crumbs: () => crumbs(x, z, fruit) },
+  }),
+);
+const wall: readonly Breakable[] = [
   ...[1, -1, 3, -3, 5, -5].map(fenceSection),
-  { x: VILLAGE.near, z: 0, size: 0.9, states: [() => gate(true), () => gate(false)] },
-  ...allHuts,
-  campfire,
-  ...allHuts,
+  {
+    x: VILLAGE.near,
+    z: 0,
+    size: 0.9,
+    from: { x: VILLAGE.near - 0.5, z: 0 },
+    states: [() => gate(true), () => gate(false)],
+  },
 ];
 
-/** What always stays as it is. */
-export function unbreakable(): Part[] {
-  return [ground(), ...villagers.flatMap(villager)];
-}
+/** Everything that can break, in the order that dinos choose it once their favorites are gone. */
+export const breakables: readonly Breakable[] = [...allBaskets, ...wall, ...allHuts, campfire];
+export const favorites: Readonly<Record<EnemyKind, readonly Breakable[]>> = {
+  compy: allBaskets,
+  raptor: wall,
+  triceratops: allHuts,
+};
 
 /** Trodden earth between the huts. */
-function ground(): Part {
+export function ground(): Part {
   const shape = new CircleGeometry(1, 14).rotateX(-Math.PI / 2).scale(2.5, 1, 2.1);
   return [shape.translate(5.4, 0.005, 0), DIRT];
 }
@@ -108,6 +118,7 @@ function fenceSection(first: number): Breakable {
     x,
     z,
     size: 0.5,
+    from: { x: x + 0.25, z: z - flank * 0.7 },
     states: [
       () => [...post(x, a, height(a), 0.1), ...post(x, b, height(b), 0.1), rail(0, 0.36)],
       () => [
@@ -242,6 +253,14 @@ function basket(x: number, z: number, fruit: number): Part[] {
   ];
 }
 
+function crumbs(x: number, z: number, fruit: number): Part[] {
+  const flat = () => new IcosahedronGeometry(0.1, 0).scale(1, 0.4, 1);
+  return [
+    [flat().translate(x, 0.04, z), fruit],
+    [flat().translate(x + 0.25, 0.04, z + 0.12), fruit],
+  ];
+}
+
 /** Lying on its side and empty, with one trampled fruit left. */
 function spilledBasket(x: number, z: number, fruit: number): Part[] {
   const lying = (shape: BufferGeometry) =>
@@ -256,10 +275,10 @@ function spilledBasket(x: number, z: number, fruit: number): Part[] {
   ];
 }
 
-function villager([x, z, clothes]: (typeof villagers)[number]): Part[] {
+export function villager(clothes: number): Part[] {
   return [
-    [new CylinderGeometry(0.09, 0.16, 0.36, 6).translate(x, 0.18, z), clothes],
-    [new IcosahedronGeometry(0.12, 1).translate(x, 0.46, z), 0xc98d62],
-    [new IcosahedronGeometry(0.115, 0).translate(x - 0.03, 0.53, z - 0.03), DARK],
+    [new CylinderGeometry(0.09, 0.16, 0.36, 6).translate(0, 0.18, 0), clothes],
+    [new IcosahedronGeometry(0.12, 1).translate(0, 0.46, 0), 0xc98d62],
+    [new IcosahedronGeometry(0.115, 0).translate(-0.03, 0.53, -0.03), DARK],
   ];
 }
