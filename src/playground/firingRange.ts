@@ -13,7 +13,7 @@ const SWAY = 1.2;
 /** A tower that attacks a dummy moving back and forth around it. */
 export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAttack): Figure {
   const model = new Group();
-  const tower = createTower(def);
+  const tower = createTower(def.id, def);
   const effects = new Effects();
   const dummy = new Mesh(
     new BoxGeometry(0.3, 0.7, 0.3),

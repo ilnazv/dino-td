@@ -77,3 +77,55 @@ test('a renderer can be shut down and another started on the same page', async (
   expect(result.second.drawn).toEqual(result.first.drawn);
   expect(errors).toEqual([]);
 });
+
+test('the drawn range and the panel follow a tower range changed in the stats', async ({
+  page,
+}) => {
+  await page.route('**/src/sim/stats.ts', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `export const towerStats = (world, { def }) => ({ ...def, range: 5 });
+        export const dinoStats = (world, { def }) => def;`,
+    }),
+  );
+  // The game's page without its scripts, so that the test draws it and can look inside.
+  const html = await (await page.request.get('/')).text();
+  await page.route('**/empty', (route) =>
+    route.fulfill({ contentType: 'text/html', body: html.replace(/<script.*?<\/script>/gs, '') }),
+  );
+  await page.goto('/empty');
+
+  const ranges = await page.evaluate(async () => {
+    const load = (path: string) => import(path);
+    const view = '/src/render/view.ts';
+    const { GameView } = (await load(view)) as typeof import('../../src/render/view');
+    const { Hud } = (await load('/src/ui/hud.ts')) as typeof import('../../src/ui/hud');
+    const sim = (await load('/src/sim/world.ts')) as typeof import('../../src/sim/world');
+    const levels = (await load('/src/data/levels.ts')) as typeof import('../../src/data/levels');
+
+    const level = levels.valleyLevel;
+    const world = sim.createWorld(level, 1);
+    const tile = { x: 3, y: 3 };
+    sim.applyCommand(world, { type: 'buildTower', tower: 'spear', tile });
+    const game = new GameView(document.getElementById('game') as HTMLElement, level.map);
+    const ignore = () => {};
+    const hud = new Hud(level.towers, {
+      onPickTower: ignore,
+      onStartWave: ignore,
+      onTogglePause: ignore,
+      onSellTower: ignore,
+      onRestart: ignore,
+    });
+    const { rangeMarker } = game as unknown as { rangeMarker: { scale: { x: number } } };
+    const drawnRange = (picked: (typeof level.towers)[number] | null) => {
+      game.render(world, 1, 0, { hovered: picked ? tile : null, selected: tile, picked });
+      return rangeMarker.scale.x;
+    };
+    const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
+    hud.update(world, tile, null);
+    return drawn;
+  });
+
+  expect(ranges).toEqual({ built: 5, picked: 5 });
+  await expect(page.locator('#tower-range')).toHaveText('5 tiles');
+});

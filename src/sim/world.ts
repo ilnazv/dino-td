@@ -1,6 +1,7 @@
 import { ageShots, fireTowers, isOnMap } from './combat';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
+import { dinoStats, type TowerStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
@@ -131,9 +132,9 @@ export function towerAt(world: WorldView, tile: Vec2): TowerView | undefined {
 }
 
 /** Money paid back for selling this tower, rounded down. */
-export function salePrice(level: LevelDef, tower: TowerDef): number {
+export function salePrice(level: LevelDef, { cost }: TowerStats): number {
   // Multiplying whole numbers before dividing avoids floating point error.
-  return Math.floor((tower.cost * level.refundPercent) / 100);
+  return Math.floor((cost * level.refundPercent) / 100);
 }
 
 function offeredTower(level: LevelDef, id: string): TowerDef | undefined {
@@ -147,7 +148,7 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   return (
     tower !== undefined &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= tower.cost &&
+    world.money >= towerStats(world, { def: tower }).cost &&
     tile.x >= 0 &&
     tile.y >= 0 &&
     tile.x < width &&
@@ -217,28 +218,29 @@ function startWave(world: World): void {
 function buildTower(world: World, towerId: string, tile: Vec2): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
-  world.money -= def.cost;
+  world.money -= towerStats(world, { def }).cost;
   world.towers.push({ id: world.nextTowerId++, def, tile, cooldown: 0 });
 }
 
 function sellTower(world: World, id: number): void {
   const tower = world.towers.find((built) => built.id === id);
   if (!tower || world.status === 'won' || world.status === 'lost') return;
-  world.money += salePrice(world.level, tower.def);
+  world.money += salePrice(world.level, towerStats(world, tower));
   world.towers = world.towers.filter((built) => built !== tower);
 }
 
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def } = world.spawns[0];
+    const { speed, health } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
       id: world.nextEnemyId++,
       def,
-      speed: def.speed * variation,
+      speed: speed * variation,
       slowPercent: 0,
-      health: def.health,
+      health,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
     });
@@ -257,9 +259,10 @@ function strongestSlow(world: World, enemy: Enemy): number {
   if (!isOnMap(enemy)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
-  for (const { def, tile } of world.towers) {
-    if (def.attack.kind !== 'slow' || Math.hypot(x - tile.x, y - tile.y) > def.range) continue;
-    strongest = Math.max(strongest, def.attack.slowPercent);
+  for (const tower of world.towers) {
+    const { attack, range } = towerStats(world, tower);
+    if (attack.kind !== 'slow' || Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
+    strongest = Math.max(strongest, attack.slowPercent);
   }
   return strongest;
 }
@@ -268,7 +271,7 @@ function removeEscaped(world: World): void {
   const walking: Enemy[] = [];
   for (const enemy of world.enemies) {
     if (enemy.distance < world.pathLength) walking.push(enemy);
-    else world.lives = Math.max(0, world.lives - enemy.def.livesLost);
+    else world.lives = Math.max(0, world.lives - dinoStats(world, enemy).livesLost);
   }
   world.enemies = walking;
 }

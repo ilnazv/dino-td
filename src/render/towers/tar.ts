@@ -8,7 +8,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { TowerDef } from '../../sim/types';
+import type { TowerStats } from '../../sim/stats';
 import { addParts, copper, type Part, stone, tar } from '../parts';
 import type { TowerModel } from '../tower';
 import type { TowerLook } from './look';
@@ -71,7 +71,7 @@ export class TarSprayer implements TowerModel {
   private readonly drops: Drop[] = [];
   private time = 0;
 
-  constructor({ range }: TowerDef) {
+  constructor({ range }: TowerStats) {
     addParts(this.model, vat);
     this.range = range;
     this.model.add(this.bubbles, this.spray);
@@ -171,7 +171,7 @@ function createSwarm(
 }
 
 export const tarLook: TowerLook = {
-  create: (def) => new TarSprayer(def),
+  create: (stats) => new TarSprayer(stats),
   // It has no shots to show.
   launch: (_effects, { onLand }) => onLand?.(),
 };

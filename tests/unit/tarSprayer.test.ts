@@ -27,7 +27,7 @@ function run(tower: TowerModel, seconds: number, inRange: boolean): void {
 
 describe('a tar sprayer', () => {
   it('sprays only while a dino is in range, and lets drops in the air land', () => {
-    const tower = createTower(tarSprayer);
+    const tower = createTower(tarSprayer.id, tarSprayer);
     run(tower, 1, false);
     expect(sprayed(tower)).toHaveLength(0);
 
@@ -44,7 +44,7 @@ describe('a tar sprayer', () => {
   });
 
   it('keeps its drops within its range, all the way around and in a steady stream', () => {
-    const tower = createTower(tarSprayer);
+    const tower = createTower(tarSprayer.id, tarSprayer);
     run(tower, 1, true);
     const sides = new Set<number>();
     for (let i = 0; i < 300; i++) {
@@ -61,7 +61,7 @@ describe('a tar sprayer', () => {
   });
 
   it('does not send out a clump of drops when the next dino comes soon', () => {
-    const tower = createTower(tarSprayer);
+    const tower = createTower(tarSprayer.id, tarSprayer);
     run(tower, 2, true);
     run(tower, 0.6, false);
     const before = sprayed(tower).length;
@@ -70,7 +70,7 @@ describe('a tar sprayer', () => {
   });
 
   it('stands still while time does', () => {
-    const tower = createTower(tarSprayer);
+    const tower = createTower(tarSprayer.id, tarSprayer);
     run(tower, 1, true);
     const before = sprayed(tower);
     tower.update(null, 0, true);

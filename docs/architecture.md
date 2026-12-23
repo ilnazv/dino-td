@@ -54,6 +54,14 @@ tower has one attack with its own numbers.
   `src/sim/world.ts`, the drawing of shots, the Playground's choice of action and the balance script's choice
   of tiles.
 
+### Stats
+
+A definition holds the numbers a tower or dino starts out with. The rules, the renderer, the interface and the
+balance script read them only through `towerStats` and `dinoStats` in `src/sim/stats.ts`, which take the world
+and a built tower, a dino or a picked definition. Today they return the definition. Upgrades and perks will
+plug in there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
+stands will need the model told. The Playground has no world and reads definitions.
+
 ## Copying a game
 
 A world is plain data apart from the definitions it points to, down to how far its random numbers have got.
@@ -186,5 +194,6 @@ agrees with what a click will do. The selected tower is whichever one stands on 
 - `tsconfig.sim.json` type-checks `sim/` and `data/` without any browser types.
 - `tests/unit/boundaries.test.ts` checks the imports of every folder against the code map in `CLAUDE.md`, and
   rejects real time and unseeded randomness in `sim/` and `data/`.
+- The same test rejects reading a tower's or dino's number straight from a `def` outside `src/sim/stats.ts`.
 - `tests/unit/worldView.test.ts` fails the type check if a `WorldView` can be changed.
 - `tests/e2e/renderer.spec.ts` shuts a renderer down and starts another on the same page.

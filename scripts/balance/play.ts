@@ -1,4 +1,5 @@
 import { pointAt } from '../../src/sim/path';
+import { type TowerStats, towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
 
@@ -26,7 +27,7 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
     while (useful.length > 0) {
       if (queue.length === 0) queue = useful;
       const [tower, ...rest] = queue;
-      if (!tower || world.money < tower.cost) return;
+      if (!tower || world.money < towerStats(world, { def: tower }).cost) return;
       queue = rest;
       const tile = bestTile(world, tower);
       if (tile) applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
@@ -72,19 +73,22 @@ function bestTile(world: World, tower: TowerDef): Vec2 | null {
 
 function scoreTile(world: World, tower: TowerDef, tile: Vec2): number {
   let score = 0;
+  const stats = towerStats(world, { def: tower });
   for (const point of samplePath(world)) {
-    if (!covers(tower, tile, point)) continue;
-    const covering = world.towers.filter((built) => covers(built.def, built.tile, point));
-    const tarred = covering.some((built) => built.def.attack.kind === 'slow');
+    if (!covers(stats, tile, point)) continue;
+    const covering = world.towers.filter((built) =>
+      covers(towerStats(world, built), built.tile, point),
+    );
+    const tarred = covering.some((built) => towerStats(world, built).attack.kind === 'slow');
     // The small base value lets a first tar sprayer be placed before any attacker.
-    if (tower.attack.kind === 'slow') score += tarred ? 0 : 0.01 + covering.length;
+    if (stats.attack.kind === 'slow') score += tarred ? 0 : 0.01 + covering.length;
     else score += tarred ? 1.5 : 1;
   }
   return score;
 }
 
-function covers(tower: TowerDef, tile: Vec2, point: Vec2): boolean {
-  return Math.hypot(point.x - tile.x, point.y - tile.y) <= tower.range;
+function covers({ range }: TowerStats, tile: Vec2, point: Vec2): boolean {
+  return Math.hypot(point.x - tile.x, point.y - tile.y) <= range;
 }
 
 /** Points along the path, a quarter of a tile apart. */

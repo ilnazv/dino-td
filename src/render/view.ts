@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
+import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
@@ -168,11 +169,11 @@ export class GameView implements Renderer {
     placeMarker(this.selectionMarker, selected);
     const tower = selected && towerAt(world, selected);
     placeMarker(this.rangeMarker, picked ? hovered : (tower?.tile ?? null));
-    if (tower) this.rangeMarker.scale.setScalar(tower.def.range);
+    if (tower) this.rangeMarker.scale.setScalar(towerStats(world, tower).range);
     let color = HOVER_COLOR;
     if (picked && hovered) {
       color = canBuild(world, picked.id, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
-      this.rangeMarker.scale.setScalar(picked.range);
+      this.rangeMarker.scale.setScalar(towerStats(world, { def: picked }).range);
     }
     this.hoverMarker.material.color.set(color);
     this.hoverMarker.material.opacity = picked ? 0.7 : 0.35;
@@ -186,14 +187,14 @@ export class GameView implements Renderer {
       standing.add(id);
       let drawn = this.towers.get(id);
       if (!drawn) {
-        drawn = createTower(def);
+        drawn = createTower(def.id, towerStats(world, tower));
         drawn.model.position.set(tile.x, 0, tile.y);
         this.towers.set(id, drawn);
         this.scene.add(drawn.model);
       }
       const target = findTarget(world, tower);
       // Without one, it turns to a dino that is about to come in range.
-      const next = target ?? findTarget(world, tower, def.range + LOOK_AHEAD);
+      const next = target ?? findTarget(world, tower, towerStats(world, tower).range + LOOK_AHEAD);
       const heading = next && headingTo(tile, pointAt(this.map.path, next.distance));
       drawn.update(heading, seconds, target !== null);
     }
