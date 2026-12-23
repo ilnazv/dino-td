@@ -4,6 +4,7 @@ import { Progress, type Store } from '../../src/progress';
 
 const first = { ...valleyLevel, id: 'first' };
 const second = { ...valleyLevel, id: 'second' };
+const third = { ...valleyLevel, id: 'third' };
 const levels = [first, second] as const;
 
 function memoryStore(): Store {
@@ -31,6 +32,25 @@ describe('progress', () => {
     expect(progress.next(levels)).toBe(second);
     progress.finish(second);
     expect(progress.next(levels)).toBe(first);
+  });
+
+  it('unlocks the first level at once, and each other level when the one before it is won', () => {
+    const three = [first, second, third];
+    const store = memoryStore();
+    const progress = new Progress(() => store);
+    const unlocked = () => three.filter((level) => progress.isUnlocked(three, level));
+    expect(unlocked()).toEqual([first]);
+    progress.finish(first);
+    expect(unlocked()).toEqual([first, second]);
+    progress.finish(second);
+    expect(unlocked()).toEqual(three);
+  });
+
+  it('keeps a won level unlocked when a new level is put before it', () => {
+    const progress = new Progress(memoryStore);
+    progress.finish(second);
+    expect(progress.isUnlocked([first, third, second], second)).toBe(true);
+    expect(progress.isUnlocked([first, third, second], third)).toBe(false);
   });
 
   it('works for one visit when the browser refuses to store anything', () => {

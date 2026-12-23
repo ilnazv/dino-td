@@ -29,10 +29,12 @@ test('Enter alone starts the game, without starting a wave', async ({ page }) =>
   await expect(page.locator('#wave')).toHaveText('0 / 10');
 });
 
-test('a level cannot be chosen before it is finished', async ({ page }) => {
+test('only the first level can be chosen before any is won', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Choose level' }).click();
-  await expect(page.getByRole('button', { name: /Valley/ })).toBeDisabled();
+  const levels = page.locator('#level-list button');
+  await expect(levels).toHaveCount(5);
+  await expect(levels.and(page.locator(':enabled'))).toHaveText(['1. Valley']);
   await expect(page.locator('#level-hint')).toBeVisible();
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -40,6 +42,10 @@ test('a level cannot be chosen before it is finished', async ({ page }) => {
   await page.getByRole('button', { name: 'Choose level' }).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#start')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Choose level' }).click();
+  await levels.first().click();
+  await expect(page.locator('#hud')).toBeVisible();
 });
 
 test('a running game can be restarted or left for the main menu', async ({ page }) => {

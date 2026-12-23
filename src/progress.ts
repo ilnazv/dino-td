@@ -28,6 +28,12 @@ export class Progress {
     }
   }
 
+  /** Whether the player may choose the level: the first always, the others once the one before is won. */
+  isUnlocked(levels: readonly LevelDef[], level: LevelDef): boolean {
+    const before = levels[levels.indexOf(level) - 1];
+    return !before || this.isFinished(before) || this.isFinished(level);
+  }
+
   /** The level to play next: the first one not won yet, or the first of all once every one is. */
   next(levels: readonly [LevelDef, ...LevelDef[]]): LevelDef {
     return levels.find((level) => !this.isFinished(level)) ?? levels[0];
