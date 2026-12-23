@@ -153,7 +153,9 @@ describe('events', () => {
   });
 
   it('add up to what happened to the world over a whole game', () => {
-    const world = createWorld(valleyLevel, 1);
+    // Without objects, these towers win but let some dinos through.
+    const map = { ...valleyLevel.map, obstacles: [] };
+    const world = createWorld({ ...valleyLevel, map }, 1);
     const events: GameEvent[] = [];
     // The latest health of every dino that has been in the world.
     const health = new Map<number, number>();

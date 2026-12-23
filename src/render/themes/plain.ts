@@ -1,4 +1,12 @@
-import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, MeshStandardMaterial } from 'three';
+import {
+  BoxGeometry,
+  Color,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshStandardMaterial,
+} from 'three';
 import { pathLength, pathTiles, pointAt, tileKey } from '../../sim/path';
 import type { MapDef } from '../../sim/types';
 import type { Theme } from './look';
@@ -10,6 +18,14 @@ const WALK_OFF = 2;
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
   createGround: (map) => ({ model: createTiles(map), cover: () => {} }),
+  createObstacle: ({ width, depth }) => {
+    const block = new Mesh(
+      new BoxGeometry(width - 0.2, 0.5, depth - 0.2).translate(0, 0.25, 0),
+      new MeshStandardMaterial({ color: 0x7d807b }),
+    );
+    block.castShadow = true;
+    return block;
+  },
   createScenery: () => new Group(),
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));

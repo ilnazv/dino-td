@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { startGame } from './helpers/game';
+import { GRASS, startGame } from './helpers/game';
 
 test.use({ deviceScaleFactor: 2 });
 
@@ -21,12 +21,14 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await startGame(page, '/?renderer=2d');
   // The renderer is loaded after the page, and the game listens once it is there.
   await expect(page.locator('#game canvas')).toBeVisible();
-  // The middle of the map is grass.
   await page.keyboard.press('1');
+  // The pond in the middle of the map blocks building.
   await page.locator('#game').click();
+  await expect(page.locator('#money')).toHaveText('150');
+  await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#money')).toHaveText('100');
   await page.keyboard.press('Escape');
-  await page.locator('#game').click();
+  await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Spear thrower');
 
   await page.keyboard.press('Enter');

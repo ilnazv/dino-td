@@ -143,7 +143,8 @@ button:enabled:active {
   gap: 8px 20px;
 }
 
-#tower-panel:not([hidden]) {
+#tower-panel:not([hidden]),
+#obstacle-panel:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -151,7 +152,8 @@ button:enabled:active {
   margin: 8px 0;
 }
 
-#tower-name {
+#tower-name,
+#obstacle-name {
   font-weight: 600;
 }
 

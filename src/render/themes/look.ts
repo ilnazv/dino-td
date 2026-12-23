@@ -1,5 +1,5 @@
 import type { Color, Object3D } from 'three';
-import type { MapDef, Vec2 } from '../../sim/types';
+import type { MapDef, ObstacleDef, Vec2 } from '../../sim/types';
 import type { EnemyView, WorldView } from '../../sim/worldView';
 import type { DinoModel } from '../dino';
 import type { Effects } from '../effects';
@@ -26,6 +26,8 @@ export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
   readonly createGround: (map: MapDef) => Ground;
+  /** An object that blocks building, around the middle of its tiles. */
+  readonly createObstacle: (obstacle: ObstacleDef) => Object3D;
   /** What stands around the map. */
   readonly createScenery: (map: MapDef) => Object3D;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;

@@ -43,6 +43,10 @@ A new dino needs no new type, only data, though the renderer still needs a look 
 command names a tower by its id, and a tower the level does not offer cannot be built. A world's `status`
 moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a new world.
 
+A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
+lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. They never change during a
+game, so a saved game leaves them out. The recorded games in the tests are played on Valley without them.
+
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
 
@@ -183,8 +187,9 @@ A tower, after its numbers in `src/data/towers.ts`:
 ## Themes
 
 A `Theme` (`src/render/themes/look.ts`) is how a map and the world around it look: the background colour, the
-map's ground, the scenery, and a `RoadEnd`, which stands where the road leaves the map and takes over
-the dinos that get through. It is only for show: the simulation knows nothing about it and clicks ignore it.
+map's ground, the objects that block building, the scenery, and a `RoadEnd`, which stands where the road
+leaves the map and takes over the dinos that get through. It is only for show: the simulation knows nothing
+about it, and clicks notice only the objects.
 A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
 theme of `plain.ts`: grey tiles, nothing around them, and dinos that walk off and disappear. The light is the
 same in every theme.
@@ -209,6 +214,8 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - `mapDetails.ts` scatters the flowers, grass and stones on the map itself, in a mix for each level. When a
   tower is built or sold, the view tells the theme's `Ground` which tiles are taken, and it draws the
   rest again.
+- `obstacles.ts` builds the objects that block building, by id. One with no look here gets the grey block of the
+  plain theme. No object may hide more than a quarter of another tile, which a test checks.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

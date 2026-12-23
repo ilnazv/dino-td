@@ -1,6 +1,8 @@
 import type { Theme } from '../look';
+import { plainTheme } from '../plain';
 import { createJungle, floorColor } from './jungle';
 import { MapDetails } from './mapDetails';
+import { createJungleObstacle } from './obstacles';
 import { createPaintedGround } from './paintedGround';
 import { Village } from './village';
 
@@ -13,6 +15,7 @@ export const jungleTheme: Theme = {
     ground.add(details.model);
     return { model: ground, cover: (tiles) => details.cover(tiles) };
   },
+  createObstacle: (def) => createJungleObstacle(def.id) ?? plainTheme.createObstacle(def),
   createScenery: createJungle,
   createRoadEnd: (map, effects) => new Village(map, effects),
 };

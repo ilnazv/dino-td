@@ -157,7 +157,7 @@ test('every shot is drawn when each picture covers many steps', async ({ page })
     const level = { ...levels.valleyLevel, startingMoney: 1000 };
     const session = new GameSession(level, 1);
     for (const tile of [
-      { x: 3, y: 4 },
+      { x: 3, y: 3 },
       { x: 5, y: 4 },
       { x: 8, y: 4 },
     ]) {
@@ -212,7 +212,7 @@ test('a drawn spear arrives in the frame that shows its hit', async ({ page }) =
     const level = { ...levels.valleyLevel, startingMoney: 1000 };
     const session = new GameSession(level, 1);
     for (const tile of [
-      { x: 3, y: 4 },
+      { x: 3, y: 3 },
       { x: 5, y: 4 },
       { x: 8, y: 4 },
     ]) {

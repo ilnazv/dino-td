@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { startGame } from './helpers/game';
+import { GRASS, startGame } from './helpers/game';
 
 test('the game opens on the main menu, and Start starts it', async ({ page }) => {
   await page.goto('/');
@@ -48,7 +48,7 @@ test('a running game can be restarted or left for the main menu', async ({ page 
   const wave = page.locator('#wave');
   const playAWhile = async () => {
     await page.keyboard.press('1');
-    await page.locator('#game').click();
+    await page.locator('#game').click({ position: GRASS });
     await expect(money).toHaveText('100');
     await page.keyboard.press('Enter');
     await expect(wave).toHaveText('1 / 10');

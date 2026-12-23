@@ -2,19 +2,25 @@ import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
 import { enemies, raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
+import { obstacles } from '../../src/data/obstacles';
 import { spearThrower, towers } from '../../src/data/towers';
 import { dinoLook, placeholderDino } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
+import { createJungleObstacle } from '../../src/render/themes/jungle/obstacles';
 import { Village } from '../../src/render/themes/jungle/village';
 import { placeholderTower, towerLook } from '../../src/render/towers';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
 
-describe('every dino and tower in the data', () => {
+describe('every dino, tower and object in the data', () => {
   it.each(enemies)('the $id has a look of its own', ({ id }) => {
     expect(dinoLook(id)).not.toBe(placeholderDino);
+  });
+
+  it.each(obstacles)('the $name has a look of its own in the jungle', ({ id }) => {
+    expect(createJungleObstacle(id)).not.toBeNull();
   });
 
   it.each(towers)('the $name has a look of its own', ({ id }) => {

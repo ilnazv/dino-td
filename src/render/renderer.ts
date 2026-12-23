@@ -32,7 +32,7 @@ export interface Renderer {
   zoomBy(factor: number): void;
   /** The tile under a point given in page pixels, or null when it is off the map. */
   tileAt(clientX: number, clientY: number): Vec2 | null;
-  /** Like `tileAt`, but a tower counts as its own tile even where it covers the ground behind it. */
+  /** Like `tileAt`, but a tower or object counts as its own tile, even where it covers the ground behind. */
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null;
   /** Forgets the current world. Call before drawing a new world on the same map, which reuses ids. */
   reset(): void;

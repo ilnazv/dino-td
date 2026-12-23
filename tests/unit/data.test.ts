@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as enemyData from '../../src/data/enemies';
 import * as levelData from '../../src/data/levels';
+import * as obstacleData from '../../src/data/obstacles';
 import * as towerData from '../../src/data/towers';
-import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
+import type { EnemyDef, LevelDef, ObstacleDef, TowerDef } from '../../src/sim/types';
 
 // Every definition a file exports, including any left out of its list.
 const definitions = <T>(file: object) =>
@@ -10,6 +11,7 @@ const definitions = <T>(file: object) =>
 
 const dinos = definitions<EnemyDef>(enemyData);
 const towers = definitions<TowerDef>(towerData);
+const obstacles = definitions<ObstacleDef>(obstacleData);
 const levels = definitions<LevelDef>(levelData);
 
 const repeated = (items: readonly { readonly id: string }[]) =>
@@ -19,6 +21,7 @@ describe('ids in the data', () => {
   it.each([
     ['dinos', dinos],
     ['towers', towers],
+    ['objects', obstacles],
     ['levels', levels],
   ])('are unique among the %s', (_, items) => {
     expect(repeated(items)).toEqual([]);
@@ -29,12 +32,14 @@ describe('ids in the data', () => {
   });
 
   // A definition written inside a level could reuse an id without the checks above seeing it.
-  it.each(levels)('belong to the listed towers and dinos in $name', (level) => {
+  it.each(levels)('belong to the listed towers, dinos and objects in $name', (level) => {
     for (const tower of level.towers) expect(towerData.towers).toContain(tower);
     for (const { enemy } of level.waves.flat()) expect(enemyData.enemies).toContain(enemy);
+    for (const { def } of level.map.obstacles ?? []) expect(obstacleData.obstacles).toContain(def);
   });
 
-  it('include every dino, tower and level in the lists', () => {
+  it('include every dino, tower, object and level in the lists', () => {
+    expect(obstacleData.obstacles).toEqual(obstacles);
     expect(enemyData.enemies).toEqual(dinos);
     expect(towerData.towers).toEqual(towers);
     expect(levelData.levels).toEqual(levels);

@@ -171,7 +171,7 @@ describe('defeated dinos', () => {
     };
     const undefended = play([]);
     const defended = play([
-      { x: 3, y: 4 },
+      { x: 3, y: 3 },
       { x: 5, y: 4 },
     ]);
     expect(undefended.earned).toBe(0);

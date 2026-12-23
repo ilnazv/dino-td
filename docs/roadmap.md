@@ -47,6 +47,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Painted grass and a dirt road instead of chequered tiles, with a grid of the tiles while a tower is picked
 - The map is a clearing in a painted jungle floor, and the road runs on through the village without an edge
 - Flowers, grass, stones, leaves and footprints on every map, wilder in later levels
+- Jungle objects on Valley, such as a pond and boulders, block building and show their name when clicked
 
 ## Next: first playable version
 
@@ -74,17 +75,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 17. Objects that block building
-
-- [ ] Valley has about eleven 3D jungle objects, which cover almost a fifth of its free tiles.
-- [ ] The jungle offers twelve: boulder, tree stump, termite mound, berry bush, old nest, giant leaf plant and
-      snapping plant on one tile; fallen log and dino skeleton on two; pond, mossy rocks and standing stones on
-      four.
-- [ ] No tower can be built on their tiles. The preview is red there, also in the flat renderer.
-- [ ] Clicking one shows its name.
-- [ ] No object hides more than a quarter of a road tile or free tile behind it.
-- [ ] Unit tests prove that objects block building and never stand on the path.
 
 ### 18. Objects on every level
 

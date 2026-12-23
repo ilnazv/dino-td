@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { startGame } from './helpers/game';
+import { GRASS, startGame } from './helpers/game';
 
 test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   const errors: string[] = [];
@@ -50,19 +50,19 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   const selected = page.locator('#selected');
   const spear = page.getByRole('button', { name: /Spear thrower/ });
 
-  // The middle of the map is grass. The tower stays picked, but the tile is now taken.
+  // The tower stays picked, but the tile is now taken.
   await page.keyboard.press('1');
   await expect(spear).toHaveAttribute('aria-pressed', 'true');
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(money).toHaveText('100');
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(money).toHaveText('100');
   await expect(selected).toHaveText('none');
 
   // Once cancelled, clicking selects tiles again.
   await canvas.click({ button: 'right' });
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(selected).toHaveText(/^\d+, \d+$/);
 
   // Clicking the button must not stop Enter from starting a wave.
@@ -87,7 +87,7 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
 
   await catapult.click();
   await expect(catapult).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#game').click();
+  await page.locator('#game').click({ position: GRASS });
   await expect(money).toHaveText('50');
 });
 
@@ -101,11 +101,11 @@ test('a tar sprayer can be picked by key or button and costs 75', async ({ page 
 
   await sprayer.click();
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#game').click();
+  await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#money')).toHaveText('75');
 
   await page.keyboard.press('Escape');
-  await page.locator('#game').click();
+  await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Tar sprayer');
   await expect(page.locator('#tower-panel')).toContainText('Range: 2 tiles');
 });
@@ -119,12 +119,12 @@ test('a tower can be selected and sold', async ({ page }) => {
   const sell = page.getByRole('button', { name: 'Sell for 35' });
 
   await page.keyboard.press('1');
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(money).toHaveText('100');
   await expect(panel).toBeHidden();
   await page.keyboard.press('Escape');
 
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(panel).toContainText('Spear thrower');
   await expect(panel).toContainText('Range: 2.5 tiles');
   await expect(sell).toBeVisible();
@@ -133,19 +133,19 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(panel).toBeHidden();
 
   // The top of the tower covers the tile behind it, but clicking it still selects the tower.
-  await canvas.click({ position: { x: 660, y: 326 } });
+  await canvas.click({ position: { x: GRASS.x - 8, y: GRASS.y - 56 } });
   await expect(panel).toBeVisible();
   await expect(selected).toHaveText(towerTile);
   await canvas.click({ button: 'right' });
   await expect(panel).toBeHidden();
 
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(panel).toBeVisible();
   await canvas.click({ position: { x: 760, y: 360 } });
   await expect(panel).toBeHidden();
   await expect(selected).toHaveText(/^\d+, \d+$/);
 
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await sell.click();
   await expect(money).toHaveText('135');
   await expect(panel).toBeHidden();
@@ -158,8 +158,27 @@ test('a tower can be selected and sold', async ({ page }) => {
   await page.keyboard.press('Space');
   await expect(page.locator('#pause')).toHaveText('Resume');
   await page.keyboard.press('1');
-  await canvas.click();
+  await canvas.click({ position: GRASS });
   await expect(money).toHaveText('85');
+});
+
+test('an object shows its name and blocks building', async ({ page }) => {
+  await startGame(page);
+  const canvas = page.locator('#game');
+  const panel = page.locator('#obstacle-panel');
+
+  // The pond is in the middle of the map.
+  await canvas.click();
+  await expect(panel).toContainText('Pond');
+  await canvas.click({ position: GRASS });
+  await expect(panel).toBeHidden();
+
+  // The tower stays picked, and can still be built beside it.
+  await page.keyboard.press('1');
+  await canvas.click();
+  await expect(page.locator('#money')).toHaveText('150');
+  await canvas.click({ position: GRASS });
+  await expect(page.locator('#money')).toHaveText('100');
 });
 
 test('an undefended game is lost and can be played again', async ({ page }) => {

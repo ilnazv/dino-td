@@ -1,4 +1,8 @@
-import type { MapDef } from '../sim/types';
+import type { MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
+import { boulder, bush, log, mound, nest, plant, pond, rocks, skeleton, stump } from './obstacles';
+
+/** Puts an object on the map. `x` and `y` are its lowest. */
+const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
 export const valley: MapDef = {
   id: 'valley',
@@ -11,6 +15,19 @@ export const valley: MapDef = {
     { x: 9, y: 6 },
     { x: 9, y: 3 },
     { x: 13, y: 3 },
+  ],
+  obstacles: [
+    at(pond, 6, 3),
+    at(rocks, 11, 0),
+    at(log, 1, 4),
+    at(skeleton, 11, 7),
+    at(boulder, 5, 0),
+    at(boulder, 3, 4),
+    at(stump, 11, 5),
+    at(mound, 2, 0),
+    at(nest, 7, 7),
+    at(bush, 3, 7),
+    at(plant, 10, 4),
   ],
 };
 

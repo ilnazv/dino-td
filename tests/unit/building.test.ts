@@ -12,7 +12,7 @@ import {
   type World,
 } from '../../src/sim/world';
 
-const grass = { x: 6, y: 4 };
+const grass = { x: 6, y: 5 };
 
 function build(world: World, tile: Vec2): void {
   applyCommand(world, { type: 'buildTower', tower: spearThrower.id, tile });
@@ -50,7 +50,7 @@ describe('building a spear thrower', () => {
   it('needs enough money, and can use the last of it', () => {
     const world = createWorld({ ...valleyLevel, startingMoney: 99 }, 1);
     build(world, grass);
-    build(world, { x: 7, y: 4 });
+    build(world, { x: 7, y: 5 });
     expect(world).toMatchObject({ money: 49 });
     expect(world.towers).toHaveLength(1);
 
@@ -66,7 +66,7 @@ describe('building a spear thrower', () => {
     stepWorld(world);
     build(world, grass);
     applyCommand(world, { type: 'togglePause' });
-    build(world, { x: 7, y: 4 });
+    build(world, { x: 7, y: 5 });
     expect(world.towers).toHaveLength(2);
   });
 
@@ -89,7 +89,7 @@ describe('the towers a level offers', () => {
   it('can be built', () => {
     const world = createWorld(level, 1);
     order(world, tarSprayer.id, grass);
-    order(world, spearThrower.id, { x: 7, y: 4 });
+    order(world, spearThrower.id, { x: 7, y: 5 });
     expect(world.towers).toMatchObject([{ def: tarSprayer }, { def: spearThrower }]);
   });
 
@@ -125,7 +125,7 @@ describe('selling a tower', () => {
   it('removes only that tower, returns the money and frees the tile', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
-    build(world, { x: 7, y: 4 });
+    build(world, { x: 7, y: 5 });
     sell(world, 1);
     expect(world).toMatchObject({ money: 85, towers: [{ id: 2 }] });
     build(world, grass);
@@ -145,7 +145,7 @@ describe('selling a tower', () => {
   it('works during a wave and while paused', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
-    build(world, { x: 7, y: 4 });
+    build(world, { x: 7, y: 5 });
     applyCommand(world, { type: 'startWave' });
     stepWorld(world);
     sell(world, 1);
