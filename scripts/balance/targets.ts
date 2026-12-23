@@ -1,0 +1,19 @@
+import type { PlayerName } from './players';
+
+/** The share of games, in percent, that each player should win on each level, by the level's id. */
+export const targets: Readonly<Record<string, Readonly<Record<PlayerName, number>>>> = {
+  valley: { beginner: 60, casual: 85, experienced: 100, expert: 100 },
+  horseshoe: { beginner: 40, casual: 70, experienced: 95, expert: 100 },
+  switchback: { beginner: 25, casual: 55, experienced: 90, expert: 100 },
+  crossing: { beginner: 10, casual: 40, experienced: 80, expert: 95 },
+  spiral: { beginner: 5, casual: 30, experienced: 70, expert: 90 },
+};
+
+/** How many percentage points from its target a result may be, as so few games are partly luck. */
+export const LEEWAY = 15;
+
+/** What a share of games won, in percent, says about a level. */
+export function judge(won: number, target: number): 'too hard' | 'on target' | 'too easy' {
+  if (won < target - LEEWAY) return 'too hard';
+  return won > target + LEEWAY ? 'too easy' : 'on target';
+}
