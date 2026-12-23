@@ -204,16 +204,19 @@ The first theme is in `src/render/themes/jungle/`. `jungleLayout.ts` decides whe
 and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 
 - `paintedGround.ts` paints the grass and the road once, when a level opens, on a canvas that covers the map.
-  Tiles play no part in it. `dirtRoad.ts` works out the road's shape from the path, with round corners that
-  dinos still stay on, though they turn sharply. All chance comes from `src/render/noise.ts`, which always
-  gives the same numbers for the same place.
+  Tiles play no part in it. `jungleFloor.ts` paints the ground around the map in the same way, with a ragged
+  change to the dark floor between the trees, and `smallThings.ts` adds ferns, grass, stones and leaves.
+- `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
+  they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
+  same place.
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
   around the map must stay below it.
 - Computers without a graphics card, such as the one that runs the browser tests on GitHub, draw large areas
   slowly. So `bakeLight` in `stage.ts` works out the plants' lighting once, facets that face away from the
-  camera are left out, and the ground between the trees is the scene's background colour. Only a strip next to
-  the map is real, to catch shadows. On those computers `createStage` also leaves out the smoothing of edges.
+  camera are left out, and `Blocks` in `src/render/blocks.ts` joins what never moves into a few shapes. The
+  floor is drawn after everything else, and is lit only next to the map and along the road, to catch shadows.
+  On those computers the smoothing of edges and of the painted map is left out.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 

@@ -1,23 +1,31 @@
-import {
-  BoxGeometry,
-  CanvasTexture,
-  Group,
-  Mesh,
-  MeshLambertMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
-} from 'three';
+import { BoxGeometry, Group, Mesh, MeshLambertMaterial } from 'three';
 import type { MapDef } from '../../../sim/types';
-import { mix, noise, patches, rand, smooth } from '../../noise';
+import { noise, patches, rand, smooth } from '../../noise';
+import { hasGraphicsCard } from '../../stage';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
+import { type Area, playableArea } from './jungleLayout';
+import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
-/** Red, green and blue from 0 to 255. */
-type Rgb = readonly [number, number, number];
-
+/** From dark to light: grass in the open, and the floor of the jungle. */
 const GRASS: readonly [Rgb, Rgb, Rgb] = [
   [95, 143, 67],
   [127, 174, 90],
   [169, 194, 106],
+];
+const JUNGLE_FLOOR: readonly [Rgb, Rgb, Rgb] = [
+  [53, 94, 51],
+  [71, 118, 61],
+  [95, 138, 69],
+];
+const BLADES: readonly [Rgb, Rgb, Rgb] = [
+  [70, 115, 48],
+  [140, 186, 92],
+  [196, 212, 122],
+];
+const JUNGLE_BLADES: readonly [Rgb, Rgb, Rgb] = [
+  [38, 72, 34],
+  [84, 130, 64],
+  [118, 152, 74],
 ];
 const DIRT: readonly [Rgb, Rgb] = [
   [220, 185, 131],
@@ -28,66 +36,52 @@ const BOARD_SIDE = 0x76a452;
 const BOARD_HEIGHT = 0.4;
 
 const PIXELS_PER_TILE = 72;
-const STROKES_PER_TILE = 150;
-/** Every random choice in the painting starts from one of these. */
+/** The colours below the strokes change slowly, so fewer are worked out. */
+const SPOTS_PER_TILE = 36;
+/** Where every random choice in the painting starts from. */
 const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70 } as const;
 
-/** Grass and a dirt road, painted without regard to tiles. The same map always looks the same. */
+/**
+ * The grass and the dirt road of a map, painted without regard to tiles. The same map always looks the
+ * same. It is a board, whose sides show in the Playground.
+ */
 export function createPaintedGround(map: MapDef): Group {
-  const texture = new CanvasTexture(paint(map));
-  texture.colorSpace = SRGBColorSpace;
-  // The camera looks at the ground at an angle, which would blur it.
-  texture.anisotropy = 4;
-  const top = new Mesh(
-    new PlaneGeometry(map.width, map.height).rotateX(-Math.PI / 2),
-    new MeshLambertMaterial({ map: texture }),
-  );
-  top.receiveShadow = true;
+  const area = playableArea(map);
+  const road = dirtRoad(map);
+  const painting = createPainting(area, PIXELS_PER_TILE);
+  if (painting) {
+    fill(painting, area, SPOTS_PER_TILE, (x, y) => [...groundColor(road, x, y), 255]);
+    addStrokes(painting, area, road, { perTile: 150, width: 0.022, seed: SEED.strokes });
+  }
   const board = new Mesh(
     new BoxGeometry(map.width, BOARD_HEIGHT, map.height),
     new MeshLambertMaterial({ color: BOARD_SIDE }),
   );
-  board.position.y = -BOARD_HEIGHT / 2 - 0.005;
-  const ground = new Group().add(top, board);
-  ground.position.set((map.width - 1) / 2, 0, (map.height - 1) / 2);
-  return ground;
+  board.position.set((map.width - 1) / 2, -BOARD_HEIGHT / 2 - 0.01, (map.height - 1) / 2);
+  const texture = toTexture(painting);
+  // The camera looks at the ground at an angle, which blurs it a little.
+  if (texture && hasGraphicsCard()) texture.anisotropy = 4;
+  const top = layDown(area, area, new MeshLambertMaterial({ map: texture }));
+  top.receiveShadow = true;
+  return new Group().add(top, board);
 }
 
-function paint(map: MapDef): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = map.width * PIXELS_PER_TILE;
-  canvas.height = map.height * PIXELS_PER_TILE;
-  const context = canvas.getContext('2d');
-  if (!context) return canvas;
-  const road = dirtRoad(map);
-  const image = context.createImageData(canvas.width, canvas.height);
-  for (let i = 0; i < canvas.width * canvas.height; i++) {
-    const x = ((i % canvas.width) + 0.5) / PIXELS_PER_TILE - 0.5;
-    const y = (Math.floor(i / canvas.width) + 0.5) / PIXELS_PER_TILE - 0.5;
-    image.data.set(groundColor(road, x, y), i * 4);
-    image.data[i * 4 + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-  // From here on, distances are in tiles.
-  const half = PIXELS_PER_TILE / 2;
-  context.setTransform(PIXELS_PER_TILE, 0, 0, PIXELS_PER_TILE, half, half);
-  addStrokes(context, map, road);
-  return canvas;
-}
-
-/** The colour below the brush strokes. */
-export function groundColor(road: DirtRoad, x: number, y: number): Rgb {
+/** The colour below the brush strokes. `wild` goes from 0 in the open to 1 deep in the jungle. */
+export function groundColor(road: DirtRoad, x: number, y: number, wild = 0): Rgb {
   const edge = road.edge(x, y);
-  if (edge > 0.12) return grassColor(x, y);
-  const grass = blend(ROAD_EDGE, grassColor(x, y), smooth(0, 0.12, edge));
-  return blend(dirtColor(road, edge, x, y), grass, smooth(-0.03, 0.03, edge));
+  if (edge > 0.12) return grassColor(x, y, wild);
+  const grass = blend(ROAD_EDGE, grassColor(x, y, wild), smooth(0, 0.12, edge));
+  return blend(dirtColor(road, edge, x, y, wild), grass, smooth(-0.03, 0.03, edge));
 }
 
-function grassColor(x: number, y: number): Rgb {
+function grassColor(x: number, y: number, wild: number): Rgb {
   const light = grassLight(x, y);
-  const [dark, middle, pale] = GRASS;
-  if (light < 0.5) return blend(dark, middle, smooth(0.25, 0.5, light));
-  return blend(middle, pale, smooth(0.5, 0.75, light));
+  const shade = ([dark, middle, pale]: readonly [Rgb, Rgb, Rgb]) =>
+    light < 0.5
+      ? blend(dark, middle, smooth(0.25, 0.5, light))
+      : blend(middle, pale, smooth(0.5, 0.75, light));
+  if (wild === 0) return shade(GRASS);
+  return wild === 1 ? shade(JUNGLE_FLOOR) : blend(shade(GRASS), shade(JUNGLE_FLOOR), wild);
 }
 
 /** Where the grass is dark and where light, around a half. */
@@ -95,46 +89,54 @@ function grassLight(x: number, y: number): number {
   return patches(x * 0.45, y * 0.45, SEED.grass);
 }
 
-function dirtColor(road: DirtRoad, edge: number, x: number, y: number): Rgb {
+function dirtColor(road: DirtRoad, edge: number, x: number, y: number, wild: number): Rgb {
   const besideRut = Math.abs(road.middle(x, y) - 0.2);
   const rut = smooth(0.1, 0, besideRut) * 0.45 * noise(x * 3, y * 3, SEED.ruts);
-  const dirt = blend(DIRT[0], DIRT[1], patches(x * 1.6, y * 1.6, SEED.dirt) * 0.7 + rut);
-  return blend(dirt, ROAD_EDGE, smooth(-0.16, 0.02, edge) * 0.6);
+  const worn = patches(x * 1.6, y * 1.6, SEED.dirt) * 0.7 + rut + 0.12 * wild;
+  return blend(blend(DIRT[0], DIRT[1], worn), ROAD_EDGE, smooth(-0.16, 0.02, edge) * 0.6);
+}
+
+interface Strokes {
+  readonly perTile: number;
+  readonly width: number;
+  readonly seed: number;
+  /** How wild the ground is somewhere, as for its colour. Null where no strokes go. */
+  readonly wildAt?: (x: number, y: number) => number | null;
 }
 
 /** Blades of grass, and gravel on the road. */
-function addStrokes(context: CanvasRenderingContext2D, map: MapDef, road: DirtRoad): void {
-  context.lineCap = 'round';
-  context.lineWidth = 0.022;
-  for (let i = 0; i < map.width * map.height * STROKES_PER_TILE; i++) {
-    const chance = (choice: number) => rand(i, choice, SEED.strokes);
-    const x = chance(1) * map.width - 0.5;
-    const y = chance(2) * map.height - 0.5;
-    context.beginPath();
+export function addStrokes(
+  painting: CanvasRenderingContext2D,
+  { left, right, top, bottom }: Area,
+  road: DirtRoad,
+  { perTile, width, seed, wildAt = () => 0 }: Strokes,
+): void {
+  painting.lineCap = 'round';
+  painting.lineWidth = width;
+  for (let i = 0; i < (right - left) * (bottom - top) * perTile; i++) {
+    const chance = (choice: number) => rand(i, choice, seed);
+    const x = left + chance(1) * (right - left);
+    const y = top + chance(2) * (bottom - top);
+    const wild = wildAt(x, y);
+    if (wild === null) continue;
+    painting.beginPath();
     if (road.edge(x, y) < 0) {
       if (i % 3 !== 0) continue;
-      context.fillStyle = chance(5) < 0.5 ? 'rgba(120, 84, 46, 0.35)' : 'rgba(246, 224, 178, 0.5)';
+      painting.fillStyle = chance(5) < 0.5 ? 'rgba(120, 84, 46, 0.35)' : 'rgba(246, 224, 178, 0.5)';
       const [long, short] = [0.012 + chance(6) * 0.025, 0.01 + chance(7) * 0.015];
-      context.ellipse(x, y, long, short, i, 0, Math.PI * 2);
-      context.fill();
+      painting.ellipse(x, y, long, short, i, 0, Math.PI * 2);
+      painting.fill();
       continue;
     }
     const light = grassLight(x, y) + (chance(3) - 0.5) * 0.35;
-    context.strokeStyle = strokeColor(light);
+    const shade = light < 0.42 ? 0 : light < 0.58 ? 1 : 2;
+    const color = blend(BLADES[shade], JUNGLE_BLADES[shade], wild).map(Math.round);
+    painting.strokeStyle = `rgba(${color.join()}, 0.53)`;
     // Up on the screen is towards (-1, -1).
     const reach = (0.07 + chance(4) * 0.09) * Math.SQRT1_2;
     const lean = (chance(8) - 0.5) * 0.08;
-    context.moveTo(x, y);
-    context.lineTo(x - reach + lean, y - reach - lean);
-    context.stroke();
+    painting.moveTo(x, y);
+    painting.lineTo(x - reach + lean, y - reach - lean);
+    painting.stroke();
   }
-}
-
-function strokeColor(light: number): string {
-  if (light < 0.42) return 'rgba(70, 115, 48, 0.55)';
-  return light < 0.58 ? 'rgba(140, 186, 92, 0.55)' : 'rgba(196, 212, 122, 0.5)';
-}
-
-function blend(a: Rgb, b: Rgb, share: number): Rgb {
-  return [mix(a[0], b[0], share), mix(a[1], b[1], share), mix(a[2], b[2], share)];
 }

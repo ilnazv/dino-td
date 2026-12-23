@@ -45,6 +45,7 @@ and other numbers are in [game-design.md](game-design.md).
 - A second level, Horseshoe, with its own map and waves; tests check the path and balance of every level
 - Three more levels: Switchback, Crossing and Spiral, where paths cross themselves and shadows fit any map
 - Painted grass and a dirt road instead of chequered tiles, with a grid of the tiles while a tower is picked
+- The map is a clearing in a painted jungle floor, and the road runs on through the village without an edge
 
 ## Next: first playable version
 
@@ -72,15 +73,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 15. Surroundings that match
-
-- [ ] The ground and road around the map, up to the trees and through the village, have the same painted look.
-- [ ] The map looks like a clearing: no raised edge, but a short, ragged change to the dark jungle floor, with
-      ferns, grass and stones along it.
-- [ ] The road runs from the trees through the village without a visible change at the map's edge.
-- [ ] Trees and bushes shade the ground below them.
-- [ ] Drawing stays quick enough for the browser tests on GitHub.
 
 ### 16. Small details on the map
 

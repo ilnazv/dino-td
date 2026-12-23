@@ -1,32 +1,22 @@
 import {
-  BufferGeometry,
-  Color,
+  type BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
-  Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  MeshLambertMaterial,
-  PlaneGeometry,
   Vector3,
 } from 'three';
 import type { MapDef } from '../../../sim/types';
-import { bake, type Facets, type Part } from '../../bake';
+import { bake, type Part } from '../../bake';
+import { Blocks } from '../../blocks';
 import { bakeLight } from '../../stage';
-import { GROUND_LEVEL, type PlantKind, plantJungle, roadsOut } from './jungleLayout';
+import { dirtRoad } from './dirtRoad';
+import { createJungleFloor, FLOOR } from './jungleFloor';
+import { type PlantKind, plantJungle } from './jungleLayout';
+import { createUndergrowth } from './smallThings';
 
-const FLOOR = new Color(0x47763d);
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
 export const floorColor = bakeLight(FLOOR, new Vector3(0, 1, 0));
-/** Width of the real floor around the map, which catches shadows from towers and dinos at its edge. */
-const FLOOR_STRIP = 2;
-
-/** Three.js skips blocks of jungle that are off the screen. This is their width in tiles. */
-const BLOCK_SIZE = 8;
 
 /** Plants 1 high whose leaves reach 1 from the middle. */
 const shapes: Record<PlantKind, readonly Part[]> = {
@@ -56,42 +46,17 @@ const plantKinds = Object.keys(shapes) as PlantKind[];
 export function createJungle(map: MapDef): Group {
   const jungle = new Group();
   const baked = new Map(plantKinds.map((kind) => [kind, bake(shapes[kind])]));
-  const blocks = new Map<string, Facets>();
+  const blocks = new Blocks();
   // Plants nearest the camera come first, so that what they hide is skipped quickly.
   const plants = plantJungle(map).sort((a, b) => b.x + b.z - a.x - a.z);
   for (const { kind, x, z, height, radius, shade } of plants) {
-    const key = `${Math.floor(x / BLOCK_SIZE)},${Math.floor(z / BLOCK_SIZE)}`;
-    const block = blocks.get(key) ?? { positions: [], colors: [] };
-    blocks.set(key, block);
     const plant = baked.get(kind);
-    if (!plant) continue;
-    for (let i = 0; i < plant.positions.length; i += 3) {
-      const [px = 0, py = 0, pz = 0] = plant.positions.slice(i, i + 3);
-      block.positions.push(x + px * radius, GROUND_LEVEL + py * height, z + pz * radius);
-    }
-    for (const color of plant.colors) block.colors.push(color * shade);
+    if (plant) blocks.add(plant, { x, z, width: radius, height, tint: shade });
   }
-  const material = new MeshBasicMaterial({ vertexColors: true });
-  for (const { positions, colors } of blocks.values()) {
-    const shape = new BufferGeometry();
-    shape.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    shape.setAttribute('color', new Float32BufferAttribute(colors, 3));
-    jungle.add(new Mesh(shape, material));
-  }
+  jungle.add(...blocks.build());
 
-  const tile = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const floor = new Mesh(tile, new MeshLambertMaterial({ color: FLOOR }));
-  floor.scale.set(map.width + FLOOR_STRIP * 2, 1, map.height + FLOOR_STRIP * 2);
-  floor.position.set((map.width - 1) / 2, GROUND_LEVEL, (map.height - 1) / 2);
-  const roads = roadsOut(map);
-  const road = new InstancedMesh(tile, new MeshLambertMaterial({ color: 0xb48f60 }), roads.length);
-  roads.forEach(({ x, y }, i) => {
-    road.setMatrixAt(i, new Matrix4().makeTranslation(x, GROUND_LEVEL + 0.01, y));
-  });
-  floor.receiveShadow = road.receiveShadow = true;
-  // Drawn last, so that no time goes into parts that the map or the trees cover.
-  floor.renderOrder = road.renderOrder = 1;
-  return jungle.add(floor, road);
+  const floor = createJungleFloor(map, plants);
+  return jungle.add(floor, createUndergrowth(map, dirtRoad(map)));
 }
 
 function trunk(height: number, radius: number): BufferGeometry {
