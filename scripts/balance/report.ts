@@ -4,6 +4,11 @@ import { mixedPlans, singleKindPlans } from './plans';
 import { type Player, play, type Result } from './play';
 
 const SEEDS = 20;
+/** Shares of the money earned that a careful player tries to get by with, over a few games each. */
+const SHARES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
+const SHARE_SEEDS = 3;
+/** A wave is survived if it costs no more lives than this on average. */
+const FEW_LIVES = 1;
 const plans = [...singleKindPlans, ...mixedPlans];
 const players: readonly Player[] = ['careful', 'casual'];
 
@@ -12,15 +17,18 @@ interface Job {
   readonly level: number;
   readonly plan: number;
   readonly player: Player;
+  /** The share of the money earned that is spent. */
+  readonly share: number;
   readonly changes: readonly Change[];
 }
 
 /** Plays a job's games. This runs in the workers. */
-export function playJob({ level, plan, player, changes }: Job): Result[] {
+export function playJob({ level, plan, player, share, changes }: Job): Result[] {
   const [levelDef, planDef] = [levels[level], plans[plan]];
   if (!levelDef || !planDef) throw new Error(`No level ${level} or plan ${plan}`);
   const changed = withChanges(levelDef, changes);
-  return Array.from({ length: SEEDS }, (_, seed) => play(changed, planDef, seed, player));
+  const length = share < 1 ? SHARE_SEEDS : SEEDS;
+  return Array.from({ length }, (_, seed) => play(changed, planDef, seed, player, share));
 }
 
 /**
@@ -33,9 +41,16 @@ export async function report(
 ): Promise<void> {
   const changes = parseChanges(args, levels[0]);
   const versions = changes.length > 0 ? [[], changes] : [[]];
+  const ways = [
+    ...players.map((player) => ({ player, share: 1 })),
+    ...SHARES.map((share) => ({ player: 'careful' as const, share })),
+  ];
   const jobs = levels.flatMap((_, level) =>
     plans.flatMap((_, plan) =>
-      players.flatMap((player) => versions.map((changes) => ({ level, plan, player, changes }))),
+      ways
+        // One kind of tower loses even with all the money.
+        .filter(({ share }) => share === 1 || isMixed(plan))
+        .flatMap((way) => versions.map((changes) => ({ level, plan, ...way, changes }))),
     ),
   );
   const results = await playAll(jobs);
@@ -46,28 +61,86 @@ export async function report(
   console.log(
     'Careful: best tiles, spends at once. Casual: fair tiles, builds only between waves.',
   );
-  levels.forEach(({ name }, level) => {
-    const rows = plans.map((plan, index) => {
-      const cell = (player: Player, show: (results: readonly Result[]) => number) =>
-        results
-          .filter((_, i) => {
-            const job = jobs[i];
-            return job?.level === level && job.plan === index && job.player === player;
-          })
-          .map(show)
-          .join(' → ');
-      return {
-        plan: plan.name,
-        'careful won': cell('careful', wins),
-        'lives left': cell('careful', averageOf('lives')),
-        'casual won': cell('casual', wins),
-        'casual lives left': cell('casual', averageOf('lives')),
-        'casual last wave': cell('casual', averageOf('wave')),
-      };
-    });
+  console.log(
+    'Money needed: the smallest share of the money earned with which a careful player still wins, or gets',
+  );
+  console.log(
+    `through a wave losing at most ${FEW_LIVES} life. The lower, the more money is to spare.`,
+  );
+  const games = jobs.map((job, i): Games => ({ ...job, results: results[i] ?? [] }));
+  levels.forEach(({ name, waves }, level) => {
+    /** Shows a number for each version of the game, before and after the changes. */
+    const cell = (show: (games: readonly Games[]) => number | string) =>
+      versions
+        .map((changes) => show(games.filter((g) => g.level === level && g.changes === changes)))
+        .join(' → ');
     console.log(`\n${name}`);
-    console.table(rows);
+    console.table(
+      plans.map((plan, index) => {
+        const all = (player: Player, show: (results: readonly Result[]) => number) =>
+          cell((games) => {
+            const own = games.filter((g) => g.plan === index && g.player === player);
+            return show(own.find(({ share }) => share === 1)?.results ?? []);
+          });
+        return {
+          plan: plan.name,
+          'careful won': all('careful', wins),
+          'lives left': all('careful', averageOf('lives')),
+          'money needed': cell((games) =>
+            smallestShare(
+              games.filter((g) => g.plan === index),
+              (results) => wins(results) === results.length,
+            ),
+          ),
+          'casual won': all('casual', wins),
+          'casual lives left': all('casual', averageOf('lives')),
+          'casual last wave': all('casual', averageOf('wave')),
+        };
+      }),
+    );
+    console.table(
+      waves.map((_, wave) => ({
+        wave: wave + 1,
+        'money earned before it': cell((games) => mostEarned(games, wave)),
+        'money needed by the best mix': cell((games) =>
+          smallestShare(
+            games.filter(({ plan }) => isMixed(plan)),
+            (results) => livesLostIn(results, wave) <= FEW_LIVES,
+          ),
+        ),
+      })),
+    );
   });
+}
+
+interface Games extends Job {
+  readonly results: readonly Result[];
+}
+
+const isMixed = (plan: number) => plan >= singleKindPlans.length;
+
+/** The smallest share of the money with which a careful player did well enough with some plan. */
+function smallestShare(
+  games: readonly Games[],
+  wellEnough: (results: readonly Result[]) => boolean,
+): string {
+  const shares = games
+    .filter(({ player, results }) => player === 'careful' && wellEnough(results))
+    .map(({ share }) => share);
+  if (shares.length === 0) return 'more than all';
+  const percent = Math.round(Math.min(...shares) * 100);
+  return percent <= Math.round(Math.min(...SHARES) * 100) ? `up to ${percent}%` : `${percent}%`;
+}
+
+/** What a player who defeats every dino so far has earned, starting money included. */
+function mostEarned(games: readonly Games[], wave: number): number {
+  return Math.max(...games.flatMap((g) => g.results.map(({ waves }) => waves[wave]?.earned ?? 0)));
+}
+
+/** Lives lost in this wave on average. A game that ended before it counts as losing them all. */
+function livesLostIn(results: readonly Result[], wave: number): number {
+  const lost = results.map(({ waves }) => waves[wave]?.livesLost ?? Number.POSITIVE_INFINITY);
+  return lost.reduce((sum, lives) => sum + lives, 0) / lost.length;
 }
 
 const wins = (results: readonly Result[]) => results.filter(({ won }) => won).length;

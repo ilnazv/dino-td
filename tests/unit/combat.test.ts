@@ -158,7 +158,7 @@ describe('defeated dinos', () => {
       status: 'won',
       enemies: [],
       lives: 20,
-      money: 50 + compy.reward,
+      money: 150 + compy.reward,
     });
   });
 

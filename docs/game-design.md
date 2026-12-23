@@ -16,7 +16,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 150 money and 20 lives.
+- The player starts with 250 money and 20 lives.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks one more thing, which stays broken until a new game. Small
@@ -25,7 +25,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Towers hurt a dino when their shot reaches it, not when they fire. A shot still counts if its tower has
   been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.
-- Defeated dinos pay money. Escaped dinos cost lives.
+- Defeated dinos pay money, how much depends on the level. Escaped dinos cost lives.
 - Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
   lost if they get through, and reward. It closes when the wave starts.
 - The player starts each wave when ready. In every level compys come first, raptors join from wave 3 and
@@ -50,17 +50,32 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Herds of triceratops come |
 | 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The biggest herds                  |
 
-Triceratops walk close together, closest in the last two levels. Spear throwers hit one dino at a time and
-are overrun, while a stone from a catapult hits several. This is what makes a mix of towers necessary. A
-careful player should win every level with a mix, and a casual one most games with a good mix.
+Triceratops walk close together, closest in the last two levels, where raptors also come in packs. Spear
+throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
+makes a mix of towers necessary.
+
+Each level should be harder than the one before, and money should stay tight to the end. Later levels bring
+far more dinos, so each dino pays less there:
+
+| Level         | Compy | Raptor | Triceratops |
+| ------------- | ----- | ------ | ----------- |
+| 1. Valley     | 2     | 5      | 8           |
+| 2. Horseshoe  | 2     | 5      | 7           |
+| 3. Switchback | 2     | 4      | 6           |
+| 4. Crossing   | 2     | 3      | 4           |
+| 5. Spiral     | 1     | 4      | 5           |
+
+A careful player should win every level with a mix, but on no level with much less than the money there is: 60%
+is too little on the first two levels, 70% on the next two and 75% on the last. A casual player should win most
+games with a good mix on the first three levels, and some on the last two.
 
 ### Dinos
 
 | Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy       | Swarm, in tight groups of 6 to 36 | 20     | 2.2             | 0     | 3      | 1          |
-| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 8      | 1          |
-| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 20     | 3          |
+| Compy       | Swarm, in tight groups of 6 to 36 | 20     | 2.2             | 0     | 1–2    | 1          |
+| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 3–5    | 1          |
+| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 4–8    | 3          |
 
 Armor is subtracted from every hit.
 

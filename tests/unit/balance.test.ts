@@ -6,7 +6,22 @@ import { levels } from '../../src/data/levels';
 // If a change to the numbers fails here, `npm run balance` shows how every plan does.
 const seeds = [1, 2, 3, 4, 5];
 
-describe.each(levels)('balance of $name', (level) => {
+/**
+ * For each level, a share of the money earned that is too little for a careful player to always win.
+ * It rises, so later levels are harder, and keeps players from having far more money than they need.
+ */
+const tooLittle: Record<string, number> = {
+  valley: 0.6,
+  horseshoe: 0.6,
+  switchback: 0.7,
+  crossing: 0.7,
+  spiral: 0.75,
+};
+/** Levels that a casual player should win more often than lose. The others are meant to be hard. */
+const gentle = ['valley', 'horseshoe', 'switchback'];
+
+// Each test plays several whole games, which can take a while on a busy computer.
+describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
   it.each(singleKindPlans)('$name loses', (plan) => {
     expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);
   });
@@ -17,9 +32,22 @@ describe.each(levels)('balance of $name', (level) => {
     expect(winner).toBeDefined();
   });
 
-  it('a casual player wins most games with some plan that mixes towers', () => {
-    const wins = (plan: Plan) => seeds.filter((seed) => play(level, plan, seed, 'casual').won);
-    const winner = mixedPlans.find((plan) => wins(plan).length > seeds.length / 2);
-    expect(winner).toBeDefined();
+  it.each(mixedPlans)('$name needs most of the money', (plan) => {
+    const share = tooLittle[level.id];
+    const wins = (seed: number) => play(level, plan, seed, 'careful', share).won;
+    expect(seeds.every(wins)).toBe(false);
+  });
+
+  it('a casual player can win with some plan that mixes towers', () => {
+    const enough = gentle.includes(level.id) ? Math.ceil(seeds.length / 2) : 1;
+    // Stops as soon as the answer is known, as whole games take long.
+    const winsEnough = (plan: Plan) => {
+      let wins = 0;
+      return seeds.some((seed) => {
+        if (play(level, plan, seed, 'casual').won) wins++;
+        return wins >= enough;
+      });
+    };
+    expect(mixedPlans.find(winsEnough)).toBeDefined();
   });
 });

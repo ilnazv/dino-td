@@ -22,7 +22,7 @@ describe('building a spear thrower', () => {
   it('puts it on a free grass tile and takes 50 money', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
-    expect(world.money).toBe(100);
+    expect(world.money).toBe(200);
     expect(world.towers).toMatchObject([{ def: spearThrower, tile: grass }]);
   });
 
@@ -36,14 +36,14 @@ describe('building a spear thrower', () => {
     const world = createWorld(valleyLevel, 1);
     expect(canBuild(world, spearThrower.id, tile)).toBe(false);
     build(world, tile);
-    expect(world).toMatchObject({ money: 150, towers: [] });
+    expect(world).toMatchObject({ money: 250, towers: [] });
   });
 
   it('is refused on another tower', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
     build(world, { ...grass });
-    expect(world.money).toBe(100);
+    expect(world.money).toBe(200);
     expect(world.towers).toHaveLength(1);
   });
 
@@ -127,19 +127,19 @@ describe('selling a tower', () => {
     build(world, grass);
     build(world, { x: 7, y: 5 });
     sell(world, 1);
-    expect(world).toMatchObject({ money: 85, towers: [{ id: 2 }] });
+    expect(world).toMatchObject({ money: 185, towers: [{ id: 2 }] });
     build(world, grass);
-    expect(world).toMatchObject({ money: 35, towers: [{ id: 2 }, { id: 3, tile: grass }] });
+    expect(world).toMatchObject({ money: 135, towers: [{ id: 2 }, { id: 3, tile: grass }] });
   });
 
   it('is ignored for a tower that never existed or was already sold', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
     sell(world, 99);
-    expect(world).toMatchObject({ money: 100, towers: [{ id: 1 }] });
+    expect(world).toMatchObject({ money: 200, towers: [{ id: 1 }] });
     sell(world, 1);
     sell(world, 1);
-    expect(world).toMatchObject({ money: 135, towers: [] });
+    expect(world).toMatchObject({ money: 235, towers: [] });
   });
 
   it('works during a wave and while paused', () => {
@@ -149,10 +149,10 @@ describe('selling a tower', () => {
     applyCommand(world, { type: 'startWave' });
     stepWorld(world);
     sell(world, 1);
-    expect(world).toMatchObject({ money: 85, towers: [{ id: 2 }] });
+    expect(world).toMatchObject({ money: 185, towers: [{ id: 2 }] });
     applyCommand(world, { type: 'togglePause' });
     sell(world, 2);
-    expect(world).toMatchObject({ money: 120, towers: [], paused: true });
+    expect(world).toMatchObject({ money: 220, towers: [], paused: true });
   });
 
   it('stops its attacks', () => {
@@ -183,6 +183,6 @@ describe('selling a tower', () => {
     for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
     expect(world.status).toBe(status);
     sell(world, 1);
-    expect(world).toMatchObject({ money: 100, towers: [{ id: 1 }] });
+    expect(world).toMatchObject({ money: 200, towers: [{ id: 1 }] });
   });
 });
