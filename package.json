@@ -15,6 +15,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "record-games": "vitest run tests/unit/recordedGames.test.ts --update",
     "test:e2e": "playwright test",
     "balance": "node scripts/balance/run.js",
     "check": "npm run typecheck && npm run lint && npm run test"

@@ -111,6 +111,16 @@ takes milliseconds. `npm run balance` reports how each plan does, and `tests/uni
 one kind of tower wins alone or no mix always wins. The plans place towers sensibly but do not sell or
 adapt, so they show which strategies are too strong or too weak, not how hard the game feels.
 
+## Recorded games
+
+`tests/unit/recordedGames.test.ts` plays a few games from fixed scripts and compares them with the files in
+`tests/unit/recordings/`: what each command did, how each wave and game ended, and a fingerprint of the
+dinos, lives and money after every step. Changing the code's shape must leave the recordings alone, so only
+`tests/unit/helpers/recording.ts` knows the game's API. Shots and cooldowns are left out of the fingerprint.
+
+When a change is meant to alter the rules or the level's numbers, `npm run record-games` records the games
+again. Read the difference: a script's commands may have become too costly and now be ignored.
+
 ## What belongs outside the simulation
 
 Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,
