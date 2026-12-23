@@ -2,6 +2,10 @@
 
 <!-- One or two sentences, from the player's or developer's point of view. -->
 
+## Screenshots
+
+<!-- For visual changes: a few screenshots, or a GIF if it moves. Otherwise delete this section. -->
+
 ## Acceptance criteria
 
 <!-- Copy from docs/roadmap.md. Tick only what you have checked. -->
