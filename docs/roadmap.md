@@ -61,6 +61,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The balance command plays as four players, from beginner to expert, and compares their wins with targets
 - Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
 - A theme chooses the look of each kind of dino, and compies have three more: Jungle chick, Gecko and Bandit
+- Raptors have three more looks: Plumed hunter, Night streak and Frilled
 
 ## Next: first playable version
 
@@ -90,10 +91,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 18. Three more raptors
-
-- [ ] The Playground shows Plumed hunter, Night streak and Frilled, with their own walks and all defeats.
 
 ### 19. Three more triceratops
 

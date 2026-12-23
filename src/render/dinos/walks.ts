@@ -124,6 +124,52 @@ export const huntingSprint = twoLegs({ reach: 0.27, planted: 0.34, lift: 0.17 },
   tail: (i) => [0.1 * late(m - i * 0.1), 0.09 + 0.03 * wave(2 * m - i * 0.1)],
 }));
 
+/** Long uneven bounds. It rocks up and down, and snaps its jaws at the top. */
+export const leapingGallop = twoLegs(
+  {
+    reach: 0.28,
+    planted: 0.3,
+    lift: 0.2,
+    lands: [0, 0.24],
+  },
+  (m) => {
+    const n = m - 0.12;
+    const air = 0.5 - 0.5 * wave(n);
+    return {
+      y: 0.17 * air - 0.075,
+      pitch: -0.05 + 0.17 * late(n),
+      roll: 0.06 * wave(n),
+      neck: -0.2 - 0.2 * late(n),
+      head: 0.25 + 0.05 * wave(n),
+      jaw: 0.65 * burst(n - 0.45, 3),
+      arms: [-0.7 * air, -0.5 * air],
+      tail: (i) => [0.06 * late(n), 0.22 * wave(n - 0.1 - i * 0.1)],
+    };
+  },
+);
+
+/** Upright and proud, with big bobs of the head, high knees and a tail that snakes. */
+export const swagger = twoLegs(
+  {
+    reach: 0.23,
+    planted: 0.42,
+    lift: 0.24,
+  },
+  (m) => ({
+    y: 0.012 - 0.03 * wave(2 * m),
+    pitch: 0.12,
+    roll: 0.11 * wave(m),
+    yaw: 0.14 * late(m),
+    neck: 0.05 - 0.26 * wave(2 * m + 0.15),
+    neckYaw: -0.12 * late(m),
+    head: -0.12 + 0.24 * wave(2 * m + 0.15),
+    headRoll: 0.14 * wave(m / 2),
+    jaw: 0.4 * burst(m / 4, 6),
+    arms: [0.5 * wave(m), -0.5 * wave(m)],
+    tail: (i) => [0.3 * late(m - i * 0.17), 0.05 + 0.05 * wave(2 * m)],
+  }),
+);
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,
