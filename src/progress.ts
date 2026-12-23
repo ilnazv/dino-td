@@ -1,0 +1,44 @@
+import type { LevelDef } from './sim/types';
+
+const KEY = 'dino-td.finished-levels';
+
+/** The part of the browser's storage that is used, so that tests need no browser. */
+export type Store = Pick<Storage, 'getItem' | 'setItem'>;
+
+/** Which levels the player has won, remembered between visits. */
+export class Progress {
+  private readonly ids: Set<string>;
+
+  /** `openStore` may throw, as browsers can refuse to store anything. Then a visit is all that counts. */
+  constructor(private readonly openStore: () => Store) {
+    this.ids = new Set(this.load());
+  }
+
+  isFinished(level: LevelDef): boolean {
+    return this.ids.has(level.id);
+  }
+
+  finish(level: LevelDef): void {
+    if (this.isFinished(level)) return;
+    this.ids.add(level.id);
+    try {
+      this.openStore().setItem(KEY, JSON.stringify([...this.ids]));
+    } catch {
+      // Still remembered until the page closes.
+    }
+  }
+
+  /** The level to play next: the first one not won yet, or the first of all once every one is. */
+  next(levels: readonly [LevelDef, ...LevelDef[]]): LevelDef {
+    return levels.find((level) => !this.isFinished(level)) ?? levels[0];
+  }
+
+  private load(): string[] {
+    try {
+      const saved: unknown = JSON.parse(this.openStore().getItem(KEY) ?? '[]');
+      return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+}

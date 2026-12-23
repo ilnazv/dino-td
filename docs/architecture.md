@@ -110,6 +110,20 @@ Sessions share nothing that changes, so to run a second game in the background, 
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
 give it to a renderer.
 
+## Main menu and levels
+
+`main.ts` has one game on screen at all times. While the main menu is open, that game waits behind it, the HUD
+is hidden and the game's keys do nothing. Going to the menu or restarting begins a new game, so nothing of the
+old one is kept. `Menu` in `src/ui/menu.ts` is the menu and its list of levels.
+
+`levels` in `src/data/levels.ts` lists every level in playing order. A level added there appears in the menu
+with no other change. When the next game is on another level, `main.ts` replaces the renderer and the session,
+and gives the HUD that level's towers.
+
+`src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
+of a published level. Start plays the first level not won yet, or the first of all once every one is won. The
+list lets the player choose only levels that are won.
+
 ## Coordinates
 
 The simulation uses grid positions, with tile centres on whole numbers. In the scene, grid `x` is
@@ -179,8 +193,10 @@ To add a theme:
 
 1. `src/render/themes/<id>/theme.ts`: its `Theme`, with what only it uses beside it.
 2. `src/render/themes/index.ts`: add it to the table.
-3. Name it in a level in `src/data/levels.ts`. `tests/unit/themes.test.ts` fails while a level names one that
-   does not exist.
+3. `src/ui/themes.css`: its colours for buttons, panels and the menu. The page's `data-theme` is the id of the
+   theme of the level on screen, and a theme with none gets plain grey ones.
+4. Name it in a level in `src/data/levels.ts`. `tests/unit/themes.test.ts` fails while a level names one that
+   does not exist or has no colours for the interface.
 
 ### Jungle
 

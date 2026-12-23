@@ -1,17 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
-import * as levels from '../../src/data/levels';
+import { levels, valleyLevel } from '../../src/data/levels';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
 import { plainTheme, themeLook } from '../../src/render/themes';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
-const { valleyLevel } = levels;
 
 describe('themes', () => {
-  it.each(Object.values(levels))('the $name level names one that exists', ({ theme }) => {
+  it.each(levels)('the $name level names one that exists, with interface colours', ({ theme }) => {
     expect(themeLook(theme)).not.toBe(plainTheme);
+    expect(readFileSync('src/ui/themes.css', 'utf8')).toContain(`[data-theme="${theme}"]`);
   });
 
   it('gives the plain one for an unknown id', () => {

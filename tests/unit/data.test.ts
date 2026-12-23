@@ -34,8 +34,9 @@ describe('ids in the data', () => {
     for (const { enemy } of level.waves.flat()) expect(enemyData.enemies).toContain(enemy);
   });
 
-  it('include every dino and tower in the lists', () => {
+  it('include every dino, tower and level in the lists', () => {
     expect(enemyData.enemies).toEqual(dinos);
     expect(towerData.towers).toEqual(towers);
+    expect(levelData.levels).toEqual(levels);
   });
 });

@@ -1,0 +1,38 @@
+/*
+ * The colours of the interface in each theme. The page's data-theme is the id of the level's theme.
+ * A theme with no colours here gets the plain ones.
+ */
+:root {
+  --button-face: linear-gradient(#e3e4df, #c9cbc5);
+  --button-edge: #7d807a;
+  --button-text: #23272a;
+  --button-text-shadow: none;
+  --button-ornament: none;
+  --focus: #fff;
+  --panel: rgb(36 39 42 / 85%);
+  --title: #f1f1ec;
+  --title-edge: #55595c;
+  --menu-shade: rgb(30 33 36 / 55%);
+}
+
+/* Planks of the village's dark wood, with leaves from the trees around it. */
+[data-theme="jungle"] {
+  --button-face:
+    repeating-linear-gradient(
+      178deg,
+      transparent 0 7px,
+      rgb(58 40 28 / 22%) 7px 8px,
+      transparent 8px 13px,
+      rgb(255 226 170 / 9%) 13px 14px
+    ),
+    linear-gradient(#8a5a34, #6e4629);
+  --button-edge: #3a281c;
+  --button-text: #fff1cf;
+  --button-text-shadow: 0 1px 2px rgb(40 24 12 / 80%);
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M24 34Q2 34 3 12Q22 12 24 34Z' fill='%233f8a3a'/%3E%3Cpath d='M24 34Q14 14 27 2Q38 16 24 34Z' fill='%235aa045'/%3E%3Cpath d='M24 34Q28 14 46 16Q44 34 24 34Z' fill='%2374b84c'/%3E%3Cpath d='M24 34L8 16M24 34L27 8M24 34L41 20' stroke='%232c5f2b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  --focus: #ffd84a;
+  --panel: rgb(28 38 32 / 85%);
+  --title: #ffd84a;
+  --title-edge: #3a281c;
+  --menu-shade: rgb(18 38 20 / 50%);
+}

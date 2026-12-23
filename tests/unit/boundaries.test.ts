@@ -13,7 +13,8 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   input: ['input'],
   ui: ['ui', 'sim'],
   playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
-  'main.ts': ['sim', 'data', 'render', 'render2d', 'input', 'ui'],
+  'progress.ts': ['sim'],
+  'main.ts': ['progress', 'sim', 'data', 'render', 'render2d', 'input', 'ui'],
 };
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })

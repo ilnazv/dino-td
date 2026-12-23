@@ -48,3 +48,6 @@ export const valleyLevel: LevelDef = {
   startingLives: 20,
   refundPercent: 70,
 };
+
+/** Every level of the game, in the order in which they are played. */
+export const levels: readonly [LevelDef, ...LevelDef[]] = [valleyLevel];

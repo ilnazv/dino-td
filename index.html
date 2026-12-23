@@ -5,18 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dino TD</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
     <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/ui/menu.css" />
   </head>
   <body>
     <section id="game" aria-label="Game map"></section>
-    <div id="hud">
-      <div class="panel" id="stats">
-        <span>Lives: <output id="lives"></output></span>
-        <span>Money: <output id="money"></output></span>
-        <span>Wave: <output id="wave"></output></span>
-        <span>Tile: <output id="selected"></output></span>
-        <button type="button" id="start-wave">Start wave</button>
-        <button type="button" id="pause">Pause</button>
+    <!-- The script shows one of these two once the game can react. -->
+    <main id="menu" hidden>
+      <div id="menu-home">
+        <h1>Dino TD</h1>
+        <button type="button" id="start">Start</button>
+        <button type="button" id="choose-level">Choose level</button>
+      </div>
+      <div id="menu-levels" hidden>
+        <h2>Choose level</h2>
+        <ul id="level-list"></ul>
+        <p class="panel" id="level-hint">Win a level to unlock it here.</p>
+        <button type="button" id="menu-back">Back</button>
+      </div>
+    </main>
+    <div id="hud" hidden>
+      <div id="top">
+        <div class="panel" id="stats">
+          <span>Lives: <output id="lives"></output></span>
+          <span>Money: <output id="money"></output></span>
+          <span>Wave: <output id="wave"></output></span>
+          <span>Tile: <output id="selected"></output></span>
+          <button type="button" id="start-wave">Start wave</button>
+          <button type="button" id="pause">Pause</button>
+        </div>
+        <div class="panel" id="game-actions">
+          <button type="button" id="restart-level">Restart</button>
+          <button type="button" id="main-menu">Main menu</button>
+        </div>
       </div>
       <div class="panel" id="tower-panel" hidden>
         <output id="tower-name"></output>

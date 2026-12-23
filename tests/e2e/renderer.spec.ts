@@ -111,12 +111,13 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     sim.applyCommand(world, { type: 'buildTower', tower: 'spear', tile });
     const game = new GameView(document.getElementById('game') as HTMLElement, level);
     const ignore = () => {};
-    const hud = new Hud(level.towers, {
+    const hud = new Hud({
       onPickTower: ignore,
       onStartWave: ignore,
       onTogglePause: ignore,
       onSellTower: ignore,
       onRestart: ignore,
+      onMainMenu: ignore,
     });
     const { rangeMarker } = game as unknown as { rangeMarker: { scale: { x: number } } };
     const drawnRange = (picked: (typeof level.towers)[number] | null) => {
