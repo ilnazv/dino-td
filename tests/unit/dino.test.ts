@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { enemies } from '../../src/data/enemies';
 import { DinoModel } from '../../src/render/dino';
 import { dinoLook } from '../../src/render/dinos';
+import type { Leg } from '../../src/render/dinos/look';
 
 const STEP = 0.005;
 /** One in the data, or one that has no look of its own. */
@@ -19,8 +20,7 @@ const legsOf = (id: string) => dinoLook(id).build().legs;
 const partsOf = (dino: DinoModel, name: string) => dino.model.getObjectsByProperty('name', name);
 
 /** Where the tips of its toes are in the scene. */
-function toesOf(dino: DinoModel, id: string): Vector3[] {
-  const legs = legsOf(id);
+function toesOf(dino: DinoModel, legs: readonly Leg[]): Vector3[] {
   return partsOf(dino, 'foot').map((foot, i) => {
     const [x = 0, y = 0] = legs[i]?.ankle ?? [];
     return foot.localToWorld(new Vector3(-x, -y, 0));
@@ -44,13 +44,14 @@ function meshIn(part: { children: unknown[] } | undefined): Mesh {
 describe.each(ids)('a walking %s', (id) => {
   test('lifts every foot, and never slides one that is on the ground', () => {
     const dino = new DinoModel(id);
+    const legs = legsOf(id);
     walkTo(dino, 0);
-    let before = toesOf(dino, id);
+    let before = toesOf(dino, legs);
     const lifted = new Set<number>();
     let planted = 0;
     for (let distance = STEP; distance < 3; distance += STEP) {
       walkTo(dino, distance);
-      const toes = toesOf(dino, id);
+      const toes = toesOf(dino, legs);
       toes.forEach((toe, i) => {
         const last = before[i];
         if (!last) throw new Error('A foot went missing');
