@@ -13,6 +13,7 @@ function start(enemy: EnemyDef, builds: readonly Build[]): World {
   const world = createWorld(
     {
       ...valleyLevel,
+      approach: 0,
       startingMoney: 1000,
       map: {
         id: 'straight',

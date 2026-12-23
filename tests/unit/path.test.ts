@@ -18,8 +18,8 @@ describe('path', () => {
     expect(pointAt(corner, 4)).toEqual({ x: 3, y: 1, heading: Math.PI / 2 });
   });
 
-  it('stays within its ends', () => {
-    expect(pointAt(corner, -1)).toMatchObject({ x: 0, y: 0 });
+  it('goes straight back before its start and stops at its end', () => {
+    expect(pointAt(corner, -1.5)).toEqual({ x: -1.5, y: 0, heading: 0 });
     expect(pointAt(corner, 99)).toMatchObject({ x: 3, y: 2 });
   });
 

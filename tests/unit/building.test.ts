@@ -72,7 +72,7 @@ describe('building a spear thrower', () => {
 
   it('is refused once the game is over', () => {
     const waves = [[{ enemy: raptor, count: 1, start: 0, interval: 1 }]];
-    const world = createWorld({ ...valleyLevel, waves }, 1);
+    const world = createWorld({ ...valleyLevel, approach: 0, waves }, 1);
     applyCommand(world, { type: 'startWave' });
     for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
     expect(world.status).toBe('won');
@@ -129,7 +129,7 @@ describe('selling a tower', () => {
     // Slow enough to stay in range.
     const enemy = { ...raptor, speed: 0.1 };
     const waves = [[{ enemy, count: 1, start: 0, interval: 1 }]];
-    const world = createWorld({ ...valleyLevel, waves }, 1);
+    const world = createWorld({ ...valleyLevel, approach: 0, waves }, 1);
     build(world, { x: 0, y: 1 });
     applyCommand(world, { type: 'startWave' });
     stepWorld(world);
@@ -145,7 +145,7 @@ describe('selling a tower', () => {
     ['lost', 1],
   ])('is refused once the game is %s', (status, startingLives) => {
     const waves = [[{ enemy: raptor, count: 1, start: 0, interval: 1 }]];
-    const world = createWorld({ ...valleyLevel, waves, startingLives }, 1);
+    const world = createWorld({ ...valleyLevel, approach: 0, waves, startingLives }, 1);
     // Out of range of the path, so the raptor escapes.
     build(world, { x: 0, y: 8 });
     applyCommand(world, { type: 'startWave' });

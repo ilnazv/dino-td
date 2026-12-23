@@ -22,6 +22,7 @@ import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import { Effects } from './effects';
 import { HealthBar } from './healthBar';
+import { createJungle, floorColor } from './jungle';
 import { headingTo, launch } from './launch';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
@@ -82,7 +83,8 @@ export class GameView {
     this.camera.near = 0.1;
     this.camera.far = 100;
 
-    this.scene.add(this.hoverMarker, this.selectionMarker, this.rangeMarker);
+    this.scene.background = floorColor;
+    this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
     this.scene.add(this.effects.model);
 
     this.placeCamera();

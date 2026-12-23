@@ -153,6 +153,9 @@ test('a tower can be selected and sold', async ({ page }) => {
   // Selling must not stop Enter from starting a wave, and the tile is free again.
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
+  // Pause, or the new tower may already earn money while the test looks.
+  await page.keyboard.press('Space');
+  await expect(page.locator('#pause')).toHaveText('Resume');
   await page.keyboard.press('1');
   await canvas.click();
   await expect(money).toHaveText('85');

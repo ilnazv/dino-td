@@ -10,7 +10,7 @@ const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
 ];
 
 function level(waves: readonly WaveDef[], startingLives = 20): LevelDef {
-  return { ...valleyLevel, waves, startingLives };
+  return { ...valleyLevel, approach: 0, waves, startingLives };
 }
 
 function run(world: World, seconds: number): void {
