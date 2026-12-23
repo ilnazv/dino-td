@@ -20,23 +20,13 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos walk: legs step, bodies bob and tails sway, at a pace that matches their speed
 - Spear throwers turn to their target, throw and reload, and their spears hit with a burst
 - Catapults turn, swing their arm and wind back, and their stones tumble and land in a cloud of dust
+- Tar sprayers bubble, and spray while a dino is in range; slowed dinos drip tar
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: tower animation
-
-These change only how the game looks. Damage, timing and range stay the same, pausing freezes everything,
-and motion and effects finish when a wave ends.
-
-### Tar sprayer
-
-- [ ] Tar bubbles in the vat, and the spouts spray drops only while a dino is in range.
-- [ ] Slowed dinos drip tar as they walk.
-- [ ] The Playground can show it spraying.
 
 ## Next: Playground
 

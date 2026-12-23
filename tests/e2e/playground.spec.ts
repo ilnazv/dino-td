@@ -65,10 +65,11 @@ for (const [model, action] of [
   ['raptor', 'Walk'],
   ['spear', 'Fire'],
   ['catapult', 'Fire'],
+  ['tar', 'Spray'],
 ] as const) {
   test(`${model}: ${action} moves it until told to stop`, async ({ page }) => {
     await page.goto(`/playground.html?show=${model}`);
-    const move = page.getByRole('button', { name: action });
+    const move = page.getByRole('button', { name: action, exact: true });
     const expectMovement = async () => {
       const first = await picture(page);
       await expect.poll(async () => (await picture(page)).equals(first)).toBe(false);
@@ -92,8 +93,3 @@ for (const [model, action] of [
     await expectMovement();
   });
 }
-
-test('a model that cannot move has its button switched off', async ({ page }) => {
-  await page.goto('/playground.html?show=tar&move=1');
-  await expect(page.getByRole('button', { name: 'Fire' })).toBeDisabled();
-});

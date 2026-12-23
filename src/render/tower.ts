@@ -1,14 +1,18 @@
 import { Group } from 'three';
-import type { TowerKind } from '../sim/types';
+import type { TowerDef, TowerKind } from '../sim/types';
 import { Catapult } from './catapult';
 import { addParts, copper, type Part, stone, tar, wood } from './parts';
 import { SpearThrower } from './spearThrower';
+import { TarSprayer } from './tarSprayer';
 
 /** A tower as it is drawn. Headings are in radians: 0 is +x, a quarter turn is +z. */
 export interface TowerModel {
   readonly model: Group;
-  /** Moves it along, turning towards `heading` unless that is null. */
-  update(heading: number | null, seconds: number): void;
+  /**
+   * Moves it along, turning towards `heading` unless that is null. `inRange` says whether it has a
+   * dino to attack right now.
+   */
+  update(heading: number | null, seconds: number, inRange?: boolean): void;
   /** Shows it attacking. */
   fire(heading: number): void;
 }
@@ -32,10 +36,9 @@ const bases: Record<Exclude<TowerKind, 'catapult'>, readonly Part[]> = {
 };
 
 /** A tower built from boxes. It aims along +x at first and stands on y = 0. */
-export function createTower(kind: TowerKind): TowerModel {
-  if (kind === 'catapult') return new Catapult();
+export function createTower(def: TowerDef): TowerModel {
+  if (def.kind === 'catapult') return new Catapult();
   const model = new Group();
-  addParts(model, bases[kind]);
-  if (kind === 'spear') return new SpearThrower(model);
-  return { model, update: () => {}, fire: () => {} };
+  addParts(model, bases[def.kind]);
+  return def.kind === 'spear' ? new SpearThrower(model) : new TarSprayer(model, def);
 }

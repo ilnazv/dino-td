@@ -57,6 +57,7 @@ and tells it when the simulation fires. Shots in the air, bursts, dust and tower
 clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop. A
 spear follows its target as it flies, because its damage was already done when it was thrown. A stone
 lands where its target was, just as the simulation does its damage.
+A tar sprayer has no shots: it sprays while the simulation finds it a target.
 
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
 
@@ -66,7 +67,7 @@ lands where its target was, just as the simulation does its damage.
 what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
 The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
 One button makes the model move: a dino walks on the spot at its speed in the game, and a spear thrower
-or catapult attacks a moving dummy.
+or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
 
 `npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
 never imports it.

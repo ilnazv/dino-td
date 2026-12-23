@@ -1,11 +1,11 @@
 import { enemies } from '../data/enemies';
 import { towers } from '../data/towers';
 import { DinoModel } from '../render/dino';
-import { createTower } from '../render/tower';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createFiringRange } from './firingRange';
 import { type Figure, ModelView } from './modelView';
+import { createTarLane } from './tarLane';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -29,9 +29,8 @@ const dinos: readonly Exhibit[] = Object.values(enemies).map(({ kind, speed }) =
 const towerModels: readonly Exhibit[] = towers.map((def) => ({
   id: def.kind,
   label: def.name,
-  create: () =>
-    def.kind === 'tar' ? { model: createTower(def.kind).model } : createFiringRange(def),
-  action: 'Fire',
+  create: () => (def.kind === 'tar' ? createTarLane(def) : createFiringRange(def)),
+  action: def.kind === 'tar' ? 'Spray' : 'Fire',
 }));
 
 const address = readAddress(location.search);
@@ -45,13 +44,11 @@ const move = getElement('move', HTMLButtonElement);
 
 function show(exhibit: Exhibit): void {
   shown = exhibit;
-  const figure = exhibit.create();
-  view.show(figure, moving);
+  view.show(exhibit.create(), moving);
   for (const [key, button] of buttons) {
     button.setAttribute('aria-pressed', String(key === exhibit.id));
   }
   move.textContent = exhibit.action;
-  move.disabled = !figure.animate;
   move.setAttribute('aria-pressed', String(moving));
   remember();
 }

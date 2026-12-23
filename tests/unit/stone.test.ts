@@ -25,7 +25,7 @@ function heldStone(tower: TowerModel): { at: Vector3; ready: boolean } {
 
 describe('a catapult', () => {
   it('lets go of its stone where the flying one starts', () => {
-    const tower = createTower('catapult');
+    const tower = createTower(catapult);
     const heading = 2;
     tower.fire(heading);
     const low = heldStone(tower).at.y;
@@ -39,7 +39,7 @@ describe('a catapult', () => {
   });
 
   it('has a new stone in the lowered cup before the next shot', () => {
-    const tower = createTower('catapult');
+    const tower = createTower(catapult);
     const { at } = heldStone(tower);
     tower.fire(0);
     tower.update(0, 1);
