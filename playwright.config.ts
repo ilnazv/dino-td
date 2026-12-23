@@ -13,8 +13,10 @@ const useGraphicsCard = process.platform === 'win32' && !process.env.CI;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  // CI draws 3D without a graphics card, which is several times slower.
-  timeout: 60_000,
+  // CI draws 3D without a graphics card, which is several times slower. Taking one picture can take
+  // seconds there, and a single check may need two.
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
   forbidOnly: Boolean(process.env.CI),
   use: {
     baseURL: url,
