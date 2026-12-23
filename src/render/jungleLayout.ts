@@ -116,6 +116,12 @@ export function exitOf({ path }: MapDef): PathPoint {
   return pointAt(path, pathLength(path));
 }
 
+/** The spot this many tiles past the end of the path, and this many aside from the road. */
+export function besideRoad({ x, y, heading }: PathPoint, along: number, aside: number): Vec2 {
+  const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
+  return { x: x + along * cos - aside * sin, y: y + along * sin + aside * cos };
+}
+
 export function playableArea({ width, height }: MapDef): Area {
   return { left: -0.5, right: width - 0.5, top: -0.5, bottom: height - 0.5 };
 }

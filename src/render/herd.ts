@@ -88,7 +88,7 @@ export class Herd {
       if (defeated) {
         this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
       } else {
-        this.village.enter(body, enemy.speed, distance, world);
+        this.village.enter(body, enemy, distance, world);
       }
     }
   }

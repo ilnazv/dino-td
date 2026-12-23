@@ -144,6 +144,7 @@ export class GameView {
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
+    this.village.update(seconds);
     this.launchShots(world);
     this.herd.settle(world);
     this.renderer.render(this.scene, this.camera);
