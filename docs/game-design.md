@@ -81,6 +81,8 @@ better.
 - The game opens on the main menu, with the level to play next behind it.
 - Start plays the first level not won yet, or the first level once all are won.
 - Choose level lists every level. The first can always be chosen; winning a level unlocks the next one.
+- Winning offers Next level, which starts the level after this one. The last level has no such button.
+- The browser remembers which levels are won. A game that is being played is not saved.
 - During a game, Restart begins the level again and Main menu leaves it. Both give up the game being played.
 - Buttons follow the level's theme: planks with leaves in the jungle.
 

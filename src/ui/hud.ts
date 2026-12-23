@@ -13,6 +13,8 @@ export interface HudHandlers {
   /** Sells the selected tower. */
   onSellTower(): void;
   onRestart(): void;
+  /** Goes on to the level after this one. */
+  onNextLevel(): void;
   onMainMenu(): void;
 }
 
@@ -33,6 +35,7 @@ export class Hud {
   private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
+  private readonly nextLevel = getElement('next-level', HTMLButtonElement);
   private readonly announcement = new WaveAnnouncement();
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
@@ -40,11 +43,15 @@ export class Hud {
     { readonly button: HTMLButtonElement; readonly label: string }
   >();
 
+  /** Whether a level comes after this one. If so, winning offers to go on to it. */
+  hasNextLevel = false;
+
   constructor(private readonly handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
     this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
+    this.nextLevel.addEventListener('click', handlers.onNextLevel);
     const restartLevel = getElement('restart-level', HTMLButtonElement);
     restartLevel.addEventListener('click', (event) => {
       handlers.onRestart();
@@ -103,6 +110,8 @@ export class Hud {
           : 'The dinos got through.',
       );
     }
+    const goOn = world.status === 'won' && this.hasNextLevel;
+    if (this.nextLevel.hidden === goOn) this.nextLevel.hidden = !goOn;
     if (this.result.hidden === over) this.result.hidden = !over;
   }
 

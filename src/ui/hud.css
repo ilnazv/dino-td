@@ -168,6 +168,10 @@ button:enabled:active {
   margin: 0 0 16px;
 }
 
+#next-level {
+  margin-right: 12px;
+}
+
 #towers {
   display: flex;
   flex-wrap: wrap;
