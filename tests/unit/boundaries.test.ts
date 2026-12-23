@@ -8,10 +8,12 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   sim: ['sim', 'data'],
   data: ['data', 'sim'], // Only types from `sim`, checked below.
   render: ['render', 'sim', 'three'],
+  // Only the interface from `render`, checked below.
+  render2d: ['render2d', 'sim', 'render'],
   input: ['input'],
   ui: ['ui', 'sim'],
   playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
-  'main.ts': ['sim', 'data', 'render', 'input', 'ui'],
+  'main.ts': ['sim', 'data', 'render', 'render2d', 'input', 'ui'],
 };
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
@@ -28,12 +30,14 @@ function importsOf(file: string) {
   const statements = read(file).matchAll(
     /(?:^(?:import|export)\s+(type\s)?(?:[^'";]*?\bfrom\s*)?|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm,
   );
-  return [...statements].map(([, type, target = '']) => ({
-    typeOnly: type !== undefined,
-    area: target.startsWith('.')
-      ? areaOf(posix.join(posix.dirname(file), target))
-      : (target.split('/')[0] ?? ''),
-  }));
+  return [...statements].map(([, type, target = '']) => {
+    const local = target.startsWith('.') ? posix.join(posix.dirname(file), target) : null;
+    return {
+      typeOnly: type !== undefined,
+      path: local ?? target,
+      area: local ? areaOf(local) : (target.split('/')[0] ?? ''),
+    };
+  });
 }
 
 const inAreas = (...areas: string[]) => files.filter((file) => areas.includes(areaOf(file)));
@@ -57,8 +61,15 @@ describe('import boundaries', () => {
     for (const { area, typeOnly } of importsOf(file)) expect(area !== 'sim' || typeOnly).toBe(true);
   });
 
-  it.each(inAreas('render', 'ui'))('%s does not change the world', (file) => {
+  it.each(inAreas('render', 'render2d', 'ui'))('%s does not change the world', (file) => {
     expect(read(file)).not.toMatch(/\b(applyCommand|stepWorld|createWorld|GameSession)\b/);
+  });
+
+  it.each(inAreas('render2d'))('%s takes only the interface from the Three.js renderer', (file) => {
+    for (const { area, path, typeOnly } of importsOf(file)) {
+      if (area === 'render')
+        expect({ path, typeOnly }).toEqual({ path: 'src/render/renderer', typeOnly: true });
+    }
   });
 
   it('keeps the renderer interface free of Three.js', () => {
@@ -67,7 +78,10 @@ describe('import boundaries', () => {
   });
 
   // The Playground shows models with no game around them, so it reads definitions.
-  const playsGames = [...inAreas('sim', 'render', 'ui', 'main.ts'), 'scripts/balance/play.ts'];
+  const playsGames = [
+    ...inAreas('sim', 'render', 'render2d', 'ui', 'main.ts'),
+    'scripts/balance/play.ts',
+  ];
   it.each(playsGames.filter((file) => file !== 'src/sim/stats.ts'))(
     '%s takes the numbers of towers and dinos from stats.ts',
     (file) => {

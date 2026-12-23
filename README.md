@@ -16,7 +16,8 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints. Add `/playground.html` to it to look at the dinos and towers one at a time.
+Then open the address it prints. Add `/playground.html` to it to look at the dinos and towers one at a time,
+or `/?renderer=2d` to play with the rules drawn flat, seen from straight above.
 
 ## Controls
 

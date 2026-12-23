@@ -1,0 +1,209 @@
+import type { Pointing, Renderer } from '../render/renderer';
+import { isOnMap } from '../sim/combat';
+import { pointAt, tileKey } from '../sim/path';
+import { dinoStats, towerStats } from '../sim/stats';
+import type { LevelDef, Vec2 } from '../sim/types';
+import { canBuild, towerAt } from '../sim/world';
+import type { EnemyView, WorldView } from '../sim/worldView';
+import { FlatCamera } from './camera';
+
+/**
+ * Draws a world flat, seen from straight above, to show developers what the rules are doing. Everything
+ * is drawn anew each frame, in units of one tile.
+ */
+export class FlatView implements Renderer {
+  private readonly canvas = document.createElement('canvas');
+  private readonly context: CanvasRenderingContext2D;
+  private readonly camera: FlatCamera;
+
+  constructor(host: HTMLElement, { map }: LevelDef) {
+    this.camera = new FlatCamera(map);
+    this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
+    host.append(this.canvas);
+    const context = this.canvas.getContext('2d');
+    if (!context) throw new Error('This browser cannot draw in 2D');
+    this.context = context;
+  }
+
+  pan(right: number, up: number): void {
+    this.camera.pan(right, up);
+  }
+
+  zoomBy(factor: number): void {
+    this.camera.zoomBy(factor);
+  }
+
+  tileAt(clientX: number, clientY: number): Vec2 | null {
+    const bounds = this.canvas.getBoundingClientRect();
+    return this.camera.tileAt(bounds, { x: clientX - bounds.left, y: clientY - bounds.top });
+  }
+
+  /** Seen from above, a tower covers only its own tile. */
+  towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
+    return this.tileAt(clientX, clientY);
+  }
+
+  /** Nothing is kept from one frame to the next. */
+  reset(): void {}
+
+  dispose(): void {
+    this.canvas.remove();
+  }
+
+  render(world: WorldView, blend: number, _elapsed: number, pointing: Pointing): void {
+    this.clear();
+    this.drawMap(world);
+    this.drawPointing(world, pointing);
+    for (const { def, tile } of world.towers) this.drawTower(def, tile);
+    for (const enemy of world.enemies) this.drawDino(world, enemy, blend);
+    // Between waves no steps are taken, so shots still in the air would hang there.
+    if (world.status === 'wave') this.drawShots(world, blend);
+  }
+
+  /** Empties the canvas and moves to the map's grid, sharp on any screen and at any size. */
+  private clear(): void {
+    const { canvas, context } = this;
+    const size = { width: canvas.clientWidth, height: canvas.clientHeight };
+    const width = Math.round(size.width * devicePixelRatio);
+    const height = Math.round(size.height * devicePixelRatio);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    context.fillStyle = '#26332c';
+    context.fillRect(0, 0, size.width, size.height);
+    const origin = this.camera.origin(size);
+    const scale = this.camera.scale(size);
+    context.translate(origin.x, origin.y);
+    context.scale(scale, scale);
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+  }
+
+  private drawMap({ level, pathTiles }: WorldView): void {
+    const { width, height, path } = level.map;
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        this.drawSquare({ x, y }, 0.96, pathTiles.has(tileKey({ x, y })) ? '#d9bd8b' : '#7fae62');
+      }
+    }
+    // The route, from where dinos first appear.
+    const { context } = this;
+    const start = pointAt(path, -level.approach);
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+    for (const corner of path) context.lineTo(corner.x, corner.y);
+    context.setLineDash([0.15, 0.15]);
+    this.stroke('#8a6f45', 0.05);
+    context.setLineDash([]);
+  }
+
+  private drawPointing(world: WorldView, { hovered, selected, picked }: Pointing): void {
+    const tower = selected && towerAt(world, selected);
+    let color = '#ffffff';
+    if (picked && hovered) {
+      color = canBuild(world, picked.id, hovered) ? '#22c55e' : '#ef4444';
+      this.drawRange(hovered, towerStats(world, { def: picked }).range, color);
+    } else if (!picked && tower) {
+      this.drawRange(tower.tile, towerStats(world, tower).range, color);
+    }
+    if (hovered) this.drawSquare(hovered, 0.96, `${color}80`);
+    if (selected) this.drawSquare(selected, 0.96, '#ffd65c');
+  }
+
+  private drawRange({ x, y }: Vec2, range: number, color: string): void {
+    this.drawCircle({ x, y }, range, `${color}30`);
+    this.stroke(color, 0.04);
+  }
+
+  private drawTower(
+    { id, name }: { readonly id: string; readonly name: string },
+    tile: Vec2,
+  ): void {
+    this.drawSquare(tile, 0.72, colorOf(id));
+    this.context.strokeStyle = '#ffffff';
+    this.context.lineWidth = 0.05;
+    this.context.strokeRect(tile.x - 0.36, tile.y - 0.36, 0.72, 0.72);
+    this.drawLetter(name, tile, 0.5);
+  }
+
+  private drawDino(world: WorldView, enemy: EnemyView, blend: number): void {
+    const { context } = this;
+    const { def, previousDistance, distance } = enemy;
+    const walked = previousDistance + (distance - previousDistance) * blend;
+    const { x, y } = pointAt(world.level.map.path, walked);
+    const { health } = dinoStats(world, enemy);
+    // Tougher kinds are bigger.
+    const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
+
+    // Faded until it is on the map, where towers can reach it.
+    context.globalAlpha = isOnMap(enemy) ? 1 : 0.4;
+    this.drawCircle({ x, y }, radius, colorOf(def.id));
+    // Tar leaves a thick black rim.
+    const slowed = enemy.slowPercent > 0;
+    this.stroke(slowed ? '#000000' : '#ffffff', slowed ? 0.09 : 0.03);
+    this.drawLetter(def.id, { x, y }, radius * 1.4);
+    // No wider than the dino, so that bars stay apart in a crowd.
+    const left = x - radius;
+    const top = y - radius - 0.17;
+    context.fillStyle = '#111111';
+    context.fillRect(left - 0.02, top - 0.02, 2 * radius + 0.04, 0.13);
+    context.fillStyle = '#dc2626';
+    context.fillRect(left, top, 2 * radius, 0.09);
+    context.fillStyle = '#4ade80';
+    context.fillRect(left, top, 2 * radius * Math.max(0, enemy.health / health), 0.09);
+    context.globalAlpha = 1;
+  }
+
+  /** A dot on its way. A shot with a splash also shows the ground it will hit. */
+  private drawShots({ shots }: WorldView, blend: number): void {
+    for (const { def, from, to, age, duration, splash } of shots) {
+      // Between the previous step and the latest, like the dinos.
+      const flown = Math.min(1, Math.max(0, age - 1 + blend) / duration);
+      const at = { x: from.x + (to.x - from.x) * flown, y: from.y + (to.y - from.y) * flown };
+      if (splash) {
+        this.drawCircle(to, splash.radius, '#00000018');
+        this.stroke(colorOf(def.id), 0.04);
+      }
+      // A trail back to the tower shows who is shooting.
+      this.context.beginPath();
+      this.context.moveTo(from.x, from.y);
+      this.context.lineTo(at.x, at.y);
+      this.stroke('#ffffff', 0.03);
+      this.drawCircle(at, splash ? 0.16 : 0.1, colorOf(def.id));
+      this.stroke('#ffffff', 0.04);
+    }
+  }
+
+  private drawSquare({ x, y }: Vec2, side: number, color: string): void {
+    this.context.fillStyle = color;
+    this.context.fillRect(x - side / 2, y - side / 2, side, side);
+  }
+
+  /** Leaves the circle as the current shape, so that it can be outlined too. */
+  private drawCircle({ x, y }: Vec2, radius: number, color: string): void {
+    this.context.beginPath();
+    this.context.arc(x, y, radius, 0, 2 * Math.PI);
+    this.context.fillStyle = color;
+    this.context.fill();
+  }
+
+  private stroke(color: string, width: number): void {
+    this.context.strokeStyle = color;
+    this.context.lineWidth = width;
+    this.context.stroke();
+  }
+
+  private drawLetter(word: string, { x, y }: Vec2, size: number): void {
+    this.context.font = `bold ${size}px system-ui, sans-serif`;
+    this.context.fillStyle = '#ffffff';
+    this.context.fillText(word.charAt(0).toUpperCase(), x, y);
+  }
+}
+
+/** A colour of its own for any id, so that a new dino or tower needs nothing here. */
+function colorOf(id: string): string {
+  // The FNV-1a hash, which spreads even short, similar words far apart.
+  let hash = 2166136261;
+  for (const letter of id) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619) >>> 0;
+  return `hsl(${hash % 360} 65% 38%)`;
+}
