@@ -48,39 +48,13 @@ and other numbers are in [game-design.md](game-design.md).
 - The map is a clearing in a painted jungle floor, and the road runs on through the village without an edge
 - Flowers, grass, stones, leaves and footprints on every map, wilder in later levels
 - Jungle objects on Valley, such as a pond and boulders, block building and show their name when clicked
+- Every level has its own arrangement of objects, and still needs a mix of towers to win
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: five levels with detailed maps
-
-Levels unlock in order through the main menu. All five use the jungle theme. What a map shows belongs to its
-theme, so a later world brings its own ground and objects. What was agreed, down to where each object
-stands, is in [plans/level-look.md](plans/level-look.md).
-
-| Level         | Size in tiles | Path                                                        |
-| ------------- | ------------- | ----------------------------------------------------------- |
-| 1. Valley     | 14 × 9        | As it is now                                                |
-| 2. Horseshoe  | 12 × 11       | A U with stepped corners, in and out on the left            |
-| 3. Switchback | 18 × 11       | An uneven zigzag of long and short lanes                    |
-| 4. Crossing   | 15 × 13       | Crosses its own first lane twice                            |
-| 5. Spiral     | 13 × 11       | Winds inwards, then cuts straight out over two of its lanes |
-
-The corners of each path, as agreed from pictures:
-
-- Horseshoe: (0,1) (7,1) (7,3) (10,3) (10,7) (7,7) (7,9) (0,9)
-- Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
-- Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
-- Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 18. Objects on every level
-
-- [ ] The other four levels have their own arrangement of objects, on about as large a share of their
-      free tiles. It takes some of the best tower spots.
-- [ ] Every level still passes the balance tests with its objects in place.
 
 ## Next: Playground
 

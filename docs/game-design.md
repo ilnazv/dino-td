@@ -34,11 +34,13 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
-  building there. Clicking one shows its name. So far only Valley has them. Tools to remove them come later.
+  building there. Clicking one shows its name. Tools to remove them come later.
 - Selling a tower refunds 70% of its cost.
 - There are no upgrades in this version, so the basics can be balanced first.
 
 ### Levels
+
+How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 
 | Level         | Map     | What is special                                                                                    |
 | ------------- | ------- | -------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,18 @@
 import type { MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
-import { boulder, bush, log, mound, nest, plant, pond, rocks, skeleton, stump } from './obstacles';
+import {
+  boulder,
+  bush,
+  log,
+  mound,
+  nest,
+  plant,
+  pond,
+  rocks,
+  skeleton,
+  snapper,
+  stones,
+  stump,
+} from './obstacles';
 
 /** Puts an object on the map. `x` and `y` are its lowest. */
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
@@ -46,6 +59,19 @@ export const horseshoe: MapDef = {
     { x: 7, y: 9 },
     { x: 0, y: 9 },
   ],
+  obstacles: [
+    at(pond, 3, 4),
+    at(stones, 9, 0),
+    at(log, 8, 5),
+    at(skeleton, 9, 9),
+    at(boulder, 6, 3),
+    at(stump, 6, 6),
+    at(bush, 5, 7),
+    at(plant, 1, 3),
+    at(nest, 1, 7),
+    at(mound, 11, 4),
+    at(snapper, 8, 8),
+  ],
 };
 
 /** A long road that runs back and forth across a wide map. */
@@ -65,6 +91,22 @@ export const switchback: MapDef = {
     { x: 14, y: 9 },
     { x: 17, y: 9 },
   ],
+  obstacles: [
+    at(pond, 4, 5),
+    at(pond, 8, 8),
+    at(rocks, 9, 2),
+    at(stones, 15, 1),
+    at(log, 0, 3),
+    at(log, 12, 7),
+    at(skeleton, 16, 6),
+    at(boulder, 5, 3),
+    at(mound, 1, 6),
+    at(stump, 9, 5),
+    at(bush, 12, 4),
+    at(plant, 13, 5),
+    at(nest, 6, 8),
+    at(snapper, 12, 1),
+  ],
 };
 
 /** The path crosses itself twice, so one tower can attack the same dinos again. */
@@ -80,6 +122,23 @@ export const crossing: MapDef = {
     { x: 8, y: 1 },
     { x: 4, y: 1 },
     { x: 4, y: 12 },
+  ],
+  obstacles: [
+    at(pond, 10, 6),
+    at(stones, 1, 8),
+    at(rocks, 11, 0),
+    at(log, 5, 9),
+    at(log, 10, 12),
+    at(skeleton, 1, 1),
+    at(snapper, 6, 2),
+    at(snapper, 13, 8),
+    at(plant, 7, 6),
+    at(boulder, 5, 5),
+    at(stump, 9, 9),
+    at(mound, 13, 3),
+    at(nest, 6, 12),
+    at(bush, 10, 3),
+    at(bush, 2, 6),
   ],
 };
 
@@ -98,5 +157,16 @@ export const spiral: MapDef = {
     { x: 8, y: 6 },
     { x: 5, y: 6 },
     { x: 5, y: 0 },
+  ],
+  obstacles: [
+    at(rocks, 9, 7),
+    at(stones, 0, 5),
+    at(skeleton, 6, 8),
+    at(log, 7, 2),
+    at(snapper, 7, 5),
+    at(plant, 3, 6),
+    at(mound, 9, 3),
+    at(stump, 3, 2),
+    at(nest, 12, 4),
   ],
 };
