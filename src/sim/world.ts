@@ -47,6 +47,8 @@ export interface Shot {
   readonly to: Vec2;
   /** The enemy it was aimed at, which may be gone by now. */
   readonly targetId: number;
+  /** Health the target lost when the shot was fired. 0 with a splash, which does its damage later. */
+  readonly harm: number;
   /** Steps since it was fired. */
   age: number;
   /** Steps it takes to arrive. */
