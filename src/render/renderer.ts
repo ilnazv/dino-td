@@ -1,3 +1,4 @@
+import type { GameEvent } from '../sim/events';
 import type { TowerDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 
@@ -16,9 +17,16 @@ export interface Pointing {
 export interface Renderer {
   /**
    * Draws one frame. `blend` is how far real time has moved from the previous step (0) to the latest
-   * one (1), and `elapsed` is the real time since the last call, in seconds.
+   * one (1), and `elapsed` is the real time since the last call, in seconds. `events` is what happened
+   * since that call, in order.
    */
-  render(world: WorldView, blend: number, elapsed: number, pointing: Pointing): void;
+  render(
+    world: WorldView,
+    blend: number,
+    elapsed: number,
+    pointing: Pointing,
+    events: readonly GameEvent[],
+  ): void;
   /** Moves the camera by screen-relative amounts, in tiles. */
   pan(right: number, up: number): void;
   zoomBy(factor: number): void;

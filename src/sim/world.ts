@@ -1,4 +1,5 @@
 import { ageShots, fireTowers, isOnMap } from './combat';
+import type { GameEvent } from './events';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, type TowerStats, towerStats } from './stats';
@@ -46,6 +47,7 @@ export interface Shot {
   readonly id: number;
   /** The kind of tower that fired it, which is still known if that tower is sold. */
   readonly def: TowerDef;
+  readonly towerId: number;
   readonly from: Vec2;
   /** Where the target was when the shot was fired. */
   readonly to: Vec2;
@@ -160,12 +162,13 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
 
 /**
  * Carries out a player's request, and is the only way for outside code to make one.
- * Requests that make no sense at the moment are ignored.
+ * Requests that make no sense at the moment are ignored. Returns what happened because of it.
  */
-export function applyCommand(world: World, command: Command): void {
+export function applyCommand(world: World, command: Command): readonly GameEvent[] {
+  const events: GameEvent[] = [];
   switch (command.type) {
     case 'startWave':
-      startWave(world);
+      startWave(world, events);
       break;
     case 'togglePause':
       if (world.status === 'wave') world.paused = !world.paused;
@@ -177,31 +180,35 @@ export function applyCommand(world: World, command: Command): void {
       sellTower(world, command.id);
       break;
   }
+  return events;
 }
 
-/** Advances the world by STEP_SECONDS. */
-export function stepWorld(world: World): void {
-  if (!isRunning(world)) return;
+/** Advances the world by STEP_SECONDS. Returns what happened, in the order it did. */
+export function stepWorld(world: World): readonly GameEvent[] {
+  if (!isRunning(world)) return [];
+  const events: GameEvent[] = [];
 
   spawnDueEnemies(world);
   world.waveStep++;
   moveEnemies(world);
-  removeEscaped(world);
-  ageShots(world);
-  fireTowers(world);
+  removeEscaped(world, events);
+  ageShots(world, events);
+  fireTowers(world, events);
 
   if (world.lives === 0) {
     world.status = 'lost';
   } else if (world.spawns.length === 0 && world.enemies.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
+  if (world.status !== 'wave') events.push({ type: 'waveEnded', wave: world.wave });
+  return events;
 }
 
-function startWave(world: World): void {
+function startWave(world: World, events: GameEvent[]): void {
   const wave = world.level.waves[world.wave];
   if (world.status !== 'ready' || !wave) return;
   world.status = 'wave';
-  // Those of the last wave were kept so that its final throw could be seen. They must not land in this one.
+  // Those still flying when the last wave ended have stood still since. They must not land in this one.
   world.shots = [];
   world.wave++;
   world.waveStep = 0;
@@ -213,6 +220,7 @@ function startWave(world: World): void {
       })),
     )
     .sort((a, b) => a.step - b.step);
+  events.push({ type: 'waveStarted', wave: world.wave });
 }
 
 function buildTower(world: World, towerId: string, tile: Vec2): void {
@@ -267,11 +275,17 @@ function strongestSlow(world: World, enemy: Enemy): number {
   return strongest;
 }
 
-function removeEscaped(world: World): void {
+function removeEscaped(world: World, events: GameEvent[]): void {
   const walking: Enemy[] = [];
   for (const enemy of world.enemies) {
-    if (enemy.distance < world.pathLength) walking.push(enemy);
-    else world.lives = Math.max(0, world.lives - dinoStats(world, enemy).livesLost);
+    if (enemy.distance < world.pathLength) {
+      walking.push(enemy);
+      continue;
+    }
+    const { id, def } = enemy;
+    const livesLost = Math.min(world.lives, dinoStats(world, enemy).livesLost);
+    world.lives -= livesLost;
+    events.push({ type: 'dinoEscaped', enemy: { id, def }, livesLost });
   }
   world.enemies = walking;
 }

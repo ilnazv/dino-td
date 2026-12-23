@@ -98,6 +98,7 @@ describe('shots', () => {
       {
         id: 1,
         def: spearThrower,
+        towerId: 1,
         from: { x: 0, y: 1 },
         to,
         targetId: 1,
