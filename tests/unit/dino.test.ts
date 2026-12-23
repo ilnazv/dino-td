@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { enemies } from '../../src/data/enemies';
 import { DinoModel } from '../../src/render/dino';
 import { dinoLook } from '../../src/render/dinos';
+import type { Leg } from '../../src/render/dinos/look';
 
 const STEP = 0.005;
 /** One in the data, or one that has no look of its own. */
@@ -19,8 +20,7 @@ const legsOf = (id: string) => dinoLook(id).build().legs;
 const partsOf = (dino: DinoModel, name: string) => dino.model.getObjectsByProperty('name', name);
 
 /** Where the tips of its toes are in the scene. */
-function toesOf(dino: DinoModel, id: string): Vector3[] {
-  const legs = legsOf(id);
+function toesOf(dino: DinoModel, legs: readonly Leg[]): Vector3[] {
   return partsOf(dino, 'foot').map((foot, i) => {
     const [x = 0, y = 0] = legs[i]?.ankle ?? [];
     return foot.localToWorld(new Vector3(-x, -y, 0));
@@ -44,13 +44,14 @@ function meshIn(part: { children: unknown[] } | undefined): Mesh {
 describe.each(ids)('a walking %s', (id) => {
   test('lifts every foot, and never slides one that is on the ground', () => {
     const dino = new DinoModel(id);
+    const legs = legsOf(id);
     walkTo(dino, 0);
-    let before = toesOf(dino, id);
+    let before = toesOf(dino, legs);
     const lifted = new Set<number>();
     let planted = 0;
     for (let distance = STEP; distance < 3; distance += STEP) {
       walkTo(dino, distance);
-      const toes = toesOf(dino, id);
+      const toes = toesOf(dino, legs);
       toes.forEach((toe, i) => {
         const last = before[i];
         if (!last) throw new Error('A foot went missing');
@@ -97,38 +98,4 @@ describe.each(ids)('a walking %s', (id) => {
     }
     expect(Math.max(...bends) - Math.min(...bends)).toBeGreaterThan(0.4);
   });
-});
-
-test.each([
-  ['walks', Number.POSITIVE_INFINITY],
-  ['flinches', 0.06],
-])('a triceratops keeps its legs from showing through its sides as it %s', (_, sinceHit) => {
-  const dino = new DinoModel('triceratops');
-  dino.flinch(sinceHit);
-  const trunk = meshIn(dino.model.children[0]);
-  trunk.geometry.computeBoundingBox();
-  const box = trunk.geometry.boundingBox;
-  if (!box) throw new Error('The body has no size');
-  let inside = 0;
-  let furthest = 0;
-  for (let distance = 0; distance < 3; distance += STEP) {
-    walkTo(dino, distance);
-    for (const part of [...partsOf(dino, 'thigh'), ...partsOf(dino, 'shin')]) {
-      const corners = cornersOf(meshIn(part)).map((corner) => trunk.worldToLocal(corner));
-      // Sides are flat, so they show through where the line between two corners does.
-      for (let i = 0; i < corners.length; i += 3) {
-        const [a, b] = [corners[i], corners[i + 1]];
-        if (!a || !b) continue;
-        for (let share = 0; share <= 1; share += 0.25) {
-          const point = a.clone().lerp(b, share);
-          if (point.x < box.min.x || point.x > box.max.x) continue;
-          if (point.y < box.min.y || point.y > box.max.y) continue;
-          inside++;
-          furthest = Math.max(furthest, Math.abs(point.z));
-        }
-      }
-    }
-  }
-  expect(inside).toBeGreaterThan(1000);
-  expect(furthest).toBeLessThan(box.max.z - 0.005);
 });

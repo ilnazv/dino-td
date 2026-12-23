@@ -155,7 +155,8 @@ all dinos share three materials: clean, tarred and flashing.
 
 Detailed dinos are made of small facets. `src/render/dinos/sculpt.ts` has a `Sculpt`, which collects them, and a
 `Tube`, a round shape along a line that can be given stripes, spots and crests. `theropod.ts` builds a dino on two
-legs from its proportions and colours, and each look then adds its own details.
+legs from its proportions and colours, and `horned.ts` one with horns and a frill. Each look then adds its own
+details.
 
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
 `DinoLook` for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a `TowerLook` for each tower, which

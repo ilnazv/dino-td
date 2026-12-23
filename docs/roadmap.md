@@ -56,6 +56,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos have joints: knees, necks, jaws and tails bend, and each kind has its own walk
 - Compies are Sunny: yellow with tiger stripes, and with eyes, a mouth, arms and toes
 - Raptors are Tiger: orange with dark stripes, red spikes and a big claw on each foot
+- Triceratops are Classic: blue-grey, with three horns and eyes painted on their frill
 
 ## Next: first playable version
 
@@ -68,11 +69,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 15. Classic, the new triceratops
-
-- [ ] Triceratops are blue-grey, with three horns and eyes painted on their frill.
-- [ ] A mixed wave of all three kinds is measured without a graphics card, as in item 13.
 
 ### 16. Three defeats for each dino
 
