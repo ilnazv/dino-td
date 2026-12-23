@@ -88,7 +88,9 @@ same jungle, and `src/render/jungle.ts` draws it.
 The village stands where the road leaves the map, also only for show. `src/render/village.ts` builds it with
 the same worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps
 plants off it and from covering it. A dino that reaches the end of the path leaves the simulation at once.
-`Herd` then hands its model to a `Raid` effect, which walks it through the gate and in among the trees.
+`Herd` then hands its model to the village, whose `Raid` effect walks it through the gate and in among the
+trees. `breakOrder` in `villageParts.ts` lists what breaks as lives are lost. A dino breaks its share when it
+reaches it, and the village's single mesh is then built again.
 
 ## Playground
 

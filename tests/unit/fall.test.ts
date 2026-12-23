@@ -7,6 +7,7 @@ import { DinoModel } from '../../src/render/dino';
 import { Effects } from '../../src/render/effects';
 import { Fall } from '../../src/render/fall';
 import { Herd } from '../../src/render/herd';
+import { Village } from '../../src/render/village';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
@@ -52,7 +53,11 @@ function start(tower: TowerDef | null): { world: World; herd: Herd; effects: Eff
   if (tower) applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();
-  return { world, herd: new Herd(map.path, effects, new Quaternion()), effects };
+  return {
+    world,
+    herd: new Herd(map.path, effects, new Quaternion(), new Village(map, effects)),
+    effects,
+  };
 }
 
 /** The colors of a model's parts. */

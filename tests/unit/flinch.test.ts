@@ -7,6 +7,7 @@ import { DinoModel } from '../../src/render/dino';
 import { Effects } from '../../src/render/effects';
 import { HealthBar } from '../../src/render/healthBar';
 import { Herd } from '../../src/render/herd';
+import { Village } from '../../src/render/village';
 import type { EnemyDef, TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
@@ -41,7 +42,7 @@ function start(enemy: EnemyDef, tower: TowerDef) {
   applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();
-  const herd = new Herd(map.path, effects, new Quaternion());
+  const herd = new Herd(map.path, effects, new Quaternion(), new Village(map, effects));
   let seen = 0;
   const step = () => {
     stepWorld(world);
