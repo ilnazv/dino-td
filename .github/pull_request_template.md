@@ -4,7 +4,8 @@
 
 ## Screenshots
 
-<!-- For visual changes: a few screenshots, or a GIF if it moves. Otherwise delete this section. -->
+<!-- Required when a person sees something new or different: a few screenshots, or a GIF if it moves.
+     Otherwise delete this section. -->
 
 ## Acceptance criteria
 
@@ -22,6 +23,7 @@
 
 - [ ] `npm run check` passes
 - [ ] For rendering, input or UI: `npm run test:e2e` passes and the game was looked at
+- [ ] For anything a person sees differently: screenshots or a GIF are above
 - [ ] Docs match the change
 
 <!-- Over 600 changed lines, not counting tests, docs and lock files? Split it, or explain why not. -->

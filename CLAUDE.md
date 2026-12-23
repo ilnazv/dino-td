@@ -64,9 +64,9 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - Each PR leaves the game working and does not mix in unrelated changes. Note those for later.
 - Build one PR at a time. If the work outgrows its PR, stop and propose a new split.
 - Fill in `.github/pull_request_template.md`, with steps to check each criterion.
-- When a PR changes how something looks, show it in the description: a few screenshots, or a GIF if it
-  moves. Upload them with `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit
-  them.
+- When a PR changes what a person sees, new levels included, its description must show it: a few
+  screenshots, or a GIF if it moves. It is not ready to merge without them. Upload them with
+  `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit them.
 - GitHub always runs `npm run check`. It skips the browser tests when only docs, `.claude/`, `scripts/` or
   unit tests changed; the list is in `.github/workflows/ci.yml`.
 
