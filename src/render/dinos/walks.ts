@@ -54,16 +54,21 @@ function twoLegs(
   return { lands: [0, 0.5], ...walk, pose: (cycles) => pose(cycles - walk.planted / 2) };
 }
 
-/** Quick little steps. The body stays level, and the head pumps like a hen's. */
-export const scurry = twoLegs({ reach: 0.15, planted: 0.42, lift: 0.1 }, (m) => ({
-  y: -0.012 * wave(2 * m) - 0.01,
+/**
+ * Light little steps with a level body. Compies come in swarms and take several steps a second, so the head
+ * stays almost still and only looks around slowly, over many steps.
+ */
+export const scurry = twoLegs({ reach: 0.2, planted: 0.42, lift: 0.1 }, (m) => ({
+  y: -0.01 * wave(2 * m) - 0.02,
   pitch: -0.08,
-  roll: 0.05 * wave(m),
-  neck: -0.15 - 0.22 * wave(2 * m + 0.2),
-  head: 0.2 + 0.22 * wave(2 * m + 0.2),
-  jaw: 0.35 * burst(m / 4),
-  arms: [0.2 * wave(2 * m), 0.2 * wave(2 * m + 0.3)],
-  tail: (i) => [0.22 * late(m - i * 0.12), 0.08 * wave(2 * m - i * 0.15)],
+  roll: 0.03 * wave(m),
+  neck: -0.2 + 0.06 * late(m / 7),
+  neckYaw: 0.14 * late(m / 9),
+  head: 0.24 - 0.04 * late(m / 7),
+  headYaw: 0.2 * late(m / 9 - 0.05),
+  jaw: 0.3 * burst(m / 12, 30),
+  arms: [0.1 * wave(m), -0.1 * wave(m)],
+  tail: (i) => [0.13 * late(m - i * 0.12), 0.04 * late(m / 7 - i * 0.1)],
 }));
 
 /** Bounces along on both feet, flapping its arms, with its tail whipping up and down. */
