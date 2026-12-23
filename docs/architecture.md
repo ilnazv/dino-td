@@ -73,10 +73,10 @@ same jungle, and `src/render/jungle.ts` draws it.
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
   around the map must stay below it.
-- Computers without a graphics card, such as the one that runs the browser tests, draw large areas slowly. So
-  `bakeLight` in `stage.ts` works out the plants' lighting once, facets that face away from the camera are
-  left out, and the ground between the trees is the scene's background colour. Only a strip next to the map
-  is real, to catch shadows. On those computers `createStage` also leaves out the smoothing of edges.
+- Computers without a graphics card, such as the one that runs the browser tests on GitHub, draw large areas
+  slowly. So `bakeLight` in `stage.ts` works out the plants' lighting once, facets that face away from the
+  camera are left out, and the ground between the trees is the scene's background colour. Only a strip next to
+  the map is real, to catch shadows. On those computers `createStage` also leaves out the smoothing of edges.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 
