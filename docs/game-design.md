@@ -65,9 +65,19 @@ far more dinos, so each dino pays less there:
 | 4. Crossing   | 2     | 3      | 4           |
 | 5. Spiral     | 1     | 4      | 5           |
 
-A careful player should win every level with a mix, but on no level with much less than the money there is: 60%
-is too little on the first two levels, 70% on the next two and 75% on the last. A casual player should win most
-games with a good mix on the first three levels, and some on the last two.
+Building on the best tiles with a mix should win every level, but on no level with much less than the money there
+is: 60% is too little on the first two levels, 70% on the next two and 75% on the last.
+
+This is the share of games that players of different skill should win. They are goals to balance towards, and
+`npm run balance` shows how far simulated players are from them:
+
+| Level         | Beginner | Casual | Experienced | Expert |
+| ------------- | -------- | ------ | ----------- | ------ |
+| 1. Valley     | 60%      | 85%    | 100%        | 100%   |
+| 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
+| 3. Switchback | 25%      | 55%    | 90%         | 100%   |
+| 4. Crossing   | 10%      | 40%    | 80%         | 95%    |
+| 5. Spiral     | 5%       | 30%    | 70%         | 90%    |
 
 ### Dinos
 

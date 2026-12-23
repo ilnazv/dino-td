@@ -267,24 +267,34 @@ never imports it.
 
 ## Balance
 
-`scripts/balance/` plays whole games on the simulation alone, following fixed building plans. It steps a
-`GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does
-on every level, for two kinds of player. A careful one builds on the best tile as soon as there is money. A
-casual one builds on any fairly good tile, and only between waves, which shows better how hard the game is for
-a person. Neither sells or adapts. The games are shared out over most of the
-processor's cores.
+`scripts/balance/` plays whole games on the simulation alone, as fast as it can, so most games take
+milliseconds. `npm run balance` shares them out over most of the processor's cores and reports on every level.
 
-It also shows how much money is to spare. The careful player plays again while spending only a share of the
-money earned, from 50% up. The report gives the smallest share that still wins with each plan, and, for each
-wave, the smallest that gets through it with some mix. A low share means that players have too much money.
+First it shows how many games four simulated players win, next to the target in `scripts/balance/targets.ts`,
+and says whether the level is too hard or too easy for them:
+
+| Player      | How it plays, in `scripts/balance/players.ts`                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Beginner    | Any tile that helps a little, mostly one kind of tower, often leaves money unspent             |
+| Casual      | Fairly good tiles, a loose mix, only between waves. After losing lives, what would have helped |
+| Experienced | Good tiles, the tower that suits the announced wave best for its price, also during waves      |
+| Expert      | Before each wave, tries out what to buy or sell on copies of the game and does what went best  |
+
+The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
+random numbers, so it cannot see the future. The players are guesses at how people play, not measured.
+
+Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
+They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
+spending only a share of the money earned, from 50% up. The report gives the smallest share that still wins, and,
+for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney` and
 `level.startingLives`. A dino's number is changed on every level, also its reward, which otherwise
 differs between levels.
 
-`tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins for a
-careful player, or a casual one cannot win. It also fails if any mix wins with too small a share of the money;
+`tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
+experienced player loses most games, or a casual one cannot win. The targets are not tested. It also fails if any mix wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 
 ## Recorded games

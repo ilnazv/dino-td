@@ -1,6 +1,6 @@
 # Plan: balance simulator
 
-**Status:** ideas for later. Only part of item 2 and a simple difficulty curve are built, and command names may
+**Status:** ideas for later. Only part of item 2, a simple difficulty curve and player types are built, and command names may
 change. The main goal is now the [balancing screen](../roadmap.md#next-balancing-screen), where a person tunes
 the game with sliders. Build commands from this plan when that screen or a real question needs them.
 
@@ -14,13 +14,12 @@ Answer balance questions in seconds, without playing or drawing the game:
 
 ## What we have
 
-`npm run balance` plays all ten waves of every level with nine fixed building plans, 20 games each for a
-careful and a casual player, on the real game rules. It shows wins, lives left, the last wave and how much of
-the money is needed, and compares them before and after changing numbers. See
+`npm run balance` plays all ten waves of every level as four simulated players, from beginner to expert, and with
+nine fixed building plans, on the real game rules. It shows how far the players are from their targets, and for
+the plans the wins, lives left, last wave and money needed. It compares them before and after changing numbers. See
 [architecture.md](../architecture.md#balance).
 
-It cannot test one wave, compare more than one new value at a time, or explain why a plan lost. Its
-plans never sell, wait or adapt.
+It cannot test one wave, compare more than one new value at a time, or explain why a game was lost.
 
 ## Rules for every command
 
@@ -101,14 +100,8 @@ on each pull request that touches `src/data/` or `src/sim/`.
 
 ### Player types
 
-Replace the single tidy way of building with several kinds of player:
-
-- **Beginner:** builds late and on poor tiles, and favors one kind of tower.
-- **Casual:** builds sensibly but reacts only after losing lives.
-- **Expert:** looks at the next wave, saves up, and sells towers that no longer help.
-
-Possible targets are that beginners win about 30% of games, casual players 60% and experts 95%. These are
-guesses to agree on, and only games played by people can show whether the types are realistic.
+Built: see [architecture.md](../architecture.md#balance). Only games played by people can show whether the
+simulated ones are realistic.
 
 ### Strategy search
 
@@ -152,6 +145,5 @@ simulator to choose what to try, and people to decide what to keep.
 
 ## To decide before building
 
-- What share of games should each type of player win?
 - Should every mix of towers be able to win? Today, plans without catapults always lose.
 - Should balance checks block a pull request, or only inform?
