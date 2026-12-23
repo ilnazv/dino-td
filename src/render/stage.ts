@@ -47,8 +47,15 @@ export function middleOf({ width, height }: MapDef): Vector3 {
 /** Renderers that make the processor do all the drawing. */
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|basic render/i;
 
-/** Whether there is a graphics card. Without one, smooth edges take too much time. */
-function hasGraphicsCard(): boolean {
+let graphicsCard: boolean | undefined;
+
+/** Whether there is a graphics card. Without one, smooth edges and pictures take too much time. */
+export function hasGraphicsCard(): boolean {
+  graphicsCard ??= findGraphicsCard();
+  return graphicsCard;
+}
+
+function findGraphicsCard(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
   const info = gl?.getExtension('WEBGL_debug_renderer_info');
   const name = info ? String(gl?.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
