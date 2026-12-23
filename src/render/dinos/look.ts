@@ -38,9 +38,13 @@ export interface Build {
   readonly middle: number;
   readonly neck: Joint;
   readonly head: Joint;
+  /** Makes the head larger than it was shaped. */
+  readonly headScale?: number;
   readonly jaw: Joint;
   /** From the body to the tip. */
   readonly tail: readonly Joint[];
+  /** Left and right. */
+  readonly arms?: readonly Joint[];
   readonly legs: readonly Leg[];
 }
 
