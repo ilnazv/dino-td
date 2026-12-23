@@ -30,7 +30,7 @@ import { Herd } from './herd';
 import type { Pointing, Renderer } from './renderer';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { themeLook } from './themes';
-import type { RoadEnd } from './themes/look';
+import type { Ground, RoadEnd } from './themes/look';
 import { createTower, type TowerModel } from './tower';
 import { towerLook } from './towers';
 import { headingTo } from './towers/look';
@@ -59,6 +59,7 @@ export class GameView implements Renderer {
   private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
+  private readonly mapGround: Ground;
   private readonly grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
@@ -74,7 +75,8 @@ export class GameView implements Renderer {
     // Sized here, so that the canvas fills its host on any page.
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.append(this.canvas);
-    const { renderer, scene, centre } = createStage(this.canvas, map, look.createGround(map));
+    this.mapGround = look.createGround(map);
+    const { renderer, scene, centre } = createStage(this.canvas, map, this.mapGround.model);
     this.renderer = renderer;
     this.scene = scene;
     this.cameraTarget = centre.clone();
@@ -136,6 +138,7 @@ export class GameView implements Renderer {
     this.roadEnd.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
+    this.mapGround.cover([]);
     this.effects.clear();
   }
 
@@ -196,6 +199,7 @@ export class GameView implements Renderer {
 
   private updateTowers(world: WorldView, seconds: number): void {
     const standing = new Set<number>();
+    let changed = false;
     for (const tower of world.towers) {
       const { id, def, tile } = tower;
       standing.add(id);
@@ -205,6 +209,7 @@ export class GameView implements Renderer {
         drawn.model.position.set(tile.x, 0, tile.y);
         this.towers.set(id, drawn);
         this.scene.add(drawn.model);
+        changed = true;
       }
       const target = findTarget(world, tower);
       // Without one, it turns to a dino that is about to come in range.
@@ -216,7 +221,9 @@ export class GameView implements Renderer {
       if (standing.has(id)) continue;
       this.scene.remove(tower.model);
       this.towers.delete(id);
+      changed = true;
     }
+    if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */

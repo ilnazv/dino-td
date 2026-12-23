@@ -1,9 +1,10 @@
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial } from 'three';
+import { pathLength, pointAt } from '../../../sim/path';
 import type { MapDef } from '../../../sim/types';
 import { noise, patches, rand, smooth } from '../../noise';
 import { hasGraphicsCard } from '../../stage';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
-import { type Area, playableArea } from './jungleLayout';
+import { type Area, besideRoad, playableArea } from './jungleLayout';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
 /** From dark to light: grass in the open, and the floor of the jungle. */
@@ -39,7 +40,7 @@ const PIXELS_PER_TILE = 72;
 /** The colours below the strokes change slowly, so fewer are worked out. */
 const SPOTS_PER_TILE = 36;
 /** Where every random choice in the painting starts from. */
-const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70 } as const;
+const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70, tracks: 90 } as const;
 
 /**
  * The grass and the dirt road of a map, painted without regard to tiles. The same map always looks the
@@ -52,6 +53,7 @@ export function createPaintedGround(map: MapDef): Group {
   if (painting) {
     fill(painting, area, SPOTS_PER_TILE, (x, y) => [...groundColor(road, x, y), 255]);
     addStrokes(painting, area, road, { perTile: 150, width: 0.022, seed: SEED.strokes });
+    addFootprints(painting, map, road);
   }
   const board = new Mesh(
     new BoxGeometry(map.width, BOARD_HEIGHT, map.height),
@@ -85,7 +87,7 @@ function grassColor(x: number, y: number, wild: number): Rgb {
 }
 
 /** Where the grass is dark and where light, around a half. */
-function grassLight(x: number, y: number): number {
+export function grassLight(x: number, y: number): number {
   return patches(x * 0.45, y * 0.45, SEED.grass);
 }
 
@@ -138,5 +140,33 @@ export function addStrokes(
     painting.moveTo(x, y);
     painting.lineTo(x - reach + lean, y - reach - lean);
     painting.stroke();
+  }
+}
+
+/** Three-toed tracks of earlier dinos, left and right of the middle of the road. */
+function addFootprints(painting: CanvasRenderingContext2D, { path }: MapDef, road: DirtRoad): void {
+  painting.fillStyle = 'rgba(140, 100, 54, 0.75)';
+  for (let distance = 0, i = 0; distance < pathLength(path); distance += 0.34, i++) {
+    const { x, y, heading } = pointAt(path, distance);
+    // Some stretches have none. Bends have none either, as the road cuts the corner there.
+    if (noise(distance * 0.35, 1, SEED.tracks) < 0.42 || road.middle(x, y) > 0.1) continue;
+    const drift = (noise(distance * 0.5, 5, SEED.tracks + 1) - 0.5) * 0.25;
+    const aside = (i % 2 === 0 ? -0.12 : 0.12) + drift;
+    const spot = besideRoad({ x, y, heading }, 0, aside);
+    painting.beginPath();
+    for (const toe of [-0.65, 0, 0.65]) {
+      const [cos, sin] = [Math.cos(heading + toe), Math.sin(heading + toe)];
+      painting.ellipse(
+        spot.x + cos * 0.075,
+        spot.y + sin * 0.075,
+        0.06,
+        0.022,
+        heading + toe,
+        0,
+        7,
+      );
+      painting.closePath();
+    }
+    painting.fill();
   }
 }

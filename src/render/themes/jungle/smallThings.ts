@@ -2,9 +2,12 @@ import {
   BufferGeometry,
   CircleGeometry,
   Color,
+  ConeGeometry,
+  CylinderGeometry,
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
+  OctahedronGeometry,
   Vector3,
 } from 'three';
 import type { MapDef } from '../../../sim/types';
@@ -16,7 +19,8 @@ import type { DirtRoad } from './dirtRoad';
 import { tilesOutside } from './jungleFloor';
 import { playableArea } from './jungleLayout';
 
-type SmallThing = 'tuft' | 'pebble' | 'fern' | 'leaf';
+export type SmallThing =
+  'tuft' | 'pebble' | 'fern' | 'leaf' | 'daisy' | 'bloom' | 'clover' | 'twig' | 'mushroom' | 'bone';
 
 interface Look {
   /** Its shape. White parts get the colour of the single thing. */
@@ -26,7 +30,7 @@ interface Look {
   readonly soft?: true;
 }
 
-const looks: Record<SmallThing, Look> = {
+export const looks: Record<SmallThing, Look> = {
   tuft: { parts: around(6, blade), colors: [0x5f9640, 0x79ad4e, 0x9cbf60], soft: true },
   fern: { parts: around(8, frond), colors: [0x4f9440, 0x63a64a], soft: true },
   pebble: {
@@ -42,6 +46,31 @@ const looks: Record<SmallThing, Look> = {
     ],
     colors: [0xc98a3c, 0xb5652f, 0xd9b04a, 0x9b9a45],
   },
+  daisy: { parts: flower(0.1, 6, 0.028, 0xf2c230), colors: [0xffffff, 0xfff6df], soft: true },
+  bloom: {
+    parts: flower(0.15, 5, 0.038, 0xffe9a0),
+    colors: [0xf5c93b, 0xe87ea6, 0xa77bd8, 0xf0925a],
+    soft: true,
+  },
+  clover: { parts: around(7, cloverLeaf), colors: [0x5b9a48, 0x6faa50], soft: true },
+  twig: {
+    parts: [
+      [stick(0.36, 0.015).translate(0, 0.018, 0), 0xffffff],
+      [stick(0.14, 0.009).translate(0.07, 0.018, 0).rotateY(0.7), 0xffffff],
+    ],
+    colors: [0x7a5534, 0x8e6843],
+  },
+  mushroom: {
+    parts: [...mushroom(0, 0, 1), ...mushroom(0.075, 0.035, 0.65)],
+    colors: [0xd0503c, 0xd98a45],
+  },
+  bone: {
+    parts: [
+      [stick(0.2, 0.02).translate(0, 0.03, 0), 0xffffff],
+      ...[-1, 1].flatMap((end) => [-1, 1].map((side): Part => knuckle(end, side))),
+    ],
+    colors: [0xf1e8d2],
+  },
 };
 
 /** What grows and lies all over the jungle floor, and what crowds the edge of the clearing. */
@@ -56,7 +85,8 @@ const BRIGHTNESS = 0.8;
 export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
   const { left, right, top, bottom } = playableArea(map);
   const blocks = new Blocks();
-  for (const [kind, name] of (Object.keys(looks) as SmallThing[]).entries()) {
+  const names = ['tuft', 'pebble', 'fern', 'leaf'] as const;
+  for (const [kind, name] of names.entries()) {
     const { colors } = looks[name];
     const shape = lit(looks[name]);
     for (const [layer, { mix, near, far, scale }] of layers.entries()) {
@@ -85,7 +115,7 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
 }
 
 /** Its shape with the light worked in. Copies are turned later, but that hardly shows. */
-function lit({ parts, soft }: Look): Facets {
+export function lit({ parts, soft }: Look): Facets {
   const [positions, colors]: [number[], number[]] = [[], []];
   for (const [shape, color] of parts) {
     const part = shape.index ? shape.toNonIndexed() : shape;
@@ -126,4 +156,50 @@ function pointed(halfWidth: number, height: number): BufferGeometry {
 function halfLeaf(fold: number): BufferGeometry {
   const half = new CircleGeometry(0.06, 4, 0, Math.PI).scale(1.15, 0.6, 1);
   return half.rotateX(fold).translate(0, 0.015, 0);
+}
+
+/** Petals are flat: they are too small to tell. */
+function flower(stem: number, petals: number, size: number, heart: number): Part[] {
+  return [
+    [pointed(0.01, stem), 0x5c8f3e],
+    ...around(petals, (turn) => [
+      new CircleGeometry(1, 4)
+        .scale(size, size * 0.62, 1)
+        .rotateX(-Math.PI / 2)
+        .translate(size * 1.05, stem, 0)
+        .rotateY(turn),
+      0xffffff,
+    ]),
+    [
+      new CircleGeometry(size * 0.6, 5).rotateX(-Math.PI / 2).translate(0, stem + size * 0.3, 0),
+      heart,
+    ],
+  ];
+}
+
+function cloverLeaf(turn: number, i: number): Part {
+  const leaf = new CircleGeometry(0.035, 5).rotateX(-Math.PI / 2);
+  return [
+    leaf.translate(0.05 + (i % 3) * 0.035, 0.02 + (i % 2) * 0.015, 0).rotateY(turn),
+    0xffffff,
+  ];
+}
+
+function stick(length: number, radius: number): BufferGeometry {
+  return new CylinderGeometry(radius, radius, length, 4, 1, true).rotateZ(Math.PI / 2);
+}
+
+function mushroom(x: number, z: number, size: number): Part[] {
+  const [foot, cap] = [0.08 * size, 0.06 * size];
+  return [
+    [
+      new CylinderGeometry(0.018 * size, 0.024 * size, foot, 5, 1, true).translate(x, foot / 2, z),
+      0xf0e4c8,
+    ],
+    [new ConeGeometry(0.062 * size, cap, 7, 1, true).translate(x, foot + cap / 2, z), 0xffffff],
+  ];
+}
+
+function knuckle(end: number, side: number): Part {
+  return [new OctahedronGeometry(0.032).translate(end * 0.11, 0.03, side * 0.022), 0xffffff];
 }

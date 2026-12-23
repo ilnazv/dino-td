@@ -1,0 +1,141 @@
+import { Color, Group, type Mesh } from 'three';
+import { tileKey } from '../../../sim/path';
+import type { MapDef, Vec2 } from '../../../sim/types';
+import { Blocks } from '../../blocks';
+import { noise, rand } from '../../noise';
+import { type DirtRoad, dirtRoad } from './dirtRoad';
+import { playableArea } from './jungleLayout';
+import { grassLight } from './paintedGround';
+import { lit, looks, type SmallThing } from './smallThings';
+
+/** How many of each small thing there are to a tile, on average. */
+type Mix = Partial<Record<SmallThing, number>>;
+
+/** By the map's id. Later levels look wilder. Other maps stay bare. */
+export const mixes: Readonly<Record<string, Mix>> = {
+  valley: { tuft: 3, pebble: 1.3, daisy: 0.7, clover: 0.5 },
+  horseshoe: { tuft: 6, pebble: 1.2, daisy: 2.6, bloom: 3, clover: 1.5 },
+  switchback: { tuft: 4, pebble: 1.3, daisy: 1.5, bloom: 1.3, clover: 1 },
+  crossing: {
+    tuft: 3,
+    pebble: 1.4,
+    daisy: 0.5,
+    clover: 0.4,
+    fern: 0.4,
+    leaf: 1.7,
+    twig: 0.25,
+    mushroom: 0.22,
+  },
+  spiral: {
+    tuft: 3,
+    pebble: 1.5,
+    fern: 0.8,
+    leaf: 3.5,
+    twig: 0.6,
+    mushroom: 0.45,
+    bone: 0.12,
+    daisy: 0.3,
+  },
+};
+
+/** What grows in drifts: how close together those are, and the share of the ground they take. */
+const drifts: Partial<Record<SmallThing, { density: number; share: number }>> = {
+  daisy: { density: 0.8, share: 0.57 },
+  bloom: { density: 0.67, share: 0.54 },
+  fern: { density: 0.8, share: 0.62 },
+  clover: { density: 0.96, share: 0.52 },
+  leaf: { density: 0.56, share: 0.77 },
+  tuft: { density: 1.12, share: 0.92 },
+};
+
+export interface Detail {
+  readonly name: SmallThing;
+  readonly x: number;
+  readonly z: number;
+  readonly size: number;
+  /** Radians. */
+  readonly turn: number;
+  readonly tint: Color;
+}
+
+/** Flowers, grass, stones and more on a map. They are only for show, and give way to towers. */
+export class MapDetails {
+  readonly model = new Group();
+  private readonly details: readonly Detail[];
+
+  constructor(map: MapDef) {
+    this.details = placeDetails(map);
+    this.cover([]);
+  }
+
+  /** Hides what stands on these tiles, and shows everything else. */
+  cover(tiles: readonly Vec2[]): void {
+    for (const mesh of this.model.children as Mesh[]) mesh.geometry.dispose();
+    this.model.clear();
+    const covered = new Set(tiles.map(tileKey));
+    const blocks = new Blocks();
+    for (const { name, x, z, size, turn, tint } of this.details) {
+      if (covered.has(tileKey({ x: Math.round(x), y: Math.round(z) }))) continue;
+      blocks.add(shapes[name], { x, z, width: size, height: size, turn, tint });
+    }
+    // Some maps have none.
+    for (const mesh of blocks.build({ flat: true })) this.model.add(mesh);
+  }
+}
+
+const shapes = Object.fromEntries(
+  Object.entries(looks).map(([name, look]) => [name, lit(look)]),
+) as Record<SmallThing, ReturnType<typeof lit>>;
+
+/** Where everything is. The same map always gets the same. */
+export function placeDetails(map: MapDef): Detail[] {
+  const road = dirtRoad(map);
+  const { left, right, top, bottom } = playableArea(map);
+  const details: Detail[] = [];
+  for (const [kind, [name, perTile]] of (
+    Object.entries(mixes[map.id] ?? {}) as [SmallThing, number][]
+  ).entries()) {
+    const seed = 100 + kind;
+    const wanted = Math.round(perTile * map.width * map.height);
+    // Most spots are turned down, but some maps may not have room for all.
+    for (let i = 0, placed = 0; placed < wanted && i < wanted * 12; i++) {
+      const chance = (choice: number) => rand(i, choice, seed);
+      const x = left + chance(1) * (right - left);
+      const z = top + chance(2) * (bottom - top);
+      if (Math.min(x - left, right - x, z - top, bottom - z) < 0.12) continue;
+      if (!fits(name, road, x, z, chance(3)) || !inDrift(name, x, z, seed)) continue;
+      placed++;
+      details.push({
+        name,
+        x,
+        z,
+        size: 0.75 + chance(4) * 0.6,
+        turn: chance(5) * Math.PI * 2,
+        tint: new Color(colorAt(name, x, z, chance(6))).multiplyScalar(0.88 + chance(7) * 0.24),
+      });
+    }
+  }
+  return details;
+}
+
+/** Stones line the road, and a few lie further off. Everything else keeps clear of it. */
+function fits(name: SmallThing, road: DirtRoad, x: number, z: number, chance: number): boolean {
+  const edge = road.edge(x, z);
+  if (name === 'pebble') return edge > -0.18 && (edge < 0.12 || chance > 0.8);
+  return edge > (name === 'tuft' ? 0.06 : 0.14);
+}
+
+function inDrift(name: SmallThing, x: number, z: number, seed: number): boolean {
+  const drift = drifts[name];
+  return !drift || noise(x * drift.density + seed, z * drift.density, seed) > 1 - drift.share;
+}
+
+/** Flowers of one colour grow together, and tufts match the painted grass. The rest is mixed. */
+function colorAt(name: SmallThing, x: number, z: number, chance: number): number {
+  const { colors } = looks[name];
+  let pick = chance;
+  if (name === 'bloom') pick = noise(x * 0.8, z * 0.8, 300) * 1.4 - 0.2;
+  if (name === 'tuft') pick = (grassLight(x, z) - 0.3) * 2.4;
+  const index = Math.min(colors.length - 1, Math.max(0, Math.floor(pick * colors.length)));
+  return colors[index] ?? 0xffffff;
+}

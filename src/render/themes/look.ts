@@ -1,8 +1,15 @@
 import type { Color, Object3D } from 'three';
-import type { MapDef } from '../../sim/types';
+import type { MapDef, Vec2 } from '../../sim/types';
 import type { EnemyView, WorldView } from '../../sim/worldView';
 import type { DinoModel } from '../dino';
 import type { Effects } from '../effects';
+
+/** The map's own ground, with its path and small things on it. Its surface is at height 0. */
+export interface Ground {
+  readonly model: Object3D;
+  /** Clears small things off these tiles, where towers stand, and puts back all others. */
+  cover(tiles: readonly Vec2[]): void;
+}
 
 /** What stands where the road leaves the map, and deals with the dinos that get through. */
 export interface RoadEnd {
@@ -18,8 +25,7 @@ export interface RoadEnd {
 export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
-  /** The map's own ground, with its path. Its surface is at height 0. */
-  readonly createGround: (map: MapDef) => Object3D;
+  readonly createGround: (map: MapDef) => Ground;
   /** What stands around the map. */
   readonly createScenery: (map: MapDef) => Object3D;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;

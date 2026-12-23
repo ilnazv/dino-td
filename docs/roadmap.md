@@ -46,6 +46,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Three more levels: Switchback, Crossing and Spiral, where paths cross themselves and shadows fit any map
 - Painted grass and a dirt road instead of chequered tiles, with a grid of the tiles while a tower is picked
 - The map is a clearing in a painted jungle floor, and the road runs on through the village without an edge
+- Flowers, grass, stones, leaves and footprints on every map, wilder in later levels
 
 ## Next: first playable version
 
@@ -73,14 +74,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 16. Small details on the map
-
-- [ ] Small things, such as grass tufts, flowers and pebbles, lie anywhere on the map, many to a tile.
-- [ ] Each level has its own mix, as listed in the plan, and later levels look wilder.
-- [ ] Stones line the road, and dinos have left footprints on it.
-- [ ] They never block building or clicks. Those under a tower disappear, and return when it is sold.
-- [ ] The road stays clear enough to see every dino.
 
 ### 17. Objects that block building
 
