@@ -262,8 +262,8 @@ The page's address holds the model, angle and zoom, so a link or a reload gives 
 Buttons make the model move: a dino walks on the spot at its speed in the game, is hit or falls, and a spear
 thrower or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
 
-`npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
-never imports it.
+It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, but nothing in
+the game links to it. Its code is in `src/playground/`, and the game never imports it.
 
 ## Balance
 
