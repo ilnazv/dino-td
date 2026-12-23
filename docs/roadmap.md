@@ -22,6 +22,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults turn, swing their arm and wind back, and their stones tumble and land in a cloud of dust
 - Tar sprayers bubble, and spray while a dino is in range; slowed dinos drip tar
 - Jungle around the map, with dinos walking out from under the trees
+- A village where the road leaves the map, which dinos that get through walk into
 
 ## Next: first playable version
 
@@ -57,17 +58,17 @@ A development page for improving the visuals. It always draws with the game's ow
 
 Only for show: the player still has 20 lives, and each dino costs the same number as before.
 
-### 13. Village
+### 14. Dinos damage the village
 
-- [ ] A small stone-age village stands where the road leaves the map: huts, a campfire, a fence with a gate,
-      and food baskets.
-- [ ] Dinos that get through walk in through the gate instead of vanishing at the map's edge.
-- [ ] It covers no playable tile, and the whole of it can be seen by moving the camera.
-
-### 14. The village shows lost lives
-
-- [ ] As lives drop, the baskets empty first, then the fence breaks, then the huts are damaged.
+- [ ] As lives drop, the baskets go first, then the fence breaks, then the huts are damaged.
+- [ ] Each thing breaks in a cloud of dust as a dino reaches it, and stays broken between waves.
 - [ ] It is in ruins when the game is lost, and whole again in a new game.
+
+### 15. Dinos raid the village
+
+- [ ] A dino that gets through leaves the road for what it breaks, then runs off into the jungle.
+- [ ] Small dinos carry food baskets away, raptors smash the fence and triceratops ram the huts.
+- [ ] Villagers run and hide when a dino comes through the gate.
 
 ## Later
 

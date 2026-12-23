@@ -17,15 +17,18 @@ import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, towerAt, type World } from '../sim/world';
+import { canBuild, type Enemy, towerAt, type World } from '../sim/world';
 import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import { Effects } from './effects';
 import { HealthBar } from './healthBar';
 import { createJungle, floorColor } from './jungle';
+import { exitOf } from './jungleLayout';
 import { headingTo, launch } from './launch';
+import { Raid } from './raid';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
+import { createVillage } from './village';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
@@ -41,6 +44,7 @@ const BLOCKED_COLOR = 0xef4444;
 const tileShape = new PlaneGeometry(0.94, 0.94);
 
 interface Dino {
+  readonly enemy: Enemy;
   readonly body: DinoModel;
   readonly bar: HealthBar;
   readonly dripper: Dripper;
@@ -85,7 +89,7 @@ export class GameView {
 
     this.scene.background = floorColor;
     this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
-    this.scene.add(this.effects.model);
+    this.scene.add(createVillage(map), this.effects.model);
 
     this.placeCamera();
     this.resize();
@@ -210,6 +214,7 @@ export class GameView {
       if (!dino) {
         const { kind } = enemy.def;
         dino = {
+          enemy,
           body: new DinoModel(kind),
           bar: new HealthBar(kind, this.camera.quaternion),
           dripper: new Dripper(),
@@ -227,8 +232,12 @@ export class GameView {
       dino.dripper.update(body.model, distance, enemy.slowPercent > 0, this.effects);
       dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
     }
-    for (const id of this.dinos.keys()) {
-      if (!alive.has(id)) this.removeDino(id);
+    for (const [id, { enemy }] of this.dinos) {
+      if (alive.has(id)) continue;
+      this.removeDino(id);
+      // It is alive but gone from the map, so it got through.
+      const { def, health, speed, distance } = enemy;
+      if (health > 0) this.effects.add(new Raid(def.kind, speed, exitOf(this.map), distance));
     }
   }
 

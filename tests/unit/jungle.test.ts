@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { valley } from '../../src/data/maps';
-import { clearHeight, isClear, plantJungle, roadsOut } from '../../src/render/jungleLayout';
+import {
+  clearHeight,
+  isClear,
+  plantJungle,
+  playableArea,
+  roadsOut,
+  villageArea,
+} from '../../src/render/jungleLayout';
 
 const { width, height } = valley;
 
@@ -12,13 +19,15 @@ describe('jungle', () => {
     expect(plantJungle({ ...valley, id: 'other' })).not.toEqual(plants);
   });
 
-  it('never covers a playable tile', () => {
+  it('never covers a playable tile or the village', () => {
     expect(plants.filter((plant) => !isClear(valley, plant))).toEqual([]);
   });
 
-  it('surrounds the map with trees', () => {
+  it('surrounds the map with trees, except at the village', () => {
     const tall = plants.filter((plant) => plant.height > 1.5);
+    const village = villageArea(valley);
     const near = (x: number, z: number) =>
+      (x > village.left && x < village.right && z > village.top && z < village.bottom) ||
       tall.some((plant) => Math.hypot(plant.x - x, plant.z - z) < 4);
     for (let x = 0; x < width; x++) {
       expect(near(x, -3)).toBe(true);
@@ -40,12 +49,12 @@ describe('jungle', () => {
 
 describe('clearHeight', () => {
   it('limits things in front of the map by their distance, and nothing behind it', () => {
-    expect(clearHeight(valley, width + 1.5, 4)).toBe(2);
-    expect(clearHeight(valley, 5, height + 2.5)).toBe(3);
-    expect(clearHeight(valley, 5, 4)).toBe(0);
-    expect(clearHeight(valley, -3, 4)).toBe(Number.POSITIVE_INFINITY);
-    expect(clearHeight(valley, 5, -3)).toBe(Number.POSITIVE_INFINITY);
+    expect(clearHeight(playableArea(valley), width + 1.5, 4)).toBe(2);
+    expect(clearHeight(playableArea(valley), 5, height + 2.5)).toBe(3);
+    expect(clearHeight(playableArea(valley), 5, 4)).toBe(0);
+    expect(clearHeight(playableArea(valley), -3, 4)).toBe(Number.POSITIVE_INFINITY);
+    expect(clearHeight(playableArea(valley), 5, -3)).toBe(Number.POSITIVE_INFINITY);
     // Past the right-hand corner of the screen, where the view behind it misses the map.
-    expect(clearHeight(valley, width + 10, 2)).toBe(Number.POSITIVE_INFINITY);
+    expect(clearHeight(playableArea(valley), width + 10, 2)).toBe(Number.POSITIVE_INFINITY);
   });
 });

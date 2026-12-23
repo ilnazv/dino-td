@@ -80,6 +80,11 @@ same jungle, and `src/render/jungle.ts` draws it.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 
+The village stands where the road leaves the map, also only for show. `src/render/village.ts` builds it with
+the same worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps
+plants off it and from covering it. A dino that reaches the end of the path leaves the simulation at once.
+The view then plays a `Raid` effect, which walks a copy of it through the gate and in among the trees.
+
 ## Playground
 
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
