@@ -1,3 +1,4 @@
+import { type PathPoint, pathLength, pointAt } from '../sim/path';
 import { createRng } from '../sim/rng';
 import type { MapDef, Vec2 } from '../sim/types';
 
@@ -16,8 +17,22 @@ export interface Plant {
 
 /** How far the jungle goes past the map's edges, in tiles. */
 export const REACH = 30;
-/** Tiles of road drawn past each end of the path. The jungle hides where it stops. */
-export const ROAD_LENGTH = 5;
+/** Just below the playable tiles, so that the map stands out as a raised board. */
+export const GROUND_LEVEL = -0.15;
+/** Tiles of road drawn before the path. The jungle hides where it starts. */
+const ENTRY_ROAD = 5;
+/** Tiles that dinos walk on past the path, through the village and in among the trees behind it. */
+export const EXIT_WALK = 11;
+/** Where the village is: tiles from the end of the path to its fence and its back, and to each side. */
+export const VILLAGE = { near: 2.5, far: 8, side: 3.4 } as const;
+
+/** A rectangle of ground, up to its outer edges. */
+interface Area {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
 /** Distance between plants before they are shifted at random. */
 const SPACING = 1.8;
 const trees: readonly PlantKind[] = ['broad', 'broad', 'broad', 'tall', 'tall', 'palm'];
@@ -82,33 +97,60 @@ export function plantJungle(map: MapDef): Plant[] {
 /** The tiles of road that lead from both ends of the path away from the map. */
 export function roadsOut({ path }: MapDef): Vec2[] {
   const ends = [
-    [path[0], path[1]],
-    [path.at(-1), path.at(-2)],
-  ];
-  return ends.flatMap(([end, before]) => {
+    [path[0], path[1], ENTRY_ROAD],
+    [path.at(-1), path.at(-2), EXIT_WALK],
+  ] as const;
+  return ends.flatMap(([end, before, length]) => {
     if (!end || !before) return [];
     const dx = Math.sign(end.x - before.x);
     const dy = Math.sign(end.y - before.y);
-    return Array.from({ length: ROAD_LENGTH }, (_, i) => ({
+    return Array.from({ length }, (_, i) => ({
       x: end.x + dx * (i + 1),
       y: end.y + dy * (i + 1),
     }));
   });
 }
 
-/** Whether a plant leaves every playable tile in view. */
+/** The end of the path, heading out of the map. */
+export function exitOf({ path }: MapDef): PathPoint {
+  return pointAt(path, pathLength(path));
+}
+
+export function playableArea({ width, height }: MapDef): Area {
+  return { left: -0.5, right: width - 0.5, top: -0.5, bottom: height - 0.5 };
+}
+
+/** The village, and the ground between it and the map. */
+export function villageArea(map: MapDef): Area {
+  const { x, y, heading } = exitOf(map);
+  const [dx, dy] = [Math.cos(heading), Math.sin(heading)];
+  const { far, side } = VILLAGE;
+  const xs = [x + dx / 2 - dy * side, x + dx * far + dy * side];
+  const ys = [y + dy / 2 - dx * side, y + dy * far + dx * side];
+  return {
+    left: Math.min(...xs),
+    right: Math.max(...xs),
+    top: Math.min(...ys),
+    bottom: Math.max(...ys),
+  };
+}
+
+/** Whether a plant leaves every playable tile and the village in view. */
 export function isClear(map: MapDef, { x, z, height, radius }: Plant): boolean {
-  return Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).every(
-    (turn) => height <= clearHeight(map, x + Math.cos(turn) * radius, z + Math.sin(turn) * radius),
+  return [playableArea(map), villageArea(map)].every((area) =>
+    Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).every(
+      (turn) =>
+        height <= clearHeight(area, x + Math.cos(turn) * radius, z + Math.sin(turn) * radius),
+    ),
   );
 }
 
 /**
- * How tall something can be before it covers part of the map on screen. The camera looks along
+ * How tall something can be before it covers part of an area on screen. The camera looks along
  * (-1, -1, -1), so something 1 high covers the ground up to (-1, -1) away from it.
  */
-export function clearHeight({ width, height }: MapDef, x: number, z: number): number {
-  const enters = Math.max(x - width + 0.5, z - height + 0.5, 0);
-  const leaves = Math.min(x + 0.5, z + 0.5);
+export function clearHeight(area: Area, x: number, z: number): number {
+  const enters = Math.max(x - area.right, z - area.bottom, 0);
+  const leaves = Math.min(x - area.left, z - area.top);
   return enters < leaves ? enters : Number.POSITIVE_INFINITY;
 }

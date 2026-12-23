@@ -18,6 +18,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 - The player starts with 150 money and 20 lives.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
+- The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - Defeated dinos pay money. Escaped dinos cost lives.
 - The player starts each wave when ready. Compys come first, raptors join from wave 3 and
   triceratops from wave 5.

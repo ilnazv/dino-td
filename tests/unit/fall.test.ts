@@ -126,7 +126,7 @@ describe('a herd', () => {
     expect(colors(fallen)).toEqual(tarred);
   });
 
-  it('does not let a dino that escaped fall', () => {
+  it('lets a dino that escaped walk on instead of falling', () => {
     const { world, herd, effects } = start(null);
     for (let i = 0; i < 600; i++) {
       stepWorld(world);
@@ -135,6 +135,9 @@ describe('a herd', () => {
     }
     expect(world.lives).toBe(valleyLevel.startingLives - compy.livesLost);
     expect(herd.positionOf(1)).toBeNull();
-    expect(effects.model.children).toHaveLength(0);
+    effects.update(1);
+    const [escaped] = effects.model.children;
+    expect(escaped?.position.x).toBeGreaterThan(5);
+    expect(escaped?.rotation.x).toBe(0);
   });
 });
