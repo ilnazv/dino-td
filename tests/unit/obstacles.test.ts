@@ -33,14 +33,6 @@ describe('objects', () => {
       expect(canBuild(world, 'spear', tile)).toBe(free);
     }
   });
-
-  it('cover almost a fifth of the free tiles of Valley', () => {
-    const { map } = valleyLevel;
-    const free = map.width * map.height - pathTiles(map.path).size;
-    const share = (map.obstacles ?? []).flatMap(tilesOf).length / free;
-    expect(share).toBeGreaterThan(0.15);
-    expect(share).toBeLessThan(0.2);
-  });
 });
 
 describe.each(levels)('the objects of $name', ({ map }) => {
@@ -52,6 +44,13 @@ describe.each(levels)('the objects of $name', ({ map }) => {
     const tiles = obstacles.flatMap(tilesOf).map(tileKey);
     expect(new Set(tiles).size).toBe(tiles.length);
     expect(tiles.filter((tile) => !onMap.has(tile) || onPath.has(tile))).toEqual([]);
+  });
+
+  it('cover almost a fifth of the free tiles', () => {
+    const free = map.width * map.height - pathTiles(map.path).size;
+    const share = obstacles.flatMap(tilesOf).length / free;
+    expect(share).toBeGreaterThan(0.15);
+    expect(share).toBeLessThan(0.2);
   });
 
   it('hide no more than a quarter of any other tile from the camera', () => {
