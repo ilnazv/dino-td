@@ -7,7 +7,7 @@ import {
   playableArea,
   roadsOut,
   villageArea,
-} from '../../src/render/jungleLayout';
+} from '../../src/render/themes/jungle/jungleLayout';
 
 const { width, height } = valley;
 

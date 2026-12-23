@@ -15,7 +15,7 @@ const MAX_FRAME_SECONDS = 0.25;
 
 const level = valleyLevel;
 const host = getElement('game', HTMLElement);
-const view: Renderer = new GameView(host, level.map);
+const view: Renderer = new GameView(host, level);
 const session = new GameSession(level, Date.now());
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;

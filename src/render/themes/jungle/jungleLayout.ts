@@ -1,6 +1,6 @@
-import { type PathPoint, pathLength, pointAt } from '../sim/path';
-import { createRng } from '../sim/rng';
-import type { MapDef, Vec2 } from '../sim/types';
+import { type PathPoint, pathLength, pointAt } from '../../../sim/path';
+import { createRng } from '../../../sim/rng';
+import type { MapDef, Vec2 } from '../../../sim/types';
 
 export type PlantKind = 'broad' | 'tall' | 'palm' | 'bush' | 'fern' | 'rock';
 

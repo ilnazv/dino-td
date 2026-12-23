@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { pathTiles, tileKey } from '../sim/path';
 import type { MapDef } from '../sim/types';
+import type { GroundColors } from './themes/look';
 
 /** From the point the game's camera looks at to the camera. Only its direction shows. */
 export const GAME_CAMERA_OFFSET = new Vector3(20, 20, 20);
@@ -27,7 +28,7 @@ export interface Stage {
 }
 
 /** The ground, sky and light that the game and the Playground share, so both look the same. */
-export function createStage(canvas: HTMLCanvasElement, map: MapDef): Stage {
+export function createStage(canvas: HTMLCanvasElement, map: MapDef, colors: GroundColors): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: hasGraphicsCard() });
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
@@ -36,7 +37,7 @@ export function createStage(canvas: HTMLCanvasElement, map: MapDef): Stage {
   scene.add(
     new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity),
     createSun(centre),
-    createGround(map),
+    createGround(map, colors),
   );
   return { renderer, scene, centre };
 }
@@ -74,7 +75,7 @@ export function bakeLight(surface: Color, normal: Vector3): Color {
   return light.multiply(surface).multiplyScalar(1 / Math.PI);
 }
 
-function createGround(map: MapDef): InstancedMesh {
+function createGround(map: MapDef, colors: GroundColors): InstancedMesh {
   const height = 0.4;
   const tiles = new InstancedMesh(
     new BoxGeometry(1, height, 1),
@@ -82,8 +83,8 @@ function createGround(map: MapDef): InstancedMesh {
     map.width * map.height,
   );
   const onPath = pathTiles(map.path);
-  const grass = [new Color(0x7fae5a), new Color(0x76a452)] as const;
-  const dirt = new Color(0xcfa871);
+  const grass = [new Color(colors.grass[0]), new Color(colors.grass[1])] as const;
+  const dirt = new Color(colors.path);
   const matrix = new Matrix4();
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
