@@ -31,7 +31,8 @@ describe("a tower's numbers", () => {
     applyCommand(world, { type: 'startWave' });
     for (let i = 0; i < 2000 && world.shots.length === 0; i++) stepWorld(world);
 
-    const { to } = world.shots[0] ?? { to: tile };
+    const { to, duration } = world.shots[0] ?? { to: tile, duration: 0 };
+    for (let i = 0; i < duration; i++) stepWorld(world);
     const distance = Math.hypot(to.x - tile.x, to.y - tile.y);
     expect(world.enemies[0]?.health).toBeLessThan(compy.health);
     expect(distance).toBeGreaterThan(spearThrower.range);

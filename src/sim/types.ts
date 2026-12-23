@@ -26,12 +26,12 @@ export interface EnemyDef {
   readonly livesLost: number;
 }
 
-/** Hits one enemy at once. The shot it fires is only there to be seen. */
+/** Shoots at one enemy, and hits it when the shot lands, wherever it is by then. */
 export interface DirectAttack {
   readonly kind: 'direct';
   readonly damage: number;
   readonly shotsPerSecond: number;
-  /** Seconds the shot is seen flying, whatever the distance. */
+  /** Seconds the shot is in the air, whatever the distance. */
   readonly flightTime: number;
 }
 

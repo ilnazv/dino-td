@@ -154,11 +154,8 @@ export class SpearFlight implements Effect {
 
 export const spearLook: TowerLook = {
   create: () => new SpearThrower(),
-  launch: (effects, { from, to, duration, follow, onLand }) => {
-    const onHit = (at: Vector3) => {
-      effects.add(new Burst(at));
-      onLand?.();
-    };
+  launch: (effects, { from, to, duration, follow }) => {
+    const onHit = (at: Vector3) => effects.add(new Burst(at));
     effects.add(new SpearFlight({ from, to, duration, follow, onHit }));
   },
 };

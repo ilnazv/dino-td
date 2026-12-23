@@ -155,13 +155,16 @@ export class FlatView implements Renderer {
   }
 
   /** A dot on its way. A shot with a splash also shows the ground it will hit. */
-  private drawShots({ shots }: WorldView, blend: number): void {
-    for (const { def, from, to, age, duration, splash } of shots) {
+  private drawShots({ level, shots, enemies }: WorldView, blend: number): void {
+    for (const { def, from, to, targetId, age, duration, splashRadius } of shots) {
+      // Without a splash it hits its target wherever that is, so it heads there.
+      const target = splashRadius === null && enemies.find(({ id }) => id === targetId);
+      const end = target ? pointAt(level.map.path, target.distance) : to;
       // Between the previous step and the latest, like the dinos.
       const flown = Math.min(1, Math.max(0, age - 1 + blend) / duration);
-      const at = { x: from.x + (to.x - from.x) * flown, y: from.y + (to.y - from.y) * flown };
-      if (splash) {
-        this.drawCircle(to, splash.radius, '#00000018');
+      const at = { x: from.x + (end.x - from.x) * flown, y: from.y + (end.y - from.y) * flown };
+      if (splashRadius !== null) {
+        this.drawCircle(to, splashRadius, '#00000018');
         this.stroke(colorOf(def.id), 0.04);
       }
       // A trail back to the tower shows who is shooting.
@@ -169,7 +172,7 @@ export class FlatView implements Renderer {
       this.context.moveTo(from.x, from.y);
       this.context.lineTo(at.x, at.y);
       this.stroke('#ffffff', 0.03);
-      this.drawCircle(at, splash ? 0.16 : 0.1, colorOf(def.id));
+      this.drawCircle(at, splashRadius === null ? 0.1 : 0.16, colorOf(def.id));
       this.stroke('#ffffff', 0.04);
     }
   }

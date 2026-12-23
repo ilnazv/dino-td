@@ -32,6 +32,13 @@ function start(level: LevelDef, tiles: readonly Vec2[]): World {
   return world;
 }
 
+function stepTimes(world: World, steps: number): void {
+  for (let i = 0; i < steps; i++) stepWorld(world);
+}
+
+/** The step a spear is thrown in, and those it takes to arrive. */
+const UNTIL_FIRST_HIT = 10;
+
 function stepUntil(world: World, done: () => boolean): void {
   for (let i = 0; i < 100_000 && !done(); i++) stepWorld(world);
   expect(done()).toBe(true);
@@ -40,9 +47,9 @@ function stepUntil(world: World, done: () => boolean): void {
 describe('spear throwers', () => {
   it('hit an enemy in range twice a second', () => {
     const world = start(straight({ ...raptor, speed: 0.1 }), [{ x: 0, y: 1 }]);
-    stepWorld(world);
+    stepTimes(world, UNTIL_FIRST_HIT);
     const health = [0, 29, 1, 30].map((steps) => {
-      for (let i = 0; i < steps; i++) stepWorld(world);
+      stepTimes(world, steps);
       return world.enemies[0]?.health;
     });
     expect(health).toEqual([40, 40, 30, 20]);
@@ -51,7 +58,7 @@ describe('spear throwers', () => {
   it('do not hit enemies out of range', () => {
     const world = start(straight(raptor), [{ x: 10, y: 1 }]);
     const reach = Math.sqrt(spearThrower.range ** 2 - 1);
-    stepUntil(world, () => (world.enemies[0]?.health ?? raptor.health) < raptor.health);
+    stepUntil(world, () => world.shots.length > 0);
     const distance = world.enemies[0]?.distance ?? 0;
     expect(distance).toBeGreaterThanOrEqual(10 - reach);
     expect(distance).toBeLessThan(10 - reach + 0.1);
@@ -69,17 +76,17 @@ describe('spear throwers', () => {
 
   it('lose armor from each hit, and never heal', () => {
     const tank = start(straight(triceratops), [{ x: 0, y: 1 }]);
-    stepWorld(tank);
+    stepTimes(tank, UNTIL_FIRST_HIT);
     expect(tank.enemies[0]?.health).toBe(triceratops.health - 2);
 
     const wall = start(straight({ ...triceratops, armor: 99 }), [{ x: 0, y: 1 }]);
-    stepWorld(wall);
+    stepTimes(wall, UNTIL_FIRST_HIT);
     expect(wall.enemies[0]?.health).toBe(triceratops.health);
   });
 
   it('do not attack while the game is paused', () => {
     const world = start(straight(raptor), [{ x: 0, y: 1 }]);
-    stepWorld(world);
+    stepTimes(world, UNTIL_FIRST_HIT);
     applyCommand(world, { type: 'togglePause' });
     for (let i = 0; i < 120; i++) stepWorld(world);
     expect(world.enemies[0]?.health).toBe(raptor.health - spearThrower.attack.damage);
@@ -102,7 +109,8 @@ describe('shots', () => {
         from: { x: 0, y: 1 },
         to,
         targetId: 1,
-        harm: 10,
+        damage: 10,
+        splashRadius: null,
         age: 0,
         duration: 9,
       },
@@ -127,36 +135,25 @@ describe('shots', () => {
     expect(world.shots).toMatchObject([{ id: 1, age: 4 }]);
   });
 
-  it('keep flying after their target is defeated', () => {
-    const world = start(straight({ ...compy, health: 10 }, 2), [{ x: 0, y: 1 }]);
-    stepWorld(world);
+  it('keep flying after their target is gone, also when that ends the wave', () => {
+    // Fast enough to leave the path while the spear is in the air.
+    const world = start(straight({ ...compy, speed: 30 }), [{ x: 19, y: 1 }]);
+    stepUntil(world, () => world.shots.length > 0);
+    stepUntil(world, () => world.status !== 'wave');
     expect(world.enemies).toEqual([]);
-    stepWorld(world);
-    expect(world.shots).toMatchObject([{ id: 1, age: 1 }]);
-  });
-
-  it('can still be seen when they end the wave', () => {
-    // The dino reaches the second tower, which defeats it, while the first one's shot is flying.
-    const world = start(straight({ ...compy, speed: 6 }), [
-      { x: 2, y: 1 },
-      { x: 2, y: 2 },
-    ]);
-    stepWorld(world);
-    expect(world.shots).toHaveLength(1);
-    for (let i = 0; i < 9 && world.status === 'wave'; i++) stepWorld(world);
-    expect(world.status).toBe('won');
-    expect(world.shots).toMatchObject([{ id: 1 }, { id: 2, age: 0 }]);
+    expect(world.shots).toMatchObject([{ id: 1 }]);
+    expect(world.shots[0]?.age).toBeLessThan(world.shots[0]?.duration ?? 0);
   });
 });
 
 describe('defeated dinos', () => {
   it('disappear, pay their reward once and cost no lives', () => {
-    // Two towers strike the last blow in the same step.
-    const world = start(straight({ ...compy, health: 10 }), [
+    // The spears of two towers land in the same step, and it takes both to defeat it.
+    const world = start(straight({ ...compy, health: 15 }), [
       { x: 0, y: 1 },
       { x: 1, y: 1 },
     ]);
-    stepWorld(world);
+    stepTimes(world, UNTIL_FIRST_HIT);
     expect(world).toMatchObject({
       status: 'won',
       enemies: [],

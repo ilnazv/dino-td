@@ -7,14 +7,12 @@ import type { TowerModel } from '../tower';
 export interface Launch {
   readonly from: Vec2;
   readonly to: Vec2;
-  /** Seconds from firing to landing. */
+  /** Seconds until it lands. */
   readonly duration: number;
   /** Tiles around the landing point that are hit, or 0 if it only hits its target. */
   readonly splashRadius: number;
   /** Where the target is now, or null once it is gone. */
   readonly follow: () => Vec2 | null;
-  /** Every look calls this when its shot arrives. */
-  readonly onLand?: (() => void) | undefined;
 }
 
 /** The direction from one tile to another, in radians: 0 is +x, a quarter turn is +y. */

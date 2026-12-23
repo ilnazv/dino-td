@@ -162,7 +162,8 @@ describe('selling a tower', () => {
     const world = createWorld({ ...valleyLevel, approach: 0, waves }, 1);
     build(world, { x: 0, y: 1 });
     applyCommand(world, { type: 'startWave' });
-    stepWorld(world);
+    // Long enough for the first spear to land.
+    for (let i = 0; i < 10; i++) stepWorld(world);
     const health = raptor.health - spearThrower.attack.damage;
     expect(world.enemies[0]?.health).toBe(health);
     sell(world, 1);

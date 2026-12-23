@@ -39,24 +39,13 @@ and other numbers are in [game-design.md](game-design.md).
 - Each level names a theme, such as the jungle with its village, or a plain one for a theme with no look
 - A flat renderer for developers, without Three.js, at `/?renderer=2d`; the built game leaves it out
 - The simulation reports what happened as events, and the renderer draws every shot from them
+- Spears do their damage when they arrive, and towers leave alone the dinos that spears in the air will defeat
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: ready for more content
-
-Prepares the code for more levels, dinos, towers, upgrades, perks and worlds, for games that run without
-being drawn, and for more than one renderer. Built before the Playground items below. Unless an item says
-otherwise, the game plays and looks exactly as before.
-
-### 16. Damage on impact
-
-- [ ] A spear does its damage when it arrives, not when it is thrown. It still never misses.
-- [ ] Towers do not aim at dinos that spears already in the air will defeat.
-- [ ] `npm run balance` gives the same wins as before, and nearly the same lives left.
 
 ## Next: Playground
 

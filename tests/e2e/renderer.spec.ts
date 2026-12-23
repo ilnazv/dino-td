@@ -186,3 +186,65 @@ test('every shot is drawn when each picture covers many steps', async ({ page })
   expect(shots.fired).toBeGreaterThan(5);
   expect(shots.drawn).toBe(shots.fired);
 });
+
+test('a drawn spear arrives in the frame that shows its hit', async ({ page }) => {
+  await page.route('**/empty', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><link rel="icon" href="data:,"><div id="host" style="width: 320px; height: 180px"></div>',
+    }),
+  );
+  await page.goto('/empty');
+
+  const frames = await page.evaluate(async () => {
+    const load = (path: string) => import(path);
+    const view = '/src/render/view.ts';
+    const { GameView } = (await load(view)) as typeof import('../../src/render/view');
+    const effect = (await load(
+      '/src/render/effects.ts',
+    )) as typeof import('../../src/render/effects');
+    const { GameSession } = (await load(
+      '/src/sim/session.ts',
+    )) as typeof import('../../src/sim/session');
+    const levels = (await load('/src/data/levels.ts')) as typeof import('../../src/data/levels');
+
+    const level = { ...levels.valleyLevel, startingMoney: 1000 };
+    const session = new GameSession(level, 1);
+    for (const tile of [
+      { x: 3, y: 4 },
+      { x: 5, y: 4 },
+      { x: 8, y: 4 },
+    ]) {
+      session.apply({ type: 'buildTower', tower: 'spear', tile });
+    }
+    session.apply({ type: 'startWave' });
+
+    const game = new GameView(document.getElementById('host') as HTMLElement, level);
+    const { effects } = game as unknown as { effects: { add: (added: object) => void } };
+    let bursts = 0;
+    const add = effects.add.bind(effects);
+    effects.add = (added) => {
+      // Only spears burst with only spear throwers about.
+      if (added instanceof effect.Burst) bursts++;
+      add(added);
+    };
+    const pointing = { hovered: null, selected: null, picked: null };
+    const seen: { hits: number; bursts: number }[] = [];
+    // Uneven frames, both shorter and longer than a step, as a busy screen gives.
+    const lengths = [0.0071, 0.0163, 0.0312, 0.0119];
+    for (let frame = 0; session.world.status === 'wave'; frame++) {
+      const seconds = lengths[frame % lengths.length] ?? 0;
+      const events = session.advance(seconds);
+      bursts = 0;
+      game.render(session.world, session.blend, seconds, pointing, events);
+      const hits = events.filter(({ type }) => type === 'dinoHit').length;
+      // The wave's last frame can end it with spears still in the air.
+      if (session.world.status === 'wave') seen.push({ hits, bursts });
+    }
+    game.dispose();
+    return seen;
+  });
+
+  expect(frames.filter(({ hits }) => hits > 0).length).toBeGreaterThan(5);
+  expect(frames.map(({ bursts }) => bursts)).toEqual(frames.map(({ hits }) => hits));
+});

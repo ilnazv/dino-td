@@ -58,7 +58,6 @@ class Pellet implements Effect {
     this.model.position.lerpVectors(this.start, this.end, progress);
     if (progress < 1) return true;
     this.effects.add(new Burst(this.end));
-    this.shot.onLand?.();
     return false;
   }
 }

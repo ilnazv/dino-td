@@ -155,17 +155,17 @@ export class StoneFlight implements Effect {
 
 export const catapultLook: TowerLook = {
   create: () => new Catapult(),
-  launch: (effects, { from, to, duration, splashRadius, onLand }) => {
+  launch: (effects, { from, to, duration, splashRadius }) => {
     effects.add(
       new StoneFlight({
         start: releasePoint(from, headingTo(from, to)),
         to,
         delay: RELEASE_SECONDS,
-        duration: duration - RELEASE_SECONDS,
+        // A frame that comes late leaves less time than the arm takes to swing.
+        duration: Math.max(0.01, duration - RELEASE_SECONDS),
         onHit: (at) => {
           effects.add(new DustCloud(at, splashRadius));
           effects.add(new Burst(at, stoneChips));
-          onLand?.();
         },
       }),
     );

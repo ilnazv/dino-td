@@ -4,30 +4,30 @@ step 0: build spear at 3,4: done
 step 303: wave 1 ended, lives 20, money 18
 step 590: sell at 6,4: done
 step 591: build tar at 3,3: done
-step 600: fingerprint cd281b6e
-step 1188: wave 2 ended, lives 20, money 49
-step 1200: fingerprint e6f0d30e
+step 600: fingerprint 94c76a86
+step 1197: wave 2 ended, lives 20, money 49
+step 1200: fingerprint 18392109
 step 1500: build spear at 5,4: done
-step 1626: wave 3 ended, lives 20, money 23
-step 1800: fingerprint 286070a6
+step 1644: wave 3 ended, lives 20, money 23
+step 1800: fingerprint 1821cca4
 step 1900: sell at 3,3: done
 step 1900: sell at 3,4: done
 step 1901: build catapult at 6,4: done
-step 2400: fingerprint b643f793
-step 2613: wave 4 ended, lives 18, money 42
-step 3000: fingerprint efb884d0
+step 2400: fingerprint 6bfa0e43
+step 2631: wave 4 ended, lives 18, money 42
+step 3000: fingerprint 9813bff5
 step 3000: build spear at 8,4: ignored
-step 3600: fingerprint 09c5adde
+step 3600: fingerprint 7298be7b
 step 4000: sell at 5,4: done
-step 4023: wave 5 ended, lives 15, money 95
-step 4200: fingerprint 603cf5df
+step 4041: wave 5 ended, lives 15, money 95
+step 4200: fingerprint 9b78e523
 step 4300: build catapult at 7,4: ignored
-step 4800: fingerprint 162d04d6
-step 5020: wave 6 ended, lives 7, money 113
-step 5400: fingerprint 831fd583
-step 6000: fingerprint 5f179dae
+step 4800: fingerprint 4131c0bb
+step 5038: wave 6 ended, lives 7, money 113
+step 5400: fingerprint 01775db5
+step 6000: fingerprint d3fa72ab
 step 6000: sell at 6,4: done
-step 6527: wave 7 ended, lives 0, money 183
+step 6545: wave 7 ended, lives 0, money 183
 result: lost, wave 7, lives 0, money 183
-steps: 6527
-fingerprint: defae758
+steps: 6545
+fingerprint: 431057e1

@@ -73,27 +73,20 @@ function colors(model: Object3D | undefined): number[] {
 }
 
 describe('a herd', () => {
-  it('keeps a dino walking until the spear that defeated it lands, and then lets it fall', () => {
+  it('lets a dino fall in the step in which the spear that defeats it lands', () => {
     const { world, herd, effects } = start({ ...spearThrower, range: 1.02 });
     const draw = () => {
-      herd.update(world, 1, FRAME);
-      if (world.shots.some(({ age }) => age === 0)) herd.spearThrown(1, 10);
-      herd.settle(world);
-    };
-    while (world.shots.length === 0 && world.status !== 'won') {
       stepWorld(world);
-      draw();
-    }
-    expect(world.enemies).toEqual([]);
-    const thrownAt = herd.positionOf(1);
-    expect(thrownAt).not.toBeNull();
-    herd.update(world, 1, 0.1);
-    herd.settle(world);
-    expect(herd.positionOf(1)?.x).toBeGreaterThan((thrownAt?.x ?? 0) + 0.1);
+      herd.update(world, 1, FRAME);
+    };
+    while (world.shots.length === 0 && world.status !== 'won') draw();
+    const thrownAt = herd.positionOf(1)?.x ?? 0;
+    // It walks on while the spear is in the air.
+    for (let i = 1; i < (world.shots[0]?.duration ?? 0); i++) draw();
+    expect(herd.positionOf(1)?.x).toBeGreaterThan(thrownAt + 0.1);
     expect(effects.model.children).toHaveLength(0);
 
-    herd.spearLanded(1, 10);
-    herd.settle(world);
+    draw();
     expect(herd.positionOf(1)).toBeNull();
     expect(effects.model.children).toHaveLength(1);
   });
@@ -106,7 +99,6 @@ describe('a herd', () => {
     while (world.enemies.length > 0 || world.wave === 0 || world.waveStep === 0) {
       stepWorld(world);
       herd.update(world, 1, FRAME);
-      herd.settle(world);
     }
     expect(herd.positionOf(1)).toBeNull();
     expect(effects.model.children).toHaveLength(1);
@@ -118,18 +110,15 @@ describe('a herd', () => {
     const [enemy] = world.enemies;
     if (!enemy) throw new Error('No dino came in');
     herd.update(world, 1, FRAME);
-    herd.settle(world);
     const clean = colors(herd.model);
     enemy.slowPercent = 40;
     herd.update(world, 1, FRAME);
-    herd.settle(world);
     const tarred = colors(herd.model.children[0]);
     expect(clean).not.toEqual(expect.arrayContaining(tarred));
 
     enemy.health = 0;
     world.enemies = [];
     herd.update(world, 1, FRAME);
-    herd.settle(world);
     effects.update(0.3);
     const fallen = effects.model.children.find((child) => colors(child).length === tarred.length);
     expect(colors(fallen)).toEqual(tarred);
@@ -140,7 +129,6 @@ describe('a herd', () => {
     for (let i = 0; i < 600; i++) {
       stepWorld(world);
       herd.update(world, 1, FRAME);
-      herd.settle(world);
     }
     expect(world.lives).toBe(valleyLevel.startingLives - compy.livesLost);
     expect(herd.positionOf(1)).toBeNull();
