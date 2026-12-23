@@ -4,7 +4,7 @@ import type { CatapultDef, SpearDef } from './types';
 import type { Enemy, Shot, Splash, Tower, World } from './world';
 
 /** How long a spear is seen flying. */
-const SPEAR_SECONDS = 0.15;
+export const SPEAR_SECONDS = 0.15;
 /** How long a splash is seen after landing. */
 const SPLASH_SECONDS = 0.25;
 
@@ -66,13 +66,13 @@ function takeAim(world: World, tower: Tower, shotsPerSecond: number): Enemy | nu
   return target;
 }
 
-/** The living enemy in range that is furthest along the path. */
-function findTarget(world: World, tower: Tower): Enemy | null {
+/** The living enemy within `reach`, normally the tower's range, that is furthest along the path. */
+export function findTarget(world: World, tower: Tower, reach = tower.def.range): Enemy | null {
   let target: Enemy | null = null;
   for (const enemy of world.enemies) {
     if (enemy.health <= 0 || (target && enemy.distance <= target.distance)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
-    if (Math.hypot(x - tower.tile.x, y - tower.tile.y) <= tower.def.range) target = enemy;
+    if (Math.hypot(x - tower.tile.x, y - tower.tile.y) <= reach) target = enemy;
   }
   return target;
 }
@@ -93,6 +93,7 @@ function addShot(
     id: world.nextShotId++,
     from: tower.tile,
     to: { x, y },
+    targetId: target.id,
     age: 0,
     duration: toSteps(seconds),
     splash,

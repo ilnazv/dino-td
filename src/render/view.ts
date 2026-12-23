@@ -1,7 +1,6 @@
 import {
   type BufferGeometry,
   CircleGeometry,
-  type Group,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -14,19 +13,26 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
+import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, towerAt, type World } from '../sim/world';
+import { canBuild, type Shot, type Tower, towerAt, type World } from '../sim/world';
 import { DinoModel } from './dino';
+import { Burst, Effects } from './effects';
 import { HealthBar } from './healthBar';
-import { createShot, placeShot } from './shot';
+import { createStone, placeStone } from './shot';
+import { SpearFlight } from './spear';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
-import { createTower } from './tower';
+import { createTower, type TowerModel } from './tower';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 3;
+
+/** Towers turn towards dinos this many tiles outside their range, to face them in time. */
+const LOOK_AHEAD = 1.5;
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -58,8 +64,11 @@ export class GameView {
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
   private readonly dinos = new Map<number, Dino>();
-  private readonly shots = new Map<number, Mesh>();
-  private readonly towers = new Map<number, Group>();
+  private readonly stones = new Map<number, Mesh>();
+  private readonly towers = new Map<number, TowerModel>();
+  private readonly effects = new Effects();
+  /** Shots up to this id have been seen leaving their tower. */
+  private lastShotId = 0;
   private readonly canvas: HTMLCanvasElement;
   private readonly map: MapDef;
 
@@ -74,6 +83,7 @@ export class GameView {
     this.camera.far = 100;
 
     this.scene.add(this.hoverMarker, this.selectionMarker, this.rangeMarker);
+    this.scene.add(this.effects.model);
 
     this.placeCamera();
     this.resize();
@@ -109,24 +119,34 @@ export class GameView {
   /** Like `tileAt`, but a tower counts as its own tile even where it covers the ground behind it. */
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
-    const tower = this.raycaster.intersectObjects([...this.towers.values()])[0]?.object.parent;
-    if (tower) return { x: tower.position.x, y: tower.position.z };
+    const models = [...this.towers.values()].map(({ model }) => model);
+    let part = this.raycaster.intersectObjects(models)[0]?.object;
+    while (part?.parent && part.parent !== this.scene) part = part.parent;
+    if (part) return { x: part.position.x, y: part.position.z };
     return this.tileAt(clientX, clientY);
   }
 
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     for (const id of this.dinos.keys()) this.removeDino(id);
-    for (const id of this.shots.keys()) this.removeShot(id);
-    for (const tower of this.towers.values()) this.scene.remove(tower);
+    for (const id of this.stones.keys()) this.removeStone(id);
+    for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
+    this.effects.clear();
+    this.lastShotId = 0;
   }
 
-  /** `blend` is how far real time has moved from the previous step (0) to the latest one (1). */
-  render(world: World, blend: number, pointing: Pointing): void {
+  /**
+   * `blend` is how far real time has moved from the previous step (0) to the latest one (1), and
+   * `elapsed` is the real time since the last call, in seconds.
+   */
+  render(world: World, blend: number, elapsed: number, pointing: Pointing): void {
+    // Steps stop between waves, but towers and effects finish what they were doing.
+    const seconds = world.paused ? 0 : elapsed;
     this.updateMarkers(world, pointing);
-    this.updateTowers(world);
+    this.updateTowers(world, seconds);
     this.updateDinos(world, blend);
+    this.effects.update(seconds);
     this.updateShots(world, blend);
     this.renderer.render(this.scene, this.camera);
   }
@@ -156,21 +176,32 @@ export class GameView {
     this.rangeMarker.material.color.set(color);
   }
 
-  private updateTowers(world: World): void {
+  private updateTowers(world: World, seconds: number): void {
     const standing = new Set<number>();
-    for (const { id, def, tile } of world.towers) {
+    for (const tower of world.towers) {
+      const { id, def, tile } = tower;
       standing.add(id);
-      if (this.towers.has(id)) continue;
-      const tower = createTower(def.kind);
-      tower.position.set(tile.x, 0, tile.y);
-      this.towers.set(id, tower);
-      this.scene.add(tower);
+      let drawn = this.towers.get(id);
+      if (!drawn) {
+        drawn = createTower(def.kind);
+        drawn.model.position.set(tile.x, 0, tile.y);
+        this.towers.set(id, drawn);
+        this.scene.add(drawn.model);
+      }
+      drawn.update(this.headingToTarget(world, tower), seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
-      this.scene.remove(tower);
+      this.scene.remove(tower.model);
       this.towers.delete(id);
     }
+  }
+
+  /** The way to the dino a tower will attack, or else to one that is about to come in range. */
+  private headingToTarget(world: World, tower: Tower): number | null {
+    const target =
+      findTarget(world, tower) ?? findTarget(world, tower, tower.def.range + LOOK_AHEAD);
+    return target && headingTo(tower.tile, pointAt(this.map.path, target.distance));
   }
 
   private updateDinos(world: World, blend: number): void {
@@ -207,24 +238,48 @@ export class GameView {
   private updateShots(world: World, blend: number): void {
     const flying = new Set<number>();
     for (const shot of world.shots) {
-      flying.add(shot.id);
-      let mesh = this.shots.get(shot.id);
-      if (!mesh) {
-        mesh = createShot(shot);
-        this.shots.set(shot.id, mesh);
-        this.scene.add(mesh);
+      if (shot.id > this.lastShotId) {
+        this.lastShotId = shot.id;
+        this.fire(world, shot);
       }
-      placeShot(mesh, shot, blend);
+      if (!shot.splash) continue;
+      flying.add(shot.id);
+      let stone = this.stones.get(shot.id);
+      if (!stone) {
+        stone = createStone();
+        this.stones.set(shot.id, stone);
+        this.scene.add(stone);
+      }
+      placeStone(stone, shot, shot.splash, blend);
     }
-    for (const id of this.shots.keys()) {
-      if (!flying.has(id)) this.removeShot(id);
+    for (const id of this.stones.keys()) {
+      if (!flying.has(id)) this.removeStone(id);
     }
   }
 
-  private removeShot(id: number): void {
-    const mesh = this.shots.get(id);
-    if (mesh) this.scene.remove(mesh);
-    this.shots.delete(id);
+  /** Shows a tower attacking, and sends its spear on its way. */
+  private fire(world: World, { from, to, targetId, duration, splash }: Shot): void {
+    const tower = towerAt(world, from);
+    if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
+    if (splash) return;
+    this.effects.add(
+      new SpearFlight({
+        from,
+        to,
+        duration: duration * STEP_SECONDS,
+        follow: () => {
+          const at = this.dinos.get(targetId)?.body.model.position;
+          return at ? { x: at.x, y: at.z } : null;
+        },
+        onHit: (at) => this.effects.add(new Burst(at)),
+      }),
+    );
+  }
+
+  private removeStone(id: number): void {
+    const stone = this.stones.get(id);
+    if (stone) this.scene.remove(stone);
+    this.stones.delete(id);
   }
 
   private placeCamera(): void {
@@ -246,6 +301,10 @@ export class GameView {
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
   }
+}
+
+function headingTo(from: Vec2, to: Vec2): number {
+  return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

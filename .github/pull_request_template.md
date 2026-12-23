@@ -2,6 +2,10 @@
 
 <!-- One or two sentences, from the player's or developer's point of view. -->
 
+## Screenshots
+
+<!-- For visual changes: a few screenshots, or a GIF if it moves. Otherwise delete this section. -->
+
 ## Acceptance criteria
 
 <!-- Copy from docs/roadmap.md. Tick only what you have checked. -->
@@ -20,4 +24,4 @@
 - [ ] For rendering, input or UI: `npm run test:e2e` passes and the game was looked at
 - [ ] Docs match the change
 
-<!-- Over 300 changed lines, not counting tests, docs and lock files? Split it, or explain why not. -->
+<!-- Over 600 changed lines, not counting tests, docs and lock files? Split it, or explain why not. -->

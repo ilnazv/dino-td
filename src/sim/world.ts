@@ -45,6 +45,8 @@ export interface Shot {
   readonly from: Vec2;
   /** Where the target was when the shot was fired. */
   readonly to: Vec2;
+  /** The enemy it was aimed at, which may be gone by now. */
+  readonly targetId: number;
   /** Steps since it was fired. */
   age: number;
   /** Steps it takes to arrive. */

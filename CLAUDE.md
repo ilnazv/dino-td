@@ -50,7 +50,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 
 ## Pull requests
 
-- Keep each PR small: one behavior that a reviewer can check in a few minutes. Aim for under 300
+- Keep each PR small: one behavior that a reviewer can check in a few minutes. Aim for under 600
   changed lines, not counting tests, docs and lock files.
 - Before starting a task that will not fit, split it into PRs in `docs/roadmap.md`, each with
   acceptance criteria, and get the split approved.
@@ -59,6 +59,9 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - Each PR leaves the game working and does not mix in unrelated changes. Note those for later.
 - Build one PR at a time. If the work outgrows its PR, stop and propose a new split.
 - Fill in `.github/pull_request_template.md`, with steps to check each criterion.
+- When a PR changes how something looks, show it in the description: a few screenshots, or a GIF if it
+  moves. Upload them with `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit
+  them.
 - GitHub always runs `npm run check`. It skips the browser tests when only docs, `.claude/`, `scripts/` or
   unit tests changed; the list is in `.github/workflows/ci.yml`.
 
