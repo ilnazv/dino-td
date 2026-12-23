@@ -8,7 +8,7 @@ import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { HealthBar } from './healthBar';
-import type { RoadEnd } from './themes/look';
+import type { DinoChoice, RoadEnd } from './themes/look';
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -35,13 +35,21 @@ export class Herd {
   private readonly effects: Effects;
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
+  private readonly looks: DinoChoice;
 
-  /** `facing` is the camera's rotation, for the health bars. */
-  constructor(path: readonly Vec2[], effects: Effects, facing: Quaternion, roadEnd: RoadEnd) {
+  /** `facing` is the camera's rotation, for the health bars. `looks` is the theme's choice. */
+  constructor(
+    path: readonly Vec2[],
+    effects: Effects,
+    facing: Quaternion,
+    roadEnd: RoadEnd,
+    looks: DinoChoice = {},
+  ) {
     this.path = path;
     this.effects = effects;
     this.facing = facing;
     this.roadEnd = roadEnd;
+    this.looks = looks;
   }
 
   /**
@@ -93,10 +101,11 @@ export class Herd {
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
+    const body = new DinoModel(id, this.looks[id]);
     const dino: Dino = {
       enemy,
-      body: new DinoModel(id),
-      bar: new HealthBar(id, this.facing),
+      body,
+      bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
       distance: 0,
       health: dinoStats(world, enemy).health,

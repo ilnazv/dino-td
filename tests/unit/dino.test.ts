@@ -2,12 +2,14 @@ import { Mesh, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { enemies } from '../../src/data/enemies';
 import { DinoModel } from '../../src/render/dino';
-import { dinoLook } from '../../src/render/dinos';
+import { dinoLook, dinoLooks } from '../../src/render/dinos';
 import type { Leg } from '../../src/render/dinos/look';
 
 const STEP = 0.005;
-/** One in the data, or one that has no look of its own. */
-const ids = [...enemies.map(({ id }) => id), 'unicorn'];
+/** Every look of those in the data, and of one that has none. */
+const all = [...enemies.map(({ id }) => id), 'unicorn'].flatMap((id) =>
+  dinoLooks(id).map(({ name }) => ({ id, name })),
+);
 
 /** Moves a dino to where it is after walking some distance along +x. */
 function walkTo(dino: DinoModel, distance: number): void {
@@ -16,7 +18,7 @@ function walkTo(dino: DinoModel, distance: number): void {
   dino.model.updateMatrixWorld(true);
 }
 
-const legsOf = (id: string) => dinoLook(id).build().legs;
+const legsOf = (id: string, name: string) => dinoLook(id, name).build().legs;
 const partsOf = (dino: DinoModel, name: string) => dino.model.getObjectsByProperty('name', name);
 
 /** Where the tips of its toes are in the scene. */
@@ -41,10 +43,10 @@ function meshIn(part: { children: unknown[] } | undefined): Mesh {
   return mesh;
 }
 
-describe.each(ids)('a walking %s', (id) => {
+describe.each(all)('a walking $id, $name', ({ id, name }) => {
   test('lifts every foot, and never slides one that is on the ground', () => {
-    const dino = new DinoModel(id);
-    const legs = legsOf(id);
+    const dino = new DinoModel(id, name);
+    const legs = legsOf(id, name);
     walkTo(dino, 0);
     let before = toesOf(dino, legs);
     const lifted = new Set<number>();
@@ -71,9 +73,9 @@ describe.each(ids)('a walking %s', (id) => {
     ['walks', Number.POSITIVE_INFINITY],
     ['flinches', 0.06],
   ])('keeps its feet above the ground and on its legs as it %s', (_, sinceHit) => {
-    const dino = new DinoModel(id);
+    const dino = new DinoModel(id, name);
     dino.flinch(sinceHit);
-    const legs = legsOf(id);
+    const legs = legsOf(id, name);
     let lowest = 0;
     let widest = 0;
     for (let distance = 0; distance < 2; distance += 0.02) {
@@ -90,7 +92,7 @@ describe.each(ids)('a walking %s', (id) => {
   });
 
   test('bends its knees', () => {
-    const dino = new DinoModel(id);
+    const dino = new DinoModel(id, name);
     const bends: number[] = [];
     for (let distance = 0; distance < 2; distance += 0.02) {
       dino.walk(distance);

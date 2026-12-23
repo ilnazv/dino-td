@@ -12,6 +12,7 @@ export interface Pose {
   readonly neck?: number;
   readonly neckYaw?: number;
   readonly head?: number;
+  readonly headYaw?: number;
   readonly headRoll?: number;
   /** How far the mouth is open. */
   readonly jaw?: number;
@@ -34,21 +35,23 @@ export interface Walk {
   readonly pose: (cycles: number) => Pose;
 }
 
-const { PI, cos, max, sin } = Math;
+const { PI, cos, max, sin, tanh } = Math;
 
 /** Is 1 whenever `cycles` is whole, and -1 halfway between. */
 const wave = (cycles: number) => cos(2 * PI * cycles);
 /** The same a quarter of a cycle later. */
 const late = (cycles: number) => sin(2 * PI * cycles);
+/** Goes to one side, stays a moment and jerks to the other, as birds look around. */
+const glance = (cycles: number) => tanh(5 * late(cycles));
 /** Short bursts: 1 whenever `cycles` is whole, and mostly 0 in between. */
 const burst = (cycles: number, sharp = 8) => max(0, wave(cycles)) ** sharp;
 
 /** `middle` is whole when the first foot is right under the body, and half when the second is. */
 function twoLegs(
-  walk: Pick<Walk, 'reach' | 'planted' | 'lift'>,
+  walk: Pick<Walk, 'reach' | 'planted' | 'lift'> & Partial<Pick<Walk, 'lands'>>,
   pose: (middle: number) => Pose,
 ): Walk {
-  return { ...walk, lands: [0, 0.5], pose: (cycles) => pose(cycles - walk.planted / 2) };
+  return { lands: [0, 0.5], ...walk, pose: (cycles) => pose(cycles - walk.planted / 2) };
 }
 
 /** Quick little steps. The body stays level, and the head pumps like a hen's. */
@@ -62,6 +65,50 @@ export const scurry = twoLegs({ reach: 0.15, planted: 0.42, lift: 0.1 }, (m) => 
   arms: [0.2 * wave(2 * m), 0.2 * wave(2 * m + 0.3)],
   tail: (i) => [0.22 * late(m - i * 0.12), 0.08 * wave(2 * m - i * 0.15)],
 }));
+
+/** Bounces along on both feet, flapping its arms, with its tail whipping up and down. */
+export const hop = twoLegs(
+  {
+    reach: 0.17,
+    planted: 0.36,
+    lift: 0.2,
+    lands: [0, 0.07],
+  },
+  (m) => {
+    const air = 0.5 - 0.5 * wave(m);
+    return {
+      y: 0.24 * air ** 1.2 - 0.07,
+      pitch: 0.14 * late(m) - 0.05,
+      neck: -0.18 * wave(m - 0.1),
+      head: 0.12 * wave(m - 0.1),
+      jaw: 0.4 * burst(m / 2 - 0.25),
+      arms: [-0.9 * air, -0.9 * air],
+      tail: (i) => [0, 0.32 * wave(m - 0.12 - i * 0.12)],
+    };
+  },
+);
+
+/** Rocks from side to side and keeps looking around, chirping. */
+export const nosyWaddle = twoLegs(
+  {
+    reach: 0.16,
+    planted: 0.5,
+    lift: 0.13,
+  },
+  (m) => ({
+    y: 0.012 - 0.022 * wave(2 * m),
+    pitch: 0.1,
+    roll: 0.2 * wave(m),
+    yaw: 0.12 * late(m),
+    neckYaw: 0.4 * glance(m / 5),
+    headYaw: 0.45 * glance(m / 5 - 0.02),
+    headRoll: -0.2 * wave(m) + 0.25 * glance(m / 10),
+    head: -0.05,
+    jaw: 0.45 * burst(m / 5, 12) * (0.5 + 0.5 * wave(3 * m)),
+    arms: [0.15 * wave(m), -0.15 * wave(m)],
+    tail: (i) => [0.34 * late(m - i * 0.14), 0.1],
+  }),
+);
 
 /** Low and stretched out. The head stays locked on its prey, and the tail balances. */
 export const huntingSprint = twoLegs({ reach: 0.27, planted: 0.34, lift: 0.17 }, (m) => ({

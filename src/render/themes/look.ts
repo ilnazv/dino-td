@@ -21,6 +21,9 @@ export interface RoadEnd {
   reset(): void;
 }
 
+/** The name of the look that each kind of dino has, by the dino's id. */
+export type DinoChoice = Readonly<Record<string, string>>;
+
 /** How a world around a map looks. It is only for show: the rules know nothing about it. */
 export interface Theme {
   /** What shows where nothing else is drawn. */
@@ -30,5 +33,7 @@ export interface Theme {
   readonly createObstacle: (obstacle: ObstacleDef) => Object3D;
   /** What stands around the map. */
   readonly createScenery: (map: MapDef) => Object3D;
+  /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */
+  readonly dinos: DinoChoice;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;
 }

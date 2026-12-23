@@ -1,5 +1,5 @@
 import { dizzyFaint, skid, topple } from './defeats';
-import type { DinoLook } from './look';
+import type { DinoLooks } from './look';
 import { both, type Shape, theropod } from './theropod';
 import { huntingSprint } from './walks';
 
@@ -101,12 +101,14 @@ const tiger = () =>
     { sickle: true },
   );
 
-export const raptorLook: DinoLook = {
+const raptor = {
   scale: 1,
-  build: tiger,
-  walk: huntingSprint,
   defeats: [skid(0.33), dizzyFaint(0.31), topple(0.4)],
   halfWidth: 0.2,
   healthBar: { width: 0.75, above: 1.4 },
   raid: { favorite: 'wall', carriesOff: false },
-};
+} as const;
+
+export const raptorLooks: DinoLooks = [
+  { ...raptor, name: 'Tiger', build: tiger, walk: huntingSprint },
+];

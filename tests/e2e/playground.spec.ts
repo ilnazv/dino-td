@@ -56,6 +56,24 @@ test('the camera turns, zooms, survives a reload and returns to the game angle',
   await expect(page).not.toHaveURL(/turn=/);
 });
 
+test('each look of a dino can be shown, and stays after a reload', async ({ page }) => {
+  await page.goto('/playground.html?show=compy');
+  const looks = page.locator('#look-list button');
+  await expect(looks).toHaveText(['Sunny', 'Jungle chick', 'Gecko', 'Bandit']);
+  const pictures = new Set<string>();
+  for (const look of await looks.all()) {
+    await look.click();
+    await expect(look).toHaveAttribute('aria-pressed', 'true');
+    pictures.add((await picture(page)).toString('base64'));
+  }
+  expect(pictures.size).toBe(4);
+
+  await page.reload();
+  await expect(looks.last()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Catapult' }).click();
+  await expect(looks).toHaveCount(0);
+});
+
 test('a broken address still shows a model', async ({ page }) => {
   await page.goto('/playground.html?show=unicorn&turn=x&zoom=0');
   await expect(page.getByRole('button', { name: 'Compy' })).toHaveAttribute('aria-pressed', 'true');

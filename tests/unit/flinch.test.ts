@@ -4,6 +4,7 @@ import { compy, enemies, raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower } from '../../src/data/towers';
 import { DinoModel } from '../../src/render/dino';
+import { dinoLook } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
 import { HealthBar } from '../../src/render/healthBar';
 import { Herd } from '../../src/render/herd';
@@ -81,7 +82,7 @@ function start(enemy: EnemyDef, tower: TowerDef) {
 
 /** The width of the bar of a dino with this share of its health. */
 function barWidth({ id }: EnemyDef, share: number): number | undefined {
-  const bar = new HealthBar(id, new Quaternion());
+  const bar = new HealthBar(dinoLook(id).healthBar, new Quaternion());
   bar.update(0, 0, share);
   return bar.model.children[1]?.scale.x;
 }

@@ -5,7 +5,7 @@ import { valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower } from '../../src/data/towers';
 import { DefeatShow } from '../../src/render/defeat';
 import { DinoModel } from '../../src/render/dino';
-import { dinoLook } from '../../src/render/dinos';
+import { dinoLooks } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
 import { Village } from '../../src/render/themes/jungle/village';
@@ -15,12 +15,14 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 const FRAME = 1 / 60;
 
 const all = [...enemies.map(({ id }) => id), 'unicorn'].flatMap((id) =>
-  dinoLook(id).defeats.map((defeat) => ({ id, name: defeat.name, defeat })),
+  dinoLooks(id).flatMap(({ name: look, defeats }) =>
+    defeats.map((defeat) => ({ id, look, name: defeat.name, defeat })),
+  ),
 );
 
-describe.each(all)('$id: $name', ({ id, defeat }) => {
+describe.each(all)('$id, $look: $name', ({ id, look, defeat }) => {
   it.each([1, -1])('goes down on the spot and is out of sight in the end, side %i', (side) => {
-    const dino = new DinoModel(id);
+    const dino = new DinoModel(id, look);
     const { model } = dino;
     model.position.set(3, 0, 2);
     model.rotation.y = 1;
@@ -41,9 +43,9 @@ describe.each(all)('$id: $name', ({ id, defeat }) => {
     if (!defeat.vanishes) {
       expect(box().max.y).toBeLessThan(height * 0.95);
       expect(box().max.y).toBeGreaterThan(0.1);
-      // Only what sticks out of its body, such as a frill, digs in.
+      // Only what sticks out of its body, such as a frill, digs in. In the first look nothing grows on it.
       const trunk = model.children[0]?.children[0];
-      expect(box(trunk).min.y).toBeGreaterThan(-0.12);
+      if (look === dinoLooks(id)[0].name) expect(box(trunk).min.y).toBeGreaterThan(-0.12);
       expect(box().min.y).toBeGreaterThan(-0.45);
     }
     expect(Math.hypot(model.position.x - 3, model.position.z - 2)).toBeLessThan(1.3);

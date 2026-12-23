@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { Quaternion } from 'three';
+import { Mesh, type Object3D, Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
+import { enemies } from '../../src/data/enemies';
 import { levels, valleyLevel } from '../../src/data/levels';
+import { DinoModel } from '../../src/render/dino';
+import { dinoLook, dinoLooks } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
 import { plainTheme, themeLook } from '../../src/render/themes';
+import type { DinoChoice } from '../../src/render/themes/look';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
@@ -17,6 +21,58 @@ describe('themes', () => {
 
   it('gives the plain one for an unknown id', () => {
     expect(themeLook('moon')).toBe(plainTheme);
+  });
+});
+
+describe('the looks of the dinos', () => {
+  /** The shapes that a herd draws for each kind of dino, after a wave of all kinds has come in. */
+  function shapesIn(looks?: DinoChoice): Map<string, Set<unknown>> {
+    const wave = enemies.map((enemy) => ({ enemy, count: 4, start: 0, interval: 0.1 }));
+    const world = createWorld({ ...valleyLevel, waves: [wave] }, 1);
+    applyCommand(world, { type: 'startWave' });
+    const effects = new Effects();
+    const roadEnd = plainTheme.createRoadEnd(world.level.map, effects);
+    const { path } = world.level.map;
+    const herd = new Herd(path, effects, new Quaternion(), roadEnd, looks);
+    const shapes = new Map<string, Set<unknown>>();
+    while (world.enemies.length < 4 * enemies.length) {
+      stepWorld(world);
+      herd.update(world, 1, FRAME);
+    }
+    // Each dino is a model and a health bar, in the order in which they came in.
+    world.enemies.forEach(({ def }, i) => {
+      const seen = shapes.get(def.id) ?? new Set();
+      shapes.set(def.id, seen.add(bodyOf(herd.model.children[2 * i])));
+    });
+    return shapes;
+  }
+  const bodyOf = (model: Object3D | undefined) => {
+    const body = model?.children[0]?.children[0];
+    if (!(body instanceof Mesh)) throw new Error('A dino is missing');
+    return body.geometry;
+  };
+  const shapeOf = (id: string, look: string) => bodyOf(new DinoModel(id, look).model);
+  const defaults = { compy: 'Sunny', raptor: 'Tiger', triceratops: 'Classic' };
+
+  it.each([
+    ['the jungle', themeLook('jungle').dinos, defaults],
+    ['a theme that names none', plainTheme.dinos, defaults],
+    ['a theme that names another', { compy: 'Gecko' }, { ...defaults, compy: 'Gecko' }],
+  ])('are the same for all of a kind in %s', (_, choice, expected) => {
+    const shapes = shapesIn(choice);
+    for (const [id, look] of Object.entries(expected)) {
+      expect([...(shapes.get(id) ?? [])]).toEqual([shapeOf(id, look)]);
+    }
+  });
+
+  it('exist, with a different name for each', () => {
+    for (const [id, look] of Object.entries(themeLook('jungle').dinos)) {
+      expect(dinoLook(id, look).name).toBe(look);
+    }
+    for (const { id } of enemies) {
+      const names = dinoLooks(id).map(({ name }) => name);
+      expect(new Set(names).size).toBe(names.length);
+    }
   });
 });
 

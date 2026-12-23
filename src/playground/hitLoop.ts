@@ -5,8 +5,8 @@ import type { Figure } from './modelView';
 const SECONDS_BETWEEN_HITS = 1;
 
 /** A dino walking on the spot that is hit again and again. */
-export function createHitLoop({ id, speed }: EnemyDef): Figure {
-  const dino = new DinoModel(id);
+export function createHitLoop({ id, speed }: EnemyDef, look: string): Figure {
+  const dino = new DinoModel(id, look);
   const animate = (seconds: number) => {
     dino.walk(seconds * speed);
     // It walks for a moment before the first hit.

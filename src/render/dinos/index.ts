@@ -1,16 +1,23 @@
-import { compyLook } from './compy';
-import { type DinoLook, placeholderDino } from './look';
-import { raptorLook } from './raptor';
-import { triceratopsLook } from './triceratops';
+import { compyLooks } from './compy';
+import { type DinoLook, type DinoLooks, placeholderDino } from './look';
+import { raptorLooks } from './raptor';
+import { triceratopsLooks } from './triceratops';
 
 export { placeholderDino };
 
-const looks: ReadonlyMap<string, DinoLook> = new Map([
-  ['compy', compyLook],
-  ['raptor', raptorLook],
-  ['triceratops', triceratopsLook],
+const looks: ReadonlyMap<string, DinoLooks> = new Map([
+  ['compy', compyLooks],
+  ['raptor', raptorLooks],
+  ['triceratops', triceratopsLooks],
 ]);
 
-export function dinoLook(id: string): DinoLook {
-  return looks.get(id) ?? placeholderDino;
+/** Every look of a kind of dino. */
+export function dinoLooks(id: string): DinoLooks {
+  return looks.get(id) ?? [placeholderDino];
+}
+
+/** The look with this name, or else the first one. */
+export function dinoLook(id: string, name?: string): DinoLook {
+  const all = dinoLooks(id);
+  return all.find((look) => look.name === name) ?? all[0];
 }

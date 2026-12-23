@@ -1,5 +1,5 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Quaternion } from 'three';
-import { dinoLook } from './dinos';
+import type { DinoLook } from './dinos/look';
 
 const HEIGHT = 0.12;
 const BORDER = 0.03;
@@ -22,8 +22,7 @@ export class HealthBar {
   private readonly above: number;
 
   /** `facing` is the camera's rotation, which never changes. */
-  constructor(id: string, facing: Quaternion) {
-    const { width, above } = dinoLook(id).healthBar;
+  constructor({ width, above }: DinoLook['healthBar'], facing: Quaternion) {
     this.width = width;
     this.above = above;
     const back = new Mesh(shape, backMaterial);

@@ -1,7 +1,8 @@
 import { enemies } from '../data/enemies';
 import { towers } from '../data/towers';
 import { DinoModel } from '../render/dino';
-import { dinoLook } from '../render/dinos';
+import { dinoLooks } from '../render/dinos';
+import type { DinoLook } from '../render/dinos/look';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
@@ -16,6 +17,12 @@ interface Exhibit {
   /** Names it in the page's address. */
   readonly id: string;
   readonly label: string;
+  readonly looks: readonly [Look, ...Look[]];
+}
+
+interface Look {
+  /** Shown on its button when there are several. */
+  readonly name: string;
   /** What it can do. While it stands still, it looks like the start of the first one. */
   readonly actions: readonly [Action, ...Action[]];
 }
@@ -26,45 +33,58 @@ interface Action {
   readonly create: () => Figure;
 }
 
-const dinos: readonly Exhibit[] = enemies.map((def) => ({
-  id: def.id,
-  label: def.name,
-  actions: [
-    { name: 'Walk', create: () => createWalker(def) },
-    { name: 'Hit', create: () => createHitLoop(def) },
-    ...dinoLook(def.id).defeats.map((defeat) => ({
-      name: defeat.name,
-      create: () => createDefeatLoop(def, defeat),
-    })),
-  ],
-}));
+function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
+  return {
+    name,
+    actions: [
+      { name: 'Walk', create: () => createWalker(def, name) },
+      { name: 'Hit', create: () => createHitLoop(def, name) },
+      ...defeats.map((defeat) => ({
+        name: defeat.name,
+        create: () => createDefeatLoop(def, name, defeat),
+      })),
+    ],
+  };
+}
+
+const dinos: readonly Exhibit[] = enemies.map((def) => {
+  const [first, ...others] = dinoLooks(def.id);
+  const looks = others.map((look) => createDinoLook(def, look));
+  return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
+});
 const towerModels: readonly Exhibit[] = towers.map((def) => {
   const { id, name, attack } = def;
   const action: Action =
     attack.kind === 'slow'
       ? { name: 'Spray', create: () => createTarLane(def, attack) }
       : { name: 'Fire', create: () => createFiringRange(def, attack) };
-  return { id, label: name, actions: [action] };
+  return { id, label: name, looks: [{ name, actions: [action] }] };
 });
 
 const address = readAddress(location.search);
 const buttons = new Map<string, HTMLButtonElement>();
 let shown: Exhibit | undefined;
+let lookName = address.look;
 let doing = address.action;
 
 const view = new ModelView(getElement('game', HTMLCanvasElement), address.camera);
 const gameCamera = getElement('game-camera', HTMLButtonElement);
+const lookList = getElement('look-list', HTMLFieldSetElement);
 const actionList = getElement('actions', HTMLFieldSetElement);
 
 /** A dino walking on the spot. */
-function createWalker({ id, speed }: EnemyDef): Figure {
-  const dino = new DinoModel(id);
+function createWalker({ id, speed }: EnemyDef, look: string): Figure {
+  const dino = new DinoModel(id, look);
   return { model: dino.model, animate: (seconds) => dino.walk(seconds * speed) };
 }
 
 function show(exhibit: Exhibit): void {
   shown = exhibit;
-  const { actions } = exhibit;
+  const { looks } = exhibit;
+  const look = looks.find(({ name }) => name === lookName) ?? looks[0];
+  // The first look is not in the address.
+  lookName = look === looks[0] ? null : look.name;
+  const { actions } = look;
   // Something that cannot do the same as the last one does its first action instead.
   const action = actions.find(({ name }) => name.toLowerCase() === doing) ?? actions[0];
   if (doing) doing = action.name.toLowerCase();
@@ -72,28 +92,40 @@ function show(exhibit: Exhibit): void {
   for (const [key, button] of buttons) {
     button.setAttribute('aria-pressed', String(key === exhibit.id));
   }
-  showActions(exhibit);
+  const lookNames = looks.length > 1 ? looks.map(({ name }) => name) : [];
+  showButtons(lookList, lookNames, look.name, (name) => {
+    lookName = name;
+  });
+  getElement('looks', HTMLElement).hidden = lookNames.length === 0;
+  const actionNames = actions.map(({ name }) => name);
+  showButtons(actionList, actionNames, doing && action.name, (name) => {
+    doing = doing === name.toLowerCase() ? null : name.toLowerCase();
+  });
   remember();
 }
 
-/** Puts a button on the page for each action, keeping those that are already there. */
-function showActions(exhibit: Exhibit): void {
-  exhibit.actions.forEach(({ name }, i) => {
-    let button = actionList.children[i];
-    if (!button) {
+/** Puts a button in a list for each name, keeping those that are already there. */
+function showButtons(
+  list: HTMLElement,
+  names: readonly string[],
+  pressed: string | null,
+  click: (name: string) => void,
+): void {
+  names.forEach((name, i) => {
+    let button = list.children[i];
+    if (!(button instanceof HTMLButtonElement)) {
       button = document.createElement('button');
       button.setAttribute('type', 'button');
-      button.addEventListener('click', () => {
-        const clicked = shown?.actions[i]?.name.toLowerCase() ?? null;
-        doing = doing === clicked ? null : clicked;
-        if (shown) show(shown);
-      });
-      actionList.append(button);
+      list.append(button);
     }
+    (button as HTMLButtonElement).onclick = () => {
+      click(name);
+      if (shown) show(shown);
+    };
     button.textContent = name;
-    button.setAttribute('aria-pressed', String(name.toLowerCase() === doing));
+    button.setAttribute('aria-pressed', String(name === pressed));
   });
-  while (actionList.children.length > exhibit.actions.length) actionList.lastChild?.remove();
+  while (list.children.length > names.length) list.lastChild?.remove();
 }
 
 /** Keeps the address up to date, so that reloading or sharing it gives the same picture. */
@@ -101,6 +133,7 @@ function remember(): void {
   gameCamera.setAttribute('aria-pressed', String(view.usesGameAngle()));
   const query = writeAddress({
     show: shown?.id ?? null,
+    look: lookName,
     camera: view.cameraState(),
     action: doing,
   });
