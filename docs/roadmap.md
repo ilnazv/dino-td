@@ -48,6 +48,82 @@ and other numbers are in [game-design.md](game-design.md).
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
+## Next: five levels with detailed maps
+
+Levels unlock in order through the main menu. All five use the jungle theme. What a map shows belongs to its
+theme, so a later world brings its own ground and objects. What was agreed, down to where each object
+stands, is in [plans/level-look.md](plans/level-look.md).
+
+| Level         | Size in tiles | Path                                                        |
+| ------------- | ------------- | ----------------------------------------------------------- |
+| 1. Valley     | 14 × 9        | As it is now                                                |
+| 2. Horseshoe  | 12 × 11       | A U with stepped corners, in and out on the left            |
+| 3. Switchback | 18 × 11       | An uneven zigzag of long and short lanes                    |
+| 4. Crossing   | 15 × 13       | Crosses its own first lane twice                            |
+| 5. Spiral     | 13 × 11       | Winds inwards, then cuts straight out over two of its lanes |
+
+The corners of each path, as agreed from pictures:
+
+- Horseshoe: (0,1) (7,1) (7,3) (10,3) (10,7) (7,7) (7,9) (0,9)
+- Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
+- Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
+- Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
+
+### 12. A second level
+
+- [ ] Horseshoe follows Valley: winning Valley makes Start play it, and the main menu lists both.
+- [ ] It has its own size, path and waves. The jungle and the village fit around it.
+- [ ] A test proves for every level that its path is valid, that a mix of towers can win and that one kind
+      alone cannot.
+
+### 13. Three more levels
+
+- [ ] Switchback, Crossing and Spiral are in the list and pass the same tests.
+- [ ] On the largest map, shadows reach every tile and the camera can show every corner.
+- [ ] On Crossing and Spiral, dinos walk straight over the places where the path crosses itself.
+
+### 14. Natural ground
+
+- [ ] The chequered tiles are gone. Grass looks painted: soft light and dark patches with fine brush strokes,
+      which do not line up with tiles.
+- [ ] The path is a dirt road with ruts, gravel, uneven edges and rounded corners, and dinos stay on it.
+- [ ] The tile grid appears while a tower is picked, so it stays clear where one can stand.
+- [ ] A map looks the same every time it opens.
+
+### 15. Surroundings that match
+
+- [ ] The ground and road around the map, up to the trees and through the village, have the same painted look.
+- [ ] The map looks like a clearing: no raised edge, but a short, ragged change to the dark jungle floor, with
+      ferns, grass and stones along it.
+- [ ] The road runs from the trees through the village without a visible change at the map's edge.
+- [ ] Trees and bushes shade the ground below them.
+- [ ] Drawing stays quick enough for the browser tests on GitHub.
+
+### 16. Small details on the map
+
+- [ ] Small things, such as grass tufts, flowers and pebbles, lie anywhere on the map, many to a tile.
+- [ ] Each level has its own mix, as listed in the plan, and later levels look wilder.
+- [ ] Stones line the road, and dinos have left footprints on it.
+- [ ] They never block building or clicks. Those under a tower disappear, and return when it is sold.
+- [ ] The road stays clear enough to see every dino.
+
+### 17. Objects that block building
+
+- [ ] Valley has about eleven 3D jungle objects, which cover almost a fifth of its free tiles.
+- [ ] The jungle offers twelve: boulder, tree stump, termite mound, berry bush, old nest, giant leaf plant and
+      snapping plant on one tile; fallen log and dino skeleton on two; pond, mossy rocks and standing stones on
+      four.
+- [ ] No tower can be built on their tiles. The preview is red there, also in the flat renderer.
+- [ ] Clicking one shows its name.
+- [ ] No object hides more than a quarter of a road tile or free tile behind it.
+- [ ] Unit tests prove that objects block building and never stand on the path.
+
+### 18. Objects on every level
+
+- [ ] The other four levels have their own arrangement of objects, on about as large a share of their
+      free tiles. It takes some of the best tower spots.
+- [ ] Every level still passes the balance tests with its objects in place.
+
 ## Next: Playground
 
 A development page for improving the visuals. It always draws with the game's own code.
@@ -78,7 +154,7 @@ Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - Sound and music
-- A second level
+- Tools that let the player remove blocking objects
 - Tower upgrades
 - Perks
 - More worlds, which only look different at first
