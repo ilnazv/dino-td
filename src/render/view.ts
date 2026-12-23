@@ -20,6 +20,7 @@ import type { MapDef, TowerDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt, type World } from '../sim/world';
 import { Effects } from './effects';
 import { Herd } from './herd';
+import { createJungle, floorColor } from './jungle';
 import { headingTo, launch } from './launch';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
@@ -74,7 +75,8 @@ export class GameView {
     this.camera.near = 0.1;
     this.camera.far = 100;
 
-    this.scene.add(this.hoverMarker, this.selectionMarker, this.rangeMarker);
+    this.scene.background = floorColor;
+    this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
     this.placeCamera();
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion);
     this.scene.add(this.effects.model, this.herd.model);

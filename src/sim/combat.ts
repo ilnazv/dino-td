@@ -6,6 +6,14 @@ import type { Enemy, Shot, Splash, Tower, World } from './world';
 /** How long a spear is seen flying. */
 export const SPEAR_SECONDS = 0.15;
 
+/** Distance along the path at which enemies cross the map's edge, half a tile before its first tile. */
+const MAP_EDGE = -0.5;
+
+/** Towers can only harm, slow or notice enemies on the map. */
+export function isOnMap(enemy: Enemy): boolean {
+  return enemy.distance >= MAP_EDGE;
+}
+
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
 export function ageShots(world: World): void {
   for (const shot of world.shots) {
@@ -17,6 +25,7 @@ export function ageShots(world: World): void {
 
 function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
   for (const enemy of world.enemies) {
+    if (!isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
     if (Math.hypot(x - to.x, y - to.y) <= radius) hit(enemy, damage);
   }
@@ -62,11 +71,12 @@ function takeAim(world: World, tower: Tower, shotsPerSecond: number): Enemy | nu
   return target;
 }
 
-/** The living enemy within `reach`, normally the tower's range, that is furthest along the path. */
+/** The living enemy on the map and within `reach`, normally the tower's range, that is furthest along. */
 export function findTarget(world: World, tower: Tower, reach = tower.def.range): Enemy | null {
   let target: Enemy | null = null;
   for (const enemy of world.enemies) {
-    if (enemy.health <= 0 || (target && enemy.distance <= target.distance)) continue;
+    if (enemy.health <= 0 || !isOnMap(enemy)) continue;
+    if (target && enemy.distance <= target.distance) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
     if (Math.hypot(x - tower.tile.x, y - tower.tile.y) <= reach) target = enemy;
   }

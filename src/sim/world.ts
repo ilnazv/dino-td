@@ -1,4 +1,4 @@
-import { ageShots, fireTowers } from './combat';
+import { ageShots, fireTowers, isOnMap } from './combat';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { createRng, type Rng } from './rng';
 import { STEP_SECONDS, toSteps } from './time';
@@ -15,7 +15,7 @@ export interface Enemy {
   /** Speed lost to tar in the latest step, in percent. */
   slowPercent: number;
   health: number;
-  /** Tiles travelled along the path. */
+  /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
@@ -227,8 +227,8 @@ function spawnDueEnemies(world: World): void {
       speed: def.speed * variation,
       slowPercent: 0,
       health: def.health,
-      distance: 0,
-      previousDistance: 0,
+      distance: -world.level.approach,
+      previousDistance: -world.level.approach,
     });
   }
 }
@@ -242,6 +242,7 @@ function moveEnemies(world: World): void {
 }
 
 function strongestSlow(world: World, enemy: Enemy): number {
+  if (!isOnMap(enemy)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
   for (const { def, tile } of world.towers) {

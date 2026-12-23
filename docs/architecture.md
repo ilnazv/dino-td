@@ -16,6 +16,9 @@ mouse, keyboard ──> input ──> main ──commands──> sim <── dat
 - `stepWorld(world)` advances the game by exactly 1/60 of a second.
 
 Each step sends in new enemies, moves them, removes those that escaped, and then lets towers attack.
+An enemy's distance along the path starts below 0, outside the map. Until it crosses the map's edge,
+`isOnMap` in `src/sim/combat.ts` keeps towers from aiming at it, slowing it or hurting it.
+
 Moving also applies the strongest slow from the tar sprayers in range, so building or selling one counts
 from the next step.
 
@@ -64,6 +67,22 @@ flies, so the herd keeps it walking until the spear arrives, and then lets it fa
 leave.
 
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
+
+## Jungle
+
+The jungle around the map is only for show: the simulation knows nothing about it and clicks ignore it.
+`src/render/jungleLayout.ts` decides where plants stand from the map and its id, so a map always gets the
+same jungle, and `src/render/jungle.ts` draws it.
+
+- The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
+  both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
+  around the map must stay below it.
+- Computers without a graphics card, such as the one that runs the browser tests, draw large areas slowly. So
+  `bakeLight` in `stage.ts` works out the plants' lighting once, facets that face away from the camera are
+  left out, and the ground between the trees is the scene's background colour. Only a strip next to the map
+  is real, to catch shadows. On those computers `createStage` also leaves out the smoothing of edges.
+- Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
+  `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 
 ## Playground
 

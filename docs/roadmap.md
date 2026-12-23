@@ -22,6 +22,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults turn, swing their arm and wind back, and their stones tumble and land in a cloud of dust
 - Tar sprayers bubble, and spray while a dino is in range; slowed dinos drip tar
 - Defeated dinos fall over when the shot reaches them and sink into the ground
+- Jungle around the map, with dinos walking out from under the trees
 
 ## Next: first playable version
 
@@ -61,6 +62,22 @@ A development page for improving the visuals. It always draws with the game's ow
 
 - [ ] A busy moment from a real wave looks identical every time it opens.
 - [ ] It can be frozen, played in slow motion or moved to another moment.
+
+## Next: a village to protect
+
+Only for show: the player still has 20 lives, and each dino costs the same number as before.
+
+### 13. Village
+
+- [ ] A small stone-age village stands where the road leaves the map: huts, a campfire, a fence with a gate,
+      and food baskets.
+- [ ] Dinos that get through walk in through the gate instead of vanishing at the map's edge.
+- [ ] It covers no playable tile, and the whole of it can be seen by moving the camera.
+
+### 14. The village shows lost lives
+
+- [ ] As lives drop, the baskets empty first, then the fence breaks, then the huts are damaged.
+- [ ] It is in ruins when the game is lost, and whole again in a new game.
 
 ## Later
 

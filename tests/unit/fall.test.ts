@@ -48,7 +48,7 @@ function start(tower: TowerDef | null): { world: World; herd: Herd; effects: Eff
     ],
   };
   const wave = [{ enemy: { ...compy, health: 10 }, count: 1, start: 0, interval: 0 }];
-  const world = createWorld({ ...valleyLevel, map, waves: [wave] }, 1);
+  const world = createWorld({ ...valleyLevel, approach: 0, map, waves: [wave] }, 1);
   if (tower) applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
   const effects = new Effects();

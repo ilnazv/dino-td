@@ -17,6 +17,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 ### Rules
 
 - The player starts with 150 money and 20 lives.
+- Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - Defeated dinos pay money. Escaped dinos cost lives.
 - The player starts each wave when ready. Compys come first, raptors join from wave 3 and
   triceratops from wave 5.
