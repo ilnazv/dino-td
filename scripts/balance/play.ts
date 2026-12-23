@@ -75,9 +75,9 @@ function scoreTile(world: World, tower: TowerDef, tile: Vec2): number {
   for (const point of samplePath(world)) {
     if (!covers(tower, tile, point)) continue;
     const covering = world.towers.filter((built) => covers(built.def, built.tile, point));
-    const tarred = covering.some((built) => built.def.kind === 'tar');
+    const tarred = covering.some((built) => built.def.attack.kind === 'slow');
     // The small base value lets a first tar sprayer be placed before any attacker.
-    if (tower.kind === 'tar') score += tarred ? 0 : 0.01 + covering.length;
+    if (tower.attack.kind === 'slow') score += tarred ? 0 : 0.01 + covering.length;
     else score += tarred ? 1.5 : 1;
   }
   return score;

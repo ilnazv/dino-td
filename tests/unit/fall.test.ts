@@ -99,7 +99,10 @@ describe('a herd', () => {
   });
 
   it('lets a dino hit by a stone fall at once', () => {
-    const { world, herd, effects } = start({ ...catapult, splashRadius: 9 });
+    const { world, herd, effects } = start({
+      ...catapult,
+      attack: { ...catapult.attack, splashRadius: 9 },
+    });
     while (world.enemies.length > 0 || world.wave === 0 || world.waveStep === 0) {
       stepWorld(world);
       herd.update(world, 1, FRAME);

@@ -34,15 +34,14 @@ const dinos: readonly Exhibit[] = enemies.map((def) => ({
     { name: 'Fall', create: () => createFallLoop(def) },
   ],
 }));
-const towerModels: readonly Exhibit[] = towers.map((def) => ({
-  id: def.id,
-  label: def.name,
-  actions: [
-    def.kind === 'tar'
-      ? { name: 'Spray', create: () => createTarLane(def) }
-      : { name: 'Fire', create: () => createFiringRange(def) },
-  ],
-}));
+const towerModels: readonly Exhibit[] = towers.map((def) => {
+  const { id, name, attack } = def;
+  const action: Action =
+    attack.kind === 'slow'
+      ? { name: 'Spray', create: () => createTarLane(def, attack) }
+      : { name: 'Fire', create: () => createFiringRange(def, attack) };
+  return { id, label: name, actions: [action] };
+});
 
 const address = readAddress(location.search);
 const buttons = new Map<string, HTMLButtonElement>();

@@ -77,7 +77,7 @@ function barWidth({ id }: EnemyDef, share: number): number | undefined {
   return bar.model.children[1]?.scale.x;
 }
 
-const once = { ...spearThrower, shotsPerSecond: 0.01 };
+const once = { ...spearThrower, attack: { ...spearThrower.attack, shotsPerSecond: 0.01 } };
 
 describe('a dino hit by a spear', () => {
   it('flashes, jerks and loses health when the spear lands, not when it is thrown', () => {
@@ -161,7 +161,10 @@ describe('a dino that escapes', () => {
 
 describe('a dino hit by a stone', () => {
   it('flinches in the step in which the stone lands', () => {
-    const { world, step, look } = start(raptor, { ...catapult, splashRadius: 9 });
+    const { world, step, look } = start(raptor, {
+      ...catapult,
+      attack: { ...catapult.attack, splashRadius: 9 },
+    });
     step();
     const before = look();
     while (world.enemies[0]?.health === raptor.health) {

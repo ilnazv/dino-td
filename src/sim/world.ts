@@ -255,8 +255,8 @@ function strongestSlow(world: World, enemy: Enemy): number {
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
   for (const { def, tile } of world.towers) {
-    if (def.kind !== 'tar' || Math.hypot(x - tile.x, y - tile.y) > def.range) continue;
-    strongest = Math.max(strongest, def.slowPercent);
+    if (def.attack.kind !== 'slow' || Math.hypot(x - tile.x, y - tile.y) > def.range) continue;
+    strongest = Math.max(strongest, def.attack.slowPercent);
   }
   return strongest;
 }

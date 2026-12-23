@@ -8,7 +8,11 @@ import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/
 
 type Build = readonly [TowerDef, Vec2];
 
-const weak: TowerDef = { ...tarSprayer, id: 'weak tar', slowPercent: 10 };
+const weak: TowerDef = {
+  ...tarSprayer,
+  id: 'weak tar',
+  attack: { ...tarSprayer.attack, slowPercent: 10 },
+};
 
 /** Sends one enemy down a long straight path along the top row, past these towers. */
 function start(enemy: EnemyDef, builds: readonly Build[]): World {

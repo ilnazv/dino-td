@@ -8,7 +8,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { TarDef } from '../sim/types';
+import type { TowerDef } from '../sim/types';
 import type { TowerModel } from './tower';
 
 const SPOUTS = 4;
@@ -59,7 +59,7 @@ export class TarSprayer implements TowerModel {
   private time = 0;
 
   /** `base` is the vat, which stands still. */
-  constructor(base: Group, { range }: TarDef) {
+  constructor(base: Group, { range }: TowerDef) {
     this.model = base;
     this.range = range;
     this.model.add(this.bubbles, this.spray);

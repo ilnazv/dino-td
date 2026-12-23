@@ -1,5 +1,5 @@
 import { Group } from 'three';
-import type { TowerDef, TowerKind } from '../sim/types';
+import type { TowerDef } from '../sim/types';
 import { Catapult } from './catapult';
 import { addParts, copper, type Part, stone, tar, wood } from './parts';
 import { SpearThrower } from './spearThrower';
@@ -18,7 +18,7 @@ export interface TowerModel {
 }
 
 /** The parts that stand still. A catapult turns as a whole, so it has none. */
-const bases: Record<Exclude<TowerKind, 'catapult'>, readonly Part[]> = {
+const bases: Record<'spear' | 'tar', readonly Part[]> = {
   spear: [
     [stone, [0.72, 0.24, 0.72], [0, 0.12, 0]],
     [wood, [0.34, 0.6, 0.34], [0, 0.54, 0]],
@@ -37,8 +37,8 @@ const bases: Record<Exclude<TowerKind, 'catapult'>, readonly Part[]> = {
 
 /** A tower built from boxes. It aims along +x at first and stands on y = 0. */
 export function createTower(def: TowerDef): TowerModel {
-  if (def.kind === 'catapult') return new Catapult();
+  if (def.id === 'catapult') return new Catapult();
   const model = new Group();
-  addParts(model, bases[def.kind]);
-  return def.kind === 'spear' ? new SpearThrower(model) : new TarSprayer(model, def);
+  addParts(model, def.id === 'spear' ? bases.spear : bases.tar);
+  return def.id === 'spear' ? new SpearThrower(model) : new TarSprayer(model, def);
 }

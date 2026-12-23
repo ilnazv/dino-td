@@ -82,7 +82,7 @@ describe('spear throwers', () => {
     stepWorld(world);
     applyCommand(world, { type: 'togglePause' });
     for (let i = 0; i < 120; i++) stepWorld(world);
-    expect(world.enemies[0]?.health).toBe(raptor.health - spearThrower.damage);
+    expect(world.enemies[0]?.health).toBe(raptor.health - spearThrower.attack.damage);
   });
 });
 

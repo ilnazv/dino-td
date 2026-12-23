@@ -44,7 +44,7 @@ describe('a catapult', () => {
     tower.fire(0);
     tower.update(0, 1);
     expect(heldStone(tower).ready).toBe(false);
-    tower.update(0, 1 / catapult.shotsPerSecond - 1 - FRAME);
+    tower.update(0, 1 / catapult.attack.shotsPerSecond - 1 - FRAME);
     expect(heldStone(tower).ready).toBe(true);
     expect(heldStone(tower).at.distanceTo(at)).toBeLessThan(0.01);
   });
@@ -70,7 +70,7 @@ describe('a flying stone', () => {
   it('lands when the simulation does its damage, in dust that then clears', () => {
     const effects = new Effects();
     const to = { x: 2, y: 0 };
-    const { flightTime: duration, splashRadius } = catapult;
+    const { flightTime: duration, splashRadius } = catapult.attack;
     launch(effects, { from: { x: 0, y: 0 }, to, duration, splashRadius, follow: () => null });
     const hasDust = () => effects.model.children.some((child) => child.children.length > 0);
     effects.update(duration - FRAME);

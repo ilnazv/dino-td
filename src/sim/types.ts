@@ -26,42 +26,45 @@ export interface EnemyDef {
   readonly livesLost: number;
 }
 
-interface TowerBase {
-  /** Names it in commands. Its `kind` says only how it attacks, which towers may come to share. */
+/** Hits one enemy at once. The shot it fires is only there to be seen. */
+export interface DirectAttack {
+  readonly kind: 'direct';
+  readonly damage: number;
+  readonly shotsPerSecond: number;
+  /** Seconds the shot is seen flying, whatever the distance. */
+  readonly flightTime: number;
+}
+
+/** Lobs a shot at where an enemy is, hitting everyone near the spot when it lands. */
+export interface LobbedAttack {
+  readonly kind: 'lobbed';
+  readonly damage: number;
+  readonly shotsPerSecond: number;
+  /** Tiles from the landing point. */
+  readonly splashRadius: number;
+  /** Seconds the shot is in the air, whatever the distance. */
+  readonly flightTime: number;
+}
+
+/** Slows every enemy in range, all the time. */
+export interface SlowAttack {
+  readonly kind: 'slow';
+  /** Speed taken away, in whole percent. Slows do not add up: the strongest one applies. */
+  readonly slowPercent: number;
+}
+
+/** What a tower does to enemies. Each kind is named after what it does, so towers can share one. */
+export type Attack = DirectAttack | LobbedAttack | SlowAttack;
+
+export interface TowerDef {
+  /** Tells this tower from every other, in commands and to the renderer. */
   readonly id: string;
   readonly name: string;
   readonly cost: number;
   /** Tiles from the tower's centre. */
   readonly range: number;
+  readonly attack: Attack;
 }
-
-/** Hits one enemy at once. */
-export interface SpearDef extends TowerBase {
-  readonly kind: 'spear';
-  readonly damage: number;
-  readonly shotsPerSecond: number;
-}
-
-/** Lobs a stone at where an enemy is, hitting everyone near the spot when it lands. */
-export interface CatapultDef extends TowerBase {
-  readonly kind: 'catapult';
-  readonly damage: number;
-  readonly shotsPerSecond: number;
-  /** Tiles from the landing point. */
-  readonly splashRadius: number;
-  /** Seconds a stone is in the air, whatever the distance. */
-  readonly flightTime: number;
-}
-
-/** Slows every enemy in range, all the time. */
-export interface TarDef extends TowerBase {
-  readonly kind: 'tar';
-  /** Speed taken away, in whole percent. Slows do not add up: the strongest one applies. */
-  readonly slowPercent: number;
-}
-
-export type TowerDef = SpearDef | CatapultDef | TarDef;
-export type TowerKind = TowerDef['kind'];
 
 /** A run of identical enemies within a wave. */
 export interface EnemyGroup {

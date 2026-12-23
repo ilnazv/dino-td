@@ -19,24 +19,37 @@ Each step sends in new enemies, moves them, removes those that escaped, and then
 An enemy's distance along the path starts below 0, outside the map. Until it crosses the map's edge,
 `isOnMap` in `src/sim/combat.ts` keeps towers from aiming at it, slowing it or hurting it.
 
-Moving also applies the strongest slow from the tar sprayers in range, so building or selling one counts
-from the next step.
+Moving also applies the strongest slow from the slowing towers in range, such as the tar sprayer, so
+building or selling one counts from the next step.
 
-The other towers live in `src/sim/combat.ts`. A spear does its damage at once, and the `Shot` it adds to
-the world is only there to be drawn. A catapult's shot carries its splash instead: it damages everyone
-near its landing point in the step in which it lands, even if the catapult has been sold. Shots fly in
-game steps, so they stop when the game is paused.
+The attacks that fire live in `src/sim/combat.ts`. A direct shot, such as a spear, does its damage at once,
+and the `Shot` it adds to the world is only there to be drawn. A lobbed shot, such as the catapult's stone,
+carries its splash instead: it damages everyone near its landing point in the step in which it lands, even if
+the tower has been sold. Shots fly in game steps, so they stop when the game is paused.
 
 A `LevelDef` from `src/data/levels.ts` describes a whole game: the map, the waves, the towers on offer, and
 starting money and lives. The simulation reaches every definition through it and has no list of its own, so a
 level with changed numbers plays by them. Dinos, towers and levels have ids. A new dino needs no new type, only
 data, though the renderer still needs a look for its id. The `buildTower` command names a tower by its id,
-and a tower the level does not offer cannot be built. A tower's `kind` says how it attacks. A world's
+and a tower the level does not offer cannot be built. A world's
 `status` moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a
 new world.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
+
+### Towers and attacks
+
+A `TowerDef` says what a tower is (id, name, cost and range), and its `attack` says what it does to dinos.
+The kinds of attack are a closed list, `Attack` in `src/sim/types.ts`: `direct`, `lobbed` and `slow`. Each
+tower has one attack with its own numbers.
+
+- A tower with an existing attack is data alone: define it in `src/data/towers.ts`, add it to the `towers`
+  list there and to the levels that offer it, and give the renderer a look for its id.
+- A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
+  `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
+  `src/sim/world.ts`, the drawing of shots, the Playground's choice of action and the balance script's choice
+  of tiles.
 
 ## Copying a game
 
