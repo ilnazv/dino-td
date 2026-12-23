@@ -8,7 +8,7 @@ import {
 } from 'three';
 import type { PathPoint } from '../sim/path';
 import type { MapDef } from '../sim/types';
-import type { Enemy, World } from '../sim/world';
+import type { EnemyView, WorldView } from '../sim/worldView';
 import { type Part, shapeOf } from './bake';
 import type { DinoModel } from './dino';
 import { Burst, type Effects, woodChips } from './effects';
@@ -50,7 +50,12 @@ export class Village {
   }
 
   /** Lets in a dino that got through, after walking `distance` along the path. */
-  enter(dino: DinoModel, { def, speed }: Enemy, distance: number, { lives, level }: World): void {
+  enter(
+    dino: DinoModel,
+    { def, speed }: EnemyView,
+    distance: number,
+    { lives, level }: WorldView,
+  ): void {
     const due = Math.round((1 - lives / level.startingLives) * TOTAL);
     const targets = new Map<Breakable, number>();
     for (let count = sum(this.claimed); count < due; count++) {

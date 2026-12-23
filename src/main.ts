@@ -1,5 +1,6 @@
 import { valleyLevel } from './data/levels';
 import { Controls } from './input/controls';
+import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
 import { STEP_SECONDS } from './sim/time';
 import type { TowerDef, Vec2 } from './sim/types';
@@ -13,8 +14,8 @@ const PAN_SPEED = 9;
 const MAX_FRAME_SECONDS = 0.25;
 
 const level = valleyLevel;
-const canvas = getElement('game', HTMLCanvasElement);
-const view = new GameView(canvas, level.map);
+const host = getElement('game', HTMLElement);
+const view: Renderer = new GameView(host, level.map);
 let world = createWorld(level, Date.now());
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
@@ -47,7 +48,7 @@ const hud = new Hud(level.towers, {
 /** Building aims at the ground; selecting also reacts to the towers standing on it. */
 const tileUnder = (clientX: number, clientY: number) =>
   picked ? view.tileAt(clientX, clientY) : view.towerOrTileAt(clientX, clientY);
-const controls = new Controls(canvas, {
+const controls = new Controls(host, {
   onSelect: (clientX, clientY) => {
     const tile = tileUnder(clientX, clientY);
     if (!picked) selected = tile;

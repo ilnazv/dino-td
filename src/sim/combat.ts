@@ -1,13 +1,14 @@
 import { pointAt } from './path';
 import { toSteps } from './time';
-import type { DirectAttack, LobbedAttack } from './types';
+import type { DirectAttack, LevelDef, LobbedAttack } from './types';
 import type { Enemy, Shot, Splash, Tower, World } from './world';
+import type { EnemyView, TowerView } from './worldView';
 
 /** Distance along the path at which enemies cross the map's edge, half a tile before its first tile. */
 const MAP_EDGE = -0.5;
 
 /** Towers can only harm, slow or notice enemies on the map. */
-export function isOnMap(enemy: Enemy): boolean {
+export function isOnMap(enemy: EnemyView): boolean {
   return enemy.distance >= MAP_EDGE;
 }
 
@@ -76,8 +77,12 @@ function takeAim(world: World, tower: Tower, shotsPerSecond: number): Enemy | nu
 }
 
 /** The living enemy on the map and within `reach`, normally the tower's range, that is furthest along. */
-export function findTarget(world: World, tower: Tower, reach = tower.def.range): Enemy | null {
-  let target: Enemy | null = null;
+export function findTarget<E extends EnemyView>(
+  world: { readonly enemies: readonly E[]; readonly level: LevelDef },
+  tower: TowerView,
+  reach = tower.def.range,
+): E | null {
+  let target: E | null = null;
   for (const enemy of world.enemies) {
     if (enemy.health <= 0 || !isOnMap(enemy)) continue;
     if (target && enemy.distance <= target.distance) continue;

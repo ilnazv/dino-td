@@ -1,9 +1,12 @@
 import {
   type BufferGeometry,
   CircleGeometry,
+  DirectionalLight,
+  InstancedMesh,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
+  type Object3D,
   OrthographicCamera,
   Plane,
   PlaneGeometry,
@@ -16,12 +19,14 @@ import {
 import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { STEP_SECONDS } from '../sim/time';
-import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, towerAt, type World } from '../sim/world';
+import type { MapDef, Vec2 } from '../sim/types';
+import { canBuild, towerAt } from '../sim/world';
+import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
 import { Herd } from './herd';
 import { createJungle, floorColor } from './jungle';
 import { headingTo, launch } from './launch';
+import type { Pointing, Renderer } from './renderer';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
 import { Village } from './village';
@@ -39,16 +44,8 @@ const ALLOWED_COLOR = 0x4ade80;
 const BLOCKED_COLOR = 0xef4444;
 const tileShape = new PlaneGeometry(0.94, 0.94);
 
-/** What the player is pointing at, drawn on top of the world. */
-export interface Pointing {
-  readonly hovered: Vec2 | null;
-  readonly selected: Vec2 | null;
-  /** The tower about to be placed. */
-  readonly picked: TowerDef | null;
-}
-
 /** Draws a world with Three.js. Grid x maps to scene x, grid y to scene z; ground is y = 0. */
-export class GameView {
+export class GameView implements Renderer {
   private readonly renderer: WebGLRenderer;
   private readonly scene: Scene;
   private readonly camera = new OrthographicCamera();
@@ -64,13 +61,16 @@ export class GameView {
   private readonly village: Village;
   /** Shots up to this id have been seen leaving their tower. */
   private lastShotId = 0;
-  private readonly canvas: HTMLCanvasElement;
+  private readonly canvas = document.createElement('canvas');
+  private readonly resizing = new ResizeObserver(() => this.resize());
   private readonly map: MapDef;
 
-  constructor(canvas: HTMLCanvasElement, map: MapDef) {
-    this.canvas = canvas;
+  constructor(host: HTMLElement, map: MapDef) {
     this.map = map;
-    const { renderer, scene, centre } = createStage(canvas, map);
+    // Sized here, so that the canvas fills its host on any page.
+    this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
+    host.append(this.canvas);
+    const { renderer, scene, centre } = createStage(this.canvas, map);
     this.renderer = renderer;
     this.scene = scene;
     this.cameraTarget = centre.clone();
@@ -84,10 +84,9 @@ export class GameView {
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.village);
     this.scene.add(this.village.model, this.effects.model, this.herd.model);
     this.resize();
-    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.resizing.observe(this.canvas);
   }
 
-  /** Moves the camera by screen-relative amounts, in world units. */
   pan(right: number, up: number): void {
     const { x, z } = this.cameraTarget;
     // The camera looks along (-1, -1), so screen right is (1, -1) on the ground.
@@ -101,7 +100,6 @@ export class GameView {
     this.camera.updateProjectionMatrix();
   }
 
-  /** The tile under a point given in page pixels, or null when it is off the map. */
   tileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
     const hit = this.raycaster.ray.intersectPlane(this.ground, new Vector3());
@@ -113,7 +111,6 @@ export class GameView {
     return { x: x + 0, y: y + 0 };
   }
 
-  /** Like `tileAt`, but a tower counts as its own tile even where it covers the ground behind it. */
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
     const models = [...this.towers.values()].map(({ model }) => model);
@@ -123,7 +120,6 @@ export class GameView {
     return this.tileAt(clientX, clientY);
   }
 
-  /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     this.herd.clear();
     this.village.reset();
@@ -133,11 +129,18 @@ export class GameView {
     this.lastShotId = 0;
   }
 
-  /**
-   * `blend` is how far real time has moved from the previous step (0) to the latest one (1), and
-   * `elapsed` is the real time since the last call, in seconds.
-   */
-  render(world: World, blend: number, elapsed: number, pointing: Pointing): void {
+  dispose(): void {
+    this.resizing.disconnect();
+    // Some shapes and materials are shared with later views, which upload them again.
+    this.scene.traverse(free);
+    // Also frees the shapes and textures of what has already left the scene.
+    this.renderer.dispose();
+    // Browsers allow only a few drawing contexts at once, so give this one back now.
+    this.renderer.forceContextLoss();
+    this.canvas.remove();
+  }
+
+  render(world: WorldView, blend: number, elapsed: number, pointing: Pointing): void {
     // Steps stop between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.updateMarkers(world, pointing);
@@ -159,7 +162,7 @@ export class GameView {
     this.raycaster.setFromCamera(pointer, this.camera);
   }
 
-  private updateMarkers(world: World, { hovered, selected, picked }: Pointing): void {
+  private updateMarkers(world: WorldView, { hovered, selected, picked }: Pointing): void {
     placeMarker(this.hoverMarker, hovered);
     placeMarker(this.selectionMarker, selected);
     const tower = selected && towerAt(world, selected);
@@ -175,7 +178,7 @@ export class GameView {
     this.rangeMarker.material.color.set(color);
   }
 
-  private updateTowers(world: World, seconds: number): void {
+  private updateTowers(world: WorldView, seconds: number): void {
     const standing = new Set<number>();
     for (const tower of world.towers) {
       const { id, def, tile } = tower;
@@ -201,7 +204,7 @@ export class GameView {
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */
-  private launchShots(world: World): void {
+  private launchShots(world: WorldView): void {
     for (const { id, from, to, targetId, harm, duration, splash } of world.shots) {
       if (id <= this.lastShotId) continue;
       this.lastShotId = id;
@@ -238,6 +241,15 @@ export class GameView {
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
   }
+}
+
+/** Frees what an object holds on the graphics card. */
+function free(object: Object3D): void {
+  if (object instanceof DirectionalLight) object.dispose();
+  if (!(object instanceof Mesh)) return;
+  object.geometry.dispose();
+  for (const material of [object.material].flat()) material.dispose();
+  if (object instanceof InstancedMesh) object.dispose();
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

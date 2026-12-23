@@ -1,0 +1,33 @@
+import type { TowerDef, Vec2 } from '../sim/types';
+import type { WorldView } from '../sim/worldView';
+
+/** What the player is pointing at, drawn on top of the world. */
+export interface Pointing {
+  readonly hovered: Vec2 | null;
+  readonly selected: Vec2 | null;
+  /** The tower about to be placed. */
+  readonly picked: TowerDef | null;
+}
+
+/**
+ * Everything the game asks of whatever draws it. A renderer draws into an element of the page that it
+ * is given, and owns what it puts there.
+ */
+export interface Renderer {
+  /**
+   * Draws one frame. `blend` is how far real time has moved from the previous step (0) to the latest
+   * one (1), and `elapsed` is the real time since the last call, in seconds.
+   */
+  render(world: WorldView, blend: number, elapsed: number, pointing: Pointing): void;
+  /** Moves the camera by screen-relative amounts, in tiles. */
+  pan(right: number, up: number): void;
+  zoomBy(factor: number): void;
+  /** The tile under a point given in page pixels, or null when it is off the map. */
+  tileAt(clientX: number, clientY: number): Vec2 | null;
+  /** Like `tileAt`, but a tower counts as its own tile even where it covers the ground behind it. */
+  towerOrTileAt(clientX: number, clientY: number): Vec2 | null;
+  /** Forgets the current world. Call before drawing a new world on the same map, which reuses ids. */
+  reset(): void;
+  /** Removes what it put on the page and frees what it holds. It cannot be used afterwards. */
+  dispose(): void;
+}

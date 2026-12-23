@@ -38,6 +38,9 @@ new world.
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
 
+The renderer and the interface get the world as a `WorldView` (`src/sim/worldView.ts`), which is read-only
+all the way down and has no random numbers. Changing the world through it is a type error.
+
 ### Towers and attacks
 
 A `TowerDef` says what a tower is (id, name, cost and range), and its `attack` says what it does to dinos.
@@ -73,9 +76,14 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 
 ## Rendering
 
-`src/render/view.ts` owns the Three.js scene and an orthographic camera at a fixed angle. It matches
-enemies, towers and shots to models by id, adding and removing models as they come and go. It also
-works out which tile or tower is under the mouse.
+`main.ts` knows whatever draws the game only as a `Renderer` (`src/render/renderer.ts`), which has no
+Three.js in it. A renderer is given an element of the page, puts its own canvas in it and removes it in
+`dispose`, so another can take its place. Mouse events reach `input` through that element.
+
+`GameView` in `src/render/view.ts` is the Three.js renderer. It owns the scene and an orthographic camera at a
+fixed angle. It matches enemies, towers and shots to models by id, adding and removing models as they come and
+go. It also works out which tile or tower is under the mouse. Its `dispose` also frees what it holds on the
+graphics card. Shapes and materials that several views share are uploaded again by the next one that draws them.
 
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
@@ -155,4 +163,7 @@ agrees with what a click will do. The selected tower is whichever one stands on 
 ## What enforces this
 
 - `tsconfig.sim.json` type-checks `sim/` and `data/` without any browser types.
-- `tests/unit/boundaries.test.ts` rejects forbidden imports, real time and unseeded randomness.
+- `tests/unit/boundaries.test.ts` checks the imports of every folder against the code map in `CLAUDE.md`, and
+  rejects real time and unseeded randomness in `sim/` and `data/`.
+- `tests/unit/worldView.test.ts` fails the type check if a `WorldView` can be changed.
+- `tests/e2e/renderer.spec.ts` shuts a renderer down and starts another on the same page.

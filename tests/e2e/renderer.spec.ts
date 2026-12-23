@@ -1,0 +1,79 @@
+import { expect, test } from '@playwright/test';
+import type { WebGLRenderer } from 'three';
+
+test('a renderer can be shut down and another started on the same page', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  // An empty page of the development server, so that no other renderer runs beside these.
+  await page.route('**/empty', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><link rel="icon" href="data:,"><div id="host" style="width: 640px; height: 360px"></div>',
+    }),
+  );
+  await page.goto('/empty');
+
+  const result = await page.evaluate(async () => {
+    // Paths the development server knows, which the type check cannot follow.
+    const load = (path: string) => import(path);
+    const view = '/src/render/view.ts';
+    const { GameView } = (await load(view)) as typeof import('../../src/render/view');
+    const sim = (await load('/src/sim/world.ts')) as typeof import('../../src/sim/world');
+    const levels = (await load('/src/data/levels.ts')) as typeof import('../../src/data/levels');
+    const data = (await load('/src/data/towers.ts')) as typeof import('../../src/data/towers');
+
+    // A moment with every kind of tower, and shots and dinos among them.
+    const level = { ...levels.valleyLevel, startingMoney: 1000 };
+    const world = sim.createWorld(level, 1);
+    const tiles = [
+      { x: 3, y: 3 },
+      { x: 5, y: 4 },
+      { x: 3, y: 5 },
+    ];
+    data.towers.forEach((tower, index) => {
+      const tile = tiles[index];
+      if (tile) sim.applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
+    });
+    sim.applyCommand(world, { type: 'startWave' });
+    for (let step = 0; step < 480; step++) sim.stepWorld(world);
+
+    const host = document.getElementById('host') as HTMLElement;
+    const drawAndDispose = () => {
+      const game = new GameView(host, level.map);
+      const pointing = { hovered: { x: 2, y: 3 }, selected: { x: 3, y: 3 }, picked: null };
+      game.render(world, 1, 1 / 60, pointing);
+      const { renderer } = game as unknown as { renderer: WebGLRenderer };
+      const canvases = host.querySelectorAll('canvas').length;
+      // Read in the same task as the drawing, before the browser clears it.
+      const picture = renderer.domElement.toDataURL();
+      const drawn = { ...renderer.info.memory };
+      game.dispose();
+      return {
+        canvases,
+        picture,
+        drawn,
+        freed: { ...renderer.info.memory },
+        contextLost: renderer.getContext().isContextLost(),
+        canvasesLeft: host.querySelectorAll('canvas').length,
+      };
+    };
+    return { towers: world.towers.length, first: drawAndDispose(), second: drawAndDispose() };
+  });
+
+  expect(result.towers).toBe(3);
+  for (const view of [result.first, result.second]) {
+    expect(view.canvases).toBe(1);
+    expect(view.drawn.geometries).toBeGreaterThan(0);
+    expect(view.drawn.textures).toBeGreaterThan(0);
+    expect(view.freed).toMatchObject({ geometries: 0, textures: 0 });
+    expect(view.contextLost).toBe(true);
+    expect(view.canvasesLeft).toBe(0);
+  }
+  // Shapes and materials that both views use are uploaded again, so nothing is missing the second time.
+  expect(result.second.picture).toBe(result.first.picture);
+  expect(result.second.drawn).toEqual(result.first.drawn);
+  expect(errors).toEqual([]);
+});

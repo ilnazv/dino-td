@@ -21,19 +21,19 @@ export class Controls {
   pointer: Pointer | null = null;
   private readonly held = new Set<string>();
 
-  constructor(canvas: HTMLCanvasElement, handlers: ControlHandlers) {
-    canvas.addEventListener('pointermove', ({ clientX, clientY }) => {
+  constructor(map: HTMLElement, handlers: ControlHandlers) {
+    map.addEventListener('pointermove', ({ clientX, clientY }) => {
       this.pointer = { clientX, clientY };
     });
-    canvas.addEventListener('pointerleave', () => {
+    map.addEventListener('pointerleave', () => {
       this.pointer = null;
     });
-    canvas.addEventListener('click', (event) => handlers.onSelect(event.clientX, event.clientY));
-    canvas.addEventListener('contextmenu', (event) => {
+    map.addEventListener('click', (event) => handlers.onSelect(event.clientX, event.clientY));
+    map.addEventListener('contextmenu', (event) => {
       event.preventDefault();
       handlers.onCancel();
     });
-    canvas.addEventListener(
+    map.addEventListener(
       'wheel',
       (event) => {
         event.preventDefault();
