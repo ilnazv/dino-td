@@ -61,7 +61,9 @@ function controlTime() {
       tick(seconds * 500);
       tick(seconds * 500);
       const context = new OffscreenCanvas(w, h).getContext('2d');
-      context.drawImage(document.getElementById('game'), x, y, w, h, 0, 0, w, h);
+      // The game puts its canvas inside #game. In the Playground, #game is the canvas.
+      const canvas = document.querySelector('canvas#game, #game canvas');
+      context.drawImage(canvas, x, y, w, h, 0, 0, w, h);
       const { data } = context.getImageData(0, 0, w, h);
       const zipped = new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'));
       const bytes = new Uint8Array(await new Response(zipped).arrayBuffer());
