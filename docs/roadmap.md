@@ -59,6 +59,55 @@ and other numbers are in [game-design.md](game-design.md).
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
+## Next: detailed dinos
+
+Dinos as detailed as the map, with several looks each. What was chosen is in
+[plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
+looks for later themes. The rules of the game do not change.
+
+### 12. Dinos with joints
+
+- [ ] The box dinos bend their knees, necks, jaws and tails, and each kind has its own walk: Scurry, Hunting
+      sprint and Heavy plod.
+- [ ] A test shows that planted feet do not slide and no foot goes under the ground.
+- [ ] Tar, hits, defeats and village raids still work, also for a dino without a look.
+
+### 13. Sunny, the new compy
+
+- [ ] Compies are yellow with tiger stripes, and have eyes, a mouth, arms and toes instead of boxes.
+- [ ] Compies covered in tar or just hit are easy to tell from others in the game.
+- [ ] The pull request says how fast a busy wave is drawn without a graphics card, before and after.
+
+### 14. Tiger, the new raptor
+
+- [ ] Raptors are orange with dark stripes, red spikes and a big claw on each foot.
+- [ ] Raptors and compies are easy to tell apart at the size they have in the game.
+
+### 15. Classic, the new triceratops
+
+- [ ] Triceratops are blue-grey, with three horns and eyes painted on their frill.
+- [ ] A mixed wave of all three kinds is measured without a graphics card, as in item 13.
+
+### 16. Three defeats for each dino
+
+- [ ] Each kind has the three defeats of the plan, and all of them are seen during a game.
+- [ ] The Playground shows each defeat by name.
+- [ ] A test shows that the same game gives each dino the same defeat again.
+
+### 17. A look for each theme, and three more compies
+
+- [ ] A theme names the look of each dino. A test shows that all dinos of a kind on a map have the same look.
+- [ ] The jungle, and a theme that names no looks, have Sunny, Tiger and Classic.
+- [ ] The Playground has a button for each look, and shows Jungle chick, Gecko and Bandit with their own walks.
+
+### 18. Three more raptors
+
+- [ ] The Playground shows Plumed hunter, Night streak and Frilled, with their own walks and all defeats.
+
+### 19. Three more triceratops
+
+- [ ] The Playground shows Mossback, Sunset and Bone tank, with their own walks and all defeats.
+
 ## Next: Playground
 
 A development page for improving the visuals. It always draws with the game's own code.
