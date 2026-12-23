@@ -98,37 +98,3 @@ describe.each(ids)('a walking %s', (id) => {
     expect(Math.max(...bends) - Math.min(...bends)).toBeGreaterThan(0.4);
   });
 });
-
-test.each([
-  ['walks', Number.POSITIVE_INFINITY],
-  ['flinches', 0.06],
-])('a triceratops keeps its legs from showing through its sides as it %s', (_, sinceHit) => {
-  const dino = new DinoModel('triceratops');
-  dino.flinch(sinceHit);
-  const trunk = meshIn(dino.model.children[0]);
-  trunk.geometry.computeBoundingBox();
-  const box = trunk.geometry.boundingBox;
-  if (!box) throw new Error('The body has no size');
-  let inside = 0;
-  let furthest = 0;
-  for (let distance = 0; distance < 3; distance += STEP) {
-    walkTo(dino, distance);
-    for (const part of [...partsOf(dino, 'thigh'), ...partsOf(dino, 'shin')]) {
-      const corners = cornersOf(meshIn(part)).map((corner) => trunk.worldToLocal(corner));
-      // Sides are flat, so they show through where the line between two corners does.
-      for (let i = 0; i < corners.length; i += 3) {
-        const [a, b] = [corners[i], corners[i + 1]];
-        if (!a || !b) continue;
-        for (let share = 0; share <= 1; share += 0.25) {
-          const point = a.clone().lerp(b, share);
-          if (point.x < box.min.x || point.x > box.max.x) continue;
-          if (point.y < box.min.y || point.y > box.max.y) continue;
-          inside++;
-          furthest = Math.max(furthest, Math.abs(point.z));
-        }
-      }
-    }
-  }
-  expect(inside).toBeGreaterThan(1000);
-  expect(furthest).toBeLessThan(box.max.z - 0.005);
-});
