@@ -9,7 +9,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
   `/?renderer=2d` plays with the rules drawn flat
 - `npm run check`: types, lint and unit tests
 - `npm run test:e2e`: build the game and test it in Chromium
-- `npm run balance`: simulate whole games with several building plans and show which ones win;
+- `npm run balance`: simulate whole games and show which building plans win and how much of the money they need;
   `npm run balance -- spear.damage=12` shows the results before and after changing numbers
 - `npm run record-games`: record the fixed test games again, only when the rules are meant to change
 - `npm run format`: fix formatting and safe lint issues
