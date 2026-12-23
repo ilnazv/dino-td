@@ -1,10 +1,10 @@
 # Plan: detailed dinos with several looks
 
-**Status:** the looks were chosen from a prototype on 2026-12-23. Building them is split into items 12 to 19 of
-the [roadmap](../roadmap.md).
+**Status:** the looks were chosen from a prototype on 2026-12-23, and are built. The code is the truth now. This
+stays as a record of what was chosen and why.
 
-The prototype is throwaway code on the local branch `prototype/dino-looks`. Its page `/dinos.html` shows every
-look, walk and defeat side by side. Until item 19 is done, that branch is the only copy of what is not built yet.
+The prototype was throwaway code on the local branch `prototype/dino-looks`. Its page showed every look, walk and
+defeat side by side, as the Playground does now.
 
 ## What was chosen
 
@@ -46,5 +46,6 @@ gets depends on its number in the game, so the same game always looks the same.
 ## Found while drawing
 
 - The dinos have 2,300 to 3,500 triangles each, and Mossback has 6,500. A mixed wave on Valley ran at about 60
-  frames per second on a computer with a graphics card. Without one, it has not been measured.
+  frames per second on a computer with a graphics card. Without one, a very busy wave took 60 to 77
+  milliseconds per frame with the jungle's looks, and 50 to 54 with the old box dinos.
 - Eyes and heads must be larger than life to be seen from the game's camera.
