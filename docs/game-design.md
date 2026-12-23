@@ -55,6 +55,14 @@ The catapult aims at where a dino is when it fires, so fast dinos outrun the sho
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
 better.
 
+## Main menu
+
+- The game opens on the main menu, with the level to play next behind it.
+- Start plays the first level not won yet, or the first level once all are won.
+- Choose level lists every level. Only levels won before can be chosen; the others are locked.
+- During a game, Restart begins the level again and Main menu leaves it. Both give up the game being played.
+- Buttons follow the level's theme: planks with leaves in the jungle.
+
 ## Controls
 
 | Input              | Action                 | Built |

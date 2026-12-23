@@ -11,10 +11,12 @@ export interface HudHandlers {
   /** Sells the selected tower. */
   onSellTower(): void;
   onRestart(): void;
+  onMainMenu(): void;
 }
 
 /** The HTML overlay that shows game status. */
 export class Hud {
+  private readonly root = getElement('hud', HTMLDivElement);
   private readonly lives = getElement('lives', HTMLOutputElement);
   private readonly money = getElement('money', HTMLOutputElement);
   private readonly wave = getElement('wave', HTMLOutputElement);
@@ -27,27 +29,41 @@ export class Hud {
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
+  private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
     TowerDef,
     { readonly button: HTMLButtonElement; readonly label: string }
   >();
 
-  constructor(towers: readonly TowerDef[], handlers: HudHandlers) {
+  constructor(private readonly handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
     this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
+    const restartLevel = getElement('restart-level', HTMLButtonElement);
+    restartLevel.addEventListener('click', (event) => {
+      handlers.onRestart();
+      blurAfterMouse(restartLevel, event);
+    });
+    getElement('main-menu', HTMLButtonElement).addEventListener('click', handlers.onMainMenu);
+  }
 
-    const towerBar = getElement('towers', HTMLDivElement);
+  set visible(visible: boolean) {
+    this.root.hidden = !visible;
+  }
+
+  /** Offers these towers instead of any before. */
+  showTowers(towers: readonly TowerDef[]): void {
+    this.towerBar.replaceChildren();
+    this.towerButtons.clear();
     towers.forEach((tower, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.addEventListener('click', (event) => {
-        handlers.onPickTower(index);
-        // After a mouse click, give Enter and Space back to the game.
-        if (event.detail > 0) button.blur();
+        this.handlers.onPickTower(index);
+        blurAfterMouse(button, event);
       });
-      towerBar.append(button);
+      this.towerBar.append(button);
       this.towerButtons.set(tower, { button, label: `${index + 1}: ${tower.name}` });
     });
   }
@@ -94,6 +110,11 @@ export class Hud {
     setEnabled(this.sell, open && !over);
     if (this.towerPanel.hidden === open) this.towerPanel.hidden = !open;
   }
+}
+
+/** After a mouse click, gives Enter and Space back to the game. */
+function blurAfterMouse(button: HTMLButtonElement, click: MouseEvent): void {
+  if (click.detail > 0) button.blur();
 }
 
 /** Skips unchanged text so the page is not laid out again every frame. */

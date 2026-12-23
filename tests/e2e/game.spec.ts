@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './helpers/game';
 
 test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await startGame(page);
   const canvas = page.locator('#game');
   const selected = page.locator('#selected');
   const pause = page.locator('#pause');
@@ -43,7 +44,7 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
 });
 
 test('a spear thrower can be picked, placed and cancelled', async ({ page }) => {
-  await page.goto('/');
+  await startGame(page);
   const canvas = page.locator('#game');
   const money = page.locator('#money');
   const selected = page.locator('#selected');
@@ -75,7 +76,7 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
 });
 
 test('a catapult can be picked by key or button and costs 100', async ({ page }) => {
-  await page.goto('/');
+  await startGame(page);
   const money = page.locator('#money');
   const catapult = page.getByRole('button', { name: '2: Catapult (100)' });
 
@@ -91,7 +92,7 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
 });
 
 test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
-  await page.goto('/');
+  await startGame(page);
   const sprayer = page.getByRole('button', { name: '3: Tar sprayer (75)' });
   await page.keyboard.press('3');
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
@@ -110,7 +111,7 @@ test('a tar sprayer can be picked by key or button and costs 75', async ({ page 
 });
 
 test('a tower can be selected and sold', async ({ page }) => {
-  await page.goto('/');
+  await startGame(page);
   const canvas = page.locator('#game');
   const money = page.locator('#money');
   const selected = page.locator('#selected');
@@ -170,7 +171,7 @@ test('an undefended game is lost and can be played again', async ({ page }) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), 200);
   });
-  await page.goto('/');
+  await startGame(page);
   const result = page.locator('#result');
   const start = page.locator('#start-wave');
 

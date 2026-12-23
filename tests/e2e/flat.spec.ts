@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { startGame } from './helpers/game';
 
 test.use({ deviceScaleFactor: 2 });
 
@@ -17,7 +18,7 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/?renderer=2d');
+  await startGame(page, '/?renderer=2d');
   // The renderer is loaded after the page, and the game listens once it is there.
   await expect(page.locator('#game canvas')).toBeVisible();
   // The middle of the map is grass.
