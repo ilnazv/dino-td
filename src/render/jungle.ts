@@ -15,30 +15,18 @@ import {
   Vector3,
 } from 'three';
 import type { MapDef } from '../sim/types';
-import { type PlantKind, plantJungle, roadsOut } from './jungleLayout';
-import { bakeLight, GAME_CAMERA_OFFSET } from './stage';
+import { bake, type Facets, type Part } from './bake';
+import { GROUND_LEVEL, type PlantKind, plantJungle, roadsOut } from './jungleLayout';
+import { bakeLight } from './stage';
 
-/** Just below the playable tiles, so that the map stands out as a raised board. */
-const GROUND_LEVEL = -0.15;
 const FLOOR = new Color(0x47763d);
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
 export const floorColor = bakeLight(FLOOR, new Vector3(0, 1, 0));
 /** Width of the real floor around the map, which catches shadows from towers and dinos at its edge. */
 const FLOOR_STRIP = 2;
-/** Facets turned further away from the camera than this are left out, as it never moves around. */
-const FACING_AWAY = -0.1;
 
 /** Three.js skips blocks of jungle that are off the screen. This is their width in tiles. */
 const BLOCK_SIZE = 8;
-
-/** Coloured triangles, as x, y, z and red, green, blue for each corner. */
-interface Facets {
-  readonly positions: number[];
-  readonly colors: number[];
-}
-
-/** A shape and its colour. */
-type Part = readonly [BufferGeometry, number];
 
 /** Plants 1 high whose leaves reach 1 from the middle. */
 const shapes: Record<PlantKind, readonly Part[]> = {
@@ -133,28 +121,4 @@ function leaves(count: number, y: number, droop: number, color: number): Part[] 
       .translate(0, y, 0),
     color,
   ]);
-}
-
-/** Joins parts into one shape whose colours already contain the light. */
-function bake(parts: readonly Part[]): Facets {
-  const positions: number[] = [];
-  const colors: number[] = [];
-  const toCamera = GAME_CAMERA_OFFSET.clone().normalize();
-  for (const [part, color] of parts) {
-    const position = (part.index ? part.toNonIndexed() : part).getAttribute('position');
-    for (let i = 0; i < position.count; i += 3) {
-      const corner = (offset: number) => new Vector3().fromBufferAttribute(position, i + offset);
-      const [a, b, c] = [corner(0), corner(1), corner(2)];
-      const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-      if (normal.dot(toCamera) < FACING_AWAY) continue;
-      // Leaves above keep light away from what is lower down.
-      const shade = 0.72 + 0.34 * Math.min(1, Math.max(0, (a.y + b.y + c.y) / 3));
-      const light = bakeLight(new Color(color), normal).multiplyScalar(shade);
-      for (const { x, y, z } of [a, b, c]) {
-        positions.push(x, y, z);
-        colors.push(light.r, light.g, light.b);
-      }
-    }
-  }
-  return { positions, colors };
 }

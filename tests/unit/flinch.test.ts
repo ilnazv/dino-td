@@ -40,7 +40,8 @@ function start(enemy: EnemyDef, tower: TowerDef) {
   const world = createWorld({ ...valleyLevel, approach: 0, map, waves: [wave] }, 1);
   applyCommand(world, { type: 'buildTower', tower, tile: { x: 1, y: 1 } });
   applyCommand(world, { type: 'startWave' });
-  const herd = new Herd(map.path, new Effects(), new Quaternion());
+  const effects = new Effects();
+  const herd = new Herd(map.path, effects, new Quaternion());
   let seen = 0;
   const step = () => {
     stepWorld(world);
@@ -62,7 +63,7 @@ function start(enemy: EnemyDef, tower: TowerDef) {
       bar: bar.visible ? (bar.children[1]?.scale.x ?? 0) : null,
     };
   };
-  return { world, herd, step, look };
+  return { world, herd, effects, step, look };
 }
 
 /** The width of the bar of a dino with this share of its health. */
@@ -131,6 +132,26 @@ describe('a dino hit by a spear', () => {
     herd.spearLanded(1, 10);
     step();
     expect(herd.positionOf(1)).toBeNull();
+  });
+});
+
+describe('a dino that escapes', () => {
+  it('stops flinching from its last hit', () => {
+    const { world, effects, step, look } = start(raptor, once);
+    step();
+    const before = look();
+    const [enemy] = world.enemies;
+    if (!enemy) throw new Error('No dino came in');
+    enemy.health--;
+    step();
+    step();
+    expect(look().brightness).toBeGreaterThan(before.brightness);
+    world.enemies = [];
+    step();
+    const [escaped] = effects.model.children;
+    if (!(escaped instanceof Group)) throw new Error('It did not walk on');
+    expect(brightness(escaped)).toBe(before.brightness);
+    expect(escaped.children[0]?.rotation.z).toBeCloseTo(0);
   });
 });
 

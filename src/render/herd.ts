@@ -1,5 +1,5 @@
 import { Group, MathUtils, type Quaternion } from 'three';
-import { pointAt } from '../sim/path';
+import { pathLength, pointAt } from '../sim/path';
 import type { Vec2 } from '../sim/types';
 import type { Enemy, World } from '../sim/world';
 import { DinoModel } from './dino';
@@ -7,6 +7,7 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fall } from './fall';
 import { HealthBar } from './healthBar';
+import { Raid } from './raid';
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -67,14 +68,14 @@ export class Herd {
   settle(world: World): void {
     const alive = new Set(world.enemies);
     for (const [id, dino] of this.dinos) {
-      const { enemy, body, bar, spears } = dino;
+      const { enemy, body, bar, spears, distance } = dino;
       const health = spears.reduce((sum, harm) => sum + harm, enemy.health);
       if (health < dino.health) dino.sinceHit = 0;
       dino.health = health;
       const defeated = health <= 0;
       const escaped = enemy.health > 0 && !alive.has(enemy);
-      // A falling dino does not flinch as well.
-      const sinceHit = defeated ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      // One that falls or leaves does not flinch as well, or it would be stuck like that.
+      const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
       body.paint(enemy.slowPercent > 0, sinceHit);
       body.flinch(sinceHit);
       const { x, z } = body.model.position;
@@ -82,7 +83,12 @@ export class Herd {
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
-      if (defeated) this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
+      if (defeated) {
+        this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
+      } else {
+        const exit = pointAt(this.path, pathLength(this.path));
+        this.effects.add(new Raid(body, enemy.speed, exit, distance));
+      }
     }
   }
 

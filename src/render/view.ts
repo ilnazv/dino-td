@@ -24,6 +24,7 @@ import { createJungle, floorColor } from './jungle';
 import { headingTo, launch } from './launch';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
+import { createVillage } from './village';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
@@ -79,7 +80,7 @@ export class GameView {
     this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
     this.placeCamera();
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion);
-    this.scene.add(this.effects.model, this.herd.model);
+    this.scene.add(createVillage(map), this.effects.model, this.herd.model);
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
