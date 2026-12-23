@@ -58,7 +58,7 @@ describe('import boundaries', () => {
   });
 
   it.each(inAreas('render', 'ui'))('%s does not change the world', (file) => {
-    expect(read(file)).not.toMatch(/\b(applyCommand|stepWorld|createWorld)\b/);
+    expect(read(file)).not.toMatch(/\b(applyCommand|stepWorld|createWorld|GameSession)\b/);
   });
 
   it('keeps the renderer interface free of Three.js', () => {

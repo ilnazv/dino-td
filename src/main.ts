@@ -2,9 +2,9 @@ import { valleyLevel } from './data/levels';
 import { Controls } from './input/controls';
 import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
-import { STEP_SECONDS } from './sim/time';
+import { GameSession } from './sim/session';
 import type { TowerDef, Vec2 } from './sim/types';
-import { applyCommand, createWorld, isRunning, stepWorld, towerAt } from './sim/world';
+import { towerAt } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
 
@@ -16,16 +16,16 @@ const MAX_FRAME_SECONDS = 0.25;
 const level = valleyLevel;
 const host = getElement('game', HTMLElement);
 const view: Renderer = new GameView(host, level.map);
-let world = createWorld(level, Date.now());
+const session = new GameSession(level, Date.now());
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 
-const onStartWave = () => applyCommand(world, { type: 'startWave' });
-const onTogglePause = () => applyCommand(world, { type: 'togglePause' });
+const onStartWave = () => session.apply({ type: 'startWave' });
+const onTogglePause = () => session.apply({ type: 'togglePause' });
 /** Picks a tower to place, or puts it back if it was already picked. */
 const onPickTower = (index: number) => {
   const tower = level.towers[index];
-  if (!tower || world.status === 'won' || world.status === 'lost') return;
+  if (!tower || session.world.status === 'won' || session.world.status === 'lost') return;
   picked = picked === tower ? null : tower;
   selected = null;
 };
@@ -34,12 +34,12 @@ const hud = new Hud(level.towers, {
   onStartWave,
   onTogglePause,
   onSellTower: () => {
-    const tower = selected && towerAt(world, selected);
-    if (tower) applyCommand(world, { type: 'sellTower', id: tower.id });
+    const tower = selected && towerAt(session.world, selected);
+    if (tower) session.apply({ type: 'sellTower', id: tower.id });
     selected = null;
   },
   onRestart: () => {
-    world = createWorld(level, Date.now());
+    session.restart(Date.now());
     selected = null;
     picked = null;
     view.reset();
@@ -52,7 +52,7 @@ const controls = new Controls(host, {
   onSelect: (clientX, clientY) => {
     const tile = tileUnder(clientX, clientY);
     if (!picked) selected = tile;
-    else if (tile) applyCommand(world, { type: 'buildTower', tower: picked.id, tile });
+    else if (tile) session.apply({ type: 'buildTower', tower: picked.id, tile });
   },
   onCancel: () => {
     selected = null;
@@ -65,25 +65,20 @@ const controls = new Controls(host, {
 });
 
 let lastTime = performance.now();
-let unsimulated = 0;
 
 function frame(time: number): void {
   const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
   lastTime = time;
 
-  if (isRunning(world)) unsimulated += elapsed;
-  while (unsimulated >= STEP_SECONDS) {
-    stepWorld(world);
-    unsimulated -= STEP_SECONDS;
-  }
+  session.advance(elapsed);
 
   const { right, up } = controls.panDirection();
   if (right !== 0 || up !== 0) view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
-  view.render(world, unsimulated / STEP_SECONDS, elapsed, { hovered, selected, picked });
-  hud.update(world, selected, picked);
+  view.render(session.world, session.blend, elapsed, { hovered, selected, picked });
+  hud.update(session.world, selected, picked);
   requestAnimationFrame(frame);
 }
 

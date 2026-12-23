@@ -35,6 +35,7 @@ and other numbers are in [game-design.md](game-design.md).
 - One file per dino and tower look, with a grey placeholder for one that has none
 - One place for stats: a tower's or dino's numbers in a game come from `src/sim/stats.ts`
 - The game is online at <https://ilnazv.github.io/dino-td/>, updated after each merge that passes the checks
+- One game session class runs a game without a browser, for the page and the balance simulation alike
 
 ## Next: first playable version
 
@@ -59,12 +60,6 @@ otherwise, the game plays and looks exactly as before.
 - [ ] A spear does its damage when it arrives, not when it is thrown. It still never misses.
 - [ ] Towers do not aim at dinos that spears already in the air will defeat.
 - [ ] `npm run balance` gives the same wins as before, and nearly the same lives left.
-
-### 17. Game session
-
-- [ ] One class runs a game: its clock, commands, pausing and restarting. It needs no browser.
-- [ ] A test runs two sessions side by side, and each ends exactly as it does alone.
-- [ ] The balance simulation plays through the same class.
 
 ### 22. Themes
 

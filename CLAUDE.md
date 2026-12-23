@@ -37,7 +37,8 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 ## Rules
 
 - `sim/` and `data/` never use Three.js, the browser, real time or `Math.random`. Use `world.rng`.
-- Code outside `sim/` reads the world but changes it only through `applyCommand` and `stepWorld`.
+- Code outside `sim/` reads the world but changes it only through `applyCommand` and `stepWorld`, which
+  `GameSession` wraps for playing a game. `render/` and `ui/` never change it.
 - Put balance numbers in `data/`, not in logic.
 - A new game rule needs a unit test in `tests/unit/`.
 - Ask before adding a runtime dependency.
