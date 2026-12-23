@@ -72,6 +72,7 @@ export const huntingSprint = twoLegs({ reach: 0.27, planted: 0.34, lift: 0.17 },
   neckYaw: -0.06 * late(m),
   head: 0.42 - 0.03 * wave(2 * m),
   jaw: 0.03 + 0.35 * burst(m / 4),
+  arms: [-0.5 + 0.15 * wave(m), -0.5 - 0.15 * wave(m)],
   tail: (i) => [0.1 * late(m - i * 0.1), 0.09 + 0.03 * wave(2 * m - i * 0.1)],
 }));
 
