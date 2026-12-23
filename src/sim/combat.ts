@@ -52,14 +52,17 @@ export function fireTowers(world: World): void {
 function throwSpear(world: World, tower: Tower, def: SpearDef): void {
   const target = takeAim(world, tower, def.shotsPerSecond);
   if (!target) return;
-  hit(target, def.damage);
-  addShot(world, tower, target, SPEAR_SECONDS);
+  const harm = hit(target, def.damage);
+  addShot(world, tower, target, harm, SPEAR_SECONDS);
 }
 
 function lobStone(world: World, tower: Tower, def: CatapultDef): void {
   const target = takeAim(world, tower, def.shotsPerSecond);
   if (!target) return;
-  addShot(world, tower, target, def.flightTime, { damage: def.damage, radius: def.splashRadius });
+  addShot(world, tower, target, 0, def.flightTime, {
+    damage: def.damage,
+    radius: def.splashRadius,
+  });
 }
 
 /** The enemy to shoot at in this step, if the tower is ready and has one in range. */
@@ -83,14 +86,18 @@ export function findTarget(world: World, tower: Tower, reach = tower.def.range):
   return target;
 }
 
-function hit(enemy: Enemy, damage: number): void {
-  enemy.health -= Math.max(0, damage - enemy.def.armor);
+/** Returns the health that the enemy lost, which is none if its armor absorbs all the damage. */
+function hit(enemy: Enemy, damage: number): number {
+  const harm = Math.max(0, damage - enemy.def.armor);
+  enemy.health -= harm;
+  return harm;
 }
 
 function addShot(
   world: World,
   tower: Tower,
   target: Enemy,
+  harm: number,
   seconds: number,
   splash?: Splash,
 ): void {
@@ -100,6 +107,7 @@ function addShot(
     from: tower.tile,
     to: { x, y },
     targetId: target.id,
+    harm,
     age: 0,
     duration: toSteps(seconds),
     splash,

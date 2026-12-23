@@ -62,9 +62,10 @@ spear follows its target as it flies, because its damage was already done when i
 lands where its target was, just as the simulation does its damage.
 A tar sprayer has no shots: it sprays while the simulation finds it a target.
 
-`src/render/herd.ts` draws the dinos. One that a spear defeated is already gone from the world while the spear
-flies, so the herd keeps it walking until the spear arrives, and then lets it fall. Dinos that escaped just
-leave.
+`src/render/herd.ts` draws the dinos. A spear has already done its damage when it is thrown, so the herd holds
+that back until the spear arrives. Whenever the health it shows drops, the dino flinches, or falls if none is
+left. A defeated dino is gone from the world by then, so the herd keeps it walking until the spear arrives.
+Dinos that escaped just leave.
 
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
 
@@ -89,8 +90,8 @@ same jungle, and `src/render/jungle.ts` draws it.
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
 what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
 The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
-Buttons make the model move: a dino falls or walks on the spot at its speed in the game, and a spear thrower
-or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
+Buttons make the model move: a dino walks on the spot at its speed in the game, is hit or falls, and a spear
+thrower or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
 
 `npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
 never imports it.

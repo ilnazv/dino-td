@@ -16,13 +16,18 @@ interface Dino {
   readonly dripper: Dripper;
   /** Tiles walked along the path, as drawn. */
   distance: number;
-  /** Spears on their way to it. */
-  spears: number;
+  /** The health taken by each spear that is still on its way to it. */
+  readonly spears: number[];
+  /** Its health as drawn, which drops when a shot reaches it. */
+  health: number;
+  /** Seconds since that last dropped. */
+  sinceHit: number;
 }
 
 /**
- * Draws the dinos. A spear does its damage when it is thrown, so a dino it defeats is already gone
- * from the world while the spear flies. It keeps walking here until the spear arrives, and then falls.
+ * Draws the dinos. A spear does its damage when it is thrown, but here nothing shows until it arrives.
+ * Then the dino's health bar drops and it flinches, or falls. By that time, a defeated one is already
+ * gone from the world, so it keeps walking here until then.
  */
 export class Herd {
   readonly model = new Group();
@@ -45,25 +50,36 @@ export class Herd {
       const dino = this.dinos.get(enemy.id) ?? this.add(enemy);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
-      const { x, z } = dino.body.model.position;
-      dino.bar.update(x, z, enemy.health / enemy.def.health);
     }
     for (const dino of this.dinos.values()) {
+      dino.sinceHit += seconds;
       const { speed, slowPercent, health } = dino.enemy;
       if (alive.has(dino.enemy) || health > 0) continue;
       dino.distance += speed * (1 - slowPercent / 100) * seconds;
-      dino.bar.model.visible = false;
       this.place(dino);
     }
   }
 
-  /** Lets go of dinos that left the world. Call after new spears have been counted. */
+  /**
+   * Shows what hits did to the dinos, and lets go of those that are defeated or escaped. Call after new
+   * spears have been counted.
+   */
   settle(world: World): void {
     const alive = new Set(world.enemies);
-    for (const [id, { enemy, body, bar, spears }] of this.dinos) {
-      if (alive.has(enemy)) continue;
-      const defeated = enemy.health <= 0;
-      if (defeated && spears > 0) continue;
+    for (const [id, dino] of this.dinos) {
+      const { enemy, body, bar, spears } = dino;
+      const health = spears.reduce((sum, harm) => sum + harm, enemy.health);
+      if (health < dino.health) dino.sinceHit = 0;
+      dino.health = health;
+      const defeated = health <= 0;
+      const escaped = enemy.health > 0 && !alive.has(enemy);
+      // A falling dino does not flinch as well.
+      const sinceHit = defeated ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      body.paint(enemy.slowPercent > 0, sinceHit);
+      body.flinch(sinceHit);
+      const { x, z } = body.model.position;
+      bar.update(x, z, health / enemy.def.health);
+      if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) this.effects.add(new Fall(body.model, enemy.def.kind, id % 2 === 0 ? 1 : -1));
@@ -76,14 +92,15 @@ export class Herd {
     return at ? { x: at.x, y: at.z } : null;
   }
 
-  spearThrown(id: number): void {
-    const dino = this.dinos.get(id);
-    if (dino) dino.spears++;
+  /** `harm` is the health that the spear takes from the dino. */
+  spearThrown(id: number, harm: number): void {
+    this.dinos.get(id)?.spears.push(harm);
   }
 
-  spearLanded(id: number): void {
-    const dino = this.dinos.get(id);
-    if (dino) dino.spears--;
+  spearLanded(id: number, harm: number): void {
+    const spears = this.dinos.get(id)?.spears;
+    const index = spears?.indexOf(harm) ?? -1;
+    if (index >= 0) spears?.splice(index, 1);
   }
 
   clear(): void {
@@ -99,7 +116,9 @@ export class Herd {
       bar: new HealthBar(kind, this.facing),
       dripper: new Dripper(),
       distance: 0,
-      spears: 0,
+      spears: [],
+      health: enemy.def.health,
+      sinceHit: Number.POSITIVE_INFINITY,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
@@ -112,7 +131,6 @@ export class Herd {
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.y = -point.heading;
     body.walk(distance);
-    body.paint(slowed);
     dripper.update(body.model, distance, slowed, this.effects);
   }
 }

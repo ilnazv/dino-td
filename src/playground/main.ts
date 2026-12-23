@@ -6,6 +6,7 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createFallLoop } from './fallLoop';
 import { createFiringRange } from './firingRange';
+import { createHitLoop } from './hitLoop';
 import { type Figure, ModelView } from './modelView';
 import { createTarLane } from './tarLane';
 
@@ -29,6 +30,7 @@ const dinos: readonly Exhibit[] = Object.values(enemies).map((def) => ({
   label: def.kind.charAt(0).toUpperCase() + def.kind.slice(1),
   actions: [
     { name: 'Walk', create: () => createWalker(def) },
+    { name: 'Hit', create: () => createHitLoop(def) },
     { name: 'Fall', create: () => createFallLoop(def) },
   ],
 }));

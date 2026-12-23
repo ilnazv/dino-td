@@ -43,6 +43,7 @@ interface Build {
 interface Look {
   readonly clean: Paint;
   readonly tarred: Paint;
+  readonly flashing: Paint;
   readonly scale: number;
   readonly build: Build;
 }
@@ -51,6 +52,13 @@ const box = new BoxGeometry(1, 1, 1);
 const tar = new Color(0x1d1822);
 /** How much of a slowed dino's colour is tar. */
 const TAR_COVER = 0.75;
+
+/** How strongly a hit dino glows in its own colours, and for how many seconds. */
+const FLASH_GLOW = 0.8;
+const FLASH_SECONDS = 0.1;
+/** How far a hit tips the body back, in radians, and how long until it is upright again. */
+const FLINCH_ANGLE = 0.12;
+const FLINCH_SECONDS = 0.25;
 
 /** Runs, with a moment in the air between steps. */
 const twoLegged: Build = {
@@ -152,10 +160,21 @@ export class DinoModel {
     }
   }
 
-  /** Covers the dino in tar while it is slowed. All dinos of a kind share their materials. */
-  paint(slowed: boolean): void {
-    const paint = slowed ? this.look.tarred : this.look.clean;
+  /**
+   * Covers the dino in tar while it is slowed, and makes it flash just after a hit. All dinos of a kind
+   * share their materials.
+   */
+  paint(slowed: boolean, sinceHit = Number.POSITIVE_INFINITY): void {
+    const { clean, tarred, flashing } = this.look;
+    const paint = sinceHit < FLASH_SECONDS ? flashing : slowed ? tarred : clean;
     for (const { mesh, material } of this.meshes) mesh.material = paint[material];
+  }
+
+  /** Jerks the body back just after a hit. The legs keep walking. */
+  flinch(sinceHit: number): void {
+    const progress = Math.min(1, sinceHit / FLINCH_SECONDS);
+    // Quick to tip back, and slower to recover.
+    this.body.rotation.z = FLINCH_ANGLE * Math.sin(Math.PI * Math.sqrt(progress));
   }
 
   private moveBody(gait: Gait, phase: number): void {
@@ -193,13 +212,25 @@ function createLeg(x: number, z: number, length: number, width: number, lands: n
 }
 
 function createLook(skin: number, dark: number, scale: number, build: Build): Look {
-  const paint = (cover: number): Paint => ({
-    skin: createMaterial(skin, cover),
-    dark: createMaterial(dark, cover),
+  const paint = (cover: number, glow: number): Paint => ({
+    skin: createMaterial(skin, cover, glow),
+    dark: createMaterial(dark, cover, glow),
   });
-  return { clean: paint(0), tarred: paint(TAR_COVER), scale, build };
+  return {
+    clean: paint(0, 0),
+    tarred: paint(TAR_COVER, 0),
+    flashing: paint(0, FLASH_GLOW),
+    scale,
+    build,
+  };
 }
 
-function createMaterial(color: number, cover: number): MeshStandardMaterial {
-  return new MeshStandardMaterial({ color: new Color(color).lerp(tar, cover), flatShading: true });
+function createMaterial(base: number, cover: number, glow: number): MeshStandardMaterial {
+  const color = new Color(base).lerp(tar, cover);
+  return new MeshStandardMaterial({
+    color,
+    emissive: color,
+    emissiveIntensity: glow,
+    flatShading: true,
+  });
 }
