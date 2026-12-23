@@ -57,6 +57,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Compies are Sunny: yellow with tiger stripes, and with eyes, a mouth, arms and toes
 - Raptors are Tiger: orange with dark stripes, red spikes and a big claw on each foot
 - Triceratops are Classic: blue-grey, with three horns and eyes painted on their frill
+- The balance command plays as four players, from beginner to expert, and compares their wins with targets
 - Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
 
 ## Next: first playable version
@@ -64,6 +65,23 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: automatic balancing
+
+`npm run balance` plays as a beginner, a casual, an experienced and an expert player. The targets for them are in
+[game-design.md](game-design.md#levels).
+
+### 21. Where each player struggles
+
+- [ ] The balance report shows, for each player and level, the wave in which they usually lose.
+- [ ] It shows the lives they have left when they win, and the money they have left unspent.
+
+### 22. Suggest numbers
+
+- [ ] One command tries changes to rewards and wave sizes, and suggests the smallest ones that bring every player
+      close to the targets.
+- [ ] It checks its suggestions on games it did not use to find them, and never changes the game's files.
+- [ ] One kind of tower alone still loses with the suggested numbers.
 
 ## Next: detailed dinos
 

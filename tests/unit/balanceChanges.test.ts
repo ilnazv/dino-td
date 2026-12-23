@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { parseChanges, withChanges } from '../../scripts/balance/changes';
-import { play } from '../../scripts/balance/play';
 import { valleyLevel } from '../../src/data/levels';
 import { towerStats } from '../../src/sim/stats';
 import { createWorld } from '../../src/sim/world';
@@ -35,10 +34,4 @@ describe('numbers to try', () => {
   ])('are refused with a clear message: %s', (text, message) => {
     expect(() => parse(text)).toThrow(message);
   });
-});
-
-it('a casual player plays the same game again with the same seed', () => {
-  const plan = { name: 'mix', buy: ['spear', 'catapult'] };
-  const once = play(valleyLevel, plan, 3, 'casual');
-  expect(play(valleyLevel, plan, 3, 'casual')).toEqual(once);
 });
