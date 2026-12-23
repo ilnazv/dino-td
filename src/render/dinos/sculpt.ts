@@ -217,6 +217,23 @@ export class Tube {
     return this;
   }
 
+  /** A line along the surface, from one `t` to another, that narrows at both ends. */
+  line(to: Sculpt, from: number, until: number, angle: number, width: number, color: number): this {
+    const parts = 6;
+    const [, , , wide] = this.ring((from + until) / 2);
+    const edge = (k: number, s: number) => {
+      const share = k / parts;
+      const half = (width / 2 / wide) * sin(PI * share) ** 0.6;
+      return this.at(from + (until - from) * share, angle + s * half, 0.007);
+    };
+    for (let k = 0; k < parts; k++) {
+      const out = this.out(from + ((until - from) * (k + 0.5)) / parts, angle);
+      const [a, b, c, d] = [edge(k, -1), edge(k, 1), edge(k + 1, -1), edge(k + 1, 1)];
+      to.tri(a, b, c, color, out).tri(b, c, d, color, out);
+    }
+    return this;
+  }
+
   /** A flat round patch. */
   spot(to: Sculpt, t: number, angle: number, radius: number, color: number, raise = 0.008): this {
     const [, , , wide] = this.ring(t);

@@ -58,23 +58,31 @@ export function shaded({ back, side, belly }: Pick<Skin, 'back' | 'side' | 'bell
   return (_: number, angle: number) => (angle < 0.9 ? back : angle < 2.1 ? side : belly);
 }
 
+export interface Eyes {
+  readonly iris: number;
+  readonly lid: number;
+  /** Narrow pupils. */
+  readonly cat?: boolean;
+  /** How far the brows are tilted, in radians. */
+  readonly angry?: number;
+}
+
 /** A pair of eyes that shine, under brows. */
 export function eye(
   to: Sculpt,
   [x, y, z]: readonly [number, number, number],
   radius: number,
-  iris: number,
-  lid: number,
+  { iris, lid, cat = false, angry = 0 }: Eyes,
 ): void {
   for (const side of both) {
     const place = (shape: BufferGeometry, dx: number, dy: number, dz: number) =>
       shape.translate(x + dx * radius, y + dy * radius, side * (z + dz * radius));
     to.add(place(new IcosahedronGeometry(radius, 1).scale(1, 1, 0.75), 0, 0, 0), iris);
-    const pupil = new IcosahedronGeometry(radius * 0.6, 1).scale(1, 1.15, 0.6);
+    const pupil = new IcosahedronGeometry(radius * 0.6, 1).scale(cat ? 0.5 : 1, 1.15, 0.6);
     to.add(place(pupil, 0.24, 0.2, 0.42), 0x17131c);
     const glint = new IcosahedronGeometry(radius * 0.24, 0);
     to.add(place(glint, 0.46, 0.62, 0.66), 0xffffff);
-    const brow = new IcosahedronGeometry(radius * 1.12, 1).scale(1.2, 0.34, 0.6);
+    const brow = new IcosahedronGeometry(radius * 1.12, 1).scale(1.2, 0.34, 0.6).rotateZ(-angry);
     to.add(place(brow, 0.02, 0.8, -0.38), lid);
   }
 }
@@ -85,6 +93,7 @@ function footOf(
   [back, high]: readonly [number, number],
   thick: number,
   skin: Skin,
+  sickle: boolean,
 ): number {
   const ball: [number, number] = [-back * 0.45, -high + thick * 0.75];
   new Tube([
@@ -108,6 +117,11 @@ function footOf(
       skin.claw,
       4,
     );
+  }
+  if (sickle) {
+    const from = v(ball[0] + 0.01, ball[1] + thick * 0.3, 0);
+    const tip = from.clone().add(v(0.05, 0.075, 0));
+    to.leaf(from, tip, v(1, 0, 0), 0.034, skin.claw, skin.claw, 0.8, 0.3);
   }
   return ball[0] + length + thick * 1.1;
 }
@@ -143,8 +157,10 @@ function armOf(to: Sculpt, shape: Shape, side: number, skin: Skin): void {
 export function theropod(
   shape: Shape,
   skin: Skin,
-  eyes: { readonly iris: number; readonly lid: number },
+  eyes: Eyes,
   dress: (parts: Parts) => void,
+  /** `sickle` adds a big raised claw to each foot. */
+  { sickle = false } = {},
 ): Build {
   const pair = (): [Sculpt, Sculpt] => [new Sculpt(), new Sculpt()];
   const tails = [new Sculpt(), new Sculpt(), new Sculpt()] as const;
@@ -204,7 +220,7 @@ export function theropod(
     // Nostrils.
     tubes.skull.spot(parts.head, 0.93, side * 0.9, 0.011, 0x2a1d22);
   }
-  eye(parts.head, shape.eye.at, shape.eye.radius, eyes.iris, eyes.lid);
+  eye(parts.head, shape.eye.at, shape.eye.radius, eyes);
   let toes = 0;
   both.forEach((side, i) => {
     armOf(parts.arms[i] as Sculpt, shape, side, skin);
@@ -217,7 +233,7 @@ export function theropod(
       steps: 4,
       sides: 6,
     });
-    toes = footOf(parts.feet[i] as Sculpt, shape.ankle, shinThick * 0.8, skin);
+    toes = footOf(parts.feet[i] as Sculpt, shape.ankle, shinThick * 0.8, skin, sickle);
   });
   dress(parts);
 
