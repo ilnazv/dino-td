@@ -72,10 +72,19 @@ is a type error there until it is saved too.
 
 ## Game loop
 
-`src/main.ts` runs once per screen frame. It takes as many simulation steps as real time calls for,
-then draws. A frame usually lands between two steps, so enemies keep their previous position and the
-renderer blends the two. This keeps movement smooth at any refresh rate. Long gaps are capped at a
-quarter of a second, so returning to a hidden tab does not fast-forward the game.
+A `GameSession` (`src/sim/session.ts`) is one game being played: it owns the world and the time not yet
+simulated, carries out commands, restarts with a new seed, and shows the world only as a `WorldView`. It
+never reads a clock. `advance` takes the seconds that have passed and runs that many whole steps, and `step`
+runs exactly one.
+
+`src/main.ts` runs once per screen frame. It advances its session by the time since the last frame, then
+draws. A frame usually lands between two steps, so enemies keep their previous position and the renderer
+blends the two by the session's `blend`. This keeps movement smooth at any refresh rate. The page caps long
+gaps at a quarter of a second, so returning to a hidden tab does not fast-forward the game.
+
+Sessions share nothing that changes, so to run a second game in the background, make another
+`GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
+give it to a renderer.
 
 ## Coordinates
 
@@ -168,10 +177,11 @@ never imports it.
 
 ## Balance
 
-`scripts/balance/` plays whole games on the simulation alone, following fixed building plans, so a game
-takes milliseconds. `npm run balance` reports how each plan does, and `tests/unit/balance.test.ts` fails if
-one kind of tower wins alone or no mix always wins. The plans place towers sensibly but do not sell or
-adapt, so they show which strategies are too strong or too weak, not how hard the game feels.
+`scripts/balance/` plays whole games on the simulation alone, following fixed building plans. It steps a
+`GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does,
+and `tests/unit/balance.test.ts` fails if one kind of tower wins alone or no mix always wins. The plans place
+towers sensibly but do not sell or adapt, so they show which strategies are too strong or too weak, not how
+hard the game feels.
 
 ## Recorded games
 

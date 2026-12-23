@@ -1,7 +1,9 @@
 import { pointAt } from '../../src/sim/path';
+import { GameSession } from '../../src/sim/session';
 import { type TowerStats, towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
-import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+import { canBuild } from '../../src/sim/world';
+import type { WorldView } from '../../src/sim/worldView';
 
 /** A way to play: which towers to buy, by id and in order. When the list runs out, it starts again. */
 export interface Plan {
@@ -19,7 +21,8 @@ export interface Result {
 
 /** Plays a whole level, building the next tower of the plan as soon as there is money for it. */
 export function play(level: LevelDef, plan: Plan, seed: number): Result {
-  const world = createWorld(level, seed);
+  const session = new GameSession(level, seed);
+  const { world } = session;
   // Costs and ranges come from the level, so that a changed level plays by its own numbers.
   let useful = plan.buy.map((id) => offered(level, id));
   let queue: readonly TowerDef[] = [];
@@ -30,16 +33,16 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
       if (!tower || world.money < towerStats(world, { def: tower }).cost) return;
       queue = rest;
       const tile = bestTile(world, tower);
-      if (tile) applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
+      if (tile) session.apply({ type: 'buildTower', tower: tower.id, tile });
       // Nowhere left where this kind would help, so stop buying it.
       else useful = useful.filter((other) => other !== tower);
     }
   };
 
   while (world.status === 'ready' || world.status === 'wave') {
-    if (world.status === 'ready') applyCommand(world, { type: 'startWave' });
+    if (world.status === 'ready') session.apply({ type: 'startWave' });
     buy();
-    stepWorld(world);
+    session.step();
   }
   return {
     won: world.status === 'won',
@@ -56,7 +59,7 @@ function offered(level: LevelDef, id: string): TowerDef {
 }
 
 /** Attackers go where they cover the most path; tar goes where it helps the most attackers. */
-function bestTile(world: World, tower: TowerDef): Vec2 | null {
+function bestTile(world: WorldView, tower: TowerDef): Vec2 | null {
   const { map } = world.level;
   let best: Vec2 | null = null;
   let bestScore = 0;
@@ -71,7 +74,7 @@ function bestTile(world: World, tower: TowerDef): Vec2 | null {
   return best;
 }
 
-function scoreTile(world: World, tower: TowerDef, tile: Vec2): number {
+function scoreTile(world: WorldView, tower: TowerDef, tile: Vec2): number {
   let score = 0;
   const stats = towerStats(world, { def: tower });
   for (const point of samplePath(world)) {
@@ -92,7 +95,7 @@ function covers({ range }: TowerStats, tile: Vec2, point: Vec2): boolean {
 }
 
 /** Points along the path, a quarter of a tile apart. */
-function samplePath({ level, pathLength }: World): Vec2[] {
+function samplePath({ level, pathLength }: WorldView): Vec2[] {
   const count = Math.floor(pathLength * 4) + 1;
   return Array.from({ length: count }, (_, i) => pointAt(level.map.path, i / 4));
 }
