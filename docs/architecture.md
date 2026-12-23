@@ -28,8 +28,8 @@ The attacks that fire live in `src/sim/combat.ts`. A tower that fires adds a `Sh
 carries the damage it will do, and does it in the step in which it lands, even if the tower has been sold by
 then. Armor counts at that moment. A direct shot, such as a spear, hits the dino it was aimed at wherever that
 is, and does nothing if it has left the world. A lobbed shot, such as the catapult's stone, carries a splash
-radius and damages everyone that near the spot it was aimed at. Shots fly in game steps, so they stop when the
-game is paused.
+radius and damages everyone within it around the spot it was aimed at. Shots fly in game steps, so they stop
+when the game is paused.
 
 `findTarget` passes over dinos that the direct shots in the air will defeat, so that towers do not waste
 attacks on them. It works this out from the shots each time, so the world stores nothing more and a saved game
@@ -101,9 +101,10 @@ runs exactly one. Both return the events since either was last called, including
 so nothing piles up in a game that nobody watches. Restarting drops what was not handed out.
 
 `src/main.ts` runs once per screen frame. It advances its session by the time since the last frame, then
-draws, giving the renderer the events of that time. A frame usually lands between two steps, so enemies keep their previous position and the renderer
-blends the two by the session's `blend`. This keeps movement smooth at any refresh rate. The page caps long
-gaps at a quarter of a second, so returning to a hidden tab does not fast-forward the game.
+draws, giving the renderer the events of that time. A frame usually lands between two steps, so enemies keep
+their previous position and the renderer blends the two by the session's `blend`. This keeps movement smooth
+at any refresh rate. The page caps long gaps at a quarter of a second, so returning to a hidden tab does not
+fast-forward the game.
 
 Sessions share nothing that changes, so to run a second game in the background, make another
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
@@ -121,11 +122,12 @@ Three.js in it. A renderer is given an element of the page, puts its own canvas 
 `dispose`, so another can take its place. Mouse events reach `input` through that element.
 
 `GameView` in `src/render/view.ts` is the Three.js renderer. It owns the scene and an orthographic camera at a
-fixed angle. It matches enemies and towers to models by id, adding and removing models as they come and go.
-It sends a shot on its way when an event says it was fired, so none is missed when one frame covers many
-steps. A frame comes part of a step after the latest one, so a new shot is drawn flying only for the time left
-until it lands. That way it arrives in the frame that shows its hit. It also works out which tile or tower is under the mouse. Its `dispose` also frees what it holds on the
-graphics card. Shapes and materials that several views share are uploaded again by the next one that draws them.
+fixed angle. It matches enemies and towers to models by id, adding and removing models as they come and go. It
+sends a shot on its way when an event says it was fired, so none is missed when one frame covers many steps. A
+frame comes part of a step after the latest one, so a new shot is drawn flying only for the time left until it
+lands. That way it arrives in the frame that shows its hit. It also works out which tile or tower is under the
+mouse. Its `dispose` also frees what it holds on the graphics card. Shapes and materials that several views
+share are uploaded again by the next one that draws them.
 
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
@@ -135,13 +137,13 @@ Each dino and tower has one file that holds everything about how it looks and mo
 builds its model and shows its shots. The `index.ts` of each folder finds a look by id, and gives a grey
 placeholder for an id that has none.
 
-`createTower` in `src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino it
-will attack and tells it when the simulation fires. A `Shot` says which tower and which kind of tower fired it,
-so it is drawn by that kind's look, even if the tower has been sold. Shots in the air, bursts, dust and tower motion run on the
-view's own clock, which stops only when the game is paused, so they finish even when a wave ends and steps stop.
-A spear follows its target as it flies, and flies to where that last was if it is gone. A stone lands where
-its target was, just as the simulation does its damage.
-A tar sprayer has no shots: it sprays while the simulation finds it a target.
+`createTower` in `src/render/tower.ts` makes a `TowerModel` for each tower. The view turns it towards the dino
+it will attack and tells it when the simulation fires. A `Shot` says which tower and which kind of tower fired
+it, so it is drawn by that kind's look, even if the tower has been sold. Shots in the air, bursts, dust and
+tower motion run on the view's own clock, which stops only when the game is paused, so they finish even when a
+wave ends and steps stop. A spear follows its target as it flies, and flies to where that last was if it is
+gone. A stone lands where its target was, just as the simulation does its damage. A tar sprayer has no shots:
+it sprays while the simulation finds it a target.
 
 `src/render/herd.ts` draws the dinos. Whenever one's health drops, it flinches. When the world drops one, it
 falls if it has no health left. Dinos that escaped just leave.
