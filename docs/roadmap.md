@@ -34,6 +34,78 @@ and other numbers are in [game-design.md](game-design.md).
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
+## Next: ready for more content
+
+Prepares the code for more levels, dinos, towers, upgrades, perks and worlds, for games that run without
+being drawn, and for more than one renderer. Built before the Playground items below. Unless an item says
+otherwise, the game plays and looks exactly as before.
+
+### 12. Recorded games
+
+- [ ] A test plays fixed games and fails if any of them goes differently than recorded, step for step.
+- [ ] One command records them again, for changes that are meant to alter the rules.
+
+### 13. Ids for content
+
+- [ ] Levels, dinos and towers have ids, and commands name a tower by its id.
+- [ ] Each level lists the towers it offers. The buttons and number keys follow that list.
+- [ ] A test proves that a tower the level does not offer cannot be built.
+
+### 14. Copyable game state
+
+- [ ] A game saved as JSON halfway through a wave and loaded again ends exactly like the original.
+
+### 15. Events
+
+- [ ] Each step reports what happened: shots, landings, hits, defeats, escapes, and waves starting and ending.
+- [ ] Hits and defeats name the tower that caused them.
+- [ ] The renderer draws every shot, even when one frame covers many steps.
+
+### 16. Damage on impact
+
+- [ ] A spear does its damage when it arrives, not when it is thrown. It still never misses.
+- [ ] Towers do not aim at dinos that spears already in the air will defeat.
+- [ ] `npm run balance` gives the same wins as before, and nearly the same lives left.
+
+### 17. Game session
+
+- [ ] One class runs a game: its clock, commands, pausing and restarting. It needs no browser.
+- [ ] A test runs two sessions side by side, and each ends exactly as it does alone.
+- [ ] The balance simulation plays through the same class.
+
+### 18. Attacks as data
+
+- [ ] What a tower is and how it attacks are separate, so two towers can share one kind of attack.
+- [ ] A test adds a new tower with an existing attack as data alone, and it fights.
+
+### 19. One place for stats
+
+- [ ] The rules, the renderer and the interface get a tower's or dino's numbers from one function each.
+- [ ] A test proves that changing a tower's range there changes its aim, its drawn range and its panel.
+
+### 20. Renderer contract
+
+- [ ] `main.ts` uses the renderer only through a small interface, which has a way to shut it down.
+- [ ] Shutting a renderer down and starting another on the same page works and frees its resources.
+- [ ] A test enforces the import rules in `CLAUDE.md` for every folder.
+- [ ] Code outside the simulation cannot change the world without a type error.
+
+### 21. One file per look
+
+- [ ] Everything about how one dino or tower looks and moves is in one file of its own.
+- [ ] A dino or tower without a look is drawn as a plain placeholder instead of breaking the game.
+- [ ] How a shot is drawn depends on its tower's look, not on whether it splashes.
+
+### 22. Themes
+
+- [ ] The jungle, the village and the ground's colours form one theme, and each level names its theme.
+- [ ] A test draws a level with a second, plain theme.
+
+### 23. Second renderer
+
+- [ ] In development, `/?renderer=2d` plays the game seen from straight above, drawn without Three.js.
+- [ ] The built game leaves it out.
+
 ## Next: Playground
 
 A development page for improving the visuals. It always draws with the game's own code.
@@ -64,7 +136,9 @@ Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - Sound and music
-- More maps
+- Choosing a level, with a second one
 - Tower upgrades
+- Perks
+- More worlds, which only look different at first
 - Saving progress
 - Publishing the game online
