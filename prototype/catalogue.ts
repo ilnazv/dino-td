@@ -1,0 +1,40 @@
+import { BufferGeometry, Float32BufferAttribute, InstancedMesh, LineBasicMaterial, LineSegments, OrthographicCamera } from 'three';
+import { spearThrower } from '../src/data/towers';
+import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from '../src/render/stage';
+import { createTower } from '../src/render/tower';
+import { details } from './details';
+import { brushed } from './grounds';
+import { type Placed, placeThings, things, type ThingId, tilesOf } from './objects';
+
+const map = { id: 'catalogue', width: 8, height: 8, path: [{ x: -30, y: -30 }, { x: -20, y: -30 }] };
+const canvas = document.createElement('canvas');
+document.body.append(canvas);
+const { renderer, scene } = createStage(canvas, map, { grass: [0, 0], path: 0 });
+scene.remove(scene.children.find((c) => c instanceof InstancedMesh)!);
+scene.add(brushed(map));
+const aspect = resizeRenderer(renderer, canvas)!;
+const half = 1.45;
+const camera = new OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 100);
+for (const id of Object.keys(things) as ThingId[]) {
+  const { name, w, d } = things[id];
+  const placed: Placed = [id, 3, 3];
+  const tiles = tilesOf(placed);
+  const tower = createTower(spearThrower.id, spearThrower).model;
+  const at = { x: 3 + w, y: 2 };
+  tower.position.set(at.x, 0, at.y);
+  const p: number[] = [], r = 0.47;
+  for (const { x, y } of tiles) [[-r, -r], [r, -r], [r, r], [-r, r]].forEach((a, i, c) => { const b = c[(i + 1) % 4]!; p.push(x + a[0]!, 0.015, y + a[1]!, x + b[0]!, 0.015, y + b[1]!); });
+  const lines = new LineSegments(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)), new LineBasicMaterial({ color: 0xffffff }));
+  const shown = [placeThings([placed]), tower, lines, details(map, { tuft: 3, pebble: 0.8, daisy: 0.7 }, [...tiles, at])];
+  scene.add(...shown);
+  const mid = { x: 3 + (w - 1) / 2 + 0.25, z: 3 + (d - 1) / 2 - 0.25 };
+  camera.position.set(mid.x, 0.25, mid.z).add(GAME_CAMERA_OFFSET);
+  camera.lookAt(mid.x, 0.25, mid.z);
+  renderer.render(scene, camera);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${name} <span>${w} × ${d} ${w * d > 1 ? 'cells' : 'cell'}</span></h2><img src="${canvas.toDataURL()}">`;
+  document.querySelector('.row')!.append(card);
+  scene.remove(...shown);
+}
+(window as unknown as { report: string }).report = 'done';
