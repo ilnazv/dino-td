@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { build, type Game, pause, record, sell } from './helpers/recording';
+
+// Each game must go exactly as recorded, so that reshaping the code cannot change the rules unnoticed.
+// After a change that is meant to alter them, run `npm run record-games` and read the difference.
+
+const games: readonly Game[] = [
+  {
+    name: 'all-three-towers-win',
+    seed: 1,
+    waveGap: 60,
+    actions: [
+      build(0, 'spear', 3, 4),
+      build(30, 'catapult', 6, 4),
+      build(2010, 'tar', 3, 3),
+      build(3030, 'spear', 5, 4),
+      build(5130, 'catapult', 7, 4),
+      build(6600, 'tar', 10, 4),
+      build(7050, 'spear', 8, 4),
+      build(8820, 'catapult', 6, 5),
+      build(10050, 'tar', 5, 5),
+      build(10530, 'spear', 7, 5),
+    ],
+  },
+  {
+    name: 'spears-first-win',
+    seed: 7,
+    waveGap: 90,
+    actions: [
+      build(0, 'spear', 3, 4),
+      build(30, 'spear', 5, 4),
+      build(1170, 'catapult', 6, 4),
+      build(2370, 'tar', 3, 3),
+      build(4140, 'spear', 8, 4),
+      build(6000, 'catapult', 7, 4),
+      build(7350, 'catapult', 6, 5),
+      build(8310, 'spear', 10, 4),
+      build(9090, 'spear', 7, 5),
+      build(10260, 'catapult', 6, 3),
+      build(10770, 'tar', 5, 5),
+    ],
+  },
+  {
+    name: 'spears-alone-lose',
+    seed: 2,
+    waveGap: 30,
+    actions: [
+      build(0, 'spear', 3, 4),
+      build(30, 'spear', 5, 4),
+      build(60, 'spear', 8, 4),
+      build(1050, 'spear', 10, 4),
+      build(1890, 'spear', 6, 5),
+      build(3870, 'spear', 7, 5),
+      build(4320, 'spear', 8, 5),
+      build(6180, 'spear', 10, 5),
+      build(6690, 'spear', 2, 3),
+    ],
+  },
+  {
+    name: 'selling-during-waves',
+    seed: 3,
+    waveGap: 60,
+    actions: [
+      build(0, 'catapult', 6, 4),
+      build(0, 'spear', 3, 4),
+      // A stone is in the air when its catapult is sold.
+      sell(590, 6, 4),
+      build(591, 'tar', 3, 3),
+      build(1500, 'spear', 5, 4),
+      sell(1900, 3, 3),
+      sell(1900, 3, 4),
+      build(1901, 'catapult', 6, 4),
+      build(3000, 'spear', 8, 4),
+      sell(4000, 5, 4),
+      build(4300, 'catapult', 7, 4),
+      sell(6000, 6, 4),
+    ],
+  },
+  {
+    name: 'refused-and-late-building',
+    seed: 4,
+    waveGap: 120,
+    actions: [
+      // On the path, off the map, on another tower, and more than the player can pay.
+      build(0, 'spear', 2, 2),
+      build(0, 'spear', 14, 4),
+      build(10, 'spear', 3, 4),
+      build(11, 'tar', 3, 4),
+      build(12, 'catapult', 6, 4),
+      build(13, 'spear', 5, 4),
+      // Nothing more until dinos are already walking.
+      build(1300, 'spear', 8, 4),
+      build(2500, 'tar', 3, 3),
+      build(3600, 'spear', 5, 4),
+      build(5000, 'spear', 10, 4),
+    ],
+  },
+  {
+    name: 'pausing',
+    seed: 5,
+    waveGap: 60,
+    actions: [
+      // Nothing to pause before the first wave.
+      pause(10),
+      build(20, 'catapult', 6, 4),
+      build(30, 'spear', 3, 4),
+      // Paused with a stone in the air.
+      pause(260),
+      pause(560),
+      pause(1500),
+      build(1550, 'spear', 5, 4),
+      sell(1600, 3, 4),
+      pause(1800),
+      build(3000, 'tar', 3, 3),
+      build(5000, 'spear', 8, 4),
+    ],
+  },
+];
+
+describe('recorded games', () => {
+  it.each(games)('$name goes exactly as recorded', async (game) => {
+    await expect(record(game)).toMatchFileSnapshot(
+      `recordings/${game.name}.txt`,
+      'The game went differently. The first changed line shows roughly when it began. ' +
+        'If the rules were meant to change, run `npm run record-games`.',
+    );
+  });
+});

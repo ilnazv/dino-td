@@ -1,0 +1,39 @@
+seed 2
+step 0: build spear at 3,4: done
+step 30: build spear at 5,4: done
+step 60: build spear at 8,4: done
+step 363: wave 1 ended, lives 20, money 18
+step 600: fingerprint 23d7df50
+step 1050: build spear at 10,4: done
+step 1072: wave 2 ended, lives 20, money 4
+step 1200: fingerprint a2f1c74e
+step 1435: wave 3 ended, lives 20, money 28
+step 1800: fingerprint 7356985d
+step 1890: build spear at 6,5: done
+step 2095: wave 4 ended, lives 20, money 26
+step 2400: fingerprint 548b13fd
+step 3000: fingerprint fb413af6
+step 3600: fingerprint b4b19250
+step 3674: wave 5 ended, lives 17, money 44
+step 3870: build spear at 7,5: done
+step 4200: fingerprint d4072481
+step 4320: build spear at 8,5: done
+step 4396: wave 6 ended, lives 17, money 16
+step 4800: fingerprint 9da8f7cd
+step 5400: fingerprint 00d48746
+step 5987: wave 7 ended, lives 11, money 48
+step 6000: fingerprint 7f3a4c07
+step 6180: build spear at 10,5: done
+step 6600: fingerprint c7767019
+step 6690: build spear at 2,3: done
+step 6876: wave 8 ended, lives 11, money 40
+step 7200: fingerprint b3f4a889
+step 7800: fingerprint a2e32e94
+step 8400: fingerprint 60207cf9
+step 8722: wave 9 ended, lives 2, money 88
+step 9000: fingerprint 6a1053c4
+step 9600: fingerprint 4d7dc6a4
+step 10169: wave 10 ended, lives 0, money 188
+result: lost, wave 10, lives 0, money 188
+steps: 10169
+fingerprint: 5f874cc8

@@ -9,6 +9,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `npm run check`: types, lint and unit tests
 - `npm run test:e2e`: build the game and test it in Chromium
 - `npm run balance`: simulate whole games with several building plans and show which ones win
+- `npm run record-games`: record the fixed test games again, only when the rules are meant to change
 - `npm run format`: fix formatting and safe lint issues
 
 ## Working in parallel

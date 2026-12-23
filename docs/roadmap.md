@@ -27,6 +27,7 @@ and other numbers are in [game-design.md](game-design.md).
 - A village where the road leaves the map, which dinos that get through walk into
 - The village breaks piece by piece as lives are lost, and is in ruins when the game is lost
 - Dinos that get through raid the village: they steal food, smash the fence and ram huts while villagers hide
+- Recorded games: a test fails if fixed games go differently than before, step for step
 
 ## Next: first playable version
 
@@ -39,11 +40,6 @@ and other numbers are in [game-design.md](game-design.md).
 Prepares the code for more levels, dinos, towers, upgrades, perks and worlds, for games that run without
 being drawn, and for more than one renderer. Built before the Playground items below. Unless an item says
 otherwise, the game plays and looks exactly as before.
-
-### 12. Recorded games
-
-- [ ] A test plays fixed games and fails if any of them goes differently than recorded, step for step.
-- [ ] One command records them again, for changes that are meant to alter the rules.
 
 ### 13. Ids for content
 
