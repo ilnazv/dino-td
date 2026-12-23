@@ -21,6 +21,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Spear throwers turn to their target, throw and reload, and their spears hit with a burst
 - Catapults turn, swing their arm and wind back, and their stones tumble and land in a cloud of dust
 - Tar sprayers bubble, and spray while a dino is in range; slowed dinos drip tar
+- Defeated dinos fall over when the shot reaches them and sink into the ground
 - Jungle around the map, with dinos walking out from under the trees
 - A village where the road leaves the map, which dinos that get through walk into
 
@@ -29,6 +30,15 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: dinos flinch when hit
+
+This changes only how the game looks.
+
+- [ ] A dino flashes bright and jerks briefly when a spear or stone reaches it, without slowing down.
+- [ ] A hit that armor fully absorbs shows no flinch.
+- [ ] Its health bar drops at the same moment, not when the spear is thrown.
+- [ ] The Playground has a button that shows a dino being hit.
 
 ## Next: Playground
 
@@ -75,7 +85,6 @@ Only for show: the player still has 20 lives, and each dino costs the same numbe
 Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
-- More dino animation, such as being hit and falling over when defeated
 - Sound and music
 - More maps
 - Tower upgrades

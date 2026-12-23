@@ -15,6 +15,7 @@ export interface Launch {
   readonly splashRadius: number | undefined;
   /** Where the target is now, or null once it is gone. */
   readonly follow: () => Vec2 | null;
+  readonly onSpearHit?: () => void;
 }
 
 /** The direction from one tile to another, in radians: 0 is +x, a quarter turn is +y. */
@@ -24,9 +25,12 @@ export function headingTo(from: Vec2, to: Vec2): number {
 
 /** Sends a spear or a stone on its way, and shows it landing. */
 export function launch(effects: Effects, shot: Launch): void {
-  const { from, to, duration, splashRadius, follow } = shot;
+  const { from, to, duration, splashRadius, follow, onSpearHit } = shot;
   if (splashRadius === undefined) {
-    const onHit = (at: Vector3) => effects.add(new Burst(at));
+    const onHit = (at: Vector3) => {
+      effects.add(new Burst(at));
+      onSpearHit?.();
+    };
     effects.add(new SpearFlight({ from, to, duration, follow, onHit }));
     return;
   }

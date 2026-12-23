@@ -1,6 +1,5 @@
 import type { PathPoint } from '../sim/path';
-import type { EnemyKind } from '../sim/types';
-import { DinoModel } from './dino';
+import type { DinoModel } from './dino';
 import type { Effect } from './effects';
 import { EXIT_WALK } from './jungleLayout';
 
@@ -14,9 +13,10 @@ export class Raid implements Effect {
   private readonly before: number;
   private walked = 0;
 
-  constructor(kind: EnemyKind, speed: number, from: PathPoint, before: number) {
-    this.dino = new DinoModel(kind);
-    this.model = this.dino.model;
+  /** Takes over the dino. `speed` is in tiles per second. */
+  constructor(dino: DinoModel, speed: number, from: PathPoint, before: number) {
+    this.dino = dino;
+    this.model = dino.model;
     this.speed = speed;
     this.from = from;
     this.before = before;

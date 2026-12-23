@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { valley } from '../../src/data/maps';
+import { DinoModel } from '../../src/render/dino';
 import { clearHeight, EXIT_WALK, exitOf, playableArea } from '../../src/render/jungleLayout';
 import { Raid } from '../../src/render/raid';
 import { createVillage } from '../../src/render/village';
@@ -30,7 +31,7 @@ describe('village', () => {
 
 describe('a dino that got through', () => {
   it('walks straight on from the end of the path at its own speed, then is gone', () => {
-    const raid = new Raid('raptor', 2, exitOf(valley), 20);
+    const raid = new Raid(new DinoModel('raptor'), 2, exitOf(valley), 20);
     expect(raid.model.position.toArray()).toEqual([13, 0, 3]);
     expect(raid.update(1)).toBe(true);
     expect(raid.model.position.toArray()).toEqual([15, 0, 3]);

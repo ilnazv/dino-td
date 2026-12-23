@@ -62,6 +62,10 @@ spear follows its target as it flies, because its damage was already done when i
 lands where its target was, just as the simulation does its damage.
 A tar sprayer has no shots: it sprays while the simulation finds it a target.
 
+`src/render/herd.ts` draws the dinos. One that a spear defeated is already gone from the world while the spear
+flies, so the herd keeps it walking until the spear arrives, and then lets it fall. Dinos that escaped just
+leave.
+
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
 
 ## Jungle
@@ -83,14 +87,14 @@ same jungle, and `src/render/jungle.ts` draws it.
 The village stands where the road leaves the map, also only for show. `src/render/village.ts` builds it with
 the same worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps
 plants off it and from covering it. A dino that reaches the end of the path leaves the simulation at once.
-The view then plays a `Raid` effect, which walks a copy of it through the gate and in among the trees.
+`Herd` then hands its model to a `Raid` effect, which walks it through the gate and in among the trees.
 
 ## Playground
 
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
 what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
 The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
-One button makes the model move: a dino walks on the spot at its speed in the game, and a spear thrower
+Buttons make the model move: a dino falls or walks on the spot at its speed in the game, and a spear thrower
 or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
 
 `npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game

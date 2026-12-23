@@ -17,15 +17,11 @@ import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, type Enemy, towerAt, type World } from '../sim/world';
-import { DinoModel } from './dino';
-import { Dripper } from './drip';
+import { canBuild, towerAt, type World } from '../sim/world';
 import { Effects } from './effects';
-import { HealthBar } from './healthBar';
+import { Herd } from './herd';
 import { createJungle, floorColor } from './jungle';
-import { exitOf } from './jungleLayout';
 import { headingTo, launch } from './launch';
-import { Raid } from './raid';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
 import { createVillage } from './village';
@@ -42,13 +38,6 @@ const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
 const BLOCKED_COLOR = 0xef4444;
 const tileShape = new PlaneGeometry(0.94, 0.94);
-
-interface Dino {
-  readonly enemy: Enemy;
-  readonly body: DinoModel;
-  readonly bar: HealthBar;
-  readonly dripper: Dripper;
-}
 
 /** What the player is pointing at, drawn on top of the world. */
 export interface Pointing {
@@ -69,9 +58,9 @@ export class GameView {
   private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
-  private readonly dinos = new Map<number, Dino>();
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
+  private readonly herd: Herd;
   /** Shots up to this id have been seen leaving their tower. */
   private lastShotId = 0;
   private readonly canvas: HTMLCanvasElement;
@@ -89,9 +78,9 @@ export class GameView {
 
     this.scene.background = floorColor;
     this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
-    this.scene.add(createVillage(map), this.effects.model);
-
     this.placeCamera();
+    this.herd = new Herd(map.path, this.effects, this.camera.quaternion);
+    this.scene.add(createVillage(map), this.effects.model, this.herd.model);
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
@@ -134,7 +123,7 @@ export class GameView {
 
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
-    for (const id of this.dinos.keys()) this.removeDino(id);
+    this.herd.clear();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.effects.clear();
@@ -150,9 +139,10 @@ export class GameView {
     const seconds = world.paused ? 0 : elapsed;
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
-    this.updateDinos(world, blend);
+    this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
     this.launchShots(world);
+    this.herd.settle(world);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -206,47 +196,6 @@ export class GameView {
     }
   }
 
-  private updateDinos(world: World, blend: number): void {
-    const alive = new Set<number>();
-    for (const enemy of world.enemies) {
-      alive.add(enemy.id);
-      let dino = this.dinos.get(enemy.id);
-      if (!dino) {
-        const { kind } = enemy.def;
-        dino = {
-          enemy,
-          body: new DinoModel(kind),
-          bar: new HealthBar(kind, this.camera.quaternion),
-          dripper: new Dripper(),
-        };
-        this.dinos.set(enemy.id, dino);
-        this.scene.add(dino.body.model, dino.bar.model);
-      }
-      const distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
-      const point = pointAt(this.map.path, distance);
-      const { body } = dino;
-      body.model.position.set(point.x, 0, point.y);
-      body.model.rotation.y = -point.heading;
-      body.walk(distance);
-      body.paint(enemy.slowPercent > 0);
-      dino.dripper.update(body.model, distance, enemy.slowPercent > 0, this.effects);
-      dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
-    }
-    for (const [id, { enemy }] of this.dinos) {
-      if (alive.has(id)) continue;
-      this.removeDino(id);
-      // It is alive but gone from the map, so it got through.
-      const { def, health, speed, distance } = enemy;
-      if (health > 0) this.effects.add(new Raid(def.kind, speed, exitOf(this.map), distance));
-    }
-  }
-
-  private removeDino(id: number): void {
-    const dino = this.dinos.get(id);
-    if (dino) this.scene.remove(dino.body.model, dino.bar.model);
-    this.dinos.delete(id);
-  }
-
   /** Shows towers attacking, and sends their new shots on their way. */
   private launchShots(world: World): void {
     for (const { id, from, to, targetId, duration, splash } of world.shots) {
@@ -254,15 +203,14 @@ export class GameView {
       this.lastShotId = id;
       const tower = towerAt(world, from);
       if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
+      if (!splash) this.herd.spearThrown(targetId);
       launch(this.effects, {
         from,
         to,
         duration: duration * STEP_SECONDS,
         splashRadius: splash?.radius,
-        follow: () => {
-          const at = this.dinos.get(targetId)?.body.model.position;
-          return at ? { x: at.x, y: at.z } : null;
-        },
+        follow: () => this.herd.positionOf(targetId),
+        onSpearHit: () => this.herd.spearLanded(targetId),
       });
     }
   }
