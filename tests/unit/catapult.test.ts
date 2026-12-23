@@ -54,7 +54,7 @@ describe('catapults', () => {
     step(world, 1);
     expect(healths(world)).toEqual([triceratops.health - 22]);
 
-    // The mark left on the ground does no more damage, and goes away.
+    // It does no more damage, and goes away.
     step(world, 60);
     expect(healths(world)).toEqual([triceratops.health - 22]);
     expect(world.shots).toEqual([]);

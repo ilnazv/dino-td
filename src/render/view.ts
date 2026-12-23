@@ -17,12 +17,11 @@ import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, type Shot, type Tower, towerAt, type World } from '../sim/world';
+import { canBuild, type Tower, towerAt, type World } from '../sim/world';
 import { DinoModel } from './dino';
-import { Burst, Effects } from './effects';
+import { Effects } from './effects';
 import { HealthBar } from './healthBar';
-import { createStone, placeStone } from './shot';
-import { SpearFlight } from './spear';
+import { headingTo, launch } from './launch';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
 
@@ -64,7 +63,6 @@ export class GameView {
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
   private readonly dinos = new Map<number, Dino>();
-  private readonly stones = new Map<number, Mesh>();
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
   /** Shots up to this id have been seen leaving their tower. */
@@ -129,7 +127,6 @@ export class GameView {
   /** Forgets the current world's models. Call before drawing a new world, which reuses ids. */
   reset(): void {
     for (const id of this.dinos.keys()) this.removeDino(id);
-    for (const id of this.stones.keys()) this.removeStone(id);
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.effects.clear();
@@ -147,7 +144,7 @@ export class GameView {
     this.updateTowers(world, seconds);
     this.updateDinos(world, blend);
     this.effects.update(seconds);
-    this.updateShots(world, blend);
+    this.launchShots(world);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -235,51 +232,24 @@ export class GameView {
     this.dinos.delete(id);
   }
 
-  private updateShots(world: World, blend: number): void {
-    const flying = new Set<number>();
-    for (const shot of world.shots) {
-      if (shot.id > this.lastShotId) {
-        this.lastShotId = shot.id;
-        this.fire(world, shot);
-      }
-      if (!shot.splash) continue;
-      flying.add(shot.id);
-      let stone = this.stones.get(shot.id);
-      if (!stone) {
-        stone = createStone();
-        this.stones.set(shot.id, stone);
-        this.scene.add(stone);
-      }
-      placeStone(stone, shot, shot.splash, blend);
-    }
-    for (const id of this.stones.keys()) {
-      if (!flying.has(id)) this.removeStone(id);
-    }
-  }
-
-  /** Shows a tower attacking, and sends its spear on its way. */
-  private fire(world: World, { from, to, targetId, duration, splash }: Shot): void {
-    const tower = towerAt(world, from);
-    if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
-    if (splash) return;
-    this.effects.add(
-      new SpearFlight({
+  /** Shows towers attacking, and sends their new shots on their way. */
+  private launchShots(world: World): void {
+    for (const { id, from, to, targetId, duration, splash } of world.shots) {
+      if (id <= this.lastShotId) continue;
+      this.lastShotId = id;
+      const tower = towerAt(world, from);
+      if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
+      launch(this.effects, {
         from,
         to,
         duration: duration * STEP_SECONDS,
+        splashRadius: splash?.radius,
         follow: () => {
           const at = this.dinos.get(targetId)?.body.model.position;
           return at ? { x: at.x, y: at.z } : null;
         },
-        onHit: (at) => this.effects.add(new Burst(at)),
-      }),
-    );
-  }
-
-  private removeStone(id: number): void {
-    const stone = this.stones.get(id);
-    if (stone) this.scene.remove(stone);
-    this.stones.delete(id);
+      });
+    }
   }
 
   private placeCamera(): void {
@@ -301,10 +271,6 @@ export class GameView {
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
   }
-}
-
-function headingTo(from: Vec2, to: Vec2): number {
-  return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

@@ -4,8 +4,8 @@ import { DinoModel } from '../render/dino';
 import { createTower } from '../render/tower';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createFiringRange } from './firingRange';
 import { type Figure, ModelView } from './modelView';
-import { createSpearRange } from './spearRange';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -26,10 +26,11 @@ const dinos: readonly Exhibit[] = Object.values(enemies).map(({ kind, speed }) =
   },
   action: 'Walk',
 }));
-const towerModels: readonly Exhibit[] = towers.map(({ kind, name }) => ({
-  id: kind,
-  label: name,
-  create: () => (kind === 'spear' ? createSpearRange() : { model: createTower(kind).model }),
+const towerModels: readonly Exhibit[] = towers.map((def) => ({
+  id: def.kind,
+  label: def.name,
+  create: () =>
+    def.kind === 'tar' ? { model: createTower(def.kind).model } : createFiringRange(def),
   action: 'Fire',
 }));
 

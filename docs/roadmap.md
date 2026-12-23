@@ -19,6 +19,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Playground page that shows one dino or tower from any angle, on the game's own ground and light
 - Dinos walk: legs step, bodies bob and tails sway, at a pace that matches their speed
 - Spear throwers turn to their target, throw and reload, and their spears hit with a burst
+- Catapults turn, swing their arm and wind back, and their stones tumble and land in a cloud of dust
 
 ## Next: first playable version
 
@@ -30,13 +31,6 @@ and other numbers are in [game-design.md](game-design.md).
 
 These change only how the game looks. Damage, timing and range stay the same, pausing freezes everything,
 and motion and effects finish when a wave ends.
-
-### Catapult
-
-- [ ] It turns to its target, the arm swings up and the stone leaves from the cup, then the arm winds back
-      down with a new stone.
-- [ ] The stone tumbles in the air and lands with a burst of dust and debris that still shows the area hit.
-- [ ] The Playground's Fire button works for it.
 
 ### Tar sprayer
 

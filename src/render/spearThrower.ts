@@ -2,9 +2,8 @@ import { Group, MathUtils } from 'three';
 import { addParts, type Part, wood } from './parts';
 import { createSpear } from './spear';
 import type { TowerModel } from './tower';
+import { Turntable } from './turntable';
 
-/** How quickly it turns: the share of the way left shrinks by e this many times per second. */
-const TURN_RATE = 14;
 /** Arm angles from upright, in radians. Positive leans back. */
 const COCKED = 0.55;
 const THROWN = -0.75;
@@ -26,11 +25,10 @@ const arm: readonly Part[] = [[wood, [0.09, ARM_LENGTH, 0.09], [0, ARM_LENGTH / 
 /** The turning top of a spear thrower: a platform with an arm that flings spears. */
 export class SpearThrower implements TowerModel {
   readonly model: Group;
-  private readonly top = new Group();
+  private readonly top = new Turntable();
   private readonly arm = new Group();
   private readonly spear = new Group();
   private sinceThrow = Number.POSITIVE_INFINITY;
-  private placed = false;
 
   /** `base` is the part that stands still. */
   constructor(base: Group) {
@@ -49,19 +47,13 @@ export class SpearThrower implements TowerModel {
   }
 
   update(heading: number | null, seconds: number): void {
-    if (heading !== null) {
-      const turn = MathUtils.euclideanModulo(-heading - this.top.rotation.y + Math.PI, 2 * Math.PI);
-      const share = this.placed ? 1 - Math.exp(-TURN_RATE * seconds) : 1;
-      this.top.rotation.y += (turn - Math.PI) * share;
-    }
-    this.placed = true;
+    this.top.turn(heading, seconds);
     this.sinceThrow += seconds;
     this.pose();
   }
 
   fire(heading: number): void {
-    this.top.rotation.y = -heading;
-    this.placed = true;
+    this.top.face(heading);
     this.sinceThrow = 0;
     this.pose();
   }

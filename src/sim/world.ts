@@ -38,7 +38,7 @@ export interface Splash {
 
 /**
  * A shot in flight. Without a splash it is for show only: its target was already hit when it was
- * fired. With one, it does its damage on landing and then stays a moment to mark the spot.
+ * fired. With one, it does its damage on landing.
  */
 export interface Shot {
   readonly id: number;
