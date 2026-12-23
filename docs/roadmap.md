@@ -44,6 +44,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Each wave is announced before it starts: how many dinos of each kind, and their stats
 - A second level, Horseshoe, with its own map and waves; tests check the path and balance of every level
 - Three more levels: Switchback, Crossing and Spiral, where paths cross themselves and shadows fit any map
+- Painted grass and a dirt road instead of chequered tiles, with a grid of the tiles while a tower is picked
 
 ## Next: first playable version
 
@@ -71,14 +72,6 @@ The corners of each path, as agreed from pictures:
 - Switchback: (0,9) (3,9) (3,1) (7,1) (7,6) (11,6) (11,3) (14,3) (14,9) (17,9)
 - Crossing: (0,4) (12,4) (12,10) (8,10) (8,1) (4,1) (4,12)
 - Spiral: (0,1) (11,1) (11,9) (2,9) (2,4) (8,4) (8,6) (5,6) (5,0)
-
-### 14. Natural ground
-
-- [ ] The chequered tiles are gone. Grass looks painted: soft light and dark patches with fine brush strokes,
-      which do not line up with tiles.
-- [ ] The path is a dirt road with ruts, gravel, uneven edges and rounded corners, and dinos stay on it.
-- [ ] The tile grid appears while a tower is picked, so it stays clear where one can stand.
-- [ ] A map looks the same every time it opens.
 
 ### 15. Surroundings that match
 
