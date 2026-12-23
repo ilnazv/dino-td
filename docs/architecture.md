@@ -125,8 +125,8 @@ with no other change. When the next game is on another level, `main.ts` replaces
 and gives the HUD that level's towers.
 
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
-of a published level. Start plays the first level not won yet, or the first of all once every one is won. The
-list lets the player choose only levels that are won.
+of a published level. Start plays the first level not won yet, or the first of all once every one is won. In
+the list, the first level is always unlocked, and each other level once the one before it is won.
 
 ## Coordinates
 

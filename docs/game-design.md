@@ -76,7 +76,7 @@ better.
 
 - The game opens on the main menu, with the level to play next behind it.
 - Start plays the first level not won yet, or the first level once all are won.
-- Choose level lists every level. Only levels won before can be chosen; the others are locked.
+- Choose level lists every level. The first can always be chosen; winning a level unlocks the next one.
 - During a game, Restart begins the level again and Main menu leaves it. Both give up the game being played.
 - Buttons follow the level's theme: planks with leaves in the jungle.
 

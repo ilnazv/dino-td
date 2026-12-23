@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('winning a level unlocks it, and Start goes on to the next one', async ({ page }) => {
+test('winning a level unlocks the next one, and Start goes on to the next one', async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // Run time forward instead of watching the dino walk, drawing only five times per game second.
@@ -31,18 +33,24 @@ test('winning a level unlocks it, and Start goes on to the next one', async ({ p
   const towers = page.locator('#towers button');
 
   await page.goto('/');
+  await choose.click();
+  await expect(first).toBeEnabled();
+  await expect(second).toBeDisabled();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.locator('#start').click();
   await expect(towers).toHaveCount(3);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
   await page.getByRole('button', { name: 'Main menu' }).click();
+  await choose.click();
+  await expect(second).toBeEnabled();
 
   // Remembered on the next visit.
   await page.reload();
   await choose.click();
   await expect(first).toBeEnabled();
-  await expect(second).toBeDisabled();
+  await expect(second).toBeEnabled();
   await expect(page.locator('#level-hint')).toBeHidden();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
 

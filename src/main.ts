@@ -63,7 +63,7 @@ function play(next: LevelDef): void {
 function openMenu(): void {
   playing = false;
   hud.visible = false;
-  menu.open(levels, (each) => progress.isFinished(each));
+  menu.open(levels, (each) => progress.isUnlocked(levels, each));
 }
 
 // The keyboard also reaches these while the main menu is open.
