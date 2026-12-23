@@ -216,7 +216,7 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   slowly. So `bakeLight` in `stage.ts` works out the plants' lighting once, facets that face away from the
   camera are left out, and `Blocks` in `src/render/blocks.ts` joins what never moves into a few shapes. The
   floor is drawn after everything else, and is lit only next to the map and along the road, to catch shadows.
-  On those computers `createStage` also leaves out the smoothing of edges.
+  On those computers the smoothing of edges and of the painted map is left out.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
 

@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial } from 'three';
 import type { MapDef } from '../../../sim/types';
 import { noise, patches, rand, smooth } from '../../noise';
+import { hasGraphicsCard } from '../../stage';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { type Area, playableArea } from './jungleLayout';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
@@ -58,8 +59,8 @@ export function createPaintedGround(map: MapDef): Group {
   );
   board.position.set((map.width - 1) / 2, -BOARD_HEIGHT / 2 - 0.01, (map.height - 1) / 2);
   const texture = toTexture(painting);
-  // The camera looks at the ground at an angle, which would blur it.
-  if (texture) texture.anisotropy = 4;
+  // The camera looks at the ground at an angle, which blurs it a little.
+  if (texture && hasGraphicsCard()) texture.anisotropy = 4;
   const top = layDown(area, area, new MeshLambertMaterial({ map: texture }));
   top.receiveShadow = true;
   return new Group().add(top, board);
