@@ -7,13 +7,20 @@ const url = `http://localhost:${port}`;
 const devPort = port + 100;
 const devUrl = `http://localhost:${devPort}`;
 
+// Headless Chromium draws on the processor unless told otherwise. CI has no graphics card to use.
+const useGraphicsCard = process.platform === 'win32' && !process.env.CI;
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // CI draws 3D without a graphics card, which is several times slower.
   timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
-  use: { baseURL: url, trace: 'retain-on-failure' },
+  use: {
+    baseURL: url,
+    trace: 'retain-on-failure',
+    launchOptions: { args: useGraphicsCard ? ['--use-angle=d3d11'] : [] },
+  },
   projects: [
     {
       name: 'game',
