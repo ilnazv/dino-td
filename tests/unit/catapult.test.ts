@@ -122,7 +122,7 @@ describe('catapults', () => {
     expect(healths(world)).toEqual([still.health]);
     applyCommand(world, { type: 'togglePause' });
     step(world, 1);
-    expect(healths(world)).toEqual([still.health - catapult.damage]);
+    expect(healths(world)).toEqual([still.health - catapult.attack.damage]);
   });
 
   it('can be sold without stopping a shot in the air', () => {
@@ -131,7 +131,7 @@ describe('catapults', () => {
     applyCommand(world, { type: 'sellTower', id: 1 });
     expect(world.towers).toEqual([]);
     step(world, FLIGHT_STEPS);
-    expect(healths(world)).toEqual([still.health - catapult.damage]);
+    expect(healths(world)).toEqual([still.health - catapult.attack.damage]);
   });
 
   it('are paid once for a dino that two stones land on together', () => {

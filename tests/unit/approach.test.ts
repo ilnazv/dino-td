@@ -28,7 +28,7 @@ describe('dinos outside the map', () => {
       stepWorld(world);
     }
     stepWorld(world);
-    expect(dino?.slowPercent).toBe(tarSprayer.slowPercent);
+    expect(dino?.slowPercent).toBe(tarSprayer.attack.slowPercent);
   });
 
   it.each([spearThrower, catapult])('are ignored by a $kind until they are on it', (tower) => {
@@ -53,7 +53,7 @@ describe('dinos outside the map', () => {
     const [first, second] = world.enemies;
     const landing = world.shots[0]?.to.x ?? 0;
     expect(second?.distance).toBeLessThan(MAP_EDGE);
-    expect(landing - (second?.distance ?? 0)).toBeLessThan(catapult.splashRadius);
+    expect(landing - (second?.distance ?? 0)).toBeLessThan(catapult.attack.splashRadius);
     expect(first?.health).toBeLessThan(slow.health);
     expect(second?.health).toBe(slow.health);
   });

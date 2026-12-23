@@ -1,10 +1,7 @@
 import { pointAt } from './path';
 import { toSteps } from './time';
-import type { CatapultDef, SpearDef } from './types';
+import type { DirectAttack, LobbedAttack } from './types';
 import type { Enemy, Shot, Splash, Tower, World } from './world';
-
-/** How long a spear is seen flying. */
-export const SPEAR_SECONDS = 0.15;
 
 /** Distance along the path at which enemies cross the map's edge, half a tile before its first tile. */
 const MAP_EDGE = -0.5;
@@ -34,34 +31,38 @@ function land(world: World, { to }: Shot, { damage, radius }: Splash): void {
 /** Lets every tower that is ready attack, then removes defeated enemies and pays for them. */
 export function fireTowers(world: World): void {
   for (const tower of world.towers) {
-    switch (tower.def.kind) {
-      case 'spear':
-        throwSpear(world, tower, tower.def);
+    const { attack } = tower.def;
+    switch (attack.kind) {
+      case 'direct':
+        shootDirect(world, tower, attack);
         break;
-      case 'catapult':
-        lobStone(world, tower, tower.def);
+      case 'lobbed':
+        shootLobbed(world, tower, attack);
         break;
-      case 'tar':
+      case 'slow':
         // Never fires: it slows enemies as they move.
         break;
+      default:
+        // A new kind of attack does not compile until it has a case above.
+        attack satisfies never;
     }
   }
   removeDefeated(world);
 }
 
-function throwSpear(world: World, tower: Tower, def: SpearDef): void {
-  const target = takeAim(world, tower, def.shotsPerSecond);
+function shootDirect(world: World, tower: Tower, attack: DirectAttack): void {
+  const target = takeAim(world, tower, attack.shotsPerSecond);
   if (!target) return;
-  const harm = hit(target, def.damage);
-  addShot(world, tower, target, harm, SPEAR_SECONDS);
+  const harm = hit(target, attack.damage);
+  addShot(world, tower, target, harm, attack.flightTime);
 }
 
-function lobStone(world: World, tower: Tower, def: CatapultDef): void {
-  const target = takeAim(world, tower, def.shotsPerSecond);
+function shootLobbed(world: World, tower: Tower, attack: LobbedAttack): void {
+  const target = takeAim(world, tower, attack.shotsPerSecond);
   if (!target) return;
-  addShot(world, tower, target, 0, def.flightTime, {
-    damage: def.damage,
-    radius: def.splashRadius,
+  addShot(world, tower, target, 0, attack.flightTime, {
+    damage: attack.damage,
+    radius: attack.splashRadius,
   });
 }
 

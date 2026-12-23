@@ -30,6 +30,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Recorded games: a test fails if fixed games go differently than before, step for step
 - Ids for dinos, towers and levels, and each level lists the towers it offers
 - Games can be saved as plain data and loaded again, and then play on exactly as before
+- Towers name their kind of attack, so a new tower with an existing attack is only data
 
 ## Next: first playable version
 
@@ -60,11 +61,6 @@ otherwise, the game plays and looks exactly as before.
 - [ ] One class runs a game: its clock, commands, pausing and restarting. It needs no browser.
 - [ ] A test runs two sessions side by side, and each ends exactly as it does alone.
 - [ ] The balance simulation plays through the same class.
-
-### 18. Attacks as data
-
-- [ ] What a tower is and how it attacks are separate, so two towers can share one kind of attack.
-- [ ] A test adds a new tower with an existing attack as data alone, and it fights.
 
 ### 19. One place for stats
 

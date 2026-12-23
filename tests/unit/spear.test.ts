@@ -30,7 +30,7 @@ describe('a spear thrower', () => {
     expect(heldSpear(tower.model).heading).toBeCloseTo(2);
     tower.update(2, 0.1);
     expect(heldSpear(tower.model).ready).toBe(false);
-    tower.update(2, 1 / spearThrower.shotsPerSecond - 0.1 - FRAME);
+    tower.update(2, 1 / spearThrower.attack.shotsPerSecond - 0.1 - FRAME);
     expect(heldSpear(tower.model).ready).toBe(true);
   });
 

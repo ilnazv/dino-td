@@ -163,7 +163,7 @@ describe('selling a tower', () => {
     build(world, { x: 0, y: 1 });
     applyCommand(world, { type: 'startWave' });
     stepWorld(world);
-    const health = raptor.health - spearThrower.damage;
+    const health = raptor.health - spearThrower.attack.damage;
     expect(world.enemies[0]?.health).toBe(health);
     sell(world, 1);
     for (let i = 0; i < 120; i++) stepWorld(world);
