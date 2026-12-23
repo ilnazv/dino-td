@@ -17,8 +17,9 @@ import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
-import { canBuild, type Tower, towerAt, type World } from '../sim/world';
+import { canBuild, towerAt, type World } from '../sim/world';
 import { DinoModel } from './dino';
+import { Dripper } from './drip';
 import { Effects } from './effects';
 import { HealthBar } from './healthBar';
 import { headingTo, launch } from './launch';
@@ -41,6 +42,7 @@ const tileShape = new PlaneGeometry(0.94, 0.94);
 interface Dino {
   readonly body: DinoModel;
   readonly bar: HealthBar;
+  readonly dripper: Dripper;
 }
 
 /** What the player is pointing at, drawn on top of the world. */
@@ -180,25 +182,22 @@ export class GameView {
       standing.add(id);
       let drawn = this.towers.get(id);
       if (!drawn) {
-        drawn = createTower(def.kind);
+        drawn = createTower(def);
         drawn.model.position.set(tile.x, 0, tile.y);
         this.towers.set(id, drawn);
         this.scene.add(drawn.model);
       }
-      drawn.update(this.headingToTarget(world, tower), seconds);
+      const target = findTarget(world, tower);
+      // Without one, it turns to a dino that is about to come in range.
+      const next = target ?? findTarget(world, tower, def.range + LOOK_AHEAD);
+      const heading = next && headingTo(tile, pointAt(this.map.path, next.distance));
+      drawn.update(heading, seconds, target !== null);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
       this.scene.remove(tower.model);
       this.towers.delete(id);
     }
-  }
-
-  /** The way to the dino a tower will attack, or else to one that is about to come in range. */
-  private headingToTarget(world: World, tower: Tower): number | null {
-    const target =
-      findTarget(world, tower) ?? findTarget(world, tower, tower.def.range + LOOK_AHEAD);
-    return target && headingTo(tower.tile, pointAt(this.map.path, target.distance));
   }
 
   private updateDinos(world: World, blend: number): void {
@@ -208,7 +207,11 @@ export class GameView {
       let dino = this.dinos.get(enemy.id);
       if (!dino) {
         const { kind } = enemy.def;
-        dino = { body: new DinoModel(kind), bar: new HealthBar(kind, this.camera.quaternion) };
+        dino = {
+          body: new DinoModel(kind),
+          bar: new HealthBar(kind, this.camera.quaternion),
+          dripper: new Dripper(),
+        };
         this.dinos.set(enemy.id, dino);
         this.scene.add(dino.body.model, dino.bar.model);
       }
@@ -219,6 +222,7 @@ export class GameView {
       body.model.rotation.y = -point.heading;
       body.walk(distance);
       body.paint(enemy.slowPercent > 0);
+      dino.dripper.update(body.model, distance, enemy.slowPercent > 0, this.effects);
       dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
     }
     for (const id of this.dinos.keys()) {

@@ -9,7 +9,7 @@ export interface Address {
   /** The id of the model on show. */
   readonly show: string | null;
   readonly camera: CameraState;
-  /** Whether the model moves, if it can. */
+  /** Whether the model moves. */
   readonly moving: boolean;
 }
 

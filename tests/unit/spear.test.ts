@@ -22,7 +22,7 @@ function heldSpear(tower: Group): { heading: number; ready: boolean } {
 
 describe('a spear thrower', () => {
   it('faces its target, throws, and has a new spear before the next throw', () => {
-    const tower = createTower('spear');
+    const tower = createTower(spearThrower);
     tower.update(null, FRAME);
     expect(heldSpear(tower.model).ready).toBe(true);
 
@@ -35,7 +35,7 @@ describe('a spear thrower', () => {
   });
 
   it('turns the short way round, and not at all while time stands still', () => {
-    const tower = createTower('spear');
+    const tower = createTower(spearThrower);
     tower.update(3, 0);
     expect(heldSpear(tower.model).heading).toBeCloseTo(3);
     tower.update(-3, 0);

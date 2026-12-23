@@ -29,7 +29,7 @@ const SAME_ANGLE = 1e-4;
 export interface Figure {
   readonly model: Group;
   /** Poses the model as it is some seconds after it started moving. */
-  readonly animate?: (seconds: number) => void;
+  readonly animate: (seconds: number) => void;
 }
 
 /** Draws one model on the game's stage, seen by a camera that can circle it. */
@@ -93,7 +93,7 @@ export class ModelView {
     model.position.copy(this.centre);
     this.scene.add(model);
     this.draw();
-    if (!moving || !animate) return;
+    if (!moving) return;
     const start = performance.now();
     const frame = () => {
       animate((performance.now() - start) / 1000);
