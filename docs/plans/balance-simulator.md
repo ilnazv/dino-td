@@ -1,6 +1,6 @@
 # Plan: balance simulator
 
-**Status:** ideas for later. Nothing here is built or approved yet, and command names may change.
+**Status:** ideas for later. Only part of item 2 is built, and command names may change.
 
 ## Goal
 
@@ -12,11 +12,12 @@ Answer balance questions in seconds, without playing or drawing the game:
 
 ## What we have
 
-`npm run balance` plays all ten waves with nine fixed building plans, 20 games each, on the real game
-rules. It shows wins, lives left, the last wave and the number of towers. See
+`npm run balance` plays all ten waves of every level with nine fixed building plans, 20 games each for a
+careful and a casual player, on the real game rules. It shows wins, lives left and the last wave, and compares
+them before and after changing numbers. See
 [architecture.md](../architecture.md#balance).
 
-It cannot test one wave, try a number without editing `src/data/`, or explain why a plan lost. Its
+It cannot test one wave, compare more than one new value at a time, or explain why a plan lost. Its
 plans never sell, wait or adapt.
 
 ## Rules for every command
@@ -45,10 +46,10 @@ Each numbered item is one pull request.
 
 `npm run balance -- compare triceratops.health=200,250,300`
 
-- [ ] One command shows every building plan's results side by side for each value.
-- [ ] Any number of a dino or tower can be tried, and so can starting money and lives.
-- [ ] An unknown name or a value that makes no sense gives a clear message.
-- [ ] The game's files stay unchanged.
+- [ ] One command shows every building plan's results side by side for each value. Today, only for one new value.
+- [x] Any number of a dino or tower can be tried, and so can starting money and lives.
+- [x] An unknown name or a value that makes no sense gives a clear message.
+- [x] The game's files stay unchanged.
 
 ### 3. Explain the results
 

@@ -1,4 +1,5 @@
 import { pointAt } from '../../src/sim/path';
+import { createRng, type Rng } from '../../src/sim/rng';
 import { GameSession } from '../../src/sim/session';
 import { type TowerStats, towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
@@ -11,6 +12,15 @@ export interface Plan {
   readonly buy: readonly string[];
 }
 
+/**
+ * How well a plan is carried out. A careful player builds on the best tile as soon as there is money
+ * for a tower. A casual one builds on any fairly good tile, and only between waves.
+ */
+export type Player = 'careful' | 'casual';
+
+/** A casual player settles for a tile with at least this share of the best tile's score. */
+const FAIR_SHARE = 0.5;
+
 export interface Result {
   readonly won: boolean;
   readonly lives: number;
@@ -19,10 +29,16 @@ export interface Result {
   readonly towers: number;
 }
 
-/** Plays a whole level, building the next tower of the plan as soon as there is money for it. */
-export function play(level: LevelDef, plan: Plan, seed: number): Result {
+/** Plays a whole level, building the towers of the plan in order. */
+export function play(
+  level: LevelDef,
+  plan: Plan,
+  seed: number,
+  player: Player = 'careful',
+): Result {
   const session = new GameSession(level, seed);
   const { world } = session;
+  const pickTile = player === 'careful' ? first : fairTile(createRng(seed));
   // Costs and ranges come from the level, so that a changed level plays by its own numbers.
   let useful = plan.buy.map((id) => offered(level, id));
   let queue: readonly TowerDef[] = [];
@@ -32,7 +48,7 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
       const [tower, ...rest] = queue;
       if (!tower || world.money < towerStats(world, { def: tower }).cost) return;
       queue = rest;
-      const tile = bestTile(world, tower);
+      const tile = pickTile(rankTiles(world, tower));
       if (tile) session.apply({ type: 'buildTower', tower: tower.id, tile });
       // Nowhere left where this kind would help, so stop buying it.
       else useful = useful.filter((other) => other !== tower);
@@ -40,8 +56,9 @@ export function play(level: LevelDef, plan: Plan, seed: number): Result {
   };
 
   while (world.status === 'ready' || world.status === 'wave') {
-    if (world.status === 'ready') session.apply({ type: 'startWave' });
-    buy();
+    const betweenWaves = world.status === 'ready';
+    if (player === 'careful' || betweenWaves) buy();
+    if (betweenWaves) session.apply({ type: 'startWave' });
     session.step();
   }
   return {
@@ -58,21 +75,36 @@ function offered(level: LevelDef, id: string): TowerDef {
   return tower;
 }
 
-/** Attackers go where they cover the most path; tar goes where it helps the most attackers. */
-function bestTile(world: WorldView, tower: TowerDef): Vec2 | null {
+interface RankedTile {
+  readonly tile: Vec2;
+  readonly score: number;
+}
+
+/**
+ * The free tiles where a tower would help, best first. Attackers go where they cover the most path;
+ * tar goes where it helps the most attackers.
+ */
+function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
-  let best: Vec2 | null = null;
-  let bestScore = 0;
+  const ranked: RankedTile[] = [];
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const tile = { x, y };
       if (!canBuild(world, tower.id, tile)) continue;
       const score = scoreTile(world, tower, tile);
-      if (score > bestScore) [best, bestScore] = [tile, score];
+      if (score > 0) ranked.push({ tile, score });
     }
   }
-  return best;
+  return ranked.sort((a, b) => b.score - a.score);
 }
+
+const first = (ranked: readonly RankedTile[]) => ranked[0]?.tile;
+
+/** Picks by chance among the tiles that are good enough. */
+const fairTile = (rng: Rng) => (ranked: readonly RankedTile[]) => {
+  const fair = ranked.filter(({ score }) => score >= FAIR_SHARE * (ranked[0]?.score ?? 0));
+  return fair[Math.floor(rng() * fair.length)]?.tile;
+};
 
 function scoreTile(world: WorldView, tower: TowerDef, tile: Vec2): number {
   let score = 0;

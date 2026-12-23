@@ -5,7 +5,7 @@ export const spearThrower = {
   name: 'Spear thrower',
   cost: 50,
   range: 2.5,
-  attack: { kind: 'direct', damage: 10, shotsPerSecond: 2, flightTime: 0.15 },
+  attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15 },
 } as const satisfies TowerDef;
 
 export const catapult = {
@@ -13,7 +13,7 @@ export const catapult = {
   name: 'Catapult',
   cost: 100,
   range: 3.5,
-  attack: { kind: 'lobbed', damage: 30, shotsPerSecond: 0.5, splashRadius: 1, flightTime: 0.5 },
+  attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.5, splashRadius: 1, flightTime: 0.5 },
 } as const satisfies TowerDef;
 
 export const tarSprayer = {

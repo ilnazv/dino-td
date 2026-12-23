@@ -27,7 +27,7 @@ export const triceratops: EnemyDef = {
   id: 'triceratops',
   name: 'Triceratops',
   speed: 1,
-  health: 250,
+  health: 200,
   armor: 8,
   reward: 20,
   livesLost: 3,

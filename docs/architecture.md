@@ -260,10 +260,16 @@ never imports it.
 
 `scripts/balance/` plays whole games on the simulation alone, following fixed building plans. It steps a
 `GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does
-on every level, and `tests/unit/balance.test.ts` fails if on any of them one kind of tower wins alone or no mix
-always wins. The plans place
-towers sensibly but do not sell or adapt, so they show which strategies are too strong or too weak, not how
-hard the game feels.
+on every level, for two kinds of player. A careful one builds on the best tile as soon as there is money. A
+casual one builds on any fairly good tile, and only between waves, which shows better how hard the game is for
+a person. Neither sells or adapts. The games are shared out over most of the processor's cores.
+
+`npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
+shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney` and
+`level.startingLives`.
+
+`tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins for a
+careful player, or no mix wins most games for a casual one.
 
 ## Recorded games
 
