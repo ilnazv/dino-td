@@ -15,7 +15,11 @@ const MAX_FRAME_SECONDS = 0.25;
 
 const level = valleyLevel;
 const host = getElement('game', HTMLElement);
-const view: Renderer = new GameView(host, level);
+// Developers can ask for a flat drawing of the rules. The built game leaves it out.
+const view: Renderer =
+  import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
+    ? new (await import('./render2d/view')).FlatView(host, level)
+    : new GameView(host, level);
 const session = new GameSession(level, Date.now());
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
