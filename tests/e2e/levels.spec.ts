@@ -18,7 +18,7 @@ test('winning a level unlocks it, and Start goes on to the next one', async ({ p
       `export const levels = [
         { ...valleyLevel, waves: [[{ ...compys(1)}]] },
         { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain',
-          map: { ...valley, id: 'second', path: [{ x: 0, y: 4 }, { x: 13, y: 4 }] },
+          map: { ...valley, id: 'second', obstacles: [], path: [{ x: 0, y: 4 }, { x: 13, y: 4 }] },
           towers: [catapult] },
       ];`,
     );

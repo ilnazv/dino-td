@@ -6,6 +6,9 @@ import { applyCommand, createWorld, stepWorld, towerAt, type World } from '../..
 // Plays a scripted game and writes down how it went. This is the only file that knows the game's
 // API: when commands or the world change shape, change it here, and leave the recordings alone.
 
+/** Without the objects that block building, which came later than the recordings. */
+const level = { ...valleyLevel, map: { ...valleyLevel.map, obstacles: [] } };
+
 const towers = { spear: spearThrower, catapult, tar: tarSprayer };
 type TowerName = keyof typeof towers;
 
@@ -72,7 +75,7 @@ const MOST_STEPS = 60_000;
 
 /** Plays the whole game and returns its recording as text. */
 export function record(game: Game): string {
-  const world = createWorld(valleyLevel, game.seed);
+  const world = createWorld(level, game.seed);
   const lines = [`seed ${game.seed}`];
   const actions = [...game.actions];
   let fingerprint = FNV_OFFSET;

@@ -1,3 +1,4 @@
+import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { TowerDef, Vec2 } from '../sim/types';
 import { salePrice, towerAt } from '../sim/world';
@@ -28,6 +29,8 @@ export class Hud {
   private readonly towerName = getElement('tower-name', HTMLOutputElement);
   private readonly towerRange = getElement('tower-range', HTMLOutputElement);
   private readonly sell = getElement('sell', HTMLButtonElement);
+  private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
+  private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly announcement = new WaveAnnouncement();
@@ -89,6 +92,9 @@ export class Hud {
     }
     this.announcement.update(world);
     this.updateTowerPanel(world, selected, over);
+    const obstacle = selected && obstacleAt(world.level.map, selected);
+    if (obstacle) setText(this.obstacleName, obstacle.def.name);
+    if (this.obstaclePanel.hidden === Boolean(obstacle)) this.obstaclePanel.hidden = !obstacle;
     if (over) {
       setText(
         this.resultText,

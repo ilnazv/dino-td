@@ -31,8 +31,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The player starts each wave when ready. In every level compys come first, raptors join from wave 3 and
   triceratops from wave 5.
 - The player wins by surviving every wave and loses when lives run out.
-- Towers go on grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
+- Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
+- Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
+  building there. Clicking one shows its name. So far only Valley has them. Tools to remove them come later.
 - Selling a tower refunds 70% of its cost.
 - There are no upgrades in this version, so the basics can be balanced first.
 

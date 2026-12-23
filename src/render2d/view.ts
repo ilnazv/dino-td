@@ -86,8 +86,14 @@ export class FlatView implements Renderer {
         this.drawSquare({ x, y }, 0.96, pathTiles.has(tileKey({ x, y })) ? '#d9bd8b' : '#7fae62');
       }
     }
-    // The route, from where dinos first appear.
     const { context } = this;
+    for (const { def, tile } of level.map.obstacles ?? []) {
+      context.fillStyle = '#5b6b52';
+      context.fillRect(tile.x - 0.46, tile.y - 0.46, def.width - 0.08, def.depth - 0.08);
+      const middle = { x: tile.x + (def.width - 1) / 2, y: tile.y + (def.depth - 1) / 2 };
+      this.drawLetter(def.name, middle, 0.5);
+    }
+    // The route, from where dinos first appear.
     const start = pointAt(path, -level.approach);
     context.beginPath();
     context.moveTo(start.x, start.y);

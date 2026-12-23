@@ -115,7 +115,16 @@ export function placeDetails(map: MapDef): Detail[] {
       });
     }
   }
-  return details;
+  return details.filter(({ x, z }) => !isUnderObstacle(map, x, z));
+}
+
+/** Things may stand close around an object, but not in it. */
+function isUnderObstacle({ obstacles = [] }: MapDef, x: number, z: number): boolean {
+  return obstacles.some(({ def: { width, depth }, tile }) => {
+    const across = (x - tile.x - (width - 1) / 2) / width;
+    const down = (z - tile.y - (depth - 1) / 2) / depth;
+    return Math.hypot(across, down) < 0.45;
+  });
 }
 
 /** Stones line the road, and a few lie further off. Everything else keeps clear of it. */

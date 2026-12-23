@@ -10,6 +10,25 @@ export interface MapDef {
   readonly height: number;
   /** Corner tiles of the enemy route, joined by straight horizontal or vertical runs. */
   readonly path: readonly Vec2[];
+  /** Objects that no tower can be built on. */
+  readonly obstacles?: readonly PlacedObstacle[];
+}
+
+/** An object that stands on some tiles of a map and blocks building there. */
+export interface ObstacleDef {
+  /** Tells this object from every other, also to the renderer. */
+  readonly id: string;
+  readonly name: string;
+  /** Tiles along x. */
+  readonly width: number;
+  /** Tiles along y. */
+  readonly depth: number;
+}
+
+export interface PlacedObstacle {
+  readonly def: ObstacleDef;
+  /** Its tile with the lowest x and y. */
+  readonly tile: Vec2;
 }
 
 export interface EnemyDef {

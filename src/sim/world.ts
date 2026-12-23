@@ -1,5 +1,6 @@
 import { ageShots, fireTowers, isOnMap } from './combat';
 import type { GameEvent } from './events';
+import { obstacleAt } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, type TowerStats, towerStats } from './stats';
@@ -150,6 +151,7 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
     tile.x < width &&
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
+    !obstacleAt(world.level.map, tile) &&
     !towerAt(world, tile)
   );
 }

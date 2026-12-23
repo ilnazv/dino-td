@@ -18,10 +18,11 @@ import {
 } from 'three';
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
+import { obstacleAt } from '../sim/obstacles';
 import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
-import type { LevelDef, MapDef, Vec2 } from '../sim/types';
+import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
@@ -62,6 +63,7 @@ export class GameView implements Renderer {
   private readonly mapGround: Ground;
   private readonly grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
+  private readonly obstacles: readonly Object3D[];
   private readonly effects = new Effects();
   private readonly herd: Herd;
   private readonly roadEnd: RoadEnd;
@@ -92,6 +94,13 @@ export class GameView implements Renderer {
       this.selectionMarker,
       this.rangeMarker,
     );
+    this.obstacles = (map.obstacles ?? []).map((obstacle) => {
+      const model = look.createObstacle(obstacle.def);
+      const { x, y } = areaOf(obstacle);
+      model.position.set(x, 0, y);
+      return model;
+    });
+    for (const model of this.obstacles) this.scene.add(model);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd);
@@ -126,10 +135,11 @@ export class GameView implements Renderer {
 
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
-    const models = [...this.towers.values()].map(({ model }) => model);
+    const models = [...[...this.towers.values()].map(({ model }) => model), ...this.obstacles];
     let part = this.raycaster.intersectObjects(models)[0]?.object;
     while (part?.parent && part.parent !== this.scene) part = part.parent;
-    if (part) return { x: part.position.x, y: part.position.z };
+    // The middle of a large object can lie between tiles.
+    if (part) return { x: Math.floor(part.position.x), y: Math.floor(part.position.z) };
     return this.tileAt(clientX, clientY);
   }
 
@@ -182,8 +192,12 @@ export class GameView implements Renderer {
 
   private updateMarkers(world: WorldView, { hovered, selected, picked }: Pointing): void {
     this.grid.visible = picked !== null;
-    placeMarker(this.hoverMarker, hovered);
-    placeMarker(this.selectionMarker, selected);
+    const obstacle = hovered && obstacleAt(this.map, hovered);
+    // A tower needs one tile, but pointing at an object means all of it.
+    this.markTile(this.hoverMarker, hovered, picked === null);
+    this.markTile(this.selectionMarker, selected, true);
+    // Red must show even where an object covers the ground.
+    this.hoverMarker.material.depthTest = !(picked && obstacle);
     const tower = selected && towerAt(world, selected);
     placeMarker(this.rangeMarker, picked ? hovered : (tower?.tile ?? null));
     if (tower) this.rangeMarker.scale.setScalar(towerStats(world, tower).range);
@@ -195,6 +209,15 @@ export class GameView implements Renderer {
     this.hoverMarker.material.color.set(color);
     this.hoverMarker.material.opacity = picked ? 0.7 : 0.35;
     this.rangeMarker.material.color.set(color);
+  }
+
+  private markTile(marker: Mesh, tile: Vec2 | null, whole: boolean): void {
+    const obstacle = whole && tile ? obstacleAt(this.map, tile) : undefined;
+    const { x, y, width, depth } = obstacle
+      ? areaOf(obstacle)
+      : { x: tile?.x ?? 0, y: tile?.y ?? 0, width: 1, depth: 1 };
+    placeMarker(marker, tile && { x, y });
+    marker.scale.set(width, depth, 1);
   }
 
   private updateTowers(world: WorldView, seconds: number): void {
@@ -282,6 +305,11 @@ function free(object: Object3D): void {
   object.geometry.dispose();
   for (const material of [object.material].flat()) material.dispose();
   if (object instanceof InstancedMesh) object.dispose();
+}
+
+/** The middle and size of the tiles an object stands on. */
+function areaOf({ def: { width, depth }, tile }: PlacedObstacle) {
+  return { x: tile.x + (width - 1) / 2, y: tile.y + (depth - 1) / 2, width, depth };
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

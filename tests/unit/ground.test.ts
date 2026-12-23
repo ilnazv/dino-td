@@ -6,6 +6,7 @@ import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { besideRoad, EXIT_WALK, exitOf } from '../../src/render/themes/jungle/jungleLayout';
 import { groundColor } from '../../src/render/themes/jungle/paintedGround';
 import { createUndergrowth } from '../../src/render/themes/jungle/smallThings';
+import { tilesOf } from '../../src/sim/obstacles';
 import { pathLength, pathTiles, pointAt } from '../../src/sim/path';
 
 describe.each(levels)('the ground of $name', ({ map }) => {
@@ -52,8 +53,10 @@ describe.each(levels)('the ground of $name', ({ map }) => {
     }
   });
 
-  it('shows a grid of the tiles beside the path', () => {
-    expect(createGrid(map).count).toBe(map.width * map.height - pathTiles(map.path).size);
+  it('shows a grid of the tiles that are not on the path or under an object', () => {
+    const blocked = (map.obstacles ?? []).flatMap(tilesOf).length;
+    const free = map.width * map.height - pathTiles(map.path).size - blocked;
+    expect(createGrid(map).count).toBe(free);
   });
 });
 
