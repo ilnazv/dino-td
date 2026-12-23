@@ -83,6 +83,8 @@ export interface LevelDef {
   readonly id: string;
   readonly name: string;
   readonly map: MapDef;
+  /** The id of how the world around the map looks. The rules do not use it. */
+  readonly theme: string;
   /** The towers that can be built, in the order of their number keys. */
   readonly towers: readonly TowerDef[];
   readonly waves: readonly WaveDef[];

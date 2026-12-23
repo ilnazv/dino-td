@@ -20,18 +20,18 @@ import { findTarget } from '../sim/combat';
 import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
-import type { MapDef, Vec2 } from '../sim/types';
+import type { LevelDef, MapDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
 import { Herd } from './herd';
-import { createJungle, floorColor } from './jungle';
 import type { Pointing, Renderer } from './renderer';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
+import { themeLook } from './themes';
+import type { RoadEnd } from './themes/look';
 import { createTower, type TowerModel } from './tower';
 import { towerLook } from './towers';
 import { headingTo } from './towers/look';
-import { Village } from './village';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
 const VIEW_HEIGHT = 13;
@@ -60,31 +60,37 @@ export class GameView implements Renderer {
   private readonly towers = new Map<number, TowerModel>();
   private readonly effects = new Effects();
   private readonly herd: Herd;
-  private readonly village: Village;
+  private readonly roadEnd: RoadEnd;
   /** Shots up to this id have been seen leaving their tower. */
   private lastShotId = 0;
   private readonly canvas = document.createElement('canvas');
   private readonly resizing = new ResizeObserver(() => this.resize());
   private readonly map: MapDef;
 
-  constructor(host: HTMLElement, map: MapDef) {
+  constructor(host: HTMLElement, { map, theme }: LevelDef) {
     this.map = map;
+    const look = themeLook(theme);
     // Sized here, so that the canvas fills its host on any page.
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.append(this.canvas);
-    const { renderer, scene, centre } = createStage(this.canvas, map);
+    const { renderer, scene, centre } = createStage(this.canvas, map, look.ground);
     this.renderer = renderer;
     this.scene = scene;
     this.cameraTarget = centre.clone();
     this.camera.near = 0.1;
     this.camera.far = 100;
 
-    this.scene.background = floorColor;
-    this.scene.add(createJungle(map), this.hoverMarker, this.selectionMarker, this.rangeMarker);
+    this.scene.background = look.background;
+    this.scene.add(
+      look.createScenery(map),
+      this.hoverMarker,
+      this.selectionMarker,
+      this.rangeMarker,
+    );
     this.placeCamera();
-    this.village = new Village(map, this.effects);
-    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.village);
-    this.scene.add(this.village.model, this.effects.model, this.herd.model);
+    this.roadEnd = look.createRoadEnd(map, this.effects);
+    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd);
+    this.scene.add(this.roadEnd.model, this.effects.model, this.herd.model);
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -124,7 +130,7 @@ export class GameView implements Renderer {
 
   reset(): void {
     this.herd.clear();
-    this.village.reset();
+    this.roadEnd.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.effects.clear();
@@ -149,7 +155,7 @@ export class GameView implements Renderer {
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
-    this.village.update(seconds);
+    this.roadEnd.update(seconds);
     this.launchShots(world);
     this.herd.settle(world);
     this.renderer.render(this.scene, this.camera);

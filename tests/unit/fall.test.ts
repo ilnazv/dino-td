@@ -7,7 +7,7 @@ import { DinoModel } from '../../src/render/dino';
 import { Effects } from '../../src/render/effects';
 import { Fall } from '../../src/render/fall';
 import { Herd } from '../../src/render/herd';
-import { Village } from '../../src/render/village';
+import { Village } from '../../src/render/themes/jungle/village';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 

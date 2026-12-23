@@ -1,6 +1,7 @@
 import { type Group, MathUtils, OrthographicCamera, type Scene, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from '../render/stage';
+import { jungleTheme } from '../render/themes/jungle/theme';
 import type { MapDef } from '../sim/types';
 import type { CameraState } from './address';
 
@@ -45,7 +46,7 @@ export class ModelView {
   private nextFrame = 0;
 
   constructor(canvas: HTMLCanvasElement, { angle, zoom }: CameraState) {
-    const { renderer, scene, centre } = createStage(canvas, stageMap);
+    const { renderer, scene, centre } = createStage(canvas, stageMap, jungleTheme.ground);
     this.scene = scene;
     this.centre = centre;
     this.draw = () => renderer.render(scene, this.camera);

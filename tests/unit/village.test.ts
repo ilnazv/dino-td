@@ -12,10 +12,10 @@ import {
   exitOf,
   GROUND_LEVEL,
   playableArea,
-} from '../../src/render/jungleLayout';
-import { Raid } from '../../src/render/raid';
-import { Village } from '../../src/render/village';
-import { favorites } from '../../src/render/villageParts';
+} from '../../src/render/themes/jungle/jungleLayout';
+import { Raid } from '../../src/render/themes/jungle/raid';
+import { Village } from '../../src/render/themes/jungle/village';
+import { favorites } from '../../src/render/themes/jungle/villageParts';
 import type { EnemyDef, MapDef } from '../../src/sim/types';
 import { createWorld, type Enemy } from '../../src/sim/world';
 

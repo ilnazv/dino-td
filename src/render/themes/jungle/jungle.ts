@@ -14,10 +14,10 @@ import {
   PlaneGeometry,
   Vector3,
 } from 'three';
-import type { MapDef } from '../sim/types';
-import { bake, type Facets, type Part } from './bake';
+import type { MapDef } from '../../../sim/types';
+import { bake, type Facets, type Part } from '../../bake';
+import { bakeLight } from '../../stage';
 import { GROUND_LEVEL, type PlantKind, plantJungle, roadsOut } from './jungleLayout';
-import { bakeLight } from './stage';
 
 const FLOOR = new Color(0x47763d);
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */

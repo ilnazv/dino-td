@@ -39,6 +39,7 @@ export const valleyLevel: LevelDef = {
   id: 'valley',
   name: 'Valley',
   map: valley,
+  theme: 'jungle',
   towers: [spearThrower, catapult, tarSprayer],
   waves,
   // Far enough for the trees to hide a triceratops when it appears.

@@ -42,7 +42,7 @@ test('a renderer can be shut down and another started on the same page', async (
 
     const host = document.getElementById('host') as HTMLElement;
     const drawAndDispose = () => {
-      const game = new GameView(host, level.map);
+      const game = new GameView(host, level);
       const pointing = { hovered: { x: 2, y: 3 }, selected: { x: 3, y: 3 }, picked: null };
       game.render(world, 1, 1 / 60, pointing);
       const { renderer } = game as unknown as { renderer: WebGLRenderer };
@@ -107,7 +107,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     const world = sim.createWorld(level, 1);
     const tile = { x: 3, y: 3 };
     sim.applyCommand(world, { type: 'buildTower', tower: 'spear', tile });
-    const game = new GameView(document.getElementById('game') as HTMLElement, level.map);
+    const game = new GameView(document.getElementById('game') as HTMLElement, level);
     const ignore = () => {};
     const hud = new Hud(level.towers, {
       onPickTower: ignore,

@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import type { PathPoint } from '../sim/path';
-import type { DinoModel } from './dino';
-import type { Effect } from './effects';
+import type { PathPoint } from '../../../sim/path';
+import type { DinoModel } from '../../dino';
+import type { Effect } from '../../effects';
 import { besideRoad, EXIT_WALK, GROUND_LEVEL } from './jungleLayout';
 
 /** Something to attack: where to stand for it, in tiles along the road and aside from it. */

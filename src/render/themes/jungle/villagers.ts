@@ -1,7 +1,7 @@
 import { Group, Mesh, MeshBasicMaterial } from 'three';
-import { type PathPoint, pathLength, pointAt } from '../sim/path';
-import type { Vec2 } from '../sim/types';
-import { shapeOf } from './bake';
+import { type PathPoint, pathLength, pointAt } from '../../../sim/path';
+import type { Vec2 } from '../../../sim/types';
+import { shapeOf } from '../../bake';
 import { besideRoad, GROUND_LEVEL } from './jungleLayout';
 import { villager } from './villageParts';
 

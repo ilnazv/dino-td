@@ -6,8 +6,8 @@ import { spearThrower, towers } from '../../src/data/towers';
 import { dinoLook, placeholderDino } from '../../src/render/dinos';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
+import { Village } from '../../src/render/themes/jungle/village';
 import { placeholderTower, towerLook } from '../../src/render/towers';
-import { Village } from '../../src/render/village';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
