@@ -198,19 +198,19 @@ export class GameView {
 
   /** Shows towers attacking, and sends their new shots on their way. */
   private launchShots(world: World): void {
-    for (const { id, from, to, targetId, duration, splash } of world.shots) {
+    for (const { id, from, to, targetId, harm, duration, splash } of world.shots) {
       if (id <= this.lastShotId) continue;
       this.lastShotId = id;
       const tower = towerAt(world, from);
       if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
-      if (!splash) this.herd.spearThrown(targetId);
+      if (!splash) this.herd.spearThrown(targetId, harm);
       launch(this.effects, {
         from,
         to,
         duration: duration * STEP_SECONDS,
         splashRadius: splash?.radius,
         follow: () => this.herd.positionOf(targetId),
-        onSpearHit: () => this.herd.spearLanded(targetId),
+        onSpearHit: () => this.herd.spearLanded(targetId, harm),
       });
     }
   }

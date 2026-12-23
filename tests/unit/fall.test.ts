@@ -71,7 +71,7 @@ describe('a herd', () => {
     const { world, herd, effects } = start({ ...spearThrower, range: 1.02 });
     const draw = () => {
       herd.update(world, 1, FRAME);
-      if (world.shots.some(({ age }) => age === 0)) herd.spearThrown(1);
+      if (world.shots.some(({ age }) => age === 0)) herd.spearThrown(1, 10);
       herd.settle(world);
     };
     while (world.shots.length === 0 && world.status !== 'won') {
@@ -86,7 +86,7 @@ describe('a herd', () => {
     expect(herd.positionOf(1)?.x).toBeGreaterThan((thrownAt?.x ?? 0) + 0.1);
     expect(effects.model.children).toHaveLength(0);
 
-    herd.spearLanded(1);
+    herd.spearLanded(1, 10);
     herd.settle(world);
     expect(herd.positionOf(1)).toBeNull();
     expect(effects.model.children).toHaveLength(1);
@@ -109,9 +109,11 @@ describe('a herd', () => {
     const [enemy] = world.enemies;
     if (!enemy) throw new Error('No dino came in');
     herd.update(world, 1, FRAME);
+    herd.settle(world);
     const clean = colors(herd.model);
     enemy.slowPercent = 40;
     herd.update(world, 1, FRAME);
+    herd.settle(world);
     const tarred = colors(herd.model.children[0]);
     expect(clean).not.toEqual(expect.arrayContaining(tarred));
 
