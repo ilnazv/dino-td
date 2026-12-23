@@ -25,10 +25,11 @@ import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
 import { Herd } from './herd';
 import { createJungle, floorColor } from './jungle';
-import { headingTo, launch } from './launch';
 import type { Pointing, Renderer } from './renderer';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { createTower, type TowerModel } from './tower';
+import { towerLook } from './towers';
+import { headingTo } from './towers/look';
 import { Village } from './village';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
@@ -205,19 +206,20 @@ export class GameView implements Renderer {
 
   /** Shows towers attacking, and sends their new shots on their way. */
   private launchShots(world: WorldView): void {
-    for (const { id, from, to, targetId, harm, duration, splash } of world.shots) {
+    for (const { id, def, from, to, targetId, harm, duration, splash } of world.shots) {
       if (id <= this.lastShotId) continue;
       this.lastShotId = id;
       const tower = towerAt(world, from);
       if (tower) this.towers.get(tower.id)?.fire(headingTo(from, to));
+      // Without a splash its damage is already done, and the herd holds that back until it lands.
       if (!splash) this.herd.spearThrown(targetId, harm);
-      launch(this.effects, {
+      towerLook(def.id).launch(this.effects, {
         from,
         to,
         duration: duration * STEP_SECONDS,
-        splashRadius: splash?.radius,
+        splashRadius: splash?.radius ?? 0,
         follow: () => this.herd.positionOf(targetId),
-        onSpearHit: () => this.herd.spearLanded(targetId, harm),
+        onLand: splash ? undefined : () => this.herd.spearLanded(targetId, harm),
       });
     }
   }

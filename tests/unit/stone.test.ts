@@ -1,11 +1,14 @@
 import { Mesh, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { catapult } from '../../src/data/towers';
-import { RELEASE_SECONDS, releasePoint } from '../../src/render/catapult';
-import { Effects } from '../../src/render/effects';
-import { launch } from '../../src/render/launch';
-import { DustCloud, StoneFlight } from '../../src/render/stone';
+import { DustCloud, Effects } from '../../src/render/effects';
 import { createTower, type TowerModel } from '../../src/render/tower';
+import {
+  catapultLook,
+  RELEASE_SECONDS,
+  releasePoint,
+  StoneFlight,
+} from '../../src/render/towers/catapult';
 
 const FRAME = 1 / 60;
 
@@ -71,7 +74,13 @@ describe('a flying stone', () => {
     const effects = new Effects();
     const to = { x: 2, y: 0 };
     const { flightTime: duration, splashRadius } = catapult.attack;
-    launch(effects, { from: { x: 0, y: 0 }, to, duration, splashRadius, follow: () => null });
+    catapultLook.launch(effects, {
+      from: { x: 0, y: 0 },
+      to,
+      duration,
+      splashRadius,
+      follow: () => null,
+    });
     const hasDust = () => effects.model.children.some((child) => child.children.length > 0);
     effects.update(duration - FRAME);
     expect(hasDust()).toBe(false);

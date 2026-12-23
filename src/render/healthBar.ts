@@ -1,4 +1,5 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Quaternion } from 'three';
+import { dinoLook } from './dinos';
 
 const HEIGHT = 0.12;
 const BORDER = 0.03;
@@ -7,13 +8,6 @@ const BORDER = 0.03;
  * change where they appear, only that nothing in the world covers them.
  */
 const TOWARDS_CAMERA = 5;
-
-/** Bar width, and its height above the ground, for each kind. */
-const sizes: Readonly<Record<string, { readonly width: number; readonly above: number }>> = {
-  compy: { width: 0.5, above: 0.8 },
-  raptor: { width: 0.75, above: 1.25 },
-  triceratops: { width: 1.1, above: 1.35 },
-};
 
 /** Its left edge is at 0, so that scaling it empties the bar from the right. */
 const shape = new PlaneGeometry(1, 1).translate(0.5, 0, 0);
@@ -29,9 +23,7 @@ export class HealthBar {
 
   /** `facing` is the camera's rotation, which never changes. */
   constructor(id: string, facing: Quaternion) {
-    const size = sizes[id];
-    if (!size) throw new Error(`No health bar size for the dino '${id}'`);
-    const { width, above } = size;
+    const { width, above } = dinoLook(id).healthBar;
     this.width = width;
     this.above = above;
     const back = new Mesh(shape, backMaterial);

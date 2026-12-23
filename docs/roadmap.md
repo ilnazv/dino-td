@@ -32,6 +32,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Games can be saved as plain data and loaded again, and then play on exactly as before
 - Towers name their kind of attack, so a new tower with an existing attack is only data
 - A renderer contract: it can be shut down and replaced, only reads the world, and import rules are tested
+- One file per dino and tower look, with a grey placeholder for one that has none
 
 ## Next: first playable version
 
@@ -67,12 +68,6 @@ otherwise, the game plays and looks exactly as before.
 
 - [ ] The rules, the renderer and the interface get a tower's or dino's numbers from one function each.
 - [ ] A test proves that changing a tower's range there changes its aim, its drawn range and its panel.
-
-### 21. One file per look
-
-- [ ] Everything about how one dino or tower looks and moves is in one file of its own.
-- [ ] A dino or tower without a look is drawn as a plain placeholder instead of breaking the game.
-- [ ] How a shot is drawn depends on its tower's look, not on whether it splashes.
 
 ### 22. Themes
 

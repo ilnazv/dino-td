@@ -2,8 +2,8 @@ import { Group, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { spearThrower } from '../../src/data/towers';
 import { Burst, Effects } from '../../src/render/effects';
-import { SpearFlight } from '../../src/render/spear';
 import { createTower } from '../../src/render/tower';
+import { SpearFlight } from '../../src/render/towers/spear';
 
 const FRAME = 1 / 60;
 

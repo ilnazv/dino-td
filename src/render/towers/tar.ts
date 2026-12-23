@@ -1,6 +1,6 @@
 import {
   DodecahedronGeometry,
-  type Group,
+  Group,
   InstancedMesh,
   MathUtils,
   Matrix4,
@@ -8,8 +8,10 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { TowerDef } from '../sim/types';
-import type { TowerModel } from './tower';
+import type { TowerDef } from '../../sim/types';
+import { addParts, copper, type Part, stone, tar } from '../parts';
+import type { TowerModel } from '../tower';
+import type { TowerLook } from './look';
 
 const SPOUTS = 4;
 /** Where drops leave a spout. */
@@ -29,6 +31,17 @@ const BUBBLE_SECONDS = 1.3;
 /** The surface of the tar, and how far from its middle bubbles rise. */
 const SURFACE_HEIGHT = 0.63;
 const SURFACE_REACH = 0.17;
+
+/** A copper vat of tar with a spout on every side. It stands still. */
+const vat: readonly Part[] = [
+  [stone, [0.8, 0.14, 0.8], [0, 0.07, 0]],
+  [copper, [0.6, 0.46, 0.6], [0, 0.37, 0]],
+  [tar, [0.5, 0.06, 0.5], [0, 0.61, 0]],
+  [copper, [0.96, 0.1, 0.12], [0, 0.42, 0]],
+  [copper, [0.12, 0.1, 0.96], [0, 0.42, 0]],
+  [tar, [1, 0.06, 0.08], [0, 0.42, 0]],
+  [tar, [0.08, 0.06, 1], [0, 0.42, 0]],
+];
 
 const dropShape = new DodecahedronGeometry(DROP_RADIUS);
 const bubbleShape = new DodecahedronGeometry(BUBBLE_RADIUS);
@@ -51,16 +64,15 @@ const upright = new Quaternion();
 
 /** A vat of bubbling tar that sprays drops all around while a dino is in range. */
 export class TarSprayer implements TowerModel {
-  readonly model: Group;
+  readonly model = new Group();
   private readonly range: number;
   private readonly bubbles = createSwarm(bubbleShape, bubbleMaterial, BUBBLES);
   private readonly spray = createSwarm(dropShape, dropMaterial, SPOUTS * DROPS_PER_SPOUT);
   private readonly drops: Drop[] = [];
   private time = 0;
 
-  /** `base` is the vat, which stands still. */
-  constructor(base: Group, { range }: TowerDef) {
-    this.model = base;
+  constructor({ range }: TowerDef) {
+    addParts(this.model, vat);
     this.range = range;
     this.model.add(this.bubbles, this.spray);
     for (let i = 0; i < SPOUTS * DROPS_PER_SPOUT; i++) {
@@ -157,3 +169,9 @@ function createSwarm(
   swarm.frustumCulled = false;
   return swarm;
 }
+
+export const tarLook: TowerLook = {
+  create: (def) => new TarSprayer(def),
+  // It has no shots to show.
+  launch: (_effects, { onLand }) => onLand?.(),
+};

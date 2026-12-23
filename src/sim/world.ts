@@ -43,6 +43,8 @@ export interface Splash {
  */
 export interface Shot {
   readonly id: number;
+  /** The kind of tower that fired it, which is still known if that tower is sold. */
+  readonly def: TowerDef;
   readonly from: Vec2;
   /** Where the target was when the shot was fired. */
   readonly to: Vec2;
