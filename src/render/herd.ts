@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Quaternion } from 'three';
+import { DefeatShow } from '../prototype/defeats';
 import { pointAt } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
@@ -6,7 +7,6 @@ import type { EnemyView, WorldView } from '../sim/worldView';
 import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
-import { Fall } from './fall';
 import { HealthBar } from './healthBar';
 import type { RoadEnd } from './themes/look';
 
@@ -71,7 +71,7 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
-        this.effects.add(new Fall(body.model, enemy.def.id, id % 2 === 0 ? 1 : -1));
+        this.effects.add(new DefeatShow(body, body.defeat, id % 2 === 0 ? 1 : -1));
       } else {
         this.roadEnd.enter(body, enemy, distance, world);
       }

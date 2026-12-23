@@ -7,6 +7,8 @@ import {
   MeshStandardMaterial,
   type Object3D,
 } from 'three';
+import { options, readPicks, specOf } from '../prototype/options';
+import { DinoRig } from '../prototype/rig';
 import { dinoLook } from './dinos';
 import type { DinoLook, Gait, Leg, Limb, Part, Triple } from './dinos/look';
 
@@ -34,7 +36,7 @@ const FLINCH_SECONDS = 0.25;
 const paints = new Map<DinoLook, Paints>();
 
 /** A dino built from boxes. It faces +x and stands on y = 0. */
-export class DinoModel {
+export class BoxDino {
   readonly model = new Group();
   readonly look: DinoLook;
   private readonly paints: Paints;
@@ -165,4 +167,27 @@ function createMaterial(base: number, cover: number, glow: number): MeshStandard
     emissiveIntensity: glow,
     flatShading: true,
   });
+}
+
+/** Prototype: draws the options picked on /dinos.html. */
+export class DinoModel extends DinoRig {
+  readonly look: DinoLook;
+  readonly defeat;
+
+  constructor(id: string) {
+    const choice = options[id];
+    const pick = readPicks()[id];
+    const model = choice?.model[pick?.model ?? 0];
+    const walk = choice?.walk[pick?.walk ?? 0];
+    const defeat = choice?.defeat[pick?.defeat ?? 0];
+    if (!model || !walk || !defeat) throw new Error(`No options for ${id}`);
+    super(specOf(model), walk);
+    this.look = dinoLook(id);
+    this.defeat = defeat;
+  }
+
+  carry(load: Object3D): void {
+    load.position.set(0.4, -0.05, 0);
+    this.head.add(load);
+  }
 }
