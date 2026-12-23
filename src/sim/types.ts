@@ -15,6 +15,7 @@ export interface MapDef {
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
+  readonly name: string;
   /** Tiles per second. */
   readonly speed: number;
   readonly health: number;

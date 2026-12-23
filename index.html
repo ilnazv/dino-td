@@ -27,23 +27,43 @@
     </main>
     <div id="hud" hidden>
       <div id="top">
-        <div class="panel" id="stats">
-          <span>Lives: <output id="lives"></output></span>
-          <span>Money: <output id="money"></output></span>
-          <span>Wave: <output id="wave"></output></span>
-          <span>Tile: <output id="selected"></output></span>
-          <button type="button" id="start-wave">Start wave</button>
-          <button type="button" id="pause">Pause</button>
+        <div id="top-left">
+          <div class="panel" id="stats">
+            <span>Lives: <output id="lives"></output></span>
+            <span>Money: <output id="money"></output></span>
+            <span>Wave: <output id="wave"></output></span>
+            <span>Tile: <output id="selected"></output></span>
+            <button type="button" id="start-wave">Start wave</button>
+            <button type="button" id="pause">Pause</button>
+          </div>
+          <div class="panel" id="tower-panel" hidden>
+            <output id="tower-name"></output>
+            <span>Range: <output id="tower-range"></output></span>
+            <button type="button" id="sell">Sell</button>
+          </div>
         </div>
-        <div class="panel" id="game-actions">
-          <button type="button" id="restart-level">Restart</button>
-          <button type="button" id="main-menu">Main menu</button>
+        <div id="top-right">
+          <div class="panel" id="game-actions">
+            <button type="button" id="restart-level">Restart</button>
+            <button type="button" id="main-menu">Main menu</button>
+          </div>
+          <section class="panel" id="announcement" role="status" hidden>
+            <h2>Wave <output id="announcement-wave"></output> is coming</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Dino</th>
+                  <th scope="col">Health</th>
+                  <th scope="col">Speed</th>
+                  <th scope="col">Armor</th>
+                  <th scope="col">Lives lost</th>
+                  <th scope="col">Reward</th>
+                </tr>
+              </thead>
+              <tbody id="announcement-dinos"></tbody>
+            </table>
+          </section>
         </div>
-      </div>
-      <div class="panel" id="tower-panel" hidden>
-        <output id="tower-name"></output>
-        <span>Range: <output id="tower-range"></output></span>
-        <button type="button" id="sell">Sell</button>
       </div>
       <div class="panel" id="result" role="status" hidden>
         <p id="result-text"></p>
