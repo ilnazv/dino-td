@@ -1,78 +1,132 @@
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import {
+  BufferGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  Vector3,
+} from 'three';
 import type { PathPoint } from '../sim/path';
-import type { MapDef } from '../sim/types';
-import type { World } from '../sim/world';
-import { bake, type Part } from './bake';
+import type { EnemyKind, MapDef } from '../sim/types';
+import type { Enemy, World } from '../sim/world';
+import { type Part, shapeOf } from './bake';
 import type { DinoModel } from './dino';
 import { Burst, type Effects, woodChips } from './effects';
-import { exitOf, GROUND_LEVEL } from './jungleLayout';
+import { besideRoad, exitOf, GROUND_LEVEL } from './jungleLayout';
 import { Raid } from './raid';
 import { DustCloud } from './stone';
-import { type Breakable, breakOrder, unbreakable } from './villageParts';
+import { type Breakable, breakables, favorites, ground } from './villageParts';
+import { Villagers } from './villagers';
+
+/** How many times things can be broken before the village is in ruins. */
+const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0);
 
 /**
  * The village that the dinos are after, where the road leaves the map. Its damage follows the lives
- * lost: each dino that gets through breaks the next things in `breakOrder` as it reaches them.
+ * lost: each dino that gets through attacks its share of the things that still stand.
  */
 export class Village {
-  readonly model = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ vertexColors: true }));
+  readonly model = new Group();
+  private readonly buildings = new Mesh(
+    new BufferGeometry(),
+    new MeshBasicMaterial({ vertexColors: true }),
+  );
+  private readonly villagers: Villagers;
   private readonly exit: PathPoint;
   private readonly effects: Effects;
+  private raids: Raid[] = [];
   /** How many times each thing has been broken. */
   private readonly damage = new Map<Breakable, number>();
-  /** How far in `breakOrder` things are broken, or have a dino on its way to them. */
-  private claimed = 0;
+  /** The same, with what dinos are on their way to. */
+  private readonly claimed = new Map<Breakable, number>();
+  private readonly stolen = new Set<Breakable>();
 
   constructor(map: MapDef, effects: Effects) {
     this.exit = exitOf(map);
     this.effects = effects;
+    this.villagers = new Villagers(this.exit);
+    this.model.add(this.buildings, this.villagers.model);
     this.build();
   }
 
   /** Lets in a dino that got through, after walking `distance` along the path. */
-  enter(dino: DinoModel, speed: number, distance: number, { lives, level }: World): void {
-    const lost = 1 - lives / level.startingLives;
-    const due = Math.round(lost * breakOrder.length);
-    const targets = breakOrder.slice(this.claimed, due);
-    this.claimed = Math.max(this.claimed, due);
-    const stops = targets.map((target) => ({ at: target.x, reach: () => this.break(target) }));
-    this.effects.add(new Raid(dino, speed, this.exit, distance, stops));
+  enter(dino: DinoModel, { def, speed }: Enemy, distance: number, { lives, level }: World): void {
+    const due = Math.round((1 - lives / level.startingLives) * TOTAL);
+    const targets = new Map<Breakable, number>();
+    for (let count = sum(this.claimed); count < due; count++) {
+      const target = this.choose(def.kind);
+      if (!target) break;
+      add(this.claimed, target);
+      add(targets, target);
+    }
+    const visits = [...targets].map(([thing, times]) => ({
+      ...thing.from,
+      hit: () => this.break(thing, times, def.kind === 'compy' ? dino : null),
+    }));
+    const raid = new Raid(dino, speed, this.exit, distance, visits);
+    this.raids.push(raid);
+    this.effects.add(raid);
+  }
+
+  update(seconds: number): void {
+    this.raids = this.raids.filter(({ over }) => !over);
+    this.villagers.update(seconds, this.raids.length > 0, sum(this.damage) < TOTAL);
   }
 
   /** Makes it whole again. */
   reset(): void {
+    this.raids = [];
     this.damage.clear();
-    this.claimed = 0;
+    this.claimed.clear();
+    this.stolen.clear();
+    this.villagers.reset();
     this.build();
   }
 
-  private break(thing: Breakable): void {
-    this.damage.set(thing, (this.damage.get(thing) ?? 0) + 1);
-    this.build();
-    const { x, y, heading } = this.exit;
-    const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
-    const at = new Vector3(
-      x + thing.x * cos - thing.z * sin,
-      GROUND_LEVEL,
-      y + thing.x * sin + thing.z * cos,
+  private choose(kind: EnemyKind): Breakable | undefined {
+    return [...favorites[kind], ...breakables].find(
+      (thing) => (this.claimed.get(thing) ?? 0) < thing.states.length - 1,
     );
+  }
+
+  /** `thief` is the dino if it is one that carries things off. */
+  private break(thing: Breakable, times: number, thief: DinoModel | null): void {
+    add(this.damage, thing, times);
+    if (thief && thing.loot) {
+      this.stolen.add(thing);
+      const load = new Group();
+      for (const [shape, color] of thing.loot.load()) {
+        load.add(new Mesh(shape, new MeshLambertMaterial({ color, flatShading: true })));
+      }
+      thief.carry(load);
+    }
+    this.build();
+    const { x, y } = besideRoad(this.exit, thing.x, thing.z);
+    const at = new Vector3(x, GROUND_LEVEL, y);
     this.effects.add(new DustCloud(at, thing.size));
     this.effects.add(new Burst(at.clone().setY(0.2), woodChips));
   }
 
   /** Joins everything into one shape. It is built facing +x and then turned to the road's direction. */
   private build(): void {
-    const things = [...new Set(breakOrder)];
-    const parts: Part[] = [
-      ...unbreakable(),
-      ...things.flatMap((thing) => thing.states[this.damage.get(thing) ?? 0]?.() ?? []),
-    ];
+    const parts: Part[] = [ground()];
+    for (const thing of breakables) {
+      const look = this.stolen.has(thing)
+        ? thing.loot?.crumbs
+        : thing.states[this.damage.get(thing) ?? 0];
+      parts.push(...(look?.() ?? []));
+    }
     const { x, y, heading } = this.exit;
     for (const [shape] of parts) shape.rotateY(-heading).translate(x, GROUND_LEVEL, y);
-    const { positions, colors } = bake(parts);
-    this.model.geometry.dispose();
-    this.model.geometry = new BufferGeometry()
-      .setAttribute('position', new Float32BufferAttribute(positions, 3))
-      .setAttribute('color', new Float32BufferAttribute(colors, 3));
+    this.buildings.geometry.dispose();
+    this.buildings.geometry = shapeOf(parts);
   }
+}
+
+function add(counts: Map<Breakable, number>, thing: Breakable, times = 1): void {
+  counts.set(thing, (counts.get(thing) ?? 0) + times);
+}
+
+function sum(counts: ReadonlyMap<Breakable, number>): number {
+  return [...counts.values()].reduce((total, count) => total + count, 0);
 }

@@ -1,4 +1,4 @@
-import { type BufferGeometry, Color, Vector3 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three';
 import { bakeLight, GAME_CAMERA_OFFSET } from './stage';
 
 /** Facets turned further away from the camera than this are left out, as it never moves around. */
@@ -35,4 +35,12 @@ export function bake(parts: readonly Part[]): Facets {
     }
   }
   return { positions, colors };
+}
+
+/** The same as one shape to draw. */
+export function shapeOf(parts: readonly Part[]): BufferGeometry {
+  const { positions, colors } = bake(parts);
+  return new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(positions, 3))
+    .setAttribute('color', new Float32BufferAttribute(colors, 3));
 }

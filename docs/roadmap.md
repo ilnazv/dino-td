@@ -26,6 +26,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Jungle around the map, with dinos walking out from under the trees
 - A village where the road leaves the map, which dinos that get through walk into
 - The village breaks piece by piece as lives are lost, and is in ruins when the game is lost
+- Dinos that get through raid the village: they steal food, smash the fence and ram huts while villagers hide
 
 ## Next: first playable version
 
@@ -56,16 +57,6 @@ A development page for improving the visuals. It always draws with the game's ow
 
 - [ ] A busy moment from a real wave looks identical every time it opens.
 - [ ] It can be frozen, played in slow motion or moved to another moment.
-
-## Next: a village to protect
-
-Only for show: the player still has 20 lives, and each dino costs the same number as before.
-
-### 15. Dinos raid the village
-
-- [ ] A dino that gets through leaves the road for what it breaks, then runs off into the jungle.
-- [ ] Small dinos carry food baskets away, raptors smash the fence and triceratops ram the huts.
-- [ ] Villagers run and hide when a dino comes through the gate.
 
 ## Later
 
