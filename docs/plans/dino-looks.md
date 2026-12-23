@@ -17,31 +17,31 @@ look, walk and defeat side by side. Until item 19 is done, that branch is the on
 
 Each look has one walk, so dinos of one kind on a map also move alike.
 
-| Dino        | Look           | What it looks like                                   | Walk           |
-| ----------- | -------------- | ---------------------------------------------------- | -------------- |
-| Compy       | **Sunny**      | Yellow with tiger stripes                            | Scurry         |
-| Compy       | Jungle chick   | White and teal feathers, orange beak                 | Hop            |
-| Compy       | Gecko          | Turquoise with orange spots, a frill along its back  | Nosy waddle    |
-| Compy       | Bandit         | Coral red, dark mask, ringed tail                    | Scurry         |
-| Raptor      | **Tiger**      | Orange with dark stripes and red spikes              | Hunting sprint |
-| Raptor      | Plumed hunter  | Teal feathers, wings and a tail fan                  | Leaping gallop |
-| Raptor      | Night streak   | Indigo with a bright turquoise streak                | Swagger        |
-| Raptor      | Frilled        | Purple with a red and yellow collar                  | Hunting sprint |
-| Triceratops | **Classic**    | Blue-grey, with eyes painted on its frill            | Heavy plod     |
-| Triceratops | Mossback       | Moss, mushrooms and flowers on its back              | Angry stomp    |
-| Triceratops | Sunset         | Brick red, a teal frill and a crown of spikes        | Charging trot  |
-| Triceratops | Bone tank      | Bone plates, a broken horn and a tail club           | Heavy plod     |
+| Dino        | Look          | What it looks like                                  | Walk           |
+| ----------- | ------------- | --------------------------------------------------- | -------------- |
+| Compy       | **Sunny**     | Yellow with tiger stripes                           | Scurry         |
+| Compy       | Jungle chick  | White and teal feathers, orange beak                | Hop            |
+| Compy       | Gecko         | Turquoise with orange spots, a frill along its back | Nosy waddle    |
+| Compy       | Bandit        | Coral red, dark mask, ringed tail                   | Scurry         |
+| Raptor      | **Tiger**     | Orange with dark stripes and red spikes             | Hunting sprint |
+| Raptor      | Plumed hunter | Teal feathers, wings and a tail fan                 | Leaping gallop |
+| Raptor      | Night streak  | Indigo with a bright turquoise streak               | Swagger        |
+| Raptor      | Frilled       | Purple with a red and yellow collar                 | Hunting sprint |
+| Triceratops | **Classic**   | Blue-grey, with eyes painted on its frill           | Heavy plod     |
+| Triceratops | Mossback      | Moss, mushrooms and flowers on its back             | Angry stomp    |
+| Triceratops | Sunset        | Brick red, a teal frill and a crown of spikes       | Charging trot  |
+| Triceratops | Bone tank     | Bone plates, a broken horn and a tail club          | Heavy plod     |
 
 ## Defeats
 
 A kind of dino has the same three defeats in every look, and all three are seen on every map. Which one a dino
 gets depends on its number in the game, so the same game always looks the same.
 
-| Dino        | Defeats                               |
-| ----------- | ------------------------------------- |
-| Compy       | Backflip, Dizzy faint, Poof           |
-| Raptor      | Face-first skid, Dizzy faint, Topple  |
-| Triceratops | Bow out, Belly up, Topple             |
+| Dino        | Defeats                              |
+| ----------- | ------------------------------------ |
+| Compy       | Backflip, Dizzy faint, Poof          |
+| Raptor      | Face-first skid, Dizzy faint, Topple |
+| Triceratops | Bow out, Belly up, Topple            |
 
 ## Found while drawing
 

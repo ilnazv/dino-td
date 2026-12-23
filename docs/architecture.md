@@ -148,10 +148,13 @@ mouse. Its `dispose` also frees what it holds on the graphics card. Shapes and m
 share are uploaded again by the next one that draws them.
 
 A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
-feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
+feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules. A `Walk` in
+`src/render/dinos/walks.ts` says when each foot lands and how the body, neck, head, jaw and tail move. Hips and
+knees then bend to reach from the body to the feet. Each part of a dino is one shape with its colours in it, so
+all dinos share three materials: clean, tarred and flashing.
 
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
-`DinoLook` of plain data for each dino, and `src/render/towers/` has a `TowerLook` for each tower, which
+`DinoLook` for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a `TowerLook` for each tower, which
 builds its model and shows its shots. The `index.ts` of each folder finds a look by id, and gives a grey
 placeholder for an id that has none.
 
@@ -173,7 +176,7 @@ the ground of a theme.
 
 A dino, after its numbers in `src/data/enemies.ts`:
 
-1. `src/render/dinos/<id>.ts`: its `DinoLook`. Builds that dinos share are in `look.ts`.
+1. `src/render/dinos/<id>.ts`: its `DinoLook`. Builds that dinos share are in `look.ts`, and walks in `walks.ts`.
 2. `src/render/dinos/index.ts`: add it to the table.
 
 A tower, after its numbers in `src/data/towers.ts`:

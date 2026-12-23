@@ -27,6 +27,14 @@ function brightness(model: Group): number {
   return sum / count;
 }
 
+/** How far a dino's body is tipped back, compared to one that walked as far and was not hit. */
+function leanOf(model: Group, id: string, distance: number): number {
+  const unharmed = new DinoModel(id);
+  unharmed.walk(distance);
+  const pitch = ({ children }: Group) => children[0]?.rotation.z ?? 0;
+  return pitch(model) - pitch(unharmed.model);
+}
+
 /** Draws one dino walking past a tower that shoots once, and tells what it looks like. */
 function start(enemy: EnemyDef, tower: TowerDef) {
   const map = {
@@ -62,10 +70,9 @@ function start(enemy: EnemyDef, tower: TowerDef) {
   const look = () => {
     const [body, bar] = herd.model.children;
     if (!(body instanceof Group) || !(bar instanceof Group)) throw new Error('No dino is drawn');
-    const trunk = body.children[0];
     return {
       brightness: brightness(body),
-      lean: trunk?.rotation.z ?? 0,
+      lean: leanOf(body, enemy.id, world.enemies[0]?.distance ?? 0),
       bar: bar.visible ? (bar.children[1]?.scale.x ?? 0) : null,
     };
   };
@@ -151,7 +158,7 @@ describe('a dino that escapes', () => {
     const [escaped] = effects.model.children;
     if (!(escaped instanceof Group)) throw new Error('It did not walk on');
     expect(brightness(escaped)).toBe(before.brightness);
-    expect(escaped.children[0]?.rotation.z).toBeCloseTo(0);
+    expect(leanOf(escaped, raptor.id, enemy.distance)).toBeCloseTo(0);
   });
 });
 
@@ -176,7 +183,7 @@ it.each(Object.values(enemies))('a $id flinches the most early on, and then reco
   const dino = new DinoModel(def.id);
   const lean = (sinceHit: number) => {
     dino.flinch(sinceHit);
-    return dino.model.children[0]?.rotation.z ?? 0;
+    return leanOf(dino.model, def.id, 0);
   };
   expect(lean(0.06)).toBeGreaterThan(lean(0.15));
   expect(lean(0.06)).toBeLessThan(0.2);

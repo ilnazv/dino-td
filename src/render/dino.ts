@@ -1,66 +1,88 @@
 import {
-  BoxGeometry,
+  type BufferGeometry,
   Color,
   Group,
   MathUtils,
   Mesh,
   MeshStandardMaterial,
   type Object3D,
+  Vector3,
 } from 'three';
 import { dinoLook } from './dinos';
-import type { DinoLook, Gait, Leg, Limb, Part, Triple } from './dinos/look';
+import type { Build, DinoLook, Joint, Leg } from './dinos/look';
 
-type Paint = Readonly<Record<Part[0], MeshStandardMaterial>>;
-
-/** A look's colours in each state. */
-interface Paints {
-  readonly clean: Paint;
-  readonly tarred: Paint;
-  readonly flashing: Paint;
-}
-
-const box = new BoxGeometry(1, 1, 1);
-const tar = new Color(0x1d1822);
-/** How much of a slowed dino's colour is tar. */
-const TAR_COVER = 0.75;
-
-/** How strongly a hit dino glows in its own colours, and for how many seconds. */
-const FLASH_GLOW = 0.8;
+/** How long a hit dino flashes, in seconds. */
 const FLASH_SECONDS = 0.1;
 /** How far a hit tips the body back, in radians, and how long until it is upright again. */
 const FLINCH_ANGLE = 0.12;
 const FLINCH_SECONDS = 0.25;
 
-const paints = new Map<DinoLook, Paints>();
+/** How far a foot tips onto its toes before it leaves the ground, and in the air, in radians. */
+const PUSH_OFF = 0.55;
+const TOES_DOWN = 0.9;
 
-/** A dino built from boxes. It faces +x and stands on y = 0. */
+/** Shared by all dinos, whose shapes have the colours. */
+const paint = { vertexColors: true, flatShading: true } as const;
+const clean = new MeshStandardMaterial(paint);
+const tarred = new MeshStandardMaterial({
+  ...paint,
+  color: new Color().setScalar(0.22),
+  emissive: 0x1d1822,
+  emissiveIntensity: 0.5,
+});
+const flashing = new MeshStandardMaterial({
+  ...paint,
+  color: new Color().setScalar(1.7),
+  emissive: 0xffffff,
+  emissiveIntensity: 0.18,
+});
+
+interface LegModel {
+  readonly leg: Leg;
+  readonly hip: Vector3;
+  readonly thigh: Group;
+  readonly shin: Group;
+  readonly foot: Group;
+}
+
+/** Made once for each look, and shared by all its dinos. */
+const builds = new Map<DinoLook, Build>();
+
+/** A dino with bending legs, neck, jaw and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
   readonly model = new Group();
   readonly look: DinoLook;
-  private readonly paints: Paints;
-  private readonly body = new Group();
+  private readonly middle: Vector3;
+  private readonly body: Group;
+  private readonly neck: Group;
   private readonly head: Group;
-  private readonly tail: Group;
-  private readonly legs: readonly { readonly joint: Group; readonly leg: Leg }[];
-  private readonly meshes: { readonly mesh: Mesh; readonly material: Part[0] }[] = [];
+  private readonly jaw: Group;
+  private readonly tail: readonly Group[];
+  private readonly legs: readonly LegModel[];
+  private readonly meshes: Mesh[] = [];
+  private distance = 0;
+  /** How strongly it is jerked back by a hit, from 0 to 1. */
+  private jerk = 0;
 
   constructor(id: string) {
     this.look = dinoLook(id);
-    this.paints = paintsFor(this.look);
-    const { body, head, tail, legs } = this.look.build;
-    this.addParts(this.body, body, [0, 0, 0]);
-    this.head = this.createJoint(head);
-    this.tail = this.createJoint(tail);
-    this.body.add(this.head, this.tail);
-    this.model.add(this.body);
-    // Legs hang from the model, not the body, so that feet stay down while the body bobs.
-    this.legs = legs.map((leg) => {
-      const joint = this.createJoint(leg);
-      joint.name = 'leg';
-      this.model.add(joint);
-      return { joint, leg };
+    const build = builds.get(this.look) ?? this.look.build();
+    builds.set(this.look, build);
+    this.middle = new Vector3(0, build.middle, 0);
+    this.body = this.createGroup(build.body);
+    this.neck = this.createJoint(this.body, build.neck);
+    this.head = this.createJoint(this.neck, build.head, build.neck);
+    this.jaw = this.createJoint(this.head, build.jaw, build.head);
+    let parent = this.body;
+    this.tail = build.tail.map((part, i) => {
+      parent = this.createJoint(parent, part, build.tail[i - 1]);
+      return parent;
     });
+    this.model.add(this.body);
+    // Legs hang from the model, not the body, so that feet stay down while the body moves.
+    this.legs = build.legs.map((leg) => this.createLeg(leg));
     this.model.scale.setScalar(this.look.scale);
+    this.walk(0);
   }
 
   /**
@@ -68,101 +90,125 @@ export class DinoModel {
    * planted feet do not slide, and a slowed or paused dino steps slower or stops.
    */
   walk(distance: number): void {
-    const { scale, build } = this.look;
-    const { gait } = build;
-    for (const { joint, leg } of this.legs) {
-      const hip = leg.pivot[1];
-      const reach = hip * Math.sin(gait.swing);
-      const stride = (2 * reach * scale) / gait.planted;
-      const phase = MathUtils.euclideanModulo(distance / stride - leg.lands, 1);
-      let forward: number;
-      let lift = 0;
-      if (phase < gait.planted) {
-        forward = 1 - (2 * phase) / gait.planted;
-      } else {
-        const swung = (phase - gait.planted) / (1 - gait.planted);
-        forward = 2 * MathUtils.smoothstep(swung, 0, 1) - 1;
-        lift = gait.lift * Math.sin(Math.PI * swung);
-      }
-      const angle = Math.asin((forward * reach) / hip);
-      joint.rotation.z = angle;
-      // A tilted leg reaches less far down, so its hip sinks to keep the foot on the ground.
-      joint.position.y = hip * Math.cos(angle) + lift;
-      if (leg.lands === 0) this.moveBody(gait, phase);
-    }
+    this.distance = distance;
+    const { scale, walk } = this.look;
+    const cycles = (distance * walk.planted) / (2 * walk.reach * scale);
+    this.moveBody(cycles);
+    this.legs.forEach((leg, i) => {
+      this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (walk.lands[i] ?? 0), 1));
+    });
   }
 
-  /**
-   * Covers the dino in tar while it is slowed, and makes it flash just after a hit. All dinos of a kind
-   * share their materials.
-   */
+  /** Covers the dino in tar while it is slowed, and makes it flash just after a hit. */
   paint(slowed: boolean, sinceHit = Number.POSITIVE_INFINITY): void {
-    const { clean, tarred, flashing } = this.paints;
-    const paint = sinceHit < FLASH_SECONDS ? flashing : slowed ? tarred : clean;
-    for (const { mesh, material } of this.meshes) mesh.material = paint[material];
+    const material = sinceHit < FLASH_SECONDS ? flashing : slowed ? tarred : clean;
+    for (const mesh of this.meshes) mesh.material = material;
   }
 
   /** Puts something in its mouth. */
   carry(load: Object3D): void {
-    load.position.set(0.5, 0, 0);
+    load.position.set(0.4, -0.05, 0);
     this.head.add(load);
   }
 
-  /** Jerks the body back just after a hit. The legs keep walking. */
+  /** Jerks the body back just after a hit. The feet keep walking. */
   flinch(sinceHit: number): void {
     const progress = Math.min(1, sinceHit / FLINCH_SECONDS);
     // Quick to tip back, and slower to recover.
-    this.body.rotation.z = FLINCH_ANGLE * Math.sin(Math.PI * Math.sqrt(progress));
+    const jerk = progress < 1 ? Math.sin(Math.PI * Math.sqrt(progress)) : 0;
+    if (jerk === this.jerk) return;
+    this.jerk = jerk;
+    this.walk(this.distance);
   }
 
-  private moveBody(gait: Gait, phase: number): void {
-    const turn = 2 * Math.PI * (phase - gait.planted / 2);
-    // Lowest when a foot is right under the body, which happens twice per cycle.
-    this.body.position.y = -gait.bob * Math.cos(2 * turn);
-    this.body.rotation.x = gait.roll * Math.cos(turn);
-    this.head.rotation.z = gait.nod * Math.sin(2 * turn);
-    this.tail.rotation.y = gait.tailSway * Math.sin(turn);
+  private moveBody(cycles: number): void {
+    const { body, neck, head, jaw, jerk } = this;
+    const pose = this.look.walk.pose(cycles);
+    const pitch = (pose.pitch ?? 0) + FLINCH_ANGLE * jerk;
+    body.rotation.set(pose.roll ?? 0, pose.yaw ?? 0, pitch);
+    // Turns around its middle, not around the ground.
+    body.position.copy(this.middle).applyEuler(body.rotation).negate().add(this.middle);
+    body.position.y += pose.y ?? 0;
+    body.updateMatrix();
+    neck.rotation.set(0, pose.neckYaw ?? 0, (pose.neck ?? 0) + 0.3 * jerk);
+    head.rotation.set(pose.headRoll ?? 0, 0, (pose.head ?? 0) + 0.25 * jerk);
+    jaw.rotation.z = -Math.max(pose.jaw ?? 0, 0.55 * jerk);
+    this.tail.forEach((part, i) => {
+      const [side, up] = pose.tail?.(i) ?? [0, 0];
+      part.rotation.set(0, side, -up);
+    });
   }
 
-  private createJoint({ pivot, parts }: Limb): Group {
-    const joint = new Group();
-    joint.position.set(...pivot);
-    this.addParts(joint, parts, pivot);
-    return joint;
-  }
-
-  private addParts(joint: Group, parts: readonly Part[], pivot: Triple): void {
-    for (const [material, size, [x, y, z]] of parts) {
-      const mesh = new Mesh(box, this.paints.clean[material]);
-      mesh.scale.set(...size);
-      mesh.position.set(x - pivot[0], y - pivot[1], z - pivot[2]);
-      mesh.castShadow = true;
-      this.meshes.push({ mesh, material });
-      joint.add(mesh);
+  /** `phase` is 0 when the foot lands, and grows to 1 until it lands again. */
+  private moveLeg(model: LegModel, phase: number): void {
+    const { planted, reach, lift } = this.look.walk;
+    let forward: number;
+    let up = 0;
+    let toes: number;
+    if (phase < planted) {
+      const share = phase / planted;
+      forward = 1 - 2 * share;
+      // The heel comes up before the foot leaves the ground.
+      toes = -PUSH_OFF * Math.max(0, (share - 0.55) / 0.45) ** 1.5;
+    } else {
+      const share = (phase - planted) / (1 - planted);
+      forward = 2 * MathUtils.smoothstep(share, 0, 1) - 1;
+      up = lift * Math.sin(Math.PI * share) ** 0.8;
+      // Points down further at first, and is flat again when it lands.
+      const flatten = Math.cos((Math.max(0, share - 0.35) / 0.65) * (Math.PI / 2)) ** 0.8;
+      toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
+    const { hip, stand, ankle } = model.leg;
+    const [along, high] = ankle;
+    const x = hip[0] + stand + forward * reach + along * Math.cos(toes) - high * Math.sin(toes);
+    const y = up + along * Math.sin(toes) + high * Math.cos(toes);
+    model.foot.position.set(x, y, hip[2]);
+    model.foot.rotation.z = toes;
+    this.bendLeg(model);
   }
-}
 
-/** Made once for each look, and shared by all its dinos. */
-function paintsFor(look: DinoLook): Paints {
-  let made = paints.get(look);
-  if (made) return made;
-  const { skin, dark } = look;
-  const paint = (cover: number, glow: number): Paint => ({
-    skin: createMaterial(skin, cover, glow),
-    dark: createMaterial(dark, cover, glow),
-  });
-  made = { clean: paint(0, 0), tarred: paint(TAR_COVER, 0), flashing: paint(0, FLASH_GLOW) };
-  paints.set(look, made);
-  return made;
-}
+  /** Bends the hip and the knee so that the leg goes from the body to the foot. */
+  private bendLeg({ leg, hip, thigh, shin, foot }: LegModel): void {
+    const from = thigh.position.copy(hip).applyMatrix4(this.body.matrix);
+    const to = foot.position;
+    const down = Math.hypot(from.y - to.y, from.z - to.z);
+    const along = to.x - from.x;
+    const [a, b] = [leg.thigh, leg.shin];
+    // Never quite straight, or it would snap.
+    const far = Math.min(Math.hypot(along, down), (a + b) * 0.998);
+    const atHip = Math.acos(MathUtils.clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1));
+    const atFoot = Math.acos(MathUtils.clamp((b * b + far * far - a * a) / (2 * b * far), -1, 1));
+    const tilt = Math.atan2(from.z - to.z, from.y - to.y);
+    thigh.rotation.set(tilt, 0, Math.atan2(along, down) + leg.knee * atHip);
+    shin.rotation.z = -leg.knee * (atHip + atFoot);
+  }
 
-function createMaterial(base: number, cover: number, glow: number): MeshStandardMaterial {
-  const color = new Color(base).lerp(tar, cover);
-  return new MeshStandardMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: glow,
-    flatShading: true,
-  });
+  private createLeg(leg: Leg): LegModel {
+    const thigh = this.createGroup(leg.shapes.thigh);
+    const shin = this.createGroup(leg.shapes.shin);
+    const foot = this.createGroup(leg.shapes.foot);
+    thigh.name = 'thigh';
+    shin.name = 'shin';
+    foot.name = 'foot';
+    shin.position.y = -leg.thigh;
+    thigh.add(shin);
+    this.model.add(thigh, foot);
+    return { leg, hip: new Vector3(...leg.hip), thigh, shin, foot };
+  }
+
+  /** `parent` is the joint that this one hangs from, if that is not the body. */
+  private createJoint(to: Group, joint: Joint, parent?: Joint): Group {
+    const group = this.createGroup(joint.shape);
+    group.position.set(...joint.pivot);
+    if (parent) group.position.sub(new Vector3(...parent.pivot));
+    to.add(group);
+    return group;
+  }
+
+  private createGroup(shape: BufferGeometry): Group {
+    const mesh = new Mesh(shape, clean);
+    mesh.castShadow = true;
+    this.meshes.push(mesh);
+    return new Group().add(mesh);
+  }
 }

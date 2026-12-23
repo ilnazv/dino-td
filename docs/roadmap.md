@@ -52,6 +52,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Every level has its own arrangement of objects, and still needs a mix of towers to win
 - The balance command also plays as a casual player, compares changed numbers, and uses all cores
 - An easier game: weaker triceratops in closer herds, bigger compy swarms, stronger spears, weaker catapults
+- Dinos have joints: knees, necks, jaws and tails bend, and each kind has its own walk
 
 ## Next: first playable version
 
@@ -64,13 +65,6 @@ and other numbers are in [game-design.md](game-design.md).
 Dinos as detailed as the map, with several looks each. What was chosen is in
 [plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
 looks for later themes. The rules of the game do not change.
-
-### 12. Dinos with joints
-
-- [ ] The box dinos bend their knees, necks, jaws and tails, and each kind has its own walk: Scurry, Hunting
-      sprint and Heavy plod.
-- [ ] A test shows that planted feet do not slide and no foot goes under the ground.
-- [ ] Tar, hits, defeats and village raids still work, also for a dino without a look.
 
 ### 13. Sunny, the new compy
 
