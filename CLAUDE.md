@@ -34,7 +34,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 | `src/render2d/`   | Flat 2D drawing of the rules, development only | `sim`, the `Renderer` interface |
 | `src/input/`      | Mouse and keyboard                             | nothing                         |
 | `src/ui/`         | HTML overlay                                   | `sim`                           |
-| `src/playground/` | Page for looking at models, development only   | everything                      |
+| `src/playground/` | Page for looking at models, published too      | everything                      |
 | `src/progress.ts` | Which levels are won, kept in the browser      | `sim`                           |
 | `src/main.ts`     | Wires it together and runs the loop            | everything                      |
 

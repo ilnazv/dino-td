@@ -57,6 +57,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Compies are Sunny: yellow with tiger stripes, and with eyes, a mouth, arms and toes
 - Raptors are Tiger: orange with dark stripes, red spikes and a big claw on each foot
 - Triceratops are Classic: blue-grey, with three horns and eyes painted on their frill
+- The Playground is online too, at <https://ilnazv.github.io/dino-td/playground.html>
 - The balance command plays as four players, from beginner to expert, and compares their wins with targets
 - Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
 
