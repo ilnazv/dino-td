@@ -1,6 +1,8 @@
 # Plan: balance simulator
 
-**Status:** ideas for later. Only part of item 2 is built, and command names may change.
+**Status:** ideas for later. Only part of item 2 and a simple difficulty curve are built, and command names may
+change. The main goal is now the [balancing screen](../roadmap.md#next-balancing-screen), where a person tunes
+the game with sliders. Build commands from this plan when that screen or a real question needs them.
 
 ## Goal
 
@@ -13,8 +15,8 @@ Answer balance questions in seconds, without playing or drawing the game:
 ## What we have
 
 `npm run balance` plays all ten waves of every level with nine fixed building plans, 20 games each for a
-careful and a casual player, on the real game rules. It shows wins, lives left and the last wave, and compares
-them before and after changing numbers. See
+careful and a casual player, on the real game rules. It shows wins, lives left, the last wave and how much of
+the money is needed, and compares them before and after changing numbers. See
 [architecture.md](../architecture.md#balance).
 
 It cannot test one wave, compare more than one new value at a time, or explain why a plan lost. Its
@@ -84,6 +86,9 @@ These are not ready to build. Before starting one, split it into pull requests w
 For each wave, find the least money in towers that survives it without losing a life, and compare it with
 the money a player has by then. A wave that needs far less is dull; one that needs more is unfair.
 
+`npm run balance` already shows a simple version: the smallest share of the money earned so far that gets through
+each wave losing at most one life, when the same share was spent since the start.
+
 ### Sensitivity
 
 Move every number up and down by 10% and rank them by their effect on wins and lives left. This shows
@@ -127,6 +132,8 @@ Save a simulated game as its seed and the commands with their steps, then watch 
 would also help to report bugs. A replay only works with the version of the game that made it.
 
 ### Visual report
+
+The [balancing screen](../roadmap.md#next-balancing-screen) replaces most of this.
 
 One page with the difficulty curve, wins per plan, and damage per tower. Tables in the terminal come first.
 

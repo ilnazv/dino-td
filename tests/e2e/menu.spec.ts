@@ -55,14 +55,14 @@ test('a running game can be restarted or left for the main menu', async ({ page 
   const playAWhile = async () => {
     await page.keyboard.press('1');
     await page.locator('#game').click({ position: GRASS });
-    await expect(money).toHaveText('100');
+    await expect(money).toHaveText('200');
     await page.keyboard.press('Enter');
     await expect(wave).toHaveText('1 / 10');
   };
 
   await playAWhile();
   await page.getByRole('button', { name: 'Restart' }).click();
-  await expect(money).toHaveText('150');
+  await expect(money).toHaveText('250');
   await expect(wave).toHaveText('0 / 10');
 
   // Clicking Restart left the keyboard to the game.
@@ -72,6 +72,6 @@ test('a running game can be restarted or left for the main menu', async ({ page 
   await expect(page.locator('#hud')).toBeHidden();
 
   await page.locator('#start').click();
-  await expect(money).toHaveText('150');
+  await expect(money).toHaveText('250');
   await expect(wave).toHaveText('0 / 10');
 });

@@ -271,14 +271,21 @@ never imports it.
 `GameSession` as fast as it can, so a game takes milliseconds. `npm run balance` reports how each plan does
 on every level, for two kinds of player. A careful one builds on the best tile as soon as there is money. A
 casual one builds on any fairly good tile, and only between waves, which shows better how hard the game is for
-a person. Neither sells or adapts. The games are shared out over most of the processor's cores.
+a person. Neither sells or adapts. The games are shared out over most of the
+processor's cores.
+
+It also shows how much money is to spare. The careful player plays again while spending only a share of the
+money earned, from 50% up. The report gives the smallest share that still wins with each plan, and, for each
+wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney` and
-`level.startingLives`.
+`level.startingLives`. A dino's number is changed on every level, also its reward, which otherwise
+differs between levels.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins for a
-careful player, or no mix wins most games for a casual one.
+careful player, or a casual one cannot win. It also fails if any mix wins with too small a share of the money;
+that share never falls from one level to the next, so that later levels stay harder.
 
 ## Recorded games
 

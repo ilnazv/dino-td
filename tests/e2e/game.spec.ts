@@ -54,9 +54,9 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await page.keyboard.press('1');
   await expect(spear).toHaveAttribute('aria-pressed', 'true');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('100');
+  await expect(money).toHaveText('200');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('100');
+  await expect(money).toHaveText('200');
   await expect(selected).toHaveText('none');
 
   // Once cancelled, clicking selects tiles again.
@@ -88,7 +88,7 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
   await catapult.click();
   await expect(catapult).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#game').click({ position: GRASS });
-  await expect(money).toHaveText('50');
+  await expect(money).toHaveText('150');
 });
 
 test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
@@ -102,7 +102,7 @@ test('a tar sprayer can be picked by key or button and costs 75', async ({ page 
   await sprayer.click();
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#game').click({ position: GRASS });
-  await expect(page.locator('#money')).toHaveText('75');
+  await expect(page.locator('#money')).toHaveText('175');
 
   await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
@@ -120,7 +120,7 @@ test('a tower can be selected and sold', async ({ page }) => {
 
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('100');
+  await expect(money).toHaveText('200');
   await expect(panel).toBeHidden();
   await page.keyboard.press('Escape');
 
@@ -147,7 +147,7 @@ test('a tower can be selected and sold', async ({ page }) => {
 
   await canvas.click({ position: GRASS });
   await sell.click();
-  await expect(money).toHaveText('135');
+  await expect(money).toHaveText('235');
   await expect(panel).toBeHidden();
   await expect(selected).toHaveText('none');
 
@@ -159,7 +159,7 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(page.locator('#pause')).toHaveText('Resume');
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('85');
+  await expect(money).toHaveText('185');
 });
 
 test('an object shows its name and blocks building', async ({ page }) => {
@@ -176,9 +176,9 @@ test('an object shows its name and blocks building', async ({ page }) => {
   // The tower stays picked, and can still be built beside it.
   await page.keyboard.press('1');
   await canvas.click();
-  await expect(page.locator('#money')).toHaveText('150');
+  await expect(page.locator('#money')).toHaveText('250');
   await canvas.click({ position: GRASS });
-  await expect(page.locator('#money')).toHaveText('100');
+  await expect(page.locator('#money')).toHaveText('200');
 });
 
 test('an undefended game is lost and can be played again', async ({ page }) => {

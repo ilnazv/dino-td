@@ -34,7 +34,9 @@ describe('ids in the data', () => {
   // A definition written inside a level could reuse an id without the checks above seeing it.
   it.each(levels)('belong to the listed towers, dinos and objects in $name', (level) => {
     for (const tower of level.towers) expect(towerData.towers).toContain(tower);
-    for (const { enemy } of level.waves.flat()) expect(enemyData.enemies).toContain(enemy);
+    // Each level pays its own money for a dino. Everything else about it is the same everywhere.
+    for (const { enemy } of level.waves.flat())
+      expect(enemyData.enemies).toContainEqual({ ...enemy, reward: expect.any(Number) });
     for (const { def } of level.map.obstacles ?? []) expect(obstacleData.obstacles).toContain(def);
   });
 
