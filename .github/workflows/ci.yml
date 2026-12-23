@@ -36,9 +36,10 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # Only on main, just before publishing. On a pull request these take minutes, so they are run locally instead.
   browser:
     needs: check
-    if: needs.check.outputs.game == 'true'
+    if: github.event_name == 'push' && needs.check.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -52,7 +53,6 @@ jobs:
       - run: npm run test:e2e
       # The browser tests have just built the game, so what is published is what was tested.
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push'
         with:
           path: dist
 

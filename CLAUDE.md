@@ -20,8 +20,11 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
   `git worktree add .claude/worktrees/<name> -b <branch> origin/main`
 - Give each worktree its own port for browser tests, by setting `E2E_PORT` to 4181, 4182 and so on.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
-- Merge only when the user asks. Wait for `gh pr checks <number> --watch` to pass, then run
-  `gh pr merge <number> --squash`.
+- Merge only when the user asks. Do not wait for the checks on GitHub: when `npm run check` and
+  `npm run test:e2e` have passed locally on the pushed commit, with the latest `origin/main` merged in, run
+  `gh pr merge <number> --squash --match-head-commit <commit>`.
+- After merging, wait in the background for the CI run on `main`. If it fails, the game is not published:
+  tell the user and fix it.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
   your branch and run the checks again.
 ## Code map
@@ -68,8 +71,10 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - When a PR changes what a person sees, new levels included, its description must show it: a few
   screenshots, or a GIF if it moves. It is not ready to merge without them. Upload them with
   `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit them.
-- GitHub always runs `npm run check`. It skips the browser tests when only docs, `.claude/`, `scripts/` or
-  unit tests changed; the list is in `.github/workflows/ci.yml`.
+- On a pull request GitHub runs only `npm run check`, so say in the description that the browser tests passed
+  locally. After a merge it also runs the browser tests, then publishes. It skips both when only docs,
+  `.claude/`, `scripts/` or unit tests changed; the list is in `.github/workflows/ci.yml`. Those changes do
+  not need the browser tests locally either.
 
 ## Docs
 
