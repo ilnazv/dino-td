@@ -41,6 +41,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The simulation reports what happened as events, and the renderer draws every shot from them
 - Spears do their damage when they arrive, and towers leave alone the dinos that spears in the air will defeat
 - A main menu with Start and a list of won levels, and buttons to restart a game or leave it for the menu
+- Each wave is announced before it starts: how many dinos of each kind, and their stats
 
 ## Next: first playable version
 

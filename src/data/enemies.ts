@@ -3,6 +3,7 @@ import type { EnemyDef } from '../sim/types';
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
   id: 'compy',
+  name: 'Compy',
   speed: 2.2,
   health: 20,
   armor: 0,
@@ -13,6 +14,7 @@ export const compy: EnemyDef = {
 /** Fast: slips past slow weapons. */
 export const raptor: EnemyDef = {
   id: 'raptor',
+  name: 'Raptor',
   speed: 3,
   health: 50,
   armor: 0,
@@ -23,6 +25,7 @@ export const raptor: EnemyDef = {
 /** Tank: slow and armored, and costly to let through. */
 export const triceratops: EnemyDef = {
   id: 'triceratops',
+  name: 'Triceratops',
   speed: 1,
   health: 250,
   armor: 8,

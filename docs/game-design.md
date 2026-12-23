@@ -26,6 +26,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.
 - Defeated dinos pay money. Escaped dinos cost lives.
+- Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
+  lost if they get through, and reward. It closes when the wave starts.
 - The player starts each wave when ready. Compys come first, raptors join from wave 3 and
   triceratops from wave 5.
 - The player wins by surviving every wave and loses when lives run out.
