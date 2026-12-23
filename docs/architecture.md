@@ -206,6 +206,9 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - `paintedGround.ts` paints the grass and the road once, when a level opens, on a canvas that covers the map.
   Tiles play no part in it. `jungleFloor.ts` paints the ground around the map in the same way, with a ragged
   change to the dark floor between the trees, and `smallThings.ts` adds ferns, grass, stones and leaves.
+- `mapDetails.ts` scatters the flowers, grass and stones on the map itself, in a mix for each level. When a
+  tower is built or sold, the view tells the theme's `Ground` which tiles are taken, and it draws the
+  rest again.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

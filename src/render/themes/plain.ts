@@ -9,7 +9,7 @@ const WALK_OFF = 2;
 /** Bare ground with nothing around it, for a level whose theme has no look of its own yet. */
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
-  createGround: createTiles,
+  createGround: (map) => ({ model: createTiles(map), cover: () => {} }),
   createScenery: () => new Group(),
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));

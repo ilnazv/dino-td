@@ -49,7 +49,7 @@ export class ModelView {
     const { renderer, scene, centre } = createStage(
       canvas,
       stageMap,
-      jungleTheme.createGround(stageMap),
+      jungleTheme.createGround(stageMap).model,
     );
     this.scene = scene;
     this.centre = centre;
