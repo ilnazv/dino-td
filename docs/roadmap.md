@@ -29,6 +29,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos that get through raid the village: they steal food, smash the fence and ram huts while villagers hide
 - Recorded games: a test fails if fixed games go differently than before, step for step
 - Ids for dinos, towers and levels, and each level lists the towers it offers
+- Games can be saved as plain data and loaded again, and then play on exactly as before
 
 ## Next: first playable version
 
@@ -41,10 +42,6 @@ and other numbers are in [game-design.md](game-design.md).
 Prepares the code for more levels, dinos, towers, upgrades, perks and worlds, for games that run without
 being drawn, and for more than one renderer. Built before the Playground items below. Unless an item says
 otherwise, the game plays and looks exactly as before.
-
-### 14. Copyable game state
-
-- [ ] A game saved as JSON halfway through a wave and loaded again ends exactly like the original.
 
 ### 15. Events
 

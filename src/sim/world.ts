@@ -1,6 +1,6 @@
 import { ageShots, fireTowers, isOnMap } from './combat';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
-import { createRng, type Rng } from './rng';
+import { nextRandom, type RngState, seedRng } from './rng';
 import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
 
@@ -56,7 +56,7 @@ export interface Shot {
   readonly splash?: Splash;
 }
 
-interface Spawn {
+export interface Spawn {
   readonly def: EnemyDef;
   /** Steps after the wave began. */
   readonly step: number;
@@ -70,7 +70,7 @@ export interface World {
   readonly pathLength: number;
   /** Keys of the tiles enemies walk on. */
   readonly pathTiles: ReadonlySet<string>;
-  readonly rng: Rng;
+  readonly rng: RngState;
   status: GameStatus;
   /** Only a running wave can be paused. */
   paused: boolean;
@@ -100,7 +100,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     level,
     pathLength: pathLength(level.map.path),
     pathTiles: pathTiles(level.map.path),
-    rng: createRng(seed),
+    rng: seedRng(seed),
     status: 'ready',
     paused: false,
     money: level.startingMoney,
@@ -229,7 +229,7 @@ function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def } = world.spawns[0];
     world.spawns.shift();
-    const variation = 1 + (world.rng() * 2 - 1) * SPEED_VARIATION;
+    const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
       id: world.nextEnemyId++,
       def,
