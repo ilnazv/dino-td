@@ -183,7 +183,7 @@ export const triceratopsWalks: readonly Walk[] = [
     pose: (c) => {
       const m = c - 0.21;
       return {
-        y: 0.035 - 0.045 * wave(2 * m),
+        y: -0.01 - 0.035 * wave(2 * m),
         pitch: -0.07 + 0.04 * sin(4 * PI * m),
         roll: 0.04 * wave(m),
         neck: -0.24 + 0.09 * wave(2 * m - 0.15),
