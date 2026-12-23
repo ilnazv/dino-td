@@ -1,49 +1,57 @@
+import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { scurry, type Walk } from './walks';
+
 /** Everything about how one kind of dino is drawn, and the pieces that several of them share. */
 export type Triple = readonly [number, number, number];
-/** Which of the look's two colours to use, then the box's size and centre. */
-export type Part = readonly ['skin' | 'dark', Triple, Triple];
 
-/** Parts that turn together around a point, such as a head around the base of its neck. */
-export interface Limb {
+/** A part that turns around a point, such as a head around the end of its neck. */
+export interface Joint {
+  /** In the coordinates of the whole dino, which faces +x and stands on y = 0. */
   readonly pivot: Triple;
-  readonly parts: readonly Part[];
+  /** Coloured, and placed around the pivot. */
+  readonly shape: BufferGeometry;
 }
 
-export interface Leg extends Limb {
-  /** When in the walk cycle its foot lands, from 0 to 1. */
-  readonly lands: number;
-}
-
-/** How a kind of dino walks. Angles are in radians, and lengths are before scaling. */
-export interface Gait {
-  /** Furthest a leg swings from upright. */
-  readonly swing: number;
-  /** Share of the cycle a foot spends on the ground. */
-  readonly planted: number;
-  /** How high a foot is lifted. */
-  readonly lift: number;
-  readonly bob: number;
-  readonly roll: number;
-  readonly nod: number;
-  readonly tailSway: number;
+/** A leg that bends at the hip, the knee and the ankle. */
+export interface Leg {
+  readonly hip: Triple;
+  /** The lengths of its upper and lower half. */
+  readonly thigh: number;
+  readonly shin: number;
+  /** 1 if the knee bends forwards, -1 if backwards. */
+  readonly knee: 1 | -1;
+  /** Where the ankle is, seen from the tip of the toes when the foot is flat: along x, and up. */
+  readonly ankle: readonly [number, number];
+  /** How far in front of the hip the tip of the toes is when it stands. */
+  readonly stand: number;
+  /** The halves hang down from their upper end. The foot starts at the ankle. */
+  readonly shapes: {
+    readonly thigh: BufferGeometry;
+    readonly shin: BufferGeometry;
+    readonly foot: BufferGeometry;
+  };
 }
 
 export interface Build {
-  readonly body: readonly Part[];
-  readonly head: Limb;
-  readonly tail: Limb;
+  readonly body: BufferGeometry;
+  /** The height the body turns around. */
+  readonly middle: number;
+  readonly neck: Joint;
+  readonly head: Joint;
+  readonly jaw: Joint;
+  /** From the body to the tip. */
+  readonly tail: readonly Joint[];
   readonly legs: readonly Leg[];
-  readonly gait: Gait;
 }
 
 /** A kind of thing in the village. */
 export type Favorite = 'baskets' | 'wall' | 'huts';
 
 export interface DinoLook {
-  readonly skin: number;
-  readonly dark: number;
   readonly scale: number;
-  readonly build: Build;
+  /** Called once, when the first dino with this look appears. */
+  readonly build: () => Build;
+  readonly walk: Walk;
   readonly fall: {
     /** Seconds until it is down. */
     readonly tip: number;
@@ -60,23 +68,69 @@ export interface DinoLook {
   };
 }
 
-/** A leg whose top is inside the body, so that no gap opens when it swings. */
-export function createLeg(x: number, z: number, length: number, width: number, lands: number): Leg {
-  const hip = 0.4;
-  return { pivot: [x, hip, z], parts: [['dark', [length, hip, width], [x, hip / 2, z]]], lands };
+/** A box's colour, size and centre. */
+export type Box = readonly [number, Triple, Triple];
+
+/** Joins boxes into one coloured shape around a pivot. */
+export function boxes(parts: readonly Box[], [px, py, pz]: Triple = [0, 0, 0]): BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  for (const [color, size, [x, y, z]] of parts) {
+    const box = new BoxGeometry(...size).translate(x - px, y - py, z - pz).toNonIndexed();
+    positions.push(...box.getAttribute('position').array);
+    const { r, g, b } = new Color(color);
+    for (let i = 0; i < 36; i++) colors.push(r, g, b);
+  }
+  const shape = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(positions, 3))
+    .setAttribute('color', new Float32BufferAttribute(colors, 3));
+  shape.computeVertexNormals();
+  return shape;
 }
 
-/** Runs, with a moment in the air between steps. */
-export const twoLegged: Build = {
-  body: [['skin', [0.5, 0.28, 0.26], [0, 0.42, 0]]],
-  head: {
-    pivot: [0.2, 0.5, 0],
-    parts: [
-      ['skin', [0.14, 0.34, 0.16], [0.26, 0.64, 0]],
-      ['skin', [0.32, 0.18, 0.2], [0.38, 0.84, 0]],
+export function boxJoint(pivot: Triple, ...parts: readonly Box[]): Joint {
+  return { pivot, shape: boxes(parts, pivot) };
+}
+
+/** Stands on two legs, with a long neck. */
+export function twoLegged(skin: number, dark: number): Build {
+  const leg = (z: number): Leg => ({
+    hip: [-0.02, 0.52, z],
+    thigh: 0.26,
+    shin: 0.27,
+    knee: 1,
+    ankle: [-0.13, 0.17],
+    stand: 0.1,
+    shapes: {
+      thigh: boxes([[dark, [0.15, 0.32, 0.1], [0, -0.12, 0]]]),
+      shin: boxes([[dark, [0.09, 0.31, 0.08], [0, -0.135, 0]]]),
+      foot: boxes([
+        [dark, [0.07, 0.2, 0.07], [0, -0.07, 0]],
+        [dark, [0.17, 0.05, 0.1], [0.045, -0.145, 0]],
+      ]),
+    },
+  });
+  return {
+    body: boxes([[skin, [0.5, 0.28, 0.26], [0, 0.54, 0]]]),
+    middle: 0.52,
+    neck: boxJoint([0.2, 0.62, 0], [skin, [0.14, 0.36, 0.16], [0.26, 0.74, 0]]),
+    head: boxJoint([0.27, 0.9, 0], [skin, [0.32, 0.13, 0.2], [0.38, 0.98, 0]]),
+    jaw: boxJoint([0.26, 0.9, 0], [dark, [0.27, 0.05, 0.17], [0.38, 0.89, 0]]),
+    tail: [
+      boxJoint([-0.22, 0.6, 0], [dark, [0.22, 0.14, 0.14], [-0.31, 0.6, 0]]),
+      boxJoint([-0.4, 0.6, 0], [dark, [0.2, 0.11, 0.11], [-0.48, 0.6, 0]]),
+      boxJoint([-0.56, 0.6, 0], [dark, [0.2, 0.08, 0.08], [-0.64, 0.6, 0]]),
     ],
-  },
-  tail: { pivot: [-0.21, 0.48, 0], parts: [['dark', [0.42, 0.12, 0.12], [-0.42, 0.48, 0]]] },
-  legs: [createLeg(0, 0.1, 0.12, 0.1, 0), createLeg(0, -0.1, 0.12, 0.1, 0.5)],
-  gait: { swing: 0.6, planted: 0.4, lift: 0.08, bob: 0.04, roll: 0.04, nod: 0.08, tailSway: 0.3 },
+    legs: [leg(0.1), leg(-0.1)],
+  };
+}
+
+/** A grey box dino, for one that has no look of its own yet. */
+export const placeholderDino: DinoLook = {
+  scale: 1,
+  build: () => twoLegged(0x9d9d9d, 0x5f5f5f),
+  walk: scurry,
+  fall: { tip: 0.4, halfWidth: 0.14 },
+  healthBar: { width: 0.75, above: 1.25 },
+  raid: { favorite: 'wall', carriesOff: false },
 };
