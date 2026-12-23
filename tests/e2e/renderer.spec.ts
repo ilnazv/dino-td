@@ -117,6 +117,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onTogglePause: ignore,
       onSellTower: ignore,
       onRestart: ignore,
+      onNextLevel: ignore,
       onMainMenu: ignore,
     });
     const { rangeMarker } = game as unknown as { rangeMarker: { scale: { x: number } } };
