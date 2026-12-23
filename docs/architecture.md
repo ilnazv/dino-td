@@ -183,6 +183,16 @@ dinos, lives and money after every step. Changing the code's shape must leave th
 When a change is meant to alter the rules or the level's numbers, `npm run record-games` records the games
 again. Read the difference: a script's commands may have become too costly and now be ignored.
 
+## Publishing
+
+GitHub Pages serves the game at <https://ilnazv.github.io/dino-td/>. When a change reaches `main` and the
+browser tests pass, `.github/workflows/ci.yml` publishes the build that they tested. A change that skips the
+browser tests cannot affect the game, so it publishes nothing. To go back to an older version, revert the
+change on `main`.
+
+The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
+not load files from paths that start with `/`.
+
 ## What belongs outside the simulation
 
 Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,

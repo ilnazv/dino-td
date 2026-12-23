@@ -50,3 +50,26 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # The browser tests have just built the game, so what is published is what was tested.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: dist
+
+  # Publishes to https://ilnazv.github.io/dino-td/. Skipped when the browser tests are skipped or fail.
+  deploy:
+    needs: browser
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
