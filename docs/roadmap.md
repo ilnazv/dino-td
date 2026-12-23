@@ -34,6 +34,7 @@ and other numbers are in [game-design.md](game-design.md).
 - A renderer contract: it can be shut down and replaced, only reads the world, and import rules are tested
 - One file per dino and tower look, with a grey placeholder for one that has none
 - One place for stats: a tower's or dino's numbers in a game come from `src/sim/stats.ts`
+- The game is online at <https://ilnazv.github.io/dino-td/>, updated after each merge that passes the checks
 - One game session class runs a game without a browser, for the page and the balance simulation alike
 - Each level names a theme, such as the jungle with its village, or a plain one for a theme with no look
 - A flat renderer for developers, without Three.js, at `/?renderer=2d`; the built game leaves it out
@@ -81,4 +82,3 @@ Split these into pull requests with acceptance criteria before starting them.
 - Perks
 - More worlds, which only look different at first
 - Saving progress
-- Publishing the game online
