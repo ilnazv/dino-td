@@ -62,6 +62,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Each kind of dino has three ways to go down, such as a backflip, a skid on its chin or a roll onto its back
 - A theme chooses the look of each kind of dino, and compies have three more: Jungle chick, Gecko and Bandit
 - Raptors have three more looks: Plumed hunter, Night streak and Frilled
+- Triceratops have three more looks: Mossback, Sunset and Bone tank, which wait for later themes like the others
 
 ## Next: first playable version
 
@@ -85,16 +86,6 @@ and other numbers are in [game-design.md](game-design.md).
       close to the targets.
 - [ ] It checks its suggestions on games it did not use to find them, and never changes the game's files.
 - [ ] One kind of tower alone still loses with the suggested numbers.
-
-## Next: detailed dinos
-
-Dinos as detailed as the map, with several looks each. What was chosen is in
-[plans/dino-looks.md](plans/dino-looks.md). After item 16 the jungle has its new dinos; items 17 to 19 add the
-looks for later themes. The rules of the game do not change.
-
-### 19. Three more triceratops
-
-- [ ] The Playground shows Mossback, Sunset and Bone tank, with their own walks and all defeats.
 
 ## Next: balancing screen
 

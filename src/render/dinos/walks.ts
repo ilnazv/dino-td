@@ -189,3 +189,45 @@ export const heavyPlod: Walk = {
     tail: (i) => [0.24 * late(c - i * 0.13), 0.03 * wave(2 * c)],
   }),
 };
+
+/** Head down and horns first, bouncing from one pair of feet to the other. */
+export const chargingTrot: Walk = {
+  reach: 0.16,
+  planted: 0.42,
+  lift: 0.13,
+  lands: [0, 0.5, 0.5, 0],
+  pose: (c) => {
+    const m = c - 0.21;
+    return {
+      y: -0.01 - 0.035 * wave(2 * m),
+      pitch: -0.07 + 0.04 * late(2 * m),
+      roll: 0.04 * wave(m),
+      neck: -0.24 + 0.09 * wave(2 * m - 0.15),
+      jaw: 0.1,
+      headRoll: 0.07 * late(m),
+      tail: (i) => [0.1 * late(m), 0.3 + 0.14 * wave(2 * m - 0.2 - i * 0.1)],
+    };
+  },
+};
+
+/** Lifts its feet high and slams them down, tossing its horns every other step. */
+export const angryStomp: Walk = {
+  reach: 0.13,
+  planted: 0.56,
+  lift: 0.19,
+  lands: [0, 0.2, 0.5, 0.7],
+  pose: (c) => {
+    const toss = burst(c / 2 - 0.3, 3);
+    const thud = Math.abs(late(c - 0.02)) ** 0.6;
+    return {
+      y: 0.045 * thud - 0.035,
+      roll: 0.13 * late(c - 0.05),
+      pitch: 0.05 * late(2 * c),
+      neck: -0.12 + 0.42 * toss,
+      neckYaw: 0.16 * late(c / 2),
+      headRoll: 0.16 * late(c) * (1 - toss),
+      jaw: 0.55 * toss,
+      tail: (i) => [0.32 * late(c - i * 0.15), 0.12],
+    };
+  },
+};

@@ -16,6 +16,8 @@ export interface Horns {
   /** How long they are, where 1 is normal. */
   readonly brow: number;
   readonly nose: number;
+  /** Whether the left one over the eyes is cut short. */
+  readonly broken?: boolean;
   readonly color: number;
   readonly tip: number;
 }
@@ -150,7 +152,7 @@ export function horned(
       v(0.98, 0.93, side * 0.145),
     ].map((p, i, all) => (i === 0 ? p : (all[0] as Vector3).clone().lerp(p, horns.brow)));
     const wide = [0.052, 0.042, 0.027, 0.002];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (horns.broken && side === 1 ? 2 : 3); i++) {
       const [a, b] = [points[i] as Vector3, points[i + 1] as Vector3];
       const [ra, rb] = [wide[i] as number, wide[i + 1] as number];
       new Tube(
