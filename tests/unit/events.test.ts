@@ -76,7 +76,7 @@ describe('events', () => {
     expect(step(world, (shot.duration ?? 0) - 1)).toEqual([]);
     expect(stepWorld(world)).toEqual([
       { type: 'shotLanded', shot: { ...shot, age: shot.duration } },
-      { type: 'dinoHit', enemy, tower: spearSource, harm: 10 },
+      { type: 'dinoHit', enemy, tower: spearSource, harm: 11 },
     ]);
   });
 
@@ -92,9 +92,9 @@ describe('events', () => {
     const landing = stepWorld(world);
     expect(types(landing)).toEqual(['shotLanded', 'dinoHit', 'dinoHit', 'dinoHit']);
     expect(ofType(landing, 'dinoHit').map(({ enemy, harm }) => [enemy.id, harm])).toEqual([
-      [1, 30],
-      [2, 30],
-      [3, 30],
+      [1, 25],
+      [2, 25],
+      [3, 25],
     ]);
   });
 
@@ -112,8 +112,8 @@ describe('events', () => {
     const events = step(world, 1 + SPEAR_STEPS);
     const enemy = { id: 1, def: weak };
 
-    // It has 5 health left for the second spear, and none for the third, which is not thrown.
-    expect(ofType(events, 'dinoHit').map(({ harm }) => harm)).toEqual([10, 5]);
+    // It has 4 health left for the second spear, and none for the third, which is not thrown.
+    expect(ofType(events, 'dinoHit').map(({ harm }) => harm)).toEqual([11, 4]);
     expect(events.slice(-2)).toEqual([
       { type: 'dinoDefeated', enemy, tower: { id: 2, def: spearThrower }, reward: compy.reward },
       { type: 'waveEnded', wave: 1 },
@@ -165,6 +165,7 @@ describe('events', () => {
       build(tarSprayer, { x: 3, y: 3 }),
       build(spearThrower, { x: 5, y: 4 }),
       build(catapult, { x: 7, y: 4 }),
+      build(catapult, { x: 6, y: 5 }),
     ];
     let spent = 0;
 

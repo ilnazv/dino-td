@@ -52,7 +52,7 @@ describe('spear throwers', () => {
       stepTimes(world, steps);
       return world.enemies[0]?.health;
     });
-    expect(health).toEqual([40, 40, 30, 20]);
+    expect(health).toEqual([39, 39, 28, 17]);
   });
 
   it('do not hit enemies out of range', () => {
@@ -77,7 +77,7 @@ describe('spear throwers', () => {
   it('lose armor from each hit, and never heal', () => {
     const tank = start(straight(triceratops), [{ x: 0, y: 1 }]);
     stepTimes(tank, UNTIL_FIRST_HIT);
-    expect(tank.enemies[0]?.health).toBe(triceratops.health - 2);
+    expect(tank.enemies[0]?.health).toBe(triceratops.health - 3);
 
     const wall = start(straight({ ...triceratops, armor: 99 }), [{ x: 0, y: 1 }]);
     stepTimes(wall, UNTIL_FIRST_HIT);
@@ -109,7 +109,7 @@ describe('shots', () => {
         from: { x: 0, y: 1 },
         to,
         targetId: 1,
-        damage: 10,
+        damage: 11,
         splashRadius: null,
         age: 0,
         duration: 9,

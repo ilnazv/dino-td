@@ -4,39 +4,39 @@ step 20: build catapult at 6,4: done
 step 30: build spear at 3,4: done
 step 260: pause: done
 step 560: pause: done
-step 600: fingerprint c8e3e826
+step 600: fingerprint d644af92
 step 681: wave 1 ended, lives 20, money 18
-step 1200: fingerprint 3d4a9362
+step 1200: fingerprint 35ae9294
 step 1344: wave 2 ended, lives 20, money 54
 step 1500: pause: done
 step 1550: build spear at 5,4: done
 step 1600: sell at 3,4: done
-step 1800: fingerprint ce4974f9
+step 1800: fingerprint 356d18ed
 step 1800: pause: done
 step 2343: wave 3 ended, lives 18, money 47
-step 2400: fingerprint 3eea1a1e
-step 3000: fingerprint 8c5fc563
+step 2400: fingerprint ec317ff0
+step 3000: fingerprint 5f14b6e2
 step 3000: build tar at 3,3: done
-step 3375: wave 4 ended, lives 17, money 12
-step 3600: fingerprint 349f3923
-step 4200: fingerprint 25e3a4b5
-step 4800: fingerprint 6fb07b37
-step 5000: build spear at 8,4: ignored
-step 5094: wave 5 ended, lives 14, money 30
-step 5400: fingerprint 9ccc1c8f
-step 5811: wave 6 ended, lives 14, money 102
-step 6000: fingerprint a2993295
-step 6600: fingerprint b5a34de8
-step 7200: fingerprint ec9ba693
-step 7800: fingerprint c4fcfafa
-step 7826: wave 7 ended, lives 7, money 126
-step 8400: fingerprint 1960c7fe
-step 8823: wave 8 ended, lives 7, money 218
-step 9000: fingerprint 6ab27eb4
-step 9600: fingerprint 3141de07
-step 10200: fingerprint a5930d7e
-step 10800: fingerprint 0a44154b
-step 10872: wave 9 ended, lives 0, money 242
-result: lost, wave 9, lives 0, money 242
-steps: 10872
-fingerprint: b2bad9dd
+step 3375: wave 4 ended, lives 16, money 4
+step 3600: fingerprint 15c5a7b5
+step 4200: fingerprint fa7b9dc6
+step 4800: fingerprint 9d5ac5c8
+step 4861: wave 5 ended, lives 16, money 78
+step 5000: build spear at 8,4: done
+step 5400: fingerprint 43fe2c29
+step 6000: fingerprint a262ba57
+step 6086: wave 6 ended, lives 16, money 148
+step 6600: fingerprint 54368f42
+step 7200: fingerprint 13dd3362
+step 7800: fingerprint cd771eda
+step 7913: wave 7 ended, lives 10, money 200
+step 8400: fingerprint 7753d60b
+step 9000: fingerprint 1542d30e
+step 9233: wave 8 ended, lives 10, money 412
+step 9600: fingerprint 19b383e6
+step 10200: fingerprint 1260cb55
+step 10800: fingerprint 3923609a
+step 11167: wave 9 ended, lives 0, money 460
+result: lost, wave 9, lives 0, money 460
+steps: 11167
+fingerprint: 20fd8783

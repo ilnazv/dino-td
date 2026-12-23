@@ -50,6 +50,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Flowers, grass, stones, leaves and footprints on every map, wilder in later levels
 - Jungle objects on Valley, such as a pond and boulders, block building and show their name when clicked
 - Every level has its own arrangement of objects, and still needs a mix of towers to win
+- The balance command also plays as a casual player, compares changed numbers, and uses all cores
+- An easier game: weaker triceratops in closer herds, bigger compy swarms, stronger spears, weaker catapults
 
 ## Next: first playable version
 

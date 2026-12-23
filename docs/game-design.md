@@ -45,18 +45,22 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | Level         | Map     | What is special                                                                                    |
 | ------------- | ------- | -------------------------------------------------------------------------------------------------- |
 | 1. Valley     | 14 × 9  | A short path with two bends                                                                        |
-| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and more triceratops, which spears hardly hurt                   |
-| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and triceratops come closer together                 |
+| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and more triceratops from the start                              |
+| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                            |
 | 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Herds of triceratops come |
 | 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The biggest herds                  |
+
+Triceratops walk close together, closest in the last two levels. Spear throwers hit one dino at a time and
+are overrun, while a stone from a catapult hits several. This is what makes a mix of towers necessary. A
+careful player should win every level with a mix, and a casual one most games with a good mix.
 
 ### Dinos
 
 | Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy       | Swarm, in tight groups of 6 to 10 | 20     | 2.2             | 0     | 3      | 1          |
+| Compy       | Swarm, in tight groups of 6 to 36 | 20     | 2.2             | 0     | 3      | 1          |
 | Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 8      | 1          |
-| Triceratops | Tank, shrugs off small hits       | 250    | 1               | 8     | 20     | 3          |
+| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 20     | 3          |
 
 Armor is subtracted from every hit.
 
@@ -64,8 +68,8 @@ Armor is subtracted from every hit.
 
 | Key | Tower         | Cost | Range (tiles) | Damage | Shots per second | Special                               |
 | --- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------- |
-| 1   | Spear thrower | 50   | 2.5           | 10     | 2                | Never misses                          |
-| 2   | Catapult      | 100  | 3.5           | 30     | 0.5              | Hits all within 1 tile of the landing |
+| 1   | Spear thrower | 50   | 2.5           | 11     | 2                | Never misses                          |
+| 2   | Catapult      | 100  | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 75   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them

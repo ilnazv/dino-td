@@ -53,11 +53,11 @@ describe('catapults', () => {
     expect(world.shots).toMatchObject([{ to }]);
     expect(healths(world)).toEqual([triceratops.health]);
     step(world, 1);
-    expect(healths(world)).toEqual([triceratops.health - 22]);
+    expect(healths(world)).toEqual([triceratops.health - 17]);
 
     // It does no more damage, and goes away.
     step(world, 60);
-    expect(healths(world)).toEqual([triceratops.health - 22]);
+    expect(healths(world)).toEqual([triceratops.health - 17]);
     expect(world.shots).toEqual([]);
   });
 
@@ -65,10 +65,10 @@ describe('catapults', () => {
     // The third one is the target, because those ahead of it are out of range.
     const dinos = [
       { distance: 4.3, armor: 0, lost: 0 },
-      { distance: 4.1, armor: 0, lost: 30 },
-      { distance: 3.2, armor: 8, lost: 22 },
+      { distance: 4.1, armor: 0, lost: 25 },
+      { distance: 3.2, armor: 8, lost: 17 },
       { distance: 2.9, armor: 99, lost: 0 },
-      { distance: 2.3, armor: 0, lost: 30 },
+      { distance: 2.3, armor: 0, lost: 25 },
       { distance: 2.1, armor: 0, lost: 0 },
     ];
     const wave = dinos.flatMap(({ armor }) => alone({ ...still, armor }));

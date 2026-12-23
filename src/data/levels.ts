@@ -15,38 +15,42 @@ const raptors = (count: number, start = 0): EnemyGroup => ({
   start,
   interval: 1.2,
 });
-const tanks = (count: number, start = 0, interval = 4): EnemyGroup => ({
+/**
+ * Walking close together, triceratops overrun spear throwers, which hit one at a time, while a stone
+ * from a catapult hits several. Further apart, spear throwers would win alone.
+ */
+const tanks = (count: number, start = 0, interval = 0.75): EnemyGroup => ({
   enemy: triceratops,
   count,
   start,
   interval,
 });
 
+/** Big swarms pay for a mix of towers, and suit catapults. */
 const valleyWaves: readonly WaveDef[] = [
   [compys(6)],
   [compys(6), compys(6, 6)],
   [raptors(3)],
   [compys(8), raptors(3, 5)],
-  [tanks(1), compys(6, 4)],
-  [raptors(6), compys(8, 5)],
-  [tanks(2), raptors(4, 6)],
-  [compys(10), compys(10, 5), raptors(4, 8)],
-  [tanks(3), raptors(6, 6)],
-  [tanks(4), compys(10, 4), compys(10, 10), raptors(6, 14)],
+  [tanks(1), compys(18, 4)],
+  [raptors(6), compys(24, 5)],
+  [tanks(3), raptors(4, 6)],
+  [compys(30), compys(30, 5), raptors(4, 8)],
+  [tanks(5), raptors(6, 6)],
+  [tanks(7), compys(30, 4), compys(30, 10), raptors(6, 14)],
 ];
 
-/** More tanks than in Valley: its longer path would let spear throwers win alone otherwise. */
 const horseshoeWaves: readonly WaveDef[] = [
   [compys(8)],
   [compys(6), compys(8, 5)],
   [raptors(4)],
   [compys(10), raptors(4, 4)],
   [tanks(2), raptors(3, 3)],
-  [raptors(8), compys(10, 5)],
-  [tanks(4), compys(10, 6)],
-  [compys(12), compys(12, 4), raptors(8, 8)],
+  [raptors(8), compys(23, 5)],
+  [tanks(4), compys(23, 6)],
+  [compys(28), compys(28, 4), raptors(8, 8)],
   [tanks(6), raptors(8, 5)],
-  [tanks(7), compys(12, 3), compys(12, 9), raptors(10, 12)],
+  [tanks(7), compys(28, 3), compys(28, 9), raptors(10, 12)],
 ];
 
 /** How the last three levels begin, before their triceratops arrive. */
@@ -57,39 +61,42 @@ const strongStart: readonly WaveDef[] = [
   [compys(12), raptors(5, 4)],
 ];
 
-/** Closer together, triceratops reach the end before a few towers can stop them all. */
-const herd = (count: number, start = 0): EnemyGroup => tanks(count, start, 1.5);
-
 const switchbackWaves: readonly WaveDef[] = [
   ...strongStart,
-  [tanks(3, 0, 2.5), raptors(3, 3)],
-  [raptors(10), compys(12, 5)],
-  [tanks(5, 0, 2.5), compys(12, 6)],
-  [compys(14), compys(14, 4), raptors(10, 8)],
-  [tanks(9, 0, 2.5), raptors(10, 5)],
-  [tanks(11, 0, 2.5), compys(14, 3), compys(14, 9), raptors(12, 12)],
+  [tanks(3), raptors(3, 3)],
+  [raptors(10), compys(24, 5)],
+  [tanks(5), compys(24, 6)],
+  [compys(28), compys(28, 4), raptors(10, 8)],
+  [tanks(9), raptors(10, 5)],
+  [tanks(11), compys(28, 3), compys(28, 9), raptors(12, 12)],
 ];
 
-/** Every tower near a crossing attacks each dino twice, so far more triceratops come. */
+/** Even closer together, for the levels where towers get to attack each dino more often. */
+const herd = (count: number, start = 0): EnemyGroup => tanks(count, start, 0.6);
+
+/**
+ * Every tower near a crossing attacks each dino twice, so far more triceratops come. The seventh wave
+ * is large, as it comes before spear throwers have earned enough to win alone.
+ */
 const crossingWaves: readonly WaveDef[] = [
   ...strongStart,
   [herd(4), raptors(4, 3)],
-  [raptors(12), compys(14, 5), herd(3, 6)],
-  [herd(10), compys(16, 6)],
-  [compys(18), compys(18, 4), raptors(12, 8), herd(6, 6)],
-  [herd(16), raptors(12, 5)],
-  [herd(22), compys(18, 3), compys(18, 9), raptors(16, 12)],
+  [raptors(12), compys(21, 5), herd(4, 6)],
+  [herd(16), compys(24, 6)],
+  [compys(27), compys(27, 4), raptors(12, 8), herd(8, 6)],
+  [herd(20), raptors(12, 5)],
+  [herd(26), compys(27, 3), compys(27, 9), raptors(16, 12)],
 ];
 
-/** The longest path of all, so the most triceratops. */
+/** The longest path of all, so the most triceratops, again with a large seventh wave. */
 const spiralWaves: readonly WaveDef[] = [
   ...strongStart,
-  [herd(5), raptors(4, 3)],
-  [raptors(12), compys(14, 5), herd(4, 6)],
-  [herd(12), compys(16, 6)],
-  [compys(18), compys(18, 4), raptors(12, 8), herd(8, 6)],
+  [herd(4), raptors(4, 3)],
+  [raptors(12), compys(28, 5), herd(4, 6)],
+  [herd(24), compys(32, 6)],
+  [compys(36), compys(36, 4), raptors(12, 8), herd(10, 6)],
   [herd(20), raptors(12, 5)],
-  [herd(28), compys(18, 3), compys(18, 9), raptors(16, 12)],
+  [herd(28), compys(36, 3), compys(36, 9), raptors(16, 12)],
 ];
 
 /** What the levels have in common. */
