@@ -3,10 +3,10 @@ import { pointAt } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
+import { DefeatShow } from './defeat';
 import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
-import { Fall } from './fall';
 import { HealthBar } from './healthBar';
 import type { RoadEnd } from './themes/look';
 
@@ -26,7 +26,7 @@ interface Dino {
 
 /**
  * Draws the dinos. When one loses health, it flinches and its health bar drops. One that leaves the
- * world falls, if it was defeated, or else goes on into what stands at the end of the road.
+ * world goes down, if it was defeated, or else goes on into what stands at the end of the road.
  */
 export class Herd {
   readonly model = new Group();
@@ -71,7 +71,9 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
-        this.effects.add(new Fall(body.model, enemy.def.id, id % 2 === 0 ? 1 : -1));
+        const { defeats } = body.look;
+        const defeat = defeats[id % defeats.length] ?? defeats[0];
+        this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
       } else {
         this.roadEnd.enter(body, enemy, distance, world);
       }

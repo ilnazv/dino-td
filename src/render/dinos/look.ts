@@ -1,4 +1,5 @@
 import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { type Defeat, topple } from './defeats';
 import { scurry, type Walk } from './walks';
 
 /** Everything about how one kind of dino is drawn, and the pieces that several of them share. */
@@ -56,12 +57,10 @@ export interface DinoLook {
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
   readonly walk: Walk;
-  readonly fall: {
-    /** Seconds until it is down. */
-    readonly tip: number;
-    /** Half its thickness when it lies on its side, in tiles before scaling. */
-    readonly halfWidth: number;
-  };
+  /** Different ways to go down. Which one a dino gets depends on its number in the game. */
+  readonly defeats: readonly [Defeat, ...Defeat[]];
+  /** Half its thickness when it lies on its side, in tiles before scaling. */
+  readonly halfWidth: number;
   /** Its width, and its height above the ground. */
   readonly healthBar: { readonly width: number; readonly above: number };
   readonly raid: {
@@ -134,7 +133,8 @@ export const placeholderDino: DinoLook = {
   scale: 1,
   build: () => twoLegged(0x9d9d9d, 0x5f5f5f),
   walk: scurry,
-  fall: { tip: 0.4, halfWidth: 0.14 },
+  defeats: [topple(0.4)],
+  halfWidth: 0.14,
   healthBar: { width: 0.75, above: 1.25 },
   raid: { favorite: 'wall', carriesOff: false },
 };

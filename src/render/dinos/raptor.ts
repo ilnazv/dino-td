@@ -1,3 +1,4 @@
+import { dizzyFaint, skid, topple } from './defeats';
 import type { DinoLook } from './look';
 import { both, type Shape, theropod } from './theropod';
 import { huntingSprint } from './walks';
@@ -104,7 +105,8 @@ export const raptorLook: DinoLook = {
   scale: 1,
   build: tiger,
   walk: huntingSprint,
-  fall: { tip: 0.4, halfWidth: 0.2 },
+  defeats: [skid(0.33), dizzyFaint(0.31), topple(0.4)],
+  halfWidth: 0.2,
   healthBar: { width: 0.75, above: 1.4 },
   raid: { favorite: 'wall', carriesOff: false },
 };

@@ -1,3 +1,4 @@
+import { backflip, dizzyFaint, poof } from './defeats';
 import type { DinoLook } from './look';
 import { both, type Shape, theropod } from './theropod';
 import { scurry } from './walks';
@@ -89,7 +90,8 @@ export const compyLook: DinoLook = {
   scale: 0.74,
   build: sunny,
   walk: scurry,
-  fall: { tip: 0.3, halfWidth: 0.17 },
+  defeats: [backflip(0.42, 0.5), dizzyFaint(0.25), poof],
+  halfWidth: 0.17,
   healthBar: { width: 0.5, above: 0.95 },
   raid: { favorite: 'baskets', carriesOff: true },
 };

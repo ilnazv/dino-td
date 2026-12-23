@@ -1,10 +1,11 @@
 import { enemies } from '../data/enemies';
 import { towers } from '../data/towers';
 import { DinoModel } from '../render/dino';
+import { dinoLook } from '../render/dinos';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
-import { createFallLoop } from './fallLoop';
+import { createDefeatLoop } from './defeatLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
 import { type Figure, ModelView } from './modelView';
@@ -31,7 +32,10 @@ const dinos: readonly Exhibit[] = enemies.map((def) => ({
   actions: [
     { name: 'Walk', create: () => createWalker(def) },
     { name: 'Hit', create: () => createHitLoop(def) },
-    { name: 'Fall', create: () => createFallLoop(def) },
+    ...dinoLook(def.id).defeats.map((defeat) => ({
+      name: defeat.name,
+      create: () => createDefeatLoop(def, defeat),
+    })),
   ],
 }));
 const towerModels: readonly Exhibit[] = towers.map((def) => {
