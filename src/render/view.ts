@@ -17,7 +17,7 @@ import {
 import { pointAt } from '../sim/path';
 import type { MapDef, TowerDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt, type World } from '../sim/world';
-import { createDino, paintDino } from './dino';
+import { DinoModel } from './dino';
 import { HealthBar } from './healthBar';
 import { createShot, placeShot } from './shot';
 import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
@@ -34,7 +34,7 @@ const BLOCKED_COLOR = 0xef4444;
 const tileShape = new PlaneGeometry(0.94, 0.94);
 
 interface Dino {
-  readonly model: Group;
+  readonly body: DinoModel;
   readonly bar: HealthBar;
 }
 
@@ -180,15 +180,17 @@ export class GameView {
       let dino = this.dinos.get(enemy.id);
       if (!dino) {
         const { kind } = enemy.def;
-        dino = { model: createDino(kind), bar: new HealthBar(kind, this.camera.quaternion) };
+        dino = { body: new DinoModel(kind), bar: new HealthBar(kind, this.camera.quaternion) };
         this.dinos.set(enemy.id, dino);
-        this.scene.add(dino.model, dino.bar.model);
+        this.scene.add(dino.body.model, dino.bar.model);
       }
       const distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       const point = pointAt(this.map.path, distance);
-      dino.model.position.set(point.x, 0, point.y);
-      dino.model.rotation.y = -point.heading;
-      paintDino(dino.model, enemy.def.kind, enemy.slowPercent > 0);
+      const { body } = dino;
+      body.model.position.set(point.x, 0, point.y);
+      body.model.rotation.y = -point.heading;
+      body.walk(distance);
+      body.paint(enemy.slowPercent > 0);
       dino.bar.update(point.x, point.y, enemy.health / enemy.def.health);
     }
     for (const id of this.dinos.keys()) {
@@ -198,7 +200,7 @@ export class GameView {
 
   private removeDino(id: number): void {
     const dino = this.dinos.get(id);
-    if (dino) this.scene.remove(dino.model, dino.bar.model);
+    if (dino) this.scene.remove(dino.body.model, dino.bar.model);
     this.dinos.delete(id);
   }
 

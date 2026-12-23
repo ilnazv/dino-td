@@ -17,6 +17,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Tar sprayers slow dinos in range by 40%, and slowed dinos are covered in tar
 - Ten waves that a mix of towers can win and one kind alone cannot, checked by simulated games
 - Playground page that shows one dino or tower from any angle, on the game's own ground and light
+- Dinos walk: legs step, bodies bob and tails sway, at a pace that matches their speed
 
 ## Next: first playable version
 
@@ -35,7 +36,7 @@ A development page for improving the visuals. It always draws with the game's ow
 
 ### 9. Object states
 
-- [ ] A dino can be shown walking, damaged or covered in tar.
+- [ ] A dino can be shown damaged or covered in tar, as well as walking.
 - [ ] A spear thrower or catapult fires at a dummy target on repeat, including the splash.
 - [ ] Time can be paused and slowed down.
 
@@ -54,7 +55,8 @@ A development page for improving the visuals. It always draws with the game's ow
 Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
-- Dino and tower models with animation
+- More dino animation, such as being hit and falling over when defeated
+- Tower animation, such as throwing and firing
 - Sound and music
 - More maps
 - Tower upgrades

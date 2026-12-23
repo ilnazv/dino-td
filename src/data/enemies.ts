@@ -1,4 +1,4 @@
-import type { EnemyDef } from '../sim/types';
+import type { EnemyDef, EnemyKind } from '../sim/types';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -29,3 +29,6 @@ export const triceratops: EnemyDef = {
   reward: 20,
   livesLost: 3,
 };
+
+/** Every kind of dino. */
+export const enemies: Readonly<Record<EnemyKind, EnemyDef>> = { compy, raptor, triceratops };

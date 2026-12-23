@@ -49,6 +49,9 @@ scene `x`, grid `y` is scene `z`, and the ground surface is at height 0.
 enemies, towers and shots to models by id, adding and removing models as they come and go. It also
 works out which tile or tower is under the mouse.
 
+A dino's pose depends only on how far it has walked, which `DinoModel.walk` turns into a step cycle. Planted
+feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules.
+
 `src/render/stage.ts` makes the ground, sky, sun and shadows. The game and the Playground both use it.
 
 ## Playground
@@ -56,6 +59,7 @@ works out which tile or tower is under the mouse.
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so
 what looks right there looks right in the game. Its camera can circle the model or take the game's angle.
 The page's address holds the model, angle and zoom, so a link or a reload gives the same picture.
+The Walk button makes a dino walk on the spot at its speed in the game.
 
 `npm run dev` serves it, but `npm run build` leaves it out. Its code is in `src/playground/`, and the game
 never imports it.
