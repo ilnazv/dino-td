@@ -17,17 +17,15 @@ export interface Plant {
 
 /** How far the jungle goes past the map's edges, in tiles. */
 export const REACH = 30;
-/** Just below the playable tiles, so that the map stands out as a raised board. */
-export const GROUND_LEVEL = -0.15;
 /** Tiles of road drawn before the path. The jungle hides where it starts. */
-const ENTRY_ROAD = 5;
+export const ENTRY_ROAD = 5;
 /** Tiles that dinos walk on past the path, through the village and in among the trees behind it. */
 export const EXIT_WALK = 11;
 /** Where the village is: tiles from the end of the path to its fence and its back, and to each side. */
 export const VILLAGE = { near: 2.5, far: 8, side: 3.4 } as const;
 
 /** A rectangle of ground, up to its outer edges. */
-interface Area {
+export interface Area {
   readonly left: number;
   readonly right: number;
   readonly top: number;

@@ -14,9 +14,9 @@ import type { DinoModel } from '../../dino';
 import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
 import type { RoadEnd } from '../look';
-import { besideRoad, exitOf, GROUND_LEVEL } from './jungleLayout';
+import { besideRoad, exitOf } from './jungleLayout';
 import { Raid } from './raid';
-import { type Breakable, breakables, favorites, ground } from './villageParts';
+import { type Breakable, breakables, favorites } from './villageParts';
 import { Villagers } from './villagers';
 
 /** How many times things can be broken before the village is in ruins. */
@@ -109,14 +109,14 @@ export class Village implements RoadEnd {
     }
     this.build();
     const { x, y } = besideRoad(this.exit, thing.x, thing.z);
-    const at = new Vector3(x, GROUND_LEVEL, y);
+    const at = new Vector3(x, 0, y);
     this.effects.add(new DustCloud(at, thing.size));
     this.effects.add(new Burst(at.clone().setY(0.2), woodChips));
   }
 
   /** Joins everything into one shape. It is built facing +x and then turned to the road's direction. */
   private build(): void {
-    const parts: Part[] = [ground()];
+    const parts: Part[] = [];
     for (const thing of breakables) {
       const look = this.stolen.has(thing)
         ? thing.loot?.crumbs
@@ -124,7 +124,7 @@ export class Village implements RoadEnd {
       parts.push(...(look?.() ?? []));
     }
     const { x, y, heading } = this.exit;
-    for (const [shape] of parts) shape.rotateY(-heading).translate(x, GROUND_LEVEL, y);
+    for (const [shape] of parts) shape.rotateY(-heading).translate(x, 0, y);
     this.buildings.geometry.dispose();
     this.buildings.geometry = shapeOf(parts);
   }

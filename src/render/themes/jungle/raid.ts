@@ -2,7 +2,7 @@ import { MathUtils } from 'three';
 import type { PathPoint } from '../../../sim/path';
 import type { DinoModel } from '../../dino';
 import type { Effect } from '../../effects';
-import { besideRoad, EXIT_WALK, GROUND_LEVEL } from './jungleLayout';
+import { besideRoad, EXIT_WALK } from './jungleLayout';
 
 /** Something to attack: where to stand for it, in tiles along the road and aside from it. */
 export interface Visit {
@@ -127,9 +127,7 @@ export class Raid implements Effect {
   private place(ahead: number): void {
     const x = this.x + Math.cos(this.turned) * ahead;
     const at = besideRoad(this.exit, x, this.z + Math.sin(this.turned) * ahead);
-    // The map is a raised board, so it steps down at the edge.
-    const down = GROUND_LEVEL * MathUtils.smoothstep(x, 0.4, 0.8);
-    this.model.position.set(at.x, down, at.y);
+    this.model.position.set(at.x, 0, at.y);
     this.model.rotation.y = -(this.exit.heading + this.turned);
     this.dino.walk(this.walked);
   }

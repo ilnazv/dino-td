@@ -15,7 +15,6 @@ const DARK_WOOD = 0x6e4e32;
 const HIDE = 0xc49a6c;
 const STRAW = 0xd9b45c;
 const STONE = 0x9a9a8c;
-const DIRT = 0xb48f60;
 const SHADE = 0x35592f;
 const DARK = 0x3a281c;
 
@@ -93,12 +92,6 @@ export const favorites: Readonly<Record<Favorite, readonly Breakable[]>> = {
   wall,
   huts: allHuts,
 };
-
-/** Trodden earth between the huts. */
-export function ground(): Part {
-  const shape = new CircleGeometry(1, 14).rotateX(-Math.PI / 2).scale(2.5, 1, 2.1);
-  return [shape.translate(5.4, 0.005, 0), DIRT];
-}
 
 /** Two posts and their rail. `first` counts posts from the gate, and is negative on the left. */
 function fenceSection(first: number): Breakable {

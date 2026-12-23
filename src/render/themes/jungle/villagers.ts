@@ -2,7 +2,7 @@ import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { type PathPoint, pathLength, pointAt } from '../../../sim/path';
 import type { Vec2 } from '../../../sim/types';
 import { shapeOf } from '../../bake';
-import { besideRoad, GROUND_LEVEL } from './jungleLayout';
+import { besideRoad } from './jungleLayout';
 import { villager } from './villageParts';
 
 /** Where each one stands and the way it runs to hide among the trees, along and aside from the road. */
@@ -75,7 +75,7 @@ export class Villagers {
     for (const { model, way } of this.people) {
       const { x, y } = pointAt(way, this.away);
       // They bounce as they run.
-      model.position.set(x, GROUND_LEVEL + 0.07 * Math.abs(Math.sin(this.away * 5)), y);
+      model.position.set(x, 0.07 * Math.abs(Math.sin(this.away * 5)), y);
       model.visible = this.away < pathLength(way);
     }
   }
