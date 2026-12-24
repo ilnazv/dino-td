@@ -132,6 +132,7 @@ const common = {
   startingMoney: 250,
   startingLives: 20,
   refundPercent: 70,
+  earlyStartBonus: 2,
 } satisfies Partial<LevelDef>;
 
 export const valleyLevel: LevelDef = {

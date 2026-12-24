@@ -1,6 +1,7 @@
 import { GameSession } from '../../src/sim/session';
 import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
+import { canStartWave } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
 import { rankTiles } from './tiles';
 
@@ -8,6 +9,18 @@ import { rankTiles } from './tiles';
 export interface Plan {
   readonly name: string;
   readonly buy: readonly string[];
+}
+
+/** When a player starts the next wave: once no dino is left, or for the bonus when only one is. */
+export type Start = 'when ready' | 'early';
+
+/** Whether now is the safest moment to still get the bonus for starting early. */
+export function isAlmostOver(world: WorldView): boolean {
+  return (
+    world.status === 'wave' &&
+    world.spawns.length + world.enemies.length === 1 &&
+    canStartWave(world)
+  );
 }
 
 /** How one wave went. */
@@ -31,7 +44,13 @@ export interface Result {
  * money for it. With a `share` below 1 only that share of the money earned is spent, which shows how much of
  * it a level needs.
  */
-export function play(level: LevelDef, plan: Plan, seed: number, share = 1): Result {
+export function play(
+  level: LevelDef,
+  plan: Plan,
+  seed: number,
+  share = 1,
+  start: Start = 'when ready',
+): Result {
   const session = new GameSession(level, seed);
   const { world } = session;
   // Costs and ranges come from the level, so that a changed level plays by its own numbers.
@@ -59,14 +78,15 @@ export function play(level: LevelDef, plan: Plan, seed: number, share = 1): Resu
   };
 
   const is = (status: WorldView['status']) => world.status === status;
-  while (is('ready')) {
+  const goesOn = () => start === 'early' && isAlmostOver(world);
+  while (is('ready') || goesOn()) {
     buy();
     const before = { earned: earned(), lives: world.lives };
     session.apply({ type: 'startWave' });
-    while (is('wave')) {
+    do {
       buy();
       session.step();
-    }
+    } while (is('wave') && !goesOn());
     waves.push({ earned: before.earned, livesLost: before.lives - world.lives });
   }
   return {

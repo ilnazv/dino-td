@@ -116,4 +116,6 @@ export interface LevelDef {
   readonly startingLives: number;
   /** Share of a tower's cost paid back when it is sold, in whole percent. */
   readonly refundPercent: number;
+  /** Money paid for starting a wave while dinos of earlier ones are left. */
+  readonly earlyStartBonus: number;
 }

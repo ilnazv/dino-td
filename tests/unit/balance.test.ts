@@ -25,6 +25,11 @@ describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
     expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);
   });
 
+  it.each(singleKindPlans)('$name loses, even with every bonus for starting early', (plan) => {
+    const wins = (seed: number) => play(level, plan, seed, 1, 'early').won;
+    expect(seeds.filter(wins)).toEqual([]);
+  });
+
   it('at least one plan that mixes towers always wins', () => {
     // Stops at the first such plan, as playing them all takes long.
     const winner = mixedPlans.find((plan) => seeds.every((seed) => play(level, plan, seed).won));

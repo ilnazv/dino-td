@@ -77,6 +77,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
 - The next wave can be started while others are still running, three seconds after the last one at the earliest
+- Starting a wave while dinos are left pays a small bonus, which the start button shows
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -84,13 +85,6 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: faster and tidier play
-
-### 27. A bonus for starting early
-
-- [ ] Starting a wave while dinos are left pays a small amount of money, which the start button shows beforehand.
-- [ ] Simulated games show that the bonus does not make a level clearly easier.
 
 ## Next: automatic balancing
 

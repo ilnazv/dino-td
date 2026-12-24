@@ -130,6 +130,11 @@ export function canStartWave(world: WorldView): boolean {
   return !isOver && world.wave < world.level.waves.length;
 }
 
+/** Money that starting the next wave right now would pay. */
+export function earlyStartBonus(world: WorldView): number {
+  return world.status === 'wave' && canStartWave(world) ? world.level.earlyStartBonus : 0;
+}
+
 /** The tower standing on this tile, if any. */
 export function towerAt(world: WorldView, tile: Vec2): TowerView | undefined {
   return world.towers.find((tower) => tower.tile.x === tile.x && tower.tile.y === tile.y);
@@ -210,6 +215,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
 function startWave(world: World, events: GameEvent[]): void {
   const wave = world.level.waves[world.wave];
   if (!wave || !canStartWave(world)) return;
+  world.money += earlyStartBonus(world);
   if (world.status === 'ready') {
     world.status = 'wave';
     // Those still flying when the last wave ended have stood still since. They must not land in this one.

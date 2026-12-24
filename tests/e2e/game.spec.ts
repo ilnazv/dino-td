@@ -268,8 +268,12 @@ test('the next wave can be started early, but not by a double click', async ({ p
   await page.clock.runFor(2_000);
   await expect(start).toBeEnabled();
   await expect(page.locator('#pause')).toBeEnabled();
+  await expect(start).toHaveAccessibleName('Start wave early for 2 money');
+  await expect(start).toHaveText('+2');
+  await expect(page.locator('#money')).toHaveText('250');
   await page.keyboard.press('Enter');
   await expect(wave).toHaveText('2 / 10');
+  await expect(page.locator('#money')).toHaveText('252');
   await expect(start).toBeDisabled();
 });
 
