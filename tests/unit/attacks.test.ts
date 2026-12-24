@@ -38,7 +38,12 @@ function fight(enemy: EnemyDef, towers: readonly TowerDef[]): World {
   return world;
 }
 
-const shared = { name: 'Newcomer', cost: 10, range: 3 };
+const shared = {
+  description: 'Only for tests',
+  name: 'Newcomer',
+  cost: 10,
+  range: 3,
+};
 
 const sling: TowerDef = {
   ...shared,

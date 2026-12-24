@@ -75,6 +75,7 @@ and other numbers are in [game-design.md](game-design.md).
   [plans/around-the-map.md](plans/around-the-map.md)
 - Buttons run the game at normal, double or triple speed
 - Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
+- Each tower says what it is good at and shows its numbers, before and after it is built
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -84,13 +85,6 @@ and other numbers are in [game-design.md](game-design.md).
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
 ## Next: faster and tidier play
-
-### 25. Tower descriptions
-
-- [ ] Pointing at a tower button, or reaching it with the keyboard, shows what the tower is good at and its cost,
-      range, damage and shots per second.
-- [ ] Selecting a built tower shows the same description and numbers.
-- [ ] The numbers are the ones in the current game.
 
 ### 26. Start the next wave early
 

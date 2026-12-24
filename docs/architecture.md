@@ -132,7 +132,8 @@ Buttons during a game show icons instead of words. The small symbols are in `src
 towers and dinos are not files: when a level opens, `takePictures` in `src/render/pictures.ts` draws each model
 once, in the looks of the level's theme, and `main.ts` hands the images to the HUD. A new tower or dino therefore
 gets its picture by itself. A button without words needs a name, which `setName` in `src/ui/hud.ts` gives to
-screen readers and to whoever points at it.
+screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts` describes a tower, with the
+`description` from its data and its numbers from `src/sim/stats.ts`.
 
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
 of a published level. Start plays the first level not won yet, or the first of all once every one is won. In

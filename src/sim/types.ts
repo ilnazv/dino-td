@@ -80,6 +80,8 @@ export interface TowerDef {
   /** Tells this tower from every other, in commands and to the renderer. */
   readonly id: string;
   readonly name: string;
+  /** What it is good at, in a sentence or two for the player. The rules do not use it. */
+  readonly description: string;
   readonly cost: number;
   /** Tiles from the tower's centre. */
   readonly range: number;

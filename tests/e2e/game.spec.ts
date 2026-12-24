@@ -96,6 +96,31 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
   await expect(money).toHaveText('150');
 });
 
+test('a tower is described when its button is pointed at, reached or picked', async ({ page }) => {
+  await startGame(page);
+  const card = page.locator('#offered-tower');
+  const catapult = page.getByRole('button', { name: /Catapult/ });
+  await expect(card).toBeHidden();
+
+  await catapult.hover();
+  await expect(card).toContainText('fast dinos outrun them');
+  await expect(card).toContainText('Damage: 25');
+  await page.mouse.move(640, 200);
+  await expect(card).toBeHidden();
+
+  await page.locator('#towers button').first().focus();
+  await page.keyboard.press('Tab');
+  await expect(catapult).toBeFocused();
+  await expect(card).toContainText('Catapult');
+  await catapult.blur();
+  await expect(card).toBeHidden();
+
+  await page.keyboard.press('3');
+  await expect(card).toContainText('Slows by: 40%');
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+});
+
 test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
   await startGame(page);
   const sprayer = page.getByRole('button', { name: '3: Tar sprayer (75)' });

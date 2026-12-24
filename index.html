@@ -38,8 +38,7 @@
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
           </div>
           <div class="panel" id="tower-panel" hidden>
-            <output id="tower-name"></output>
-            <span>Range: <output id="tower-range"></output></span>
+            <div class="tower-card" id="built-tower"></div>
             <button type="button" id="sell"></button>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
@@ -68,7 +67,10 @@
         <button type="button" id="next-level" hidden>Next level</button>
         <button type="button" id="restart">Play again</button>
       </div>
-      <div class="panel" id="towers"></div>
+      <div id="tower-bar">
+        <div class="panel tower-card" id="offered-tower" role="tooltip" hidden></div>
+        <div class="panel" id="towers"></div>
+      </div>
       <p class="panel" id="help">
         1–9: pick tower · Click: select or build · Right-click / Esc: cancel · WASD: pan · Wheel: zoom · Enter: start wave ·
         Space: pause

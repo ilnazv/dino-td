@@ -5,6 +5,7 @@ import { salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 import { createIcon, createPicture, type Icon, type Pictures } from './icons';
+import { TowerCard } from './towerCard';
 import { WaveAnnouncement } from './waveAnnouncement';
 
 /** How many times faster than normal the player can let the game run. */
@@ -35,8 +36,7 @@ export class Hud {
   private readonly pause = getElement('pause', HTMLButtonElement);
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
   private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
-  private readonly towerName = getElement('tower-name', HTMLOutputElement);
-  private readonly towerRange = getElement('tower-range', HTMLOutputElement);
+  private readonly builtTower = new TowerCard(getElement('built-tower', HTMLDivElement));
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly salePrice = document.createElement('span');
   private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
@@ -45,6 +45,8 @@ export class Hud {
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly nextLevel = getElement('next-level', HTMLButtonElement);
   private readonly announcement = new WaveAnnouncement();
+  private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
+  private readonly offeredTower = new TowerCard(this.offeredPanel);
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
     TowerDef,
@@ -99,6 +101,7 @@ export class Hud {
     towers.forEach((tower, index) => {
       const button = document.createElement('button');
       button.type = 'button';
+      button.setAttribute('aria-describedby', this.offeredPanel.id);
       button.addEventListener('click', (event) => {
         this.handlers.onPickTower(index);
         blurAfterMouse(button, event);
@@ -130,11 +133,13 @@ export class Hud {
       // The price is the one in this game.
       const { cost } = towerStats(world, { def: tower });
       setText(price, String(cost));
-      setName(button, `${label} (${cost})`);
+      const name = `${label} (${cost})`;
+      if (button.ariaLabel !== name) button.ariaLabel = name;
       setEnabled(button, !over);
       setPressed(button, tower === picked);
     }
     this.announcement.update(world);
+    this.updateOfferedTower(world, picked);
     this.updateTowerPanel(world, selected, over);
     const obstacle = selected && obstacleAt(world.level.map, selected);
     if (obstacle) setText(this.obstacleName, obstacle.def.name);
@@ -152,12 +157,21 @@ export class Hud {
     if (this.result.hidden === over) this.result.hidden = !over;
   }
 
+  /** Describes the tower whose button is pointed at or has the keyboard, or else the picked one. */
+  private updateOfferedTower(world: WorldView, picked: TowerDef | null): void {
+    const pointedAt = [...this.towerButtons].find(([, { button }]) =>
+      button.matches(':hover, :focus-visible'),
+    );
+    const def = pointedAt?.[0] ?? picked;
+    if (def) this.offeredTower.show(world, { def });
+    if (this.offeredPanel.hidden === Boolean(def)) this.offeredPanel.hidden = !def;
+  }
+
   private updateTowerPanel(world: WorldView, selected: Vec2 | null, over: boolean): void {
     const tower = selected && towerAt(world, selected);
     if (tower) {
-      setText(this.towerName, tower.def.name);
+      this.builtTower.show(world, tower);
       const stats = towerStats(world, tower);
-      setText(this.towerRange, `${stats.range} tiles`);
       const price = salePrice(world.level, stats);
       setText(this.salePrice, `+${price}`);
       setName(this.sell, `Sell for ${price}`);
