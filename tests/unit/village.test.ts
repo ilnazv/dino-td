@@ -11,6 +11,7 @@ import {
   EXIT_WALK,
   exitOf,
   playableArea,
+  VILLAGE,
 } from '../../src/render/themes/jungle/jungleLayout';
 import { Raid } from '../../src/render/themes/jungle/raid';
 import { Village } from '../../src/render/themes/jungle/village';
@@ -63,11 +64,12 @@ function start(map = valley) {
       [...((thing as Mesh).geometry as BufferGeometry).getAttribute('position').array].join(),
     );
   const villagers = () =>
-    village.model.children[1]?.children.filter(({ visible }) => visible) ?? [];
-  const run = (seconds: number) => {
+    village.model.children[1]?.children.filter(({ name }) => name === 'villager') ?? [];
+  /** `nearest` is how far the closest dino on the path is from its end. */
+  const run = (seconds: number, nearest = Number.POSITIVE_INFINITY) => {
     for (let i = 0; i < seconds * 20; i++) {
       effects.update(0.05);
-      village.update(0.05);
+      village.update(0.05, nearest);
     }
   };
   return { village, lose, look, shapes, villagers, run };
@@ -201,23 +203,93 @@ describe('a raid', () => {
 });
 
 describe('villagers', () => {
-  it('hide while dinos are in the village, and come back afterwards', () => {
+  const exit = exitOf(valley);
+  type Person = ReturnType<ReturnType<typeof start>['villagers']>[number];
+  const visible = (people: readonly Person[]) => people.filter((person) => person.visible);
+  /** Those that a dino on the road would see. */
+  const inTheOpen = (people: readonly Person[]) =>
+    visible(people).filter(({ position }) => Math.abs(position.z - exit.y) < 1);
+
+  it('are busy while no dino is near', () => {
+    const { villagers, run } = start();
+    expect(villagers().length).toBeGreaterThanOrEqual(6);
+    run(20, 12);
+    expect(visible(villagers())).toHaveLength(villagers().length);
+    for (const { position } of villagers()) {
+      expect(position.x).toBeGreaterThan(exit.x + VILLAGE.near);
+      expect(position.x).toBeLessThan(exit.x + VILLAGE.far);
+      expect(Math.abs(position.z - exit.y)).toBeLessThan(VILLAGE.side);
+    }
+  });
+
+  it('jump and then hide before the first dino is at the gate', () => {
+    const { villagers, run } = start();
+    run(1, 12);
+    let highest = 0;
+    for (let i = 0; i < 15; i++) {
+      run(0.05, 3.5);
+      highest = Math.max(highest, ...villagers().map(({ position }) => position.y));
+    }
+    expect(highest).toBeGreaterThan(0.3);
+    // The fastest dino needs this long from there to the gate.
+    run((6 + VILLAGE.near) / raptor.speed - 0.75, 3.5);
+    expect(inTheOpen(villagers())).toEqual([]);
+  });
+
+  it('peek out of huts and from behind the storehouse until these break', () => {
+    const { village, lose, villagers, run } = start();
+    run(5, 3);
+    const peeking = new Set<Person>();
+    const ducking = new Set<Person>();
+    for (let i = 0; i < 100; i++) {
+      run(0.05, 3);
+      for (const person of villagers()) (person.visible ? peeking : ducking).add(person);
+    }
+    expect(ducking.size).toBe(villagers().length);
+    expect(peeking.size).toBeGreaterThanOrEqual(4);
+    expect(peeking.size).toBeLessThan(villagers().length);
+    // Enough for every hut and the storehouse, but not for all of the village.
+    for (let i = 0; i < 2; i++) lose(3, triceratops);
+    run(40, 3);
+    for (let i = 0; i < 100; i++) {
+      run(0.05, 3);
+      expect(visible(villagers())).toEqual([]);
+    }
+    village.reset();
+    expect(visible(villagers())).toHaveLength(villagers().length);
+  });
+
+  it.each([0.6, 1, 3])('come back home after %s seconds of danger', (danger) => {
+    const { villagers, run } = start();
+    const homes = () => villagers().map(({ position }) => [position.x, position.z]);
+    const before = homes();
+    run(danger, 3);
+    run(40);
+    const after = homes();
+    // Two of them walk about.
+    const home = before.filter(([x = 0, z = 0], i) => {
+      const [atX = 0, atZ = 0] = after[i] ?? [];
+      return Math.hypot(atX - x, atZ - z) < 0.05;
+    });
+    expect(home.length).toBeGreaterThanOrEqual(before.length - 2);
+  });
+
+  it('come back after a raid', () => {
     const { lose, villagers, run } = start();
-    expect(villagers()).toHaveLength(3);
     lose(1);
     run(3);
-    expect(villagers()).toHaveLength(0);
+    expect(inTheOpen(villagers())).toEqual([]);
     run(RAID);
-    expect(villagers()).toHaveLength(3);
+    expect(inTheOpen(villagers()).length).toBeGreaterThanOrEqual(6);
   });
 
   it('stay away from ruins until a new game', () => {
     const { village, lose, villagers, run } = start();
     lose(20);
     run(RAID);
-    expect(villagers()).toHaveLength(0);
+    expect(visible(villagers())).toEqual([]);
     village.reset();
-    expect(villagers()).toHaveLength(3);
+    expect(visible(villagers())).toHaveLength(villagers().length);
   });
 });
 

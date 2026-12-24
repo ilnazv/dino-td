@@ -21,8 +21,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
   dinos go for food and carry it off, raptors for the fence, gate, racks, totems and torches, and triceratops
-  for the huts, the cart and the storehouse. When their favorites are gone, they take what is left. The villagers
-  hide in the jungle meanwhile.
+  for the huts, the cart and the storehouse. When their favorites are gone, they take what is left.
+- The villagers cook, carry and talk until a dino comes near. Then they panic and run into the jungle, or hide in
+  a hut or behind the storehouse and peek out. When dinos break their hiding place, they run on. Nobody is hurt.
+  They come back once it is safe, but not to a village in ruins.
 - Towers hurt a dino when their shot reaches it, not when they fire. A shot still counts if its tower has
   been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.

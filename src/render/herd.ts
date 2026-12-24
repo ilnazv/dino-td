@@ -1,5 +1,5 @@
 import { Group, MathUtils, type Quaternion } from 'three';
-import { pointAt } from '../sim/path';
+import { pathLength, pointAt } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
@@ -92,6 +92,12 @@ export class Herd {
   positionOf(id: number): Vec2 | null {
     const at = this.dinos.get(id)?.body.model.position;
     return at ? { x: at.x, y: at.z } : null;
+  }
+
+  /** Tiles between the end of the path and the dino closest to it, or Infinity if there is none. */
+  nearestToEnd(): number {
+    const furthest = Math.max(...[...this.dinos.values()].map(({ distance }) => distance));
+    return pathLength(this.path) - furthest;
   }
 
   clear(): void {

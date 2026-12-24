@@ -264,6 +264,10 @@ with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's lo
 towers' `Kit`, so only what breaks is built again. The number of things that can break and the lives lost decide
 how much each dino attacks, so any number of lives works.
 
+The view tells the `RoadEnd` how far the closest dino is from the end of the path, which alarms the villagers of
+`villagers.ts`. Each has a way of points from home past its hiding place into the jungle, and moves back and
+forth on it. They have the hunter's body from `src/render/towers/hunter.ts`.
+
 ## Flat renderer
 
 `/?renderer=2d` draws the game with `FlatView` in `src/render2d/`: a second `Renderer`, on a 2D canvas and

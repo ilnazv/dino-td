@@ -24,6 +24,9 @@ import { Villagers } from './villagers';
 /** How many times things can be broken before the village is in ruins. */
 const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0);
 
+/** Tiles between a dino and the end of the path when the villagers notice it. */
+const ALARM = 6;
+
 /**
  * The village that the dinos are after, where the road leaves the map. Its damage follows the lives
  * lost: each dino that gets through attacks its share of the things that still stand.
@@ -81,9 +84,11 @@ export class Village implements RoadEnd {
     this.effects.add(raid);
   }
 
-  update(seconds: number): void {
+  update(seconds: number, nearest: number): void {
     this.raids = this.raids.filter(({ over }) => !over);
-    this.villagers.update(seconds, this.raids.length > 0, sum(this.damage) < TOTAL);
+    const danger = this.raids.length > 0 || nearest < ALARM;
+    const ruined = sum(this.damage) === TOTAL;
+    this.villagers.update(seconds, danger, ruined, (place) => this.damage.has(place));
   }
 
   /** Makes it whole again. */
