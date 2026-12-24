@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { GRASS, startGame } from './helpers/game';
 
 test('the map loads and responds to mouse and keyboard', async ({ page }) => {
@@ -211,13 +211,19 @@ test('an object shows its name and blocks building', async ({ page }) => {
   await expect(page.locator('#money')).toHaveText('200');
 });
 
-test('the game runs two or three times as fast when asked', async ({ page }) => {
+/** Starts a game whose time moves only when the test says so, however slow the computer is. */
+async function startFrozenGame(page: Page): Promise<void> {
   await page.clock.install();
   await page.addInitScript(() => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), 200);
   });
   await startGame(page);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+}
+
+test('the game runs two or three times as fast when asked', async ({ page }) => {
+  await startFrozenGame(page);
   const speed = (name: string) => page.getByRole('button', { name, exact: true });
   // Only a running wave can be paused.
   const pause = page.locator('#pause');
@@ -225,10 +231,12 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
 
   // Nothing stops the first wave, which takes between 9 and 18 seconds to walk through.
   await speed('x3').click();
+  await page.clock.runFor(400);
   await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
   await expect(speed('x1')).toHaveAttribute('aria-pressed', 'false');
   // Clicking it left the keyboard to the game.
   await page.keyboard.press('Enter');
+  await page.clock.runFor(400);
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await expect(pause).toBeEnabled();
   await page.clock.runFor(6_500);
@@ -236,42 +244,43 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
 
   // A new game keeps the speed.
   await page.getByRole('button', { name: 'Restart' }).click();
+  await page.clock.runFor(400);
   await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
 
   await speed('x1').click();
   await page.keyboard.press('Enter');
+  await page.clock.runFor(400);
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.clock.runFor(6_500);
   await expect(pause).toBeEnabled();
 });
 
 test('the next wave can be started early, but not by a double click', async ({ page }) => {
-  await page.clock.install();
-  await page.addInitScript(() => {
-    window.requestAnimationFrame = (callback) =>
-      window.setTimeout(() => callback(performance.now()), 200);
-  });
-  await startGame(page);
+  await startFrozenGame(page);
   const start = page.locator('#start-wave');
   const wave = page.locator('#wave');
-  // The wait is in real time, so a faster game does not shorten it.
-  await page.getByRole('button', { name: 'x3' }).click();
+  // The wait is in real time, so a faster game does not shorten it. At x3 the first wave would end too soon.
+  await page.getByRole('button', { name: 'x2' }).click();
 
   await start.dblclick();
+  await page.clock.runFor(400);
   await expect(wave).toHaveText('1 / 10');
   await expect(start).toBeDisabled();
   await page.keyboard.press('Enter');
-  await page.clock.runFor(1_500);
+  await page.clock.runFor(400);
+  await page.clock.runFor(1_000);
   await page.keyboard.press('Enter');
+  await page.clock.runFor(400);
   await expect(wave).toHaveText('1 / 10');
 
-  await page.clock.runFor(2_000);
+  await page.clock.runFor(1_400);
   await expect(start).toBeEnabled();
   await expect(page.locator('#pause')).toBeEnabled();
   await expect(start).toHaveAccessibleName('Start wave early for 2 money');
   await expect(start).toHaveText('+2');
   await expect(page.locator('#money')).toHaveText('250');
   await page.keyboard.press('Enter');
+  await page.clock.runFor(400);
   await expect(wave).toHaveText('2 / 10');
   await expect(page.locator('#money')).toHaveText('252');
   await expect(start).toBeDisabled();
