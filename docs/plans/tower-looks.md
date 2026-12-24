@@ -1,7 +1,6 @@
 # Plan: detailed towers
 
-**Status:** chosen from a prototype on 2026-12-24. The spear thrower and the catapult are built; the tar sprayer is
-next in [the roadmap](../roadmap.md).
+**Status:** chosen from a prototype on 2026-12-24. All three towers are built.
 
 The prototype is throwaway code in the local worktree `tower-looks`. Its page, `/towers.html`, shows every option
 side by side, moving. Each tower has one look, one animation and one projectile.

@@ -65,16 +65,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Triceratops have three more looks: Mossback, Sunset and Bone tank, which wait for later themes like the others
 - Spear throwers are a hunter on a wooden lookout, who throws flint spears with the whole body
 - Catapults are log mangonels from the village that throw mossy boulders, which leave a dent
-
-## Next: detailed towers
-
-What was chosen, and why, is in [plans/tower-looks.md](plans/tower-looks.md).
-
-### 25. Tar sprayers as Witch-doctor cauldrons
-
-- [ ] A tar sprayer is a round copper pot over a flickering fire, with tar running down its sides.
-- [ ] It simmers while idle, and rattles and boils over while a dino is in range.
-- [ ] It rains small drops that stretch as they fly and leave flat spots.
+- Tar sprayers are a copper cauldron over a fire that boils over and rains tar
+- Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
 

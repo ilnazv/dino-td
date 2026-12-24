@@ -11,6 +11,7 @@ import {
   LatheGeometry,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
   TorusGeometry,
@@ -38,6 +39,9 @@ export const colors = {
   hide: 0xc49a6c,
   skin: 0xc98a5a,
   moss: 0x7fa552,
+  tar: 0x2a2430,
+  tarLight: 0x51455f,
+  copper: 0xc77b3f,
   red: 0xd43a2a,
   teal: 0x2f9fb8,
   orange: 0xee7b30,
@@ -203,6 +207,10 @@ export class Kit {
     return this;
   }
 
+  disc(at: Triple, r: number, color: number, sides = 14): this {
+    return this.add(new CircleGeometry(r, sides).rotateX(-Math.PI / 2), color, at);
+  }
+
   /** A closed leaf, feather or plate. */
   leaf(
     a: Triple,
@@ -274,6 +282,7 @@ export class Kit {
   }
 }
 
+const glowing = new MeshBasicMaterial({ vertexColors: true });
 const matte = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
 /** Remembers what was built, as all towers with one look share their shapes. */
 export function once(make: () => Kit, options?: { grounded?: boolean }): () => Mesh {
@@ -284,5 +293,24 @@ export function once(make: () => Kit, options?: { grounded?: boolean }): () => M
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
+  };
+}
+
+/** Darkens facets that look down or aside a little, so that glowing things have edges too. */
+function shade(shape: BufferGeometry): BufferGeometry {
+  const [normal, color] = [shape.getAttribute('normal'), shape.getAttribute('color')];
+  for (let i = 0; i < color.count; i++) {
+    const light = 0.84 + 0.16 * normal.getY(i) + 0.08 * normal.getZ(i);
+    color.setXYZ(i, color.getX(i) * light, color.getY(i) * light ** 2, color.getZ(i) * light);
+  }
+  return shape;
+}
+
+/** The same as `once` for things that give light. */
+export function glow(make: () => Kit): () => Mesh {
+  let shape: BufferGeometry | undefined;
+  return () => {
+    shape ??= shade(make().build());
+    return new Mesh(shape, glowing);
   };
 }
