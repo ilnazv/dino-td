@@ -39,6 +39,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name. Tools to remove them come later.
+- Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
 - Selling a tower refunds 70% of its cost.
 - There are no upgrades in this version, so the basics can be balanced first.
 

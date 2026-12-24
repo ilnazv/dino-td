@@ -195,10 +195,6 @@ button:enabled:active {
   --tip-inset: calc(100% + 8px) 0 auto auto;
 }
 
-#towers {
-  --tip-inset: auto auto calc(100% + 8px) 0;
-}
-
 #stats button,
 #game-actions button,
 #sell {
@@ -255,7 +251,29 @@ button:enabled:active {
   margin: 8px 0;
 }
 
-#tower-name,
+.tower-card {
+  max-width: 280px;
+  font-size: 14px;
+}
+
+.tower-card strong {
+  color: var(--title);
+  font-size: 16px;
+}
+
+.tower-card p {
+  margin: 2px 0 6px;
+}
+
+.tower-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 #obstacle-name {
   font-weight: 600;
 }
@@ -278,6 +296,13 @@ button:enabled:active {
 #towers {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  width: fit-content;
+}
+
+#tower-bar {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   margin: auto 0 8px;
 }

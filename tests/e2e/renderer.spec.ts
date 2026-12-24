@@ -132,7 +132,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
   });
 
   expect(ranges).toEqual({ built: 5, picked: 5 });
-  await expect(page.locator('#tower-range')).toHaveText('5 tiles');
+  await expect(page.locator('#built-tower')).toContainText('Range: 5 tiles');
 });
 
 test('every shot is drawn when each picture covers many steps', async ({ page }) => {
