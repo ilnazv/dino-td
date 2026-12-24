@@ -36,6 +36,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The player wins by surviving every wave and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
+- The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name. Tools to remove them come later.
 - Selling a tower refunds 70% of its cost.

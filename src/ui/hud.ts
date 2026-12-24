@@ -6,10 +6,15 @@ import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 import { WaveAnnouncement } from './waveAnnouncement';
 
+/** How many times faster than normal the player can let the game run. */
+const SPEEDS = [1, 2, 3];
+
 export interface HudHandlers {
   onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
+  /** `speed` is how many times faster than normal the game should run. */
+  onChooseSpeed(speed: number): void;
   /** Sells the selected tower. */
   onSellTower(): void;
   onRestart(): void;
@@ -27,6 +32,7 @@ export class Hud {
   private readonly selected = getElement('selected', HTMLOutputElement);
   private readonly startWave = getElement('start-wave', HTMLButtonElement);
   private readonly pause = getElement('pause', HTMLButtonElement);
+  private readonly speedButtons = new Map<number, HTMLButtonElement>();
   private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
   private readonly towerName = getElement('tower-name', HTMLOutputElement);
   private readonly towerRange = getElement('tower-range', HTMLOutputElement);
@@ -49,6 +55,17 @@ export class Hud {
   constructor(private readonly handlers: HudHandlers) {
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
+    for (const speed of SPEEDS) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `x${speed}`;
+      button.addEventListener('click', (event) => {
+        handlers.onChooseSpeed(speed);
+        blurAfterMouse(button, event);
+      });
+      this.speedButtons.set(speed, button);
+    }
+    getElement('speeds', HTMLFieldSetElement).append(...this.speedButtons.values());
     this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
     this.nextLevel.addEventListener('click', handlers.onNextLevel);
@@ -80,7 +97,7 @@ export class Hud {
     });
   }
 
-  update(world: WorldView, selected: Vec2 | null, picked: TowerDef | null): void {
+  update(world: WorldView, selected: Vec2 | null, picked: TowerDef | null, speed: number): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
@@ -89,13 +106,14 @@ export class Hud {
     setEnabled(this.startWave, world.status === 'ready');
     setEnabled(this.pause, world.status === 'wave');
 
+    for (const [each, button] of this.speedButtons) setPressed(button, each === speed);
+
     const over = world.status === 'won' || world.status === 'lost';
     for (const [tower, { button, label }] of this.towerButtons) {
       // The price is the one in this game.
       setText(button, `${label} (${towerStats(world, { def: tower }).cost})`);
       setEnabled(button, !over);
-      const pressed = String(tower === picked);
-      if (button.ariaPressed !== pressed) button.ariaPressed = pressed;
+      setPressed(button, tower === picked);
     }
     this.announcement.update(world);
     this.updateTowerPanel(world, selected, over);
@@ -138,6 +156,11 @@ function blurAfterMouse(button: HTMLButtonElement, click: MouseEvent): void {
 /** Skips unchanged text so the page is not laid out again every frame. */
 function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) element.textContent = text;
+}
+
+function setPressed(button: HTMLButtonElement, pressed: boolean): void {
+  const value = String(pressed);
+  if (button.ariaPressed !== value) button.ariaPressed = value;
 }
 
 function setEnabled(button: HTMLButtonElement, enabled: boolean): void {

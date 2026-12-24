@@ -110,6 +110,10 @@ their previous position and the renderer blends the two by the session's `blend`
 at any refresh rate. The page caps long gaps at a quarter of a second, so returning to a hidden tab does not
 fast-forward the game.
 
+The player can run the game at two or three times its speed. `main.ts` keeps the chosen speed and multiplies the
+frame's time by it, for the session and the renderer alike. The steps stay the same, only more of them fit in a
+frame, so a game goes the same at any speed. Moving the camera uses real time.
+
 Sessions share nothing that changes, so to run a second game in the background, make another
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
 give it to a renderer.

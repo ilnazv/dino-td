@@ -73,6 +73,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Villagers go about their day, panic when a dino comes near, and hide in huts, behind the storehouse and in the jungle
 - What the world around the map looks like, and two more worlds for later, are in
   [plans/around-the-map.md](plans/around-the-map.md)
+- Buttons run the game at normal, double or triple speed
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -80,6 +81,37 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: faster and tidier play
+
+### 24. Icons instead of words
+
+- [ ] The buttons during a game show icons and take less room. Pointing at one shows its name and key, and
+      screen readers read the name.
+- [ ] The announcement of the next wave shows a small picture of each dino with its count, and icons for its
+      numbers. Pointing at one shows what it means.
+- [ ] The announcement covers clearly less of the map than before.
+
+### 25. Tower descriptions
+
+- [ ] Pointing at a tower button, or reaching it with the keyboard, shows what the tower is good at and its cost,
+      range, damage and shots per second.
+- [ ] Selecting a built tower shows the same description and numbers.
+- [ ] The numbers are the ones in the current game.
+
+### 26. Start the next wave early
+
+- [ ] The next wave can be started while dinos of earlier waves are still coming or walking, and all of them
+      play on together.
+- [ ] After a wave is started, the button and Enter do nothing for 3 real seconds, at any game speed. The button
+      shows the wait.
+- [ ] The next wave stays announced while a wave runs, until the last one has started.
+- [ ] The game is won only when every wave has been started and no dino is left.
+
+### 27. A bonus for starting early
+
+- [ ] Starting a wave while dinos are left pays a small amount of money, which the start button shows beforehand.
+- [ ] Simulated games show that the bonus does not make a level clearly easier.
 
 ## Next: automatic balancing
 
