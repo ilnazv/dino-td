@@ -1,4 +1,4 @@
-import { type BufferAttribute, Mesh } from 'three';
+import { BufferAttribute, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { compy, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
@@ -28,11 +28,13 @@ const downwards: MapDef = {
   ],
 };
 
-/** The corners of all buildings. The first model is the buildings, and the second the villagers. */
+/** The corners of all buildings. The first model holds them, and the second the villagers. */
 function cornersOf(village: Village): BufferAttribute {
-  const [buildings] = village.model.children;
-  if (!(buildings instanceof Mesh)) throw new Error('There are no buildings');
-  return buildings.geometry.getAttribute('position');
+  const corners: number[] = [];
+  for (const thing of village.model.children[0]?.children ?? []) {
+    if (thing instanceof Mesh) corners.push(...thing.geometry.getAttribute('position').array);
+  }
+  return new BufferAttribute(new Float32Array(corners), 3);
 }
 
 function start(map = valley) {

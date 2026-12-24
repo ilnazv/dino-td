@@ -1,5 +1,5 @@
 import {
-  BufferGeometry,
+  type BufferGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -9,10 +9,11 @@ import {
 import type { PathPoint } from '../../../sim/path';
 import type { MapDef } from '../../../sim/types';
 import type { EnemyView, WorldView } from '../../../sim/worldView';
-import { type Part, shapeOf } from '../../bake';
+import { bakeColored } from '../../bake';
 import type { DinoModel } from '../../dino';
 import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
+import { Kit } from '../../towers/kit';
 import type { RoadEnd } from '../look';
 import { besideRoad, exitOf } from './jungleLayout';
 import { Raid } from './raid';
@@ -28,10 +29,8 @@ const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0)
  */
 export class Village implements RoadEnd {
   readonly model = new Group();
-  private readonly buildings = new Mesh(
-    new BufferGeometry(),
-    new MeshBasicMaterial({ vertexColors: true }),
-  );
+  /** Every thing on its own, so that only what breaks is built again. */
+  private readonly things = new Map<Breakable, Mesh>();
   private readonly villagers: Villagers;
   private readonly exit: PathPoint;
   private readonly effects: Effects;
@@ -46,8 +45,14 @@ export class Village implements RoadEnd {
     this.exit = exitOf(map);
     this.effects = effects;
     this.villagers = new Villagers(this.exit);
-    this.model.add(this.buildings, this.villagers.model);
-    this.build();
+    const buildings = new Group();
+    const material = new MeshBasicMaterial({ vertexColors: true });
+    for (const thing of breakables) {
+      const mesh = new Mesh(this.build(thing), material);
+      this.things.set(thing, mesh);
+      buildings.add(mesh);
+    }
+    this.model.add(buildings, this.villagers.model);
   }
 
   /** Lets in a dino that got through, after walking `distance` along the path. */
@@ -82,12 +87,13 @@ export class Village implements RoadEnd {
 
   /** Makes it whole again. */
   reset(): void {
+    const broken = [...this.damage.keys()];
     this.raids = [];
     this.damage.clear();
     this.claimed.clear();
     this.stolen.clear();
     this.villagers.reset();
-    this.build();
+    for (const thing of broken) this.rebuild(thing);
   }
 
   private choose(favorite: Favorite): Breakable | undefined {
@@ -101,32 +107,32 @@ export class Village implements RoadEnd {
     add(this.damage, thing, times);
     if (thief && thing.loot) {
       this.stolen.add(thing);
-      const load = new Group();
-      for (const [shape, color] of thing.loot.load()) {
-        load.add(new Mesh(shape, new MeshLambertMaterial({ color, flatShading: true })));
-      }
+      const material = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
+      const load = new Group().add(new Mesh(thing.loot.load().build(), material));
       thief.carry(load);
     }
-    this.build();
+    this.rebuild(thing);
     const { x, y } = besideRoad(this.exit, thing.x, thing.z);
     const at = new Vector3(x, 0, y);
     this.effects.add(new DustCloud(at, thing.size));
     this.effects.add(new Burst(at.clone().setY(0.2), woodChips));
   }
 
-  /** Joins everything into one shape. It is built facing +x and then turned to the road's direction. */
-  private build(): void {
-    const parts: Part[] = [];
-    for (const thing of breakables) {
-      const look = this.stolen.has(thing)
-        ? thing.loot?.crumbs
-        : thing.states[this.damage.get(thing) ?? 0];
-      parts.push(...(look?.() ?? []));
-    }
+  private rebuild(thing: Breakable): void {
+    const mesh = this.things.get(thing);
+    if (!mesh) return;
+    mesh.geometry.dispose();
+    mesh.geometry = this.build(thing);
+  }
+
+  /** What is left of a thing. It is built facing +x and then turned to the road's direction. */
+  private build(thing: Breakable): BufferGeometry {
+    const look = this.stolen.has(thing)
+      ? thing.loot?.crumbs
+      : thing.states[this.damage.get(thing) ?? 0];
     const { x, y, heading } = this.exit;
-    for (const [shape] of parts) shape.rotateY(-heading).translate(x, 0, y);
-    this.buildings.geometry.dispose();
-    this.buildings.geometry = shapeOf(parts);
+    const shape = (look?.() ?? new Kit()).build();
+    return bakeColored(shape.rotateY(-heading).translate(x, 0, y));
   }
 }
 
