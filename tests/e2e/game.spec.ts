@@ -48,6 +48,54 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('dragging the map moves it with the mouse, and never clicks', async ({ page }) => {
+  await startGame(page);
+  const canvas = page.locator('#game');
+  const selected = page.locator('#selected');
+  const target = { x: GRASS.x + 130, y: GRASS.y + 90 };
+  const drag = async (from: typeof GRASS, to: typeof GRASS, button: 'left' | 'middle') => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down({ button });
+    await page.mouse.move(to.x, to.y, { steps: 5 });
+    await page.mouse.up({ button });
+  };
+  await canvas.click({ position: GRASS });
+  await expect(selected).toHaveText(/^\d+, \d+$/);
+  const tile = (await selected.textContent()) ?? '';
+  await page.keyboard.press('Escape');
+
+  // The ground that was grabbed is still under the mouse. A drag selects nothing.
+  await drag(GRASS, target, 'left');
+  await page.waitForTimeout(200);
+  await expect(selected).toHaveText('none');
+  await canvas.click({ position: target });
+  await expect(selected).toHaveText(tile);
+
+  // The middle button drags it back, and a picked tower is not built by dragging.
+  await drag(target, GRASS, 'middle');
+  await page.keyboard.press('1');
+  await drag(GRASS, target, 'left');
+  await drag(target, GRASS, 'left');
+  await page.waitForTimeout(200);
+  await expect(page.locator('#money')).toHaveText('250');
+
+  // A click with a slightly unsteady hand still builds.
+  await drag(GRASS, { x: GRASS.x + 2, y: GRASS.y + 1 }, 'left');
+  await expect(page.locator('#money')).toHaveText('200');
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: GRASS });
+  await expect(selected).toHaveText(tile);
+
+  // A drag goes on over the interface.
+  await page.keyboard.press('Escape');
+  const stats = await page.locator('#stats').boundingBox();
+  if (!stats) throw new Error('The stats are not shown');
+  const overStats = { x: stats.x + 40, y: stats.y + 15 };
+  await drag({ x: overStats.x + 100, y: overStats.y + 150 }, overStats, 'left');
+  await canvas.click({ position: { x: GRASS.x - 100, y: GRASS.y - 150 } });
+  await expect(selected).toHaveText(tile);
+});
+
 test('a spear thrower can be picked, placed and cancelled', async ({ page }) => {
   await startGame(page);
   const canvas = page.locator('#game');

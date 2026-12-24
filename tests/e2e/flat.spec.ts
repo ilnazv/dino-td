@@ -31,6 +31,17 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Spear thrower');
 
+  // The tower comes along when the map is dragged.
+  const moved = { x: GRASS.x + 60, y: GRASS.y + 40 };
+  await page.keyboard.press('Escape');
+  await page.mouse.move(GRASS.x, GRASS.y);
+  await page.mouse.down();
+  await page.mouse.move(moved.x, moved.y, { steps: 3 });
+  await page.mouse.up();
+  await expect(page.locator('#tower-panel')).toBeHidden();
+  await page.locator('#game').click({ position: moved });
+  await expect(page.locator('#tower-panel')).toContainText('Spear thrower');
+
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   // The tower earns money once the dinos reach it, so it is shooting.

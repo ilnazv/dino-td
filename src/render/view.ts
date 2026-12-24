@@ -26,7 +26,7 @@ import type { WorldView } from '../sim/worldView';
 import { Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
-import type { Pointing, Renderer } from './renderer';
+import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { themeLook } from './themes';
 import type { Ground, RoadEnd } from './themes/look';
@@ -108,11 +108,14 @@ export class GameView implements Renderer {
   }
 
   pan(right: number, up: number): void {
-    const { x, z } = this.cameraTarget;
     // The camera looks along (-1, -1), so screen right is (1, -1) on the ground.
-    this.cameraTarget.x = MathUtils.clamp(x + (right - up) * Math.SQRT1_2, 0, this.map.width - 1);
-    this.cameraTarget.z = MathUtils.clamp(z - (right + up) * Math.SQRT1_2, 0, this.map.height - 1);
-    this.placeCamera();
+    this.moveCamera((right - up) * Math.SQRT1_2, -(right + up) * Math.SQRT1_2);
+  }
+
+  drag(from: PagePoint, to: PagePoint): void {
+    const start = this.groundAt(from.clientX, from.clientY);
+    const end = this.groundAt(to.clientX, to.clientY);
+    if (start && end) this.moveCamera(start.x - end.x, start.z - end.z);
   }
 
   zoomBy(factor: number): void {
@@ -121,8 +124,7 @@ export class GameView implements Renderer {
   }
 
   tileAt(clientX: number, clientY: number): Vec2 | null {
-    this.aimRaycaster(clientX, clientY);
-    const hit = this.raycaster.ray.intersectPlane(this.ground, new Vector3());
+    const hit = this.groundAt(clientX, clientY);
     if (!hit) return null;
     const x = Math.round(hit.x);
     const y = Math.round(hit.z);
@@ -177,6 +179,12 @@ export class GameView implements Renderer {
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** The point on the ground under a point of the page, also off the map. */
+  private groundAt(clientX: number, clientY: number): Vector3 | null {
+    this.aimRaycaster(clientX, clientY);
+    return this.raycaster.ray.intersectPlane(this.ground, new Vector3());
   }
 
   private aimRaycaster(clientX: number, clientY: number): void {
@@ -262,6 +270,14 @@ export class GameView implements Renderer {
         follow: () => this.herd.positionOf(targetId),
       });
     }
+  }
+
+  /** Moves the camera along the ground, but never past the edge of the map. */
+  private moveCamera(x: number, z: number): void {
+    const { cameraTarget, map } = this;
+    cameraTarget.x = MathUtils.clamp(cameraTarget.x + x, 0, map.width - 1);
+    cameraTarget.z = MathUtils.clamp(cameraTarget.z + z, 0, map.height - 1);
+    this.placeCamera();
   }
 
   private placeCamera(): void {
