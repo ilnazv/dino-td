@@ -15,6 +15,8 @@ import { Menu } from './ui/menu';
 const PAN_SPEED = 9;
 /** Longest frame to catch up on, so returning to a hidden tab does not fast-forward the game. */
 const MAX_FRAME_SECONDS = 0.25;
+/** Real seconds after starting a wave before the next can be started, so that a double click starts only one. */
+const WAVE_WAIT_SECONDS = 3;
 
 const host = getElement('game', HTMLElement);
 // Developers can ask for a flat drawing of the rules. The built game leaves it out.
@@ -33,9 +35,12 @@ let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
 let speed = 1;
+/** Real seconds left until the player can start another wave. */
+let waveWait = 0;
 
 /** Puts a new game on screen, on the same level or another one. */
 function newGame(next: LevelDef): void {
+  waveWait = 0;
   selected = null;
   picked = null;
   if (next === level) {
@@ -76,7 +81,10 @@ function openMenu(): void {
 
 // The keyboard also reaches these while the main menu is open.
 const onStartWave = () => {
-  if (playing) session.apply({ type: 'startWave' });
+  if (!playing || waveWait > 0) return;
+  const { wave } = session.world;
+  session.apply({ type: 'startWave' });
+  if (session.world.wave !== wave) waveWait = WAVE_WAIT_SECONDS;
 };
 const onTogglePause = () => {
   if (playing) session.apply({ type: 'togglePause' });
@@ -145,6 +153,7 @@ function frame(time: number): void {
   const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
   lastTime = time;
 
+  waveWait = Math.max(0, waveWait - elapsed);
   const gameSeconds = elapsed * speed;
   const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
@@ -156,7 +165,12 @@ function frame(time: number): void {
   const { pointer } = controls;
   const hovered = playing && pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
   view.render(session.world, session.blend, gameSeconds, { hovered, selected, picked }, events);
-  hud.update(session.world, selected, picked, speed);
+  hud.update(session.world, {
+    selected,
+    picked,
+    speed,
+    waveWait: waveWait / WAVE_WAIT_SECONDS,
+  });
   requestAnimationFrame(frame);
 }
 

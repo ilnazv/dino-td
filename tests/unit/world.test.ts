@@ -50,12 +50,52 @@ describe('waves', () => {
     expect(seen).toEqual([1, 2, 3]);
   });
 
-  it('cannot be started while one is running', () => {
+  it('can be started while others are running, and all of them play on together', () => {
+    const world = createWorld(level([wave(raptor, 3, 1), wave(compy, 2, 1)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    run(world, 0.5);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.wave).toBe(2);
+    const kinds = () => world.enemies.map(({ def }) => def.id);
+    expect(kinds()).toEqual(['raptor']);
+    // Each dino comes as long after the start of its own wave as it would alone.
+    run(world, 0.1);
+    expect(kinds()).toEqual(['raptor', 'compy']);
+    run(world, 0.5);
+    expect(kinds()).toEqual(['raptor', 'compy', 'raptor']);
+    run(world, 1);
+    expect(kinds()).toEqual(['raptor', 'compy', 'raptor', 'compy', 'raptor']);
+  });
+
+  it('keep shots in the air when another is started', () => {
+    const world = createWorld(level([wave(triceratops), wave(raptor)]), 1);
+    applyCommand(world, { type: 'buildTower', tower: 'spear', tile: { x: 1, y: 1 } });
+    applyCommand(world, { type: 'startWave' });
+    for (let i = 0; i < 10_000 && world.shots.length === 0; i++) stepWorld(world);
+    const shots = [...world.shots];
+    expect(shots).toHaveLength(1);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.shots).toEqual(shots);
+  });
+
+  it('can be started while paused, and wait with the others', () => {
     const world = createWorld(level([wave(raptor), wave(raptor)]), 1);
     applyCommand(world, { type: 'startWave' });
-    run(world, 1);
+    applyCommand(world, { type: 'togglePause' });
     applyCommand(world, { type: 'startWave' });
-    expect(world.wave).toBe(1);
+    run(world, 1);
+    expect(world).toMatchObject({ wave: 2, paused: true, enemies: [] });
+  });
+
+  it('are only won once all have started and no dino is left', () => {
+    const world = createWorld(level([wave(raptor), wave(raptor), wave(compy)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    playWave(world);
+    expect(world).toMatchObject({ status: 'ready', wave: 2, lives: 18 });
+    playWave(world);
+    expect(world).toMatchObject({ status: 'won', wave: 3, lives: 17 });
+    applyCommand(world, { type: 'startWave' });
+    expect(world).toMatchObject({ status: 'won', wave: 3 });
   });
 
   it('move enemies at close to their listed speed', () => {

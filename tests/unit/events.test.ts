@@ -144,12 +144,20 @@ describe('events', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const wave of [1, 2]) {
       expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
-      expect(applyCommand(world, { type: 'startWave' })).toEqual([]);
+      expect(applyCommand(world, { type: 'sellTower', id: 99 })).toEqual([]);
       expect(ofType(step(world, 60), 'waveEnded')).toEqual([{ type: 'waveEnded', wave }]);
     }
     expect(world.status).toBe('won');
     expect(applyCommand(world, { type: 'startWave' })).toEqual([]);
     expect(stepWorld(world)).toEqual([]);
+  });
+
+  it('report one end for waves that ran together', () => {
+    const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
+    for (const wave of [1, 2])
+      expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
+    expect(ofType(step(world, 60), 'waveEnded')).toEqual([{ type: 'waveEnded', wave: 2 }]);
+    expect(world.status).toBe('won');
   });
 
   it('add up to what happened to the world over a whole game', () => {

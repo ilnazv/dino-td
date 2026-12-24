@@ -1,7 +1,7 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
-import { salePrice, towerAt } from '../sim/world';
+import { canStartWave, salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 import { createIcon, createPicture, type Icon, type Pictures } from './icons';
@@ -10,6 +10,15 @@ import { WaveAnnouncement } from './waveAnnouncement';
 
 /** How many times faster than normal the player can let the game run. */
 const SPEEDS = [1, 2, 3];
+
+/** What the interface shows besides the world. */
+export interface HudState {
+  readonly selected: Vec2 | null;
+  readonly picked: TowerDef | null;
+  readonly speed: number;
+  /** The share of the wait left until another wave can be started, from 1 down to 0. */
+  readonly waveWait: number;
+}
 
 export interface HudHandlers {
   onPickTower(index: number): void;
@@ -116,14 +125,15 @@ export class Hud {
     });
   }
 
-  update(world: WorldView, selected: Vec2 | null, picked: TowerDef | null, speed: number): void {
+  update(world: WorldView, { selected, picked, speed, waveWait }: HudState): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
     setText(this.selected, selected ? `${selected.x}, ${selected.y}` : 'none');
     setIcon(this.pause, world.paused ? 'resume' : 'pause');
     setName(this.pause, world.paused ? 'Resume' : 'Pause', 'Space');
-    setEnabled(this.startWave, world.status === 'ready');
+    setEnabled(this.startWave, canStartWave(world) && waveWait === 0);
+    this.startWave.style.setProperty('--wait', String(canStartWave(world) ? waveWait : 0));
     setEnabled(this.pause, world.status === 'wave');
 
     for (const [each, button] of this.speedButtons) setPressed(button, each === speed);
