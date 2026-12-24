@@ -158,6 +158,10 @@ a `Tube`, a round shape along a line that can be given stripes, spots and crests
 on two legs from its proportions and colours, and `horned.ts` one with horns and a frill. Each look then adds
 its own details.
 
+Detailed towers are made of the same facets, in the colours of the map's village and boulders. The `Kit` in
+`src/render/towers/kit.ts` has the shapes they need, such as logs, rope, mossy rocks and dino eyes. All towers of a
+kind share their shapes and one material.
+
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
 list of `DinoLook`s for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a
 `TowerLook` for each tower, which builds its model and shows its shots. The `index.ts` of each folder finds a
@@ -167,9 +171,10 @@ look by id, and gives a grey placeholder for an id that has none.
 it will attack and tells it when the simulation fires. A `Shot` says which tower and which kind of tower fired
 it, so it is drawn by that kind's look, even if the tower has been sold. Shots in the air, bursts, dust and
 tower motion run on the view's own clock, which stops only when the game is paused, so they finish even when a
-wave ends and steps stop. A spear follows its target as it flies, and flies to where that last was if it is
-gone. A stone lands where its target was, just as the simulation does its damage. A tar sprayer has no shots:
-it sprays while the simulation finds it a target.
+wave ends and steps stop. A spear leaves the hunter's hand a moment after the simulation fires, and still arrives
+on time. It follows its target as it flies, and flies to where that last was if it is gone. A stone lands where
+its target was, just as the simulation does its damage. A tar sprayer has no shots: it sprays while the
+simulation finds it a target.
 
 `src/render/herd.ts` draws the dinos. Whenever one's health drops, it flinches. When the world drops one, it
 goes down if it has no health left: `DefeatShow` in `src/render/defeat.ts` plays one of the three defeats of
