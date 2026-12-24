@@ -3,6 +3,7 @@ import {
   type BufferGeometry,
   Color,
   DodecahedronGeometry,
+  IcosahedronGeometry,
   InstancedMesh,
   MathUtils,
   Matrix4,
@@ -30,6 +31,7 @@ export interface PuffKind {
 }
 
 export const roundPuff = new DodecahedronGeometry(1);
+export const grit = new IcosahedronGeometry(1.15, 0);
 export const splinter = new BoxGeometry(3.6, 0.8, 0.8);
 
 const lit = new MeshStandardMaterial({ flatShading: true });
@@ -118,17 +120,26 @@ export class Puffs implements Effect {
 export class Trail {
   readonly puffs: Puffs;
   private readonly spacing: number;
+  /** How far puffs are from the way itself, at most. */
+  private readonly stray: number;
   private last: Vector3 | null = null;
+  private dropped = 0;
 
-  constructor(kind: PuffKind, spacing: number, most: number) {
+  constructor(kind: PuffKind, spacing: number, most: number, stray = 0) {
     this.puffs = new Puffs(kind, most);
     this.spacing = spacing;
+    this.stray = stray;
   }
 
   follow(at: Vector3): void {
     this.last ??= at.clone();
     const steps = Math.floor(this.last.distanceTo(at) / this.spacing);
-    for (let i = 1; i <= steps; i++) this.puffs.emit(this.last.clone().lerp(at, i / steps));
+    for (let i = 1; i <= steps; i++) {
+      const aside = [5, 6, 7].map((k) => 2 * rand(this.dropped, k, 23) - 1);
+      const point = this.last.clone().lerp(at, i / steps);
+      this.puffs.emit(point.addScaledVector(new Vector3().fromArray(aside), this.stray));
+      this.dropped++;
+    }
     if (steps > 0) this.last = at.clone();
   }
 }

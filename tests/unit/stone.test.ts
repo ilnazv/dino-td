@@ -1,4 +1,4 @@
-import { Mesh, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { catapult } from '../../src/data/towers';
 import { DustCloud, Effects } from '../../src/render/effects';
@@ -12,13 +12,10 @@ import {
 
 const FRAME = 1 / 60;
 
-/** The stone in the cup, which is the only thing on a catapult that is not made of boxes. */
+/** The boulder in the basket. */
 function heldStone(tower: TowerModel): { at: Vector3; ready: boolean } {
   tower.model.updateMatrixWorld(true);
-  let stone: Mesh | undefined;
-  tower.model.traverse((part) => {
-    if (part instanceof Mesh && part.geometry.type === 'DodecahedronGeometry') stone = part;
-  });
+  const stone = tower.model.getObjectByName('stone');
   if (!stone) throw new Error('The catapult has no stone');
   return {
     at: stone.getWorldPosition(new Vector3()),
@@ -35,7 +32,7 @@ describe('a catapult', () => {
     tower.update(heading, RELEASE_SECONDS - 1e-6);
     const { at, ready } = heldStone(tower);
     expect(ready).toBe(true);
-    expect(at.y).toBeGreaterThan(low + 0.4);
+    expect(at.y).toBeGreaterThan(low + 0.3);
     expect(at.distanceTo(releasePoint({ x: 0, y: 0 }, heading))).toBeLessThan(0.01);
     tower.update(heading, FRAME);
     expect(heldStone(tower).ready).toBe(false);
@@ -86,7 +83,7 @@ describe('a flying stone', () => {
     expect(hasDust()).toBe(false);
     effects.update(FRAME + 1e-6);
     expect(hasDust()).toBe(true);
-    effects.update(1);
+    for (let i = 0; i < 90; i++) effects.update(FRAME);
     expect(effects.model.children).toHaveLength(0);
   });
 

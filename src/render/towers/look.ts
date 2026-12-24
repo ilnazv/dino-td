@@ -20,6 +20,11 @@ export function headingTo(from: Vec2, to: Vec2): number {
   return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
+/** Goes from 0 to 1, a little too far and back. */
+export function overshoot(share: number): number {
+  return 1 + 2.7 * (share - 1) ** 3 + 1.7 * (share - 1) ** 2;
+}
+
 /** Everything about how one kind of tower is drawn. */
 export interface TowerLook {
   readonly create: (stats: TowerStats) => TowerModel;

@@ -64,17 +64,11 @@ and other numbers are in [game-design.md](game-design.md).
 - Raptors have three more looks: Plumed hunter, Night streak and Frilled
 - Triceratops have three more looks: Mossback, Sunset and Bone tank, which wait for later themes like the others
 - Spear throwers are a hunter on a wooden lookout, who throws flint spears with the whole body
+- Catapults are log mangonels from the village that throw mossy boulders, which leave a dent
 
 ## Next: detailed towers
 
 What was chosen, and why, is in [plans/tower-looks.md](plans/tower-looks.md).
-
-### 24. Catapults as Village mangonels
-
-- [ ] A catapult is built of logs and rope, with wheels cut from a tree and straw caps.
-- [ ] Its arm slams against the crossbar and shivers, is wound back smoothly, and gets a new stone before the next
-      shot.
-- [ ] It throws a mossy boulder, whose dust covers exactly the area that is hit and which leaves a dent.
 
 ### 25. Tar sprayers as Witch-doctor cauldrons
 
