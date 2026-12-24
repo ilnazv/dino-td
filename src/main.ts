@@ -30,6 +30,8 @@ let session = new GameSession(level, Date.now());
 let playing = false;
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
+/** How many times faster than normal the game runs. The player's choice, so new games keep it. */
+let speed = 1;
 
 /** Puts a new game on screen, on the same level or another one. */
 function newGame(next: LevelDef): void {
@@ -90,6 +92,9 @@ const hud = new Hud({
   onPickTower,
   onStartWave,
   onTogglePause,
+  onChooseSpeed: (chosen) => {
+    speed = chosen;
+  },
   onSellTower: () => {
     const tower = selected && towerAt(session.world, selected);
     if (tower) session.apply({ type: 'sellTower', id: tower.id });
@@ -139,7 +144,8 @@ function frame(time: number): void {
   const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
   lastTime = time;
 
-  const events = session.advance(elapsed);
+  const gameSeconds = elapsed * speed;
+  const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
 
   const { right, up } = controls.panDirection();
@@ -148,8 +154,8 @@ function frame(time: number): void {
 
   const { pointer } = controls;
   const hovered = playing && pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
-  view.render(session.world, session.blend, elapsed, { hovered, selected, picked }, events);
-  hud.update(session.world, selected, picked);
+  view.render(session.world, session.blend, gameSeconds, { hovered, selected, picked }, events);
+  hud.update(session.world, selected, picked, speed);
   requestAnimationFrame(frame);
 }
 

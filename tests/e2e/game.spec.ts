@@ -181,6 +181,38 @@ test('an object shows its name and blocks building', async ({ page }) => {
   await expect(page.locator('#money')).toHaveText('200');
 });
 
+test('the game runs two or three times as fast when asked', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 200);
+  });
+  await startGame(page);
+  const speed = (name: string) => page.getByRole('button', { name, exact: true });
+  const start = page.locator('#start-wave');
+  await expect(speed('x1')).toHaveAttribute('aria-pressed', 'true');
+
+  // Nothing stops the first wave, which takes between 9 and 18 seconds to walk through.
+  await speed('x3').click();
+  await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed('x1')).toHaveAttribute('aria-pressed', 'false');
+  // Clicking it left the keyboard to the game.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.clock.runFor(6_500);
+  await expect(start).toBeEnabled();
+
+  // A new game keeps the speed.
+  await page.getByRole('button', { name: 'Restart' }).click();
+  await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
+
+  await speed('x1').click();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.clock.runFor(6_500);
+  await expect(start).toBeDisabled();
+});
+
 test('an undefended game is lost and can be played again', async ({ page }) => {
   // Drawing is the slow part of running time forward, above all on CI, which has no graphics card.
   // So draw a small picture, only five times per game second. The simulation still takes every step.

@@ -17,7 +17,7 @@ export interface Pointing {
 export interface Renderer {
   /**
    * Draws one frame. `blend` is how far real time has moved from the previous step (0) to the latest
-   * one (1), and `elapsed` is the real time since the last call, in seconds. `events` is what happened
+   * one (1), and `elapsed` is the game time since the last call, in seconds. `events` is what happened
    * since that call, in order.
    */
   render(

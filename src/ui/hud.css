@@ -143,6 +143,19 @@ button:enabled:active {
   gap: 8px 20px;
 }
 
+#speeds {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#speeds button {
+  min-width: 0;
+  padding: 6px 10px;
+}
+
 #tower-panel:not([hidden]),
 #obstacle-panel:not([hidden]) {
   display: flex;

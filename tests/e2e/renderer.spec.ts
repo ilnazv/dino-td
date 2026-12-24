@@ -115,6 +115,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onPickTower: ignore,
       onStartWave: ignore,
       onTogglePause: ignore,
+      onChooseSpeed: ignore,
       onSellTower: ignore,
       onRestart: ignore,
       onNextLevel: ignore,
@@ -126,7 +127,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       return rangeMarker.scale.x;
     };
     const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
-    hud.update(world, tile, null);
+    hud.update(world, tile, null, 1);
     return drawn;
   });
 

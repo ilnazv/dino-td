@@ -89,6 +89,23 @@ describe('game sessions', () => {
     expect(whole.blend).toBeCloseTo(0.5);
   });
 
+  it('go exactly the same at every speed', () => {
+    const [normal, ...faster] = [1, 2, 3].map((speed) => {
+      const session = started(1);
+      const frame = 0.7 * STEP_SECONDS * speed;
+      const events = [];
+      while (session.world.waveStep < 600) {
+        // The last frame of a faster game may be shorter, to end on the same step.
+        const left = (600.5 - session.world.waveStep - session.blend) * STEP_SECONDS;
+        events.push(...session.advance(Math.min(frame, left)));
+      }
+      return { saved: saved(session), events };
+    });
+
+    expect(normal?.saved.waveStep).toBe(600);
+    for (const game of faster) expect(game).toEqual(normal);
+  });
+
   it('say how far they are between two steps', () => {
     const session = started(1);
     session.advance(2.25 * STEP_SECONDS);
