@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   BufferGeometry,
+  CatmullRomCurve3,
   CircleGeometry,
   Color,
   CylinderGeometry,
@@ -99,6 +100,35 @@ export class Kit {
       place(new CircleGeometry(r, sides).rotateX(Math.PI / 2).translate(0, -length / 2, 0)),
       cap,
     );
+  }
+
+  /** A bent round shape through points, such as a tusk. */
+  bend(points: readonly Triple[], radius: (t: number) => number, paint: Paint, sides = 6): this {
+    const curve = new CatmullRomCurve3(points.map((p) => new Vector3(...p)));
+    const steps = (points.length - 1) * 3;
+    const { normals, binormals } = curve.computeFrenetFrames(steps);
+    const at = (i: number, k: number) => {
+      const angle = (k / sides) * 2 * Math.PI;
+      const r = radius(i / steps);
+      return curve
+        .getPoint(i / steps)
+        .addScaledVector(normals[i] as Vector3, Math.cos(angle) * r)
+        .addScaledVector(binormals[i] as Vector3, Math.sin(angle) * r);
+    };
+    for (let i = 0; i < steps; i++) {
+      for (let k = 0; k < sides; k++) {
+        const color = typeof paint === 'number' ? paint : paint((i + 0.5) / steps, k / sides);
+        const [a, b, c, d] = [at(i, k), at(i, k + 1), at(i + 1, k), at(i + 1, k + 1)];
+        this.add(new BufferGeometry().setFromPoints([a, b, c, b, d, c]), color);
+      }
+    }
+    const [end, tip] = [curve.getPoint(0), curve.getPoint(1)];
+    const color = (t: number) => (typeof paint === 'number' ? paint : paint(t, 0));
+    for (let k = 0; k < sides; k++) {
+      this.add(new BufferGeometry().setFromPoints([end, at(0, k + 1), at(0, k)]), color(0));
+      this.add(new BufferGeometry().setFromPoints([tip, at(steps, k), at(steps, k + 1)]), color(1));
+    }
+    return this;
   }
 
   /** An uneven stone. */

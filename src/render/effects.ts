@@ -60,13 +60,6 @@ export const spearChips: Chips = {
   speed: 1.9,
   seconds: 0.3,
 };
-export const stoneChips: Chips = {
-  material: new MeshStandardMaterial({ color: 0x6b6459, flatShading: true }),
-  count: 9,
-  size: 0.16,
-  speed: 2.3,
-  seconds: 0.5,
-};
 export const woodChips: Chips = {
   material: new MeshStandardMaterial({ color: 0x8a5a34, flatShading: true }),
   count: 9,
@@ -161,6 +154,38 @@ export class DustCloud implements Effect {
     });
     if (life < 1) return true;
     this.markMaterial.dispose();
+    return false;
+  }
+}
+
+const DENT_SECONDS = 1.3;
+const DENT_RADIUS = 0.32;
+const DENT_OPACITY = 0.6;
+/** Just above the mark of the dust. */
+const DENT_HEIGHT = 0.035;
+
+/** A dark spot where a boulder hit the ground, which fades. */
+export class Dent implements Effect {
+  readonly model: Mesh;
+  private readonly material = new MeshBasicMaterial({
+    color: 0x6b4a2c,
+    transparent: true,
+    depthWrite: false,
+  });
+  private age = 0;
+
+  constructor(at: Vector3) {
+    this.model = new Mesh(markShape, this.material);
+    this.model.position.copy(at).setY(DENT_HEIGHT);
+    this.model.scale.setScalar(DENT_RADIUS);
+    this.update(0);
+  }
+
+  update(seconds: number): boolean {
+    this.age += seconds;
+    this.material.opacity = DENT_OPACITY * Math.max(0, 1 - (this.age / DENT_SECONDS) ** 2);
+    if (this.age < DENT_SECONDS) return true;
+    this.material.dispose();
     return false;
   }
 }

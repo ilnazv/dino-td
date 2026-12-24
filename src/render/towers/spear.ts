@@ -14,7 +14,7 @@ import {
   PLATFORM,
 } from './hunter';
 import { colors, Kit } from './kit';
-import { headingTo, type TowerLook } from './look';
+import { headingTo, overshoot, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -119,11 +119,6 @@ export class SpearThrower implements TowerModel {
     spear.visible = grown > 0.01;
     spear.scale.setScalar(Math.max(0.01, grown));
   }
-}
-
-/** Goes from 0 to 1, a little too far and back. */
-function overshoot(share: number): number {
-  return 1 + 2.7 * (share - 1) ** 3 + 1.7 * (share - 1) ** 2;
 }
 
 /** A shake that dies out, from the moment that `time` is 0. */
