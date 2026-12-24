@@ -57,7 +57,8 @@ test('winning a level unlocks the next one, and Start goes on to the next one', 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
 
   await page.locator('#start').click();
-  await expect(towers).toHaveText(['1: Catapult (100)']);
+  await expect(towers).toHaveCount(1);
+  await expect(towers).toHaveAccessibleName('1: Catapult (100)');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
   await page.getByRole('button', { name: 'Main menu' }).click();
@@ -74,7 +75,8 @@ test('winning a level unlocks the next one, and Start goes on to the next one', 
   await nextLevel.click();
   await expect(page.locator('#result')).toBeHidden();
   await expect(page.locator('#wave')).toHaveText('0 / 1');
-  await expect(towers).toHaveText(['1: Catapult (100)']);
+  await expect(towers).toHaveCount(1);
+  await expect(towers).toHaveAccessibleName('1: Catapult (100)');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);

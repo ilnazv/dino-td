@@ -33,14 +33,14 @@
             <span>Money: <output id="money"></output></span>
             <span>Wave: <output id="wave"></output></span>
             <span>Tile: <output id="selected"></output></span>
-            <button type="button" id="start-wave">Start wave</button>
-            <button type="button" id="pause">Pause</button>
+            <button type="button" id="start-wave"></button>
+            <button type="button" id="pause"></button>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
           </div>
           <div class="panel" id="tower-panel" hidden>
             <output id="tower-name"></output>
             <span>Range: <output id="tower-range"></output></span>
-            <button type="button" id="sell">Sell</button>
+            <button type="button" id="sell"></button>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
             <output id="obstacle-name"></output>
@@ -49,21 +49,14 @@
         </div>
         <div id="top-right">
           <div class="panel" id="game-actions">
-            <button type="button" id="restart-level">Restart</button>
-            <button type="button" id="main-menu">Main menu</button>
+            <button type="button" id="restart-level"></button>
+            <button type="button" id="main-menu"></button>
           </div>
           <section class="panel" id="announcement" role="status" hidden>
-            <h2>Wave <output id="announcement-wave"></output> is coming</h2>
+            <h2>Next: wave <output id="announcement-wave"></output></h2>
             <table>
               <thead>
-                <tr>
-                  <th scope="col">Dino</th>
-                  <th scope="col">Health</th>
-                  <th scope="col">Speed</th>
-                  <th scope="col">Armor</th>
-                  <th scope="col">Lives lost</th>
-                  <th scope="col">Reward</th>
-                </tr>
+                <tr id="announcement-columns"></tr>
               </thead>
               <tbody id="announcement-dinos"></tbody>
             </table>

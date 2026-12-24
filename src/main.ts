@@ -1,6 +1,7 @@
 import { levels } from './data/levels';
 import { Controls } from './input/controls';
 import { Progress } from './progress';
+import { takePictures } from './render/pictures';
 import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
 import { GameSession } from './sim/session';
@@ -56,7 +57,7 @@ function levelAfter(each: LevelDef): LevelDef | undefined {
 /** Fits the interface to the level. */
 function dressPage(): void {
   document.documentElement.dataset.theme = level.theme;
-  hud.showTowers(level.towers);
+  hud.showLevel(level, takePictures(session.world));
   hud.hasNextLevel = levelAfter(level) !== undefined;
 }
 

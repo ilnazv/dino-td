@@ -44,6 +44,34 @@ button:enabled:active {
   box-shadow: 0 1px 0 var(--button-edge);
 }
 
+.icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.icon[data-icon="health"] {
+  fill: #ff7b6b;
+}
+
+.icon[data-icon="speed"] {
+  fill: #7fd4ff;
+}
+
+.icon[data-icon="armor"] {
+  fill: #c3cbd6;
+}
+
+.icon[data-icon="money"] {
+  fill: #ffd84a;
+}
+
+.picture {
+  display: block;
+  object-fit: contain;
+}
+
 #game {
   display: block;
   width: 100vw;
@@ -96,7 +124,7 @@ button:enabled:active {
 #announcement h2 {
   margin: 0 0 4px;
   color: var(--title);
-  font-size: 20px;
+  font-size: 16px;
 }
 
 #announcement table {
@@ -105,30 +133,27 @@ button:enabled:active {
 }
 
 #announcement :is(th, td) {
-  padding: 2px 0 2px 14px;
+  padding: 1px 0 1px 12px;
   text-align: right;
   white-space: nowrap;
 }
 
-#announcement thead th {
-  font-weight: 400;
-  opacity: 0.75;
+#announcement .icon {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
 }
 
-#announcement th:first-child {
+#announcement .picture {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  vertical-align: middle;
+}
+
+#announcement :is(td, th):first-child {
   padding-left: 0;
   text-align: left;
-}
-
-/* Smaller, to stay beside the rest instead of dropping down over the map. */
-@media (width < 1100px) {
-  #announcement table {
-    font-size: 12px;
-  }
-
-  #announcement :is(td, th:not(:first-child)) {
-    padding-left: 8px;
-  }
 }
 
 #game-actions {
@@ -143,17 +168,82 @@ button:enabled:active {
   gap: 8px 20px;
 }
 
+/* The name of what is pointed at, or reached with the keyboard. */
+#hud [data-tip] {
+  position: relative;
+  pointer-events: auto;
+}
+
+#hud [data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset: var(--tip-inset, calc(100% + 8px) auto auto 0);
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(16 20 18 / 95%);
+  color: #f4f1e6;
+  font-size: 14px;
+  font-weight: 400;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Where that goes, to stay inside the window. */
+#top-right {
+  --tip-inset: calc(100% + 8px) 0 auto auto;
+}
+
+#towers {
+  --tip-inset: auto auto calc(100% + 8px) 0;
+}
+
+#stats button,
+#game-actions button,
+#sell {
+  min-width: 0;
+  padding: 7px 10px;
+}
+
+#sell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#towers button {
+  position: relative;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+#towers .picture {
+  width: 56px;
+  height: 56px;
+}
+
+#towers kbd {
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#towers .price {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
 #speeds {
   display: flex;
   gap: 6px;
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-#speeds button {
-  min-width: 0;
-  padding: 6px 10px;
 }
 
 #tower-panel:not([hidden]),

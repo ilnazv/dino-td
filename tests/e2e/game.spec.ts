@@ -30,15 +30,20 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   await canvas.click({ button: 'right' });
   await expect(selected).toHaveText('none');
 
+  // Buttons without words have names, and show them with their key when pointed at.
+  await expect(page.locator('#start-wave')).toHaveAccessibleName('Start wave');
+  await expect(page.locator('#start-wave')).toHaveAttribute('data-tip', 'Start wave (Enter)');
+  await expect(page.locator('#towers img')).toHaveCount(3);
+
   // Shortcuts still work after the button that was clicked becomes disabled.
   await expect(pause).toBeDisabled();
   await page.locator('#start-wave').click();
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await expect(page.locator('#start-wave')).toBeDisabled();
   await page.keyboard.press('Space');
-  await expect(pause).toHaveText('Resume');
+  await expect(pause).toHaveAccessibleName('Resume');
   await pause.click();
-  await expect(pause).toHaveText('Pause');
+  await expect(pause).toHaveAccessibleName('Pause');
 
   expect(errors).toEqual([]);
 });
@@ -156,7 +161,7 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   // Pause, or the new tower may already earn money while the test looks.
   await page.keyboard.press('Space');
-  await expect(page.locator('#pause')).toHaveText('Resume');
+  await expect(page.locator('#pause')).toHaveAccessibleName('Resume');
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
   await expect(money).toHaveText('185');

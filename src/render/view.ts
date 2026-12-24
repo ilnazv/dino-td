@@ -1,8 +1,6 @@
 import {
   type BufferGeometry,
   CircleGeometry,
-  DirectionalLight,
-  InstancedMesh,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -29,7 +27,7 @@ import { Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { Pointing, Renderer } from './renderer';
-import { createStage, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
+import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { themeLook } from './themes';
 import type { Ground, RoadEnd } from './themes/look';
 import { createTower, type TowerModel } from './tower';
@@ -296,15 +294,6 @@ function secondsToLand(world: WorldView, { id, duration }: Shot, blend: number):
   const age = world.shots.find((shot) => shot.id === id)?.age ?? duration;
   // Never nothing, so that it is still seen.
   return Math.max(1, duration - age - blend) * STEP_SECONDS;
-}
-
-/** Frees what an object holds on the graphics card. */
-function free(object: Object3D): void {
-  if (object instanceof DirectionalLight) object.dispose();
-  if (!(object instanceof Mesh)) return;
-  object.geometry.dispose();
-  for (const material of [object.material].flat()) material.dispose();
-  if (object instanceof InstancedMesh) object.dispose();
 }
 
 /** The middle and size of the tiles an object stands on. */
