@@ -160,7 +160,8 @@ its own details.
 
 Detailed towers are made of the same facets, in the colours of the map's village and boulders. The `Kit` in
 `src/render/towers/kit.ts` has the shapes they need, such as logs, rope, mossy rocks and dino eyes. All towers of a
-kind share their shapes and one material.
+kind share their shapes and one material. `src/render/puffs.ts` draws the small things around shots: trails,
+splinters and flashes. Its randomness comes from `noise.ts`, so that a shot looks the same every time.
 
 Each dino and tower has one file that holds everything about how it looks and moves: `src/render/dinos/` has a
 list of `DinoLook`s for each dino, with its shapes, its walk and some numbers, and `src/render/towers/` has a

@@ -1,7 +1,7 @@
 # Plan: detailed towers
 
-**Status:** chosen from a prototype on 2026-12-24. The hunter and the throw are built; the flint spear, the
-catapult and the tar sprayer are next in [the roadmap](../roadmap.md).
+**Status:** chosen from a prototype on 2026-12-24. The spear thrower is built; the catapult and the tar sprayer are
+next in [the roadmap](../roadmap.md).
 
 The prototype is throwaway code in the local worktree `tower-looks`. Its page, `/towers.html`, shows every option
 side by side, moving. Each tower has one look, one animation and one projectile.
