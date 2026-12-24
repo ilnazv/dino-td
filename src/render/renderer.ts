@@ -10,6 +10,12 @@ export interface Pointing {
   readonly picked: TowerDef | null;
 }
 
+/** A point in page pixels. */
+export interface PagePoint {
+  readonly clientX: number;
+  readonly clientY: number;
+}
+
 /**
  * Everything the game asks of whatever draws it. A renderer draws into an element of the page that it
  * is given, and owns what it puts there.
@@ -29,6 +35,8 @@ export interface Renderer {
   ): void;
   /** Moves the camera by screen-relative amounts, in tiles. */
   pan(right: number, up: number): void;
+  /** Moves the camera so that the ground under one point comes to lie under another. */
+  drag(from: PagePoint, to: PagePoint): void;
   zoomBy(factor: number): void;
   /** The tile under a point given in page pixels, or null when it is off the map. */
   tileAt(clientX: number, clientY: number): Vec2 | null;

@@ -1,4 +1,4 @@
-import type { Pointing, Renderer } from '../render/renderer';
+import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isOnMap } from '../sim/combat';
 import { pointAt, tileKey } from '../sim/path';
 import { dinoStats, towerStats } from '../sim/stats';
@@ -27,6 +27,11 @@ export class FlatView implements Renderer {
 
   pan(right: number, up: number): void {
     this.camera.pan(right, up);
+  }
+
+  drag(from: PagePoint, to: PagePoint): void {
+    const scale = this.camera.scale(this.canvas.getBoundingClientRect());
+    this.camera.pan((from.clientX - to.clientX) / scale, (to.clientY - from.clientY) / scale);
   }
 
   zoomBy(factor: number): void {

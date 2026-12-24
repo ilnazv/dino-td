@@ -138,6 +138,9 @@ const controls = new Controls(host, {
     selected = null;
     picked = null;
   },
+  onDrag: (from, to) => {
+    if (playing) view.drag(from, to);
+  },
   onZoom: (factor) => view.zoomBy(factor),
   onPickTower,
   onStartWave,

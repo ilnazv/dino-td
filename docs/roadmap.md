@@ -79,6 +79,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The next wave can be started while others are still running, three seconds after the last one at the earliest
 - Starting a wave while dinos are left pays a small bonus, which the start button shows
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
+- Dragging the map with the left or middle mouse button moves the camera
 
 ## Next: first playable version
 
