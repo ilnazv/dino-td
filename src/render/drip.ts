@@ -1,6 +1,5 @@
 import { DodecahedronGeometry, type Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import type { Effect, Effects } from './effects';
-import { splat } from './towers/tar';
 
 /** Tiles a slowed dino walks between two drips. */
 const SPACING = 0.2;
@@ -31,6 +30,12 @@ export class Drip implements Effect {
     if (landed > 0) splat(this.model.scale, Math.min(1, landed / SPLAT_SECONDS));
     return landed < SPLAT_SECONDS;
   }
+}
+
+/** The size of a drip on the ground: flat, wide and shrinking. `gone` runs from 0 to 1. */
+function splat(size: Vector3, gone: number): void {
+  const width = Math.max(0.01, 2.2 * (1 - gone ** 2));
+  size.set(width, 0.25, width);
 }
 
 /** Makes one dino drip while it is slowed. It drips by distance, so it stops when the dino does. */

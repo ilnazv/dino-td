@@ -7,8 +7,6 @@ export type Part = readonly [MeshStandardMaterial, Triple, Triple];
 const box = new BoxGeometry(1, 1, 1);
 export const stone = new MeshStandardMaterial({ color: 0x9a9a8c, flatShading: true });
 export const wood = new MeshStandardMaterial({ color: 0x8a5a34, flatShading: true });
-export const tar = new MeshStandardMaterial({ color: 0x2a2430, flatShading: true });
-export const copper = new MeshStandardMaterial({ color: 0xc77b3f, flatShading: true });
 
 /** Builds boxes into a group. */
 export function addParts(group: Group, added: readonly Part[]): void {

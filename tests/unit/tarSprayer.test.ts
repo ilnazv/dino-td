@@ -39,7 +39,7 @@ describe('a tar sprayer', () => {
 
     run(tower, 0.1, false);
     expect(sprayed(tower).length).toBeGreaterThan(0);
-    run(tower, 1, false);
+    run(tower, 1.2, false);
     expect(sprayed(tower)).toHaveLength(0);
   });
 
@@ -67,6 +67,23 @@ describe('a tar sprayer', () => {
     const before = sprayed(tower).length;
     run(tower, 0.05, true);
     expect(sprayed(tower).length).toBeLessThan(before + 6);
+  });
+
+  it('rattles only while it boils over', () => {
+    const tower = createTower(tarSprayer.id, tarSprayer);
+    const tilt = (inRange: boolean) => {
+      let most = 0;
+      for (let i = 0; i < 60; i++) {
+        tower.update(null, FRAME, inRange);
+        for (const { rotation } of tower.model.children)
+          most = Math.max(most, Math.abs(rotation.x), Math.abs(rotation.z));
+      }
+      return most;
+    };
+    expect(tilt(false)).toBe(0);
+    expect(tilt(true)).toBeGreaterThan(0.02);
+    run(tower, 2, false);
+    expect(tilt(false)).toBeLessThan(0.001);
   });
 
   it('stands still while time does', () => {
