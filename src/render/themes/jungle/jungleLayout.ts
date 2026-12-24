@@ -3,7 +3,8 @@ import { createRng } from '../../../sim/rng';
 import type { MapDef, Vec2 } from '../../../sim/types';
 
 export type TreeKind = 'kapok' | 'golden' | 'blossom' | 'tall' | 'palm' | 'treeFern';
-export type LowKind = 'bush' | 'fern' | 'rock';
+export type LowKind =
+  'bigLeaf' | 'shrub' | 'fern' | 'flowers' | 'mossyRock' | 'fallenLog' | 'mushrooms' | 'totem';
 export type PlantKind = TreeKind | LowKind;
 
 export interface Plant {
@@ -37,19 +38,36 @@ export interface Area {
 }
 /** Distance between plants before they are shifted at random. */
 const SPACING = 2;
-/** How many of each kind grow among 20 trees, their lowest and greatest height, and height per radius. */
-const trees: Readonly<Record<TreeKind, readonly [number, number, number, number]>> = {
-  kapok: [8, 2.8, 4.6, 1.72],
+/** How often a kind grows among its like, its lowest and greatest height, and height per radius. */
+type Growth = readonly [often: number, low: number, high: number, slim: number];
+const trees: Readonly<Record<TreeKind, Growth>> = {
+  kapok: [7, 2.8, 4.6, 1.72],
   tall: [4, 3.8, 5.6, 2.5],
   palm: [4, 2.8, 4, 2],
   treeFern: [2, 2, 2.8, 1.35],
   golden: [1, 2.8, 3.8, 1.72],
-  blossom: [1, 2.6, 3.2, 1.72],
+  blossom: [2, 2.6, 3.2, 1.72],
 };
-const treeKinds = Object.keys(trees) as TreeKind[];
-/** Every tree out of 20 by its kind, to pick from. */
-const forest = treeKinds.flatMap((kind) => Array.from({ length: trees[kind][0] }, () => kind));
-const undergrowth: readonly LowKind[] = ['fern', 'fern', 'bush', 'rock'];
+const undergrowth: Readonly<Record<Exclude<LowKind, 'totem'>, Growth>> = {
+  bigLeaf: [4, 0.7, 1.2, 0.95],
+  shrub: [2, 0.6, 0.95, 0.8],
+  fern: [4, 0.4, 0.7, 0.65],
+  flowers: [3, 0.5, 0.75, 0.9],
+  mossyRock: [2, 0.4, 0.65, 0.8],
+  fallenLog: [2, 0.5, 0.6, 0.6],
+  mushrooms: [2, 0.4, 0.55, 1.1],
+};
+/** Every kind as many times as it should be picked. */
+const pool = <Kind extends PlantKind>(growths: Readonly<Record<Kind, Growth>>) =>
+  (Object.keys(growths) as Kind[]).flatMap((kind) => Array<Kind>(growths[kind][0]).fill(kind));
+const [forest, floor] = [pool(trees), pool(undergrowth)];
+/** Low plants that are tried where a tree stands, where none may stand near the map, and further out. */
+const CROWD = { tree: 0.4, near: 2.3, far: 0.8 } as const;
+/** Tiles from the map that count as near for that. */
+const NEAR = 7;
+/** How high the two totems behind the map are, how far they reach, and the tiles kept free around them. */
+const TOTEMS = { tall: 1.7, small: 1.3, radius: 0.42 } as const;
+const TOTEM_ROOM = 0.9;
 /** Trees that lean over the start of the road: tiles before the path, tiles aside, and height. */
 const entranceTrees = [
   [2, 1.5, 2.2],
@@ -70,10 +88,18 @@ export function plantJungle(map: MapDef): Plant[] {
   const plants: Plant[] = [];
   const add = (kind: PlantKind, x: number, z: number, height: number, radius: number) => {
     const plant = { kind, x, z, height, radius, shade: 0.85 + rng() * 0.25, choice: rng() };
-    const fits = isClear(map, plant);
+    const fits = isClear(map, plant) && !totems.some((totem) => hides(plant, totem));
     if (fits) plants.push(plant);
     return fits;
   };
+  const fromRoad = (x: number, z: number, room: number) =>
+    roads.every((tile) => Math.hypot(x - tile.x, z - tile.y) > room);
+
+  const totems: readonly Vec2[] = totemSpots(map, rng);
+  for (const [i, { x, y }] of totems.entries()) {
+    const height = i === 0 ? TOTEMS.tall : TOTEMS.small;
+    plants.push({ kind: 'totem', x, z: y, height, radius: TOTEMS.radius, shade: 1, choice: rng() });
+  }
 
   for (let gridZ = -REACH; gridZ < map.height + REACH; gridZ += SPACING) {
     for (let gridX = -REACH; gridX < map.width + REACH; gridX += SPACING) {
@@ -82,13 +108,22 @@ export function plantJungle(map: MapDef): Plant[] {
       const kind = pick(forest);
       const [, low, high, slim] = trees[kind];
       const height = low + rng() * (high - low);
-      if (roads.some((tile) => Math.hypot(x - tile.x, z - tile.y) < 1.1)) continue;
       // In front of the map, only lower trees leave it in view.
-      const planted = [1, 0.75, 0.55, 0.4].some((share) =>
-        add(kind, x, z, height * share, (height * share) / slim),
-      );
-      if (!planted || rng() < 0.3) {
-        add(pick(undergrowth), x + rng() - 0.5, z + rng() - 0.5, 0.5, 0.4);
+      const planted =
+        fromRoad(x, z, 1.1) &&
+        [1, 0.75, 0.55, 0.4].some((share) =>
+          add(kind, x, z, height * share, (height * share) / slim),
+        );
+      const near = tilesOutside(map, x, z) < NEAR;
+      const crowd = planted ? CROWD.tree : near ? CROWD.near : CROWD.far;
+      for (let i = 0; i < Math.floor(crowd + rng()); i++) {
+        const small = pick(floor);
+        const [, least, most, wide] = undergrowth[small];
+        const tall = least + rng() * (most - least);
+        const [atX, atZ] = [x + (rng() - 0.5) * 2, z + (rng() - 0.5) * 2];
+        if (fromRoad(atX, atZ, 0.75 + (tall / wide) * 0.75)) {
+          add(small, atX, atZ, tall, tall / wide);
+        }
       }
     }
   }
@@ -108,6 +143,42 @@ export function plantJungle(map: MapDef): Plant[] {
     }
   }
   return plants;
+}
+
+/** Two spots next to each other, near the middle of one of the two sides behind the map. */
+function totemSpots(map: MapDef, rng: () => number): Vec2[] {
+  const roads = roadsOut(map);
+  const village = villageArea(map);
+  const free = ({ x, y }: Vec2) =>
+    roads.every((tile) => Math.hypot(x - tile.x, y - tile.y) > 3) &&
+    (x < village.left - 1 ||
+      x > village.right + 1 ||
+      y < village.top - 1 ||
+      y > village.bottom + 1);
+  for (let i = 0; i < 200; i++) {
+    const [along, out] = [0.25 + rng() * 0.5, -1.6 - rng() * 0.8];
+    const left = i % 2 === 0;
+    const first = left ? { x: out, y: along * map.height } : { x: along * map.width, y: out };
+    const second = { x: first.x + 0.75, y: first.y - 0.75 };
+    // Beside each other on screen, and both off the map.
+    const pair = left
+      ? [
+          { x: first.x - 0.4, y: first.y },
+          { x: second.x - 0.4, y: second.y },
+        ]
+      : [first, second];
+    if (pair.every((spot) => free(spot) && tilesOutside(map, spot.x, spot.y) > 0.5)) return pair;
+  }
+  return [];
+}
+
+/** Whether a plant stands too close to a totem or covers it on screen. */
+function hides({ x, z, height, radius }: Plant, totem: Vec2): boolean {
+  for (let ahead = 0; ahead < height; ahead += 0.3) {
+    const room = ahead === 0 ? Math.max(TOTEM_ROOM, radius * 0.5) : radius + 0.3;
+    if (Math.hypot(x - totem.x - ahead, z - totem.y - ahead) < room) return true;
+  }
+  return false;
 }
 
 /** The tiles of road that lead from both ends of the path away from the map. */
@@ -140,6 +211,12 @@ export function besideRoad({ x, y, heading }: PathPoint, along: number, aside: n
 
 export function playableArea({ width, height }: MapDef): Area {
   return { left: -0.5, right: width - 0.5, top: -0.5, bottom: height - 0.5 };
+}
+
+/** Tiles between a spot and the map. 0 on the map. */
+export function tilesOutside(map: MapDef, x: number, y: number): number {
+  const { left, right, top, bottom } = playableArea(map);
+  return Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
 }
 
 /** The village, and the ground between it and the map. */

@@ -3,7 +3,15 @@ import type { MapDef } from '../../../sim/types';
 import { patches, smooth } from '../../noise';
 import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
-import { type Area, besideRoad, EXIT_WALK, exitOf, type Plant, playableArea } from './jungleLayout';
+import {
+  type Area,
+  besideRoad,
+  EXIT_WALK,
+  exitOf,
+  type Plant,
+  playableArea,
+  tilesOutside,
+} from './jungleLayout';
 import { addStrokes, groundColor } from './paintedGround';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
@@ -88,12 +96,6 @@ function shadowed(map: MapDef): Area[] {
       bottom: Math.max(near.y, far.y),
     },
   ];
-}
-
-/** Tiles between a spot and the map. 0 on the map. */
-export function tilesOutside(map: MapDef, x: number, y: number): number {
-  const { left, right, top, bottom } = playableArea(map);
-  return Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
 }
 
 /** Tiles between a spot and the nearest edge of the map around it. Negative outside. */

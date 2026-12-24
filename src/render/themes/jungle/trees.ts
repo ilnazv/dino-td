@@ -1,22 +1,12 @@
 import { BufferGeometry, Vector3 } from 'three';
-import type { Facets } from '../../bake';
 import type { Triple } from '../../dinos/look';
 import { mix, rand } from '../../noise';
-import { Foliage, TO_FRONT, type Tones, tones } from './foliage';
+import { type Foliage, type Species, TO_FRONT, type Tones, tones } from './foliage';
 import type { TreeKind } from './jungleLayout';
 
 const { PI, cos, sin } = Math;
 
-/** Light can not be worked out for a tree that is turned later, so each kind comes in a few shapes. */
-const VARIANTS = 3;
-
-interface Species {
-  /** How much light is left at the foot, from 0 to 1. */
-  readonly dark: number;
-  readonly grow: (tree: Foliage, seed: number) => void;
-}
-
-const species: Readonly<Record<TreeKind, Species>> = {
+export const trees: Readonly<Record<TreeKind, Species>> = {
   kapok: {
     dark: 0.5,
     grow: canopyTree(tones.deep, 0x6b4c35, 0x7d5a3e, { creepers: 3, flower: 0xf0705a }),
@@ -27,23 +17,6 @@ const species: Readonly<Record<TreeKind, Species>> = {
   palm: { dark: 0.6, grow: palm },
   treeFern: { dark: 0.6, grow: treeFern },
 };
-
-const shapes = new Map<string, Facets>();
-
-/** A tree 1 high whose leaves reach 1 from the middle. `choice`, from 0 to 1, picks one of its shapes. */
-export function treeShape(kind: TreeKind, choice: number): Facets {
-  const seed = 1 + Math.floor(choice * VARIANTS);
-  const key = `${kind}${seed}`;
-  let shape = shapes.get(key);
-  if (!shape) {
-    const tree = new Foliage();
-    const { grow, dark } = species[kind];
-    grow(tree, seed);
-    shape = tree.bake(dark);
-    shapes.set(key, shape);
-  }
-  return shape;
-}
 
 /** A wide crown of many clumps, on a trunk with roots like walls. */
 function canopyTree(

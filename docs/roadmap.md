@@ -67,6 +67,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults are log mangonels from the village that throw mossy boulders, which leave a dent
 - Tar sprayers are a copper cauldron over a fire that boils over and rains tar
 - Trees of a rainforest around the map: layered crowns with single leaves, palms, tree ferns and a few in blossom
+- Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and two totems between the trees
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -80,12 +81,6 @@ and other numbers are in [game-design.md](game-design.md).
 The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
 new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
 tile of it, on any level.
-
-### 24. Rainforest floor
-
-- [ ] Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and carved totems stand between the trees.
-- [ ] The clearing stays clearly brighter than the forest around it.
-- [ ] The limit of 55 ms still holds.
 
 ### 25. A detailed village
 

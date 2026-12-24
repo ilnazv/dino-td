@@ -4,15 +4,26 @@ import { valley } from '../../src/data/maps';
 import {
   clearHeight,
   isClear,
+  type PlantKind,
   plantJungle,
   playableArea,
   roadsOut,
-  type TreeKind,
   villageArea,
 } from '../../src/render/themes/jungle/jungleLayout';
-import { treeShape } from '../../src/render/themes/jungle/trees';
+import { plantShape } from '../../src/render/themes/jungle/plants';
 
-const treeKinds: readonly TreeKind[] = ['kapok', 'golden', 'blossom', 'tall', 'palm', 'treeFern'];
+const treeKinds: readonly PlantKind[] = ['kapok', 'golden', 'blossom', 'tall', 'palm', 'treeFern'];
+const kinds: readonly PlantKind[] = [
+  ...treeKinds,
+  'bigLeaf',
+  'shrub',
+  'fern',
+  'flowers',
+  'mossyRock',
+  'fallenLog',
+  'mushrooms',
+  'totem',
+];
 
 describe.each(levels)('jungle around $name', ({ map, approach }) => {
   const { width, height } = map;
@@ -43,9 +54,23 @@ describe.each(levels)('jungle around $name', ({ map, approach }) => {
     }
   });
 
-  it('has every kind of tree', () => {
-    const kinds = new Set<string>(plants.map(({ kind }) => kind));
-    expect(treeKinds.filter((kind) => !kinds.has(kind))).toEqual([]);
+  it('has every kind of plant', () => {
+    const planted = new Set(plants.map(({ kind }) => kind));
+    expect(kinds.filter((kind) => !planted.has(kind))).toEqual([]);
+  });
+
+  it('shows two totems behind the map that no tree covers', () => {
+    const totems = plants.filter(({ kind }) => kind === 'totem');
+    expect(totems).toHaveLength(2);
+    for (const totem of totems) {
+      expect(totem.x < -0.5 || totem.z < -0.5).toBe(true);
+      const covering = plants.filter(({ kind, x, z, height, radius }) => {
+        const ahead = (x - totem.x + z - totem.z) / 2;
+        const aside = Math.abs(x - totem.x - (z - totem.z)) / Math.SQRT2;
+        return kind !== 'totem' && ahead > 0 && ahead < height && aside < radius;
+      });
+      expect(covering).toEqual([]);
+    }
   });
 
   it('hides where dinos appear under a crown', () => {
@@ -72,8 +97,8 @@ describe.each(levels)('jungle around $name', ({ map, approach }) => {
   });
 });
 
-describe.each(treeKinds)('a tree of the kind %s', (kind) => {
-  const shapes = [0, 0.4, 0.8].map((choice) => treeShape(kind, choice));
+describe.each(kinds)('a plant of the kind %s', (kind) => {
+  const shapes = [0, 0.4, 0.8].map((choice) => plantShape(kind, choice));
 
   it('stays inside the space that the layout keeps for it', () => {
     for (const { positions } of shapes) {
@@ -88,7 +113,7 @@ describe.each(treeKinds)('a tree of the kind %s', (kind) => {
   it('comes in different shapes, which are the same every time', () => {
     const [first, second, third] = shapes.map(({ positions }) => positions.join());
     expect(new Set([first, second, third]).size).toBe(3);
-    expect(treeShape(kind, 0.1)).toBe(shapes[0]);
+    expect(plantShape(kind, 0.1)).toBe(shapes[0]);
   });
 });
 
