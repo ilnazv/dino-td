@@ -76,6 +76,16 @@ export class Kit {
     return this;
   }
 
+  /** A flat face between corners, seen from the side where they go around to the left. */
+  face(corners: readonly Triple[], color: number): this {
+    const [first, ...rest] = corners.map((corner) => new Vector3(...corner));
+    for (let i = 0; i + 1 < rest.length; i++) {
+      const facet = [first, rest[i], rest[i + 1]] as [Vector3, Vector3, Vector3];
+      this.add(new BufferGeometry().setFromPoints(facet), color);
+    }
+    return this;
+  }
+
   box(size: Triple, at: Triple, color: number, turn?: Triple): this {
     return this.add(new BoxGeometry(...size), color, at, turn);
   }

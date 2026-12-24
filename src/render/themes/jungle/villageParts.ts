@@ -1,31 +1,25 @@
-import {
-  BoxGeometry,
-  type BufferGeometry,
-  CircleGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  IcosahedronGeometry,
-} from 'three';
+import { CylinderGeometry, IcosahedronGeometry, Matrix4, Vector3 } from 'three';
 import type { Part } from '../../bake';
-import type { Favorite } from '../../dinos/look';
+import type { Favorite, Triple } from '../../dinos/look';
+import { rand } from '../../noise';
+import { colors, Kit } from '../../towers/kit';
+import { hut, hutRuin, hutWithoutRoof } from './huts';
 import { VILLAGE } from './jungleLayout';
 
-const WOOD = 0x8a5a34;
-const DARK_WOOD = 0x6e4e32;
-const HIDE = 0xc49a6c;
-const STRAW = 0xd9b45c;
-const STONE = 0x9a9a8c;
+const { PI, cos, sin } = Math;
 const DARK = 0x3a281c;
+const FLAMES = [0xff8a2a, 0xffd84a, 0xff6a2a] as const;
 
 /** Tiles between the middle of the road and each side of the gate. */
 const GATE = 0.95;
-const POST_SPACING = 0.36;
-/** Tiles from the end of the path, tiles aside, size, and which way the door faces, in radians. */
+const POSTS = 3;
+const POST_SPACING = 0.24;
+/** Tiles from the end of the path, tiles aside, size, which way the door faces in radians, and its paint. */
 const huts = [
-  [4.3, -2.5, 1.1, -0.5],
-  [7, -2.3, 1.25, -0.8],
-  [4.4, 2.6, 0.95, 0.9],
-  [7.1, 2.7, 1.1, 0.5],
+  [4.3, -2.5, 1.1, -0.5, colors.red],
+  [7, -2.3, 1.25, -0.8, colors.teal],
+  [4.4, 2.6, 0.95, 0.9, colors.orange],
+  [7.1, 2.7, 1.1, 0.5, 0x7a5aa8],
 ] as const;
 const baskets = [
   [3.1, -1.35, 0xd9482f],
@@ -40,20 +34,21 @@ export interface Breakable {
   /** Tiles that the dust covers when it breaks. */
   readonly size: number;
   /** Its shapes: whole first, and then after each time it is broken. */
-  readonly states: readonly (() => Part[])[];
+  readonly states: readonly (() => Kit)[];
   /** Where a dino stands to attack it. */
   readonly from: { readonly x: number; readonly z: number };
   /** What a small dino carries off, which leaves only `crumbs` behind. */
-  readonly loot?: { readonly load: () => Part[]; readonly crumbs: () => Part[] };
+  readonly loot?: { readonly load: () => Kit; readonly crumbs: () => Kit };
 }
 
-const allHuts = huts.map(([x, z, size, turn]): Breakable => {
-  const place = (shape: BufferGeometry) =>
-    shape.rotateY(turn).scale(size, size, size).translate(x, 0, z);
-  const build = (parts: () => Part[]) => () =>
-    parts().map(([shape, color]): Part => [place(shape), color]);
+const allHuts = huts.map(([x, z, size, turn, paint], i): Breakable => {
+  const place = new Matrix4().makeRotationY(turn).scale(new Vector3(size, size, size));
+  place.setPosition(x, 0, z);
+  const states = [hut, hutWithoutRoof, hutRuin].map(
+    (build) => () => new Kit().join(build(i + 1, paint), place),
+  );
   const from = { x, z: Math.sign(z) * (Math.abs(z) - size * 0.75 - 0.75) };
-  return { x, z, size, from, states: [build(hut), build(hutWithoutRoof), build(hutRuin)] };
+  return { x, z, size, from, states };
 });
 const campfire: Breakable = {
   x: 5.1,
@@ -74,7 +69,7 @@ const allBaskets = baskets.map(
   }),
 );
 const wall: readonly Breakable[] = [
-  ...[1, -1, 3, -3, 5, -5].map(fenceSection),
+  ...[0, 1, 2].flatMap((section) => [fenceSection(section, 1), fenceSection(section, -1)]),
   {
     x: VILLAGE.near,
     z: 0,
@@ -92,177 +87,193 @@ export const favorites: Readonly<Record<Favorite, readonly Breakable[]>> = {
   huts: allHuts,
 };
 
-/** Two posts and their rail. `first` counts posts from the gate, and is negative on the left. */
-function fenceSection(first: number): Breakable {
+/** A few sharpened posts and their rail. Sections count from the gate, to the side of `flank`. */
+function fenceSection(section: number, flank: 1 | -1): Breakable {
   const x = VILLAGE.near;
-  const flank = Math.sign(first);
-  const [a, b] = [0, 1].map((i) => flank * (GATE + POST_SPACING * (Math.abs(first) + i))) as [
-    number,
-    number,
-  ];
-  const z = (a + b) / 2;
-  const rail = (tilt: number, y: number): Part => [
-    new BoxGeometry(0.06, 0.07, POST_SPACING * 2).rotateX(tilt).translate(x + 0.1, y, z),
-    DARK_WOOD,
-  ];
-  const height = (at: number) => 0.55 + 0.1 * Math.abs(Math.sin(at * 7));
-  return {
-    x,
-    z,
-    size: 0.5,
-    from: { x: x + 0.25, z: z - flank * 0.7 },
-    states: [
-      () => [...post(x, a, height(a), 0.1), ...post(x, b, height(b), 0.1), rail(0, 0.36)],
-      () => [
-        stump(x, a, 0.2, 0.1),
-        stump(x, b, 0.12, 0.1),
-        log(x + 0.4, a, 0.5, 0.09, 0.4),
-        log(x + 0.35, b, 0.45, 0.09, -0.7),
-        rail(0.35, 0.12),
-      ],
-    ],
-  };
-}
-
-function gate(stands: boolean): Part[] {
-  const x = VILLAGE.near;
-  const beam = new BoxGeometry(0.14, 0.14, GATE * 2 + 0.5);
-  if (stands) {
-    return [
-      ...post(x, -GATE, 1.5, 0.12),
-      ...post(x, GATE, 1.5, 0.12),
-      [beam.translate(x, 1.45, 0), DARK_WOOD],
-    ];
-  }
-  // The beam lies beside the road, so that dinos do not walk through it.
-  return [
-    stump(x, -GATE, 0.8, 0.12),
-    stump(x, GATE, 0.3, 0.12),
-    [beam.rotateY(1.5).translate(x + 1.35, 0.07, -GATE), DARK_WOOD],
-    log(x + 0.7, GATE + 0.05, 0.9, 0.11, 0.15),
-  ];
-}
-
-function stump(x: number, z: number, height: number, radius: number): Part {
-  const shape = new CylinderGeometry(radius * 0.7, radius, height, 5);
-  return [shape.translate(x, height / 2, z), WOOD];
-}
-
-/** A post lying on the ground. */
-function log(x: number, z: number, length: number, radius: number, turn: number): Part {
-  const shape = new CylinderGeometry(radius, radius, length, 5).rotateZ(Math.PI / 2).rotateY(turn);
-  return [shape.translate(x, radius, z), WOOD];
-}
-
-function post(x: number, z: number, height: number, radius: number): Part[] {
-  return [
-    [new CylinderGeometry(radius, radius, height, 5).translate(x, height / 2, z), WOOD],
-    [new ConeGeometry(radius, 0.18, 5).translate(x, height + 0.09, z), STRAW],
-  ];
-}
-
-function hut(): Part[] {
-  const pole = (lean: number) =>
-    new CylinderGeometry(0.025, 0.025, 0.4, 4).rotateZ(lean).translate(0, 1.3, 0);
-  return [
-    ...hutWalls(),
-    [new ConeGeometry(0.98, 0.8, 9).translate(0, 0.88, 0), STRAW],
-    [pole(0.5), DARK_WOOD],
-    [pole(-0.5), DARK_WOOD],
-  ];
-}
-
-function hutWalls(): Part[] {
-  return [
-    [new CylinderGeometry(0.66, 0.72, 0.55, 9).translate(0, 0.27, 0), HIDE],
-    [new BoxGeometry(0.1, 0.44, 0.36).translate(0.68, 0.22, 0), DARK],
-  ];
-}
-
-function hutFloor(radius: number): BufferGeometry {
-  return new CircleGeometry(radius, 10).rotateX(-Math.PI / 2).translate(0.1, 0.01, 0);
-}
-
-/** Its roof has slid off and leans against it, so that its dark inside shows. */
-function hutWithoutRoof(): Part[] {
-  const roof = new ConeGeometry(0.8, 0.5, 9).rotateZ(0.75).translate(-0.62, 0.42, 0.25);
-  const rafter = (turn: number) =>
-    new CylinderGeometry(0.03, 0.03, 1, 4).rotateZ(1.1).translate(0.1, 0.72, 0).rotateY(turn);
-  return [
-    ...hutWalls(),
-    [new CircleGeometry(0.62, 9).rotateX(-Math.PI / 2).translate(0, 0.555, 0), DARK],
-    [roof, STRAW],
-    [rafter(0.4), DARK_WOOD],
-    [rafter(2.3), DARK_WOOD],
-  ];
-}
-
-function hutRuin(): Part[] {
-  const wall = (start: number, height: number): Part => {
-    const shape = new CylinderGeometry(0.7, 0.72, height, 4, 1, false, start, 1.5);
-    return [shape.translate(0, height / 2, 0), HIDE];
-  };
-  return [
-    [hutFloor(0.8).translate(-0.1, 0.01, 0), DARK],
-    wall(3, 0.3),
-    wall(5.2, 0.18),
-    [new ConeGeometry(0.75, 0.22, 7).rotateZ(0.12).translate(0.35, 0.12, 0.3), STRAW],
-    log(-0.2, 0.1, 1.1, 0.05, 0.6),
-    log(0.1, -0.4, 0.9, 0.05, -0.5),
-  ];
-}
-
-function fire(burns: boolean): Part[] {
-  const { x, z } = campfire;
-  const stones = Array.from({ length: 7 }, (_, i): Part => {
-    const angle = (i * 2 * Math.PI) / 7;
-    const reach = burns ? 0.34 : 0.3 + 0.12 * (i % 3);
-    const at = [x + Math.cos(angle) * reach, 0.05, z + Math.sin(angle) * reach] as const;
-    return [new IcosahedronGeometry(0.11, 0).translate(...at), STONE];
+  const posts = Array.from({ length: POSTS }, (_, i) => {
+    const place = section * POSTS + i + 1;
+    return {
+      z: flank * (GATE + 0.05 + POST_SPACING * place),
+      height: 0.55 + rand(place, flank + 2, 4) * 0.2,
+      lean: (rand(place, flank, 9) - 0.5) * 0.08,
+      wood: place % 3 ? colors.wood : 0x9b6a3d,
+    };
   });
-  if (!burns) return [...stones, [new ConeGeometry(0.26, 0.1, 7).translate(x, 0.05, z), DARK]];
-  return [
-    ...stones,
-    [new ConeGeometry(0.2, 0.55, 5).translate(x, 0.27, z), 0xff8a2a],
-    [new ConeGeometry(0.11, 0.36, 5).translate(x + 0.1, 0.24, z + 0.1), 0xffd84a],
-  ];
+  const middle = posts[1]?.z ?? 0;
+  const half = (POST_SPACING * POSTS) / 2;
+  const whole = () => {
+    const kit = new Kit();
+    for (const [i, { z, height, lean, wood }] of posts.entries()) {
+      kit.log([x, 0, z], [x + lean, height, z + lean], 0.1, wood, { r2: 0.09 });
+      kit.cone([x + lean, height, z + lean], 0.092, 0.2, colors.cut, undefined, 7);
+      if (i === section % POSTS) kit.winding([x, 0.3, z], [x, 0.43, z], 0.12);
+    }
+    const [a, b]: [Triple, Triple] = [
+      [x + 0.1, 0.36, middle - half],
+      [x + 0.1, 0.36, middle + half],
+    ];
+    return kit.log(a, b, 0.04, colors.darkWood, { sides: 5 });
+  };
+  const broken = () => {
+    const kit = new Kit();
+    for (const [i, { z, height, wood }] of posts.entries()) {
+      stump(kit, x, z, 0.1 + 0.12 * rand(i, section, 6), 0.1, wood);
+      if (i !== 1) lying(kit, x + 0.38, z, height, 0.09, rand(i, section, flank + 7) * 2 - 1);
+    }
+    return kit.box([0.06, 0.06, half * 1.8], [x + 0.1, 0.13, middle], colors.darkWood, [
+      0.3 * flank,
+      0,
+      0,
+    ]);
+  };
+  const from = { x: x + 0.25, z: middle - flank * 0.7 };
+  return { x, z: middle, size: 0.5, from, states: [whole, broken] };
 }
 
-function basket(x: number, z: number, fruit: number): Part[] {
-  const spots = [
-    [0, 0.34, 0],
-    [0.11, 0.29, 0.06],
-    [-0.09, 0.29, 0.1],
-    [0.02, 0.29, -0.12],
-  ] as const;
-  return [
-    [new CylinderGeometry(0.23, 0.17, 0.27, 8).translate(x, 0.135, z), HIDE],
-    ...spots.map(([dx, dy, dz]): Part => {
-      return [new IcosahedronGeometry(0.1, 0).translate(x + dx, dy, z + dz), fruit];
-    }),
-  ];
+/** Thick posts with tusks and torches, and a skull and banners on the beam. */
+function gate(stands: boolean): Kit {
+  const kit = new Kit();
+  const x = VILLAGE.near;
+  if (!stands) {
+    stump(kit, x, -GATE, 0.75, 0.14);
+    stump(kit, x, GATE, 0.3, 0.14);
+    // The beam lies beside the road, so that dinos do not walk through it.
+    const beam = { cap: colors.cut };
+    kit.log([x + 0.25, 0.09, -GATE], [x + 2.4, 0.09, -GATE - 0.15], 0.09, colors.darkWood, beam);
+    lying(kit, x + 0.75, GATE + 0.05, 1, 0.12, 0.15);
+    skull(kit, [x + 1.1, 0.16, -GATE + 0.32]);
+    return kit;
+  }
+  for (const side of [-1, 1]) {
+    const z = side * GATE;
+    kit.rock([x, 0.04, z], 0.24, colors.stone, { seed: 4 + side, flat: 0.7, moss: 0.75 });
+    kit.log([x, 0, z], [x, 1.38, z], 0.14, colors.wood, { cap: colors.cut, r2: 0.12, sides: 8 });
+    kit.winding([x, 1.05, z], [x, 1.3, z], 0.155, 4);
+    kit.winding([x, 0.55, z], [x, 0.67, z], 0.155, 2, colors.red);
+    const tusk: Triple[] = [
+      [x - 0.12, 0.5, z],
+      [x - 0.45, 0.65, z * 1.05],
+      [x - 0.5, 1.1, z * 0.97],
+    ];
+    kit.bend(tusk, (t) => 0.07 * (1 - 0.8 * t), colors.bone);
+    kit.log([x, 1.35, z], [x, 1.55, z], 0.035, colors.darkWood);
+    flame(kit, [x, 1.53, z], 0.27);
+    const [paint, hang] = [side > 0 ? colors.red : colors.teal, z * 0.62];
+    kit.box([0.03, 0.26, 0.24], [x + 0.08, 1.02, hang], paint);
+    kit.box([0.034, 0.05, 0.24], [x + 0.08, 0.95, hang], colors.cream);
+  }
+  kit.log([x, 1.2, -1.3], [x, 1.2, 1.3], 0.09, colors.darkWood, { cap: colors.cut });
+  return skull(kit, [x, 1.35, 0]);
 }
 
-function crumbs(x: number, z: number, fruit: number): Part[] {
-  const flat = () => new IcosahedronGeometry(0.1, 0).scale(1, 0.4, 1);
-  return [
-    [flat().translate(x, 0.04, z), fruit],
-    [flat().translate(x + 0.25, 0.04, z + 0.12), fruit],
-  ];
+/** Of a horned dino, looking away from the village. */
+function skull(kit: Kit, [x, y, z]: Triple): Kit {
+  kit.ball([x - 0.06, y, z], 0.2, colors.bone, [1, 0.85, 1]);
+  kit.ball([x - 0.2, y - 0.09, z], 0.13, colors.bone, [1.2, 0.75, 1]);
+  for (const side of [-1, 1]) {
+    kit.ball([x - 0.17, y + 0.05, z + side * 0.1], 0.05, 0x3b2a20, [1, 1, 1], 0);
+    const horn: Triple[] = [
+      [x, y + 0.06, z + side * 0.14],
+      [x, y + 0.15, z + side * 0.32],
+      [x + 0.02, y + 0.36, z + side * 0.34],
+    ];
+    kit.bend(horn, (t) => 0.05 * (1 - 0.85 * t), colors.bone, 5);
+  }
+  return kit;
 }
 
-/** Lying on its side and empty, with one trampled fruit left. */
-function spilledBasket(x: number, z: number, fruit: number): Part[] {
-  const lying = (shape: BufferGeometry) =>
-    shape
-      .rotateZ(-Math.PI / 2)
-      .rotateY(-0.5)
-      .translate(x, 0.2, z);
-  return [
-    [lying(new CylinderGeometry(0.23, 0.17, 0.27, 8)), HIDE],
-    [lying(new CylinderGeometry(0.19, 0.19, 0.01, 8).translate(0, 0.136, 0)), DARK],
-    [new IcosahedronGeometry(0.1, 0).scale(1, 0.4, 1).translate(x + 0.4, 0.04, z + 0.1), fruit],
-  ];
+function flame(kit: Kit, [x, y, z]: Triple, height: number): void {
+  kit.cone([x, y, z], height / 3, height, FLAMES[0], undefined, 5);
+  kit.cone([x + 0.1 * height, y, z + 0.1 * height], height / 5, height * 0.7, FLAMES[1]);
+}
+
+function stump(
+  kit: Kit,
+  x: number,
+  z: number,
+  height: number,
+  r: number,
+  color: number = colors.wood,
+): void {
+  kit.log([x, 0, z], [x + 0.02, height, z], r, color, { cap: colors.cut });
+  kit.cone([x + 0.03, height - 0.02, z], r * 0.5, 0.12, colors.cut, undefined, 4);
+}
+
+/** A post on the ground. `turn` is in radians from the road's direction. */
+function lying(kit: Kit, x: number, z: number, length: number, r: number, turn: number): void {
+  const [c, s] = [(cos(turn) * length) / 2, (sin(turn) * length) / 2];
+  kit.log([x - c, r, z - s], [x + c, r, z + s], r, colors.wood, { cap: colors.cut });
+}
+
+/** The cooking fire, with meat above it. */
+function fire(burns: boolean): Kit {
+  const kit = new Kit();
+  const { x, z } = campfire;
+  for (let i = 0; i < 10; i++) {
+    const reach = burns ? 0.36 : 0.3 + 0.1 * (i % 3);
+    const at: Triple = [x + cos((i / 5) * PI) * reach, 0.05, z + sin((i / 5) * PI) * reach];
+    kit.rock(at, 0.1, i % 2 ? colors.stone : colors.darkStone, { seed: i });
+  }
+  for (let i = 0; i < 4; i++) {
+    const [c, s] = [cos((i * PI) / 2), sin((i * PI) / 2)];
+    const top: Triple = burns ? [x, 0.16, z] : [x - c * 0.1, 0.05, z + s * 0.12];
+    const wood = burns ? colors.darkWood : DARK;
+    kit.log([x + c * 0.25, 0.04, z + s * 0.25], top, 0.045, wood, { sides: 5 });
+  }
+  if (!burns) {
+    kit.disc([x, 0.015, z], 0.3, DARK);
+    kit.log([x - 0.6, 0.03, z + 0.3], [x + 0.3, 0.03, z + 0.65], 0.022, colors.paleWood);
+    return kit.log([x + 0.45, 0.03, z - 0.5], [x + 0.6, 0.03, z + 0.2], 0.03, colors.wood);
+  }
+  kit.cone([x, 0.08, z], 0.17, 0.5, FLAMES[0]);
+  kit.cone([x + 0.09, 0.08, z + 0.06], 0.11, 0.36, FLAMES[1], undefined, 5);
+  kit.cone([x - 0.05, 0.08, z + 0.11], 0.09, 0.28, FLAMES[2], undefined, 5);
+  for (const end of [-1, 1]) {
+    for (const lean of [-0.1, 0.1]) {
+      const foot: Triple = [x + lean, 0, z + end * 0.5];
+      kit.log(foot, [x - lean * 0.6, 0.75, z + end * 0.46], 0.03, colors.wood);
+    }
+  }
+  kit.log([x, 0.68, z - 0.6], [x, 0.68, z + 0.6], 0.022, colors.paleWood);
+  kit.ball([x, 0.68, z], 0.15, 0xa8512f, [0.85, 0.85, 1.3]);
+  kit.log([x, 0.68, z + 0.15], [x, 0.68, z + 0.32], 0.035, colors.bone);
+  return kit.ball([x, 0.68, z + 0.33], 0.05, colors.bone, [1, 1, 1], 0);
+}
+
+function basket(x: number, z: number, fruit: number): Kit {
+  const kit = woven(new Kit(), new Matrix4().setPosition(x, 0, z));
+  for (let i = 0; i < 8; i++) {
+    const [turn, far] = [i * 2.4, 0.045 * i ** 0.6];
+    const at: Triple = [x + cos(turn) * far, 0.36 - i * 0.012, z + sin(turn) * far];
+    kit.ball(at, 0.075, fruit, [1, 1, 1], 0);
+  }
+  return kit;
+}
+
+/** An empty basket, woven in bands. */
+function woven(kit: Kit, place: Matrix4): Kit {
+  const empty = new Kit();
+  for (let i = 0; i < 4; i++) {
+    const [low, r] = [i * 0.065, 0.17 + i * 0.02];
+    const band = { sides: 10, r2: r + 0.015, cap: DARK };
+    empty.log([0, low, 0], [0, low + 0.065, 0], r, i % 2 ? colors.hide : 0xa87c4c, band);
+  }
+  empty.ring([0, 0.27, 0], 0.235, 0.025, colors.rope);
+  return kit.join(empty, place);
+}
+
+function crumbs(x: number, z: number, fruit: number): Kit {
+  return new Kit()
+    .ball([x, 0.03, z], 0.075, fruit, [1, 0.4, 1], 0)
+    .ball([x + 0.25, 0.03, z + 0.12], 0.075, fruit, [1, 0.4, 1], 0)
+    .ball([x + 0.1, 0.05, z - 0.15], 0.06, fruit, [1, 1, 1], 0);
+}
+
+/** Lying on its side and empty, with trampled fruit in front of it. */
+function spilledBasket(x: number, z: number, fruit: number): Kit {
+  const place = new Matrix4().makeRotationY(-0.5).multiply(new Matrix4().makeRotationZ(-PI / 2));
+  const kit = woven(new Kit(), place.setPosition(x - 0.12, 0.21, z - 0.08));
+  return kit.join(crumbs(x + 0.32, z + 0.12, fruit), new Matrix4());
 }
 
 export function villager(clothes: number): Part[] {

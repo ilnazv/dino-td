@@ -68,6 +68,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Tar sprayers are a copper cauldron over a fire that boils over and rains tar
 - Trees of a rainforest around the map: layered crowns with single leaves, palms, tree ferns and a few in blossom
 - Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and two totems between the trees
+- A detailed village: huts with layered straw, a gate with a skull and torches, a sharpened fence and a roast
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -81,14 +82,6 @@ and other numbers are in [game-design.md](game-design.md).
 The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
 new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
 tile of it, on any level.
-
-### 25. A detailed village
-
-- [ ] Huts have layered straw roofs, stone footings and a door with a hide, and each has its own colour.
-- [ ] The gate has a skull, tusks, torches and banners, and the fence is sharpened. Baskets are woven, and meat
-      roasts over the fire.
-- [ ] Everything that breaks today still breaks, in the new style, and is whole again in a new game.
-- [ ] The game does not visibly stutter when something breaks.
 
 ### 26. More to break in the village
 
