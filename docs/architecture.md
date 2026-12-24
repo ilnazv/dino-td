@@ -323,8 +323,9 @@ spending only a share of the money earned, from 50% up. The report gives the sma
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
-shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney` and
-`level.startingLives`. A dino's number is changed on every level, also its reward, which otherwise
+shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney`,
+`level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
+the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, also its reward, which otherwise
 differs between levels.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an

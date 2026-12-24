@@ -34,7 +34,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   a wave starts, the panel turns to the one after it.
 - The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
   play on together. After starting one, the player has to wait three seconds, so that a double click starts only
-  one. In every level compys come first, raptors join from wave 3 and triceratops from wave 5.
+  one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight: with 5, spear
+  throwers alone would win a third of the games on Valley. In every level compys come first, raptors join from
+  wave 3 and triceratops from wave 5.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.

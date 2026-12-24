@@ -2,9 +2,15 @@ import { createRng, type Rng } from '../../src/sim/rng';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { towerStats } from '../../src/sim/stats';
 import type { EnemyDef, LevelDef, TowerDef, WaveDef } from '../../src/sim/types';
-import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  createWorld,
+  earlyStartBonus,
+  stepWorld,
+  type World,
+} from '../../src/sim/world';
 import { forecast, type Placed } from './forecast';
-import type { Result, WaveResult } from './play';
+import { isAlmostOver, type Result, type Start, type WaveResult } from './play';
 import { rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
@@ -71,17 +77,23 @@ const habits: Record<PlayerName, Habits> = {
 };
 
 /** Plays a whole level the way this player would. The same seed gives the same game. */
-export function playAs(name: PlayerName, level: LevelDef, seed: number): Result {
+export function playAs(
+  name: PlayerName,
+  level: LevelDef,
+  seed: number,
+  start: Start = 'when ready',
+): Result {
   const world = createWorld(level, seed);
   const player = habits[name];
   const mind = createMind(level, seed);
   const waves: WaveResult[] = [];
   let earned = world.money;
-  while (isReady(world)) {
+  const goesOn = () => start === 'early' && isAlmostOver(world);
+  while (isReady(world) || goesOn()) {
     if (name === 'expert') planAhead(world, mind);
     else spend(world, player, mind);
     const before = { earned, lives: world.lives };
-    earned += playWave(world, player, mind);
+    earned += earlyStartBonus(world) + playWave(world, player, mind, goesOn);
     waves.push({ earned: before.earned, livesLost: before.lives - world.lives });
   }
   return {
@@ -99,18 +111,18 @@ function createMind(level: LevelDef, seed: number): Mind {
   return { rng, favorite: pick(rng, attackersOf(level)), escaped: [], next: null };
 }
 
-/** Plays one wave to its end and returns the money it paid. */
-function playWave(world: World, player: Habits, mind: Mind): number {
+/** Plays one wave until it ends or the player goes on to the next, and returns the money dinos paid. */
+function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false): number {
   let paid = 0;
   mind.escaped = [];
   applyCommand(world, { type: 'startWave' });
-  while (isInWave(world)) {
+  do {
     if (player.buildsInWaves) spend(world, player, mind);
     for (const event of stepWorld(world)) {
       if (event.type === 'dinoDefeated') paid += event.reward;
       if (event.type === 'dinoEscaped') mind.escaped.push(event.enemy.def);
     }
-  }
+  } while (isInWave(world) && !goesOn());
   return paid;
 }
 
@@ -238,7 +250,9 @@ function promiseOf(world: World): number {
 
 /** The wave that is running, or else the one that is announced. */
 function waveAtHand(world: World): WaveDef {
-  return world.level.waves[isInWave(world) ? world.wave - 1 : world.wave] ?? [];
+  return (
+    world.level.waves[isInWave(world) && !isAlmostOver(world) ? world.wave - 1 : world.wave] ?? []
+  );
 }
 
 const attackersOf = (level: LevelDef) =>

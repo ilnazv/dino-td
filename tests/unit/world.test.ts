@@ -3,7 +3,13 @@ import { compy, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { STEP_SECONDS } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, WaveDef } from '../../src/sim/types';
-import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  createWorld,
+  earlyStartBonus,
+  stepWorld,
+  type World,
+} from '../../src/sim/world';
 
 const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
   { enemy, count, start: 0, interval },
@@ -76,6 +82,27 @@ describe('waves', () => {
     expect(shots).toHaveLength(1);
     applyCommand(world, { type: 'startWave' });
     expect(world.shots).toEqual(shots);
+  });
+
+  it('pay a bonus when started while dinos are left, and only then', () => {
+    const waves = [wave(raptor), wave(raptor), wave(raptor)];
+    const world = createWorld({ ...level(waves), earlyStartBonus: 7 }, 1);
+    const { money } = world;
+    expect(earlyStartBonus(world)).toBe(0);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.money).toBe(money);
+    expect(earlyStartBonus(world)).toBe(7);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.money).toBe(money + 7);
+
+    // Between waves it is not early any more.
+    for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
+    expect(earlyStartBonus(world)).toBe(0);
+    applyCommand(world, { type: 'startWave' });
+    // There is no wave left to start.
+    expect(earlyStartBonus(world)).toBe(0);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.money).toBe(money + 7);
   });
 
   it('can be started while paused, and wait with the others', () => {

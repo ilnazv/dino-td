@@ -1,7 +1,7 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
-import { canStartWave, salePrice, towerAt } from '../sim/world';
+import { canStartWave, earlyStartBonus, salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 import { createIcon, createPicture, type Icon, type Pictures } from './icons';
@@ -42,6 +42,7 @@ export class Hud {
   private readonly wave = getElement('wave', HTMLOutputElement);
   private readonly selected = getElement('selected', HTMLOutputElement);
   private readonly startWave = getElement('start-wave', HTMLButtonElement);
+  private readonly earlyBonus = document.createElement('span');
   private readonly pause = getElement('pause', HTMLButtonElement);
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
   private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
@@ -83,8 +84,7 @@ export class Hud {
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
     this.nextLevel.addEventListener('click', handlers.onNextLevel);
     this.sell.append(createIcon('money'), this.salePrice);
-    setIcon(this.startWave, 'nextWave');
-    setName(this.startWave, 'Start wave', 'Enter');
+    this.startWave.append(createIcon('nextWave'), this.earlyBonus);
     const restartLevel = getElement('restart-level', HTMLButtonElement);
     setIcon(restartLevel, 'restart');
     setName(restartLevel, 'Restart');
@@ -130,6 +130,13 @@ export class Hud {
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
     setText(this.selected, selected ? `${selected.x}, ${selected.y}` : 'none');
+    const bonus = earlyStartBonus(world);
+    setText(this.earlyBonus, bonus > 0 ? `+${bonus}` : '');
+    setName(
+      this.startWave,
+      bonus > 0 ? `Start wave early for ${bonus} money` : 'Start wave',
+      'Enter',
+    );
     setIcon(this.pause, world.paused ? 'resume' : 'pause');
     setName(this.pause, world.paused ? 'Resume' : 'Pause', 'Space');
     setEnabled(this.startWave, canStartWave(world) && waveWait === 0);

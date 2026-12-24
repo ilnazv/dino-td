@@ -213,6 +213,7 @@ button:enabled:active {
   transform-origin: left;
 }
 
+#start-wave,
 #sell {
   display: flex;
   align-items: center;
