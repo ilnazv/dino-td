@@ -1,4 +1,4 @@
-import { BufferAttribute, Mesh } from 'three';
+import { BufferAttribute, type BufferGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { compy, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
@@ -14,7 +14,7 @@ import {
 } from '../../src/render/themes/jungle/jungleLayout';
 import { Raid } from '../../src/render/themes/jungle/raid';
 import { Village } from '../../src/render/themes/jungle/village';
-import { favorites } from '../../src/render/themes/jungle/villageParts';
+import { breakables, favorites, wall } from '../../src/render/themes/jungle/villageParts';
 import type { EnemyDef, MapDef } from '../../src/sim/types';
 import { createWorld, type Enemy } from '../../src/sim/world';
 
@@ -58,6 +58,10 @@ function start(map = valley) {
     return dino;
   };
   const look = () => [...cornersOf(village).array].join();
+  const shapes = () =>
+    (village.model.children[0]?.children ?? []).map((thing) =>
+      [...((thing as Mesh).geometry as BufferGeometry).getAttribute('position').array].join(),
+    );
   const villagers = () =>
     village.model.children[1]?.children.filter(({ visible }) => visible) ?? [];
   const run = (seconds: number) => {
@@ -66,7 +70,7 @@ function start(map = valley) {
       village.update(0.05);
     }
   };
-  return { village, lose, look, villagers, run };
+  return { village, lose, look, shapes, villagers, run };
 }
 
 /** Long enough for any dino to attack its share and leave. */
@@ -103,6 +107,34 @@ describe('village', () => {
     expect(new Set(looks).size).toBe(valleyLevel.startingLives + 1);
     village.reset();
     expect(look()).toBe(looks[0]);
+  });
+
+  it('has plenty to break, and little of it is the fence and the gate', () => {
+    expect(new Set(breakables).size).toBe(breakables.length);
+    expect(breakables.length).toBeGreaterThanOrEqual(30);
+    expect(wall.length).toBeLessThanOrEqual(breakables.length / 4);
+  });
+
+  it('is all in ruins once every life is lost', () => {
+    const { lose, shapes, run } = start();
+    const whole = shapes();
+    for (let life = 0; life < 20; life++) lose(1);
+    run(RAID);
+    expect(whole).toHaveLength(breakables.length);
+    expect(shapes().filter((shape, i) => shape === whole[i])).toEqual([]);
+  });
+
+  it.each([compy, raptor, triceratops])('is damaged all over by a few of the kind $id', (def) => {
+    const { lose, shapes, run } = start();
+    const whole = shapes();
+    for (let lives = 0; lives < 9; lives += def.livesLost) lose(def.livesLost, def);
+    run(RAID);
+    const after = shapes();
+    const broken = breakables.filter((_, i) => after[i] !== whole[i]);
+    expect(broken.length).toBeGreaterThan(8);
+    expect(broken.filter((thing) => wall.includes(thing)).length).toBeLessThan(broken.length / 2);
+    expect(broken.some(({ x }) => x > 6)).toBe(true);
+    expect(broken.some(({ z }) => z > 1) && broken.some(({ z }) => z < -1)).toBe(true);
   });
 
   it('breaks things only when the dino reaches them', () => {

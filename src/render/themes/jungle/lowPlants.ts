@@ -4,6 +4,7 @@ import { rand } from '../../noise';
 import { colors } from '../../towers/kit';
 import { type Foliage, type Species, TO_FRONT, tones } from './foliage';
 import type { LowKind } from './jungleLayout';
+import { totem } from './totem';
 
 const { PI, cos, sin } = Math;
 
@@ -16,7 +17,7 @@ export const lowPlants: Readonly<Record<LowKind, Species>> = {
   mossyRock: { dark: 0.6, grow: mossyRock },
   fallenLog: { dark: 0.6, grow: fallenLog },
   mushrooms: { dark: 0.7, grow: mushrooms },
-  totem: { dark: 0.75, grow: totem },
+  totem: { dark: 0.75, grow: (plant, seed) => totem(plant.solid, 1.7, seed, TO_FRONT) },
 };
 
 /** Broad leaves with a rib, each half in its own tone, around a bright flower. */
@@ -146,29 +147,5 @@ function mushroom(plant: Foliage, [x, y, z]: Triple, size: number, seed: number)
   for (let i = 0; i < 4; i++) {
     const at: Triple = [x + sin(i * 0.8) * r * 0.6, top + r * 0.42, z + cos(i * 0.8) * r * 0.6];
     plant.solid.ball(at, 0.02 * size, 0xfff3dc, [1, 0.6, 1], 0);
-  }
-}
-
-/** A pole of carved faces that look at the camera, with wings at the top. */
-function totem(plant: Foliage, seed: number): void {
-  const kit = plant.solid;
-  const [height, faces] = [1.7, 3];
-  kit.rock([0, 0.03, 0], 0.24, colors.stone, { seed, flat: 0.6, moss: 0.7 });
-  for (let i = 0; i < faces; i++) {
-    const [low, high] = [(height * i) / faces, (height * (i + 1)) / faces - 0.03];
-    const middle = (low + high) / 2;
-    const wood = i % 2 ? 0x9b6a3d : colors.wood;
-    kit.log([0, low, 0], [0, high, 0], 0.15, wood, { sides: 8, cap: colors.cut });
-    const paint = [colors.red, colors.teal, colors.yellow][(i + seed) % 3] ?? colors.red;
-    kit.ring([0, high, 0], 0.15, 0.025, paint);
-    for (const side of [-0.05, 0.05]) {
-      kit.ball([0.115 + side, middle + 0.07, 0.115 - side], 0.042, 0xffffff);
-      kit.ball([0.14 + side, middle + 0.07, 0.14 - side], 0.022, 0x15100f, [1, 1, 1], 0);
-    }
-    kit.box([0.05, 0.045, 0.15], [0.115, middle - 0.06, 0.115], colors.bone, [0, TO_FRONT, 0]);
-  }
-  for (const side of [-0.42, 0.42]) {
-    const tip: Triple = [side, height + 0.12, -side];
-    kit.leaf([0, height - 0.12, 0], tip, [0, 1, 0], 0.2, colors.teal, colors.cream);
   }
 }

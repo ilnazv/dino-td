@@ -334,7 +334,7 @@ const compy = {
   defeats: [backflip(0.42, 0.5), dizzyFaint(0.25), poof],
   halfWidth: 0.17,
   healthBar: { width: 0.5, above: 0.95 },
-  raid: { favorite: 'baskets', carriesOff: true },
+  raid: { favorite: 'food', carriesOff: true },
 } as const;
 
 export const compyLooks: DinoLooks = [

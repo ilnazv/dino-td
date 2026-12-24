@@ -3,23 +3,23 @@ import type { Part } from '../../bake';
 import type { Favorite, Triple } from '../../dinos/look';
 import { rand } from '../../noise';
 import { colors, Kit } from '../../towers/kit';
-import { hut, hutRuin, hutWithoutRoof } from './huts';
-import { VILLAGE } from './jungleLayout';
+import { hut, hutRuin, hutWithBrokenWall, hutWithTornRoof } from './huts';
+import { HUTS, VILLAGE } from './jungleLayout';
+import { DARK, FLAMES, flame, lying, stump } from './rubble';
+import * as things from './villageThings';
 
 const { PI, cos, sin } = Math;
-const DARK = 0x3a281c;
-const FLAMES = [0xff8a2a, 0xffd84a, 0xff6a2a] as const;
 
 /** Tiles between the middle of the road and each side of the gate. */
 const GATE = 0.95;
 const POSTS = 3;
 const POST_SPACING = 0.24;
-/** Tiles from the end of the path, tiles aside, size, which way the door faces in radians, and its paint. */
+/** Which way each hut's door faces, in radians, and its paint. */
 const huts = [
-  [4.3, -2.5, 1.1, -0.5, colors.red],
-  [7, -2.3, 1.25, -0.8, colors.teal],
-  [4.4, 2.6, 0.95, 0.9, colors.orange],
-  [7.1, 2.7, 1.1, 0.5, 0x7a5aa8],
+  [-0.5, colors.red],
+  [-0.8, colors.teal],
+  [0.9, colors.orange],
+  [0.5, 0x7a5aa8],
 ] as const;
 const baskets = [
   [3.1, -1.35, 0xd9482f],
@@ -33,18 +33,22 @@ export interface Breakable {
   readonly z: number;
   /** Tiles that the dust covers when it breaks. */
   readonly size: number;
-  /** Its shapes: whole first, and then after each time it is broken. */
-  readonly states: readonly (() => Kit)[];
+  /**
+   * Its shapes: whole first, and then after each time it is broken. `front` is the turn that faces the
+   * camera, in radians from +z.
+   */
+  readonly states: readonly ((front: number) => Kit)[];
   /** Where a dino stands to attack it. */
   readonly from: { readonly x: number; readonly z: number };
   /** What a small dino carries off, which leaves only `crumbs` behind. */
   readonly loot?: { readonly load: () => Kit; readonly crumbs: () => Kit };
 }
 
-const allHuts = huts.map(([x, z, size, turn, paint], i): Breakable => {
+const allHuts = HUTS.map(([x, z, size], i): Breakable => {
+  const [turn, paint] = huts[i] ?? huts[0];
   const place = new Matrix4().makeRotationY(turn).scale(new Vector3(size, size, size));
   place.setPosition(x, 0, z);
-  const states = [hut, hutWithoutRoof, hutRuin].map(
+  const states = [hut, hutWithTornRoof, hutWithBrokenWall, hutRuin].map(
     (build) => () => new Kit().join(build(i + 1, paint), place),
   );
   const from = { x, z: Math.sign(z) * (Math.abs(z) - size * 0.75 - 0.75) };
@@ -56,6 +60,7 @@ const campfire: Breakable = {
   size: 0.5,
   from: { x: 5.1, z: 0.1 },
   states: [() => fire(true), () => fire(false)],
+  loot: { load: () => meat(new Kit(), [0, 0, 0]), crumbs: () => fire(false) },
 };
 
 const allBaskets = baskets.map(
@@ -68,24 +73,88 @@ const allBaskets = baskets.map(
     loot: { load: () => basket(0, 0, fruit), crumbs: () => crumbs(x, z, fruit) },
   }),
 );
-const wall: readonly Breakable[] = [
-  ...[0, 1, 2].flatMap((section) => [fenceSection(section, 1), fenceSection(section, -1)]),
-  {
-    x: VILLAGE.near,
-    z: 0,
-    size: 0.9,
-    from: { x: VILLAGE.near - 0.5, z: 0 },
-    states: [() => gate(true), () => gate(false)],
-  },
-];
-
-/** Everything that can break, in the order that dinos choose it once their favorites are gone. */
-export const breakables: readonly Breakable[] = [...allBaskets, ...wall, ...allHuts, campfire];
-export const favorites: Readonly<Record<Favorite, readonly Breakable[]>> = {
-  baskets: allBaskets,
-  wall,
-  huts: allHuts,
+const fence = [0, 1, 2].flatMap((section) => [fenceSection(section, 1), fenceSection(section, -1)]);
+const theGate: Breakable = {
+  x: VILLAGE.near,
+  z: 0,
+  size: 0.9,
+  from: { x: VILLAGE.near - 0.5, z: 0 },
+  states: [() => gate(true), () => gate(false)],
 };
+
+/** Something small that stands at a spot, whole and broken, turned by some radians. */
+function thing(
+  x: number,
+  z: number,
+  size: number,
+  [whole, broken]: readonly [(front: number) => Kit, () => Kit],
+  turn = 0,
+): Breakable {
+  const place = new Matrix4().makeRotationY(turn).setPosition(x, 0, z);
+  const states = [whole, broken].map(
+    (build) => (front: number) => new Kit().join(build(front - turn), place),
+  );
+  const from = { x, z: Math.sign(z) * Math.max(0.1, Math.abs(z) - 0.75) };
+  return { x, z, size, from, states };
+}
+
+const fish: Breakable = {
+  ...thing(5.65, -2.95, 0.6, [things.fishRack, things.brokenRack]),
+  loot: {
+    load: things.fish,
+    crumbs: () => new Kit().join(things.emptyRack(), new Matrix4().setPosition(5.65, 0, -2.95)),
+  },
+};
+const jars = (
+  [
+    [5.45, -1.75, 1],
+    [5.85, -1.95, 2],
+    [5.7, 2.05, 3],
+  ] as const
+).map(([x, z, seed]) => thing(x, z, 0.35, [() => things.jar(seed), () => things.shards(seed)]));
+const hides = thing(5.75, 3.05, 0.6, [things.hideRack, things.fallenHides]);
+const weapons = thing(4.75, -1.05, 0.5, [things.weaponRack, things.scatteredWeapons]);
+const benches = [
+  thing(4.42, 0.98, 0.4, [things.bench, things.brokenBench], 0.15),
+  thing(5.8, 0.98, 0.4, [things.bench, things.brokenBench], -0.15),
+];
+const totems = [
+  thing(2.98, -3.1, 0.5, [
+    (front) => things.totem(1.3, 1, front),
+    () => things.fallenTotem(1.3, 1),
+  ]),
+  thing(2.98, 3.1, 0.5, [(front) => things.totem(1.3, 2, front), () => things.fallenTotem(1.3, 2)]),
+  thing(8.3, -0.95, 0.5, [
+    (front) => things.totem(1.5, 3, front),
+    () => things.fallenTotem(1.5, 3),
+  ]),
+];
+const torches = [
+  thing(3.95, -0.72, 0.35, [things.torch, things.fallenTorch]),
+  thing(3.8, 0.75, 0.35, [things.torch, things.fallenTorch]),
+  thing(7.7, 0.75, 0.35, [things.torch, things.fallenTorch]),
+];
+const cart = thing(6.75, 1.05, 0.6, [things.cart, things.brokenCart], 0.2);
+const storehouse = thing(8.75, -2.1, 0.9, [things.storehouse, things.fallenStorehouse], -0.4);
+
+/** What keeps dinos out. */
+export const wall: readonly Breakable[] = [...fence, theGate];
+/** What each kind of dino goes for, in the order in which it takes things that are equally whole. */
+export const favorites: Readonly<Record<Favorite, readonly Breakable[]>> = {
+  food: takeTurns(allBaskets, [campfire, fish], jars),
+  posts: takeTurns(fence, [weapons, theGate, hides], totems, torches, benches),
+  homes: takeTurns(allHuts, [cart, storehouse]),
+};
+/** Everything that can break. The kinds take turns, so that no part of the village falls first. */
+export const breakables = takeTurns(...Object.values(favorites));
+
+/** One from each list, then the next one from each, until all are used up. */
+function takeTurns<Item>(...lists: readonly (readonly Item[])[]): Item[] {
+  const longest = Math.max(...lists.map(({ length }) => length));
+  return Array.from({ length: longest }, (_, i) =>
+    lists.flatMap((list) => list.slice(i, i + 1)),
+  ).flat();
+}
 
 /** A few sharpened posts and their rail. Sections count from the gate, to the side of `flank`. */
 function fenceSection(section: number, flank: 1 | -1): Breakable {
@@ -182,29 +251,6 @@ function skull(kit: Kit, [x, y, z]: Triple): Kit {
   return kit;
 }
 
-function flame(kit: Kit, [x, y, z]: Triple, height: number): void {
-  kit.cone([x, y, z], height / 3, height, FLAMES[0], undefined, 5);
-  kit.cone([x + 0.1 * height, y, z + 0.1 * height], height / 5, height * 0.7, FLAMES[1]);
-}
-
-function stump(
-  kit: Kit,
-  x: number,
-  z: number,
-  height: number,
-  r: number,
-  color: number = colors.wood,
-): void {
-  kit.log([x, 0, z], [x + 0.02, height, z], r, color, { cap: colors.cut });
-  kit.cone([x + 0.03, height - 0.02, z], r * 0.5, 0.12, colors.cut, undefined, 4);
-}
-
-/** A post on the ground. `turn` is in radians from the road's direction. */
-function lying(kit: Kit, x: number, z: number, length: number, r: number, turn: number): void {
-  const [c, s] = [(cos(turn) * length) / 2, (sin(turn) * length) / 2];
-  kit.log([x - c, r, z - s], [x + c, r, z + s], r, colors.wood, { cap: colors.cut });
-}
-
 /** The cooking fire, with meat above it. */
 function fire(burns: boolean): Kit {
   const kit = new Kit();
@@ -235,9 +281,13 @@ function fire(burns: boolean): Kit {
     }
   }
   kit.log([x, 0.68, z - 0.6], [x, 0.68, z + 0.6], 0.022, colors.paleWood);
-  kit.ball([x, 0.68, z], 0.15, 0xa8512f, [0.85, 0.85, 1.3]);
-  kit.log([x, 0.68, z + 0.15], [x, 0.68, z + 0.32], 0.035, colors.bone);
-  return kit.ball([x, 0.68, z + 0.33], 0.05, colors.bone, [1, 1, 1], 0);
+  return meat(kit, [x, 0.68, z]);
+}
+
+function meat(kit: Kit, [x, y, z]: Triple): Kit {
+  kit.ball([x, y, z], 0.15, 0xa8512f, [0.85, 0.85, 1.3]);
+  kit.log([x, y, z + 0.15], [x, y, z + 0.32], 0.035, colors.bone);
+  return kit.ball([x, y, z + 0.33], 0.05, colors.bone, [1, 1, 1], 0);
 }
 
 function basket(x: number, z: number, fruit: number): Kit {

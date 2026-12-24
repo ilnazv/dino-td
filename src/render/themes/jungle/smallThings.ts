@@ -16,7 +16,7 @@ import { Blocks } from '../../blocks';
 import { rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import type { DirtRoad } from './dirtRoad';
-import { playableArea, tilesOutside } from './jungleLayout';
+import { inHut, playableArea, tilesOutside } from './jungleLayout';
 
 export type SmallThing =
   'tuft' | 'pebble' | 'fern' | 'leaf' | 'daisy' | 'bloom' | 'clover' | 'twig' | 'mushroom' | 'bone';
@@ -96,7 +96,7 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
         const x = left - far + chance(1) * width;
         const z = top - far + chance(2) * height;
         const out = tilesOutside(map, x, z);
-        if (out < near || out > far || road.edge(x, z) < 0.15) continue;
+        if (out < near || out > far || road.edge(x, z) < 0.15 || inHut(map, x, z)) continue;
         const size = (0.8 + chance(4) * 0.6) * scale;
         const color = colors[Math.floor(chance(6) * colors.length)];
         blocks.add(shape, {

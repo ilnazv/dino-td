@@ -19,9 +19,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The player starts with 250 money and 20 lives.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
-- The village shows the lives lost: each one breaks one more thing, which stays broken until a new game. Small
-  dinos carry off food baskets, raptors smash the fence and gate, and triceratops ram the huts. When their
-  favorites are gone, they take what is left. The villagers hide in the jungle meanwhile.
+- The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
+  dinos go for food and carry it off, raptors for the fence, gate, racks, totems and torches, and triceratops
+  for the huts, the cart and the storehouse. When their favorites are gone, they take what is left. The villagers
+  hide in the jungle meanwhile.
 - Towers hurt a dino when their shot reaches it, not when they fire. A shot still counts if its tower has
   been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.

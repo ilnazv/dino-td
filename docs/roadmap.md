@@ -69,6 +69,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Trees of a rainforest around the map: layered crowns with single leaves, palms, tree ferns and a few in blossom
 - Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and two totems between the trees
 - A detailed village: huts with layered straw, a gate with a skull and torches, a sharpened fence and a roast
+- Over 30 things to break in the village, from jars and a cart to totems, and huts that fall in three steps
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -82,17 +83,6 @@ and other numbers are in [game-design.md](game-design.md).
 The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
 new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
 tile of it, on any level.
-
-### 26. More to break in the village
-
-- [ ] At least 30 things can break instead of 16, and at most a quarter of them are the fence and the gate.
-- [ ] New ones stand between the huts: a fish rack, drying hides, clay jars, a meat spit, a weapon rack, log benches,
-      totems, torches, a cart and a storehouse on stilts.
-- [ ] Huts break in three steps instead of two: the roof tears, a wall falls in, and then only ruins are left.
-- [ ] Small dinos go for all food, raptors for the gate, racks, totems and torches as well as the fence, and
-      triceratops for the huts, the cart and the storehouse.
-- [ ] Each life lost breaks at least one thing, damage spreads over the village instead of finishing the fence
-      first, and all is in ruins when the game is lost.
 
 ### 27. Villagers panic and hide
 
