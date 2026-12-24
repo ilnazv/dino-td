@@ -219,7 +219,8 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   });
   await startGame(page);
   const speed = (name: string) => page.getByRole('button', { name, exact: true });
-  const start = page.locator('#start-wave');
+  // Only a running wave can be paused.
+  const pause = page.locator('#pause');
   await expect(speed('x1')).toHaveAttribute('aria-pressed', 'true');
 
   // Nothing stops the first wave, which takes between 9 and 18 seconds to walk through.
@@ -229,8 +230,9 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   // Clicking it left the keyboard to the game.
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await expect(pause).toBeEnabled();
   await page.clock.runFor(6_500);
-  await expect(start).toBeEnabled();
+  await expect(pause).toBeDisabled();
 
   // A new game keeps the speed.
   await page.getByRole('button', { name: 'Restart' }).click();
@@ -240,6 +242,34 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.clock.runFor(6_500);
+  await expect(pause).toBeEnabled();
+});
+
+test('the next wave can be started early, but not by a double click', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 200);
+  });
+  await startGame(page);
+  const start = page.locator('#start-wave');
+  const wave = page.locator('#wave');
+  // The wait is in real time, so a faster game does not shorten it.
+  await page.getByRole('button', { name: 'x3' }).click();
+
+  await start.dblclick();
+  await expect(wave).toHaveText('1 / 10');
+  await expect(start).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(1_500);
+  await page.keyboard.press('Enter');
+  await expect(wave).toHaveText('1 / 10');
+
+  await page.clock.runFor(2_000);
+  await expect(start).toBeEnabled();
+  await expect(page.locator('#pause')).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(wave).toHaveText('2 / 10');
   await expect(start).toBeDisabled();
 });
 

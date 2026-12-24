@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { startGame } from './helpers/game';
 
-test('each wave is announced until it starts', async ({ page }) => {
+test('each wave is announced until it starts, also while another runs', async ({ page }) => {
   // Run time forward instead of watching the wave, drawing only five times per game second.
   await page.clock.install();
   await page.addInitScript(() => {
@@ -25,8 +25,6 @@ test('each wave is announced until it starts', async ({ page }) => {
   expect(tip).toContain('Armor: taken off every hit');
 
   await page.keyboard.press('Enter');
-  await expect(announcement).toBeHidden();
-  await page.clock.runFor(20_000);
   await expect(announcement).toContainText('Next: wave 2');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('× 12');

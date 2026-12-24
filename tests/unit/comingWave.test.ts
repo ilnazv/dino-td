@@ -28,15 +28,17 @@ describe('the coming wave', () => {
     ]);
   });
 
-  it('is the next one after each wave, and nothing while one runs or after the last', () => {
+  it('is the next one from the start of each wave, and nothing from the start of the last', () => {
     const world = worldWith([group(compy, 1)], [group(raptor, 2)]);
     const playWave = () => {
-      applyCommand(world, { type: 'startWave' });
-      expect(comingWave(world)).toBeNull();
       while (world.status === 'wave') stepWorld(world);
     };
+    applyCommand(world, { type: 'startWave' });
+    expect(comingWave(world)).toEqual([{ def: raptor, count: 2 }]);
     playWave();
     expect(comingWave(world)).toEqual([{ def: raptor, count: 2 }]);
+    applyCommand(world, { type: 'startWave' });
+    expect(comingWave(world)).toBeNull();
     playWave();
     expect(world.status).toBe('won');
     expect(comingWave(world)).toBeNull();

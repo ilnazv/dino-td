@@ -25,7 +25,10 @@ type Happening =
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
   | { type: 'waveStarted'; wave: number }
-  /** Also when the game is won or lost with it. */
+  /**
+   * No dino is left, or the game is lost. `wave` is the latest one started. One that was still running when
+   * the next was started ends together with it.
+   */
   | { type: 'waveEnded'; wave: number };
 
 /** Something that happened in the game. The world does not keep these: whoever causes them gets them. */

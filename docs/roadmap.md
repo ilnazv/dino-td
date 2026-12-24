@@ -76,6 +76,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Buttons run the game at normal, double or triple speed
 - Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
+- The next wave can be started while others are still running, three seconds after the last one at the earliest
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -85,15 +86,6 @@ and other numbers are in [game-design.md](game-design.md).
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
 ## Next: faster and tidier play
-
-### 26. Start the next wave early
-
-- [ ] The next wave can be started while dinos of earlier waves are still coming or walking, and all of them
-      play on together.
-- [ ] After a wave is started, the button and Enter do nothing for 3 real seconds, at any game speed. The button
-      shows the wait.
-- [ ] The next wave stays announced while a wave runs, until the last one has started.
-- [ ] The game is won only when every wave has been started and no dino is left.
 
 ### 27. A bonus for starting early
 

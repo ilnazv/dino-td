@@ -30,10 +30,12 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.
 - Defeated dinos pay money, how much depends on the level. Escaped dinos cost lives.
 - Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
-  lost if they get through, and reward. It shows pictures and icons, and pointing at one says what it means. It closes when the wave starts.
-- The player starts each wave when ready. In every level compys come first, raptors join from wave 3 and
-  triceratops from wave 5.
-- The player wins by surviving every wave and loses when lives run out.
+  lost if they get through, and reward. It shows pictures and icons, and pointing at one says what it means. When
+  a wave starts, the panel turns to the one after it.
+- The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
+  play on together. After starting one, the player has to wait three seconds, so that a double click starts only
+  one. In every level compys come first, raptors join from wave 3 and triceratops from wave 5.
+- The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.

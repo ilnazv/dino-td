@@ -112,7 +112,9 @@ fast-forward the game.
 
 The player can run the game at two or three times its speed. `main.ts` keeps the chosen speed and multiplies the
 frame's time by it, for the session and the renderer alike. The steps stay the same, only more of them fit in a
-frame, so a game goes the same at any speed. Moving the camera uses real time.
+frame, so a game goes the same at any speed. Moving the camera uses real time, and so does the wait after
+starting a wave. That wait only guards against double clicks, so it is in `main.ts` and not a rule: the
+simulation lets the next wave start at any moment, and simulated games do not have to wait.
 
 Sessions share nothing that changes, so to run a second game in the background, make another
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not

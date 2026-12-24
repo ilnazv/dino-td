@@ -59,11 +59,11 @@ export interface Shot {
 
 export interface Spawn {
   readonly def: EnemyDef;
-  /** Steps after the wave began. */
+  /** The `waveStep` at which it comes. */
   readonly step: number;
 }
 
-/** `ready` means waiting for the player to start the next wave. */
+/** `ready` means that no dino is left and the player has to start the next wave. */
 export type GameStatus = 'ready' | 'wave' | 'won' | 'lost';
 
 export interface World {
@@ -77,10 +77,11 @@ export interface World {
   paused: boolean;
   money: number;
   lives: number;
-  /** Waves started so far, so also the number of the current or latest wave. */
+  /** Waves started so far, so also the number of the latest wave. */
   wave: number;
+  /** Steps since a wave was last started with no other running. */
   waveStep: number;
-  /** Enemies of this wave still to come, soonest first. */
+  /** Enemies of the running waves still to come, soonest first. */
   spawns: Spawn[];
   enemies: Enemy[];
   nextEnemyId: number;
@@ -121,6 +122,12 @@ export function createWorld(level: LevelDef, seed: number): World {
 /** Whether stepping the world changes anything. */
 export function isRunning(world: WorldView): boolean {
   return world.status === 'wave' && !world.paused;
+}
+
+/** Whether there is a next wave and it can be started, which is also possible while others are running. */
+export function canStartWave(world: WorldView): boolean {
+  const isOver = world.status === 'won' || world.status === 'lost';
+  return !isOver && world.wave < world.level.waves.length;
 }
 
 /** The tower standing on this tile, if any. */
@@ -202,20 +209,22 @@ export function stepWorld(world: World): readonly GameEvent[] {
 
 function startWave(world: World, events: GameEvent[]): void {
   const wave = world.level.waves[world.wave];
-  if (world.status !== 'ready' || !wave) return;
-  world.status = 'wave';
-  // Those still flying when the last wave ended have stood still since. They must not land in this one.
-  world.shots = [];
+  if (!wave || !canStartWave(world)) return;
+  if (world.status === 'ready') {
+    world.status = 'wave';
+    // Those still flying when the last wave ended have stood still since. They must not land in this one.
+    world.shots = [];
+    world.waveStep = 0;
+  }
   world.wave++;
-  world.waveStep = 0;
-  world.spawns = wave
-    .flatMap((group) =>
-      Array.from({ length: group.count }, (_, i) => ({
-        def: group.enemy,
-        step: toSteps(group.start + i * group.interval),
-      })),
-    )
-    .sort((a, b) => a.step - b.step);
+  const coming = wave.flatMap((group) =>
+    Array.from({ length: group.count }, (_, i) => ({
+      def: group.enemy,
+      step: world.waveStep + toSteps(group.start + i * group.interval),
+    })),
+  );
+  // Joins the dinos of a wave that is still running.
+  world.spawns = [...world.spawns, ...coming].sort((a, b) => a.step - b.step);
   events.push({ type: 'waveStarted', wave: world.wave });
 }
 
