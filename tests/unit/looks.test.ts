@@ -42,7 +42,7 @@ describe('a dino without a look', () => {
       stepWorld(world);
       herd.update(world, 1, FRAME);
       effects.update(FRAME);
-      village.update(FRAME);
+      village.update(FRAME, Number.POSITIVE_INFINITY);
     };
     return { world, herd, effects, run };
   }

@@ -70,6 +70,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and two totems between the trees
 - A detailed village: huts with layered straw, a gate with a skull and torches, a sharpened fence and a roast
 - Over 30 things to break in the village, from jars and a cart to totems, and huts that fall in three steps
+- Villagers go about their day, panic when a dino comes near, and hide in huts, behind the storehouse and in the jungle
+- What the world around the map looks like, and two more worlds for later, are in
+  [plans/around-the-map.md](plans/around-the-map.md)
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -77,21 +80,6 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: a rainforest around the map
-
-The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
-new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
-tile of it, on any level.
-
-### 27. Villagers panic and hide
-
-- [ ] At least six villagers, who look like the hunter on the spear thrower, cook, carry and talk while it is calm.
-- [ ] When a dino comes within a few tiles of the village, they jump, throw up their arms and run, before it reaches
-      the gate.
-- [ ] Some run into the jungle, and others hide in huts and behind the storehouse and peek out.
-- [ ] When a dino breaks a hiding place, whoever is in it runs on to the jungle. Nobody is hurt.
-- [ ] They come back carefully once no dino is near, and stay away from ruins until a new game.
 
 ## Next: automatic balancing
 

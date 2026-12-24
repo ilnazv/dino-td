@@ -176,7 +176,7 @@ export class GameView implements Renderer {
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
     this.effects.update(seconds);
-    this.roadEnd.update(seconds);
+    this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
     this.renderer.render(this.scene, this.camera);
   }

@@ -1,5 +1,4 @@
-import { CylinderGeometry, IcosahedronGeometry, Matrix4, Vector3 } from 'three';
-import type { Part } from '../../bake';
+import { Matrix4, Vector3 } from 'three';
 import type { Favorite, Triple } from '../../dinos/look';
 import { rand } from '../../noise';
 import { colors, Kit } from '../../towers/kit';
@@ -44,7 +43,8 @@ export interface Breakable {
   readonly loot?: { readonly load: () => Kit; readonly crumbs: () => Kit };
 }
 
-const allHuts = HUTS.map(([x, z, size], i): Breakable => {
+/** In the order of `HUTS`. */
+export const allHuts = HUTS.map(([x, z, size], i): Breakable => {
   const [turn, paint] = huts[i] ?? huts[0];
   const place = new Matrix4().makeRotationY(turn).scale(new Vector3(size, size, size));
   place.setPosition(x, 0, z);
@@ -135,7 +135,13 @@ const torches = [
   thing(7.7, 0.75, 0.35, [things.torch, things.fallenTorch]),
 ];
 const cart = thing(6.75, 1.05, 0.6, [things.cart, things.brokenCart], 0.2);
-const storehouse = thing(8.75, -2.1, 0.9, [things.storehouse, things.fallenStorehouse], -0.4);
+export const storehouse = thing(
+  8.75,
+  -2.1,
+  0.9,
+  [things.storehouse, things.fallenStorehouse],
+  -0.4,
+);
 
 /** What keeps dinos out. */
 export const wall: readonly Breakable[] = [...fence, theGate];
@@ -290,7 +296,7 @@ function meat(kit: Kit, [x, y, z]: Triple): Kit {
   return kit.ball([x, y, z + 0.33], 0.05, colors.bone, [1, 1, 1], 0);
 }
 
-function basket(x: number, z: number, fruit: number): Kit {
+export function basket(x: number, z: number, fruit: number): Kit {
   const kit = woven(new Kit(), new Matrix4().setPosition(x, 0, z));
   for (let i = 0; i < 8; i++) {
     const [turn, far] = [i * 2.4, 0.045 * i ** 0.6];
@@ -324,12 +330,4 @@ function spilledBasket(x: number, z: number, fruit: number): Kit {
   const place = new Matrix4().makeRotationY(-0.5).multiply(new Matrix4().makeRotationZ(-PI / 2));
   const kit = woven(new Kit(), place.setPosition(x - 0.12, 0.21, z - 0.08));
   return kit.join(crumbs(x + 0.32, z + 0.12, fruit), new Matrix4());
-}
-
-export function villager(clothes: number): Part[] {
-  return [
-    [new CylinderGeometry(0.09, 0.16, 0.36, 6).translate(0, 0.18, 0), clothes],
-    [new IcosahedronGeometry(0.12, 1).translate(0, 0.46, 0), 0xc98d62],
-    [new IcosahedronGeometry(0.115, 0).translate(-0.03, 0.53, -0.03), DARK],
-  ];
 }
