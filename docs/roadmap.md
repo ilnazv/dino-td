@@ -66,6 +66,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Spear throwers are a hunter on a wooden lookout, who throws flint spears with the whole body
 - Catapults are log mangonels from the village that throw mossy boulders, which leave a dent
 - Tar sprayers are a copper cauldron over a fire that boils over and rains tar
+- Trees of a rainforest around the map: layered crowns with single leaves, palms, tree ferns and a few in blossom
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -79,14 +80,6 @@ and other numbers are in [game-design.md](game-design.md).
 The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
 new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
 tile of it, on any level.
-
-### 23. Rainforest trees
-
-- [ ] On all five levels, layered trees with single leaves, tall trees, palms and tree ferns replace the round
-      ones. A few are golden or in pink blossom.
-- [ ] Trees of one kind differ from each other, and a level looks the same each time it opens.
-- [ ] Dinos still walk out from under trees.
-- [ ] Without a graphics card, a frame on Valley takes at most 55 ms on the computer where it takes 42 ms today.
 
 ### 24. Rainforest floor
 

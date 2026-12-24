@@ -1,37 +1,27 @@
 import {
   type BufferGeometry,
+  Color,
   ConeGeometry,
-  CylinderGeometry,
   Group,
   IcosahedronGeometry,
   Vector3,
 } from 'three';
 import type { MapDef } from '../../../sim/types';
-import { bake, type Part } from '../../bake';
+import { bake, type Facets, type Part } from '../../bake';
 import { Blocks } from '../../blocks';
+import { rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
 import { createJungleFloor, FLOOR } from './jungleFloor';
-import { type PlantKind, plantJungle } from './jungleLayout';
+import { type LowKind, plantJungle, type TreeKind } from './jungleLayout';
 import { createUndergrowth } from './smallThings';
+import { treeShape } from './trees';
 
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
 export const floorColor = bakeLight(FLOOR, new Vector3(0, 1, 0));
 
-/** Plants 1 high whose leaves reach 1 from the middle. */
-const shapes: Record<PlantKind, readonly Part[]> = {
-  broad: [
-    [trunk(0.6, 0.12), 0x6e4e32],
-    [leafBall(0.78, 0, 0.72, 0, 0.27, 1), 0x3f8a3a],
-    [leafBall(0.52, 0.44, 0.58, 0.3, 0.17), 0x4f9a40],
-    [leafBall(0.46, -0.4, 0.6, 0.36, 0.16), 0x357a36],
-  ],
-  tall: [
-    [trunk(0.8, 0.1), 0x7a5a3a],
-    [leafBall(0.75, 0, 0.84, 0, 0.16, 1), 0x5aa045],
-    [leafBall(0.55, 0.2, 0.66, 0.15, 0.12), 0x46893c],
-  ],
-  palm: [[trunk(0.85, 0.09), 0x9a7448], ...leaves(7, 0.86, 0.35, 0x6cb04a)],
+/** Low plants 1 high whose leaves reach 1 from the middle. */
+const lowPlants: Record<LowKind, readonly Part[]> = {
   bush: [
     [leafBall(0.8, 0, 0.45, 0, 0.55), 0x4a8f3c],
     [leafBall(0.5, 0.5, 0.3, 0.3, 0.35), 0x5ba447],
@@ -40,27 +30,28 @@ const shapes: Record<PlantKind, readonly Part[]> = {
   rock: [[new IcosahedronGeometry(1, 0).scale(1, 0.8, 0.8).rotateY(0.6), 0x8b8a7e]],
 };
 
-const plantKinds = Object.keys(shapes) as PlantKind[];
+/** Plants are a little warmer or cooler than each other, by at most this share. */
+const WARMTH = 0.06;
 
 /** The jungle around a map, with a road leading into it from both ends of the path. */
 export function createJungle(map: MapDef): Group {
   const jungle = new Group();
-  const baked = new Map(plantKinds.map((kind) => [kind, bake(shapes[kind])]));
+  const baked = new Map<string, Facets>(
+    Object.entries(lowPlants).map(([kind, parts]) => [kind, bake(parts)]),
+  );
   const blocks = new Blocks();
   // Plants nearest the camera come first, so that what they hide is skipped quickly.
   const plants = plantJungle(map).sort((a, b) => b.x + b.z - a.x - a.z);
-  for (const { kind, x, z, height, radius, shade } of plants) {
-    const plant = baked.get(kind);
-    if (plant) blocks.add(plant, { x, z, width: radius, height, tint: shade });
+  for (const { kind, x, z, height, radius, shade, choice } of plants) {
+    const shape = baked.get(kind) ?? treeShape(kind as TreeKind, choice);
+    const warm = 1 + (rand(x, z, 3) * 2 - 1) * WARMTH;
+    const tint = new Color(shade * warm, shade, shade / warm);
+    blocks.add(shape, { x, z, width: radius, height, tint });
   }
   jungle.add(...blocks.build());
 
   const floor = createJungleFloor(map, plants);
   return jungle.add(floor, createUndergrowth(map, dirtRoad(map)));
-}
-
-function trunk(height: number, radius: number): BufferGeometry {
-  return new CylinderGeometry(radius * 0.7, radius, height, 5).translate(0, height / 2, 0);
 }
 
 function leafBall(
