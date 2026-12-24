@@ -385,7 +385,7 @@ const raptor = {
   defeats: [skid(0.33), dizzyFaint(0.31), topple(0.4)],
   halfWidth: 0.2,
   healthBar: { width: 0.75, above: 1.4 },
-  raid: { favorite: 'wall', carriesOff: false },
+  raid: { favorite: 'posts', carriesOff: false },
 } as const;
 
 export const raptorLooks: DinoLooks = [

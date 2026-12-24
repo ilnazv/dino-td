@@ -2,9 +2,9 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Triple } from '../../dinos/look';
 import { rand } from '../../noise';
 import { colors, Kit } from '../../towers/kit';
+import { DARK } from './rubble';
 
 const { PI, cos, sin } = Math;
-const DARK = 0x3a281c;
 const INSIDE = 0x7a5638;
 const EAVES = 0.58;
 const SIDES = 16;
@@ -21,6 +21,11 @@ const layers = [
 export function hut(seed: number, paint: number): Kit {
   const kit = walls(paint, seed);
   thatch(kit, seed);
+  return ridge(kit);
+}
+
+/** What holds the straw together at the top. */
+function ridge(kit: Kit): Kit {
   kit.ring([0, 1.33, 0], 0.1, 0.03, colors.rope);
   for (const [x, z] of [
     [0.2, 0.1],
@@ -33,9 +38,38 @@ export function hut(seed: number, paint: number): Kit {
   return kit;
 }
 
-/** Its roof has slid off and leans against it, so that its dark inside shows. */
-export function hutWithoutRoof(seed: number, paint: number): Kit {
-  const kit = walls(paint, seed).disc([0, EAVES - 0.03, 0], 0.63, DARK, SIDES);
+/** Straw is missing on two sides, so that rafters and the dark inside show. */
+export function hutWithTornRoof(seed: number, paint: number): Kit {
+  const kit = walls(paint, seed);
+  const torn = (straw: number, layer: number) =>
+    (straw + seed * 5 + layer * 2) % 9 < (layer === 2 ? 2 : 4) - rand(straw, layer, seed) * 1.4;
+  thatch(kit, seed, torn);
+  // Under the straw.
+  kit.cone([0, 0.5, 0], 0.9, 0.8, DARK, undefined, SIDES);
+  for (let i = 0; i < 10; i++) {
+    const [c, s] = [cos((i / 5) * PI), sin((i / 5) * PI)];
+    kit.log([c * 0.95, 0.5, s * 0.95], [0, 1.33, 0], 0.025, colors.wood, { sides: 4 });
+  }
+  for (let i = 0; i < 6; i++) {
+    const turn = i * 1.05 + seed;
+    const far = 1.02 + rand(i, 8, seed) * 0.12;
+    const at: Triple = [cos(turn) * far, 0.02, sin(turn) * far];
+    kit.box([0.22, 0.03, 0.09], at, straw[i % straw.length] ?? straw[0], [0, i * 1.9, 0.1]);
+  }
+  return ridge(kit);
+}
+
+/** Its roof has slid off and leans against it, and a wall has fallen in, so that one can look inside. */
+export function hutWithBrokenWall(seed: number, paint: number): Kit {
+  const gap = 3 + seed * 3;
+  const kit = walls(paint, seed, (side) => {
+    const into = Math.abs(((side - gap + SIDES * 1.5) % SIDES) - SIDES / 2);
+    return into > 2 ? EAVES - 0.01 : 0.06 + into * 0.12;
+  });
+  kit.disc([0, 0.012, 0], 0.68, DARK, SIDES);
+  // A bed of furs.
+  kit.box([0.55, 0.08, 0.3], [-0.2, 0.06, -0.15], colors.hide, [0, 0.5, 0]);
+  kit.box([0.14, 0.05, 0.26], [-0.4, 0.12, -0.04], colors.cream, [0, 0.5, 0]);
   for (let i = 0; i < 5; i++) {
     const [c, s] = [cos(i * 1.26 + 0.4), sin(i * 1.26 + 0.4)];
     const inner = 0.1 + rand(i, 1, seed) * 0.3;
@@ -66,10 +100,11 @@ export function hutRuin(seed: number, paint: number): Kit {
 }
 
 /** Stones, walls with posts, and the door between tusks. */
-function walls(paint: number, seed: number): Kit {
+function walls(paint: number, seed: number, height: (side: number) => number = () => EAVES): Kit {
   const kit = foundation(seed);
-  wall(kit, paint, () => EAVES);
+  wall(kit, paint, height);
   for (let i = 0; i < 8; i++) {
+    if (height(i * 2) < EAVES / 2) continue;
     const [c, s] = [cos(((i + 0.5) / 8) * 2 * PI), sin(((i + 0.5) / 8) * 2 * PI)];
     const [foot, top]: [Triple, Triple] = [
       [c * 0.71, 0, s * 0.71],
@@ -128,9 +163,14 @@ function wall(kit: Kit, paint: number, height: (side: number) => number): void {
 }
 
 /** Layers of straw with ragged ends. */
-function thatch(kit: Kit, seed: number): void {
+function thatch(
+  kit: Kit,
+  seed: number,
+  torn: (straw: number, layer: number) => boolean = () => false,
+): void {
   for (const [layer, [lowRadius, low, highRadius, high]] of layers.entries()) {
     for (let i = 0; i < STRAWS; i++) {
+      if (torn(i, layer)) continue;
       const at = (step: number, r: number, y: number): Triple => {
         const angle = ((i + step) / STRAWS) * 2 * PI + layer * 0.17;
         return [cos(angle) * r, y, sin(angle) * r];

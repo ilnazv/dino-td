@@ -292,7 +292,7 @@ const triceratops = {
   defeats: [bowOut, bellyUp, topple(0.6)],
   halfWidth: 0.29,
   healthBar: { width: 1.1, above: 1.4 },
-  raid: { favorite: 'huts', carriesOff: false },
+  raid: { favorite: 'homes', carriesOff: false },
 } as const;
 
 export const triceratopsLooks: DinoLooks = [

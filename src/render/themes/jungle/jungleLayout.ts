@@ -27,7 +27,15 @@ export const ENTRY_ROAD = 5;
 /** Tiles that dinos walk on past the path, through the village and in among the trees behind it. */
 export const EXIT_WALK = 11;
 /** Where the village is: tiles from the end of the path to its fence and its back, and to each side. */
-export const VILLAGE = { near: 2.5, far: 8, side: 3.4 } as const;
+export const VILLAGE = { near: 2.5, far: 9.4, side: 3.4 } as const;
+
+/** The huts: tiles from the end of the path, tiles aside, and size. */
+export const HUTS = [
+  [4.3, -2.5, 1.1],
+  [7, -2.3, 1.25],
+  [4.4, 2.6, 0.95],
+  [7.1, 2.7, 1.1],
+] as const;
 
 /** A rectangle of ground, up to its outer edges. */
 export interface Area {
@@ -232,6 +240,15 @@ export function villageArea(map: MapDef): Area {
     top: Math.min(...ys),
     bottom: Math.max(...ys),
   };
+}
+
+/** Whether a spot is inside a hut, where nothing grows. */
+export function inHut(map: MapDef, x: number, z: number): boolean {
+  const exit = exitOf(map);
+  return HUTS.some(([along, aside, size]) => {
+    const hut = besideRoad(exit, along, aside);
+    return Math.hypot(hut.x - x, hut.y - z) < size * 0.8;
+  });
 }
 
 /** Whether a plant leaves every playable tile and the village in view. */

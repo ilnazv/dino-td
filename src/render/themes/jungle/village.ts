@@ -15,6 +15,7 @@ import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
 import { Kit } from '../../towers/kit';
 import type { RoadEnd } from '../look';
+import { TO_FRONT } from './foliage';
 import { besideRoad, exitOf } from './jungleLayout';
 import { Raid } from './raid';
 import { type Breakable, breakables, favorites } from './villageParts';
@@ -96,10 +97,16 @@ export class Village implements RoadEnd {
     for (const thing of broken) this.rebuild(thing);
   }
 
+  /** One of its favorites that is not in ruins yet, or anything else. What is least broken comes first. */
   private choose(favorite: Favorite): Breakable | undefined {
-    return [...favorites[favorite], ...breakables].find(
-      (thing) => (this.claimed.get(thing) ?? 0) < thing.states.length - 1,
-    );
+    const broken = (thing: Breakable) => this.claimed.get(thing) ?? 0;
+    for (const things of [favorites[favorite], breakables]) {
+      const [first] = things
+        .filter((thing) => broken(thing) < thing.states.length - 1)
+        .sort((a, b) => broken(a) - broken(b));
+      if (first) return first;
+    }
+    return undefined;
   }
 
   /** `thief` is the dino if it is one that carries things off. */
@@ -131,7 +138,7 @@ export class Village implements RoadEnd {
       ? thing.loot?.crumbs
       : thing.states[this.damage.get(thing) ?? 0];
     const { x, y, heading } = this.exit;
-    const shape = (look?.() ?? new Kit()).build();
+    const shape = (look?.(TO_FRONT + heading) ?? new Kit()).build();
     return bakeColored(shape.rotateY(-heading).translate(x, 0, y));
   }
 }

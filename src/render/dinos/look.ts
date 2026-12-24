@@ -50,7 +50,7 @@ export interface Build {
 }
 
 /** A kind of thing in the village. */
-export type Favorite = 'baskets' | 'wall' | 'huts';
+export type Favorite = 'food' | 'posts' | 'homes';
 
 /** One way to draw a kind of dino. */
 export interface DinoLook {
@@ -143,5 +143,5 @@ export const placeholderDino: DinoLook = {
   defeats: [topple(0.4)],
   halfWidth: 0.14,
   healthBar: { width: 0.75, above: 1.25 },
-  raid: { favorite: 'wall', carriesOff: false },
+  raid: { favorite: 'posts', carriesOff: false },
 };

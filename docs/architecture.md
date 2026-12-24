@@ -260,9 +260,9 @@ worked-out light (`src/render/bake.ts`), turned to the direction of the road. `j
 it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
 hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
 with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first.
-`huts.ts` builds the huts and their ruins. Each thing is a mesh of its own, made with the towers' `Kit`, so only
-what breaks is built again. The number of things that can break and the lives lost decide how much each dino
-attacks, so any number of lives works.
+`huts.ts` and `villageThings.ts` build them, whole and broken. Each thing is a mesh of its own, made with the
+towers' `Kit`, so only what breaks is built again. The number of things that can break and the lives lost decide
+how much each dino attacks, so any number of lives works.
 
 ## Flat renderer
 
