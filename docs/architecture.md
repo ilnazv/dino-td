@@ -228,10 +228,11 @@ To add a theme:
 The first theme is in `src/render/themes/jungle/`. `jungleLayout.ts` decides where plants stand from the map
 and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 
-- `trees.ts` grows the trees: six kinds in three shapes each, made of the towers' `Kit` for wood and of single
-  leaves. `Foliage` in `foliage.ts` holds what they share, such as clumps and fronds. It scales a finished tree
-  to exactly 1 high and 1 wide from the middle, so `isClear` in the layout is right about what it hides.
-  Its light is worked out for the way it stands, so a tree cannot be turned: add a shape instead.
+- `trees.ts` and `lowPlants.ts` grow the plants, rocks and totems: three shapes of each kind, made of the
+  towers' `Kit` for what is solid and of single leaves. `Foliage` in `foliage.ts` holds what they share, such
+  as clumps and fronds. It scales a finished plant to exactly 1 high and 1 wide from the middle, so `isClear` in
+  the layout is right about what it hides. Its light is worked out for the way it stands, so a plant cannot be
+  turned: add a shape instead. How often each kind grows, and how high, is in the layout.
 - `paintedGround.ts` paints the grass and the road once, when a level opens, on a canvas that covers the map.
   Tiles play no part in it. `jungleFloor.ts` paints the ground around the map in the same way, with a ragged
   change to the dark floor between the trees, and `smallThings.ts` adds ferns, grass, stones and leaves.

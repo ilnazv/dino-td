@@ -27,6 +27,14 @@ const TO_CAMERA = GAME_CAMERA_OFFSET.clone().normalize();
 /** The turn around the middle that faces the camera. */
 export const TO_FRONT = PI / 4;
 
+/** How to build one kind of plant. */
+export interface Species {
+  /** How much light is left at the foot, from 0 to 1. */
+  readonly dark: number;
+  /** Each seed gives another shape. */
+  readonly grow: (plant: Foliage, seed: number) => void;
+}
+
 /** Collects a plant's wood, and its leaves, which are as thin as paper and seen from both sides. */
 export class Foliage {
   readonly solid = new Kit();

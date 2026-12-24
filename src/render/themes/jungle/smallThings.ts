@@ -16,8 +16,7 @@ import { Blocks } from '../../blocks';
 import { rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import type { DirtRoad } from './dirtRoad';
-import { tilesOutside } from './jungleFloor';
-import { playableArea } from './jungleLayout';
+import { playableArea, tilesOutside } from './jungleLayout';
 
 export type SmallThing =
   'tuft' | 'pebble' | 'fern' | 'leaf' | 'daisy' | 'bloom' | 'clover' | 'twig' | 'mushroom' | 'bone';
