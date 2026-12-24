@@ -1,6 +1,7 @@
-import { BoxGeometry, Group, MathUtils, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { type BufferGeometry, Group, MathUtils, Matrix4, Vector3 } from 'three';
 import type { Vec2 } from '../../sim/types';
-import { Burst, type Effect } from '../effects';
+import type { Effect } from '../effects';
+import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import {
@@ -8,9 +9,11 @@ import {
   createBody,
   createHead,
   createLookout,
+  createSpear,
   createThrowingArm,
   PLATFORM,
 } from './hunter';
+import { colors, Kit } from './kit';
 import { headingTo, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
@@ -57,9 +60,7 @@ export class SpearThrower implements TowerModel {
     this.aiming.add(createAimingArm());
     this.aiming.position.set(0, 0.4, -0.14);
     this.spear.name = 'spear';
-    const held = createSpear();
-    held.rotation.y = Math.PI / 2;
-    this.spear.add(held);
+    this.spear.add(createSpear());
     this.spear.position.set(0.06, 0.27, 0.02);
     this.throwing.add(createThrowingArm(), this.spear);
     this.throwing.position.set(0, 0.41, 0.16);
@@ -151,25 +152,9 @@ const END_HEIGHT = 0.42;
 /** How far a spear rises above a straight line. */
 const ARC_HEIGHT = 0.16;
 
-const box = new BoxGeometry(1, 1, 1);
-const shaftMaterial = new MeshStandardMaterial({ color: 0xf0d9a0, flatShading: true });
-const tipMaterial = new MeshStandardMaterial({ color: 0x5c5f66, flatShading: true });
 const facing = new Matrix4();
 const origin = new Vector3();
 const up = new Vector3(0, 1, 0);
-
-/** A spear pointing along +z, with its middle at the origin. */
-export function createSpear(): Group {
-  const spear = new Group();
-  const shaft = new Mesh(box, shaftMaterial);
-  shaft.scale.set(0.07, 0.07, 0.62);
-  const tip = new Mesh(box, tipMaterial);
-  tip.scale.set(0.12, 0.1, 0.18);
-  tip.position.z = 0.36;
-  spear.add(shaft, tip);
-  for (const mesh of [shaft, tip]) mesh.castShadow = true;
-  return spear;
-}
 
 export interface SpearThrow {
   /** Where the spear leaves the hand. */
@@ -181,12 +166,15 @@ export interface SpearThrow {
   readonly duration: number;
   /** Where the target is now, so that the spear meets it, or null once it is gone. */
   readonly follow: () => Vec2 | null;
+  /** Called with where the spear is, while it flies. */
+  readonly onFly?: (at: Vector3) => void;
   readonly onHit: (at: Vector3) => void;
 }
 
 /** A spear in the air. */
 export class SpearFlight implements Effect {
-  readonly model = createSpear();
+  /** Faces +z, as `Object3D`s do. */
+  readonly model = new Group();
   private readonly end: Vector3;
   private readonly plan: SpearThrow;
   private age = 0;
@@ -194,12 +182,15 @@ export class SpearFlight implements Effect {
   constructor(plan: SpearThrow) {
     this.plan = plan;
     this.end = new Vector3(plan.to.x, END_HEIGHT, plan.to.y);
+    const spear = createSpear();
+    spear.rotation.y = -Math.PI / 2;
+    this.model.add(spear);
     this.update(0);
   }
 
   update(seconds: number): boolean {
     this.age += seconds;
-    const { delay, duration, follow, onHit } = this.plan;
+    const { delay, duration, follow, onFly, onHit } = this.plan;
     const target = follow();
     if (target) this.end.set(target.x, END_HEIGHT, target.y);
     const flying = this.age - delay;
@@ -209,6 +200,7 @@ export class SpearFlight implements Effect {
     const ahead = this.pointAt(progress + 0.01).sub(this.pointAt(progress - 0.01));
     // `Object3D.lookAt` expects a place in the scene, and this may be inside a group that has moved.
     this.model.quaternion.setFromRotationMatrix(facing.lookAt(ahead, origin, up));
+    if (flying >= 0) onFly?.(this.model.position);
     if (progress < 1) return true;
     onHit(this.end);
     return false;
@@ -221,9 +213,38 @@ export class SpearFlight implements Effect {
   }
 }
 
+const streak: PuffKind = {
+  shape: roundPuff,
+  colors: [0xfffbe6, 0xf6ead0],
+  size: 0.026,
+  life: 0.16,
+  bright: true,
+};
+const splinters: PuffKind = {
+  shape: splinter,
+  colors: [colors.paleWood, colors.cut, colors.darkWood],
+  size: 0.04,
+  life: 0.45,
+  gravity: 7,
+};
+const SPLINTERS = 9;
+let star: BufferGeometry | undefined;
+
+/** Six points, long and short by turns. */
+function createStar(): BufferGeometry {
+  const kit = new Kit().around(6, (ray, i) => {
+    for (const tilt of [0.55, -0.55]) {
+      const color = i % 2 ? 0xffe9a8 : 0xffffff;
+      ray.cone([0, 0, 0], 0.22, i % 2 ? 1 : 0.7, color, [0, 0, -Math.PI / 2 + tilt], 4);
+    }
+  });
+  return kit.build();
+}
+
 export const spearLook: TowerLook = {
   create: () => new SpearThrower(),
   launch: (effects, { from, to, duration, follow }) => {
+    const trail = new Trail(streak, 0.06, 90);
     // A frame that comes late leaves less time than the arm takes to swing.
     const delay = Math.min(RELEASE_SECONDS, duration / 2);
     effects.add(
@@ -233,8 +254,18 @@ export const spearLook: TowerLook = {
         delay,
         duration: duration - delay,
         follow,
-        onHit: (at) => effects.add(new Burst(at)),
+        onFly: (at) => trail.follow(at),
+        onHit: (at) => {
+          trail.puffs.finish();
+          star ??= createStar();
+          effects.add(new Flash(at, star, 0.3));
+          const chips = new Puffs(splinters, SPLINTERS);
+          chips.burst(at, SPLINTERS, 1.5, 2);
+          chips.finish();
+          effects.add(chips);
+        },
       }),
     );
+    effects.add(trail.puffs);
   },
 };

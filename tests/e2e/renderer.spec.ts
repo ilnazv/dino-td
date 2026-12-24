@@ -202,9 +202,9 @@ test('a drawn spear arrives in the frame that shows its hit', async ({ page }) =
     const load = (path: string) => import(path);
     const view = '/src/render/view.ts';
     const { GameView } = (await load(view)) as typeof import('../../src/render/view');
-    const effect = (await load(
-      '/src/render/effects.ts',
-    )) as typeof import('../../src/render/effects');
+    const { Flash } = (await load(
+      '/src/render/puffs.ts',
+    )) as typeof import('../../src/render/puffs');
     const { GameSession } = (await load(
       '/src/sim/session.ts',
     )) as typeof import('../../src/sim/session');
@@ -223,30 +223,30 @@ test('a drawn spear arrives in the frame that shows its hit', async ({ page }) =
 
     const game = new GameView(document.getElementById('host') as HTMLElement, level);
     const { effects } = game as unknown as { effects: { add: (added: object) => void } };
-    let bursts = 0;
+    let flashes = 0;
     const add = effects.add.bind(effects);
     effects.add = (added) => {
-      // Only spears burst with only spear throwers about.
-      if (added instanceof effect.Burst) bursts++;
+      // Every spear that hits flashes once.
+      if (added instanceof Flash) flashes++;
       add(added);
     };
     const pointing = { hovered: null, selected: null, picked: null };
-    const seen: { hits: number; bursts: number }[] = [];
+    const seen: { hits: number; flashes: number }[] = [];
     // Uneven frames, both shorter and longer than a step, as a busy screen gives.
     const lengths = [0.0071, 0.0163, 0.0312, 0.0119];
     for (let frame = 0; session.world.status === 'wave'; frame++) {
       const seconds = lengths[frame % lengths.length] ?? 0;
       const events = session.advance(seconds);
-      bursts = 0;
+      flashes = 0;
       game.render(session.world, session.blend, seconds, pointing, events);
       const hits = events.filter(({ type }) => type === 'dinoHit').length;
       // The wave's last frame can end it with spears still in the air.
-      if (session.world.status === 'wave') seen.push({ hits, bursts });
+      if (session.world.status === 'wave') seen.push({ hits, flashes });
     }
     game.dispose();
     return seen;
   });
 
   expect(frames.filter(({ hits }) => hits > 0).length).toBeGreaterThan(5);
-  expect(frames.map(({ bursts }) => bursts)).toEqual(frames.map(({ hits }) => hits));
+  expect(frames.map(({ flashes }) => flashes)).toEqual(frames.map(({ hits }) => hits));
 });

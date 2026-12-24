@@ -63,16 +63,11 @@ and other numbers are in [game-design.md](game-design.md).
 - A theme chooses the look of each kind of dino, and compies have three more: Jungle chick, Gecko and Bandit
 - Raptors have three more looks: Plumed hunter, Night streak and Frilled
 - Triceratops have three more looks: Mossback, Sunset and Bone tank, which wait for later themes like the others
-- Spear throwers are a hunter on a wooden lookout, who throws with the whole body
+- Spear throwers are a hunter on a wooden lookout, who throws flint spears with the whole body
 
 ## Next: detailed towers
 
 What was chosen, and why, is in [plans/tower-looks.md](plans/tower-looks.md).
-
-### 23. Flint spears
-
-- [ ] Spear throwers hold and throw a spear with a stone tip and blue feathers.
-- [ ] A flying spear leaves a thin pale streak, and a hit flashes and throws wood splinters.
 
 ### 24. Catapults as Village mangonels
 

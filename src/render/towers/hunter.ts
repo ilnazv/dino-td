@@ -121,3 +121,18 @@ export const createAimingArm = once(() =>
     .log([0, 0, 0], [0.2, 0.03, -0.03], 0.042, colors.skin, { r2: 0.034 })
     .ball([0.22, 0.035, -0.035], 0.046, colors.skin, [1, 1, 1], 0),
 );
+
+/** A spear with a stone tip that points along +x, with its middle at the origin. */
+export const createSpear = once(() => {
+  const kit = new Kit().log([-0.34, 0, 0], [0.26, 0, 0], 0.028, colors.paleWood, {
+    sides: 6,
+    cap: colors.cut,
+  });
+  kit.leaf([0.2, 0, 0], [0.45, 0, 0], [0, 0, 1], 0.14, colors.darkStone, 0xb9b5ad, 0.45);
+  kit.winding([0.17, 0, 0], [0.25, 0, 0], 0.042, 3, colors.red);
+  for (const s of sides)
+    kit.leaf([-0.22, 0, 0], [-0.4, s * 0.075, 0], [0, 1, 0], 0.07, colors.teal, colors.cream);
+  for (const s of sides)
+    kit.leaf([-0.22, 0, 0], [-0.4, 0, s * 0.075], [0, 0, 1], 0.07, colors.teal, colors.cream);
+  return kit;
+});

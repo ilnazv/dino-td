@@ -102,17 +102,26 @@ describe('a flying spear', () => {
     expect(flight.model.position).toMatchObject({ x: 2, z: 0.4 });
   });
 
-  it('ends in a burst, which then clears itself away', () => {
+  it('arrives in time, leaves splinters, and clears everything away', () => {
     const effects = new Effects();
-    const to = { x: 1, y: 0 };
-    const from = { x: 0, y: 0 };
-    spearLook.launch(effects, { from, to, duration: 0.1, splashRadius: 0, follow: () => null });
-    effects.update(0.1);
-    expect(effects.model.children).toHaveLength(1);
-    effects.update(0);
-    expect(effects.model.children).toHaveLength(1);
-    effects.update(0.5);
-    expect(effects.model.children).toHaveLength(0);
+    const to = { x: 1.5, y: 0 };
+    const count = () => effects.model.children.length;
+    spearLook.launch(effects, {
+      from: { x: 0, y: 0 },
+      to,
+      duration: 0.15,
+      splashRadius: 0,
+      follow: () => to,
+    });
+    // The spear and its trail.
+    expect(count()).toBe(2);
+    effects.update(0.14);
+    expect(count()).toBe(2);
+    // The trail stays for a moment, with a flash and splinters.
+    effects.update(0.02);
+    expect(count()).toBe(3);
+    for (let i = 0; i < 60; i++) effects.update(FRAME);
+    expect(count()).toBe(0);
   });
 
   it.each([0.001, 1 / 60])('still arrives in time with only %s seconds left', (duration) => {
@@ -121,9 +130,6 @@ describe('a flying spear', () => {
     const from = { x: 0, y: 0 };
     spearLook.launch(effects, { from, to, duration, splashRadius: 0, follow: () => null });
     effects.update(duration);
-    // Only the burst is left.
-    expect(effects.model.children).toHaveLength(1);
-    effects.update(0.5);
-    expect(effects.model.children).toHaveLength(0);
+    expect(effects.model.children.some((model) => model instanceof Group)).toBe(false);
   });
 });
