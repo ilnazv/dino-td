@@ -15,6 +15,7 @@ import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
 import type { RoadEnd } from '../look';
 import { besideRoad, exitOf } from './jungleLayout';
+import { look } from './proto/worlds';
 import { Raid } from './raid';
 import { type Breakable, breakables, favorites } from './villageParts';
 import { Villagers } from './villagers';
@@ -48,6 +49,7 @@ export class Village implements RoadEnd {
     this.villagers = new Villagers(this.exit);
     this.model.add(this.buildings, this.villagers.model);
     this.build();
+    if (look) this.model.visible = false;
   }
 
   /** Lets in a dino that got through, after walking `distance` along the path. */

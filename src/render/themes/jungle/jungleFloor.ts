@@ -5,9 +5,11 @@ import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
 import { type Area, besideRoad, EXIT_WALK, exitOf, type Plant, playableArea } from './jungleLayout';
 import { addStrokes, groundColor } from './paintedGround';
+import type { FloorPaint } from './proto/worlds';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 
 const PLAIN: Rgb = [71, 118, 61];
+const OPEN: Rgb = [108, 156, 80];
 /** The colour of the floor where it is no longer painted. */
 export const FLOOR = new Color(0x47763d);
 
@@ -24,7 +26,7 @@ const SPOTS_PER_TILE = 22;
 const SHADE: Rgb = [18, 42, 20];
 
 /** The floor of the jungle, with a clearing around the map, and the road and the village's yard. */
-export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group {
+export function createJungleFloor(map: MapDef, plants: readonly Plant[], world?: FloorPaint): Group {
   const { left, right, top, bottom } = playableArea(map);
   const area = {
     left: left - MARGIN,
@@ -39,8 +41,8 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
       const out = tilesOutside(map, x, y);
       // The map covers this, but not quite at its edge.
       if (tilesInside(map, x, y) > 0.5) return [...PLAIN, 255];
-      const color = groundColor(road, x, y, wildness(out, x, y));
-      return [...blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out)), 255];
+      const color = world?.paint(x, y, groundColor(road, x, y, wildness(out, x, y) * world.wild)) ?? groundColor(road, x, y, wildness(out, x, y));
+      return [...blend(color, world && world.wild < 1 ? OPEN : PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out)), 255];
     });
     addShade(painting, area, map, plants);
     addStrokes(painting, area, road, {
@@ -49,7 +51,7 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
       seed: 170,
       wildAt: (x, y) => {
         const out = tilesOutside(map, x, y);
-        return out === 0 || out > STROKES ? null : wildness(out, x, y);
+        return out === 0 || out > (world ? 12 : STROKES) || world?.bare(x, y) ? null : wildness(out, x, y) * (world?.wild ?? 1);
       },
     });
   }

@@ -82,7 +82,7 @@ const layers = [
 const BRIGHTNESS = 0.8;
 
 /** Small plants, stones and leaves on the ground around a map, but not on the road or in the village. */
-export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
+export function createUndergrowth(map: MapDef, road: DirtRoad, bare?: (x: number, z: number) => boolean): Group {
   const { left, right, top, bottom } = playableArea(map);
   const blocks = new Blocks();
   const names = ['tuft', 'pebble', 'fern', 'leaf'] as const;
@@ -97,7 +97,7 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
         const x = left - far + chance(1) * width;
         const z = top - far + chance(2) * height;
         const out = tilesOutside(map, x, z);
-        if (out < near || out > far || road.edge(x, z) < 0.15) continue;
+        if (out < near || out > far || road.edge(x, z) < 0.15 || bare?.(x, z)) continue;
         const size = (0.8 + chance(4) * 0.6) * scale;
         const color = colors[Math.floor(chance(6) * colors.length)];
         blocks.add(shape, {

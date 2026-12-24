@@ -13,6 +13,7 @@ import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
 import { createJungleFloor, FLOOR } from './jungleFloor';
 import { type PlantKind, plantJungle } from './jungleLayout';
+import { createWorld, look } from './proto/worlds';
 import { createUndergrowth } from './smallThings';
 
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
@@ -44,6 +45,7 @@ const plantKinds = Object.keys(shapes) as PlantKind[];
 
 /** The jungle around a map, with a road leading into it from both ends of the path. */
 export function createJungle(map: MapDef): Group {
+  if (look) return createWorld(map, look);
   const jungle = new Group();
   const baked = new Map(plantKinds.map((kind) => [kind, bake(shapes[kind])]));
   const blocks = new Blocks();
