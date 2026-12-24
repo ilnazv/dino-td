@@ -2,6 +2,8 @@ import {
   Color,
   DirectionalLight,
   HemisphereLight,
+  InstancedMesh,
+  Mesh,
   type Object3D,
   Scene,
   Vector3,
@@ -31,12 +33,28 @@ export function createStage(canvas: HTMLCanvasElement, map: MapDef, ground: Obje
   const scene = new Scene();
   scene.background = new Color(0x9fc5c9);
   const centre = middleOf(map);
-  scene.add(
-    new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity),
-    createSun(centre, map),
-    ground,
-  );
+  scene.add(createAmbientLight(), createSun(centre, map), ground);
   return { renderer, scene, centre };
+}
+
+/** A scene with the game's light and nothing else in it, not even shadows. */
+export function createLight(): Scene {
+  const sun = new DirectionalLight(SUN.color, SUN.intensity);
+  sun.position.copy(SUN.offset);
+  return new Scene().add(createAmbientLight(), sun);
+}
+
+function createAmbientLight(): HemisphereLight {
+  return new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity);
+}
+
+/** Frees what an object holds on the graphics card. */
+export function free(object: Object3D): void {
+  if (object instanceof DirectionalLight) object.dispose();
+  if (!(object instanceof Mesh)) return;
+  object.geometry.dispose();
+  for (const material of [object.material].flat()) material.dispose();
+  if (object instanceof InstancedMesh) object.dispose();
 }
 
 /** The middle of the map, at ground level. */

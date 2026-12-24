@@ -128,6 +128,12 @@ old one is kept. `Menu` in `src/ui/menu.ts` is the menu and its list of levels.
 with no other change. When the next game is on another level, `main.ts` replaces the renderer and the session,
 and gives the HUD that level's towers.
 
+Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of
+towers and dinos are not files: when a level opens, `takePictures` in `src/render/pictures.ts` draws each model
+once, in the looks of the level's theme, and `main.ts` hands the images to the HUD. A new tower or dino therefore
+gets its picture by itself. A button without words needs a name, which `setName` in `src/ui/hud.ts` gives to
+screen readers and to whoever points at it.
+
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
 of a published level. Start plays the first level not won yet, or the first of all once every one is won. In
 the list, the first level is always unlocked, and each other level once the one before it is won.

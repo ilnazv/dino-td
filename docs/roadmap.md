@@ -74,6 +74,7 @@ and other numbers are in [game-design.md](game-design.md).
 - What the world around the map looks like, and two more worlds for later, are in
   [plans/around-the-map.md](plans/around-the-map.md)
 - Buttons run the game at normal, double or triple speed
+- Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -83,14 +84,6 @@ and other numbers are in [game-design.md](game-design.md).
 - [ ] A person has played all ten waves and agreed with the difficulty.
 
 ## Next: faster and tidier play
-
-### 24. Icons instead of words
-
-- [ ] The buttons during a game show icons and take less room. Pointing at one shows its name and key, and
-      screen readers read the name.
-- [ ] The announcement of the next wave shows a small picture of each dino with its count, and icons for its
-      numbers. Pointing at one shows what it means.
-- [ ] The announcement covers clearly less of the map than before.
 
 ### 25. Tower descriptions
 

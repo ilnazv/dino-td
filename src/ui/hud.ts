@@ -1,9 +1,10 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
-import type { TowerDef, Vec2 } from '../sim/types';
+import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { salePrice, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement } from './dom';
+import { createIcon, createPicture, type Icon, type Pictures } from './icons';
 import { WaveAnnouncement } from './waveAnnouncement';
 
 /** How many times faster than normal the player can let the game run. */
@@ -37,6 +38,7 @@ export class Hud {
   private readonly towerName = getElement('tower-name', HTMLOutputElement);
   private readonly towerRange = getElement('tower-range', HTMLOutputElement);
   private readonly sell = getElement('sell', HTMLButtonElement);
+  private readonly salePrice = document.createElement('span');
   private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
   private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
   private readonly result = getElement('result', HTMLDivElement);
@@ -46,7 +48,7 @@ export class Hud {
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
     TowerDef,
-    { readonly button: HTMLButtonElement; readonly label: string }
+    { readonly button: HTMLButtonElement; readonly price: HTMLElement; readonly label: string }
   >();
 
   /** Whether a level comes after this one. If so, winning offers to go on to it. */
@@ -69,20 +71,29 @@ export class Hud {
     this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
     this.nextLevel.addEventListener('click', handlers.onNextLevel);
+    this.sell.append(createIcon('money'), this.salePrice);
+    setIcon(this.startWave, 'nextWave');
+    setName(this.startWave, 'Start wave', 'Enter');
     const restartLevel = getElement('restart-level', HTMLButtonElement);
+    setIcon(restartLevel, 'restart');
+    setName(restartLevel, 'Restart');
     restartLevel.addEventListener('click', (event) => {
       handlers.onRestart();
       blurAfterMouse(restartLevel, event);
     });
-    getElement('main-menu', HTMLButtonElement).addEventListener('click', handlers.onMainMenu);
+    const mainMenu = getElement('main-menu', HTMLButtonElement);
+    setIcon(mainMenu, 'home');
+    setName(mainMenu, 'Main menu');
+    mainMenu.addEventListener('click', handlers.onMainMenu);
   }
 
   set visible(visible: boolean) {
     this.root.hidden = !visible;
   }
 
-  /** Offers these towers instead of any before. */
-  showTowers(towers: readonly TowerDef[]): void {
+  /** Offers the towers of this level instead of any before. */
+  showLevel({ towers }: LevelDef, pictures: Pictures): void {
+    this.announcement.dinoPictures = pictures.dinos;
     this.towerBar.replaceChildren();
     this.towerButtons.clear();
     towers.forEach((tower, index) => {
@@ -92,8 +103,13 @@ export class Hud {
         this.handlers.onPickTower(index);
         blurAfterMouse(button, event);
       });
+      const key = document.createElement('kbd');
+      key.textContent = String(index + 1);
+      const price = document.createElement('span');
+      price.className = 'price';
+      button.append(key, createPicture(pictures.towers.get(tower.id), tower.name), price);
       this.towerBar.append(button);
-      this.towerButtons.set(tower, { button, label: `${index + 1}: ${tower.name}` });
+      this.towerButtons.set(tower, { button, price, label: `${index + 1}: ${tower.name}` });
     });
   }
 
@@ -102,16 +118,19 @@ export class Hud {
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
     setText(this.selected, selected ? `${selected.x}, ${selected.y}` : 'none');
-    setText(this.pause, world.paused ? 'Resume' : 'Pause');
+    setIcon(this.pause, world.paused ? 'resume' : 'pause');
+    setName(this.pause, world.paused ? 'Resume' : 'Pause', 'Space');
     setEnabled(this.startWave, world.status === 'ready');
     setEnabled(this.pause, world.status === 'wave');
 
     for (const [each, button] of this.speedButtons) setPressed(button, each === speed);
 
     const over = world.status === 'won' || world.status === 'lost';
-    for (const [tower, { button, label }] of this.towerButtons) {
+    for (const [tower, { button, price, label }] of this.towerButtons) {
       // The price is the one in this game.
-      setText(button, `${label} (${towerStats(world, { def: tower }).cost})`);
+      const { cost } = towerStats(world, { def: tower });
+      setText(price, String(cost));
+      setName(button, `${label} (${cost})`);
       setEnabled(button, !over);
       setPressed(button, tower === picked);
     }
@@ -139,7 +158,9 @@ export class Hud {
       setText(this.towerName, tower.def.name);
       const stats = towerStats(world, tower);
       setText(this.towerRange, `${stats.range} tiles`);
-      setText(this.sell, `Sell for ${salePrice(world.level, stats)}`);
+      const price = salePrice(world.level, stats);
+      setText(this.salePrice, `+${price}`);
+      setName(this.sell, `Sell for ${price}`);
     }
     const open = Boolean(tower);
     // Also disabled while hidden, so that it gives up focus.
@@ -156,6 +177,18 @@ function blurAfterMouse(button: HTMLButtonElement, click: MouseEvent): void {
 /** Skips unchanged text so the page is not laid out again every frame. */
 function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) element.textContent = text;
+}
+
+/** Puts an icon on a button instead of any before. */
+function setIcon(button: HTMLButtonElement, icon: Icon): void {
+  if (button.querySelector('svg')?.dataset.icon !== icon) button.replaceChildren(createIcon(icon));
+}
+
+/** Names a button that shows no words, for screen readers and for whoever points at it. */
+function setName(button: HTMLButtonElement, name: string, key?: string): void {
+  if (button.ariaLabel !== name) button.ariaLabel = name;
+  const tip = key ? `${name} (${key})` : name;
+  if (button.dataset.tip !== tip) button.dataset.tip = tip;
 }
 
 function setPressed(button: HTMLButtonElement, pressed: boolean): void {
