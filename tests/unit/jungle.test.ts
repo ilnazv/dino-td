@@ -7,10 +7,14 @@ import {
   plantJungle,
   playableArea,
   roadsOut,
+  type TreeKind,
   villageArea,
 } from '../../src/render/themes/jungle/jungleLayout';
+import { treeShape } from '../../src/render/themes/jungle/trees';
 
-describe.each(levels)('jungle around $name', ({ map }) => {
+const treeKinds: readonly TreeKind[] = ['kapok', 'golden', 'blossom', 'tall', 'palm', 'treeFern'];
+
+describe.each(levels)('jungle around $name', ({ map, approach }) => {
   const { width, height } = map;
   const plants = plantJungle(map);
 
@@ -39,11 +43,52 @@ describe.each(levels)('jungle around $name', ({ map }) => {
     }
   });
 
+  it('has every kind of tree', () => {
+    const kinds = new Set<string>(plants.map(({ kind }) => kind));
+    expect(treeKinds.filter((kind) => !kinds.has(kind))).toEqual([]);
+  });
+
+  it('hides where dinos appear under a crown', () => {
+    const [start, next] = map.path;
+    if (!start || !next) throw new Error('There is no path');
+    const x = start.x + Math.sign(start.x - next.x) * approach;
+    const z = start.y + Math.sign(start.y - next.y) * approach;
+    // Something 1 high hides what is one tile further back in both directions, and crowns start halfway up.
+    const hides = plants.filter(({ height, radius, ...at }) =>
+      [0.6, 0.7, 0.8].some(
+        (share) =>
+          Math.hypot(at.x - x - height * share, at.z - z - height * share) < radius * 0.7 &&
+          height > 1.5,
+      ),
+    );
+    expect(hides).not.toEqual([]);
+  });
+
   it('keeps the road free', () => {
     for (const { x, y } of roadsOut(map)) {
       const closest = Math.min(...plants.map((plant) => Math.hypot(plant.x - x, plant.z - y)));
       expect(closest).toBeGreaterThan(0.6);
     }
+  });
+});
+
+describe.each(treeKinds)('a tree of the kind %s', (kind) => {
+  const shapes = [0, 0.4, 0.8].map((choice) => treeShape(kind, choice));
+
+  it('stays inside the space that the layout keeps for it', () => {
+    for (const { positions } of shapes) {
+      expect(positions.length).toBeGreaterThan(0);
+      for (let i = 0; i < positions.length; i += 3) {
+        const [x = 0, y = 0, z = 0] = positions.slice(i, i + 3);
+        expect(y <= 1.000001 && Math.hypot(x, z) <= 1.000001).toBe(true);
+      }
+    }
+  });
+
+  it('comes in different shapes, which are the same every time', () => {
+    const [first, second, third] = shapes.map(({ positions }) => positions.join());
+    expect(new Set([first, second, third]).size).toBe(3);
+    expect(treeShape(kind, 0.1)).toBe(shapes[0]);
   });
 });
 

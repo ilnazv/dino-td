@@ -66,6 +66,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Spear throwers are a hunter on a wooden lookout, who throws flint spears with the whole body
 - Catapults are log mangonels from the village that throw mossy boulders, which leave a dent
 - Tar sprayers are a copper cauldron over a fire that boils over and rains tar
+- Trees of a rainforest around the map: layered crowns with single leaves, palms, tree ferns and a few in blossom
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 
 ## Next: first playable version
@@ -73,6 +74,46 @@ and other numbers are in [game-design.md](game-design.md).
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: a rainforest around the map
+
+The world around the map gets as much detail as the dinos and towers. What was chosen, and the two worlds kept for
+new maps, are in [plans/around-the-map.md](plans/around-the-map.md). In every step, nothing around the map hides a
+tile of it, on any level.
+
+### 24. Rainforest floor
+
+- [ ] Big leaves, ferns, flowers, mossy rocks, fallen logs, mushrooms and carved totems stand between the trees.
+- [ ] The clearing stays clearly brighter than the forest around it.
+- [ ] The limit of 55 ms still holds.
+
+### 25. A detailed village
+
+- [ ] Huts have layered straw roofs, stone footings and a door with a hide, and each has its own colour.
+- [ ] The gate has a skull, tusks, torches and banners, and the fence is sharpened. Baskets are woven, and meat
+      roasts over the fire.
+- [ ] Everything that breaks today still breaks, in the new style, and is whole again in a new game.
+- [ ] The game does not visibly stutter when something breaks.
+
+### 26. More to break in the village
+
+- [ ] At least 30 things can break instead of 16, and at most a quarter of them are the fence and the gate.
+- [ ] New ones stand between the huts: a fish rack, drying hides, clay jars, a meat spit, a weapon rack, log benches,
+      totems, torches, a cart and a storehouse on stilts.
+- [ ] Huts break in three steps instead of two: the roof tears, a wall falls in, and then only ruins are left.
+- [ ] Small dinos go for all food, raptors for the gate, racks, totems and torches as well as the fence, and
+      triceratops for the huts, the cart and the storehouse.
+- [ ] Each life lost breaks at least one thing, damage spreads over the village instead of finishing the fence
+      first, and all is in ruins when the game is lost.
+
+### 27. Villagers panic and hide
+
+- [ ] At least six villagers, who look like the hunter on the spear thrower, cook, carry and talk while it is calm.
+- [ ] When a dino comes within a few tiles of the village, they jump, throw up their arms and run, before it reaches
+      the gate.
+- [ ] Some run into the jungle, and others hide in huts and behind the storehouse and peek out.
+- [ ] When a dino breaks a hiding place, whoever is in it runs on to the jungle. Nobody is hurt.
+- [ ] They come back carefully once no dino is near, and stay away from ruins until a new game.
 
 ## Next: automatic balancing
 
@@ -163,5 +204,6 @@ Split these into pull requests with acceptance criteria before starting them.
 - Tools that let the player remove blocking objects
 - Tower upgrades
 - Perks
-- More worlds, which only look different at first
+- More worlds, which only look different at first. A river valley and red highlands are drawn and waiting in
+  [plans/around-the-map.md](plans/around-the-map.md)
 - Saving a game to continue later
