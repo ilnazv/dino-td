@@ -34,7 +34,7 @@ export function createTarLane(def: TowerDef, { slowPercent }: SlowAttack): Figur
     }
     dino.model.position.set(distance - END, 0, LANE);
     dino.walk(distance);
-    dino.paint(inRange);
+    dino.paint(inRange ? 'tar' : null);
     model.add(dino.model);
     dripper.update(dino.model, distance, inRange, effects);
     tower.update(null, seconds, inRange);

@@ -112,6 +112,7 @@ describe('a flying spear', () => {
       to,
       duration: 0.15,
       splashRadius: 0,
+      lineLength: 0,
       follow: () => to,
     });
     // The spear and its trail.
@@ -135,6 +136,7 @@ describe('a flying spear', () => {
       to,
       duration,
       splashRadius: 0,
+      lineLength: 0,
       follow: () => null,
     });
     effects.update(duration);

@@ -6,7 +6,7 @@ interface Fact {
   readonly name: string;
   /** More is always better, except for the cost. */
   readonly value: number;
-  readonly unit?: 'tiles' | '%' | 'each';
+  readonly unit?: 'seconds' | 'tiles' | '%' | 'each' | 'yes or no';
   /** What goes without saying. Left out unless an upgrade changes it. */
   readonly usual?: number;
 }
@@ -22,12 +22,22 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
   facts.push(
     { name: 'Throwers', value: throwers, usual: 1 },
     { name: 'Damage', value: attack.damage },
+    { name: 'Ignores armor', value: attack.ignoresArmor ? 1 : 0, unit: 'yes or no', usual: 0 },
     {
       name: 'Shots per second',
       value: attack.shotsPerSecond,
       ...(throwers > 1 && { unit: 'each' }),
     },
   );
+  if (attack.kind === 'direct') {
+    const { line, poison } = attack;
+    facts.push(
+      { name: 'Hits in a line', value: line?.most ?? 1, usual: 1 },
+      { name: 'Poison per second', value: poison?.harmPerSecond ?? 0, usual: 0 },
+      { name: 'Poison lasts', value: poison?.seconds ?? 0, unit: 'seconds', usual: 0 },
+      { name: 'Poison spreads', value: poison?.spreads ?? 0, unit: 'tiles', usual: 0 },
+    );
+  }
   if (attack.kind === 'lobbed')
     facts.push({ name: 'Hits within', value: attack.splashRadius, unit: 'tiles' });
   return facts;
@@ -35,8 +45,15 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
 
 function withUnit({ value, unit }: Fact): string {
   if (unit === 'tiles') return `${value} ${value === 1 ? 'tile' : 'tiles'}`;
+  if (unit === 'seconds') return `${value} s`;
+  if (unit === 'yes or no') return value ? 'yes' : 'no';
   if (unit === 'each') return `${value} each`;
   return `${value}${unit ?? ''}`;
+}
+
+/** Without the unit, which stands after the new number. */
+function beforeText({ name, unit }: Fact, value: number): string {
+  return unit === 'yes or no' ? withUnit({ name, unit, value }) : String(value);
 }
 
 /** What a tower's numbers mean to the player: the name of each and its value. */
@@ -67,7 +84,7 @@ export function compareTowers(before: TowerStats, after: TowerStats): readonly C
       const effect = same ? 'same' : value > (was ?? 0) ? 'better' : 'worse';
       return {
         name,
-        before: same || was === undefined ? null : String(was),
+        before: same || was === undefined ? null : beforeText(fact, was),
         after: withUnit(fact),
         effect,
       };

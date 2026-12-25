@@ -13,6 +13,8 @@ export interface Launch {
   readonly duration: number;
   /** Tiles around the landing point that are hit, or 0 if it only hits its target. */
   readonly splashRadius: number;
+  /** Tiles from the tower that it flies in a straight line through its target, or 0 if it stops there. */
+  readonly lineLength: number;
   /** Where the target is now, or null once it is gone. */
   readonly follow: () => Vec2 | null;
 }

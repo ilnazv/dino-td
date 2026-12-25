@@ -55,11 +55,36 @@ interface ShootingAttack {
   readonly flightTime: number;
   /** How many shoot in turn, each at another target if there is one. One if left out. */
   readonly throwers?: number;
+  /** Does its full damage, however much armor a dino has. */
+  readonly ignoresArmor?: boolean;
+}
+
+/** Harms a dino for a while after a hit, whatever its armor. Only the strongest one works on a dino at a time. */
+export interface Poison {
+  readonly harmPerSecond: number;
+  /** Starts again with every hit. */
+  readonly seconds: number;
+  /** Tiles around a dino that dies of anything while poisoned, within which others get the same poison. */
+  readonly spreads?: number;
+}
+
+/** A straight way that a shot flies along, through everyone near it. */
+export interface Line {
+  /** How many it hits at most. */
+  readonly most: number;
+  /** Tiles from the tower to where it ends. */
+  readonly length: number;
+  /** Tiles to either side within which it hits. */
+  readonly reach: number;
 }
 
 /** Shoots at one enemy, and hits it when the shot lands, wherever it is by then. */
 export interface DirectAttack extends ShootingAttack {
   readonly kind: 'direct';
+  /** Goes on through its target, and hits others in front of it and behind. */
+  readonly line?: Line;
+  /** Goes first for dinos that are not poisoned yet. */
+  readonly poison?: Poison;
 }
 
 /** Lobs a shot at where an enemy is, hitting everyone near the spot when it lands. */
