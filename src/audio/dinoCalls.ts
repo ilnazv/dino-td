@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
-import { curve, softNoise, TURN, thud } from './waves';
+import { curve, noise, resonance, softNoise, TURN, thud } from './waves';
 
 /** The last call of a dino. */
 interface Call {
@@ -19,11 +19,13 @@ interface Call {
 }
 
 const OVERTONES = 9;
+/** When the last point of a curve is. */
+const endOf = (text: string) => Number.parseFloat(text.split(' ').at(-1) ?? '');
 
 const callOf =
   (volume: number) =>
   ({ pitch, loud, bright, growl = [1, 0], breath = 0, falls }: Call): Effect => ({
-    seconds: Number.parseFloat(loud.split(' ').at(-1) ?? ''),
+    seconds: endOf(loud),
     play: (rng) => {
       const air = softNoise(rng);
       const [pitchAt, loudAt] = [curve(pitch), curve(loud)];
@@ -45,40 +47,82 @@ const callOf =
     },
   });
 
-const small = callOf(0.17);
-/** Hisses, rasps and snarls of a small lizard. High, clear tones would be cute. */
+/** The hoarse caw of a small dino. Curves are written as in `Call`. */
+interface Caw {
+  readonly pitch: string;
+  readonly loud: string;
+  /** The two pitches that ring in its throat and mouth. They make it nasal. */
+  readonly throat: string;
+  readonly mouth: string;
+  /** From 0 to 1: how uneven the voice is, which makes it hoarse. */
+  readonly rough: number;
+  readonly breath: number;
+}
+
+const cawOf = ({ pitch, loud, throat, mouth, rough, breath }: Caw): Effect => ({
+  seconds: endOf(loud),
+  play: (rng) => {
+    const [pitchAt, loudAt] = [curve(pitch), curve(loud)];
+    const [throatAt, mouthAt] = [curve(throat), curve(mouth)];
+    const [inThroat, inMouth] = [resonance(130), resonance(195)];
+    const air = softNoise(rng);
+    /** How far the current buzz of the voice is, from 0 to 1. No two are equally long and loud. */
+    let buzz = 0;
+    let [speed, strength] = [1, 1];
+    return (t) => {
+      buzz += (pitchAt(t) * speed) / SAMPLE_RATE;
+      if (buzz >= 1) {
+        buzz -= 1;
+        speed = 1 + 0.35 * rough * noise(rng);
+        strength = 1 - 0.8 * rough * rng();
+      }
+      const voice = strength * (Math.exp(-9 * buzz) - 0.11);
+      const breathing = breath * air(6000) * (0.4 + Math.exp(-4 * buzz));
+      const source = voice + breathing;
+      const sound = inThroat(source, throatAt(t)) + 0.7 * inMouth(source, mouthAt(t));
+      return CAW_VOLUME * sound * loudAt(t);
+    };
+  },
+});
+const CAW_VOLUME = 0.25;
+
+/** Caws like those of an angry crow. High, clear tones would be cute. */
 export const compyCalls = [
-  // A snarl that runs out.
-  small({
-    pitch: '0:520 0.04:690 0.3:260',
-    loud: '0:0 0.01:1 0.12:0.8 0.32:0',
-    bright: 0.8,
-    growl: [58, 0.85],
+  // One long caw.
+  cawOf({
+    pitch: '0:360 0.05:430 0.3:330',
+    loud: '0:0 0.02:1 0.2:0.8 0.32:0',
+    throat: '0:900 0.08:1300 0.3:900',
+    mouth: '0:2100 0.3:1900',
+    rough: 0.7,
     breath: 0.5,
   }),
-  // Snaps, then hisses.
-  small({
-    pitch: '0:780 0.05:430 0.08:620 0.36:480',
-    loud: '0:0 0.005:1 0.05:0.4 0.07:0.1 0.11:0.6 0.36:0',
-    bright: 0.75,
-    growl: [90, 0.9],
-    breath: 1.1,
+  // Two, the second one longer.
+  cawOf({
+    pitch: '0:420 0.1:400 0.13:380 0.17:430 0.36:300',
+    loud: '0:0 0.01:1 0.1:0.8 0.13:0 0.16:0 0.18:1 0.38:0',
+    throat: '0:1200 0.36:900',
+    mouth: '0:2400 0.36:1800',
+    rough: 0.6,
+    breath: 0.4,
   }),
-  // A dry rattle.
-  small({
-    pitch: '0:460 0.1:410 0.38:230',
-    loud: '0:0 0.01:1 0.2:0.7 0.4:0',
-    bright: 0.85,
-    growl: [27, 1],
+  // Sinks and gives out.
+  cawOf({
+    pitch: '0:460 0.08:400 0.42:260',
+    loud: '0:0 0.015:1 0.25:0.7 0.44:0',
+    throat: '0:1400 0.42:800',
+    mouth: '0:2500 0.42:1700',
+    rough: 0.9,
     breath: 0.6,
   }),
-  // A hoarse croak, cut short.
-  small({
-    pitch: '0:330 0.05:560 0.11:500 0.2:240',
-    loud: '0:0 0.01:1 0.12:0.9 0.22:0',
-    bright: 0.85,
-    growl: [74, 0.7],
-    breath: 0.4,
+  // Cut short.
+  cawOf({
+    pitch: '0:390 0.04:480 0.18:350',
+    loud: '0:0 0.01:1 0.1:0.9 0.2:0',
+    throat: '0:1000 0.05:1500 0.18:1000',
+    mouth: '0:2300 0.18:2000',
+    rough: 0.8,
+    breath: 0.5,
   }),
 ];
 

@@ -22,6 +22,17 @@ export function softNoise(rng: Rng): (hertz: number) => number {
   };
 }
 
+/** Lets a sound ring at a pitch, as a throat does. The wider in hertz, the less it rings. */
+export function resonance(width: number): (sound: number, hertz: number) => number {
+  const keep = exp((-Math.PI * width) / SAMPLE_RATE);
+  let [last, before] = [0, 0];
+  return (sound, hertz) => {
+    const ringing = 2 * keep * Math.cos((TURN * hertz) / SAMPLE_RATE) * last - keep ** 2 * before;
+    [before, last] = [last, 2 * (1 - keep) * sound + ringing];
+    return last;
+  };
+}
+
 /** A tone that glides from one pitch to another, and gets most of the way in the given time. */
 export const glide = (t: number, from: number, to: number, seconds: number) =>
   sin(TURN * (to * t + (from - to) * seconds * (1 - exp(-t / seconds))));
