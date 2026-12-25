@@ -175,8 +175,9 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 They leave when the wave is over.
 
-Every branch is the best one for its tower on some level, and none is on all five. This is how `npm run balance --
-branches` sees it, which lets an expert play with one branch at a time:
+Every branch should be the best one for its tower on some level, and none on all five. This is how `npm run balance --
+branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money and
+upgrades got dearer, and not since:
 
 | Tower         | Valley        | Horseshoe      | Switchback | Crossing     | Spiral                    |
 | ------------- | ------------- | -------------- | ---------- | ------------ | ------------------------- |
