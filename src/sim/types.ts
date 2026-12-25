@@ -92,6 +92,8 @@ export interface LobbedAttack extends ShootingAttack {
   readonly kind: 'lobbed';
   /** Tiles from the landing point. */
   readonly splashRadius: number;
+  /** Tiles along the path that it throws everyone back whom it hits. */
+  readonly throwsBack?: number;
 }
 
 /** Slows every enemy in range, all the time. */

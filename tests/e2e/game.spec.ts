@@ -328,7 +328,6 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await expect(money).toHaveText('150');
   await page.keyboard.press('1');
   await expect(money).toHaveText('70');
-  await expect(details).toContainText('Fully upgraded.');
   await page.getByRole('button', { name: 'Sell for 126' }).click();
   await expect(money).toHaveText('196');
 
@@ -357,6 +356,22 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await expect(details).toContainText('Needs 25 more money.');
   await page.keyboard.press('2');
   await expect(money).toHaveText('45');
+});
+
+test('a tower at the end of its branch has nothing left to buy', async ({ page }) => {
+  await startGame(page);
+  const money = page.locator('#money');
+  await buildAndSelect(page, '1');
+  await page.keyboard.press('2');
+  await page.keyboard.press('2');
+  await expect(money).toHaveText('150');
+  await page.keyboard.press('1');
+  await page.keyboard.press('1');
+  await expect(money).toHaveText('60');
+  await expect(page.locator('#tower-details')).toContainText('Fully upgraded.');
+  await page.keyboard.press('1');
+  await page.keyboard.press('1');
+  await expect(money).toHaveText('60');
 });
 
 test('the upgrade tree fits in a small window', async ({ page }) => {

@@ -96,6 +96,22 @@ export const spearThrower = {
   upgrades: [harpooner, huntingPair, poisonSpears],
 } as const satisfies TowerDef;
 
+const quakeTrebuchet = {
+  id: 'quakeTrebuchet',
+  name: 'Quake trebuchet',
+  description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
+  cost: 150,
+  range: 4.5,
+  attack: {
+    kind: 'lobbed',
+    damage: 80,
+    shotsPerSecond: 0.42,
+    splashRadius: 1.6,
+    flightTime: 0.6,
+    throwsBack: 0.6,
+  },
+} as const satisfies TowerDef;
+
 const bigBoulder = {
   id: 'bigBoulder',
   name: 'Big boulder',
@@ -104,6 +120,7 @@ const bigBoulder = {
   range: 3.5,
   branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
   attack: { kind: 'lobbed', damage: 45, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
+  upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
 
 const rockslide = {
