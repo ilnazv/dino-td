@@ -22,6 +22,22 @@ export interface RoadEnd {
   reset(): void;
 }
 
+/** An object that blocks building, as it is drawn now. */
+export interface DrawnObstacle {
+  readonly model: Object3D;
+  /** How much of it is drawn, from 1 for all of it. */
+  readonly share: number;
+}
+
+/** Those who clear objects away. They are only for show, and follow `world.crew`. */
+export interface ClearingCrew {
+  readonly model: Object3D;
+  /** `drawn` is the object that they are sent to, if any. */
+  update(seconds: number, world: WorldView, drawn: DrawnObstacle | null): void;
+  /** Puts them back as they were when the game began. */
+  reset(): void;
+}
+
 /** The name of the look that each kind of dino has, by the dino's id. */
 export type DinoChoice = Readonly<Record<string, string>>;
 
@@ -40,4 +56,5 @@ export interface Theme {
   /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */
   readonly dinos: DinoChoice;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;
+  readonly createCrew: (map: MapDef, effects: Effects) => ClearingCrew;
 }

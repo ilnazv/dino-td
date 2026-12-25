@@ -1,5 +1,6 @@
 import type { Theme } from '../look';
 import { plainTheme } from '../plain';
+import { Crew } from './clearing/crew';
 import { createJungle, floorColor } from './jungle';
 import { MapDetails } from './mapDetails';
 import { createJungleObstacle } from './obstacles';
@@ -20,4 +21,5 @@ export const jungleTheme: Theme = {
   createScenery: createJungle,
   dinos: { compy: 'Sunny', raptor: 'Tiger', triceratops: 'Classic' },
   createRoadEnd: (map, effects) => new Village(map, effects),
+  createCrew: (map, effects) => new Crew(map, effects),
 };
