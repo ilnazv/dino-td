@@ -20,3 +20,15 @@ export function judge(won: number, target: number): 'too hard' | 'on target' | '
   if (won < target - LEEWAY) return 'too hard';
   return won > target + LEEWAY ? 'too easy' : 'on target';
 }
+
+/**
+ * For each level, a share of the money earned that is too little to always win with, whatever the plan.
+ * It rises, so later levels are harder, and keeps players from having far more money than they need.
+ */
+export const tooLittle: Readonly<Record<string, number>> = {
+  valley: 0.5,
+  horseshoe: 0.5,
+  switchback: 0.55,
+  crossing: 0.7,
+  spiral: 0.75,
+};

@@ -31,7 +31,7 @@ describe('remembered results', () => {
     const results = await memory.workAll(jobs, async (missing, onResult) => {
       played = missing.length;
       missing.forEach((one, i) => {
-        onResult(i, describeJob(one).length);
+        onResult(i, JSON.stringify(one).length);
       });
     });
     return { played, results };

@@ -11,7 +11,8 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `npm run test:e2e`: build the game and test it in Chromium
 - `npm run balance`: simulate whole games and show which building plans win and how much of the money they need;
   `npm run balance -- spear.damage=12` shows the results before and after changing numbers, and adding
-  `level=spiral` shows one level. It remembers results and plays only what changed
+  `level=spiral` shows one level. It remembers results and plays only what changed.
+  `npm run balance -- suggest level=spiral` looks for better money and waves
 - `npm run tune`: describe the tunes in numbers, list what is likely to sound wrong and write them to `tunes/` as
   sound files; `npm run tune -- level` takes only that one, and `effects` the sound effects
 - `npm run record-games`: record the fixed test games again, only when the rules are meant to change

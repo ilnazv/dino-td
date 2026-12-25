@@ -110,6 +110,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Simulated games run about twice as fast and still go exactly the same
 - The balance report takes 25 seconds instead of 68, and the comparison of branches two and a half minutes instead of ten
 - The balance reports remember their results and play only what a change touches, and can show one level or tower
+- `npm run balance -- suggest` looks for small changes to the money and waves of a level that bring every player to the targets
 
 ## Next: first playable version
 
@@ -126,13 +127,6 @@ and other numbers are in [game-design.md](game-design.md).
 
 - [ ] The balance report shows, for each player and level, the wave in which they usually lose.
 - [ ] It shows the lives they have left when they win, and the money they have left unspent.
-
-### 22. Suggest numbers
-
-- [ ] One command tries changes to rewards and wave sizes, and suggests the smallest ones that bring every player
-      close to the targets.
-- [ ] It checks its suggestions on games it did not use to find them, and never changes the game's files.
-- [ ] One kind of tower alone still loses with the suggested numbers.
 
 ## Next: balancing screen
 

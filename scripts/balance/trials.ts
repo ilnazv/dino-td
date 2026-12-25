@@ -1,0 +1,142 @@
+import { levels } from '../../src/data/levels';
+import type { LevelDef } from '../../src/sim/types';
+import { type Change, withChanges } from './changes';
+import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
+import { type Plan, play, type Start } from './play';
+import { type PlayerName, playAs } from './players';
+import { LEEWAY, targets, tooLittle } from './targets';
+
+/** Changes to the money and the waves of a level. The lists have a number for each wave. */
+export interface Tweak {
+  /** Added to the money at the start. */
+  readonly money: number;
+  /** Added to the reward for each kind of dino, by its id. */
+  readonly rewards: Readonly<Record<string, number>>;
+  /** How many times as many dinos come. */
+  readonly sizes: readonly number[];
+  /** How many times as healthy they are. */
+  readonly health: readonly number[];
+}
+
+export function withTweak(level: LevelDef, { money, rewards, sizes, health }: Tweak): LevelDef {
+  return {
+    ...level,
+    startingMoney: level.startingMoney + money,
+    waves: level.waves.map((wave, i) =>
+      wave.map((group) => ({
+        ...group,
+        count: Math.max(1, Math.round(group.count * (sizes[i] ?? 1))),
+        enemy: {
+          ...group.enemy,
+          reward: Math.max(1, group.enemy.reward + (rewards[group.enemy.id] ?? 0)),
+          health: Math.round(group.enemy.health * (health[i] ?? 1)),
+        },
+      })),
+    ),
+  };
+}
+
+const mixes = [...mixedPlans, ...upgradePlans];
+
+type Check = {
+  readonly kind: 'one kind of tower wins' | 'too much money' | 'mix' | 'no upgrades' | 'start';
+  readonly plan: Plan;
+  readonly share: number;
+  readonly start: Start;
+};
+
+/** What building plans must not manage on any level, and what one of them must. `balance.test.ts` tests the same. */
+const checks: readonly Check[] = [
+  ...singleKindPlans.flatMap((plan): Check[] => [
+    { kind: 'one kind of tower wins', plan, share: 1, start: 'when ready' },
+    { kind: 'one kind of tower wins', plan, share: 1, start: 'early' },
+  ]),
+  ...mixes.map((plan): Check => ({ kind: 'too much money', plan, share: 0, start: 'when ready' })),
+  ...mixes.map((plan): Check => ({ kind: 'mix', plan, share: 1, start: 'when ready' })),
+  ...mixedPlans.map(
+    (plan): Check => ({ kind: 'no upgrades', plan, share: 1, start: 'when ready' }),
+  ),
+  ...mixedPlans.map((plan): Check => ({ kind: 'start', plan, share: 1, start: 'when ready' })),
+];
+
+/** The first waves, which must not need upgrades. */
+const START = 4;
+
+/** A game of a player, or a check of the building plans in a few games, on a level with a tweak. */
+export interface Trial {
+  readonly level: number;
+  readonly changes: readonly Change[];
+  readonly tweak: Tweak;
+  readonly test: { readonly player: PlayerName } | { readonly check: number };
+  readonly seed: number;
+}
+
+/** The trials that check the building plans. */
+export const checksOf = (trial: Omit<Trial, 'test'>): Trial[] =>
+  checks.map((_, check) => ({ ...trial, test: { check } }));
+
+const CHECK_SEEDS = 5;
+
+/** Whether the player won, or for a check whether the plan did what it is about. */
+export interface TrialResult {
+  readonly won: boolean;
+  /** From 0 for a loss in the first wave, over 0.5 for a narrow win or loss, to 1 for a win with all lives. */
+  readonly ease: number;
+}
+
+/** This runs in the workers. */
+export function workTrial({ level: index, changes, tweak, test, seed }: Trial): TrialResult {
+  const def = levels[index];
+  if (!def) throw new Error(`No level ${index}`);
+  const level = withTweak(withChanges(def, changes), tweak);
+  if ('player' in test) {
+    const { won, lives, wave } = playAs(test.player, level, seed);
+    const share = won ? 1 + lives / level.startingLives : (wave - 1) / level.waves.length;
+    return { won, ease: share / 2 };
+  }
+  const check = checks[test.check];
+  if (!check) throw new Error(`No check ${test.check}`);
+  const seeds = Array.from({ length: CHECK_SEEDS }, (_, i) => seed + i);
+  const { kind, plan, start } = check;
+  if (kind === 'start') {
+    const first = { ...level, waves: level.waves.slice(0, START) };
+    const isEasy = (each: number) => play(first, plan, each).lives === level.startingLives;
+    return { won: seeds.every(isEasy), ease: 0 };
+  }
+  const share = kind === 'too much money' ? (tooLittle[level.id] ?? 0.5) : check.share;
+  const wins = (each: number) => play(level, plan, each, share, start).won;
+  const isBad = kind === 'one kind of tower wins' || kind === 'no upgrades';
+  return { won: isBad ? seeds.some(wins) : seeds.every(wins), ease: 0 };
+}
+
+/** Something wrong with a level. */
+export interface Problem {
+  readonly text: string;
+  /** How many of the plans show it, from 0 to 1. */
+  readonly size: number;
+}
+
+/** What is wrong with a level, from the results of `checksOf`. */
+export function problemsOf(level: number, results: readonly boolean[]): Problem[] {
+  const id = levels[level]?.id ?? '';
+  const of = (kind: Check['kind']) => {
+    const all = checks.flatMap((check, i) => (check.kind === kind ? [{ ...check, i }] : []));
+    const did = all.filter(({ i }) => results[i]);
+    return { did, size: did.length / all.length };
+  };
+  const [single, rich, basic] = [
+    of('one kind of tower wins'),
+    of('too much money'),
+    of('no upgrades'),
+  ];
+  const names = [...new Set(single.did.map(({ plan }) => plan.name))];
+  const share = Math.round(100 * (tooLittle[id] ?? 0.5));
+  const isForCasual = (targets[id]?.casual ?? 0) > LEEWAY;
+  return [
+    { text: `one kind of tower can win: ${names.join(', ')}`, size: single.size },
+    { text: `${rich.did.length} plans always win with ${share}% of the money`, size: rich.size },
+    { text: 'it can be won without upgrades', size: isForCasual ? 0 : basic.size },
+    { text: 'no mix of towers always wins', size: of('mix').did.length > 0 ? 0 : 1 },
+    { text: `the first ${START} waves need upgrades`, size: of('start').did.length > 0 ? 0 : 1 },
+  ].filter(({ size }) => size > 0);
+}
