@@ -1,6 +1,6 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { LevelDef, Vec2 } from './types';
+import type { LevelDef, Line, Vec2 } from './types';
 import { createWorld, type Enemy, type Shot, type Spawn, type Tower, type World } from './world';
 
 /**
@@ -49,6 +49,8 @@ type SavedShot = Saved<
     readonly targetId: number;
     readonly damage: number;
     readonly splashRadius: number | null;
+    readonly line: Line | null;
+    readonly ignoresArmor: boolean;
     readonly age: number;
     readonly duration: number;
   }

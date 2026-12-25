@@ -113,6 +113,8 @@ Armor is subtracted from every hit.
 
 | Upgrade        | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                    |
 | -------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------ |
+| Harpooner      | Spear thrower | 60   | 3             | 30     | 1                | Ignores armor                              |
+| Bone ballista  | Harpooner     | 120  | 3.5           | 70     | 0.6              | Ignores armor, hits up to 3 in a line      |
 | Hunting pair   | Spear thrower | 50   | 2.5           | 11     | 2 each           | 2 throwers                                 |
 | Hunting party  | Hunting pair  | 90   | 2.5           | 12     | 2.2 each         | 3 throwers                                 |
 | Big boulder    | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing   |
@@ -121,6 +123,9 @@ Armor is subtracted from every hit.
 
 Several throwers on one tower take turns. The first aims at the dino furthest along, and each one after it at a
 dino further back, or at the same one if there is no other. Stones go where those before them do not hit.
+
+A harpoon of the ballista always hits the dino it was aimed at, and the first two others within half a tile of its
+way, which is 4.5 tiles long. It is worth most where the path leads towards it.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

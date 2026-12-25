@@ -16,6 +16,8 @@ test('every model can be shown', async ({ page }) => {
     'Raptor',
     'Triceratops',
     'Spear thrower',
+    'Harpooner',
+    'Bone ballista',
     'Hunting pair',
     'Hunting party',
     'Catapult',

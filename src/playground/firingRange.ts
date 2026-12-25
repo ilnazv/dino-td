@@ -48,6 +48,7 @@ export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAt
       to: follow(),
       duration: attack.flightTime,
       splashRadius: attack.kind === 'lobbed' ? attack.splashRadius : 0,
+      lineLength: (attack.kind === 'direct' && attack.line?.length) || 0,
       follow,
     });
   };

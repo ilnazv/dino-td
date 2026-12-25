@@ -32,7 +32,7 @@ describe('the description of a tower', () => {
   });
 
   it('says how many throwers there are only where it matters', () => {
-    const [pair] = spearThrower.upgrades;
+    const [, pair] = spearThrower.upgrades;
     const [party] = pair.upgrades;
     expect(towerFacts(pair)).toEqual([
       ['Cost', '50'],

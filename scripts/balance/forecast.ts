@@ -40,7 +40,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       if (seconds === 0) continue;
       // The tower is busy from the first dino in range to the last one leaving.
       const busy = seconds + (group.count - 1) * group.interval;
-      const perHit = Math.max(0, attack.damage - dino.armor);
+      const perHit = attack.ignoresArmor ? attack.damage : Math.max(0, attack.damage - dino.armor);
       harm += perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * (hits / seconds);
     }
     const danger = group.count * dino.livesLost;
@@ -55,9 +55,10 @@ function dinosHit(
   { count, interval }: EnemyGroup,
   speed: number,
 ): number {
-  if (attack.kind !== 'lobbed') return 1;
-  const { splashRadius, flightTime } = attack;
   const gap = speed * interval;
+  // Only where the path leads towards the tower do dinos walk in a line with it, so about a tile of them.
+  if (attack.kind === 'direct') return Math.min(count, attack.line?.most ?? 1, 1 + 1 / gap);
+  const { splashRadius, flightTime } = attack;
   // The shot lands where the dino was. If that one is gone by then, only those behind it are hit.
   const lead = speed * flightTime;
   const hit = lead <= splashRadius ? 1 + (splashRadius + lead) / gap : (2 * splashRadius) / gap;

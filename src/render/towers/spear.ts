@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, MathUtils, Matrix4, Vector3 } from 'three';
+import { type BufferGeometry, Group, MathUtils, Matrix4, type Object3D, Vector3 } from 'three';
 import type { Vec2 } from '../../sim/types';
 import type { Effect, Effects } from '../effects';
 import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
@@ -55,13 +55,17 @@ export class Hunter implements TowerModel {
   /** Runs on, for small movements while there is nothing to do. */
   private clock = 0;
 
-  constructor() {
+  /** `load` lies in the hand. `pace` is how many times longer than usual a throw takes. */
+  constructor(
+    load: () => Object3D = createSpear,
+    private readonly pace = 1,
+  ) {
     this.head.add(createHead());
     this.head.position.set(0.01, 0.47, 0);
     this.aiming.add(createAimingArm());
     this.aiming.position.set(0, 0.4, -0.14);
     this.spear.name = 'spear';
-    this.spear.add(createSpear());
+    this.spear.add(load());
     this.spear.position.set(0.06, 0.27, 0.02);
     this.throwing.add(createThrowingArm(), this.spear);
     this.throwing.position.set(0, 0.41, 0.16);
@@ -93,7 +97,8 @@ export class Hunter implements TowerModel {
   }
 
   private pose(): void {
-    const { body, head, throwing, aiming, spear, clock, sinceThrow: time } = this;
+    const { body, head, throwing, aiming, spear, clock } = this;
+    const time = this.sinceThrow / this.pace;
     // How far the arm is drawn back: 1 is ready, 0 is thrown.
     const drawn =
       time < PULL_BACK ? 1 - smoothstep(time, 0, SWUNG) : smoothstep(time, PULL_BACK, READY - 0.02);
@@ -144,7 +149,7 @@ export function releasePoint(tile: Vec2, heading: number): Vector3 {
 }
 
 /** Roughly the middle of a dino. */
-const END_HEIGHT = 0.42;
+export const END_HEIGHT = 0.42;
 /** How far a spear rises above a straight line. */
 const ARC_HEIGHT = 0.16;
 
@@ -162,6 +167,8 @@ export interface SpearThrow {
   readonly duration: number;
   /** Where the target is now, so that the spear meets it, or null once it is gone. */
   readonly follow: () => Vec2 | null;
+  /** What flies, if not a spear. It points along +x. */
+  readonly model?: Object3D;
   /** Called with where the spear is, while it flies. */
   readonly onFly?: (at: Vector3) => void;
   readonly onHit: (at: Vector3) => void;
@@ -178,7 +185,7 @@ export class SpearFlight implements Effect {
   constructor(plan: SpearThrow) {
     this.plan = plan;
     this.end = new Vector3(plan.to.x, END_HEIGHT, plan.to.y);
-    const spear = createSpear();
+    const spear = plan.model ?? createSpear();
     spear.rotation.y = -Math.PI / 2;
     this.model.add(spear);
     this.update(0);
@@ -226,6 +233,12 @@ const splinters: PuffKind = {
 const SPLINTERS = 9;
 let star: BufferGeometry | undefined;
 
+/** A white and yellow star that flares up at a hit. */
+export function flare(at: Vector3, size: number): Flash {
+  star ??= createStar();
+  return new Flash(at, star, size);
+}
+
 /** Six points, long and short by turns. */
 function createStar(): BufferGeometry {
   const kit = new Kit().around(6, (ray, i) => {
@@ -263,8 +276,7 @@ export function launchSpear(effects: Effects, shot: Launch, { at, scale }: Place
       onFly: (point) => trail.follow(point),
       onHit: (point) => {
         trail.puffs.finish();
-        star ??= createStar();
-        effects.add(new Flash(point, star, 0.3));
+        effects.add(flare(point, 0.3));
         const chips = new Puffs(splinters, SPLINTERS);
         chips.burst(point, SPLINTERS, 1.5, 2);
         chips.finish();

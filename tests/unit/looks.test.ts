@@ -89,6 +89,7 @@ describe('a tower without a look', () => {
       to,
       duration: 0.2,
       splashRadius: 0,
+      lineLength: 0,
       follow: () => null,
     });
     const [shot] = effects.model.children;
