@@ -14,17 +14,9 @@
     <section id="game" aria-label="Game map"></section>
     <!-- The script shows one of these two once the game can react. -->
     <main id="menu" hidden>
-      <div id="menu-home">
-        <h1>Dino TD</h1>
-        <button type="button" id="start">Start</button>
-        <button type="button" id="choose-level">Choose level</button>
-      </div>
-      <div id="menu-levels" hidden>
-        <h2>Choose level</h2>
-        <ul id="level-list"></ul>
-        <p class="panel" id="level-hint">Win a level to unlock the next one.</p>
-        <button type="button" id="menu-back">Back</button>
-      </div>
+      <h1>Dino TD</h1>
+      <ol id="places" aria-label="Levels"></ol>
+      <p class="panel" id="place-hint" role="status" hidden></p>
     </main>
     <div id="hud" hidden>
       <div id="top">
@@ -46,7 +38,7 @@
         <div id="top-right">
           <div class="panel" id="game-actions">
             <button type="button" id="restart-level"></button>
-            <button type="button" id="main-menu"></button>
+            <button type="button" id="to-map"></button>
           </div>
           <section class="panel" id="announcement" role="status" hidden>
             <h2>Next: wave <output id="announcement-wave"></output></h2>

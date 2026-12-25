@@ -131,3 +131,23 @@ export interface LevelDef {
   /** Money paid for starting a wave while dinos of earlier ones are left. */
   readonly earlyStartBonus: number;
 }
+
+/** A level's place on the map where the player chooses one. */
+export interface PlaceDef {
+  readonly level: LevelDef;
+  /** Tiles right of and above the middle of the screen, where the road reaches the place. */
+  readonly at: Vec2;
+  /** The bends of the road that leads here, from the place before or from outside the map. */
+  readonly via: readonly Vec2[];
+}
+
+/** How far the player is with a level. The next one is the first that is open and not won yet. */
+export type PlaceState = 'won' | 'next' | 'open' | 'locked';
+
+/** A map of levels in the same kind of world, in playing order. */
+export interface RegionDef {
+  readonly id: string;
+  /** The id of how it looks, as in its levels. */
+  readonly theme: string;
+  readonly places: readonly PlaceDef[];
+}

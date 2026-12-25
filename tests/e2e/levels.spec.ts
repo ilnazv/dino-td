@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('winning a level unlocks the next one, and Start goes on to the next one', async ({
+test('winning a level unlocks the next one, and Enter goes on to the next one', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -27,43 +27,35 @@ test('winning a level unlocks the next one, and Start goes on to the next one', 
     expect(body).not.toBe(source);
     await route.fulfill({ response, body });
   });
-  const choose = page.getByRole('button', { name: 'Choose level' });
   const first = page.getByRole('button', { name: /1\. Valley/ });
   const second = page.getByRole('button', { name: /2\. Second/ });
   const towers = page.locator('#towers button');
   const nextLevel = page.getByRole('button', { name: 'Next level' });
 
   await page.goto('/');
-  await choose.click();
-  await expect(first).toBeEnabled();
-  await expect(second).toBeDisabled();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.locator('#start').click();
+  await expect(first).toHaveAccessibleName('1. Valley, play next');
+  await expect(second).toHaveAccessibleName('2. Second, locked');
+  await page.keyboard.press('Enter');
   await expect(towers).toHaveCount(3);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
   await expect(nextLevel).toBeVisible();
-  await page.getByRole('button', { name: 'Main menu' }).click();
-  await choose.click();
-  await expect(second).toBeEnabled();
+  await page.getByRole('button', { name: 'Level map' }).click();
+  await expect(second).toBeFocused();
 
   // Remembered on the next visit.
   await page.reload();
-  await choose.click();
-  await expect(first).toBeEnabled();
-  await expect(second).toBeEnabled();
-  await expect(page.locator('#level-hint')).toBeHidden();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(first).toHaveAccessibleName('1. Valley, won');
+  await expect(second).toHaveAccessibleName('2. Second, play next');
 
-  await page.locator('#start').click();
+  await page.keyboard.press('Enter');
   await expect(towers).toHaveCount(1);
   await expect(towers).toHaveAccessibleName('1: Catapult (100)');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Main menu' }).click();
+  await page.getByRole('button', { name: 'Level map' }).click();
 
-  await choose.click();
   await first.click();
   await expect(towers).toHaveCount(3);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'jungle');

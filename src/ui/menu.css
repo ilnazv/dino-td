@@ -1,75 +1,111 @@
 #menu:not([hidden]) {
   position: fixed;
   inset: 0;
-  overflow: auto;
-  display: flex;
-  background: radial-gradient(var(--menu-shade), rgb(10 18 12 / 80%));
+  overflow: hidden;
 }
 
-#menu-home:not([hidden]),
-#menu-levels:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
-  /* Unlike centring, this keeps the top within reach when the window is too low. */
-  margin: auto;
-  padding: 24px;
-}
-
-#menu h1,
-#menu h2 {
-  margin: 0 0 12px;
+#menu h1 {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  margin: 0;
   color: var(--title);
+  font-size: clamp(30px, 5vw, 64px);
   font-weight: 900;
   line-height: 1.1;
   text-align: center;
   text-shadow:
     0 2px 0 var(--title-edge),
     0 4px 0 var(--title-edge),
-    0 6px 0 var(--title-edge),
-    0 10px 18px rgb(0 0 0 / 50%);
-}
-
-#menu h1 {
-  font-size: clamp(48px, 11vw, 96px);
-}
-
-#menu h2 {
-  font-size: clamp(34px, 7vw, 56px);
-}
-
-#menu button {
-  position: relative;
-  width: min(300px, 80vw);
-  padding: 14px 28px;
-  border-radius: 10px;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-#menu button:enabled::before {
-  content: "";
-  position: absolute;
-  top: -17px;
-  left: -19px;
-  width: 48px;
-  height: 40px;
-  background: var(--button-ornament) center / contain no-repeat;
-  rotate: -18deg;
+    0 8px 16px rgb(0 0 0 / 50%);
   pointer-events: none;
 }
 
-#level-list {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+#places {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#level-hint {
-  margin: 0;
-  text-align: center;
+/* A name hangs just below the point where the road reaches its place. */
+.place {
+  position: absolute;
+  translate: -50% 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 4px;
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.place:enabled:active {
+  translate: -50% 6px;
+}
+
+/* The clearing above the name can be clicked too. */
+.place::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(var(--tile) * 3.4);
+  height: calc(var(--tile) * 2);
+  translate: -50% 0;
+}
+
+.place b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #3f7a2e;
+  color: #fff;
+  font-size: 15px;
+  text-shadow: none;
+}
+
+.place[data-state="next"] {
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+.place[data-state="next"] b {
+  background: #ffd84a;
+  color: #3a281c;
+}
+
+.place[data-state="locked"]:enabled {
+  filter: grayscale(0.8) brightness(0.75);
+  cursor: default;
+}
+
+.place[data-state="locked"] b {
+  background: #55595c;
+  font-size: 13px;
+}
+
+@keyframes glow {
+  50% {
+    box-shadow:
+      0 0 0 7px rgb(255 216 74 / 50%),
+      0 3px 0 var(--button-edge);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place[data-state="next"] {
+    outline: 4px solid rgb(255 216 74 / 70%);
+    animation: none;
+  }
+}
+
+#place-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
 }
