@@ -132,18 +132,18 @@ better.
 
 ## Controls
 
-| Input               | Action                 | Built |
-| ------------------- | ---------------------- | ----- |
-| Left-click          | Select a tile          | Yes   |
-| Left-click          | Build the picked tower | Yes   |
-| Left-click          | Select a tower         | Yes   |
-| Right-click or Esc  | Let go of an upgrade, or cancel | Yes |
-| W A S D             | Move the camera        | Yes   |
-| Left or middle drag | Move the camera        | Yes   |
-| Mouse wheel         | Zoom                   | Yes   |
-| Enter               | Start the next wave    | Yes   |
-| Space               | Pause or resume        | Yes   |
-| 1 to 3              | Choose an upgrade of the selected tower, then buy it | Yes |
-| 1                   | Pick the spear thrower | Yes   |
-| 2                   | Pick the catapult      | Yes   |
-| 3                   | Pick the tar sprayer   | Yes   |
+| Input               | Action                                               | Built |
+| ------------------- | ---------------------------------------------------- | ----- |
+| Left-click          | Select a tile                                        | Yes   |
+| Left-click          | Build the picked tower                               | Yes   |
+| Left-click          | Select a tower                                       | Yes   |
+| Right-click or Esc  | Let go of an upgrade, or cancel                      | Yes   |
+| W A S D             | Move the camera                                      | Yes   |
+| Left or middle drag | Move the camera                                      | Yes   |
+| Mouse wheel         | Zoom                                                 | Yes   |
+| Enter               | Start the next wave                                  | Yes   |
+| Space               | Pause or resume                                      | Yes   |
+| 1 to 3              | Choose an upgrade of the selected tower, then buy it | Yes   |
+| 1                   | Pick the spear thrower                               | Yes   |
+| 2                   | Pick the catapult                                    | Yes   |
+| 3                   | Pick the tar sprayer                                 | Yes   |
