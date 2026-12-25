@@ -12,7 +12,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `npm run balance`: simulate whole games and show which building plans win and how much of the money they need;
   `npm run balance -- spear.damage=12` shows the results before and after changing numbers
 - `npm run tune`: describe the tunes in numbers, list what is likely to sound wrong and write them to `tunes/` as
-  sound files; `npm run tune -- valley` takes only that one
+  sound files; `npm run tune -- level` takes only that one, and `effects` the sound effects
 - `npm run record-games`: record the fixed test games again, only when the rules are meant to change
 - `npm run format`: fix formatting and safe lint issues
 
@@ -35,8 +35,8 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 | ----------------- | ---------------------------------------------- | ------------------------------- |
 | `src/sim/`        | Game rules and state                           | `sim`, `data`                   |
 | `src/data/`       | Maps, enemies, towers, waves and tunes as data | `sim` and `audio` types         |
-| `src/audio/`      | Instruments that calculate the sound of tunes  | `sim`                           |
-| `src/sound/`      | Playing tunes in the browser                   | `audio`, `sim`                  |
+| `src/audio/`      | Calculating the sound of tunes and effects     | `sim`                           |
+| `src/sound/`      | Playing tunes and effects in the browser       | `audio`, `sim`                  |
 | `src/render/`     | Three.js drawing                               | `sim`                           |
 | `src/render2d/`   | Flat 2D drawing of the rules, development only | `sim`, the `Renderer` interface |
 | `src/input/`      | Mouse and keyboard                             | nothing                         |

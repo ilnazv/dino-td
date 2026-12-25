@@ -11,8 +11,10 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
+import { EffectPlayer } from './sound/effectPlayer';
 import { moodOf } from './sound/mood';
 import { Music } from './sound/music';
+import { Output } from './sound/output';
 import { Volume } from './sound/volume';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -35,20 +37,22 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
     : GameView;
 const progress = new Progress(() => localStorage);
 const volume = new Volume(() => localStorage);
-const music = new Music([mapTune, levelTune, winTune, loseTune], volume.gain);
+const output = new Output(volume.gains);
+const music = new Music([mapTune, levelTune, winTune, loseTune], output);
+const effects = new EffectPlayer(output);
 const soundControl = new SoundControl({
   onToggleMuted: () => {
     volume.toggleMuted();
     showVolume();
   },
-  onChooseVolume: (level) => {
-    volume.setLevel(level);
+  onChooseVolume: (channel, level) => {
+    volume.setLevel(channel, level);
     showVolume();
   },
 });
 function showVolume(): void {
-  music.setGain(volume.gain);
-  soundControl.show(volume.level, volume.muted);
+  output.setGains(volume.gains);
+  soundControl.show(volume.levels, volume.muted);
 }
 showVolume();
 
@@ -248,6 +252,7 @@ function advance({ level, session, view }: Game, elapsed: number): void {
   const { status } = session.world;
   const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
+  effects.play(events);
   music.setMood(moodOf(session.world));
   if (session.world.status !== status) {
     if (session.world.status === 'won') music.playEnding(winTune);

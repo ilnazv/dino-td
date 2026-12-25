@@ -1,23 +1,62 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { effectNames, renderEffect } from '../../src/audio/effects';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
 import { tunes } from '../../src/data/tunes';
+import { soundOfBattle } from './battle';
 import { inspect, type PartReport } from './inspect';
+import { loudnessOf, peakOf } from './measure';
 import { wavOf } from './wav';
 
 /** Where the sound files go. Git ignores it. */
 const FOLDER = 'tunes';
 
-/** Describes the tunes with the given ids, or all of them, and writes each as sound files. */
+/** The word that asks for the effects instead of a tune. */
+const EFFECTS = 'effects';
+/** Fully upgraded towers in the battle, about as many as fit. */
+const TOWERS = 30;
+
+/** Describes the tunes with the given ids, or everything, and writes each as sound files. */
 export function report(ids: readonly string[]): void {
-  const known = tunes.map(({ id }) => id).join(', ');
-  const chosen = ids.map((id) => {
+  const known = [...tunes.map(({ id }) => id), EFFECTS].join(', ');
+  const wanted = ids.filter((id) => id !== EFFECTS);
+  const chosen = wanted.map((id) => {
     const tune = tunes.find((one) => one.id === id);
     if (!tune) throw new Error(`There is no tune "${id}". There are: ${known}`);
     return tune;
   });
   mkdirSync(FOLDER, { recursive: true });
-  for (const tune of chosen.length > 0 ? chosen : tunes) reportTune(tune);
+  for (const tune of ids.length > 0 ? chosen : tunes) reportTune(tune);
+  if (ids.length === 0 || ids.includes(EFFECTS)) reportEffects();
+}
+
+function reportEffects(): void {
+  const write = (name: string, sound: Float32Array) => {
+    const file = `${FOLDER}/effect-${name}.wav`;
+    writeFileSync(file, wavOf(sound, SAMPLE_RATE));
+    // Loudness is measured over 0.4 seconds, which some are shorter than.
+    const padded = new Float32Array(Math.max(sound.length, 0.4 * SAMPLE_RATE));
+    padded.set(sound);
+    const seconds = `${(sound.length / SAMPLE_RATE).toFixed(2)} s`;
+    const loudness = loudnessOf(padded).toFixed(1);
+    console.log(
+      `  ${name.padEnd(12)}${seconds.padStart(8)}${loudness.padStart(10)}${peakOf(sound).toFixed(2).padStart(6)}  ${file}`,
+    );
+  };
+  console.log(
+    `\neffects\n  ${'name'.padEnd(12)}${'length'.padStart(8)}${'loudness'.padStart(10)}${'peak'.padStart(6)}`,
+  );
+  for (const name of effectNames) write(name, renderEffect(name));
+
+  const { sound, asked, played } = soundOfBattle(TOWERS);
+  console.log(`\nthe last wave of the last level at triple speed, with ${TOWERS} towers`);
+  write('battle', sound);
+  const perSecond = (count = 0) => ((count * SAMPLE_RATE) / sound.length).toFixed(1);
+  for (const [name, count] of asked) {
+    console.log(
+      `  ${name.padEnd(12)}${perSecond(played.get(name))} of ${perSecond(count)} a second are played`,
+    );
+  }
 }
 
 function reportTune(tune: Tune): void {

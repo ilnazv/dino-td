@@ -177,17 +177,39 @@ button:enabled:active {
 }
 
 .sound {
+  position: relative;
+}
+
+/* Lies over what is below, as the controls do. */
+.sound-panel:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  background: rgb(16 20 18);
+  font-size: 14px;
+  pointer-events: auto;
+}
+
+.sound label {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 
 .sound input {
-  width: 72px;
+  width: 120px;
   margin: 0;
   accent-color: #ffd84a;
   cursor: pointer;
-  pointer-events: auto;
+}
+
+/* The panel takes the place of its tip. */
+:is(#hud, #menu) .sound > [aria-expanded="true"]::after {
+  display: none;
 }
 
 #stats {

@@ -1,0 +1,39 @@
+import { type EffectName, effects } from '../audio/effects';
+
+interface Limit {
+  /** Seconds from one to the next at least. */
+  readonly gap: number;
+  /** How many can sound at once. */
+  readonly most: number;
+}
+
+/** Each kind has limits of its own, so that many spears never keep a lost life from being heard. */
+const limits: Readonly<Record<EffectName, Limit>> = {
+  throwSpear: { gap: 0.13, most: 2 },
+  throwStone: { gap: 0.15, most: 2 },
+  hit: { gap: 0.11, most: 2 },
+  crash: { gap: 0.14, most: 3 },
+  defeat: { gap: 0.09, most: 3 },
+  lifeLost: { gap: 0.35, most: 1 },
+  build: { gap: 0.05, most: 2 },
+  upgrade: { gap: 0.05, most: 2 },
+  sell: { gap: 0.05, most: 2 },
+};
+/** How much quieter each one is than the one of its kind that already sounds. */
+const QUIETER = 0.7;
+
+/** Decides which effects are played when a lot happens at once. */
+export class Crowd {
+  private readonly starts = new Map<EffectName, number[]>();
+
+  /** How loud to play an effect now, or 0 to leave it out. `now` is in seconds. */
+  admit(effect: EffectName, now: number): number {
+    const { gap, most } = limits[effect];
+    const { seconds } = effects[effect];
+    const sounding = (this.starts.get(effect) ?? []).filter((start) => now - start < seconds);
+    const last = sounding.at(-1);
+    if (sounding.length >= most || (last !== undefined && now - last < gap)) return 0;
+    this.starts.set(effect, [...sounding, now]);
+    return QUIETER ** sounding.length;
+  }
+}

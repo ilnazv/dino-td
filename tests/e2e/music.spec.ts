@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { startGame, waitForGame } from './helpers/game';
+import { GRASS, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted } from './helpers/sound';
 
 const state = (page: Page) => page.evaluate(() => window.heard[0]?.context.state);
@@ -29,26 +29,72 @@ test('music starts with the first click, and changes between the map and a level
   await expectSound(page);
 });
 
-test('the player can mute the music and set its volume, also for the next visit', async ({
+test('the player can mute the sound and set two volumes, also for the next visit', async ({
   page,
 }) => {
   await listen(page);
   await startGame(page);
   await expectSound(page);
+  const sound = page.getByRole('button', { name: 'Sound', exact: true });
+  const music = page.getByRole('slider', { name: 'Music' });
+  const effects = page.getByRole('slider', { name: 'Effects' });
+  await expect(music).toBeHidden();
+  await sound.click();
   await page.getByRole('button', { name: 'Mute' }).click();
   await expectSilence(page);
 
   await page.reload();
-  const slider = page.getByRole('slider', { name: 'Volume' });
-  await expect(slider).toHaveValue('0');
+  await sound.click();
+  await expect(music).toHaveValue('0');
   await page.getByRole('button', { name: 'Sound on' }).click();
-  await expect(slider).toHaveValue('70');
+  await expect(music).toHaveValue('85');
   await expectSound(page);
 
-  await slider.fill('40');
+  await music.fill('0');
+  await expectSilence(page);
+  await music.fill('40');
+  await effects.fill('100');
   await page.reload();
-  await expect(slider).toHaveValue('40');
-  await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
+  await sound.click();
+  await expect(music).toHaveValue('40');
+  await expect(effects).toHaveValue('100');
+
+  // A click anywhere else closes the panel.
+  await page.getByRole('heading', { name: 'Dino TD' }).click({ force: true });
+  await expect(music).toBeHidden();
+});
+
+test('building, upgrading, selling and fighting make sounds', async ({ page }) => {
+  await listen(page);
+  await startGame(page);
+  const played = () => page.evaluate(() => window.effects.splice(0).map((s) => s.toFixed(2)));
+  await expect.poll(() => page.evaluate(() => window.heard[0]?.context.state)).toBe('running');
+
+  await page.keyboard.press('1');
+  await page.locator('#game').click({ position: GRASS });
+  await expect.poll(played).toEqual(['0.45']);
+  await page.keyboard.press('Escape');
+  await page.locator('#game').click({ position: GRASS });
+  // The keys choose an upgrade only once the panel shows the tower.
+  await expect(page.locator('#tower-panel')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page.locator('#buy-upgrade')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect.poll(played).toEqual(['0.80']);
+
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'x3' }).click();
+  // The tower throws and hits, and dinos fall or get through.
+  await expect(page.locator('#start-wave')).toBeEnabled();
+  await expect
+    .poll(async () => page.evaluate(() => [...new Set(window.effects.map((s) => s.toFixed(2)))]), {
+      timeout: 40_000,
+    })
+    .toEqual(expect.arrayContaining(['0.16', '0.10']));
+  await page.getByRole('button', { name: /Sell/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.effects.map((s) => s.toFixed(2))))
+    .toContain('0.50');
 });
 
 test('music stops while the page is hidden', async ({ page }) => {

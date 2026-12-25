@@ -106,17 +106,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 - Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
 - Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
-
-## Next: sound and music
-
-Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
-[decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
-
-### S4. Sound effects
-
-- [ ] Shots, hits, defeated dinos, lost lives, building, upgrading and selling each make a sound.
-- [ ] The last wave of Spiral at triple speed, with many towers, is neither distorted nor just noise.
-- [ ] Effects and music have their own volume.
+- Sound effects for fighting, building, upgrading, selling and lost lives, which stay clear in busy waves, and separate volumes for music and effects
 
 ## Next: first playable version
 

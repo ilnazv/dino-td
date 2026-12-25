@@ -434,16 +434,29 @@ click where the tune starts again, and halves that are the same. Loudness follow
 weighs sounds as ears do. `tests/unit/tunes.test.ts` fails if a tune of the game has any such problem. Whether it is
 nice, a person has to hear in the sound files in `tunes/`.
 
-`src/sound/` plays the tunes in the browser. `Music` has a web worker calculate them as soon as the page opens, since
-that takes a second or two and would make the game stutter. It creates its `AudioContext` at the first click or key,
-as browsers allow no sound before, and fades from one tune to the next.
-The worker returns one sound for each mood of a tune, with the parts that join in it. `Music` starts these layers at
-the same time and lets them run on, silently if need be, so they never drift apart. `moodOf` in `mood.ts` picks the
-mood from the world, and `setMood` fades layers in on the next beat and out over four. The tune that ends a game is
-played `once`, while the music is silent but runs on.
+`src/sound/` plays the tunes in the browser. `Output` creates the `AudioContext` at the first click or key, as browsers
+allow no sound before, and has a channel with its own volume for music and for effects. Both are turned down by the same
+`HEADROOM`, so that the loudest of each together are not distorted. It rests while the page is hidden.
 
-The music does not know the speed of the game, and rests while the page is hidden. `Volume` keeps the player's choice
-in the browser's storage. `main.ts` moves the one `SoundControl` between the map of levels and the HUD.
+`Music` has a web worker calculate the tunes as soon as the page opens, since that takes a few seconds and would make
+the game stutter. The worker returns one sound for each mood of a tune, with the parts that join in it. `Music` starts
+these layers at the same time and lets them run on, silently if need be, so they never drift apart. `moodOf` in
+`mood.ts` picks the mood from the world, and `setMood` fades layers in on the next beat and out over four. The tune that
+ends a game is played `once`, while the music is silent but runs on. The music does not know the speed of the game.
+
+`Volume` keeps the player's choice in the browser's storage. `main.ts` moves the one `SoundControl` between the map of
+levels and the HUD.
+
+## Sound effects
+
+`src/audio/effects.ts` calculates each effect, in the same way as the instruments. `EffectPlayer` gets the events of each
+frame: `cueOf` in `cues.ts` says what an event sounds like, and `Crowd` whether it is played. Every kind of effect has a
+shortest time between two and a most at once, and those that sound together get quieter. Without this, the last waves
+would ask for a hundred sounds a second. The pitch differs a little each time.
+
+`npm run tune -- effects` lists the effects and writes them as sound files, together with a battle: the last wave of the
+last level at triple speed, with 30 towers. `tests/unit/effects.test.ts` fails if that battle is distorted together with
+the loudest music, or plays more than 25 sounds a second.
 
 ## Recorded games
 

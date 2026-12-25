@@ -2,8 +2,10 @@ import { expect, type Page } from '@playwright/test';
 
 declare global {
   interface Window {
-    /** Everything that makes sound on the page, with a meter on what reaches the speakers. */
+    /** What goes to the speakers: first the music, then the effects, each with a meter. */
     heard: { context: AudioContext; meter: AnalyserNode }[];
+    /** The lengths in seconds of the effects played so far. */
+    effects: number[];
     /** Every layer of a tune started so far. */
     layers: { seconds: number; loop: boolean; start: number; volume: AudioParam }[];
   }
@@ -14,6 +16,7 @@ export async function listen(page: Page): Promise<void> {
   await page.addInitScript(() => {
     window.heard = [];
     window.layers = [];
+    window.effects = [];
     const connect = AudioNode.prototype.connect as (to: AudioNode) => AudioNode;
     const volumes = new Map<AudioNode, AudioParam>();
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
@@ -31,13 +34,15 @@ export async function listen(page: Page): Promise<void> {
       const volume = volumes.get(this);
       if (!volume) throw new Error('A layer has no volume of its own');
       const seconds = this.buffer?.duration ?? 0;
-      window.layers.push({ seconds, loop: this.loop, start: when, volume });
+      // Every tune is longer than any effect.
+      if (seconds < 2) window.effects.push(seconds);
+      else window.layers.push({ seconds, loop: this.loop, start: when, volume });
       start.call(this, when);
     };
   });
 }
 
-/** The loudest sample of the last moment. */
+/** The loudest sample of the music in the last moment. */
 const loudness = (page: Page) =>
   page.evaluate(() => {
     const samples = new Float32Array(2048);
