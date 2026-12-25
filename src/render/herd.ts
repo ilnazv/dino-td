@@ -4,7 +4,7 @@ import { dinoStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { DefeatShow } from './defeat';
-import { DinoModel } from './dino';
+import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fumes } from './fumes';
@@ -29,8 +29,16 @@ interface Dino {
   sinceHit: number;
   /** Whether tar held it in the previous frame. */
   held: boolean;
-  /** The part of the next bit of fumes that is due. */
+  /** The part of the next bit of fumes that is due, and the same for flames. */
   fumes: number;
+  flames: number;
+}
+
+/** What a dino is covered in. Only one thing shows at a time, the worst first. */
+function coatOf({ poison, burning, slowPercent }: EnemyView): Coat | null {
+  if (poison) return 'poison';
+  if (burning > 0) return 'hot';
+  return slowPercent > 0 ? 'tar' : null;
 }
 
 /**
@@ -83,11 +91,13 @@ export class Herd {
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
-      body.paint(enemy.poison ? 'poison' : enemy.slowPercent > 0 ? 'tar' : null, sinceHit);
+      body.paint(coatOf(enemy), sinceHit);
       body.flinch(sinceHit);
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
-      if (enemy.poison) dino.fumes = this.fumes.rise(body.model.position, dino.fumes, seconds);
+      const at = body.model.position;
+      if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
+      if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
       if (enemy.held > 0 && !dino.held) this.hold(dino);
       dino.held = enemy.held > 0;
       if (!defeated && !escaped) continue;
@@ -137,6 +147,7 @@ export class Herd {
       sinceHit: Number.POSITIVE_INFINITY,
       held: false,
       fumes: 0,
+      flames: 0,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
@@ -152,10 +163,10 @@ export class Herd {
 
   private place({ enemy, body, dripper, distance }: Dino): void {
     const point = pointAt(this.path, distance);
-    const slowed = enemy.slowPercent > 0;
+    const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.y = -point.heading;
     body.walk(distance);
-    dripper.update(body.model, distance, slowed, this.effects);
+    dripper.update(body.model, distance, drips, this.effects);
   }
 }

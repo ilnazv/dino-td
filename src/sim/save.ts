@@ -31,6 +31,7 @@ type SavedEnemy = Saved<
     readonly suffered: number;
     readonly thrownBack: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
+    readonly burning: number;
     readonly held: number;
     readonly holdable: number;
     readonly poison: {

@@ -118,6 +118,8 @@ export interface SlowAttack {
   readonly slowPercent: number;
   /** Seconds that it still slows a dino that has left. */
   readonly lingers?: number;
+  /** Harm per second to all dinos in range, whatever their armor. It does not add up: the strongest one applies. */
+  readonly burns?: number;
   /** Also holds all dinos in range again and again. */
   readonly holds?: Hold;
 }

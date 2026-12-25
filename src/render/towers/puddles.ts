@@ -1,4 +1,12 @@
-import { Group, type InstancedMesh, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
+import {
+  Group,
+  type InstancedMesh,
+  type Material,
+  MathUtils,
+  Matrix4,
+  Quaternion,
+  Vector3,
+} from 'three';
 import { rand } from '../noise';
 import { createSwarm, hidden, type Liquid } from './sprayer';
 
@@ -10,12 +18,21 @@ const DRY = 1.6;
 /** Every puddle is a big spot and two small ones that run into it. */
 const BLOTS = 3;
 const HEIGHT = 0.022;
+/** How much of a puddle with a crust is liquid. */
+const CRUSTED = 0.72;
 const BUBBLE_SECONDS = 1.6;
 
 const UP = new Vector3(0, 1, 0);
 const matrix = new Matrix4();
 const upright = new Quaternion();
 const scale = new Vector3();
+
+export interface PuddlePlan {
+  readonly count: number;
+  readonly size: number;
+  /** What the edge of each is made of, if not the same. */
+  readonly crust?: Material;
+}
 
 interface Puddle {
   readonly at: Vector3;
@@ -34,17 +51,20 @@ export class Puddles {
   readonly model = new Group();
   private readonly puddles: readonly Puddle[];
   private readonly wet: InstancedMesh;
+  private readonly crust: InstancedMesh | null;
   private readonly bubbles: InstancedMesh;
   /** 0 is dry, 1 is all of them. */
   private spread = 0;
 
-  constructor(range: number, { count, size }: { count: number; size: number }, liquid: Liquid) {
+  constructor(range: number, { count, size, crust }: PuddlePlan, liquid: Liquid) {
     this.puddles = Array.from({ length: count }, (_, i) =>
       createPuddle(i, range, Math.sqrt(lerp(0.13, 0.86, (i + 0.5) / count)), size),
     );
     this.wet = createSwarm(liquid.drop, count * BLOTS);
+    this.crust = crust ? createSwarm(crust, count * BLOTS) : null;
     this.bubbles = createSwarm(liquid.bubble, count);
     this.model.add(this.wet, this.bubbles);
+    if (this.crust) this.model.add(this.crust);
   }
 
   update(clock: number, seconds: number, inRange: boolean): void {
@@ -54,8 +74,13 @@ export class Puddles {
       const grown = smoothstep(this.spread, share * 0.6, share * 0.6 + 0.4);
       blots.forEach((blot, k) => {
         const wide = grown * blot.size * (1 + 0.05 * Math.sin(clock * 2 + i * 1.7 + k));
-        matrix.compose(blot.at, blot.turn, scale.set(wide * 1.2, HEIGHT, wide * 0.95));
-        this.wet.setMatrixAt(i * BLOTS + k, wide < 0.005 ? hidden : matrix);
+        const lay = (mesh: InstancedMesh, width: number, height: number) => {
+          matrix.compose(blot.at, blot.turn, scale.set(width * 1.2, height, width * 0.95));
+          mesh.setMatrixAt(i * BLOTS + k, width < 0.005 ? hidden : matrix);
+        };
+        // The liquid stands out a little from its crust.
+        lay(this.wet, this.crust ? wide * CRUSTED : wide, HEIGHT);
+        if (this.crust) lay(this.crust, wide, 0.6 * HEIGHT);
       });
       // Swells slowly, then pops.
       const swell = (clock / BUBBLE_SECONDS + i * 0.618) % 1;
@@ -64,6 +89,7 @@ export class Puddles {
       this.bubbles.setMatrixAt(i, round < 0.005 ? hidden : matrix);
     });
     this.wet.instanceMatrix.needsUpdate = true;
+    if (this.crust) this.crust.instanceMatrix.needsUpdate = true;
     this.bubbles.instanceMatrix.needsUpdate = true;
   }
 }

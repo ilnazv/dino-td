@@ -18,7 +18,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
     const slowed = slowsAlong(placed, dino.speed);
-    let harm = 0;
+    let harm = group.count * burnsAlong(placed, slowed, dino.speed);
     for (const { stats, covered } of placed) {
       const { attack } = stats;
       if (attack.kind === 'slow') continue;
@@ -85,6 +85,22 @@ function slowsAlong(
     });
   }
   return slows;
+}
+
+/** How much health lava takes from one dino on its way along the path. */
+function burnsAlong(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  slowed: readonly number[],
+  speed: number,
+): number {
+  let harm = 0;
+  slowed.forEach((slow, i) => {
+    const burns = placed.map(({ stats: { attack }, covered }) =>
+      attack.kind === 'slow' && covered[i] ? (attack.burns ?? 0) : 0,
+    );
+    harm += (Math.max(0, ...burns) * SAMPLE_GAP) / (speed * (1 - slow / 100));
+  });
+  return harm;
 }
 
 /** How many dinos of a group a swarm stings at a time, given how many the nest hits. */

@@ -148,7 +148,7 @@ describe('a poisoned dino', () => {
     const fumes = () => {
       let count = 0;
       herd.fumes.model.traverse((part) => {
-        if ('count' in part) count = Number(part.count);
+        if ('count' in part) count += Number(part.count);
       });
       return count;
     };

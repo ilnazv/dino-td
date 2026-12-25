@@ -219,6 +219,26 @@ const tarPool = {
   upgrades: [tarIdol],
 } as const satisfies TowerDef;
 
+const volcano = {
+  id: 'volcano',
+  name: 'Volcano',
+  description: 'Lava wells up all around it, and burns every dino there even through armor.',
+  cost: 130,
+  range: 2.4,
+  attack: { kind: 'slow', slowPercent: 40, burns: 16 },
+} as const satisfies TowerDef;
+
+const boilingLava = {
+  id: 'boilingLava',
+  name: 'Boiling lava',
+  description: 'Slows like tar, and burns every dino in range at once, even through armor.',
+  cost: 70,
+  range: 2,
+  branch: { name: 'Lava', goodAgainst: ['compy'] },
+  attack: { kind: 'slow', slowPercent: 40, burns: 8 },
+  upgrades: [volcano],
+} as const satisfies TowerDef;
+
 export const tarSprayer = {
   id: 'tar',
   name: 'Tar sprayer',
@@ -226,7 +246,7 @@ export const tarSprayer = {
   cost: 75,
   range: 2,
   attack: { kind: 'slow', slowPercent: 40 },
-  upgrades: [tarPool],
+  upgrades: [tarPool, boilingLava],
 } as const satisfies TowerDef;
 
 /** Every tower that can be built. Each level lists the ones it offers, and each tower its upgrades. */

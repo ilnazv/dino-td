@@ -32,6 +32,8 @@ test('every model can be shown', async ({ page }) => {
     'Tar sprayer',
     'Tar pool',
     'Tar idol',
+    'Boiling lava',
+    'Volcano',
   ];
   await expect(page.locator('#models button')).toHaveText(names);
   const pictures = new Set<string>();

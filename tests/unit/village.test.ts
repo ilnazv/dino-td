@@ -56,6 +56,7 @@ function start(map = valley) {
       suffered: 0,
       poison: null,
       thrownBack: 0,
+      burning: 0,
       tar: null,
       held: 0,
       holdable: 0,

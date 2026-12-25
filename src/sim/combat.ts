@@ -292,6 +292,27 @@ function suffer(
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
 }
 
+/** Lets lava harm every enemy in its range. */
+export function burnEnemies(world: World, events: GameEvent[]): void {
+  const burning = world.towers.flatMap((tower) => {
+    const { attack, range } = towerStats(world, tower);
+    return attack.kind === 'slow' && attack.burns ? [{ tower, range, harm: attack.burns }] : [];
+  });
+  for (const enemy of world.enemies) {
+    enemy.burning = 0;
+    if (burning.length === 0 || enemy.health <= 0 || !isOnMap(enemy)) continue;
+    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    let source: Source | null = null;
+    for (const { tower, range, harm } of burning) {
+      if (harm <= enemy.burning) continue;
+      if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
+      enemy.burning = harm;
+      source = tower;
+    }
+    if (source) suffer(world, enemy, enemy.burning, source, events);
+  }
+}
+
 /** Lets swarms fly on, and sting everyone near them. */
 export function moveSwarms(world: World, events: GameEvent[]): void {
   const { path } = world.level.map;

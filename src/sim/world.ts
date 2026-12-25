@@ -1,4 +1,4 @@
-import { ageShots, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
+import { ageShots, burnEnemies, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
@@ -24,6 +24,8 @@ export interface Enemy {
   /** Health lost so far to harm over time, such as poison, and not to hits. */
   suffered: number;
   poison: ActivePoison | null;
+  /** Health it lost to lava in the latest step, per second. */
+  burning: number;
   /** Tar that sticks to it after it has left. */
   tar: StickingTar | null;
   /** Steps that it is still held in place. */
@@ -275,6 +277,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   moveEnemies(world);
   removeEscaped(world, events);
   sufferPoison(world, events);
+  burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
@@ -354,6 +357,7 @@ function spawnDueEnemies(world: World): void {
       health,
       suffered: 0,
       poison: null,
+      burning: 0,
       tar: null,
       held: 0,
       holdable: 0,
