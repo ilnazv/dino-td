@@ -1,7 +1,10 @@
 import { formsOf } from '../../src/sim/forms';
 import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
 
-/** A number to try instead of the game's own, such as `triceratops.health=200`. */
+/**
+ * A number to try instead of the game's own, such as `triceratops.health=200`. The health of a dino is that in
+ * the first wave with one.
+ */
 export interface Change {
   /** The id of a dino, tower or upgrade, or `level`. */
   readonly target: string;
@@ -36,7 +39,13 @@ export function parseChanges(texts: readonly string[], level: LevelDef): Change[
 
 /** The same level, played by the changed numbers. */
 export function withChanges(level: LevelDef, changes: readonly Change[]): LevelDef {
-  const dino = (def: EnemyDef): EnemyDef => ({ ...def, ...valuesFor(changes, def.id) });
+  const dino = (def: EnemyDef): EnemyDef => {
+    const values = valuesFor(changes, def.id);
+    // Later waves can bring tougher ones, which stay as much tougher.
+    const usual = dinosOf(level).find(({ id }) => id === def.id)?.health ?? def.health;
+    const health = Math.round((def.health * (values.health ?? usual)) / usual);
+    return { ...def, ...values, health };
+  };
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);
     const inAttack = Object.entries(values).filter(([field]) => field in def.attack);

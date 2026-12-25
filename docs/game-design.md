@@ -16,7 +16,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 250 money and 20 lives.
+- The player starts with 20 lives, and with 300 to 600 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
@@ -34,8 +34,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   a wave starts, the panel turns to the one after it.
 - The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
   play on together. After starting one, the player has to wait three seconds, so that a double click starts only
-  one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight: with 5, spear
-  throwers alone would win a third of the games on Valley. In every level compys come first, raptors join from
+  one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight. In every level compys come first, raptors join from
   wave 3 and triceratops from wave 5.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
@@ -63,28 +62,35 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | Level         | Map     | What is special                                                                                    |
 | ------------- | ------- | -------------------------------------------------------------------------------------------------- |
 | 1. Valley     | 14 × 9  | A short path with two bends                                                                        |
-| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and more triceratops from the start                              |
+| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                  |
 | 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                            |
 | 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Herds of triceratops come |
 | 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The biggest herds                  |
 
-Triceratops walk close together, closest in the last two levels, where raptors also come in packs. Spear
+Triceratops walk close together, closest in the last two levels, where raptors also run in the densest packs. Spear
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
-Each level should be harder than the one before, and money should stay tight to the end. Later levels bring
-far more dinos, so each dino pays less there:
+Each level should be harder than the one before, and money should stay tight to the end. Most of it is there from the
+start, more on the first levels, so that beginners survive the first waves. Dinos pay little:
 
-| Level         | Compy | Raptor | Triceratops |
-| ------------- | ----- | ------ | ----------- |
-| 1. Valley     | 2     | 5      | 8           |
-| 2. Horseshoe  | 2     | 5      | 7           |
-| 3. Switchback | 2     | 4      | 6           |
-| 4. Crossing   | 2     | 3      | 4           |
-| 5. Spiral     | 1     | 4      | 5           |
+| Level         | Money at the start | Compy | Raptor | Triceratops |
+| ------------- | ------------------ | ----- | ------ | ----------- |
+| 1. Valley     | 600                | 1     | 2      | 2           |
+| 2. Horseshoe  | 500                | 1     | 3      | 4           |
+| 3. Switchback | 475                | 1     | 4      | 4           |
+| 4. Crossing   | 300                | 1     | 3      | 3           |
+| 5. Spiral     | 300                | 1     | 3      | 3           |
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is: 60% is too little on the first two levels, 70% on the next two and 75% on the last.
+is, whichever upgrades are bought: 50% is too little on Valley, 55% on Horseshoe, 60% on Switchback, 70% on Crossing
+and 75% on Spiral.
+
+The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
+they need upgrades, and casual players hardly ever win them. From wave 5 or 6 on, all dinos there are tougher than
+usual, more so with each wave: at the end they have 2.4 times their health on Crossing and 1.8 times on Spiral. More
+dinos instead would also bring more money, which skilled players turn into more towers. The first four waves of every
+level can be won without upgrades.
 
 This is the share of games that players of different skill should win. They are goals to balance towards, and
 `npm run balance` shows how far simulated players are from them:
@@ -94,18 +100,18 @@ This is the share of games that players of different skill should win. They are 
 | 1. Valley     | 60%      | 85%    | 100%        | 100%   |
 | 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
 | 3. Switchback | 25%      | 55%    | 90%         | 100%   |
-| 4. Crossing   | 10%      | 40%    | 80%         | 95%    |
-| 5. Spiral     | 5%       | 30%    | 70%         | 90%    |
+| 4. Crossing   | 0%       | 5%     | 80%         | 95%    |
+| 5. Spiral     | 0%       | 5%     | 70%         | 90%    |
 
 ### Dinos
 
 | Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy       | Swarm, in tight groups of 6 to 36 | 20     | 2.2             | 0     | 1–2    | 1          |
-| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 3–5    | 1          |
-| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 4–8    | 3          |
+| Compy       | Swarm, in tight groups of 4 to 36 | 20     | 2.2             | 0     | 1      | 1          |
+| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 0     | 2–4    | 1          |
+| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 2–4    | 3          |
 
-Armor is subtracted from every hit.
+The health is what they have on the first levels. Armor is subtracted from every hit.
 
 ### Towers
 
@@ -121,8 +127,8 @@ Armor is subtracted from every hit.
 | Bone ballista   | Harpooner     | 120  | 3.5           | 70     | 0.6              | Ignores armor, hits up to 3 in a line                                        |
 | Hunting pair    | Spear thrower | 40   | 2.5           | 12     | 2 each           | 2 throwers                                                                   |
 | Hunting party   | Hunting pair  | 75   | 2.5           | 14     | 2.2 each         | 3 throwers                                                                   |
-| Poison spears   | Spear thrower | 50   | 2.5           | 8      | 2                | Poison: 12 per second for 3 s                                                |
-| Frog rider      | Poison spears | 100  | 2.5           | 10     | 2                | Poison: 18 per second for 4 s, spreads 1.2 tiles                             |
+| Poison spears   | Spear thrower | 50   | 2.5           | 8      | 2                | Poison: 10 per second for 3 s                                                |
+| Frog rider      | Poison spears | 100  | 2.5           | 10     | 2                | Poison: 15 per second for 4 s, spreads 1.2 tiles                             |
 | Big boulder     | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing                                     |
 | Quake trebuchet | Big boulder   | 150  | 4.5           | 75     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
 | Net of stones   | Catapult      | 75   | 3.5           | 25     | 0.55             | Hits all within 1.4 tiles of the landing                                     |
@@ -131,8 +137,8 @@ Armor is subtracted from every hit.
 | Queen's palm    | Hornet nest   | 120  | 3.5           | 25     | 0.5              | Hits all within 1 tile, then hornets: 50 per second within 1.3 tiles for 4 s |
 | Tar pool        | Tar sprayer   | 55   | 2.4           | 0      | Constant         | Slows by 55%, and for 1 s after                                              |
 | Tar idol        | Tar pool      | 85   | 2.7           | 0      | Constant         | Slows by 60%, and for 1 s after; holds all for 1 s every 4 s                 |
-| Boiling lava    | Tar sprayer   | 65   | 2             | 0      | Constant         | Slows by 40%, burns 12 per second, ignores armor                             |
-| Volcano         | Boiling lava  | 120  | 2.4           | 0      | Constant         | Slows by 40%, burns 21 per second, ignores armor                             |
+| Boiling lava    | Tar sprayer   | 65   | 2             | 0      | Constant         | Slows by 40%, burns 7 per second, ignores armor                              |
+| Volcano         | Boiling lava  | 120  | 2.4           | 0      | Constant         | Slows by 40%, burns 11 per second, ignores armor                              |
 | Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, halves armor, all harm grows by 25%                            |
 | Witch doctor    | Bitter brew   | 100  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                         |
 

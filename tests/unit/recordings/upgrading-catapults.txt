@@ -3,34 +3,41 @@ step 0: build catapult at 6,4: done
 step 0: build spear at 3,4: done
 step 10: upgrade to stoneNet at 6,4: done
 step 20: upgrade to stoneNet at 3,4: ignored
-step 296: wave 1 ended, lives 20, money 37
-step 600: fingerprint b6231c62
-step 959: wave 2 ended, lives 20, money 61
-step 1200: fingerprint a41d1179
+step 405: wave 1 ended, lives 20, money 384
+step 600: fingerprint c540644b
+step 1053: wave 2 ended, lives 20, money 393
+step 1200: fingerprint 98bf1dfd
 step 1500: upgrade to bigBoulder at 6,4: ignored
-step 1592: wave 3 ended, lives 19, money 71
-step 1800: fingerprint e5c5e78b
-step 2000: build catapult at 7,4: ignored
-step 2400: fingerprint 11b9eef3
-step 2562: wave 4 ended, lives 18, money 97
-step 3000: fingerprint 0f67cfed
-step 3600: fingerprint 9dc04cbf
-step 4000: upgrade to bigBoulder at 7,4: ignored
-step 4121: wave 5 ended, lives 15, money 133
-step 4200: fingerprint 7bc70d3d
-step 4800: fingerprint e859f8a7
+step 1761: wave 3 ended, lives 18, money 397
+step 1800: fingerprint 0982100e
+step 2000: build catapult at 7,4: done
+step 2400: fingerprint e72a7ccb
+step 2432: wave 4 ended, lives 18, money 308
+step 3000: fingerprint 35d0d596
+step 3460: wave 5 ended, lives 18, money 325
+step 3600: fingerprint da977256
+step 4000: upgrade to bigBoulder at 7,4: done
+step 4200: fingerprint 5050a0b9
+step 4419: wave 6 ended, lives 17, money 271
+step 4800: fingerprint 8adc4d50
 step 5000: build tar at 3,3: done
-step 5339: wave 6 ended, lives 13, money 126
-step 5400: fingerprint 7f48ae99
-step 6000: fingerprint 1c32cd17
-step 6600: fingerprint e6e0a051
+step 5400: fingerprint 8cb06321
+step 5594: wave 7 ended, lives 17, money 212
+step 6000: fingerprint 9fbf6758
+step 6600: fingerprint da858c00
+step 6670: wave 8 ended, lives 17, money 272
 step 7000: sell at 6,4: done
 step 7100: build spear at 5,4: done
-step 7196: wave 7 ended, lives 6, money 213
-step 7200: fingerprint 2acb3327
-step 7800: fingerprint a6447715
+step 7200: fingerprint 3ae7d9da
+step 7800: fingerprint 61aa11b7
 step 8000: build catapult at 6,4: done
-step 8386: wave 8 ended, lives 0, money 185
-result: lost, wave 8, lives 0, money 185
-steps: 8386
-fingerprint: f7769fce
+step 8400: fingerprint 3d452911
+step 8503: wave 9 ended, lives 13, money 266
+step 9000: fingerprint 773a0f66
+step 9000: upgrade to stoneNet at 6,4: done
+step 9600: fingerprint 0c7a275e
+step 10200: fingerprint 4c419461
+step 10387: wave 10 ended, lives 9, money 277
+result: won, wave 10, lives 9, money 277
+steps: 10387
+fingerprint: 320ac2f4

@@ -65,7 +65,7 @@ const frogRider = {
     damage: 10,
     shotsPerSecond: 2,
     flightTime: 0.16,
-    poison: { harmPerSecond: 18, seconds: 4, spreads: 1.2 },
+    poison: { harmPerSecond: 15, seconds: 4, spreads: 1.2 },
   },
 } as const satisfies TowerDef;
 
@@ -81,7 +81,7 @@ const poisonSpears = {
     damage: 8,
     shotsPerSecond: 2,
     flightTime: 0.16,
-    poison: { harmPerSecond: 12, seconds: 3 },
+    poison: { harmPerSecond: 10, seconds: 3 },
   },
   upgrades: [frogRider],
 } as const satisfies TowerDef;
@@ -225,7 +225,7 @@ const volcano = {
   description: 'Lava wells up all around it, and burns every dino there even through armor.',
   cost: 120,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, burns: 21 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 11 },
 } as const satisfies TowerDef;
 
 const boilingLava = {
@@ -235,7 +235,7 @@ const boilingLava = {
   cost: 65,
   range: 2,
   branch: { name: 'Lava', goodAgainst: ['compy'] },
-  attack: { kind: 'slow', slowPercent: 40, burns: 12 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 7 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
 

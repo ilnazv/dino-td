@@ -56,7 +56,7 @@ describe('lava', () => {
   });
 
   it('pays for the dinos it defeats', () => {
-    const world = fight(volcano, AT, [5.5], { ...triceratops, health: 4 });
+    const world = fight(volcano, AT, [5.5], { ...triceratops, health: 2 });
     const { money } = world;
     const events = Array.from({ length: 20 }, () => stepWorld(world)).flat();
     expect(events).toMatchObject([

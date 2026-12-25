@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseChanges, withChanges } from '../../scripts/balance/changes';
-import { valleyLevel } from '../../src/data/levels';
+import { spiralLevel, valleyLevel } from '../../src/data/levels';
 import { towerStats } from '../../src/sim/stats';
+import type { LevelDef } from '../../src/sim/types';
 import { createWorld } from '../../src/sim/world';
 
 const parse = (...texts: string[]) => parseChanges(texts, valleyLevel);
@@ -21,6 +22,14 @@ describe('numbers to try', () => {
     const armors = level.waves.flat().map(({ enemy }) => [enemy.id, enemy.armor]);
     expect(armors).toContainEqual(['triceratops', 0]);
     expect(valleyLevel).toEqual(before);
+  });
+
+  it('keep the dinos of later waves as much tougher when their health changes', () => {
+    const health = (level: LevelDef) =>
+      level.waves.flat().flatMap(({ enemy }) => (enemy.id === 'triceratops' ? enemy.health : []));
+    const doubled = withChanges(spiralLevel, parseChanges(['triceratops.health=400'], spiralLevel));
+    expect(new Set(health(spiralLevel)).size).toBeGreaterThan(1);
+    expect(health(doubled)).toEqual(health(spiralLevel).map((each) => each * 2));
   });
 
   it('replace those of an upgrade, and leave its tower alone', () => {

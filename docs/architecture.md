@@ -121,8 +121,8 @@ stands will need the model told. The Playground has no world and reads definitio
 ## Copying a game
 
 A world is plain data apart from the definitions it points to, down to how far its random numbers have got.
-`src/sim/save.ts` turns it into a `SavedWorld` that survives JSON: definitions are named by their ids, and
-what the level can work out again is left out. `loadWorld` rebuilds the world on the same level, and the copy
+`src/sim/save.ts` turns it into a `SavedWorld` that survives JSON: definitions are named by their ids, those of
+dinos also by a wave they come in, as later waves can bring tougher ones, and what the level can work out again is left out. `loadWorld` rebuilds the world on the same level, and the copy
 plays on exactly like the original. The saved shapes must list every field of the running ones, so a new field
 is a type error there until it is saved too.
 
@@ -408,10 +408,13 @@ shows the results before and after. It takes any number of a dino, tower or upgr
 `frogRider.poison.seconds=5` for a part of an attack, and `level.startingMoney`,
 `level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
 the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, also its reward, which otherwise
-differs between levels.
+differs between levels. Its health is that of the first wave with one, and tougher ones in later waves stay as much
+tougher.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
-experienced player loses most games, or a casual one cannot win. The targets are not tested. It also fails if any mix wins with too small a share of the money;
+experienced player loses most games, or a casual one cannot win a level that is meant for them. It fails too if the
+first four waves need upgrades, or a level for skilled players can be won without any. The targets are not tested.
+It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 
 ## Recorded games
