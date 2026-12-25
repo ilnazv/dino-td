@@ -433,7 +433,12 @@ nice, a person has to hear in the sound files in `tunes/`.
 
 `src/sound/` plays the tunes in the browser. `Music` has a web worker calculate them as soon as the page opens, since
 that takes a second or two and would make the game stutter. It creates its `AudioContext` at the first click or key,
-as browsers allow no sound before, and fades from one tune to the next. For now it plays only the parts from `calm`.
+as browsers allow no sound before, and fades from one tune to the next.
+The worker returns one sound for each mood of a tune, with the parts that join in it. `Music` starts these layers at
+the same time and lets them run on, silently if need be, so they never drift apart. `moodOf` in `mood.ts` picks the
+mood from the world, and `setMood` fades layers in on the next beat and out over four. The tune that ends a game is
+played `once`, while the music is silent but runs on.
+
 The music does not know the speed of the game, and rests while the page is hidden. `Volume` keeps the player's choice
 in the browser's storage. `main.ts` moves the one `SoundControl` between the map of levels and the HUD.
 

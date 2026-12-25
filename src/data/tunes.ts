@@ -96,4 +96,67 @@ export const mapTune: Tune = {
   ],
 };
 
-export const tunes: readonly Tune[] = [mapTune, levelTune];
+/** A cheer, when a level is won. */
+export const winTune: Tune = {
+  id: 'win',
+  once: true,
+  root: 'G3',
+  scale: 'major pentatonic',
+  tempo: 126,
+  parts: [
+    {
+      instrument: 'kalimba',
+      from: 'calm',
+      octave: 1,
+      bars: ['1.3.4.6...4.6.8.', '7.6.7.8.6.......', '................'],
+    },
+    {
+      instrument: 'kalimba',
+      from: 'calm',
+      volume: 0.6,
+      bars: ['1...4...6...4...', '4...4...1.......', '................'],
+    },
+    {
+      instrument: 'logDrum',
+      from: 'calm',
+      octave: -1,
+      bars: ['1..1..1.4.4.4.4.', '4...4...1.......', '................'],
+    },
+    {
+      instrument: 'rattle',
+      from: 'calm',
+      volume: 0.8,
+      bars: ['X.x.X.x.xxxxxxxx', 'X...X...X.......', '................'],
+    },
+  ],
+};
+
+/** When the dinos got through. */
+export const loseTune: Tune = {
+  id: 'lose',
+  once: true,
+  root: 'E3',
+  scale: 'minor pentatonic',
+  tempo: 104,
+  parts: [
+    {
+      instrument: 'kalimba',
+      from: 'calm',
+      octave: 1,
+      bars: ['6.5.4.3.2.3.2.1.', '......1...1.....', '................'],
+    },
+    {
+      instrument: 'logDrum',
+      from: 'calm',
+      bars: ['........4.3.2.1.', '......1...1.....', '................'],
+    },
+    {
+      instrument: 'rattle',
+      from: 'calm',
+      volume: 0.8,
+      bars: ['............x.x.', '......X...X.....', '................'],
+    },
+  ],
+};
+
+export const tunes: readonly Tune[] = [mapTune, levelTune, winTune, loseTune];

@@ -123,6 +123,15 @@ describe('the tune report', () => {
     expect(clicksAtLoop(sine(100.25, 1))).toBe(true);
   });
 
+  it('finds a tune that is played once and cut off at the end', () => {
+    const melody = partOf('kalimba', '1...5...1...5...');
+    const cut = 'is cut off: it still sounds at the end';
+    const once = (part: Part) => inspect({ ...tuneOf(part), once: true })[0]?.problems;
+    expect(once(melody)).toContain(cut);
+    expect(once({ ...melody, bars: [...melody.bars, SILENT] })).not.toContain(cut);
+    expect(problemsOf(melody)).not.toContain(cut);
+  });
+
   it('finds notes that clash, and says where', () => {
     const problems = problemsOf(
       partOf('flute', '........2-------'),

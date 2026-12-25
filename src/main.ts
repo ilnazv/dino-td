@@ -1,6 +1,6 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
-import { levelTune, mapTune } from './data/tunes';
+import { levelTune, loseTune, mapTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
 import { Album } from './render/pictures';
@@ -11,6 +11,7 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
+import { moodOf } from './sound/mood';
 import { Music } from './sound/music';
 import { Volume } from './sound/volume';
 import { getElement } from './ui/dom';
@@ -34,7 +35,7 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
     : GameView;
 const progress = new Progress(() => localStorage);
 const volume = new Volume(() => localStorage);
-const music = new Music([mapTune, levelTune], volume.gain);
+const music = new Music([mapTune, levelTune, winTune, loseTune], volume.gain);
 const soundControl = new SoundControl({
   onToggleMuted: () => {
     volume.toggleMuted();
@@ -103,6 +104,7 @@ function restart(): void {
   waveWait = 0;
   letGo();
   game.session.restart(Date.now());
+  music.play(levelTune);
   game.view.reset();
 }
 
@@ -243,8 +245,14 @@ function frame(time: number): void {
 function advance({ level, session, view }: Game, elapsed: number): void {
   waveWait = Math.max(0, waveWait - elapsed);
   const gameSeconds = elapsed * speed;
+  const { status } = session.world;
   const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
+  music.setMood(moodOf(session.world));
+  if (session.world.status !== status) {
+    if (session.world.status === 'won') music.playEnding(winTune);
+    if (session.world.status === 'lost') music.playEnding(loseTune);
+  }
 
   const { right, up } = controls.panDirection();
   if (right !== 0 || up !== 0) view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);

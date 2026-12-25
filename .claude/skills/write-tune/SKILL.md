@@ -17,6 +17,7 @@ Tunes are in `src/data/tunes.ts`, and `src/audio/tune.ts` explains the signs. Wh
 - Write down a chord for each bar first, and give the bass and the slow notes only tones of that chord.
 - The melody in the kalimba or flute, one octave above the rest, and at most one busy part in each mood.
 - Parts from `calm` must make a tune by themselves. `wave` adds drums, `danger` the horn.
+- A tune that is played `once`, such as for winning, needs an empty bar at the end in which it rings out.
 - The tempo makes the most difference: 76 is calm, 116 drives, 126 bounces.
 
 For a choice, write three that differ in tempo, scale and lead instrument, not in details. Keep them out of commits

@@ -38,6 +38,8 @@ export interface Tune {
   /** The lowest note, such as `G3` or `F#3`. */
   readonly root: string;
   readonly scale: keyof typeof scales;
+  /** Whether it is played only once. Then it must end in silence, such as with an empty bar. */
+  readonly once?: boolean;
   readonly parts: readonly Part[];
 }
 
