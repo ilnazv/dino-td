@@ -6,6 +6,7 @@ import { colors, Kit } from './towers/kit';
 
 const matte = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
 const cloudy = new MeshLambertMaterial({ color: 0xf1f6ee, emissive: 0x6d7f78, flatShading: true });
+const smoky = new MeshLambertMaterial({ color: 0xe9ece6, emissive: 0x555a58, flatShading: true });
 const PUFFS = 20;
 /** Tiles from the middle to the outermost cloud. */
 const SPREAD = 1.9;
@@ -31,18 +32,50 @@ export function createFlag(): Mesh {
 }
 
 /** Clouds that hide a place that is still locked. Each seed gives others. */
-export function createClouds(seed: number): Group {
-  const clouds = new Group();
-  const shape = new IcosahedronGeometry(1, 1);
-  for (let i = 0; i < PUFFS; i++) {
-    const [turn, share] = [i * 2.4 + seed, Math.sqrt(i / PUFFS)];
-    const puff = new Mesh(shape, cloudy);
-    const high = 0.35 + rand(i, 1, seed) * 0.5 + (1 - share) * 0.6;
-    puff.position.set(Math.cos(turn) * share * SPREAD, high, Math.sin(turn) * share * SPREAD);
-    puff.rotation.set(i, i * 2, 0);
-    const size = 0.5 + rand(i, 2, seed) * 0.35;
-    puff.scale.set(size, size * 0.75, size);
-    clouds.add(puff);
+export class Clouds {
+  readonly model = new Group();
+  private readonly heights: number[] = [];
+
+  constructor(seed: number) {
+    const shape = new IcosahedronGeometry(1, 1);
+    for (let i = 0; i < PUFFS; i++) {
+      const [turn, share] = [i * 2.4 + seed, Math.sqrt(i / PUFFS)];
+      const puff = new Mesh(shape, cloudy);
+      const high = 0.35 + rand(i, 1, seed) * 0.5 + (1 - share) * 0.6;
+      puff.position.set(Math.cos(turn) * share * SPREAD, high, Math.sin(turn) * share * SPREAD);
+      puff.rotation.set(i, i * 2, 0);
+      const size = 0.5 + rand(i, 2, seed) * 0.35;
+      puff.scale.set(size, size * 0.75, size);
+      this.heights.push(high);
+      this.model.add(puff);
+    }
   }
-  return clouds;
+
+  /** Each puff rises and sinks a little. */
+  move(seconds: number): void {
+    for (const [i, puff] of this.model.children.entries()) {
+      puff.position.y = (this.heights[i] ?? 0) + Math.sin(seconds * 0.8 + i) * 0.06;
+    }
+  }
+}
+
+/** Smoke from a cooking fire, which rises in small puffs. */
+export class Smoke {
+  readonly model = new Group();
+
+  constructor() {
+    const shape = new IcosahedronGeometry(1, 0);
+    for (let i = 0; i < 6; i++) this.model.add(new Mesh(shape, smoky));
+    this.move(0);
+  }
+
+  move(seconds: number): void {
+    const puffs = this.model.children;
+    for (const [i, puff] of puffs.entries()) {
+      const risen = (seconds * 0.16 + i / puffs.length) % 1;
+      puff.position.set(risen * 0.8, risen * 2.6, -risen * 0.9);
+      puff.scale.setScalar(0.02 + 0.18 * Math.sin(Math.PI * risen) ** 0.7);
+      puff.rotation.set(risen * 2, i, 0);
+    }
+  }
 }

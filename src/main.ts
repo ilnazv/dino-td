@@ -171,6 +171,7 @@ function frame(time: number): void {
 
   requestAnimationFrame(frame);
   if (game) advance(game, elapsed);
+  else regionView.move(elapsed);
 }
 
 function advance({ level, session, view }: Game, elapsed: number): void {

@@ -148,7 +148,8 @@ better.
 
 - The game opens on a map in 2.5D: a road through the rainforest, with a clearing for each level. Why it looks like
   this is in [plans/world-map.md](plans/world-map.md).
-- A won level has a flag, and a locked one lies under clouds. The road goes as far as the levels that are open.
+- A won level has a flag, and a locked one lies under clouds. Each place shows what its level is like, such as the pond of
+  Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the levels that are open.
 - The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
   is focused, as the next one is from the start. A locked place says which level to win first.
 - The first level is always open. Winning a level unlocks the next one. Won levels can be played again.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/data/levels';
 import { jungle } from '../../src/data/regions';
 import { groundAt, onScreen, RISE } from '../../src/render/screen';
+import { createLandmark } from '../../src/render/themes/jungle/landmarks';
 import { layTrail } from '../../src/render/themes/jungle/trailLayout';
 
 const layout = layTrail(jungle);
@@ -24,13 +25,17 @@ describe('the map of levels', () => {
     }
   });
 
-  it('comes from outside the picture', () => {
-    const start = layout.roads[0]?.point(0);
-    expect(start && onScreen(start.x, start.z).x).toBeLessThan(-11);
+  it('starts at the village', () => {
+    expect(layout.roads[0]?.point(0).distanceTo(groundAt(jungle.home))).toBeCloseTo(0);
+  });
+
+  it.each(levels)('has something special at $name', ({ id }) => {
+    expect(createLandmark(id).children.length).toBeGreaterThan(2);
   });
 
   it('has open ground in the clearings and the painted road under every road', () => {
-    for (const { x, z } of layout.clearings) expect(layout.wildness(x, z)).toBe(0);
+    for (const { x, z } of [...layout.clearings, layout.home])
+      expect(layout.wildness(x, z)).toBe(0);
     for (const { x, z } of roadPoints) {
       expect(layout.road.edge(x, z)).toBeLessThan(-0.1);
     }

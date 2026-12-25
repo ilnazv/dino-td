@@ -18,10 +18,10 @@ const FAR = 9;
 
 /** How far the forest goes from the middle of the screen, so that it fills windows of most shapes. */
 const FOREST = { side: 16, up: 12, down: 13.5 } as const;
-const TRIES = 4200;
+const TRIES = 4800;
 /** Plants here are smaller than around a level, as the map shows more ground. */
 const TREE_SCALE = 0.45;
-const LOW_SCALE = 0.55;
+const LOW_SCALE = 0.7;
 /** What stays in view, in tiles on the screen to each side, below and above. */
 const ROAD_ROOM = { side: 0.4, below: 0.45, above: 0.2 } as const;
 const CLEARING_ROOM = { side: 1.55, below: 1.3, above: 0.9 } as const;
@@ -33,7 +33,9 @@ const trees: readonly PlantKind[] = [
   'tall',
   'tall',
   'palm',
+  'palm',
   'treeFern',
+  'blossom',
   'blossom',
   'golden',
 ];
@@ -58,6 +60,8 @@ export interface TrailLayout {
   readonly roads: readonly RoadPiece[];
   /** All of them as one road, in the grid's coordinates. */
   readonly road: DirtRoad;
+  /** The middle of the clearing at home. */
+  readonly home: Vector3;
   /** The middle of the clearing at each place. */
   readonly clearings: readonly Vector3[];
   readonly plants: readonly Plant[];
@@ -65,16 +69,15 @@ export interface TrailLayout {
   wildness(x: number, z: number): number;
 }
 
-export function layTrail({ places }: RegionDef): TrailLayout {
+export function layTrail({ home, places }: RegionDef): TrailLayout {
   const stops = places.map(({ at }) => groundAt(at));
   // One line through all places, so that the pieces of road fit together.
-  const bends = places.flatMap(({ at, via }) => [...via, at]);
+  const bends = [home, ...places.flatMap(({ at, via }) => [...via, at])];
   const line = new CatmullRomCurve3(bends.map(groundAt), false, 'centripetal');
   let reached = 0;
   const roads = places.map(({ via }): RoadPiece => {
     const from = reached;
-    // The road before the first place starts at a bend, not at a place.
-    const to = from + via.length + (from === 0 ? 0 : 1);
+    const to = from + via.length + 1;
     reached = to;
     const shareOfLine = (share: number) => (from + (to - from) * share) / (bends.length - 1);
     return {
@@ -83,19 +86,22 @@ export function layTrail({ places }: RegionDef): TrailLayout {
     };
   });
   const points = line.getPoints(bends.length * POINTS_PER_BEND);
-  const clearings = stops.map((stop) =>
+  const behind = (stop: Vector3) =>
     stop
       .clone()
       .addScalar(-CLEARING_BEHIND * Math.SQRT1_2)
-      .setY(0),
-  );
+      .setY(0);
+  const clearings = stops.map(behind);
+  const homeClearing = behind(groundAt(home));
+  const open = [...clearings, homeClearing];
   return {
+    home: homeClearing,
     roads,
     road: roadThrough(points),
     clearings,
-    plants: plantForest(points, clearings),
+    plants: plantForest(points, open),
     wildness: (x, z) => {
-      const out = Math.min(...clearings.map((middle) => Math.hypot(middle.x - x, middle.z - z)));
+      const out = Math.min(...open.map((middle) => Math.hypot(middle.x - x, middle.z - z)));
       if (out > 3.3) return 1;
       return smooth(1.7, 2.6, out + (patches(x, z, 33) - 0.5) * 1.3);
     },

@@ -1,7 +1,7 @@
 # Plan: the map of levels
 
-**Status:** Jungle trail was chosen from a prototype on 2026-12-25. The map is built. Its animation and the looks of its
-places are the next pull requests in the [roadmap](../roadmap.md).
+**Status:** Jungle trail was chosen from a prototype on 2026-12-25. The map and its places are built. How a level
+opens is the next pull request in the [roadmap](../roadmap.md).
 
 The prototype is throwaway code in the local worktree `map-looks`. Its page, `/maps.html`, shows every option with its
 animation.

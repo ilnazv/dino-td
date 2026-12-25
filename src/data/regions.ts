@@ -7,7 +7,7 @@ const spot = (x: number, y: number): Vec2 => ({ x, y });
 const places: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = [
   {
     at: spot(-5.4, -2.9),
-    via: [spot(-17.5, 1.6), spot(-12.5, 0.6), spot(-9.4, -0.6), spot(-8, -2.4)],
+    via: [spot(-7.8, -2.3)],
   },
   { at: spot(-3.6, 1.7), via: [spot(-3.2, -2.7), spot(-2.9, -0.9), spot(-5.2, 0.2)] },
   { at: spot(0.5, -1.9), via: [spot(-1.4, 1.8), spot(-0.9, 0.4), spot(-1.6, -1.1)] },
@@ -19,6 +19,7 @@ const places: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = 
 export const jungle: RegionDef = {
   id: 'jungle',
   theme: 'jungle',
+  home: spot(-8.7, -0.5),
   places: levels.flatMap((level, i) => {
     const place = places[i];
     return place ? [{ level, ...place }] : [];
