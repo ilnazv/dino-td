@@ -44,8 +44,11 @@ command names a tower by its id, and a tower the level does not offer cannot be 
 moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a new world.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
-lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. They never change during a
-game, so a saved game leaves them out. The recorded games in the tests are played on Valley without them.
+lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
+a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
+the world, not the map, what blocks building. `crew` says which object the villagers are at, and which waves still
+count for it: work is only counted at the moment when no dino is left. The recorded
+games in the tests are played on Valley without objects.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
@@ -270,9 +273,9 @@ whole models, such as three `Hunter`s, on something that stands still.
 ## Themes
 
 A `Theme` (`src/render/themes/look.ts`) is how a map and the world around it look: the background colour, the
-map's ground, the objects that block building, the scenery, and a `RoadEnd`, which stands where the road
-leaves the map and takes over the dinos that get through. It is only for show: the simulation knows nothing
-about it, and clicks notice only the objects.
+map's ground, the objects that block building, the scenery, a `RoadEnd`, which stands where the road leaves the
+map and takes over the dinos that get through, and a `ClearingCrew`, which follows `world.crew`. It is only for
+show: the simulation knows nothing about it, and clicks notice only the objects.
 A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
 theme of `plain.ts`: grey tiles, nothing around them, and dinos that walk off and disappear. The light is the
 same in every theme.
@@ -306,7 +309,13 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   tower is built or sold, the view tells the theme's `Ground` which tiles are taken, and it draws the
   rest again.
 - `obstacles.ts` builds the objects that block building, by id. One with no look here gets the grey block of the
-  plain theme. No object may hide more than a quarter of another tile, which a test checks.
+  plain theme. No object may hide more than a quarter of another tile, which a test checks. Each can also be
+  drawn partly cleared. How much is left of it comes from `workLeft` in `src/sim/world.ts`, which also counts the
+  dinos of the running waves that are gone.
+- `clearing/` holds the villagers who clear objects. `crew.ts` decides what each of the two does, with the poses of
+  `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
+  and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
+  its parts stand, so change it together with the shape in `obstacles.ts`.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.
@@ -412,6 +421,9 @@ browser tests pass, `.github/workflows/ci.yml` publishes the build that they tes
 browser tests cannot affect the game, so it publishes nothing. Pull requests do not run the browser tests on
 GitHub; they are run locally before merging. To go back to an older version, revert the
 change on `main`.
+
+GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
+The runs of several commits overlap, so a commit is not published once a newer one has been.
 
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.

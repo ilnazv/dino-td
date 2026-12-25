@@ -6,6 +6,7 @@ import { takePictures } from './render/pictures';
 import { RegionView } from './render/regionView';
 import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
+import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
@@ -133,6 +134,11 @@ const hud = new Hud({
     if (tower) game?.session.apply({ type: 'sellTower', id: tower.id });
     selected = null;
   },
+  onSendCrew: () => {
+    const obstacle = game && selected && obstacleAt(game.session.world, selected);
+    if (obstacle) game?.session.apply({ type: 'sendCrew', obstacle: obstacle.id });
+  },
+  onCallCrewBack: () => game?.session.apply({ type: 'callCrewBack' }),
   onRestart: restart,
   onMap: openMenu,
 });

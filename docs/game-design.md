@@ -42,7 +42,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   paused is allowed.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
-  building there. Clicking one shows its name. Tools to remove them come later.
+  building there. Clicking one shows its name.
+- Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
+  which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
+  wave started after the crew was sent counts once no dino is left, also waves that overlap. A wave that was already
+  running does not.
 - Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
 - A selected tower shows the tree of its upgrades in place of the tower bar. Pointing at one compares its numbers
   and shows its range on the map. The first click holds on to it, and only the second one spends money.

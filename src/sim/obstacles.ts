@@ -1,7 +1,15 @@
-import type { MapDef, PlacedObstacle, Vec2 } from './types';
+import type { ObstacleDef, PlacedObstacle, Vec2 } from './types';
 
-/** The object standing on this tile, if any. */
-export function obstacleAt({ obstacles }: MapDef, { x, y }: Vec2): PlacedObstacle | undefined {
+/** Waves of work that it takes to clear a whole object: one for each of its tiles. */
+export function wavesToClear({ width, depth }: ObstacleDef): number {
+  return width * depth;
+}
+
+/** The object standing on this tile, if any. A map has those at the start, and a world those still there. */
+export function obstacleAt<T extends PlacedObstacle>(
+  { obstacles }: { readonly obstacles?: readonly T[] },
+  { x, y }: Vec2,
+): T | undefined {
   return obstacles?.find(
     ({ def, tile }) =>
       x >= tile.x && y >= tile.y && x < tile.x + def.width && y < tile.y + def.depth,

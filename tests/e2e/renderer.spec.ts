@@ -123,6 +123,8 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onChooseSpeed: ignore,
       onUpgradeTower: () => {},
       onSellTower: ignore,
+      onSendCrew: ignore,
+      onCallCrewBack: ignore,
       onRestart: ignore,
       onMap: ignore,
     });

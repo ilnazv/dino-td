@@ -88,7 +88,7 @@ export class FlatView implements Renderer {
     context.textBaseline = 'middle';
   }
 
-  private drawMap({ level, pathTiles }: WorldView): void {
+  private drawMap({ level, pathTiles, obstacles, crew }: WorldView): void {
     const { width, height, path } = level.map;
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
@@ -96,11 +96,12 @@ export class FlatView implements Renderer {
       }
     }
     const { context } = this;
-    for (const { def, tile } of level.map.obstacles ?? []) {
-      context.fillStyle = '#5b6b52';
+    for (const { id, def, tile, wavesLeft } of obstacles) {
+      context.fillStyle = crew?.obstacle === id ? '#a8682a' : '#5b6b52';
       context.fillRect(tile.x - 0.46, tile.y - 0.46, def.width - 0.08, def.depth - 0.08);
       const middle = { x: tile.x + (def.width - 1) / 2, y: tile.y + (def.depth - 1) / 2 };
       this.drawLetter(def.name, middle, 0.5);
+      this.drawLetter(String(wavesLeft), { x: middle.x + 0.3, y: middle.y + 0.3 }, 0.25);
     }
     // The route, from where dinos first appear.
     const start = pointAt(path, -level.approach);

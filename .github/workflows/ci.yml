@@ -42,6 +42,10 @@ jobs:
     if: github.event_name == 'push' && needs.check.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -50,9 +54,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # Drawing without a graphics card needs every core, so each part runs one test at a time.
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/4 --workers=1
       # The browser tests have just built the game, so what is published is what was tested.
-      - uses: actions/upload-pages-artifact@v5
+      - if: matrix.part == 1
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -63,6 +69,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
+      deployments: read
       pages: write
       id-token: write
     environment:
@@ -71,5 +79,22 @@ jobs:
     concurrency:
       group: pages
     steps:
+      # Runs of several commits overlap, and an older one can be the last to finish.
+      - name: Was a newer commit published already?
+        id: newer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          published=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=10" --jq '.[].sha')
+          for other in $published; do
+            if [ "$(gh api "repos/$REPO/compare/$COMMIT...$other" --jq .status)" = ahead ]; then
+              echo "$other is newer, so this one is not published."
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
       - uses: actions/deploy-pages@v5
+        if: steps.newer.outputs.found != 'true'
         id: deployment

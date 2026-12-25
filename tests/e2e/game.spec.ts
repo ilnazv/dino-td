@@ -424,6 +424,45 @@ test('an object shows its name and blocks building', async ({ page }) => {
   await expect(page.locator('#money')).toHaveText('200');
 });
 
+test('villagers clear an object in a wave, and a tower can stand there', async ({ page }) => {
+  await startFrozenGame(page);
+  const boulder = { x: 503, y: 272 };
+  const canvas = page.locator('#game');
+  const panel = page.locator('#obstacle-panel');
+  const crew = page.locator('#crew');
+  const pass = (seconds: number) => page.clock.runFor(seconds * 1000);
+
+  await canvas.click({ position: boulder });
+  await pass(1);
+  await expect(panel).toContainText('Boulder');
+  await expect(panel).toContainText('can clear it in 1 wave');
+  await crew.click();
+  await pass(1);
+  await expect(panel).toContainText('1 wave left');
+  await expect(crew).toHaveText('Call back');
+  await expect(page.locator('#money')).toHaveText('250');
+
+  await page.keyboard.press('Enter');
+  await pass(1);
+  await expect(panel).toBeVisible();
+  await pass(40);
+  // No dino is left, so the wave counts.
+  await expect(page.locator('#pause')).toBeDisabled();
+  await expect(panel).toBeHidden();
+  await page.keyboard.press('1');
+  await canvas.click({ position: { x: boulder.x, y: 281 } });
+  await pass(1);
+  await expect(page.locator('#money')).toHaveText('200');
+
+  // The next game has it again.
+  await page.locator('#restart-level').click();
+  await pass(1);
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: boulder });
+  await pass(1);
+  await expect(panel).toContainText('Boulder');
+});
+
 /** Starts a game whose time moves only when the test says so, however slow the computer is. */
 async function startFrozenGame(page: Page): Promise<void> {
   await page.clock.install();

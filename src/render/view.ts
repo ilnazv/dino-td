@@ -17,21 +17,21 @@ import {
 } from 'three';
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
-import { obstacleAt } from '../sim/obstacles';
+import { obstacleAt, wavesToClear } from '../sim/obstacles';
 import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
-import { canBuild, type Shot, towerAt } from '../sim/world';
-import type { WorldView } from '../sim/worldView';
-import { DustCloud, Effects } from './effects';
+import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
+import type { ObstacleView, WorldView } from '../sim/worldView';
+import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
-import type { Ground, RoadEnd } from './themes/look';
+import type { ClearingCrew, DrawnObstacle, Ground, RoadEnd, Theme } from './themes/look';
 import { createTower, type TowerModel } from './tower';
 import { towerLook } from './towers';
 import { headingTo } from './towers/look';
@@ -46,6 +46,12 @@ const LOOK_AHEAD = 1.5;
 
 /** How far the dust flies in which a tower changes into its upgrade, in tiles. */
 const UPGRADE_DUST = 0.7;
+
+/** The same where an object was cleared. */
+const CLEARED_DUST = 1;
+
+/** How many times an object gets smaller in each wave of work. */
+const STEPS_PER_WAVE = 4;
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -66,15 +72,20 @@ export class GameView implements Renderer {
   /** How far the selected tower would reach with an upgrade. */
   private readonly reachMarker = createMarker(new RingGeometry(0.975, 1, 72), 0xffd84a, 0.95);
   private readonly mapGround: Ground;
-  private readonly grid: Grid;
+  private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
   /** What each tower on screen is drawn as, by its id. An upgrade changes it. */
   private readonly forms = new Map<number, string>();
-  private readonly obstacles: readonly Object3D[];
+  /** The objects on screen, by their ids in the world. */
+  private readonly obstacles = new Map<number, Object3D>();
+  /** The share of each object that is drawn, by its id. */
+  private readonly drawnShares = new Map<number, number>();
+  private readonly look: Theme;
   private readonly effects = new Effects();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
   private readonly roadEnd: RoadEnd;
+  private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
   private readonly resizing = new ResizeObserver(() => this.resize());
   private readonly map: MapDef;
@@ -82,6 +93,7 @@ export class GameView implements Renderer {
   constructor(host: HTMLElement, { map, theme }: LevelDef) {
     this.map = map;
     const look = themeLook(theme);
+    this.look = look;
     // Sized here, so that the canvas fills its host on any page.
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.append(this.canvas);
@@ -103,17 +115,11 @@ export class GameView implements Renderer {
       this.rangeMarker,
       this.reachMarker,
     );
-    this.obstacles = (map.obstacles ?? []).map((obstacle) => {
-      const model = look.createObstacle(obstacle.def);
-      const { x, y } = areaOf(obstacle);
-      model.position.set(x, 0, y);
-      return model;
-    });
-    for (const model of this.obstacles) this.scene.add(model);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
-    this.scene.add(this.roadEnd.model, this.effects.model, this.swarms.model);
+    this.crew = look.createCrew(map, this.effects);
+    this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.herd.model, this.herd.fumes.model);
     this.resize();
     this.resizing.observe(this.canvas);
@@ -147,7 +153,10 @@ export class GameView implements Renderer {
 
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
-    const models = [...[...this.towers.values()].map(({ model }) => model), ...this.obstacles];
+    const models = [
+      ...[...this.towers.values()].map(({ model }) => model),
+      ...this.obstacles.values(),
+    ];
     let part = this.raycaster.intersectObjects(models)[0]?.object;
     while (part?.parent && part.parent !== this.scene) part = part.parent;
     // The middle of a large object can lie between tiles.
@@ -159,9 +168,16 @@ export class GameView implements Renderer {
     this.herd.clear();
     this.swarms.clear();
     this.roadEnd.reset();
+    this.crew.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.mapGround.cover([]);
+    for (const model of this.obstacles.values()) {
+      this.scene.remove(model);
+      freeShapes(model);
+    }
+    this.obstacles.clear();
+    this.drawnShares.clear();
     this.effects.clear();
   }
 
@@ -185,6 +201,8 @@ export class GameView implements Renderer {
   ): void {
     // Steps stop between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
+    this.updateObstacles(world);
+    this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
@@ -212,10 +230,10 @@ export class GameView implements Renderer {
 
   private updateMarkers(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
     this.grid.visible = picked !== null;
-    const obstacle = hovered && obstacleAt(this.map, hovered);
+    const obstacle = hovered && obstacleAt(world, hovered);
     // A tower needs one tile, but pointing at an object means all of it.
-    this.markTile(this.hoverMarker, hovered, picked === null);
-    this.markTile(this.selectionMarker, selected, true);
+    this.markTile(world, this.hoverMarker, hovered, picked === null);
+    this.markTile(world, this.selectionMarker, selected, true);
     // Red must show even where an object covers the ground.
     this.hoverMarker.material.depthTest = !(picked && obstacle);
     const tower = selected && towerAt(world, selected);
@@ -233,13 +251,68 @@ export class GameView implements Renderer {
     this.rangeMarker.material.color.set(color);
   }
 
-  private markTile(marker: Mesh, tile: Vec2 | null, whole: boolean): void {
-    const obstacle = whole && tile ? obstacleAt(this.map, tile) : undefined;
+  private markTile(world: WorldView, marker: Mesh, tile: Vec2 | null, whole: boolean): void {
+    const obstacle = whole && tile ? obstacleAt(world, tile) : undefined;
     const { x, y, width, depth } = obstacle
       ? areaOf(obstacle)
       : { x: tile?.x ?? 0, y: tile?.y ?? 0, width: 1, depth: 1 };
     placeMarker(marker, tile && { x, y });
     marker.scale.set(width, depth, 1);
+  }
+
+  /** How much of an object to draw, in steps and never nothing while it still blocks building. */
+  private shareToDraw(world: WorldView, obstacle: ObstacleView): number {
+    const steps = Math.max(1, Math.ceil(workLeft(world, obstacle) * STEPS_PER_WAVE));
+    const share = steps / (wavesToClear(obstacle.def) * STEPS_PER_WAVE);
+    // Another wave brings new dinos, but what the crew has taken away does not grow back.
+    const drawn = world.crew?.obstacle === obstacle.id ? this.drawnShares.get(obstacle.id) : 1;
+    return Math.min(share, drawn ?? 1);
+  }
+
+  private drawnFor(id: number | undefined): DrawnObstacle | null {
+    if (id === undefined) return null;
+    const model = this.obstacles.get(id);
+    return model ? { model, share: this.drawnShares.get(id) ?? 1 } : null;
+  }
+
+  /** Puts up the objects of a new game, and takes away what was cleared of them. */
+  private updateObstacles(world: WorldView): void {
+    const { obstacles } = world;
+    const standing = new Map(obstacles.map((obstacle) => [obstacle.id, obstacle]));
+    let changed = false;
+    for (const [id, obstacle] of standing) {
+      const old = this.obstacles.get(id);
+      const share = this.shareToDraw(world, obstacle);
+      if (old && share === this.drawnShares.get(id)) continue;
+      const model = this.look.createObstacle(obstacle.def, share);
+      const { x, y } = areaOf(obstacle);
+      model.position.set(x, 0, y);
+      this.obstacles.set(id, model);
+      this.drawnShares.set(id, share);
+      this.scene.add(model);
+      if (old) {
+        this.scene.remove(old);
+        freeShapes(old);
+        this.effects.add(new Burst(new Vector3(x, 0.3, y), clearingChips));
+      } else changed = true;
+    }
+    for (const [id, model] of this.obstacles) {
+      if (standing.has(id)) continue;
+      this.scene.remove(model);
+      freeShapes(model);
+      this.obstacles.delete(id);
+      this.drawnShares.delete(id);
+      this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
+      changed = true;
+    }
+    if (!changed) return;
+    // The outlined tiles are those that a tower can stand on.
+    this.scene.remove(this.grid);
+    this.grid.geometry.dispose();
+    this.grid.material.dispose();
+    this.grid.dispose();
+    this.grid = createGrid(this.map, obstacles);
+    this.scene.add(this.grid);
   }
 
   private updateTowers(world: WorldView, seconds: number): void {
@@ -339,6 +412,13 @@ function secondsToLand(world: WorldView, { id, duration }: Shot, blend: number):
 /** The middle and size of the tiles an object stands on. */
 function areaOf({ def: { width, depth }, tile }: PlacedObstacle) {
   return { x: tile.x + (width - 1) / 2, y: tile.y + (depth - 1) / 2, width, depth };
+}
+
+/** Frees the shapes of something that is not drawn any more. Its materials may be in use elsewhere. */
+function freeShapes(object: Object3D): void {
+  object.traverse((part) => {
+    if (part instanceof Mesh) part.geometry.dispose();
+  });
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

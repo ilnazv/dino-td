@@ -83,6 +83,16 @@ const moments: readonly (readonly [string, (world: World) => boolean])[] = [
     },
   ],
   ['between waves', (world) => world.status === 'ready' && world.wave === 2],
+  [
+    'with the crew halfway through an object, and another one cleared',
+    (world) => {
+      const [pond] = world.obstacles;
+      const crewIsAt = world.crew?.obstacle;
+      if (world.wave === 0 && !world.crew) applyCommand(world, { type: 'sendCrew', obstacle: 5 });
+      else if (pond && !world.crew) applyCommand(world, { type: 'sendCrew', obstacle: pond.id });
+      return crewIsAt === pond?.id && pond?.wavesLeft === 2 && world.status === 'wave';
+    },
+  ],
 ];
 
 /** Plays both to the end with the same commands, comparing them after every step. */
@@ -127,6 +137,7 @@ describe('a saved game', () => {
     const copy = loadWorld(level, saved);
 
     applyCommand(copy, build(spearThrower, 3, 5));
+    applyCommand(copy, { type: 'sendCrew', obstacle: 5 });
     for (let i = 0; i < 600; i++) advance(copy);
 
     expect(original).toEqual(before);

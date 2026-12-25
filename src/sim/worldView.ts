@@ -1,4 +1,4 @@
-import type { Enemy, Tower, World } from './world';
+import type { Enemy, Obstacle, Tower, World } from './world';
 
 /** `T` with nothing in it that can be assigned to, added to or removed from. */
 export type DeepReadonly<T> = T extends (...args: never[]) => unknown
@@ -16,3 +16,4 @@ export type DeepReadonly<T> = T extends (...args: never[]) => unknown
 export type WorldView = DeepReadonly<Omit<World, 'rng'>>;
 export type EnemyView = DeepReadonly<Enemy>;
 export type TowerView = DeepReadonly<Tower>;
+export type ObstacleView = DeepReadonly<Obstacle>;

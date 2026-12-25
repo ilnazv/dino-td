@@ -1,5 +1,6 @@
 import type { Theme } from '../look';
 import { plainTheme } from '../plain';
+import { Crew } from './clearing/crew';
 import { createJungle, floorColor } from './jungle';
 import { MapDetails } from './mapDetails';
 import { createJungleObstacle } from './obstacles';
@@ -15,8 +16,10 @@ export const jungleTheme: Theme = {
     ground.add(details.model);
     return { model: ground, cover: (tiles) => details.cover(tiles) };
   },
-  createObstacle: (def) => createJungleObstacle(def.id) ?? plainTheme.createObstacle(def),
+  createObstacle: (def, left) =>
+    createJungleObstacle(def.id, left) ?? plainTheme.createObstacle(def, left),
   createScenery: createJungle,
   dinos: { compy: 'Sunny', raptor: 'Tiger', triceratops: 'Classic' },
   createRoadEnd: (map, effects) => new Village(map, effects),
+  createCrew: (map, effects) => new Crew(map, effects),
 };
