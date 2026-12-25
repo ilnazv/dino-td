@@ -55,6 +55,7 @@ function start(map = valley) {
       slowPercent: 0,
       suffered: 0,
       poison: null,
+      thrownBack: 0,
     };
     const dino = new DinoModel(def.id);
     village.enter(dino, enemy, 20, world);

@@ -33,5 +33,5 @@ function createLoad(): Group {
 /** The catapult with a braced frame, which jumps with every throw. */
 export const bigBoulderLook: TowerLook = {
   create: () => new Catapult({ load: createLoad, extras: createBraces, bucks: true }),
-  launch: (effects, shot) => launchBoulder(effects, shot, SIZE),
+  launch: (effects, shot) => launchBoulder(effects, shot, { size: SIZE }),
 };

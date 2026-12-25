@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { playAs, playerNames } from '../../scripts/balance/players';
 import { judge, targets } from '../../scripts/balance/targets';
 import { horseshoeLevel, levels, valleyLevel } from '../../src/data/levels';
+import type { EnemyDef } from '../../src/sim/types';
 
 /** Only the first waves, as the expert takes long to think. */
 const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
@@ -29,10 +30,16 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   it('expert wins with more lives left than the experienced player', () => {
+    // As levels are, both often lose no life at all.
+    const tougher = (enemy: EnemyDef) => ({ ...enemy, health: enemy.health * 1.2 });
+    const waves = horseshoeLevel.waves.map((wave) =>
+      wave.map((group) => ({ ...group, enemy: tougher(group.enemy) })),
+    );
+    const level = { ...horseshoeLevel, waves };
     for (const seed of [1, 2, 3]) {
-      const expert = playAs('expert', horseshoeLevel, seed);
+      const expert = playAs('expert', level, seed);
       expect(expert.won).toBe(true);
-      expect(expert.lives).toBeGreaterThan(playAs('experienced', horseshoeLevel, seed).lives);
+      expect(expert.lives).toBeGreaterThan(playAs('experienced', level, seed).lives);
     }
   });
 });

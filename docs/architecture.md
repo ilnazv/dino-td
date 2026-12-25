@@ -83,6 +83,8 @@ tower has one attack with its own numbers.
 - A `direct` attack can give `poison`, which an `Enemy` keeps with the tower it is from. `sufferPoison` takes a little
   health in every step. Such harm is not reported as hits but summed up in `suffered`, so the renderer can tell a hit,
   which makes a dino flinch, from poison, which does not.
+- A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
+  every step instead of walking.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance

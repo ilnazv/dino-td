@@ -69,24 +69,16 @@ export function fireTowers(world: World, events: GameEvent[]): void {
   for (const tower of world.towers) {
     const { attack } = towerStats(world, tower);
     switch (attack.kind) {
-      case 'direct':
-        shoot(
-          world,
-          tower,
-          attack,
-          { splashRadius: null, line: attack.line ?? null, poison: attack.poison ?? null },
-          events,
-        );
+      case 'direct': {
+        const { line = null, poison = null } = attack;
+        shoot(world, tower, attack, { splashRadius: null, line, poison, throwsBack: 0 }, events);
         break;
-      case 'lobbed':
-        shoot(
-          world,
-          tower,
-          attack,
-          { splashRadius: attack.splashRadius, line: null, poison: null },
-          events,
-        );
+      }
+      case 'lobbed': {
+        const { splashRadius, throwsBack = 0 } = attack;
+        shoot(world, tower, attack, { splashRadius, line: null, poison: null, throwsBack }, events);
         break;
+      }
       case 'slow':
         // Never fires: it slows enemies as they move.
         break;
@@ -103,7 +95,7 @@ function shoot(
   world: World,
   tower: Tower,
   attack: DirectAttack | LobbedAttack,
-  special: Pick<Shot, 'splashRadius' | 'line' | 'poison'>,
+  special: Pick<Shot, 'splashRadius' | 'line' | 'poison' | 'throwsBack'>,
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
@@ -205,6 +197,8 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   events.push({ type: 'dinoHit', enemy: { id: enemy.id, def: enemy.def }, tower, harm: lost });
   enemy.health -= harm;
   if (shot.poison) givePoison(enemy, shot.poison, tower);
+  // Two at once throw it no further than one.
+  enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
 }
 
