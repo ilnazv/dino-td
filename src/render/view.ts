@@ -111,7 +111,7 @@ export class GameView implements Renderer {
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
-    this.scene.add(this.roadEnd.model, this.effects.model, this.herd.model);
+    this.scene.add(this.roadEnd.model, this.effects.model, this.herd.model, this.herd.fumes.model);
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -276,7 +276,7 @@ export class GameView implements Renderer {
   private launchShots(world: WorldView, blend: number, events: readonly GameEvent[]): void {
     for (const event of events) {
       if (event.type !== 'shotFired') continue;
-      const { def, towerId, thrower, from, to, targetId, splashRadius } = event.shot;
+      const { def, towerId, thrower, from, to, targetId, splashRadius, line } = event.shot;
       // A tower sold since it fired has no model any more.
       this.towers.get(towerId)?.fire(headingTo(from, to), thrower);
       towerLook(def.id).launch(this.effects, {
@@ -285,6 +285,7 @@ export class GameView implements Renderer {
         to,
         duration: secondsToLand(world, event.shot, blend),
         splashRadius: splashRadius ?? 0,
+        lineLength: line?.length ?? 0,
         follow: () => this.herd.positionOf(targetId),
       });
     }

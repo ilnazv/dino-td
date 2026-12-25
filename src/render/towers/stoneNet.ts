@@ -1,10 +1,10 @@
 import { Group, MathUtils, Vector3 } from 'three';
 import { Dent, DustCloud, type Effects } from '../effects';
 import { grit, type PuffKind, Puffs } from '../puffs';
-import { Catapult, StoneFlight, timing } from './catapult';
+import { Catapult, releasePoint, StoneFlight, timing } from './catapult';
 import { Crew } from './crew';
 import { colors, Kit, once } from './kit';
-import type { Launch, TowerLook } from './look';
+import { headingTo, type Launch, type TowerLook } from './look';
 
 const sides = [1, -1] as const;
 
@@ -83,7 +83,7 @@ function launchNet(effects: Effects, shot: Launch, half?: 1 | -1): void {
   const { model, open } = createNet(shot.splashRadius);
   effects.add(
     new StoneFlight({
-      ...timing(shot, half),
+      ...timing(shot, releasePoint(shot.from, headingTo(shot.from, shot.to), half)),
       model,
       onFly: (_, progress) => open(MathUtils.smoothstep(progress, 0.25, 1)),
       onHit: (at) => {

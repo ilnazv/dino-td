@@ -40,8 +40,21 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       if (seconds === 0) continue;
       // The tower is busy from the first dino in range to the last one leaving.
       const busy = seconds + (group.count - 1) * group.interval;
-      const perHit = Math.max(0, attack.damage - dino.armor);
-      harm += perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * (hits / seconds);
+      const present = Math.min(group.count, 1 + seconds / group.interval);
+      // Dinos thrown back stay in range for longer, but never more than twice as long.
+      const throwsBack = attack.kind === 'lobbed' ? (attack.throwsBack ?? 0) : 0;
+      const thrownPerSecond = (attack.shotsPerSecond * (hits / seconds) * throwsBack) / present;
+      const longer = 1 / Math.max(0.5, 1 - thrownPerSecond / dino.speed);
+      const armor = attack.ignoresArmor ? 0 : dino.armor;
+      // The rest of a hit on a weak dino is wasted.
+      const perHit = Math.min(dino.health, Math.max(0, attack.damage - armor));
+      harm +=
+        perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * longer * (hits / seconds);
+      if (attack.kind !== 'direct' || !attack.poison) continue;
+      // Poison works on as many dinos at once as were hit before it wears off.
+      const { harmPerSecond, seconds: lasting } = attack.poison;
+      const share = Math.min(1, (attack.shotsPerSecond * lasting) / present);
+      harm += harmPerSecond * (seconds + lasting) * group.count * share;
     }
     const danger = group.count * dino.livesLost;
     total += danger * Math.log(1 + harm / (group.count * dino.health));
@@ -55,9 +68,10 @@ function dinosHit(
   { count, interval }: EnemyGroup,
   speed: number,
 ): number {
-  if (attack.kind !== 'lobbed') return 1;
-  const { splashRadius, flightTime } = attack;
   const gap = speed * interval;
+  // Only where the path leads towards the tower do dinos walk in a line with it, so about a tile of them.
+  if (attack.kind === 'direct') return Math.min(count, attack.line?.most ?? 1, 1 + 1 / gap);
+  const { splashRadius, flightTime } = attack;
   // The shot lands where the dino was. If that one is gone by then, only those behind it are hit.
   const lead = speed * flightTime;
   const hit = lead <= splashRadius ? 1 + (splashRadius + lead) / gap : (2 * splashRadius) / gap;
