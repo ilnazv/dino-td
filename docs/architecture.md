@@ -273,9 +273,9 @@ whole models, such as three `Hunter`s, on something that stands still.
 ## Themes
 
 A `Theme` (`src/render/themes/look.ts`) is how a map and the world around it look: the background colour, the
-map's ground, the objects that block building, the scenery, and a `RoadEnd`, which stands where the road
-leaves the map and takes over the dinos that get through. It is only for show: the simulation knows nothing
-about it, and clicks notice only the objects.
+map's ground, the objects that block building, the scenery, a `RoadEnd`, which stands where the road leaves the
+map and takes over the dinos that get through, and a `ClearingCrew`, which follows `world.crew`. It is only for
+show: the simulation knows nothing about it, and clicks notice only the objects.
 A level names its theme, and `src/render/themes/index.ts` finds it by that id. An unknown id gets the plain
 theme of `plain.ts`: grey tiles, nothing around them, and dinos that walk off and disappear. The light is the
 same in every theme.
@@ -312,6 +312,10 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   plain theme. No object may hide more than a quarter of another tile, which a test checks. Each can also be
   drawn partly cleared. How much is left of it comes from `workLeft` in `src/sim/world.ts`, which also counts the
   dinos of the running waves that are gone.
+- `clearing/` holds the villagers who clear objects. `crew.ts` decides what each of the two does. `footing.ts` finds
+  their way from a hut and places to stand that are off the road and clear of towers and other objects, again
+  whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where its parts stand, so
+  change it together with the shape in `obstacles.ts`.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

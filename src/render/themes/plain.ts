@@ -27,6 +27,8 @@ export const plainTheme: Theme = {
     return block;
   },
   createScenery: () => new Group(),
+  // The object gets smaller on its own.
+  createCrew: () => ({ model: new Group(), update: () => {}, reset: () => {} }),
   dinos: {},
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));
