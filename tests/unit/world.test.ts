@@ -209,7 +209,7 @@ describe('valley level', () => {
     expect(kinds).toHaveLength(10);
     expect(kinds.findIndex((wave) => wave.includes('compy'))).toBe(0);
     expect(kinds.findIndex((wave) => wave.includes('raptor'))).toBe(2);
-    expect(kinds.findIndex((wave) => wave.includes('triceratops'))).toBe(4);
+    expect(kinds.findIndex((wave) => wave.includes('triceratops'))).toBe(5);
   });
 
   it('is lost without any towers', () => {

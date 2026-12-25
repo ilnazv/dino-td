@@ -40,7 +40,7 @@ describe('a tweak', () => {
     expect(level.waves[1]?.[0]?.enemy.health).toBe(Math.round(1.5 * tough));
     expect(describeTweak(valley, tweak)).toEqual([
       `money at the start: ${valley.startingMoney} → ${valley.startingMoney - 50}`,
-      'reward for a Raptor: 2 → 3',
+      'reward for a Raptor: 12 → 13',
       `dinos in wave 1: ${group?.enemy.name} ${group?.count} → ${2 * (group?.count ?? 0)}`,
       'health of the dinos in wave 2: 1.5 times as much',
     ]);
