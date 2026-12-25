@@ -37,7 +37,7 @@ export function renderPart(tune: Tune, part: Part): Float32Array {
   return addEcho(sound);
 }
 
-export function mix(sounds: readonly Float32Array[]): Float32Array {
+export function mix(sounds: readonly Float32Array[]): Float32Array<ArrayBuffer> {
   const sum = new Float32Array(sounds[0]?.length ?? 0);
   for (const sound of sounds) {
     for (let i = 0; i < sum.length; i++) sum[i] = (sum[i] ?? 0) + (sound[i] ?? 0);

@@ -36,6 +36,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 | `src/sim/`        | Game rules and state                           | `sim`, `data`                   |
 | `src/data/`       | Maps, enemies, towers, waves and tunes as data | `sim` and `audio` types         |
 | `src/audio/`      | Instruments that calculate the sound of tunes  | `sim`                           |
+| `src/sound/`      | Playing tunes in the browser                   | `audio`, `sim`                  |
 | `src/render/`     | Three.js drawing                               | `sim`                           |
 | `src/render2d/`   | Flat 2D drawing of the rules, development only | `sim`, the `Renderer` interface |
 | `src/input/`      | Mouse and keyboard                             | nothing                         |

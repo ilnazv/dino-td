@@ -104,26 +104,13 @@ and other numbers are in [game-design.md](game-design.md).
 - Levels and waves balanced for upgrades and clearing: the first three for everyone, the last two for skilled players,
   where late dinos are tougher. What the upgrades are and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md)
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
+- Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
+- Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
 
 ## Next: sound and music
 
 Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
 [decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
-
-### S2. Music in the game
-
-- [ ] The map of levels and the levels have music, which a person picked from three variants of each tune.
-- [ ] It starts with the first click or key, as browsers allow no sound before that, and repeats without a gap.
-- [ ] A button mutes it and a slider sets the volume, and the browser remembers both.
-- [ ] It is silent while the tab is hidden, and keeps its tempo at double and triple speed.
-- [ ] Opening a level takes no noticeably longer than before.
-- [ ] A skill describes how to write a tune, with the steps that worked.
-
-### S3. Music follows the game
-
-- [ ] Drums join when a wave starts and leave when it is over, and the horn joins when few lives are left.
-- [ ] Parts come in on the beat and fade, without a break in the music.
-- [ ] Winning and losing each have a short tune.
 
 ### S4. Sound effects
 

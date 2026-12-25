@@ -201,6 +201,16 @@ better.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played.
 - Buttons follow the theme: planks in the jungle.
 
+## Sound
+
+- Music plays from the first click or key on: a slow, misty tune on the map of levels, and a driving one with a kalimba
+  and a log drum in every level. The instruments fit the stone age: kalimba, log drum, bone flute, horn and rattle.
+- During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
+  lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
+- Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
+- The button and slider at the top right mute it and set its volume. The browser remembers both.
+- It keeps its tempo when the game runs faster, goes on during a pause, and rests while the page is hidden.
+
 ## Controls
 
 | Input               | Action                                               | Built |

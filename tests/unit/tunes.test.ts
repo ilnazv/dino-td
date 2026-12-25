@@ -123,6 +123,15 @@ describe('the tune report', () => {
     expect(clicksAtLoop(sine(100.25, 1))).toBe(true);
   });
 
+  it('finds a tune that is played once and cut off at the end', () => {
+    const melody = partOf('kalimba', '1...5...1...5...');
+    const cut = 'is cut off: it still sounds at the end';
+    const once = (part: Part) => inspect({ ...tuneOf(part), once: true })[0]?.problems;
+    expect(once(melody)).toContain(cut);
+    expect(once({ ...melody, bars: [...melody.bars, SILENT] })).not.toContain(cut);
+    expect(problemsOf(melody)).not.toContain(cut);
+  });
+
   it('finds notes that clash, and says where', () => {
     const problems = problemsOf(
       partOf('flute', '........2-------'),
@@ -165,7 +174,10 @@ describe('the tune report', () => {
 
   it('plays the parts of the calmer moods as well', () => {
     const wave: Part = { ...partOf('flute', '1---5---1---5---'), from: 'wave' };
-    const reports = inspect(tuneOf(partOf('kalimba', '1...5...1...5...'), wave));
+    const danger: Part = { ...partOf('horn', '1-------1-------'), from: 'danger' };
+    const kalimba = partOf('kalimba', '1...5...1...5...');
+    const reports = inspect(tuneOf(kalimba, wave, danger));
+    expect(inspect(tuneOf(kalimba, danger)).map(({ mood }) => mood)).toEqual(['calm', 'danger']);
     const playing = ({ mood, parts }: MoodReport) => [
       mood,
       ...parts.map(({ part }) => part.instrument),
@@ -173,7 +185,7 @@ describe('the tune report', () => {
     expect(reports.map(playing)).toEqual([
       ['calm', 'kalimba'],
       ['wave', 'kalimba', 'flute'],
-      ['danger', 'kalimba', 'flute'],
+      ['danger', 'kalimba', 'flute', 'horn'],
     ]);
     const [calm, tense] = reports;
     expect(calm?.sound).not.toEqual(tense?.sound);

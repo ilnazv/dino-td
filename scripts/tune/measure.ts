@@ -47,6 +47,10 @@ export function loudnessOf(sound: Float32Array): number {
 export const peakOf = (sound: Float32Array): number =>
   sound.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0);
 
+/** Whether nothing is left to hear at the end. */
+export const endsInSilence = (sound: Float32Array): boolean =>
+  peakOf(sound.subarray(-0.1 * SAMPLE_RATE)) < 0.003;
+
 /** Whether the sound clicks where it starts again: it jumps there much further than nearby. */
 export function clicksAtLoop(sound: Float32Array): boolean {
   const near = 0.05 * SAMPLE_RATE;

@@ -420,8 +420,7 @@ that share never falls from one level to the next, so that later levels stay har
 ## Tunes
 
 `src/data/tunes.ts` holds the tunes as text. Each part of a tune is an instrument with its bars, in which every
-sign is one step, a quarter of a beat. `src/audio/tune.ts` explains the signs and rejects mistakes. The game does not
-play the tunes yet.
+sign is one step, a quarter of a beat. `src/audio/tune.ts` explains the signs and rejects mistakes.
 
 `src/audio/instruments.ts` calculates the sound wave of a note for each instrument. `renderPart` in `mix.ts` adds up
 the notes of a part and the echo of a small cave. What rings on after the end is added to the start, so a tune repeats
@@ -434,6 +433,17 @@ wrong: notes that clash or sound muddy, parts that are hard to hear, notes too l
 click where the tune starts again, and halves that are the same. Loudness follows the standard ITU-R BS.1770, which
 weighs sounds as ears do. `tests/unit/tunes.test.ts` fails if a tune of the game has any such problem. Whether it is
 nice, a person has to hear in the sound files in `tunes/`.
+
+`src/sound/` plays the tunes in the browser. `Music` has a web worker calculate them as soon as the page opens, since
+that takes a second or two and would make the game stutter. It creates its `AudioContext` at the first click or key,
+as browsers allow no sound before, and fades from one tune to the next.
+The worker returns one sound for each mood of a tune, with the parts that join in it. `Music` starts these layers at
+the same time and lets them run on, silently if need be, so they never drift apart. `moodOf` in `mood.ts` picks the
+mood from the world, and `setMood` fades layers in on the next beat and out over four. The tune that ends a game is
+played `once`, while the music is silent but runs on.
+
+The music does not know the speed of the game, and rests while the page is hidden. `Volume` keeps the player's choice
+in the browser's storage. `main.ts` moves the one `SoundControl` between the map of levels and the HUD.
 
 ## Recorded games
 
