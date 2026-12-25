@@ -291,13 +291,21 @@ test('the upgrade tree compares upgrades and buys with the second click', async 
   await expect(details).toContainText('Catapult');
   await expect(panel).toBeVisible();
 
+  // The second step of a branch can be looked at, but not bought yet.
+  await page.getByRole('button', { name: 'Twin rockslide for 130, later' }).click();
+  await expect(details).toContainText('Throwers: 1 → 2');
+  await expect(details).toContainText('Needs Net of stones first.');
+
   await net.click();
   await net.click();
   await expect(money).toHaveText('80');
   await page.mouse.move(700, 300);
   await expect(details).toContainText('Net of stones');
   await expect(details).toContainText('Hits within: 1.5 tiles');
-  await expect(details).toContainText('Fully upgraded.');
+  await expect(details).toContainText('Point at an upgrade to compare it.');
+  await expect(
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 130' }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Net of stones, bought' })).toBeVisible();
   await page.getByRole('button', { name: 'Big boulder for 80, on a closed branch' }).click();
   await expect(details).toContainText('This tower took another branch.');
@@ -320,6 +328,7 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await expect(money).toHaveText('150');
   await page.keyboard.press('1');
   await expect(money).toHaveText('70');
+  await expect(details).toContainText('Fully upgraded.');
   await page.getByRole('button', { name: 'Sell for 126' }).click();
   await expect(money).toHaveText('196');
 
@@ -333,10 +342,13 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await expect(money).toHaveText('96');
   await page.keyboard.press('Enter');
   await expect(money).toHaveText('26');
-  await expect(page.getByRole('button', { name: 'Sell for 119' })).toBeFocused();
+  // Goes on from the next upgrade.
+  await expect(
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 130' }),
+  ).toBeFocused();
   // Enter bought the upgrade and did not start a wave.
   await expect(page.locator('#wave')).toHaveText('0 / 10');
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Sell for 119' }).press('Enter');
   await expect(money).toHaveText('145');
 
   await buildAndSelect(page, '2');

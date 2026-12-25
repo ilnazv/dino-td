@@ -5,6 +5,8 @@ import type { TowerModel } from '../tower';
 
 /** What needs to be known about a shot to draw it. */
 export interface Launch {
+  /** Which of the tower's throwers threw it, counted from 0. */
+  readonly thrower: number;
   readonly from: Vec2;
   readonly to: Vec2;
   /** Seconds until it lands. */

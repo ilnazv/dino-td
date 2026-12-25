@@ -22,4 +22,12 @@ export const mixedPlans: readonly Plan[] = [
 export const upgradePlans: readonly Plan[] = [
   { name: 'all three, nets of stones', buy: ['spear', 'catapult', 'stoneNet', 'tar'] },
   { name: 'all three, big boulders', buy: ['spear', 'catapult', 'bigBoulder', 'tar'] },
+  {
+    name: 'all three, hunting parties',
+    buy: ['spear', 'catapult', 'huntingPair', 'tar', 'huntingParty'],
+  },
+  {
+    name: 'all three, twin rockslides',
+    buy: ['spear', 'catapult', 'stoneNet', 'tar', 'rockslide'],
+  },
 ];

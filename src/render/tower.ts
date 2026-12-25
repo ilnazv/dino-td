@@ -10,8 +10,8 @@ export interface TowerModel {
    * dino to attack right now.
    */
   update(heading: number | null, seconds: number, inRange?: boolean): void;
-  /** Shows it attacking. */
-  fire(heading: number): void;
+  /** Shows it attacking. `thrower` says which one does, if several take turns. */
+  fire(heading: number, thrower?: number): void;
 }
 
 /** Built from boxes, for a tower with these numbers. It aims along +x at first and stands on y = 0. */

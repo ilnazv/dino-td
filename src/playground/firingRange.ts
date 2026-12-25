@@ -35,11 +35,15 @@ export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAt
     model.add(dummy);
     tower.update(heading, seconds);
     effects.update(seconds);
-    if (time * attack.shotsPerSecond < shots) return;
-    shots = Math.floor(time * attack.shotsPerSecond) + 1;
-    tower.fire(heading);
+    const { throwers = 1 } = attack;
+    const perSecond = attack.shotsPerSecond * throwers;
+    if (time * perSecond < shots) return;
+    shots = Math.floor(time * perSecond) + 1;
+    const thrower = (shots - 1) % throwers;
+    tower.fire(heading, thrower);
     const follow = () => ({ x: dummy.position.x, y: dummy.position.z });
     towerLook(def.id).launch(effects, {
+      thrower,
       from: { x: 0, y: 0 },
       to: follow(),
       duration: attack.flightTime,

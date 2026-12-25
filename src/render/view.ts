@@ -276,10 +276,11 @@ export class GameView implements Renderer {
   private launchShots(world: WorldView, blend: number, events: readonly GameEvent[]): void {
     for (const event of events) {
       if (event.type !== 'shotFired') continue;
-      const { def, towerId, from, to, targetId, splashRadius } = event.shot;
+      const { def, towerId, thrower, from, to, targetId, splashRadius } = event.shot;
       // A tower sold since it fired has no model any more.
-      this.towers.get(towerId)?.fire(headingTo(from, to));
+      this.towers.get(towerId)?.fire(headingTo(from, to), thrower);
       towerLook(def.id).launch(this.effects, {
+        thrower,
         from,
         to,
         duration: secondsToLand(world, event.shot, blend),

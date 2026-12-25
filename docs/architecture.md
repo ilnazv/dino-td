@@ -75,6 +75,9 @@ tower has one attack with its own numbers.
 
 - A tower with an existing attack is data alone: define it in `src/data/towers.ts`, add it to the `towers`
   list there and to the levels that offer it, and give the renderer a look for its id.
+- A `direct` or `lobbed` attack can have several `throwers`. They take turns, evenly spread, so `shotsPerSecond` counts
+  for each of them. A `Tower` remembers whose turn it is, `findTarget` picks the target for that one, and a `Shot` says
+  who threw it, so that it is drawn leaving the right hand.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
@@ -223,7 +226,8 @@ A dino, after its numbers in `src/data/enemies.ts`:
 A tower, after its numbers in `src/data/towers.ts`:
 
 An upgrade works the same way, only its data goes into the `upgrades` of its tower. Those of the catapult reuse the
-`Catapult` model with other `CatapultParts`.
+`Catapult` model with other `CatapultParts`. Several throwers on a tower are a `Crew` (`src/render/towers/crew.ts`) of
+whole models, such as three `Hunter`s, on something that stands still.
 
 1. `src/render/towers/<id>.ts`: its `TowerLook`. `launch` should show a shot arriving after the `duration` it
    is given, which is when the dino is hit.

@@ -1,9 +1,10 @@
 import { type BufferGeometry, Group, MathUtils, Matrix4, Vector3 } from 'three';
 import type { Vec2 } from '../../sim/types';
-import type { Effect } from '../effects';
+import type { Effect, Effects } from '../effects';
 import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
+import { Crew } from './crew';
 import {
   createAimingArm,
   createBody,
@@ -14,7 +15,7 @@ import {
   PLATFORM,
 } from './hunter';
 import { colors, Kit } from './kit';
-import { headingTo, overshoot, type TowerLook } from './look';
+import { headingTo, type Launch, overshoot, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -41,8 +42,8 @@ const STEP_FORWARD = 0.09;
 /** The hunter is a little larger than life, to be seen from the game's camera. */
 const HUNTER_SCALE = 1.12;
 
-/** A hunter on a wooden lookout, who throws spears with the whole body. */
-export class SpearThrower implements TowerModel {
+/** A hunter who throws spears with the whole body, as high as if on a lookout. */
+export class Hunter implements TowerModel {
   readonly model = new Group();
   private readonly top = new Turntable();
   private readonly body = new Group();
@@ -68,7 +69,7 @@ export class SpearThrower implements TowerModel {
     this.top.add(this.body);
     this.top.position.y = PLATFORM + 0.03;
     this.top.scale.setScalar(HUNTER_SCALE);
-    this.model.add(createLookout(), this.top);
+    this.model.add(this.top);
     this.pose();
   }
 
@@ -131,7 +132,7 @@ let hand: Vector3 | undefined;
 /** Where the spear leaves the hand of a hunter on this tile. */
 export function releasePoint(tile: Vec2, heading: number): Vector3 {
   if (!hand) {
-    const hunter = new SpearThrower();
+    const hunter = new Hunter();
     hunter.fire(0);
     hunter.update(null, RELEASE_SECONDS);
     hand = hunter.hand();
@@ -236,31 +237,45 @@ function createStar(): BufferGeometry {
   return kit.build();
 }
 
+/** Where a hunter stands who shares a tower, and how big it is. */
+export interface Place {
+  /** From the middle of the tower. */
+  readonly at: Vector3;
+  readonly scale: number;
+}
+
+const ALONE: Place = { at: new Vector3(), scale: 1 };
+
+/** Throws the spear of a hunter who stands there. */
+export function launchSpear(effects: Effects, shot: Launch, { at, scale }: Place = ALONE): void {
+  const { from, to, duration, follow } = shot;
+  const trail = new Trail(streak, 0.06, 90);
+  // A frame that comes late leaves less time than the arm takes to swing.
+  const delay = Math.min(RELEASE_SECONDS, duration / 2);
+  const hand = releasePoint({ x: 0, y: 0 }, headingTo(from, to)).multiplyScalar(scale);
+  effects.add(
+    new SpearFlight({
+      start: hand.add(at).add(new Vector3(from.x, 0, from.y)),
+      to,
+      delay,
+      duration: duration - delay,
+      follow,
+      onFly: (point) => trail.follow(point),
+      onHit: (point) => {
+        trail.puffs.finish();
+        star ??= createStar();
+        effects.add(new Flash(point, star, 0.3));
+        const chips = new Puffs(splinters, SPLINTERS);
+        chips.burst(point, SPLINTERS, 1.5, 2);
+        chips.finish();
+        effects.add(chips);
+      },
+    }),
+  );
+  effects.add(trail.puffs);
+}
+
 export const spearLook: TowerLook = {
-  create: () => new SpearThrower(),
-  launch: (effects, { from, to, duration, follow }) => {
-    const trail = new Trail(streak, 0.06, 90);
-    // A frame that comes late leaves less time than the arm takes to swing.
-    const delay = Math.min(RELEASE_SECONDS, duration / 2);
-    effects.add(
-      new SpearFlight({
-        start: releasePoint(from, headingTo(from, to)),
-        to,
-        delay,
-        duration: duration - delay,
-        follow,
-        onFly: (at) => trail.follow(at),
-        onHit: (at) => {
-          trail.puffs.finish();
-          star ??= createStar();
-          effects.add(new Flash(at, star, 0.3));
-          const chips = new Puffs(splinters, SPLINTERS);
-          chips.burst(at, SPLINTERS, 1.5, 2);
-          chips.finish();
-          effects.add(chips);
-        },
-      }),
-    );
-    effects.add(trail.puffs);
-  },
+  create: () => new Crew([new Hunter()], { still: [createLookout()] }),
+  launch: (effects, shot) => launchSpear(effects, shot),
 };

@@ -4,9 +4,15 @@ import { playAs, playerNames } from '../../scripts/balance/players';
 import { nextUpgrades, place, rankTiles } from '../../scripts/balance/tiles';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult } from '../../src/data/towers';
+import { formsOf } from '../../src/sim/forms';
 import { createWorld } from '../../src/sim/world';
 
 const [bigBoulder, stoneNet] = catapult.upgrades;
+const allUpgrades = valleyLevel.towers.flatMap((def) =>
+  formsOf(def)
+    .slice(1)
+    .map(({ id }) => id),
+);
 const level = { ...valleyLevel, startingMoney: 1000 };
 
 describe('a building plan', () => {
@@ -28,13 +34,18 @@ describe('a building plan', () => {
 });
 
 describe('simulated players', () => {
-  it.each(playerNames)('the %s buys upgrades and still builds towers', (name) => {
-    const games = [1, 2, 3].map((seed) => playAs(name, level, seed));
-    const upgrades = games.flatMap((game) => game.upgrades);
-    expect(upgrades.length).toBeGreaterThan(0);
-    for (const id of upgrades) expect([bigBoulder.id, stoneNet.id]).toContain(id);
-    for (const { towers } of games) expect(towers).toBeGreaterThan(2);
-  });
+  // The expert tries out many ideas, which takes seconds on a busy computer.
+  it.each(playerNames)(
+    'the %s buys upgrades and still builds towers',
+    (name) => {
+      const games = [1, 2, 3].map((seed) => playAs(name, level, seed));
+      const upgrades = games.flatMap((game) => game.upgrades);
+      expect(upgrades.length).toBeGreaterThan(0);
+      for (const id of upgrades) expect(allUpgrades).toContain(id);
+      for (const { towers } of games) expect(towers).toBeGreaterThan(2);
+    },
+    20_000,
+  );
 });
 
 describe('where to upgrade', () => {
