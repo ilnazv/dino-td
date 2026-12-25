@@ -475,12 +475,19 @@ levels and the HUD.
 
 `src/audio/effects.ts` calculates each effect, in the same way as the instruments. `EffectPlayer` gets the events of each
 frame: `cueOf` in `cues.ts` says what an event sounds like, and `Crowd` whether it is played. Every kind of effect has a
-shortest time between two and a most at once, and those that sound together get quieter. Without this, the last waves
-would ask for a hundred sounds a second. The pitch differs a little each time.
+shortest time between two and a most at once, and those that sound together get quieter. The sounds of fighting also
+get rarer and quieter the more of them were heard in the last second. Without this, the last waves would ask for a
+hundred sounds a second. The pitch differs a little each time. An effect can have several versions, and
+`nextVersion` picks one at random, but never the last one again. `dinoCalls.ts` describes the calls of dinos as curves of
+pitch and loudness. A new dino needs calls there and an entry in `cues.ts`.
 
-`npm run tune -- effects` lists the effects and writes them as sound files, together with a battle: the last wave of the
+Towers that slow dinos work all the time and cause no events, so they have loops instead, from `src/audio/loops.ts`.
+`loopsOf` in `spraying.ts` looks at the world in every frame and says how loud each loop is, by how many towers with that
+sound have a dino in range. `EffectPlayer` fades them in and out. A new tower of this kind needs an entry there.
+
+`npm run tune -- effects` lists the effects and loops and writes them as sound files, together with a battle: the last wave of the
 last level at triple speed, with 30 towers. `tests/unit/effects.test.ts` fails if that battle is distorted together with
-the loudest music, or plays more than 25 sounds a second.
+the loudest music, is louder than the calm music, or plays more than 10 sounds a second.
 
 ## Recorded games
 

@@ -106,6 +106,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 - Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
 - Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
+- Four last calls for each kind of dino, and sounds for the Tar sprayer and all its upgrades
 - Sound effects for fighting, building, upgrading, selling and lost lives, which stay clear in busy waves, and separate volumes for music and effects
 - Simulated games run about twice as fast and still go exactly the same
 - The balance report takes 25 seconds instead of 68, and the comparison of branches two and a half minutes instead of ten

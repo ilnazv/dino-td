@@ -1,9 +1,20 @@
 import { type EffectName, effectNames, renderEffect } from '../audio/effects';
+import { type LoopName, loopNames, renderLoop } from '../audio/loops';
 
-export interface EffectSound {
-  readonly name: EffectName;
-  readonly sound: Float32Array<ArrayBuffer>;
+type Sound = Float32Array<ArrayBuffer>;
+
+export interface EffectSounds {
+  /** Each version of every effect. */
+  readonly effects: readonly (readonly [EffectName, readonly Sound[]])[];
+  readonly loops: readonly (readonly [LoopName, Sound])[];
 }
 
-const sounds = effectNames.map((name): EffectSound => ({ name, sound: renderEffect(name) }));
-self.postMessage(sounds, { transfer: sounds.map(({ sound }) => sound.buffer) });
+const sounds: EffectSounds = {
+  effects: effectNames.map((name) => [name, renderEffect(name)]),
+  loops: loopNames.map((name) => [name, renderLoop(name)]),
+};
+const all = [
+  ...sounds.effects.flatMap(([, versions]) => versions),
+  ...sounds.loops.map(([, one]) => one),
+];
+self.postMessage(sounds, { transfer: all.map(({ buffer }) => buffer) });
