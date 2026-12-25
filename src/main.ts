@@ -1,5 +1,6 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
+import { levelTune, mapTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
 import { Album } from './render/pictures';
@@ -10,10 +11,13 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
+import { Music } from './sound/music';
+import { Volume } from './sound/volume';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
 import { Loading } from './ui/loading';
 import { Menu } from './ui/menu';
+import { SoundControl } from './ui/soundControl';
 
 /** Camera speed in world units per second. */
 const PAN_SPEED = 9;
@@ -29,6 +33,24 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
     ? (await import('./render2d/view')).FlatView
     : GameView;
 const progress = new Progress(() => localStorage);
+const volume = new Volume(() => localStorage);
+const music = new Music([mapTune, levelTune], volume.gain);
+const soundControl = new SoundControl({
+  onToggleMuted: () => {
+    volume.toggleMuted();
+    showVolume();
+  },
+  onChooseVolume: (level) => {
+    volume.setLevel(level);
+    showVolume();
+  },
+});
+function showVolume(): void {
+  music.setGain(volume.gain);
+  soundControl.show(volume.level, volume.muted);
+}
+showVolume();
+
 interface Game {
   readonly level: LevelDef;
   readonly view: Renderer;
@@ -58,6 +80,7 @@ function letGo(): void {
 async function play(level: LevelDef): Promise<void> {
   if (opening) return;
   opening = true;
+  music.play(levelTune);
   await loading.show(level.name);
   menu.close();
   const session = new GameSession(level, Date.now());
@@ -65,6 +88,7 @@ async function play(level: LevelDef): Promise<void> {
   document.documentElement.dataset.theme = level.theme;
   hud.showLevel(level, album.picturesOf(session.world));
   hud.visible = true;
+  soundControl.placeIn(getElement('game-actions', HTMLElement));
   opening = false;
   await loading.hide();
 }
@@ -92,6 +116,8 @@ function leaveGame(): void {
 function openMenu(): void {
   leaveGame();
   hud.visible = false;
+  music.play(mapTune);
+  soundControl.placeIn(getElement('map-actions', HTMLElement));
   document.documentElement.dataset.theme = jungle.theme;
   const states = jungle.places.map(({ level }) => progress.stateOf(levels, level));
   const news = seen && newsSince(seen, states);

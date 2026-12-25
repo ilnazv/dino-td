@@ -8,6 +8,7 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   sim: ['sim', 'data'],
   data: ['data', 'sim', 'audio'], // Only types from `sim` and `audio`, checked below.
   audio: ['audio', 'sim'],
+  sound: ['sound', 'audio'],
   render: ['render', 'sim', 'three'],
   // Only the interface from `render`, checked below.
   render2d: ['render2d', 'sim', 'render'],
@@ -15,7 +16,7 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   ui: ['ui', 'sim'],
   playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
   'progress.ts': ['sim'],
-  'main.ts': ['progress', 'sim', 'data', 'render', 'render2d', 'input', 'ui'],
+  'main.ts': ['progress', 'sim', 'data', 'render', 'render2d', 'input', 'ui', 'sound'],
 };
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })

@@ -102,6 +102,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Wood is chopped, stone broken with picks, ponds emptied with buckets, plants pulled out, and bones and nests
   carried home
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
+- Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
 
 ## Next: tower upgrades
 
@@ -117,15 +118,6 @@ What they are, how the picker works and why is in [plans/tower-upgrades.md](plan
 
 Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
 [decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
-
-### S2. Music in the game
-
-- [ ] The map of levels and the levels have music, which a person picked from three variants of each tune.
-- [ ] It starts with the first click or key, as browsers allow no sound before that, and repeats without a gap.
-- [ ] A button mutes it and a slider sets the volume, and the browser remembers both.
-- [ ] It is silent while the tab is hidden, and keeps its tempo at double and triple speed.
-- [ ] Opening a level takes no noticeably longer than before.
-- [ ] A skill describes how to write a tune, with the steps that worked.
 
 ### S3. Music follows the game
 

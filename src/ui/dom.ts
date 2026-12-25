@@ -1,3 +1,5 @@
+import { createIcon, type Icon } from './icons';
+
 /** Finds an element of the page, failing loudly if it is missing or the wrong kind. */
 export function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -20,6 +22,11 @@ export function setName(button: HTMLButtonElement, name: string, key?: string): 
   if (button.ariaLabel !== name) button.ariaLabel = name;
   const tip = key ? `${name} (${key})` : name;
   if (button.dataset.tip !== tip) button.dataset.tip = tip;
+}
+
+/** Puts an icon on a button instead of any before. */
+export function setIcon(button: HTMLButtonElement, icon: Icon): void {
+  if (button.querySelector('svg')?.dataset.icon !== icon) button.replaceChildren(createIcon(icon));
 }
 
 export function setPressed(button: HTMLButtonElement, pressed: boolean): void {

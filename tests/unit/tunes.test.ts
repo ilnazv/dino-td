@@ -165,7 +165,10 @@ describe('the tune report', () => {
 
   it('plays the parts of the calmer moods as well', () => {
     const wave: Part = { ...partOf('flute', '1---5---1---5---'), from: 'wave' };
-    const reports = inspect(tuneOf(partOf('kalimba', '1...5...1...5...'), wave));
+    const danger: Part = { ...partOf('horn', '1-------1-------'), from: 'danger' };
+    const kalimba = partOf('kalimba', '1...5...1...5...');
+    const reports = inspect(tuneOf(kalimba, wave, danger));
+    expect(inspect(tuneOf(kalimba, danger)).map(({ mood }) => mood)).toEqual(['calm', 'danger']);
     const playing = ({ mood, parts }: MoodReport) => [
       mood,
       ...parts.map(({ part }) => part.instrument),
@@ -173,7 +176,7 @@ describe('the tune report', () => {
     expect(reports.map(playing)).toEqual([
       ['calm', 'kalimba'],
       ['wave', 'kalimba', 'flute'],
-      ['danger', 'kalimba', 'flute'],
+      ['danger', 'kalimba', 'flute', 'horn'],
     ]);
     const [calm, tense] = reports;
     expect(calm?.sound).not.toEqual(tense?.sound);
