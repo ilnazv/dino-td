@@ -352,7 +352,12 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
 
   await buildAndSelect(page, '2');
   await expect(money).toHaveText('393');
-  for (const key of ['2', '2', '1', '1']) await page.keyboard.press(key);
+  for (let i = 0; i < 2; i++) await page.keyboard.press('2');
+  // The keys choose the next upgrade only once the panel shows it.
+  await expect(
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
+  ).toBeVisible();
+  for (let i = 0; i < 2; i++) await page.keyboard.press('1');
   await expect(money).toHaveText('218');
   await page.keyboard.press('Escape');
   await buildAndSelect(page, '2', { x: 760, y: 360 });
