@@ -1,6 +1,6 @@
 import { tilesOf } from '../../src/sim/obstacles';
-import { pointAt } from '../../src/sim/path';
-import { type TowerStats, towerStats } from '../../src/sim/stats';
+import { lengthOf, pointAt } from '../../src/sim/path';
+import { towerStats } from '../../src/sim/stats';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, canBuild, canUpgrade, type World } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
@@ -42,22 +42,27 @@ export interface RankedTile {
  */
 export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
+  const path = samplePath(world);
   const stats = towerStats(world, { def: tower });
-  const built = world.towers.map(({ def, tile }) => ({ tile, stats: towerStats(world, { def }) }));
+  const built = world.towers.map(({ def, tile }) => {
+    const { attack, range } = towerStats(world, { def });
+    return { attack, covered: coverage(world, range, tile) };
+  });
   /** What each point of the path is worth, next to these other towers. */
   const valuesAmong = (others: typeof built) =>
-    samplePath(world).map((point) => {
-      const covering = others.filter(({ tile, stats }) => covers(stats, tile, point));
-      const tarred = covering.some(({ stats }) => stats.attack.kind === 'slow');
+    path.map((_, i) => {
+      const covering = others.filter(({ covered }) => covered[i]);
+      const tarred = covering.some(({ attack }) => attack.kind === 'slow');
       // The small base value lets a first tar sprayer be placed before any attacker.
-      if (stats.attack.kind === 'slow')
-        return { point, value: tarred ? 0 : 0.01 + covering.length };
-      return { point, value: tarred ? 1.5 : 1 };
+      if (stats.attack.kind === 'slow') return tarred ? 0 : 0.01 + covering.length;
+      return tarred ? 1.5 : 1;
     });
   const ranked: RankedTile[] = [];
-  const rank = (tile: Vec2, values: ReturnType<typeof valuesAmong>) => {
+  const rank = (tile: Vec2, values: readonly number[]) => {
     let score = 0;
-    for (const { point, value } of values) if (covers(stats, tile, point)) score += value;
+    coverage(world, stats.range, tile).forEach((isCovered, i) => {
+      if (isCovered) score += values[i] ?? 0;
+    });
     if (score > 0) ranked.push({ tile, score });
   };
   if (!world.level.towers.includes(tower)) {
@@ -93,9 +98,8 @@ export function rankObjects(world: WorldView): RankedObject[] {
     y: Math.floor(i / map.width),
   }));
   const kinds = towers.map((def) => {
-    const stats = towerStats(world, { def });
-    const covered = (tile: Vec2) =>
-      samplePath(world).filter((point) => covers(stats, tile, point)).length;
+    const { range } = towerStats(world, { def });
+    const covered = (tile: Vec2) => coverage(world, range, tile).filter(Boolean).length;
     const free = all.filter((tile) => canBuild(rich, def.id, tile));
     return { covered, best: Math.max(1, ...free.map(covered)) };
   });
@@ -111,10 +115,6 @@ export function rankObjects(world: WorldView): RankedObject[] {
     .sort((a, b) => b.score - a.score);
 }
 
-export function covers({ range }: TowerStats, tile: Vec2, point: Vec2): boolean {
-  return Math.hypot(point.x - tile.x, point.y - tile.y) <= range;
-}
-
 /** How far apart the points of `samplePath` are, in tiles. */
 export const SAMPLE_GAP = 0.25;
 
@@ -128,4 +128,19 @@ export function samplePath({ level, pathLength }: WorldView): readonly Vec2[] {
   const points = Array.from({ length: count }, (_, i) => pointAt(level.map.path, i * SAMPLE_GAP));
   samples.set(level.map, points);
   return points;
+}
+
+const coverages = new WeakMap<object, Map<string, readonly boolean[]>>();
+
+/** For each point of `samplePath`, whether a tower with this range covers it from this tile. Worked out once. */
+export function coverage(world: WorldView, range: number, { x, y }: Vec2): readonly boolean[] {
+  const { map } = world.level;
+  const ofMap = coverages.get(map) ?? new Map<string, readonly boolean[]>();
+  coverages.set(map, ofMap);
+  const key = `${range} ${x},${y}`;
+  const known = ofMap.get(key);
+  if (known) return known;
+  const covered = samplePath(world).map((point) => lengthOf(point.x - x, point.y - y) <= range);
+  ofMap.set(key, covered);
+  return covered;
 }

@@ -371,6 +371,7 @@ the game links to it. Its code is in `src/playground/`, and the game never impor
 
 `scripts/balance/` plays whole games on the simulation alone, as fast as it can, so most games take
 milliseconds. `npm run balance` shares them out over most of the processor's cores and reports on every level.
+`run.js` bundles the code first, as it runs much slower when Vite loads the modules one by one.
 
 First it shows how many games four simulated players win, next to the target in `scripts/balance/targets.ts`,
 and says whether the level is too hard or too easy for them:

@@ -2,17 +2,16 @@ import { stingHarm } from '../../src/sim/combat';
 import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import type { WorldView } from '../../src/sim/worldView';
-import { covers, type Placed, SAMPLE_GAP, samplePath } from './tiles';
+import { coverage, type Placed, SAMPLE_GAP } from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for
  * comparing towers with each other: more is better, and strengthening a weak spot counts most.
  */
 export function forecast(world: WorldView, towers: readonly Placed[], wave: WaveDef): number {
-  const path = samplePath(world);
   const placed = towers.map(({ def, tile }) => {
     const stats = towerStats(world, { def });
-    return { stats, covered: path.map((point) => covers(stats, tile, point)) };
+    return { stats, covered: coverage(world, stats.range, tile) };
   });
   let total = 0;
   for (const group of wave) {

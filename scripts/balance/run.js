@@ -1,9 +1,13 @@
+import { rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
-import { isMainThread, parentPort, Worker } from 'node:worker_threads';
-import { runnerImport } from 'vite';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { build } from 'vite';
 
-// Vite loads the TypeScript the same way as it does for the game.
-const { module } = await runnerImport('./scripts/balance/report.ts');
+// The workers load what the main thread has bundled.
+const file = isMainThread ? await bundle() : workerData;
+const module = await import(file);
 
 if (isMainThread) {
   try {
@@ -16,17 +20,35 @@ if (isMainThread) {
   parentPort.on('message', (job) => parentPort.postMessage(module.work(job)));
 }
 
+/** Bundles the TypeScript into one file, which runs much faster than modules that Vite loads one by one. */
+async function bundle() {
+  // A folder for each process, so that two of them can run at once.
+  const outDir = resolve('node_modules/.cache/balance', String(process.pid));
+  await build({
+    configFile: false,
+    logLevel: 'error',
+    build: {
+      ssr: 'scripts/balance/report.ts',
+      outDir,
+      minify: false,
+      rolldownOptions: { output: { entryFileNames: 'report.mjs' } },
+    },
+  });
+  process.on('exit', () => rmSync(outDir, { recursive: true, force: true }));
+  return pathToFileURL(resolve(outDir, 'report.mjs')).href;
+}
+
 /** Works on the jobs on most of the processor's cores. The results are in the order of the jobs. */
 async function workAll(jobs) {
   const results = [];
   let next = 0;
   const runWorker = () =>
-    new Promise((resolve, reject) => {
-      const worker = new Worker(new URL(import.meta.url));
+    new Promise((done, reject) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: file });
       let index = next++;
       const giveJob = () => {
         if (index < jobs.length) worker.postMessage(jobs[index]);
-        else worker.terminate().then(resolve, reject);
+        else worker.terminate().then(done, reject);
       };
       worker.on('message', (result) => {
         results[index] = result;
