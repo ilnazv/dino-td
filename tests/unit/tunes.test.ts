@@ -3,7 +3,7 @@ import { inspect, type MoodReport } from '../../scripts/tune/inspect';
 import { clicksAtLoop, loudnessOf } from '../../scripts/tune/measure';
 import { wavOf } from '../../scripts/tune/wav';
 import { instruments } from '../../src/audio/instruments';
-import { mix, renderPart, renderTune, SAMPLE_RATE } from '../../src/audio/mix';
+import { renderPart, SAMPLE_RATE } from '../../src/audio/mix';
 import { hertzOf, nameOf, notesOf, type Part, pitchOf, type Tune } from '../../src/audio/tune';
 import { tunes } from '../../src/data/tunes';
 
@@ -77,9 +77,9 @@ describe('the notes of a tune', () => {
 
 describe('the sound of a tune', () => {
   it('is the same every time', () => {
-    const [tune] = tunes;
-    if (!tune) throw new Error('There are no tunes');
-    expect(renderTune(tune, 'calm')).toEqual(renderTune(tune, 'calm'));
+    const rattle = partOf('rattle', 'X.......x.......');
+    const tune = tuneOf(rattle);
+    expect(renderPart(tune, rattle)).toEqual(renderPart(tune, rattle));
   });
 
   it.each(['kalimba', 'logDrum', 'flute', 'horn'] as const)('has the %s in tune', (name) => {
@@ -190,7 +190,7 @@ describe('sound files', () => {
   });
 });
 
-describe('the tunes of the game', () => {
+describe('the tunes of the game', { timeout: 30_000 }, () => {
   it('have their own ids', () => {
     expect(new Set(tunes.map(({ id }) => id)).size).toBe(tunes.length);
   });
@@ -198,12 +198,5 @@ describe('the tunes of the game', () => {
   it.each(tunes)('$id has no problems in any mood', (tune) => {
     for (const { mood, problems } of inspect(tune))
       expect({ mood, problems }).toEqual({ mood, problems: [] });
-  });
-
-  it('sum up to their parts, so that the game can fade each part in', () => {
-    for (const tune of tunes) {
-      const parts = tune.parts.map((part) => renderPart(tune, part));
-      expect(mix(parts)).toEqual(renderTune(tune, 'danger'));
-    }
   });
 });

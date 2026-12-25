@@ -1,16 +1,6 @@
 import { createRng } from '../sim/rng';
 import { instruments } from './instruments';
-import {
-  barsIn,
-  hertzOf,
-  type Mood,
-  notesOf,
-  type Part,
-  partsIn,
-  STEPS,
-  secondsPerStep,
-  type Tune,
-} from './tune';
+import { barsIn, hertzOf, notesOf, type Part, STEPS, secondsPerStep, type Tune } from './tune';
 
 /** Samples per second. */
 export const SAMPLE_RATE = 48000;
@@ -54,9 +44,6 @@ export function mix(sounds: readonly Float32Array[]): Float32Array {
   }
   return sum;
 }
-
-export const renderTune = (tune: Tune, mood: Mood): Float32Array =>
-  mix(partsIn(tune, mood).map((part) => renderPart(tune, part)));
 
 /** Gives back what it was fed `delay` samples ago, and a share of its own sound along with it. */
 interface Line {
