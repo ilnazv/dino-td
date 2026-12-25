@@ -38,11 +38,17 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
       { name: 'Poison spreads', value: poison?.spreads ?? 0, unit: 'tiles', usual: 0 },
     );
   }
-  if (attack.kind === 'lobbed')
+  if (attack.kind === 'lobbed') {
+    const { swarm } = attack;
     facts.push(
       { name: 'Hits within', value: attack.splashRadius, unit: 'tiles' },
       { name: 'Throws back', value: attack.throwsBack ?? 0, unit: 'tiles', usual: 0 },
+      { name: 'Sting damage per second', value: swarm?.harmPerSecond ?? 0, usual: 0 },
+      { name: 'Hornets stay', value: swarm?.seconds ?? 0, unit: 'seconds', usual: 0 },
+      { name: 'Hornets sting within', value: swarm?.radius ?? 0, unit: 'tiles', usual: 0 },
+      { name: 'Hornets chase dinos', value: swarm?.chases ? 1 : 0, unit: 'yes or no', usual: 0 },
     );
+  }
   return facts;
 }
 

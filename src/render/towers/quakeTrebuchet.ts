@@ -1,11 +1,10 @@
-import { Group, MathUtils, type Mesh, Vector3 } from 'three';
-import type { Vec2 } from '../../sim/types';
+import { Group, MathUtils, type Mesh, type Vector3 } from 'three';
 import type { Effect } from '../effects';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
-import { buck, launchBoulder, RELEASE_SECONDS, shiver } from './catapult';
+import { buck, launchBoulder, loadSize, RELEASE_SECONDS, releaseFinder, windUp } from './catapult';
 import { colors, Kit, once } from './kit';
-import { headingTo, overshoot, type TowerLook } from './look';
+import { headingTo, type TowerLook } from './look';
 import { createBoulder } from './mangonel';
 
 const { clamp, lerp, smoothstep } = MathUtils;
@@ -14,11 +13,6 @@ const sides = [1, -1] as const;
 const SCALE = 1.14;
 /** How many times as big its boulder is as the catapult's. */
 const BOULDER = 2;
-
-/** Seconds after firing. */
-const WIND_BACK = 0.85;
-const WOUND = 1.55;
-const RELOADED = 1.8;
 
 /** Angles of the beam. */
 const LOADED = 0.78;
@@ -127,11 +121,7 @@ export class Trebuchet implements TowerModel {
 
   private pose(): void {
     const time = this.sinceShot;
-    // How far the beam is wound: 1 is ready, 0 is thrown.
-    const wound =
-      time < RELEASE_SECONDS
-        ? 1 - (time / RELEASE_SECONDS) ** 2
-        : lerp(0.08 * shiver(time - RELEASE_SECONDS, 30, 5), 1, smoothstep(time, WIND_BACK, WOUND));
+    const wound = windUp(time);
     buck(this.body, time - RELEASE_SECONDS);
     const angle = lerp(THROWN, LOADED, wound);
     this.beam.rotation.z = angle;
@@ -139,33 +129,13 @@ export class Trebuchet implements TowerModel {
     this.weight.rotation.z = -angle - this.body.rotation.z * 1.5;
     this.sling.rotation.z = lerp(SLUNG, 0, clamp(wound * 1.6, 0, 1)) - angle;
     this.stone.rotation.z = -this.sling.rotation.z - angle;
-    const size = time < RELEASE_SECONDS ? 1 : overshoot(smoothstep(time, WOUND, RELOADED));
+    const size = loadSize(time);
     this.stone.visible = size > 0.01;
     this.stone.scale.setScalar(Math.max(0.01, size));
   }
 }
 
-let slung: Vector3 | undefined;
-
-/** Where the boulder leaves the sling of a trebuchet on this tile. */
-function releasePoint(tile: Vec2, heading: number): Vector3 {
-  if (!slung) {
-    const { model } = releasing();
-    model.updateMatrixWorld(true);
-    slung = model.getObjectByName('stone')?.getWorldPosition(new Vector3()) ?? new Vector3();
-  }
-  return slung
-    .clone()
-    .applyAxisAngle(new Vector3(0, 1, 0), -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
-}
-
-function releasing(): Trebuchet {
-  const trebuchet = new Trebuchet();
-  trebuchet.fire(0);
-  trebuchet.update(null, RELEASE_SECONDS);
-  return trebuchet;
-}
+const releasePoint = releaseFinder(() => new Trebuchet(), 'stone');
 
 const CRACK = 0x3a2617;
 const createCracks = once(() =>

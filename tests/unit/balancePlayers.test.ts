@@ -58,7 +58,7 @@ describe('where to upgrade', () => {
     const [good, poor] = [best[0], best.at(-1)];
     if (!good || !poor) throw new Error('Nowhere to build');
     for (const { tile } of [poor, good]) expect(place(world, { def: catapult, tile })).toBe(true);
-    expect(nextUpgrades(world)).toEqual([bigBoulder, stoneNet]);
+    expect(nextUpgrades(world)).toEqual(catapult.upgrades);
     expect(rankTiles(world, stoneNet).map(({ tile }) => tile)).toEqual([good.tile, poor.tile]);
 
     expect(place(world, { def: stoneNet, tile: good.tile })).toBe(true);
