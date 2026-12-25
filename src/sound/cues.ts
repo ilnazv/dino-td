@@ -1,45 +1,47 @@
 import type { EffectName } from '../audio/effects';
 import type { GameEvent } from '../sim/events';
 
-/** A sound to play. */
-export interface Cue {
-  readonly effect: EffectName;
-  /** How much faster to play it, which makes it higher. */
-  readonly pitch: number;
-}
-
-/** Small dinos squeak and big ones groan. */
-const voices: Readonly<Record<string, number>> = { compy: 1.35, raptor: 1, triceratops: 0.6 };
+/** The last calls of each dino: small ones squeak and big ones groan. */
+const defeats: Readonly<Record<string, EffectName>> = {
+  compy: 'compyDefeat',
+  raptor: 'raptorDefeat',
+  triceratops: 'triceratopsDefeat',
+};
 
 /** What an event sounds like, or null if it makes no sound. */
-export function cueOf(event: GameEvent): Cue | null {
+export function cueOf(event: GameEvent): EffectName | null {
   switch (event.type) {
     case 'shotFired':
-      // The stamp of a tower that holds dinos is heard when it lands.
+      // The stamp of a tar idol is heard when its tar arrives.
       if (event.shot.holds) return null;
-      return cue(event.shot.splashRadius === null ? 'throwSpear' : 'throwStone');
+      return event.shot.splashRadius === null ? 'throwSpear' : 'throwStone';
     case 'shotLanded':
-      if (event.shot.holds) return cue('crash', 0.75);
-      return event.shot.splashRadius === null ? null : cue('crash');
+      if (event.shot.holds) return 'stamp';
+      return event.shot.splashRadius === null ? null : 'crash';
     case 'dinoHit':
       // The crash of a stone is enough, however many it hits.
-      return event.tower.def.attack.kind === 'direct' ? cue('hit') : null;
+      return event.tower.def.attack.kind === 'direct' ? 'hit' : null;
     case 'dinoDefeated':
-      return cue('defeat', voices[event.enemy.def.id]);
+      return defeats[event.enemy.def.id] ?? null;
     case 'dinoEscaped':
-      return cue('lifeLost');
+      return 'lifeLost';
     case 'towerBuilt':
-      return cue('build');
+      return 'build';
     case 'towerUpgraded':
-      return cue('upgrade');
+      return 'upgrade';
     case 'towerSold':
-      return cue('sell');
+      return 'sell';
     default:
       return null;
   }
 }
 
-const cue = (effect: EffectName, pitch = 1): Cue => ({ effect, pitch });
-
 /** How much the pitch differs from one time to the next, so that many of the same do not sound like a machine. */
 export const vary = (random: number): number => 0.92 + 0.16 * random;
+
+/** Which of several versions to play: any but the last one, so that none is heard twice in a row. */
+export function nextVersion(count: number, last: number | undefined, random: number): number {
+  if (count === 1) return 0;
+  if (last === undefined) return Math.floor(random * count);
+  return (last + 1 + Math.floor(random * (count - 1))) % count;
+}

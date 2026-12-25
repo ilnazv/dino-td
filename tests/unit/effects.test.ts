@@ -1,23 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { soundOfBattle } from '../../scripts/tune/battle';
 import { inspect } from '../../scripts/tune/inspect';
-import { peakOf } from '../../scripts/tune/measure';
+import { clicksAtLoop, loudnessOf, peakOf } from '../../scripts/tune/measure';
 import { effectNames, renderEffect } from '../../src/audio/effects';
-import { compy, triceratops } from '../../src/data/enemies';
-import { catapult, spearThrower } from '../../src/data/towers';
+import { loopNames, renderLoop } from '../../src/audio/loops';
+import { compy, enemies } from '../../src/data/enemies';
+import { valleyLevel } from '../../src/data/levels';
+import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { tunes } from '../../src/data/tunes';
-import type { EnemyDef, TowerDef } from '../../src/sim/types';
+import { formsOf } from '../../src/sim/forms';
+import { createRng } from '../../src/sim/rng';
+import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
+import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 import { Crowd } from '../../src/sound/crowd';
-import { cueOf } from '../../src/sound/cues';
+import { cueOf, nextVersion } from '../../src/sound/cues';
 import { HEADROOM } from '../../src/sound/output';
+import { loopsOf, loopsOfTowers } from '../../src/sound/spraying';
 
 describe('effects', () => {
   it.each(effectNames)('%s can be heard, is not distorted and does not click', (name) => {
-    const sound = renderEffect(name);
-    expect(peakOf(sound)).toBeGreaterThan(0.1);
-    expect(peakOf(sound)).toBeLessThan(0.7);
-    expect(Math.abs(sound[0] ?? 1)).toBeLessThan(0.02);
-    expect(Math.abs(sound.at(-1) ?? 1)).toBeLessThan(0.02);
+    for (const sound of renderEffect(name)) {
+      expect(peakOf(sound)).toBeGreaterThan(0.1);
+      expect(peakOf(sound)).toBeLessThan(0.7);
+      expect(Math.abs(sound[0] ?? 1)).toBeLessThan(0.02);
+      expect(Math.abs(sound.at(-1) ?? 1)).toBeLessThan(0.02);
+    }
+  });
+
+  it.each(loopNames)('%s can be repeated without a click, and stays in the background', (name) => {
+    const sound = renderLoop(name);
+    expect(clicksAtLoop(sound)).toBe(false);
+    expect(loudnessOf(sound)).toBeGreaterThan(-37);
+    expect(loudnessOf(sound)).toBeLessThan(-27);
   });
 });
 
@@ -25,30 +39,89 @@ describe('what an event sounds like', () => {
   const tower = (def: TowerDef) => ({ id: 1, def });
   const enemy = (def: EnemyDef) => ({ id: 1, def });
 
-  it('depends on the size of a defeated dino', () => {
-    const pitch = (def: EnemyDef) =>
-      cueOf({ type: 'dinoDefeated', enemy: enemy(def), tower: tower(catapult), reward: 1 })?.pitch;
-    expect(pitch(compy)).toBeGreaterThan(pitch(triceratops) ?? Number.POSITIVE_INFINITY);
+  it('is a call of its own for every kind of dino, in several versions', () => {
+    const calls = enemies.map((def) =>
+      cueOf({ type: 'dinoDefeated', enemy: enemy(def), tower: tower(catapult), reward: 1 }),
+    );
+    expect(new Set(calls).size).toBe(enemies.length);
+    for (const call of calls) expect(call && renderEffect(call).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('is never the same version twice in a row, and every version comes up', () => {
+    const rng = createRng(1);
+    const heard = [nextVersion(4, undefined, rng())];
+    for (let i = 0; i < 100; i++) heard.push(nextVersion(4, heard.at(-1), rng()));
+    expect(heard.some((version, i) => version === heard[i + 1])).toBe(false);
+    expect([...new Set(heard)].sort()).toEqual([0, 1, 2, 3]);
+    expect(nextVersion(1, 0, rng())).toBe(0);
   });
 
   it('is one crash for a stone, however many dinos it hits', () => {
     const hit = (def: TowerDef) =>
       cueOf({ type: 'dinoHit', enemy: enemy(compy), tower: tower(def), harm: 1 });
-    expect(hit(spearThrower)?.effect).toBe('hit');
+    expect(hit(spearThrower)).toBe('hit');
     expect(hit(catapult)).toBeNull();
+  });
+});
+
+describe('towers that slow dinos', () => {
+  it('all have a sound, and no other tower has one', () => {
+    const slowing = towers.flatMap(formsOf).filter(({ attack }) => attack.kind === 'slow');
+    expect(Object.keys(loopsOfTowers).sort()).toEqual(slowing.map(({ id }) => id).sort());
+  });
+
+  it('are heard while a dino is in range, but not during a pause', () => {
+    const level: LevelDef = {
+      ...valleyLevel,
+      startingMoney: 1000,
+      waves: [[{ enemy: compy, count: 1, start: 0, interval: 1 }]],
+    };
+    const world = createWorld(level, 1);
+    const [start = { x: 0, y: 0 }] = level.map.path;
+    const tile = { x: start.x + 1, y: start.y + 1 };
+    applyCommand(world, { type: 'buildTower', tower: tarSprayer.id, tile });
+    expect(world.towers).toHaveLength(1);
+    applyCommand(world, { type: 'startWave' });
+    expect(loopsOf(world).size).toBe(0);
+
+    const heard: boolean[] = [];
+    while (world.status === 'wave') {
+      stepWorld(world);
+      const now = loopsOf(world).has('tar');
+      if (now && !heard.at(-1)) {
+        applyCommand(world, { type: 'togglePause' });
+        expect(loopsOf(world).size).toBe(0);
+        applyCommand(world, { type: 'togglePause' });
+      }
+      if (now !== heard.at(-1)) heard.push(now);
+    }
+    // Silent until it comes near, and again once it has gone.
+    expect(heard).toEqual([false, true, false]);
   });
 });
 
 describe('many effects at once', { timeout: 30_000 }, () => {
   it('leave out those of the same kind that come too soon, and play the others more quietly', () => {
     const crowd = new Crowd();
-    expect(crowd.admit('defeat', 10)).toBe(1);
-    expect(crowd.admit('defeat', 10.01)).toBe(0);
-    const second = crowd.admit('defeat', 10.1);
+    expect(crowd.admit('compyDefeat', 10)).toBe(1);
+    expect(crowd.admit('compyDefeat', 10.01)).toBe(0);
+    const second = crowd.admit('compyDefeat', 10.15);
     expect(second).toBeGreaterThan(0);
     expect(second).toBeLessThan(1);
     // Once the first ones are over, it is as loud as at the start.
-    expect(crowd.admit('defeat', 11)).toBe(1);
+    expect(crowd.admit('compyDefeat', 11)).toBe(1);
+  });
+
+  it('get rarer and quieter the more is heard, but a few are left alone', () => {
+    const [calm, busy] = [new Crowd(), new Crowd()];
+    const others = ['throwStone', 'crash', 'stamp', 'raptorDefeat', 'triceratopsDefeat'] as const;
+    for (const effect of others) busy.admit(effect, 10);
+    expect(calm.admit('hit', 10)).toBe(1);
+    expect(busy.admit('hit', 10)).toBeLessThan(1);
+    expect(calm.admit('hit', 10.3)).toBeGreaterThan(0);
+    expect(busy.admit('hit', 10.3)).toBe(0);
+    // The player's own actions are always heard in full.
+    expect(busy.admit('build', 10.3)).toBe(1);
   });
 
   it('do not keep another kind from being heard', () => {
@@ -58,14 +131,17 @@ describe('many effects at once', { timeout: 30_000 }, () => {
   });
 
   it.each([12, 30])('of a battle with %i towers at triple speed stay clear', (towers) => {
-    const { sound, asked, played } = soundOfBattle(towers);
+    const { sound, asked, played, loops } = soundOfBattle(towers);
     const sum = (counts: ReadonlyMap<string, number>) =>
       [...counts.values()].reduce((a, b) => a + b);
     const seconds = sound.length / 48000;
-    expect(sum(asked) / seconds).toBeGreaterThan(60);
-    // More than about 25 a second are no longer heard one by one.
-    expect(sum(played) / seconds).toBeLessThan(25);
+    expect(sum(asked) / seconds).toBeGreaterThan(30);
+    // 23 a second were too intense for a player.
+    expect(sum(played) / seconds).toBeLessThan(10);
+    // The calmest music of a level is at -20, and a fight should not be louder.
+    expect(loudnessOf(sound)).toBeLessThan(-21);
     expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
+    if (towers === 30) expect(loops).toEqual(loopNames);
 
     // Also with the loudest music, and both volumes all the way up.
     const music = Math.max(...tunes.flatMap(inspect).map(({ peak }) => peak));

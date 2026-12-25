@@ -1,48 +1,17 @@
 import { createRng, type Rng } from '../sim/rng';
+import { compyCalls, raptorCalls, triceratopsCalls } from './dinoCalls';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
+import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
-interface Effect {
+export interface Effect {
   readonly seconds: number;
   readonly play: (rng: Rng) => Wave;
 }
 
-const TURN = 2 * Math.PI;
-const { sin, exp, min, max } = Math;
-const rise = (t: number, seconds: number) => min(1, max(0, t / seconds));
-const noise = (rng: Rng) => 2 * rng() - 1;
+const { sin, exp } = Math;
 
-/** Noise with everything well above a pitch taken out, which can change while it sounds. */
-function softNoise(rng: Rng): (hertz: number) => number {
-  let [once, twice] = [0, 0];
-  return (hertz) => {
-    const share = 1 - exp((-TURN * hertz) / SAMPLE_RATE);
-    once += share * (noise(rng) - once);
-    twice += share * (once - twice);
-    return twice;
-  };
-}
-
-/** A tone that glides from one pitch to another, and gets most of the way in the given time. */
-const glide = (t: number, from: number, to: number, seconds: number) =>
-  sin(TURN * (to * t + (from - to) * seconds * (1 - exp(-t / seconds))));
-
-/** A stick on wood. */
-const knock = (t: number, hertz: number) =>
-  t < 0
-    ? 0
-    : rise(t, 0.001) *
-      (sin(TURN * hertz * t) * exp(-38 * t) + 0.5 * sin(TURN * 2.7 * hertz * t) * exp(-70 * t));
-
-/** A small bell or coin. */
-const ping = (t: number, hertz: number, fade: number) =>
-  t < 0
-    ? 0
-    : rise(t, 0.002) *
-      (sin(TURN * hertz * t) + 0.3 * sin(TURN * 2.76 * hertz * t) * exp(-20 * t)) *
-      exp(-fade * t);
-
-/** Every sound of the game that is not music. */
+/** Every short sound of the game. Some have several versions, of which one is played at random. */
 export const effects = {
   /** A spear leaves the hand. */
   throwSpear: {
@@ -73,19 +42,25 @@ export const effects = {
     play: (rng) => {
       const earth = softNoise(rng);
       return (t) =>
-        0.32 * glide(t, 150, 62, 0.05) * rise(t, 0.002) * exp(-11 * t) +
-        1.1 * earth(1500 * exp(-6 * t) + 200) * rise(t, 0.002) * exp(-7 * t);
+        0.32 * thud(t) + 1.1 * earth(1500 * exp(-6 * t) + 200) * rise(t, 0.002) * exp(-7 * t);
     },
   },
-  /** The last squeak of a dino. Big ones play it slower, and so lower. */
-  defeat: {
-    seconds: 0.32,
-    play: () => (t) => {
-      const wobble = 1 + 0.25 * sin(TURN * 28 * t);
-      const voice = glide(t, 1150, 330, 0.12) + 0.4 * glide(t, 2300, 660, 0.12);
-      return 0.17 * voice * wobble * rise(t, 0.01) * exp(-7 * t);
+  /** The tar idol lands, and tar slaps on the ground all around it. */
+  stamp: {
+    seconds: 0.6,
+    play: (rng) => {
+      const slap = softNoise(rng);
+      const squelch = (t: number) => bubble(t, 210) + bubble(t - 0.07, 290) + bubble(t - 0.13, 170);
+      return (t) =>
+        0.24 * thud(t) +
+        0.1 * knock(t, 140) +
+        0.7 * slap(900 * exp(-9 * t) + 150) * rise(t, 0.004) * exp(-12 * t) +
+        0.13 * squelch(t - 0.08);
     },
   },
+  compyDefeat: compyCalls,
+  raptorDefeat: raptorCalls,
+  triceratopsDefeat: triceratopsCalls,
   /** A dino got through to the village: two low warnings of a horn. */
   lifeLost: {
     seconds: 0.7,
@@ -115,19 +90,24 @@ export const effects = {
     play: () => (t) =>
       0.12 * (ping(t, 2637, 16) + ping(t - 0.07, 3136, 16) + ping(t - 0.15, 2349, 12)),
   },
-} as const satisfies Record<string, Effect>;
+} as const satisfies Record<string, Effect | readonly Effect[]>;
 
 export type EffectName = keyof typeof effects;
 export const effectNames = Object.keys(effects) as EffectName[];
 
-/** The sound of an effect. It fades out at the end, so that it does not click. */
-export function renderEffect(name: EffectName): Float32Array<ArrayBuffer> {
-  const { seconds, play } = effects[name];
-  const wave = play(createRng(1));
-  const sound = new Float32Array(Math.round(seconds * SAMPLE_RATE));
-  for (let i = 0; i < sound.length; i++) {
-    const t = i / SAMPLE_RATE;
-    sound[i] = wave(t) * rise(seconds - t, 0.03);
-  }
-  return sound;
+export function versionsOf(name: EffectName): readonly Effect[] {
+  const effect: Effect | readonly Effect[] = effects[name];
+  return 'play' in effect ? [effect] : effect;
 }
+
+/** The sound of each version of an effect. They fade out at the end, so that they do not click. */
+export const renderEffect = (name: EffectName): Float32Array<ArrayBuffer>[] =>
+  versionsOf(name).map(({ seconds, play }) => {
+    const wave = play(createRng(1));
+    const sound = new Float32Array(Math.round(seconds * SAMPLE_RATE));
+    for (let i = 0; i < sound.length; i++) {
+      const t = i / SAMPLE_RATE;
+      sound[i] = wave(t) * rise(seconds - t, 0.03);
+    }
+    return sound;
+  });
