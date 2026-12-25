@@ -1,5 +1,5 @@
 import type { EnemyDef, TowerDef } from './types';
-import type { Shot } from './world';
+import type { Obstacle, Shot } from './world';
 import type { DeepReadonly } from './worldView';
 
 /** The tower that caused something, which may have been sold since. */
@@ -29,7 +29,9 @@ type Happening =
    * No dino is left, or the game is lost. `wave` is the latest one started. One that was still running when
    * the next was started ends together with it.
    */
-  | { type: 'waveEnded'; wave: number };
+  | { type: 'waveEnded'; wave: number }
+  /** The crew finished its work on an object, which has left the world. */
+  | { type: 'obstacleCleared'; obstacle: Obstacle };
 
 /** Something that happened in the game. The world does not keep these: whoever causes them gets them. */
 export type GameEvent = DeepReadonly<Happening>;

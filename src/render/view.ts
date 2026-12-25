@@ -31,7 +31,7 @@ import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
-import type { Ground, RoadEnd } from './themes/look';
+import type { Ground, RoadEnd, Theme } from './themes/look';
 import { createTower, type TowerModel } from './tower';
 import { towerLook } from './towers';
 import { headingTo } from './towers/look';
@@ -46,6 +46,9 @@ const LOOK_AHEAD = 1.5;
 
 /** How far the dust flies in which a tower changes into its upgrade, in tiles. */
 const UPGRADE_DUST = 0.7;
+
+/** The same where an object was cleared. */
+const CLEARED_DUST = 1;
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -66,11 +69,13 @@ export class GameView implements Renderer {
   /** How far the selected tower would reach with an upgrade. */
   private readonly reachMarker = createMarker(new RingGeometry(0.975, 1, 72), 0xffd84a, 0.95);
   private readonly mapGround: Ground;
-  private readonly grid: Grid;
+  private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
   /** What each tower on screen is drawn as, by its id. An upgrade changes it. */
   private readonly forms = new Map<number, string>();
-  private readonly obstacles: readonly Object3D[];
+  /** The objects on screen, by their ids in the world. */
+  private readonly obstacles = new Map<number, Object3D>();
+  private readonly look: Theme;
   private readonly effects = new Effects();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
@@ -82,6 +87,7 @@ export class GameView implements Renderer {
   constructor(host: HTMLElement, { map, theme }: LevelDef) {
     this.map = map;
     const look = themeLook(theme);
+    this.look = look;
     // Sized here, so that the canvas fills its host on any page.
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.append(this.canvas);
@@ -103,13 +109,6 @@ export class GameView implements Renderer {
       this.rangeMarker,
       this.reachMarker,
     );
-    this.obstacles = (map.obstacles ?? []).map((obstacle) => {
-      const model = look.createObstacle(obstacle.def);
-      const { x, y } = areaOf(obstacle);
-      model.position.set(x, 0, y);
-      return model;
-    });
-    for (const model of this.obstacles) this.scene.add(model);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
@@ -147,7 +146,10 @@ export class GameView implements Renderer {
 
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null {
     this.aimRaycaster(clientX, clientY);
-    const models = [...[...this.towers.values()].map(({ model }) => model), ...this.obstacles];
+    const models = [
+      ...[...this.towers.values()].map(({ model }) => model),
+      ...this.obstacles.values(),
+    ];
     let part = this.raycaster.intersectObjects(models)[0]?.object;
     while (part?.parent && part.parent !== this.scene) part = part.parent;
     // The middle of a large object can lie between tiles.
@@ -162,6 +164,8 @@ export class GameView implements Renderer {
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.mapGround.cover([]);
+    for (const model of this.obstacles.values()) this.scene.remove(model);
+    this.obstacles.clear();
     this.effects.clear();
   }
 
@@ -185,6 +189,7 @@ export class GameView implements Renderer {
   ): void {
     // Steps stop between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
+    this.updateObstacles(world);
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
@@ -212,10 +217,10 @@ export class GameView implements Renderer {
 
   private updateMarkers(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
     this.grid.visible = picked !== null;
-    const obstacle = hovered && obstacleAt(this.map, hovered);
+    const obstacle = hovered && obstacleAt(world, hovered);
     // A tower needs one tile, but pointing at an object means all of it.
-    this.markTile(this.hoverMarker, hovered, picked === null);
-    this.markTile(this.selectionMarker, selected, true);
+    this.markTile(world, this.hoverMarker, hovered, picked === null);
+    this.markTile(world, this.selectionMarker, selected, true);
     // Red must show even where an object covers the ground.
     this.hoverMarker.material.depthTest = !(picked && obstacle);
     const tower = selected && towerAt(world, selected);
@@ -233,13 +238,43 @@ export class GameView implements Renderer {
     this.rangeMarker.material.color.set(color);
   }
 
-  private markTile(marker: Mesh, tile: Vec2 | null, whole: boolean): void {
-    const obstacle = whole && tile ? obstacleAt(this.map, tile) : undefined;
+  private markTile(world: WorldView, marker: Mesh, tile: Vec2 | null, whole: boolean): void {
+    const obstacle = whole && tile ? obstacleAt(world, tile) : undefined;
     const { x, y, width, depth } = obstacle
       ? areaOf(obstacle)
       : { x: tile?.x ?? 0, y: tile?.y ?? 0, width: 1, depth: 1 };
     placeMarker(marker, tile && { x, y });
     marker.scale.set(width, depth, 1);
+  }
+
+  /** Puts up the objects of a new game, and takes away those that were cleared. */
+  private updateObstacles({ obstacles }: WorldView): void {
+    const standing = new Map(obstacles.map((obstacle) => [obstacle.id, obstacle]));
+    let changed = false;
+    for (const [id, obstacle] of standing) {
+      if (this.obstacles.has(id)) continue;
+      const model = this.look.createObstacle(obstacle.def);
+      const { x, y } = areaOf(obstacle);
+      model.position.set(x, 0, y);
+      this.obstacles.set(id, model);
+      this.scene.add(model);
+      changed = true;
+    }
+    for (const [id, model] of this.obstacles) {
+      if (standing.has(id)) continue;
+      this.scene.remove(model);
+      this.obstacles.delete(id);
+      this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
+      changed = true;
+    }
+    if (!changed) return;
+    // The outlined tiles are those that a tower can stand on.
+    this.scene.remove(this.grid);
+    this.grid.geometry.dispose();
+    this.grid.material.dispose();
+    this.grid.dispose();
+    this.grid = createGrid(this.map, obstacles);
+    this.scene.add(this.grid);
   }
 
   private updateTowers(world: WorldView, seconds: number): void {

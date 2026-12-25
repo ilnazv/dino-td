@@ -1,11 +1,20 @@
 import { ageShots, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
 import type { GameEvent } from './events';
-import { obstacleAt } from './obstacles';
+import { obstacleAt, wavesToClear } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { EnemyDef, LevelDef, Line, Poison, Swarm, TowerDef, Vec2 } from './types';
+import type {
+  EnemyDef,
+  LevelDef,
+  Line,
+  PlacedObstacle,
+  Poison,
+  Swarm,
+  TowerDef,
+  Vec2,
+} from './types';
 import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -98,6 +107,21 @@ export interface Shot {
   readonly duration: number;
 }
 
+/** An object that still blocks building. */
+export interface Obstacle extends PlacedObstacle {
+  readonly id: number;
+  /** Waves of work until it is cleared. */
+  wavesLeft: number;
+}
+
+/** The villagers who clear objects, one at a time. */
+export interface Crew {
+  /** The id of the object they are at. */
+  readonly obstacle: number;
+  /** The number of the latest wave whose work is already counted, or that began before they were sent. */
+  since: number;
+}
+
 export interface Spawn {
   readonly def: EnemyDef;
   /** The `waveStep` at which it comes. */
@@ -133,6 +157,10 @@ export interface World {
   /** Gone at the end of a wave. */
   swarms: ActiveSwarm[];
   nextSwarmId: number;
+  /** Objects that are not cleared yet. */
+  obstacles: Obstacle[];
+  /** Null while they are in the village. */
+  crew: Crew | null;
 }
 
 export type Command =
@@ -141,7 +169,10 @@ export type Command =
   | { readonly type: 'buildTower'; readonly tower: string; readonly tile: Vec2 }
   /** `to` is the id of one of its upgrades. */
   | { readonly type: 'upgradeTower'; readonly id: number; readonly to: string }
-  | { readonly type: 'sellTower'; readonly id: number };
+  | { readonly type: 'sellTower'; readonly id: number }
+  /** Sends the crew to the object with this id, also from another one. */
+  | { readonly type: 'sendCrew'; readonly obstacle: number }
+  | { readonly type: 'callCrewBack' };
 
 export function createWorld(level: LevelDef, seed: number): World {
   return {
@@ -164,6 +195,13 @@ export function createWorld(level: LevelDef, seed: number): World {
     nextShotId: 1,
     swarms: [],
     nextSwarmId: 1,
+    obstacles: (level.map.obstacles ?? []).map(({ def, tile }, i) => ({
+      id: i + 1,
+      def,
+      tile,
+      wavesLeft: wavesToClear(def),
+    })),
+    crew: null,
   };
 }
 
@@ -211,7 +249,7 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
     tile.x < width &&
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
-    !obstacleAt(world.level.map, tile) &&
+    !obstacleAt(world, tile) &&
     !towerAt(world, tile)
   );
 }
@@ -248,6 +286,12 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
     case 'sellTower':
       sellTower(world, command.id);
       break;
+    case 'sendCrew':
+      sendCrew(world, command.obstacle);
+      break;
+    case 'callCrewBack':
+      if (world.status === 'ready' || world.status === 'wave') world.crew = null;
+      break;
   }
   return events;
 }
@@ -275,6 +319,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
     world.swarms = [];
     events.push({ type: 'waveEnded', wave: world.wave });
   }
+  if (world.status === 'ready') countCrewWork(world, events);
   return events;
 }
 
@@ -325,6 +370,27 @@ function sellTower(world: World, id: number): void {
   if (!tower || world.status === 'won' || world.status === 'lost') return;
   world.money += salePrice(world.level, tower);
   world.towers = world.towers.filter((built) => built !== tower);
+}
+
+/** Only waves that start from now on count. Work done on an object stays when the crew leaves it. */
+function sendCrew(world: World, id: number): void {
+  if (world.status === 'won' || world.status === 'lost' || world.crew?.obstacle === id) return;
+  if (world.obstacles.some((obstacle) => obstacle.id === id)) {
+    world.crew = { obstacle: id, since: world.wave };
+  }
+}
+
+/** Once no dino is left, each wave that started since the crew was sent is one wave of work. */
+function countCrewWork(world: World, events: GameEvent[]): void {
+  const { crew } = world;
+  const obstacle = world.obstacles.find(({ id }) => id === crew?.obstacle);
+  if (!crew || !obstacle) return;
+  obstacle.wavesLeft = Math.max(0, obstacle.wavesLeft - (world.wave - crew.since));
+  crew.since = world.wave;
+  if (obstacle.wavesLeft > 0) return;
+  world.obstacles = world.obstacles.filter((each) => each !== obstacle);
+  world.crew = null;
+  events.push({ type: 'obstacleCleared', obstacle });
 }
 
 function spawnDueEnemies(world: World): void {

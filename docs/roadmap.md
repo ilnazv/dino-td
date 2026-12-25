@@ -91,6 +91,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
 - Big boulders grow into a Quake trebuchet, which cracks the ground and throws dinos back
 - Catapults can also throw a Hornet nest, whose hornets sting for a while, and as a Queen's palm chase dinos
+- Villagers clear an object for free, in one wave for each of its tiles, and towers can then be built there
 
 ## Next: tower upgrades
 
@@ -115,6 +116,26 @@ One pull request each, with its looks, animation, rule and unit tests.
 - [ ] All four players are within 15 points of their targets on all five levels.
 - [ ] Money stays tight: the shares of money needed in `game-design.md` hold with upgrades.
 - [ ] Late waves ask for upgrades, and the first four can be won without any.
+
+## Next: clearing objects
+
+Villagers clear the objects that block building. It is free, and costs waves instead: one for each tile that the
+object covers, so 1 for a boulder, 2 for a fallen log and 4 for a pond. There is one crew, so the choice is what
+to clear first. Clearing gives nothing but the free tiles for now.
+
+### C2. Watch the crew work
+
+- [ ] Villagers walk from the village to the object, work on it during waves, and walk back when it is gone.
+- [ ] The object visibly gets smaller with every wave of work.
+- [ ] Every kind of object is cleared in a way that suits it: wood is chopped, stone and
+      the termite mound are broken with picks, ponds are emptied with buckets, plants are pulled out, and the
+      skeleton and the nest are carried off.
+
+### C3. Balance clearing
+
+- [ ] The simulated players clear objects, and the balance report counts how many.
+- [ ] No player wins more than 5 points more often on any level than before clearing, or the levels are adjusted.
+- [ ] Every level has at least two objects on tiles worth clearing, such as inside a bend of the road.
 
 ## Next: first playable version
 
@@ -208,7 +229,15 @@ Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - Sound and music
-- Tools that let the player remove blocking objects
+- Rewards for clearing objects. Ideas, where the best ones also make it tempting to leave the object alone:
+  - Termite mound and old nest: eggs worth money, or compies that swarm out
+  - Dino skeleton: bones that pay for part of a tower
+  - Berry bush: gives back a life when cleared, or a little money each wave while it stands
+  - Fallen log and tree stump: wood that makes the next tower cheaper
+  - Boulder and mossy rocks: stone for one stronger volley of the catapults
+  - Snapping plant: bites dinos that pass while it stands next to the road
+  - Standing stones: a rare secret
+  - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
 - A second map, which opens with an animation when every level of the first is won. It and its levels look
   different: the river valley or the red highlands, drawn and waiting in

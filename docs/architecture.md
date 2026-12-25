@@ -44,8 +44,11 @@ command names a tower by its id, and a tower the level does not offer cannot be 
 moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a new world.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
-lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. They never change during a
-game, so a saved game leaves them out. The recorded games in the tests are played on Valley without them.
+lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
+a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
+the world, not the map, what blocks building. `crew` says which object the villagers are at, and which waves still
+count for it: work is only counted at the moment when no dino is left. The recorded
+games in the tests are played on Valley without objects.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
 Tests can play minutes of game time in milliseconds.
