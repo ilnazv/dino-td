@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Quaternion,
+  RingGeometry,
   Vector3,
 } from 'three';
 import type { Effect } from './effects';
@@ -141,6 +142,35 @@ export class Trail {
       this.dropped++;
     }
     if (steps > 0) this.last = at.clone();
+  }
+}
+
+const ringShape = new RingGeometry(0.86, 1, 32).rotateX(-Math.PI / 2);
+
+/** A flat ring that quickly grows around a hit and fades. */
+export class Ring implements Effect {
+  readonly model: Mesh<BufferGeometry, MeshBasicMaterial>;
+  private readonly radius: number;
+  private readonly life: number;
+  private age = 0;
+
+  constructor(at: Vector3, radius: number, life = 0.3, color = 0xffffff) {
+    const material = new MeshBasicMaterial({ color, transparent: true, depthWrite: false });
+    this.model = new Mesh(ringShape, material);
+    this.model.position.copy(at);
+    this.radius = radius;
+    this.life = life;
+    this.update(0);
+  }
+
+  update(seconds: number): boolean {
+    this.age += seconds;
+    const { model, radius, life } = this;
+    model.scale.setScalar(radius * MathUtils.smoothstep(this.age, -0.04, 0.12));
+    model.material.opacity = 0.9 * Math.max(0, 1 - (this.age / life) ** 2);
+    if (this.age < life) return true;
+    model.material.dispose();
+    return false;
   }
 }
 

@@ -5,7 +5,7 @@ import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
+import type { EnemyDef, LevelDef, Line, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -58,6 +58,9 @@ export interface Shot {
    * that is by then.
    */
   readonly splashRadius: number | null;
+  /** The way it flies through its target, or null if it stops there. */
+  readonly line: Line | null;
+  readonly ignoresArmor: boolean;
   /** Steps since it was fired. */
   age: number;
   /** Steps it takes to arrive. */

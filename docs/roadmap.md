@@ -84,16 +84,16 @@ and other numbers are in [game-design.md](game-design.md).
 - The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
+- Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U4 to U10. The other branches
+### U5 to U10. The other branches
 
 One pull request each, with its looks, animation, rule and unit tests.
 
-- [ ] U4. Harpoons: ignore armor, and hit several dinos in a line.
 - [ ] U5. Poison frogs: harm over time, which spreads.
 - [ ] U6. Quake trebuchet: throws dinos back.
 - [ ] U7. Hornets: an area that does harm for a while, and moves.

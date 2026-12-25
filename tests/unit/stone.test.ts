@@ -77,6 +77,7 @@ describe('a flying stone', () => {
       to,
       duration,
       splashRadius,
+      lineLength: 0,
       follow: () => null,
     });
     const hasDust = () => effects.model.children.some((child) => child.children.length > 0);

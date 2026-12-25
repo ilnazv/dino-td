@@ -78,6 +78,8 @@ tower has one attack with its own numbers.
 - A `direct` or `lobbed` attack can have several `throwers`. They take turns, evenly spread, so `shotsPerSecond` counts
   for each of them. A `Tower` remembers whose turn it is, `findTarget` picks the target for that one, and a `Shot` says
   who threw it, so that it is drawn leaving the right hand.
+- Such an attack can also ignore armor, and a `direct` one can have a `line`: its shot goes through the target and hits
+  others along the way. `hitBy` in `src/sim/combat.ts` says who is hit by a shot. All of that is kept in the `Shot`.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance

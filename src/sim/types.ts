@@ -55,11 +55,25 @@ interface ShootingAttack {
   readonly flightTime: number;
   /** How many shoot in turn, each at another target if there is one. One if left out. */
   readonly throwers?: number;
+  /** Does its full damage, however much armor a dino has. */
+  readonly ignoresArmor?: boolean;
+}
+
+/** A straight way that a shot flies along, through everyone near it. */
+export interface Line {
+  /** How many it hits at most. */
+  readonly most: number;
+  /** Tiles from the tower to where it ends. */
+  readonly length: number;
+  /** Tiles to either side within which it hits. */
+  readonly reach: number;
 }
 
 /** Shoots at one enemy, and hits it when the shot lands, wherever it is by then. */
 export interface DirectAttack extends ShootingAttack {
   readonly kind: 'direct';
+  /** Goes on through its target, and hits others in front of it and behind. */
+  readonly line?: Line;
 }
 
 /** Lobs a shot at where an enemy is, hitting everyone near the spot when it lands. */

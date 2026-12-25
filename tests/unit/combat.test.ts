@@ -112,6 +112,8 @@ describe('shots', () => {
         targetId: 1,
         damage: 11,
         splashRadius: null,
+        line: null,
+        ignoresArmor: false,
         age: 0,
         duration: 9,
       },

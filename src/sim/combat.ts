@@ -25,20 +25,40 @@ export function ageShots(world: World, events: GameEvent[]): void {
   world.shots = world.shots.filter(({ age, duration }) => age <= duration);
 }
 
-/** Does a shot's damage: to the enemy it was aimed at, or to all near the spot if it splashes. */
+/** Does a shot's damage to everyone it hits. */
 function land(world: World, shot: Shot, events: GameEvent[]): void {
-  const { to, targetId, damage, splashRadius, towerId, def } = shot;
-  const tower = { id: towerId, def };
-  for (const enemy of world.enemies) {
-    if (enemy.health <= 0 || !isOnMap(enemy)) continue;
-    if (splashRadius === null) {
-      if (enemy.id !== targetId) continue;
-    } else {
-      const { x, y } = pointAt(world.level.map.path, enemy.distance);
-      if (Math.hypot(x - to.x, y - to.y) > splashRadius) continue;
-    }
-    hit(world, enemy, damage, tower, events);
+  for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
+}
+
+/** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
+function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): readonly Enemy[] {
+  const { path } = world.level.map;
+  const enemies = world.enemies.filter((enemy) => enemy.health > 0 && isOnMap(enemy));
+  const placeOf = (enemy: Enemy) => pointAt(path, enemy.distance);
+  if (splashRadius !== null) {
+    return enemies.filter((enemy) => {
+      const { x, y } = placeOf(enemy);
+      return Math.hypot(x - to.x, y - to.y) <= splashRadius;
+    });
   }
+  const target = enemies.find(({ id }) => id === targetId);
+  if (!target) return [];
+  if (!line) return [target];
+  const aim = placeOf(target);
+  const distance = Math.hypot(aim.x - from.x, aim.y - from.y);
+  // Towers never stand on the path, so the target is never at the tower.
+  const [x, y] = [(aim.x - from.x) / distance, (aim.y - from.y) / distance];
+  const others = enemies
+    .filter((enemy) => enemy !== target)
+    .map((enemy) => {
+      const place = placeOf(enemy);
+      const [right, down] = [place.x - from.x, place.y - from.y];
+      return { enemy, along: right * x + down * y, aside: Math.abs(right * y - down * x) };
+    })
+    .filter(({ along, aside }) => along > 0 && along <= line.length && aside <= line.reach)
+    .sort((one, other) => one.along - other.along)
+    .map(({ enemy }) => enemy);
+  return [target, ...others.slice(0, line.most - 1)];
 }
 
 /** Lets every tower that is ready attack, then removes defeated enemies. */
@@ -47,10 +67,10 @@ export function fireTowers(world: World, events: GameEvent[]): void {
     const { attack } = towerStats(world, tower);
     switch (attack.kind) {
       case 'direct':
-        shoot(world, tower, attack, null, events);
+        shoot(world, tower, attack, { splashRadius: null, line: attack.line ?? null }, events);
         break;
       case 'lobbed':
-        shoot(world, tower, attack, attack.splashRadius, events);
+        shoot(world, tower, attack, { splashRadius: attack.splashRadius, line: null }, events);
         break;
       case 'slow':
         // Never fires: it slows enemies as they move.
@@ -67,10 +87,11 @@ export function fireTowers(world: World, events: GameEvent[]): void {
 function shoot(
   world: World,
   tower: Tower,
-  { damage, shotsPerSecond, flightTime, throwers = 1 }: DirectAttack | LobbedAttack,
-  splashRadius: number | null,
+  attack: DirectAttack | LobbedAttack,
+  area: Pick<Shot, 'splashRadius' | 'line'>,
   events: GameEvent[],
 ): void {
+  const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
   if (tower.cooldown > 0) tower.cooldown--;
   if (tower.cooldown > 0) return;
   const target = findTarget(world, tower);
@@ -87,7 +108,8 @@ function shoot(
     to: { x, y },
     targetId: target.id,
     damage,
-    splashRadius,
+    ...area,
+    ignoresArmor,
     age: 0,
     duration: toSteps(flightTime),
   };
@@ -134,29 +156,30 @@ export function findTarget<E extends EnemyView>(
 /** Whether direct shots already in the air will defeat an enemy. Lobbed ones may miss, so they do not count. */
 function isDoomed(world: WorldView, enemy: EnemyView): boolean {
   let coming = 0;
-  for (const { targetId, splashRadius, damage, age, duration } of world.shots) {
+  for (const shot of world.shots) {
+    const { targetId, splashRadius, age, duration } = shot;
     // A shot that has landed stays in the world for one more step, with its damage already done.
     if (targetId !== enemy.id || splashRadius !== null || age >= duration) continue;
-    coming += harmOf(world, enemy, damage);
+    coming += harmOf(world, enemy, shot);
   }
   return coming >= enemy.health;
 }
 
 /** The health a hit takes, which is none if the enemy's armor absorbs all the damage. */
-function harmOf(world: WorldView, enemy: EnemyView, damage: number): number {
+function harmOf(
+  world: WorldView,
+  enemy: EnemyView,
+  { damage, ignoresArmor }: Pick<Shot, 'damage' | 'ignoresArmor'>,
+): number {
+  if (ignoresArmor) return damage;
   return Math.max(0, damage - dinoStats(world, enemy).armor);
 }
 
 /** Takes the health from a living enemy, and pays for it if that was the last of it. */
-function hit(
-  world: World,
-  enemy: Enemy,
-  damage: number,
-  { id, def }: Pick<Tower, 'id' | 'def'>,
-  events: GameEvent[],
-): void {
-  const harm = harmOf(world, enemy, damage);
-  const source = { enemy: { id: enemy.id, def: enemy.def }, tower: { id, def } };
+function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void {
+  const harm = harmOf(world, enemy, shot);
+  const tower = { id: shot.towerId, def: shot.def };
+  const source = { enemy: { id: enemy.id, def: enemy.def }, tower };
   // A dino cannot lose more health than it has.
   events.push({ type: 'dinoHit', ...source, harm: Math.min(harm, enemy.health) });
   enemy.health -= harm;
