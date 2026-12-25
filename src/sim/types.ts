@@ -120,8 +120,18 @@ export interface SlowAttack {
   readonly lingers?: number;
   /** Harm per second to all dinos in range, whatever their armor. It does not add up: the strongest one applies. */
   readonly burns?: number;
+  /** Does not add up either: the most of each applies. */
+  readonly brew?: Brew;
   /** Also holds all dinos in range again and again. */
   readonly holds?: Hold;
+}
+
+/** Makes dinos weaker while they are in range. */
+export interface Brew {
+  /** Armor taken away, in percent. */
+  readonly armorPercent: number;
+  /** How much more harm everything does to them, in percent. */
+  readonly harmPercent: number;
 }
 
 /** Keeps dinos where they are for a moment. */

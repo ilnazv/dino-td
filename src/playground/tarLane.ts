@@ -18,7 +18,7 @@ const END = 2.4;
 /** A tar sprayer with a raptor running past again and again, in and out of range. */
 export function createTarLane(
   def: TowerDef,
-  { slowPercent, burns, lingers = 0, holds }: SlowAttack,
+  { slowPercent, burns, brew, lingers = 0, holds }: SlowAttack,
 ): Figure {
   const model = new Group();
   const tower = createTower(def.id, def);
@@ -28,6 +28,7 @@ export function createTarLane(
   model.add(tower.model, effects.model);
 
   const fumes = new Fumes();
+  const coat = burns ? 'hot' : brew ? 'brewed' : 'tar';
   model.add(fumes.model);
 
   let last = 0;
@@ -72,11 +73,14 @@ export function createTarLane(
     }
     dino.model.position.set(distance - END, 0, LANE);
     dino.walk(distance);
-    dino.paint(slowed ? (burns ? 'hot' : 'tar') : null);
-    if (slowed && burns) due = fumes.rise('fire', dino.model.position, due, seconds);
+    dino.paint(slowed ? coat : null);
+    if (slowed && coat !== 'tar') {
+      const kind = coat === 'hot' ? 'fire' : 'magic';
+      due = fumes.rise(kind, dino.model.position, due, seconds);
+    }
     fumes.update(seconds);
     model.add(dino.model);
-    dripper.update(dino.model, distance, slowed && !burns, effects);
+    dripper.update(dino.model, distance, slowed && coat === 'tar', effects);
     tower.update(null, seconds, inRange);
     effects.update(seconds);
   };

@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three';
-import { fireMotes, Motes } from './motes';
+import { fireMotes, Motes, magicMotes } from './motes';
 
 const BURST = 34;
 
@@ -12,18 +12,20 @@ export class Fumes {
     life: 0.6,
   });
   private readonly fire = new Motes(fireMotes);
+  private readonly magic = new Motes(magicMotes);
   /** How many rise in a second, from where and how fast. */
   private readonly kinds = {
     poison: { motes: this.poison, rate: 12, height: 0.35, spread: 0.2, speed: 0.7 },
     fire: { motes: this.fire, rate: 18, height: 0.12, spread: 0.22, speed: 1 },
+    magic: { motes: this.magic, rate: 9, height: 0.3, spread: 0.25, speed: 0.8 },
   };
 
   constructor() {
-    this.model.add(this.poison.model, this.fire.model);
+    this.model.add(this.poison.model, this.fire.model, this.magic.model);
   }
 
   /** `due` is what the dino has left over from the frame before. Returns what is left over now. */
-  rise(kind: 'poison' | 'fire', { x, z }: Vector3, due: number, seconds: number): number {
+  rise(kind: 'poison' | 'fire' | 'magic', { x, z }: Vector3, due: number, seconds: number): number {
     const { motes, rate, height, spread, speed } = this.kinds[kind];
     let left = due + rate * seconds;
     for (; left >= 1; left--) motes.rise(new Vector3(x, height, z), spread, speed);

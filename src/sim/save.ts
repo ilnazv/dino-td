@@ -1,6 +1,6 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
+import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
 import {
   type ActiveSwarm,
   createWorld,
@@ -31,6 +31,7 @@ type SavedEnemy = Saved<
     readonly suffered: number;
     readonly thrownBack: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
+    readonly brew: Brew | null;
     readonly burning: number;
     readonly held: number;
     readonly holdable: number;

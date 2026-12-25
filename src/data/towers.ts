@@ -239,6 +239,26 @@ const boilingLava = {
   upgrades: [volcano],
 } as const satisfies TowerDef;
 
+const witchDoctor = {
+  id: 'witchDoctor',
+  name: 'Witch doctor',
+  description: 'Dances until armor falls off, and all towers do more harm to dinos in the brew.',
+  cost: 110,
+  range: 2.3,
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 25 } },
+} as const satisfies TowerDef;
+
+const bitterBrew = {
+  id: 'bitterBrew',
+  name: 'Bitter brew',
+  description: 'Slows like tar and halves armor, so other towers do more to triceratops.',
+  cost: 60,
+  range: 2,
+  branch: { name: "Witch's brew", goodAgainst: ['triceratops'] },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 50, harmPercent: 0 } },
+  upgrades: [witchDoctor],
+} as const satisfies TowerDef;
+
 export const tarSprayer = {
   id: 'tar',
   name: 'Tar sprayer',
@@ -246,7 +266,7 @@ export const tarSprayer = {
   cost: 75,
   range: 2,
   attack: { kind: 'slow', slowPercent: 40 },
-  upgrades: [tarPool, boilingLava],
+  upgrades: [tarPool, boilingLava, bitterBrew],
 } as const satisfies TowerDef;
 
 /** Every tower that can be built. Each level lists the ones it offers, and each tower its upgrades. */

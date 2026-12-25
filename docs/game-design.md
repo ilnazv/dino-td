@@ -129,6 +129,8 @@ Armor is subtracted from every hit.
 | Tar idol        | Tar pool      | 100  | 2.7           | 0      | Constant         | Slows by 55%, and for 1 s after; holds all for 1 s every 4 s                 |
 | Boiling lava    | Tar sprayer   | 70   | 2             | 0      | Constant         | Slows by 40%, burns 8 per second, ignores armor                              |
 | Volcano         | Boiling lava  | 130  | 2.4           | 0      | Constant         | Slows by 40%, burns 16 per second, ignores armor                             |
+| Bitter brew     | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, halves armor                                                   |
+| Witch doctor    | Bitter brew   | 110  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 25%                         |
 
 Tar that sticks to dinos goes on slowing them for a second after they have left. The Tar idol stamps every 4 seconds
 while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,
@@ -136,6 +138,9 @@ also not by another idol, or a few of them would stop every dino for good.
 
 Lava burns all dinos in range at the same time, so it is worth most against swarms. Several do not add up: the
 strongest one burns.
+
+Brew does no harm itself. While a dino is in range of it, everything else hurts it more, also poison, lava and hornets.
+Several do not add up.
 
 Several throwers on one tower take turns. The first aims at the dino furthest along, and each one after it at a
 dino further back, or at the same one if there is no other. Stones go where those before them do not hit.
