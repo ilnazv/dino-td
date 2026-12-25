@@ -3,8 +3,10 @@ import type { RngState } from './rng';
 import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
 import {
   type ActiveSwarm,
+  type Crew,
   createWorld,
   type Enemy,
+  type Obstacle,
   type Shot,
   type Spawn,
   type Tower,
@@ -91,6 +93,18 @@ type SavedSwarm = Saved<
   }
 >;
 
+type SavedObstacle = Saved<
+  Obstacle,
+  {
+    readonly id: number;
+    readonly def: string;
+    readonly tile: Vec2;
+    readonly wavesLeft: number;
+  }
+>;
+
+type SavedCrew = Saved<Crew, { readonly obstacle: number; readonly since: number }>;
+
 /** A world as plain data that survives JSON. What the level can work out again is left out. */
 export type SavedWorld = Saved<
   Omit<World, 'pathLength' | 'pathTiles'>,
@@ -113,6 +127,8 @@ export type SavedWorld = Saved<
     readonly nextShotId: number;
     readonly swarms: readonly SavedSwarm[];
     readonly nextSwarmId: number;
+    readonly obstacles: readonly SavedObstacle[];
+    readonly crew: SavedCrew | null;
   }
 >;
 
@@ -122,6 +138,8 @@ export function saveWorld(world: World): SavedWorld {
     ...state,
     level: level.id,
     rng: { ...state.rng },
+    crew: state.crew && { ...state.crew },
+    obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map(({ poison, tar, ...enemy }) => ({
       ...enemy,
@@ -159,6 +177,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     'dino',
     level.waves.flat().map((group) => group.enemy),
   );
+  const obstacleDef = finder(
+    'object',
+    (level.map.obstacles ?? []).map(({ def }) => def),
+  );
   const towerDef = finder('tower', level.towers.flatMap(formsOf));
   return {
     // For what the level decides. The seed does not matter, as the saved state replaces it.
@@ -166,6 +188,8 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     ...saved,
     level,
     rng: { ...saved.rng },
+    crew: saved.crew && { ...saved.crew },
+    obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map(({ poison, tar, ...enemy }) => ({
       ...enemy,
