@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 // 0004-renderer-contract.md.
 const mayImport: Readonly<Record<string, readonly string[]>> = {
   sim: ['sim', 'data'],
-  data: ['data', 'sim'], // Only types from `sim`, checked below.
+  data: ['data', 'sim', 'audio'], // Only types from `sim` and `audio`, checked below.
+  audio: ['audio', 'sim'],
   render: ['render', 'sim', 'three'],
   // Only the interface from `render`, checked below.
   render2d: ['render2d', 'sim', 'render'],
@@ -58,8 +59,9 @@ describe('import boundaries', () => {
     for (const { area } of importsOf(file)) expect(mayImport[areaOf(file)]).toContain(area);
   });
 
-  it.each(inAreas('data'))('%s takes only types from the simulation', (file) => {
-    for (const { area, typeOnly } of importsOf(file)) expect(area !== 'sim' || typeOnly).toBe(true);
+  it.each(inAreas('data'))('%s takes only types from other folders', (file) => {
+    for (const { area, typeOnly } of importsOf(file))
+      expect(area === 'data' || typeOnly).toBe(true);
   });
 
   it.each(inAreas('render', 'render2d', 'ui'))('%s does not change the world', (file) => {
@@ -90,7 +92,10 @@ describe('import boundaries', () => {
     },
   );
 
-  it.each(inAreas('sim', 'data'))('%s avoids real time and unseeded randomness', (file) => {
-    expect(read(file)).not.toMatch(/Math\.random|Date\.now|new Date|performance\./);
-  });
+  it.each(inAreas('sim', 'data', 'audio'))(
+    '%s avoids real time and unseeded randomness',
+    (file) => {
+      expect(read(file)).not.toMatch(/Math\.random|Date\.now|new Date|performance\./);
+    },
+  );
 });
