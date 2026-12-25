@@ -31,7 +31,7 @@ import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
-import type { Ground, RoadEnd, Theme } from './themes/look';
+import type { ClearingCrew, DrawnObstacle, Ground, RoadEnd, Theme } from './themes/look';
 import { createTower, type TowerModel } from './tower';
 import { towerLook } from './towers';
 import { headingTo } from './towers/look';
@@ -85,6 +85,7 @@ export class GameView implements Renderer {
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
   private readonly roadEnd: RoadEnd;
+  private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
   private readonly resizing = new ResizeObserver(() => this.resize());
   private readonly map: MapDef;
@@ -117,7 +118,8 @@ export class GameView implements Renderer {
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
-    this.scene.add(this.roadEnd.model, this.effects.model, this.swarms.model);
+    this.crew = look.createCrew(map, this.effects);
+    this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.herd.model, this.herd.fumes.model);
     this.resize();
     this.resizing.observe(this.canvas);
@@ -166,6 +168,7 @@ export class GameView implements Renderer {
     this.herd.clear();
     this.swarms.clear();
     this.roadEnd.reset();
+    this.crew.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.mapGround.cover([]);
@@ -199,6 +202,7 @@ export class GameView implements Renderer {
     // Steps stop between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.updateObstacles(world);
+    this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
@@ -263,6 +267,12 @@ export class GameView implements Renderer {
     // Another wave brings new dinos, but what the crew has taken away does not grow back.
     const drawn = world.crew?.obstacle === obstacle.id ? this.drawnShares.get(obstacle.id) : 1;
     return Math.min(share, drawn ?? 1);
+  }
+
+  private drawnFor(id: number | undefined): DrawnObstacle | null {
+    if (id === undefined) return null;
+    const model = this.obstacles.get(id);
+    return model ? { model, share: this.drawnShares.get(id) ?? 1 } : null;
   }
 
   /** Puts up the objects of a new game, and takes away what was cleared of them. */

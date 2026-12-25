@@ -97,6 +97,10 @@ and other numbers are in [game-design.md](game-design.md).
 - Or into a Bitter brew and a Witch doctor, which take armor away, so that all other towers do more
 - Villagers clear an object for free, in one wave for each of its tiles, and towers can then be built there
 - Objects get smaller while they are cleared, as the dinos of the wave go: logs get shorter, ponds dry up
+- Two villagers come out of a hut and walk to the object, work during waves, rest in between, cheer when it
+  is gone and go home
+- Wood is chopped, stone broken with picks, ponds emptied with buckets, plants pulled out, and bones and nests
+  carried home
 
 ## Next: tower upgrades
 
@@ -119,14 +123,6 @@ What they are, how the picker works and why is in [plans/tower-upgrades.md](plan
 Villagers clear the objects that block building. It is free, and costs waves instead: one for each tile that the
 object covers, so 1 for a boulder, 2 for a fallen log and 4 for a pond. There is one crew, so the choice is what
 to clear first. Clearing gives nothing but the free tiles for now.
-
-### C2. Watch the crew work
-
-- [ ] Villagers walk from the village to the object, work on it during waves, and walk back when it is gone.
-- [ ] They rest between waves, and stand on no tower, road or other object while they work.
-- [ ] Every kind of object is cleared in a way that suits it: wood is chopped, stone and the termite mound are
-      broken with picks, ponds are emptied with buckets, plants are pulled out, and the skeleton and the nest are
-      carried off.
 
 ### C3. Balance clearing
 

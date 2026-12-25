@@ -325,12 +325,12 @@ export function createJungleObstacle(id: string, left = 1): Mesh | null {
 }
 
 /** The share left of one of several parts that are cleared one by one, the last one first. */
-function shareOf(left: number, parts: number, part: number): number {
+export function shareOf(left: number, parts: number, part: number): number {
   return Math.min(1, Math.max(0, left * parts - part));
 }
 
 /** The size of a part that is being broken up. The last blow finishes it off before it is tiny. */
-function worn(share: number): number {
+export function worn(share: number): number {
   return 0.35 + 0.65 * share;
 }
 
