@@ -174,7 +174,8 @@ describe('what a session reports', () => {
 
   it('includes what commands caused, and is handed out once', () => {
     const advanced = started(1);
-    expect(advanced.advance(0)).toEqual([waveStarted]);
+    const tower = { id: 1, def: spearThrower };
+    expect(advanced.advance(0)).toEqual([{ type: 'towerBuilt', tower }, waveStarted]);
     expect(advanced.advance(0)).toEqual([]);
 
     const stepped = started(1);
