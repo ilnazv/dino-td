@@ -1,7 +1,7 @@
 import { Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { levels, valleyLevel } from '../../src/data/levels';
-import { boulder, log } from '../../src/data/obstacles';
+import { obstacles as allObjects, boulder, log } from '../../src/data/obstacles';
 import { spearThrower } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { Crew } from '../../src/render/themes/jungle/clearing/crew';
@@ -183,6 +183,47 @@ describe('the crew on the map', () => {
     expect(spots()).toHaveLength(2);
     run(25);
     expect(spots()).toHaveLength(0);
+  });
+
+  it.each(allObjects)('clears away: $name', (def) => {
+    const object = { def, tile: { x: 1, y: 8 } };
+    const bare: LevelDef = {
+      ...level,
+      map: { ...valleyLevel.map, obstacles: [object] },
+    };
+    const world = createWorld(bare, 1);
+    const effects = new Effects();
+    const crew = new Crew(bare.map, effects);
+    const model = new Object3D();
+    const run = (seconds: number) => {
+      for (let time = 0; time < seconds; time += FRAME) {
+        crew.update(FRAME, world, world.crew ? { model, share: 0.5 } : null);
+        effects.update(FRAME);
+      }
+    };
+    applyCommand(world, { type: 'sendCrew', obstacle: world.obstacles[0]?.id ?? -1 });
+    run(1);
+    expect(model.quaternion.w).toBe(1);
+    let mostEffects = 0;
+    for (let wave = 0; wave < wavesToClear(def); wave++) {
+      applyCommand(world, { type: 'startWave' });
+      for (let i = 0; i < 30; i++) {
+        run(1);
+        mostEffects = Math.max(mostEffects, effects.model.children.length);
+        // Stays in sight, and nearly upright.
+        expect(model.quaternion.w).toBeGreaterThan(0.9);
+      }
+      while (world.status === 'wave') stepWorld(world);
+      expect(crew.model.children.some(({ visible }) => visible)).toBe(true);
+    }
+    expect(world.obstacles).toHaveLength(0);
+    if (jobFor(def.id).way !== 'carry') expect(mostEffects).toBeGreaterThan(0);
+    run(30);
+    expect(crew.model.children.some(({ visible }) => visible)).toBe(false);
+    expect(effects.model.children).toHaveLength(0);
+    // What was shaken or pulled is straight again.
+    expect(model.quaternion.w).toBe(1);
+    expect(model.scale.y).toBe(1);
   });
 
   it('is back in the hut in a new game', () => {

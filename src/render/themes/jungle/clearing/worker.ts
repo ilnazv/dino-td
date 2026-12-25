@@ -17,6 +17,8 @@ export interface Pose {
   readonly look?: number;
   /** Height above the ground. */
   readonly up?: number;
+  /** Of what hangs from the hands, such as a bucket, to empty it. */
+  readonly tip?: number;
 }
 
 const SIZE = 1.1;
@@ -34,6 +36,7 @@ export class Worker {
   /** Radians on the ground, from +x towards +z. */
   private facing = 0;
   private walked = 0;
+  private hanging: Object3D | null = null;
 
   constructor(at: Spot) {
     this.at = at;
@@ -49,14 +52,17 @@ export class Worker {
     this.pose({ lift: -0.9 });
   }
 
-  hold(thing: Object3D | null): void {
+  /** Something that `hangs` stays upright however the hands are held. */
+  hold(thing: Object3D | null, hangs = false): void {
     this.hands.clear();
+    this.hanging = hangs ? thing : null;
     if (thing) this.hands.add(thing);
   }
 
-  pose({ lift, lean = 0, look = 0, up = 0 }: Pose): void {
+  pose({ lift, lean = 0, look = 0, up = 0, tip = 0 }: Pose): void {
     for (const arm of this.arms) arm.rotation.z = lift;
     this.hands.rotation.z = lift;
+    if (this.hanging) this.hanging.rotation.z = lean - lift + tip;
     this.head.rotation.y = look;
     this.model.rotation.set(0, -this.facing, -lean);
     this.model.position.set(this.at.x, up, this.at.z);

@@ -1,23 +1,35 @@
-import { Group, MathUtils, type Object3D, Vector3 } from 'three';
+import { Group, type Object3D, Vector3 } from 'three';
 import type { MapDef } from '../../../../sim/types';
 import type { ObstacleView, WorldView } from '../../../../sim/worldView';
 import type { Effects } from '../../../effects';
 import type { ClearingCrew, DrawnObstacle } from '../../look';
+import { createJungleObstacle } from '../obstacles';
 import { Footing } from './footing';
 import { type Job, jobFor, type Part, type Way } from './jobs';
+import { FALL, lieOnBack, pickUp, pull, rhythm, scoop, swing, TURN, tugAt } from './moves';
 import { Spray } from './spray';
-import { createAxe, createPick } from './tools';
+import { createAxe, createBone, createBucket, createEgg, createPick, createTwigs } from './tools';
+import { Uprooted } from './uprooted';
 import { type Spot, Worker } from './worker';
 
-/** Seconds from one blow of a worker to its next, and when in that time it hits. */
-const rhythm: Readonly<Record<Way, { readonly seconds: number; readonly hit: number }>> = {
-  chop: { seconds: 0.95, hit: 0.66 },
-  mine: { seconds: 1.05, hit: 0.66 },
+const tools: Readonly<Record<Way, (() => Object3D) | null>> = {
+  chop: createAxe,
+  mine: createPick,
+  scoop: createBucket,
+  pull: null,
+  carry: null,
 };
-const tools: Readonly<Record<Way, () => Object3D>> = { chop: createAxe, mine: createPick };
 
 /** Tiles between a worker and the surface of what it hits. */
-const REACH = 0.5;
+const REACH: Readonly<Record<Way, number>> = {
+  chop: 0.5,
+  mine: 0.5,
+  scoop: 0.5,
+  pull: 0.25,
+  carry: 0.3,
+};
+/** Tiles between two who pull, one behind the other. */
+const BEHIND = 0.38;
 /** Tiles that its place can move without it taking a step. */
 const SLACK = 0.12;
 /** Seconds of joy once an object is gone. */
@@ -27,8 +39,25 @@ const DELAY = 0.45;
 /** Towards the camera. */
 const FRONT: Spot = { x: Math.SQRT1_2, z: Math.SQRT1_2 };
 
-const { smoothstep, lerp } = MathUtils;
 const gap = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** The direction from one spot to another, one tile long. */
+function directionTo(from: Spot, to: Spot): Spot {
+  const length = gap(from, to) || 1;
+  return { x: (to.x - from.x) / length, z: (to.z - from.z) / length };
+}
+
+/** The spot this many tiles behind `spot`, as seen from `from`. */
+function beyond(from: Spot, spot: Spot, distance: number): Spot {
+  const { x, z } = directionTo(from, spot);
+  return { x: spot.x + x * distance, z: spot.z + z * distance };
+}
+
+/** What someone carries away. The eggs go before the nest. */
+function pieceOf({ object, share }: Task): Object3D {
+  if (object.def.id === 'skeleton') return createBone();
+  return share > 0.6 ? createEgg() : createTwigs();
+}
 
 /** An object to clear, with its parts where they are on the map. */
 interface Task {
@@ -75,6 +104,7 @@ export class Crew implements ClearingCrew {
     const moved = this.footing.look(world);
     this.chooseTask(world, seconds);
     this.shaken?.quaternion.identity();
+    this.shaken?.scale.setScalar(1);
     this.shaken = drawn?.model ?? null;
     if (this.glad !== null) {
       this.celebrate(this.glad, seconds);
@@ -90,19 +120,22 @@ export class Crew implements ClearingCrew {
     // The wave in which they were sent does not count, so they wait for the next.
     const working = world.status === 'wave' && world.wave > (world.crew?.since ?? 0);
     for (const member of this.members) {
-      if (this.arrive(member, task, seconds, moved)) this.work(member, task, seconds, working);
+      if (member.carrying) this.goHome(member, seconds, moved);
+      else if (this.arrive(member, task, seconds, moved)) this.work(member, task, seconds, working);
     }
-    this.shake();
+    if (task.job.way === 'pull') this.tug(task);
+    else if (task.job.way === 'chop' || task.job.way === 'mine') this.shake();
   }
 
   private chooseTask({ crew, obstacles }: WorldView, seconds: number): void {
     const { task } = this;
     if (task && this.glad === null && !obstacles.some(({ id }) => id === task.object.id)) {
       this.glad = 0;
+      if (task.job.way === 'pull') this.uproot(task);
     }
     if (this.glad !== null) {
       this.glad += seconds;
-      if (this.glad < CHEER) return;
+      if (this.glad < CHEER + (task?.job.way === 'pull' ? FALL : 0)) return;
       this.glad = null;
       this.task = null;
     }
@@ -118,7 +151,9 @@ export class Crew implements ClearingCrew {
     const target = { ...nowhere, radius: 0, height: 0 };
     this.task = { object, job, target, places: [nowhere, nowhere], share: 1 };
     this.choosePlaces(this.task, 1);
-    for (const { worker } of this.members) worker.hold(tools[job.way]());
+    for (const { worker } of this.members) {
+      worker.hold(tools[job.way]?.() ?? null, job.way === 'scoop');
+    }
   }
 
   private choosePlaces(task: Task, share: number): void {
@@ -130,10 +165,14 @@ export class Crew implements ClearingCrew {
     if (!target) return;
     const others = parts.slice(0, -1);
     const { side } = job;
-    const options = { reach: REACH, others };
+    const options = { reach: REACH[job.way], others };
     const first = this.footing.stand(object, target, { ...options, prefer: side, taken: null });
     const across = { x: -side.x, z: -side.z };
-    const second = this.footing.stand(object, target, { ...options, prefer: across, taken: first });
+    const behind = job.way === 'pull' ? beyond(target, first, BEHIND) : null;
+    const second =
+      behind && this.footing.isFree(behind)
+        ? behind
+        : this.footing.stand(object, target, { ...options, prefer: across, taken: first });
     task.target = target;
     task.places = [first, second];
     task.share = share;
@@ -157,7 +196,7 @@ export class Crew implements ClearingCrew {
     }
     if (!this.walk(member, place, seconds, moved)) return false;
     member.ready = true;
-    member.beat = member.index * 0.5;
+    member.beat = task.job.way === 'carry' ? 0 : member.index * 0.5;
     return true;
   }
 
@@ -167,7 +206,9 @@ export class Crew implements ClearingCrew {
     const end = member.route.at(-1);
     if (moved || !end || gap(end, to) > 0.01) member.route = this.footing.route(worker.at, to);
     const [next] = member.route;
-    if (next && worker.walk(next, seconds)) member.route.shift();
+    if (next && worker.walk(next, seconds, member.carrying ? 0.05 : undefined)) {
+      member.route.shift();
+    }
     return member.route.length === 0;
   }
 
@@ -181,19 +222,76 @@ export class Crew implements ClearingCrew {
     if (!working && (member.resting || before + seconds / length >= 1)) {
       member.resting = true;
       // They start again one after the other.
-      member.beat = member.index * 0.4;
+      member.beat = task.job.way === 'carry' ? 0 : member.index * 0.4;
       worker.rest(this.time + member.index * 0.9);
       return;
     }
     member.resting = false;
     member.beat += seconds / length;
-    const beat = member.beat % 1;
-    swing(worker, beat, hit, task.target.height);
-    if (before < hit && beat >= hit) this.strike(worker, task);
+    // They pull at the same time, and otherwise take turns.
+    const together = way === 'pull';
+    const beat = (together ? this.time / length : member.beat) % 1;
+    const last = together ? ((this.time - seconds) / length) % 1 : before;
+    this.move(member, task, beat);
+    if (last < hit && beat >= hit && !(together && member.index === 1))
+      this.takeEffect(member, task);
+    // It has straightened up again, with its hands full.
+    if (way === 'carry' && member.beat >= 1) member.setOff(true);
+  }
+
+  private move({ worker, index }: CrewMember, { job, target }: Task, beat: number): void {
+    const { hit } = rhythm[job.way];
+    if (job.way === 'scoop') scoop(worker, beat, target, index === 0 ? 1 : -1);
+    else if (job.way === 'pull') pull(worker, beat, index === 0, this.time);
+    else if (job.way === 'carry') pickUp(worker, beat, hit);
+    else swing(worker, beat, hit, target.height);
+  }
+
+  /** The moment at which a blow, a scoop or a pull does something. */
+  private takeEffect({ worker, index }: CrewMember, task: Task): void {
+    const { at } = worker;
+    const { target, job } = task;
+    this.hits++;
+    if (job.way === 'carry') {
+      worker.hold(pieceOf(task));
+    } else if (job.way === 'scoop') {
+      const out = Math.atan2(target.z - at.z, target.x - at.x) + (index === 0 ? TURN : -TURN);
+      const hands = new Vector3(at.x + Math.cos(out) * 0.4, 0.5, at.z + Math.sin(out) * 0.4);
+      const flight = { speed: 1.3, rise: 1.5, towards: out, spread: 0.35 };
+      this.effects.add(
+        new Spray(hands, this.hits, { colors: job.bits, count: 12, size: 0.05, ...flight }),
+      );
+    } else if (job.way === 'pull') {
+      this.scatter(target, job.bits, 6, 0.6);
+    } else this.strike(worker, task);
+  }
+
+  /** Leaves and earth, to all sides. */
+  private scatter({ x, z }: Spot, colors: readonly number[], count: number, speed: number): void {
+    const flight = { speed, rise: 1.5, towards: 0, spread: Math.PI };
+    this.effects.add(
+      new Spray(new Vector3(x, 0.12, z), this.hits, { colors, count, size: 0.042, ...flight }),
+    );
+  }
+
+  private uproot({ object, job, target, places, share }: Task): void {
+    const plant = createJungleObstacle(object.def.id, share);
+    if (!plant) return;
+    this.effects.add(new Uprooted(plant, target, directionTo(target, places[0])));
+    this.scatter(target, job.bits, 16, 1);
+  }
+
+  /** Tips the plant towards the crew. The less is left of it, the looser it is. */
+  private tug({ target, places, share }: Task): void {
+    if (!this.members.some(({ ready, resting }) => ready && !resting)) return;
+    const effort = tugAt((this.time / rhythm.pull.seconds) % 1);
+    const { x, z } = directionTo(target, places[0]);
+    const tilt = 0.12 + 0.3 * (1 - share) + 0.03 * Math.sin(this.time * 41);
+    this.shaken?.quaternion.setFromAxisAngle(new Vector3(z, 0, -x), effort * tilt);
+    this.shaken?.scale.setY(1 + 0.12 * effort);
   }
 
   private strike({ at }: Worker, { target, job }: Task): void {
-    this.hits++;
     this.sinceHit = 0;
     const towards = Math.atan2(at.z - target.z, at.x - target.x);
     const out = target.radius * 0.8;
@@ -222,18 +320,15 @@ export class Crew implements ClearingCrew {
         this.goHome(member, seconds, false);
         continue;
       }
+      const fall = this.task?.job.way === 'pull' ? FALL : 0;
+      if (age < fall) {
+        lieOnBack(worker, age);
+        continue;
+      }
       worker.face({ x: worker.at.x + FRONT.x, z: worker.at.z + FRONT.z });
-      worker.cheer(age + index * 0.15);
+      worker.cheer(age - fall + index * 0.15);
     }
   }
-}
-
-/** Lifts the tool slowly, brings it down fast on something this high, and lets it bounce off a little. */
-function swing(worker: Worker, beat: number, hit: number, height: number): void {
-  const lowest = MathUtils.clamp((height * 0.6 - 0.42) / 0.6, -0.55, 0.05);
-  const up = smoothstep(beat, 0.05, 0.5) * (1 - smoothstep(beat, 0.55, hit));
-  const bounce = 0.18 * Math.max(0, Math.sin(((beat - hit) / (1 - hit)) * Math.PI));
-  worker.pose({ lift: lerp(lowest, 2.05, up) + bounce, lean: lerp(0.22, -0.16, up) });
 }
 
 /** One of the crew, and what it is about to do. */
@@ -243,6 +338,8 @@ class CrewMember {
   /** At its place next to the object. */
   ready = false;
   resting = false;
+  /** Taking a piece home, before it comes back for the next. */
+  carrying = false;
   /** Seconds until it leaves the hut. */
   wait = 0;
   /** Points that it still walks through. */
@@ -256,7 +353,8 @@ class CrewMember {
     this.goInside(home);
   }
 
-  setOff(): void {
+  setOff(carrying = false): void {
+    this.carrying = carrying;
     this.ready = false;
     this.resting = false;
     this.route = [];

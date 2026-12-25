@@ -312,10 +312,10 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   plain theme. No object may hide more than a quarter of another tile, which a test checks. Each can also be
   drawn partly cleared. How much is left of it comes from `workLeft` in `src/sim/world.ts`, which also counts the
   dinos of the running waves that are gone.
-- `clearing/` holds the villagers who clear objects. `crew.ts` decides what each of the two does. `footing.ts` finds
-  their way from a hut and places to stand that are off the road and clear of towers and other objects, again
-  whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where its parts stand, so
-  change it together with the shape in `obstacles.ts`.
+- `clearing/` holds the villagers who clear objects. `crew.ts` decides what each of the two does, with the poses of
+  `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
+  and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
+  its parts stand, so change it together with the shape in `obstacles.ts`.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

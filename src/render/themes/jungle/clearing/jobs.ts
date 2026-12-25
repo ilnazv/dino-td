@@ -3,7 +3,7 @@ import { shareOf, worn } from '../obstacles';
 import type { Round } from './footing';
 import type { Spot } from './worker';
 
-export type Way = 'chop' | 'mine';
+export type Way = 'chop' | 'mine' | 'scoop' | 'pull' | 'carry';
 
 export interface Part extends Round {
   readonly height: number;
@@ -42,6 +42,10 @@ function partsOf(...parts: readonly Part[]): Job['parts'] {
 
 const WOOD = [0xdcb77e, 0x80573a, 0xc99c62];
 const STONE = [0x97928a, 0xa9a294, 0x77736c];
+const LEAVES = [0x4f8f3e, 0x6bad4f, 0x6b4a2c];
+
+/** They stay one behind the other, also when less of it is left. */
+const plant: Job = { way: 'pull', bits: LEAVES, parts: () => [part(0, 0, 0.35, 0.4)], side: LEFT };
 
 /** How each object is cleared, by its id. The parts follow its shape in `obstacles.ts`. */
 const jobs: Readonly<Record<string, Job>> = {
@@ -80,6 +84,27 @@ const jobs: Readonly<Record<string, Job>> = {
       part(-0.58, 0.42, 0.2, 0.7),
       part(0.3, 0.36, 0.3, 0.2),
     ),
+    side: LEFT,
+  },
+  pond: {
+    way: 'scoop',
+    bits: [0x54b3bf, 0x6cc6cd, 0xc9f0f2],
+    parts: () => [part(0, 0, 0.5, 0)],
+    side: LEFT,
+  },
+  bush: plant,
+  plant,
+  snapper: plant,
+  skeleton: {
+    way: 'carry',
+    bits: [0xf3ead2, 0xe6dabb],
+    parts: () => [part(0, 0, 0.3, 0.3)],
+    side: { x: 0, z: 1 },
+  },
+  nest: {
+    way: 'carry',
+    bits: [0x8f6a3e, 0xa9834f],
+    parts: () => [part(0, 0, 0.3, 0.2)],
     side: LEFT,
   },
 };
