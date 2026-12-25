@@ -31,7 +31,8 @@ export default async (page) => {
 ```
 
 The page's clock only moves when the scene calls `advance(seconds)`, so call it after input that the game
-handles in its next frame. The game opens on the map of levels, so start one first. This scene for `--page / --size 1280x720 --crop 320,60,640,460` zooms in, builds
+handles in its next frame. Advance at most half a second per call: longer steps in a row can crash the page. The
+game opens on the map of levels, which can be recorded too, so start a level first to record a game. This scene for `--page / --size 1280x720 --crop 320,60,640,460` zooms in, builds
 three spear throwers by the path and starts the first wave:
 
 ```js

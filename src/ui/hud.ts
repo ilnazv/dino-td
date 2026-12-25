@@ -29,7 +29,6 @@ export interface HudHandlers extends TowerPanelHandlers {
   onChooseSpeed(speed: number): void;
   onRestart(): void;
   /** Goes on to the level after this one. */
-  onNextLevel(): void;
   onMap(): void;
 }
 
@@ -50,7 +49,7 @@ export class Hud {
   private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
-  private readonly nextLevel = getElement('next-level', HTMLButtonElement);
+  private readonly goOn = getElement('continue', HTMLButtonElement);
   private readonly announcement = new WaveAnnouncement();
   private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
   private readonly offeredTower = new TowerCard(this.offeredPanel);
@@ -61,9 +60,6 @@ export class Hud {
     TowerDef,
     { readonly button: HTMLButtonElement; readonly price: HTMLElement; readonly label: string }
   >();
-
-  /** Whether a level comes after this one. If so, winning offers to go on to it. */
-  hasNextLevel = false;
 
   constructor(private readonly handlers: HudHandlers) {
     this.towerPanel = new TowerPanel(handlers);
@@ -81,7 +77,7 @@ export class Hud {
     }
     getElement('speeds', HTMLFieldSetElement).append(...this.speedButtons.values());
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
-    this.nextLevel.addEventListener('click', handlers.onNextLevel);
+    this.goOn.addEventListener('click', handlers.onMap);
     this.startWave.append(createIcon('nextWave'), this.earlyBonus);
     const restartLevel = getElement('restart-level', HTMLButtonElement);
     setIcon(restartLevel, 'restart');
@@ -171,8 +167,8 @@ export class Hud {
           : 'The dinos got through.',
       );
     }
-    const goOn = world.status === 'won' && this.hasNextLevel;
-    if (this.nextLevel.hidden === goOn) this.nextLevel.hidden = !goOn;
+    const won = world.status === 'won';
+    if (this.goOn.hidden === won) this.goOn.hidden = !won;
     if (this.result.hidden === over) this.result.hidden = !over;
   }
 

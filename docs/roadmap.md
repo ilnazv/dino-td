@@ -85,6 +85,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
 - The game opens on a map of the levels, a road through the rainforest with a clearing for each, in place of the menu
 - Each place on the map looks like its level, the village stands where the road begins, and smoke and flags move
+- After a first win the map shows the flag going up, the road growing and the next level opening. The win message leads there in place of its Next level button
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 - Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
@@ -120,21 +121,6 @@ One pull request each, with its looks, animation, rule and unit tests.
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: a map to choose levels on
-
-The jungle trail, chosen from a prototype in [plans/world-map.md](plans/world-map.md). More maps with other looks come
-later, each with its own levels and theme.
-
-### 24. A new level opens
-
-- [ ] The win message leads back to the map, in place of its Next level button. A second button plays the level again.
-- [ ] After a first win the map shows it: the place gets its flag, the road grows from there to the next place, the
-      mist around that one lifts, and it becomes the next to play.
-- [ ] It takes about three seconds. A click or a key skips it, and then the next level can be played at once.
-- [ ] It plays once for each level. Winning a level again, or opening the game later, just shows the map as it is.
-- [ ] Players who ask their computer for less motion see the result without the animation.
-- [ ] Winning the last level shows its flag and says that the whole map is won.
 
 ## Next: automatic balancing
 

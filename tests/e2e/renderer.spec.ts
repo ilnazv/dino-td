@@ -124,7 +124,6 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onUpgradeTower: () => {},
       onSellTower: ignore,
       onRestart: ignore,
-      onNextLevel: ignore,
       onMap: ignore,
     });
     type Marker = { visible: boolean; scale: { x: number } };

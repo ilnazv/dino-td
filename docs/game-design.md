@@ -149,11 +149,16 @@ better.
 - The game opens on a map in 2.5D: a road through the rainforest, with a clearing for each level. Why it looks like
   this is in [plans/world-map.md](plans/world-map.md).
 - A won level has a flag, and a locked one lies under clouds. Each place shows what its level is like, such as the pond of
-  Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the levels that are open.
+  Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the
+  levels that are open.
 - The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
   is focused, as the next one is from the start. A locked place says which level to win first.
 - The first level is always open. Winning a level unlocks the next one. Won levels can be played again.
-- Winning offers Next level, which starts the level after this one. The last level has no such button.
+- The win message leads back to the map with Continue, or plays the level again.
+- After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the
+  clouds there part. Then that level can be played. A click or a key skips this. It plays once for each level, and not
+  for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
+  that every level is won.
 - The browser remembers which levels are won. A game that is being played is not saved.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played.
 - Buttons follow the theme: planks in the jungle.

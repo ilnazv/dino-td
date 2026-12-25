@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { valleyLevel } from '../../src/data/levels';
-import { Progress, type Store } from '../../src/progress';
+import { newsSince, Progress, type Store } from '../../src/progress';
 
 const first = { ...valleyLevel, id: 'first' };
 const second = { ...valleyLevel, id: 'second' };
@@ -76,5 +76,21 @@ describe('progress', () => {
   it.each(['not json', '{}', 'null', '[1, null]'])('starts afresh when %s was stored', (value) => {
     const progress = new Progress(() => ({ getItem: () => value, setItem: () => {} }));
     expect(progress.next(levels)).toBe(first);
+  });
+});
+
+describe('what is new on the map', () => {
+  it('is nothing when no level was won for the first time', () => {
+    expect(newsSince(['next', 'locked'], ['next', 'locked'])).toBeNull();
+    expect(newsSince(['won', 'next'], ['won', 'next'])).toBeNull();
+  });
+
+  it('is the level that was won and the one it opened', () => {
+    const before = ['won', 'next', 'locked', 'locked'] as const;
+    expect(newsSince(before, ['won', 'won', 'next', 'locked'])).toEqual({ won: 1, opens: 2 });
+  });
+
+  it('is only the win when it opened nothing', () => {
+    expect(newsSince(['won', 'next'], ['won', 'won'])).toEqual({ won: 1, opens: null });
   });
 });
