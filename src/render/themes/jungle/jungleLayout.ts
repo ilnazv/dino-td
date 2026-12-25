@@ -65,6 +65,12 @@ const undergrowth: Readonly<Record<Exclude<LowKind, 'totem'>, Growth>> = {
   fallenLog: [2, 0.5, 0.6, 0.6],
   mushrooms: [2, 0.4, 0.55, 1.1],
 };
+/** A kind's lowest and greatest height around a level, and its height per radius. */
+export function growthOf(kind: PlantKind): { low: number; high: number; slim: number } {
+  if (kind === 'totem') return { low: TOTEMS.small, high: TOTEMS.tall, slim: 3.5 };
+  const [, low, high, slim] = { ...trees, ...undergrowth }[kind];
+  return { low, high, slim };
+}
 /** Every kind as many times as it should be picked. */
 const pool = <Kind extends PlantKind>(growths: Readonly<Record<Kind, Growth>>) =>
   (Object.keys(growths) as Kind[]).flatMap((kind) => Array<Kind>(growths[kind][0]).fill(kind));

@@ -150,15 +150,19 @@ The catapult aims at where a dino is when it fires, so fast dinos outrun the sho
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
 better.
 
-## Main menu
+## Map of levels
 
-- The game opens on the main menu, with the level to play next behind it.
-- Start plays the first level not won yet, or the first level once all are won.
-- Choose level lists every level. The first can always be chosen; winning a level unlocks the next one.
+- The game opens on a map in 2.5D: a road through the rainforest, with a clearing for each level. Why it looks like
+  this is in [plans/world-map.md](plans/world-map.md).
+- A won level has a flag, and a locked one lies under clouds. Each place shows what its level is like, such as the pond of
+  Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the levels that are open.
+- The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
+  is focused, as the next one is from the start. A locked place says which level to win first.
+- The first level is always open. Winning a level unlocks the next one. Won levels can be played again.
 - Winning offers Next level, which starts the level after this one. The last level has no such button.
 - The browser remembers which levels are won. A game that is being played is not saved.
-- During a game, Restart begins the level again and Main menu leaves it. Both give up the game being played.
-- Buttons follow the level's theme: planks with leaves in the jungle.
+- During a game, Restart begins the level again and Level map leaves it. Both give up the game being played.
+- Buttons follow the theme: planks in the jungle.
 
 ## Controls
 

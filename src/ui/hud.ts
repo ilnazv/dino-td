@@ -30,7 +30,7 @@ export interface HudHandlers extends TowerPanelHandlers {
   onRestart(): void;
   /** Goes on to the level after this one. */
   onNextLevel(): void;
-  onMainMenu(): void;
+  onMap(): void;
 }
 
 /** The HTML overlay that shows game status. */
@@ -90,10 +90,10 @@ export class Hud {
       handlers.onRestart();
       blurAfterMouse(restartLevel, event);
     });
-    const mainMenu = getElement('main-menu', HTMLButtonElement);
-    setIcon(mainMenu, 'home');
-    setName(mainMenu, 'Main menu');
-    mainMenu.addEventListener('click', handlers.onMainMenu);
+    const map = getElement('to-map', HTMLButtonElement);
+    setIcon(map, 'home');
+    setName(map, 'Level map');
+    map.addEventListener('click', handlers.onMap);
   }
 
   set visible(visible: boolean) {
