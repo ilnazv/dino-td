@@ -26,7 +26,8 @@ interface Node {
 export class TowerPanel {
   private readonly root = getElement('tower-panel', HTMLDivElement);
   private readonly details = getElement('tower-details', HTMLElement);
-  private readonly card = new TowerCard(getElement('built-tower', HTMLDivElement));
+  private readonly cardRoot = getElement('built-tower', HTMLDivElement);
+  private readonly card = new TowerCard(this.cardRoot);
   private readonly hint = getElement('upgrade-hint', HTMLParagraphElement);
   private readonly buy = getElement('buy-upgrade', HTMLButtonElement);
   private readonly now = getElement('tree-tower', HTMLDivElement);
@@ -77,7 +78,10 @@ export class TowerPanel {
       this.tower = tower && { id: tower.id, def: tower.def };
       this.held = null;
       this.nodes = [];
-      if (tower) this.build(world, tower.def);
+      if (tower) {
+        this.build(world, tower.def);
+        this.keepHeight(world, tower);
+      }
       const next = this.nodes.find(({ def }) => tower?.def.upgrades?.includes(def));
       if (tower && hadFocus) (next?.button ?? this.sell).focus();
     }
@@ -170,16 +174,29 @@ export class TowerPanel {
     return button;
   }
 
+  /** Makes the card as high as its longest text, so that it does not jump while the player compares upgrades. */
+  private keepHeight(world: WorldView, tower: TowerView): void {
+    this.cardRoot.style.minHeight = '';
+    const heights = [null, ...this.nodes.map(({ def }) => def)].map((shown) => {
+      this.showCard(world, tower, shown);
+      return this.cardRoot.getBoundingClientRect().height;
+    });
+    this.cardRoot.style.minHeight = `${Math.max(...heights)}px`;
+  }
+
   /** Compares an upgrade with what comes before it, or describes the tower if none is looked at. */
+  private showCard(world: WorldView, tower: TowerView, shown: TowerDef | null): void {
+    if (shown) this.card.show(world, { def: shown }, comesBefore(world, shown));
+    else this.card.show(world, tower);
+  }
+
   private describe(world: WorldView, tower: TowerView): void {
     const { shown } = this;
-    const before = shown && pathTo(world.level.towers, shown).at(-2);
-    if (shown) this.card.show(world, { def: shown }, before);
-    else this.card.show(world, tower);
+    this.showCard(world, tower, shown);
     const canBuy = shown !== null && shown === this.held && canUpgrade(world, tower, shown.id);
     if (this.buy.hidden === canBuy) this.buy.hidden = !canBuy;
     if (shown) setText(this.buy, `Upgrade for ${towerStats(world, { def: shown }).cost}`);
-    setText(this.hint, canBuy ? '' : hintFor(world, tower, shown, before));
+    setText(this.hint, canBuy ? '' : hintFor(world, tower, shown));
     // Over the upgrade it is about, but inside the window.
     const button = this.nodes.find(({ def }) => def === shown)?.button;
     const middle = button
@@ -191,17 +208,16 @@ export class TowerPanel {
   }
 }
 
+function comesBefore(world: WorldView, def: TowerDef): TowerDef | undefined {
+  return pathTo(world.level.towers, def).at(-2);
+}
+
 function missing(world: WorldView, def: TowerDef): number {
   return Math.max(0, towerStats(world, { def }).cost - world.money);
 }
 
 /** What to know before buying `shown`, which can be an upgrade that is not for sale yet or no longer. */
-function hintFor(
-  world: WorldView,
-  { def }: TowerView,
-  shown: TowerDef | null,
-  before: TowerDef | null | undefined,
-): string {
+function hintFor(world: WorldView, { def }: TowerView, shown: TowerDef | null): string {
   const path = pathTo(world.level.towers, def);
   if (!shown) {
     if (def.upgrades?.length) return 'Point at an upgrade to compare it.';
@@ -212,7 +228,7 @@ function hintFor(
     const start = pathTo(world.level.towers, shown)[1];
     return path.length > 1 && start !== path[1]
       ? 'This tower took another branch.'
-      : `Needs ${before?.name} first.`;
+      : `Needs ${comesBefore(world, shown)?.name} first.`;
   }
   const more = missing(world, shown);
   if (more > 0) return `Needs ${more} more money.`;

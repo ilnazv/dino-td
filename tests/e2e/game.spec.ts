@@ -405,6 +405,72 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   for (const { x, width } of [details, tree]) expect(x + width).toBeLessThanOrEqual(800);
 });
 
+test('the upgrades stay where they are while they are compared', async ({ page }) => {
+  // So low that the longest text does not fit between the top and the upgrades.
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await startGame(page);
+  const money = page.locator('#money');
+  const position = { x: 380, y: 260 };
+  await page.keyboard.press('2');
+  await expect(async () => {
+    position.x += 40;
+    await page.locator('#game').click({ position });
+    await expect(money).toHaveText('150', { timeout: 200 });
+  }).toPass();
+  await page.keyboard.press('Escape');
+  await page.locator('#game').click({ position });
+  await expect(page.locator('#tower-panel')).toBeVisible();
+
+  const places = () =>
+    page.evaluate(() =>
+      ['#tower-details', '#upgrade-tree'].map((id) => {
+        const box = document.querySelector(id)?.getBoundingClientRect();
+        return [box?.top, box?.bottom];
+      }),
+    );
+  const before = await places();
+  const upgrades = page.locator('.steps button');
+  await expect(upgrades).toHaveCount(6);
+  for (const upgrade of await upgrades.all()) {
+    await upgrade.hover();
+    const name = await upgrade.getByRole('img').getAttribute('alt');
+    await expect(page.locator('#built-tower strong')).toHaveText(name ?? '');
+    expect(await places()).toEqual(before);
+  }
+  // Holding on to one shows a button in place of the hint.
+  await upgrades.first().click();
+  await expect(page.locator('#buy-upgrade')).toBeVisible();
+  expect(await places()).toEqual(before);
+});
+
+test('the next wave starts to the right of the speeds', async ({ page }) => {
+  await startGame(page);
+  const speeds = await page.locator('#speeds').boundingBox();
+  const start = await page.locator('#start-wave').boundingBox();
+  if (!speeds || !start) throw new Error('The top bar is not on the page');
+  expect(start.x).toBeGreaterThan(speeds.x + speeds.width);
+});
+
+test('the controls show only after a click on the question mark', async ({ page }) => {
+  await startGame(page);
+  const help = page.locator('#help');
+  const button = page.getByRole('button', { name: 'Controls' });
+  await expect(help).toBeHidden();
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(help).toContainText('move the map');
+  await expect(help).toBeInViewport({ ratio: 1 });
+  // The keyboard still belongs to the game.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await expect(help).toBeVisible();
+
+  await button.click();
+  await expect(help).toBeHidden();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('an object shows its name and blocks building', async ({ page }) => {
   await startGame(page);
   const canvas = page.locator('#game');

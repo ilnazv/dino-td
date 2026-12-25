@@ -90,6 +90,14 @@ export class Hud {
     });
     this.goOn.addEventListener('click', handlers.onMap);
     this.startWave.append(createIcon('nextWave'), this.earlyBonus);
+    const help = getElement('help', HTMLDListElement);
+    const showHelp = getElement('show-help', HTMLButtonElement);
+    setName(showHelp, 'Controls');
+    showHelp.addEventListener('click', (event) => {
+      help.hidden = !help.hidden;
+      showHelp.ariaExpanded = String(!help.hidden);
+      blurAfterMouse(showHelp, event);
+    });
     const restartLevel = getElement('restart-level', HTMLButtonElement);
     setIcon(restartLevel, 'restart');
     setName(restartLevel, 'Restart');
