@@ -3,8 +3,16 @@ import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { canStartWave, earlyStartBonus, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
-import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
-import { createIcon, createPicture, type Icon, type Pictures } from './icons';
+import {
+  blurAfterMouse,
+  getElement,
+  setEnabled,
+  setIcon,
+  setName,
+  setPressed,
+  setText,
+} from './dom';
+import { createIcon, createPicture, type Pictures } from './icons';
 import { TowerCard } from './towerCard';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
 import { WaveAnnouncement } from './waveAnnouncement';
@@ -224,9 +232,4 @@ export class Hud {
     if (def) this.offeredTower.show(world, { def });
     if (this.offeredPanel.hidden === Boolean(def)) this.offeredPanel.hidden = !def;
   }
-}
-
-/** Puts an icon on a button instead of any before. */
-function setIcon(button: HTMLButtonElement, icon: Icon): void {
-  if (button.querySelector('svg')?.dataset.icon !== icon) button.replaceChildren(createIcon(icon));
 }

@@ -1,82 +1,99 @@
 import type { Tune } from '../audio/tune';
 
-/** Sunny and unhurried, like a morning in the village. */
-export const valleyTune: Tune = {
-  id: 'valley',
-  tempo: 100,
-  root: 'G3',
-  scale: 'major pentatonic',
+/** Drums and a restless kalimba, for every level. */
+export const levelTune: Tune = {
+  id: 'level',
+  tempo: 116,
+  root: 'E3',
+  scale: 'minor pentatonic',
   parts: [
     {
       instrument: 'kalimba',
       from: 'calm',
       octave: 1,
+      volume: 0.85,
       bars: [
-        '5...4.3.1...3...',
-        '4.....3.2.......',
-        '5...4.3.1...3...',
-        '2.....1.1.......',
-        '6...5.4.5...3...',
-        '4...3.4.5.......',
-        '6...5.4.5...3...',
-        '2...3.2.1.......',
+        '6..6.5.4..3.4...',
+        '6..6.7.6..5.4...',
+        '6..6.5.4..3.4...',
+        '3.3.4.3.2.1.....',
+        '6..6.5.4..3.4...',
+        '6..6.7.6..5.4...',
+        '8..8.7.6..5.6...',
+        '4.3.2.4.1.......',
       ],
     },
-    {
-      instrument: 'kalimba',
-      from: 'calm',
-      volume: 0.5,
-      bars: [
-        '1...4...3...4...',
-        '2...4...2...4...',
-        '1...4...3...4...',
-        '2...4...1...4...',
-        '1...5...3...5...',
-        '2...4...2...4...',
-        '1...5...3...5...',
-        '2...4...1.......',
-      ],
-    },
+    { instrument: 'logDrum', from: 'calm', volume: 0.65, bars: ['1...1.4.1...3.1.'] },
     {
       instrument: 'logDrum',
       from: 'wave',
       octave: -1,
-      bars: [
-        '1..1..1.1...4...',
-        '4..4..4.4...2...',
-        '1..1..1.1...4...',
-        '4..4..4.1...1.1.',
-        '5..5..5.5...3...',
-        '4..4..4.4...2...',
-        '5..5..5.5...3...',
-        '4..4..4.1...1.1.',
-      ],
+      volume: 0.9,
+      bars: ['1..1....1..1..4.', '1..1....1.1.4.4.'],
     },
-    { instrument: 'rattle', from: 'wave', bars: ['x.x.X.x.x.x.X.xx'] },
+    { instrument: 'rattle', from: 'wave', volume: 0.65, bars: ['X.xxX.xxX.xxX.xx'] },
     {
       instrument: 'flute',
       from: 'wave',
       octave: 1,
-      volume: 0.6,
+      volume: 0.5,
       bars: [
-        '........4-------',
-        '2-----------....',
-        '........4-------',
-        '4-------3---....',
-        '3---------------',
-        '2-----------....',
-        '3---------------',
-        '4---2---1---....',
+        '................',
+        '............6-7-',
+        '8-----7-6-------',
+        '................',
+        '................',
+        '............6-7-',
+        '8-----9-8---7---',
+        '6-------........',
       ],
     },
     {
       instrument: 'horn',
       from: 'danger',
       octave: -1,
-      volume: 0.8,
-      bars: ['1---------1-4---', '4-----------....', '1---------1-4---', '4-------1---....'],
+      bars: ['1---1---1-----..', '4-------1-----..'],
     },
   ],
 };
 
-export const tunes: readonly Tune[] = [valleyTune];
+/** Slow and a little sad, like fog in the jungle. For the map of levels. */
+export const mapTune: Tune = {
+  id: 'map',
+  tempo: 76,
+  root: 'A3',
+  scale: 'minor pentatonic',
+  parts: [
+    {
+      instrument: 'flute',
+      from: 'calm',
+      bars: [
+        '6-------5---4---',
+        '3-----------....',
+        '4-------3---2---',
+        '1-----------....',
+        '6-------7---6---',
+        '5-------4---....',
+        '3---4---3---2---',
+        '1-----------....',
+      ],
+    },
+    {
+      instrument: 'kalimba',
+      from: 'calm',
+      volume: 0.6,
+      bars: [
+        '1...4.....6.....',
+        '3...5.....6...5.',
+        '2...4.....5.....',
+        '1...4.....3...4.',
+        '1...4.....6.....',
+        '2...5.....7...5.',
+        '3...6.....5.....',
+        '1...4.....6.....',
+      ],
+    },
+  ],
+};
+
+export const tunes: readonly Tune[] = [mapTune, levelTune];

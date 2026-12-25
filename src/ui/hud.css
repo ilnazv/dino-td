@@ -176,6 +176,20 @@ button:enabled:active {
   gap: 8px;
 }
 
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sound input {
+  width: 72px;
+  margin: 0;
+  accent-color: #ffd84a;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 #stats {
   display: flex;
   flex-wrap: wrap;
@@ -205,16 +219,16 @@ button:enabled:active {
 }
 
 /* The name of what is pointed at, or reached with the keyboard. */
-#hud [data-tip] {
+:is(#hud, #menu) [data-tip] {
   position: relative;
   pointer-events: auto;
 }
 
-#hud [data-tip]:is(:hover, :focus-visible) {
+:is(#hud, #menu) [data-tip]:is(:hover, :focus-visible) {
   z-index: 2;
 }
 
-#hud [data-tip]:is(:hover, :focus-visible)::after {
+:is(#hud, #menu) [data-tip]:is(:hover, :focus-visible)::after {
   content: attr(data-tip);
   position: absolute;
   inset: var(--tip-inset, calc(100% + 8px) auto auto 0);
@@ -236,6 +250,7 @@ button:enabled:active {
 }
 
 #stats button,
+#map-actions button,
 #game-actions button,
 #sell {
   min-width: 40px;

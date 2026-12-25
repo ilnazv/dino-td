@@ -58,14 +58,15 @@ interface HeardPart {
   readonly report: PartReport;
 }
 
-/** Listens to a tune in every mood. */
+/** Listens to a tune in every mood that has parts of its own. The others sound like the one before. */
 export function inspect(tune: Tune): readonly MoodReport[] {
   const all = tune.parts.map((part) => {
     const notes = notesOf(tune, part);
     const sound = renderPart(tune, part);
     return { part, notes, sound, report: describePart(tune, part, notes, sound) };
   });
-  return moods.map((mood) => {
+  const ownMoods = moods.filter((mood) => tune.parts.some(({ from }) => from === mood));
+  return ownMoods.map((mood) => {
     const playing = partsIn(tune, mood);
     return inspectMood(
       tune,
