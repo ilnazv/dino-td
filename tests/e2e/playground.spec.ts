@@ -20,6 +20,8 @@ test('every model can be shown', async ({ page }) => {
     'Bone ballista',
     'Hunting pair',
     'Hunting party',
+    'Poison spears',
+    'Frog rider',
     'Catapult',
     'Big boulder',
     'Net of stones',

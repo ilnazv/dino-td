@@ -111,21 +111,27 @@ Armor is subtracted from every hit.
 | 2   | Catapult      | 100  | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 75   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
-| Upgrade        | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                    |
-| -------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------ |
-| Harpooner      | Spear thrower | 60   | 3             | 30     | 1                | Ignores armor                              |
-| Bone ballista  | Harpooner     | 120  | 3.5           | 70     | 0.6              | Ignores armor, hits up to 3 in a line      |
-| Hunting pair   | Spear thrower | 50   | 2.5           | 11     | 2 each           | 2 throwers                                 |
-| Hunting party  | Hunting pair  | 90   | 2.5           | 12     | 2.2 each         | 3 throwers                                 |
-| Big boulder    | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing   |
-| Net of stones  | Catapult      | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing   |
-| Twin rockslide | Net of stones | 130  | 3.5           | 30     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles |
+| Upgrade        | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                          |
+| -------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------------ |
+| Harpooner      | Spear thrower | 60   | 3             | 30     | 1                | Ignores armor                                    |
+| Bone ballista  | Harpooner     | 120  | 3.5           | 70     | 0.6              | Ignores armor, hits up to 3 in a line            |
+| Hunting pair   | Spear thrower | 50   | 2.5           | 11     | 2 each           | 2 throwers                                       |
+| Hunting party  | Hunting pair  | 90   | 2.5           | 12     | 2.2 each         | 3 throwers                                       |
+| Poison spears  | Spear thrower | 60   | 2.5           | 8      | 2                | Poison: 12 per second for 3 s                    |
+| Frog rider     | Poison spears | 110  | 2.5           | 10     | 2                | Poison: 18 per second for 4 s, spreads 1.2 tiles |
+| Big boulder    | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing         |
+| Net of stones  | Catapult      | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing         |
+| Twin rockslide | Net of stones | 130  | 3.5           | 30     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles       |
 
 Several throwers on one tower take turns. The first aims at the dino furthest along, and each one after it at a
 dino further back, or at the same one if there is no other. Stones go where those before them do not hit.
 
 A harpoon of the ballista always hits the dino it was aimed at, and the first two others within half a tile of its
 way, which is 4.5 tiles long. It is worth most where the path leads towards it.
+
+Poison ignores armor. Only the strongest one works on a dino at a time, and every hit starts its time again. Towers
+with poison go for dinos that have none yet. The poison of a frog rider spreads when a dino dies with it, whatever
+killed it, and goes on spreading from there.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

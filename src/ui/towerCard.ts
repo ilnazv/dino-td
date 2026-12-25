@@ -6,7 +6,7 @@ interface Fact {
   readonly name: string;
   /** More is always better, except for the cost. */
   readonly value: number;
-  readonly unit?: 'tiles' | '%' | 'each' | 'yes or no';
+  readonly unit?: 'seconds' | 'tiles' | '%' | 'each' | 'yes or no';
   /** What goes without saying. Left out unless an upgrade changes it. */
   readonly usual?: number;
 }
@@ -29,8 +29,15 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
       ...(throwers > 1 && { unit: 'each' }),
     },
   );
-  if (attack.kind === 'direct')
-    facts.push({ name: 'Hits in a line', value: attack.line?.most ?? 1, usual: 1 });
+  if (attack.kind === 'direct') {
+    const { line, poison } = attack;
+    facts.push(
+      { name: 'Hits in a line', value: line?.most ?? 1, usual: 1 },
+      { name: 'Poison per second', value: poison?.harmPerSecond ?? 0, usual: 0 },
+      { name: 'Poison lasts', value: poison?.seconds ?? 0, unit: 'seconds', usual: 0 },
+      { name: 'Poison spreads', value: poison?.spreads ?? 0, unit: 'tiles', usual: 0 },
+    );
+  }
   if (attack.kind === 'lobbed')
     facts.push({ name: 'Hits within', value: attack.splashRadius, unit: 'tiles' });
   return facts;
@@ -38,6 +45,7 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
 
 function withUnit({ value, unit }: Fact): string {
   if (unit === 'tiles') return `${value} ${value === 1 ? 'tile' : 'tiles'}`;
+  if (unit === 'seconds') return `${value} s`;
   if (unit === 'yes or no') return value ? 'yes' : 'no';
   if (unit === 'each') return `${value} each`;
   return `${value}${unit ?? ''}`;

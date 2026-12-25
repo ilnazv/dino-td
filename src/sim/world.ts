@@ -1,11 +1,11 @@
-import { ageShots, fireTowers, isOnMap } from './combat';
+import { ageShots, fireTowers, isOnMap, sufferPoison } from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { EnemyDef, LevelDef, Line, TowerDef, Vec2 } from './types';
+import type { EnemyDef, LevelDef, Line, Poison, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -19,10 +19,21 @@ export interface Enemy {
   /** Speed lost to tar in the latest step, in percent. */
   slowPercent: number;
   health: number;
+  /** Health lost so far to harm over time, such as poison, and not to hits. */
+  suffered: number;
+  poison: ActivePoison | null;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
+}
+
+/** Poison at work in an enemy. */
+export interface ActivePoison {
+  readonly poison: Poison;
+  /** The tower it is from, which may have been sold or upgraded since. */
+  readonly tower: Pick<Tower, 'id' | 'def'>;
+  stepsLeft: number;
 }
 
 export interface Tower {
@@ -61,6 +72,7 @@ export interface Shot {
   /** The way it flies through its target, or null if it stops there. */
   readonly line: Line | null;
   readonly ignoresArmor: boolean;
+  readonly poison: Poison | null;
   /** Steps since it was fired. */
   age: number;
   /** Steps it takes to arrive. */
@@ -225,6 +237,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   world.waveStep++;
   moveEnemies(world);
   removeEscaped(world, events);
+  sufferPoison(world, events);
   ageShots(world, events);
   fireTowers(world, events);
 
@@ -298,6 +311,8 @@ function spawnDueEnemies(world: World): void {
       speed: speed * variation,
       slowPercent: 0,
       health,
+      suffered: 0,
+      poison: null,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
     });

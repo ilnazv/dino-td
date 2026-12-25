@@ -27,6 +27,10 @@ export const upgradePlans: readonly Plan[] = [
     buy: ['spear', 'catapult', 'harpooner', 'tar', 'boneBallista'],
   },
   {
+    name: 'all three, poison frogs',
+    buy: ['spear', 'catapult', 'poisonSpears', 'tar', 'frogRider'],
+  },
+  {
     name: 'all three, hunting parties',
     buy: ['spear', 'catapult', 'huntingPair', 'tar', 'huntingParty'],
   },

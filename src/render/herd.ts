@@ -7,8 +7,12 @@ import { DefeatShow } from './defeat';
 import { DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
+import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import type { DinoChoice, RoadEnd } from './themes/look';
+
+/** Sums of small numbers are not exact. */
+const ROUNDING = 1e-6;
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -18,10 +22,12 @@ interface Dino {
   readonly dripper: Dripper;
   /** Tiles walked along the path, as drawn. */
   distance: number;
-  /** Its health in the previous frame, to notice when it drops. */
+  /** Its health in the previous frame, with what it lost to harm over time, to notice when a hit takes some. */
   health: number;
-  /** Seconds since that last dropped. */
+  /** Seconds since that last happened. */
   sinceHit: number;
+  /** The part of the next bit of fumes that is due. */
+  fumes: number;
 }
 
 /**
@@ -30,6 +36,8 @@ interface Dino {
  */
 export class Herd {
   readonly model = new Group();
+  /** Drawn on its own, next to the dinos. */
+  readonly fumes = new Fumes();
   private readonly dinos = new Map<number, Dino>();
   private readonly path: readonly Vec2[];
   private readonly effects: Effects;
@@ -65,20 +73,24 @@ export class Herd {
     }
     for (const [id, dino] of this.dinos) {
       const { enemy, body, bar, distance } = dino;
-      dino.sinceHit = enemy.health < dino.health ? 0 : dino.sinceHit + seconds;
-      dino.health = enemy.health;
+      const health = enemy.health + enemy.suffered;
+      dino.sinceHit = health < dino.health - ROUNDING ? 0 : dino.sinceHit + seconds;
+      dino.health = health;
       const defeated = enemy.health <= 0;
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
-      body.paint(enemy.slowPercent > 0, sinceHit);
+      body.paint(enemy.poison ? 'poison' : enemy.slowPercent > 0 ? 'tar' : null, sinceHit);
       body.flinch(sinceHit);
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
+      if (enemy.poison) dino.fumes = this.fumes.rise(body.model.position, dino.fumes, seconds);
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
+        const spreads = enemy.poison?.poison.spreads;
+        if (spreads) this.fumes.burst(body.model.position, spreads);
         const { defeats } = body.look;
         const defeat = defeats[id % defeats.length] ?? defeats[0];
         this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
@@ -86,6 +98,7 @@ export class Herd {
         this.roadEnd.enter(body, enemy, distance, world);
       }
     }
+    this.fumes.update(seconds);
   }
 
   /** Where a dino is, or null once it is gone. */
@@ -103,6 +116,7 @@ export class Herd {
   clear(): void {
     this.dinos.clear();
     this.model.clear();
+    this.fumes.clear();
   }
 
   private add(world: WorldView, enemy: EnemyView): Dino {
@@ -116,6 +130,7 @@ export class Herd {
       distance: 0,
       health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
+      fumes: 0,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);

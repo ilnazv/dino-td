@@ -53,6 +53,8 @@ function start(map = valley) {
       distance: 20,
       previousDistance: 20,
       slowPercent: 0,
+      suffered: 0,
+      poison: null,
     };
     const dino = new DinoModel(def.id);
     village.enter(dino, enemy, 20, world);

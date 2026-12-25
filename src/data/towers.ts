@@ -54,6 +54,38 @@ const huntingPair = {
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
+const frogRider = {
+  id: 'frogRider',
+  name: 'Frog rider',
+  description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
+  cost: 110,
+  range: 2.5,
+  attack: {
+    kind: 'direct',
+    damage: 10,
+    shotsPerSecond: 2,
+    flightTime: 0.16,
+    poison: { harmPerSecond: 18, seconds: 4, spreads: 1.2 },
+  },
+} as const satisfies TowerDef;
+
+const poisonSpears = {
+  id: 'poisonSpears',
+  name: 'Poison spears',
+  description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
+  cost: 60,
+  range: 2.5,
+  branch: { name: 'Poison frogs', goodAgainst: ['raptor', 'triceratops'] },
+  attack: {
+    kind: 'direct',
+    damage: 8,
+    shotsPerSecond: 2,
+    flightTime: 0.16,
+    poison: { harmPerSecond: 12, seconds: 3 },
+  },
+  upgrades: [frogRider],
+} as const satisfies TowerDef;
+
 export const spearThrower = {
   id: 'spear',
   name: 'Spear thrower',
@@ -61,7 +93,7 @@ export const spearThrower = {
   cost: 50,
   range: 2.5,
   attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15 },
-  upgrades: [harpooner, huntingPair],
+  upgrades: [harpooner, huntingPair, poisonSpears],
 } as const satisfies TowerDef;
 
 const bigBoulder = {

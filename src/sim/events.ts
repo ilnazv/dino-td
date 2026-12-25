@@ -19,9 +19,9 @@ type Happening =
   | { type: 'shotFired'; shot: Shot }
   /** The shot arrived. One still flying when its wave ends never does. */
   | { type: 'shotLanded'; shot: Shot }
-  /** `harm` is the health the dino lost, which is none if its armor absorbed the hit. */
+  /** Harm over time, such as from poison, is not reported. `harm` is the health the dino lost, which is none if its armor absorbed the hit. */
   | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
-  /** By the hit that took its last health. `reward` is the money paid for it. */
+  /** By the hit or the poison that took its last health. `reward` is the money paid for it. */
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
   | { type: 'waveStarted'; wave: number }

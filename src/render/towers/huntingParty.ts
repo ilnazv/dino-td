@@ -1,8 +1,9 @@
 import { Vector3 } from 'three';
+import type { Effects } from '../effects';
 import { Crew } from './crew';
 import { createLookout, PLATFORM } from './hunter';
 import { colors, Kit, once } from './kit';
-import type { TowerLook } from './look';
+import type { Launch, TowerLook } from './look';
 import { Hunter, launchSpear, type Place } from './spear';
 
 const sides = [1, -1] as const;
@@ -66,10 +67,15 @@ const createHunters = (places: readonly Place[]) =>
     return hunter;
   });
 
+function launchFrom(places: readonly Place[], effects: Effects, shot: Launch): void {
+  const place = places[shot.thrower];
+  launchSpear(effects, shot, place && { place });
+}
+
 /** Two hunters on a lookout with shields. */
 export const huntingPairLook: TowerLook = {
   create: () => new Crew(createHunters(PAIR), { still: [createLookout(), createShields()] }),
-  launch: (effects, shot) => launchSpear(effects, shot, PAIR[shot.thrower]),
+  launch: (effects, shot) => launchFrom(PAIR, effects, shot),
 };
 
 /** Two hunters, and a leader in a basket above them next to a banner. */
@@ -85,5 +91,5 @@ export const huntingPartyLook: TowerLook = {
       },
     });
   },
-  launch: (effects, shot) => launchSpear(effects, shot, PARTY[shot.thrower]),
+  launch: (effects, shot) => launchFrom(PARTY, effects, shot),
 };

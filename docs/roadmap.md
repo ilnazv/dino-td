@@ -85,16 +85,16 @@ and other numbers are in [game-design.md](game-design.md).
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 - Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
+- Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U5 to U10. The other branches
+### U6 to U10. The other branches
 
 One pull request each, with its looks, animation, rule and unit tests.
 
-- [ ] U5. Poison frogs: harm over time, which spreads.
 - [ ] U6. Quake trebuchet: throws dinos back.
 - [ ] U7. Hornets: an area that does harm for a while, and moves.
 - [ ] U8. Deep tar: slows after leaving, and holds dinos.
