@@ -3,11 +3,15 @@
 /* The tips of what is at the bottom go above it. */
 #tower-panel {
   --tip-inset: auto auto calc(100% + 8px) 0;
+  position: relative;
   align-items: flex-start;
   max-width: 100%;
 }
 
+/* Takes no room, so that the buttons below stay under the pointer however long the text is. */
 #tower-details {
+  position: absolute;
+  bottom: calc(100% + 8px);
   box-sizing: border-box;
   width: 270px;
 }
@@ -16,10 +20,13 @@
   flex-direction: column;
 }
 
+/* Always two lines, as high as the button that takes its place. */
 #upgrade-hint {
+  min-height: 36px;
   margin: 4px 0 0;
   color: #c4ccbf;
   font-size: 13px;
+  line-height: 18px;
 }
 
 #upgrade-hint:empty {
@@ -28,6 +35,7 @@
 
 #buy-upgrade {
   width: 100%;
+  height: 34px;
   margin-top: 6px;
   font-weight: 700;
 }

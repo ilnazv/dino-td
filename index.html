@@ -31,9 +31,9 @@
             <span>Money: <output id="money"></output></span>
             <span>Wave: <output id="wave"></output></span>
             <span>Tile: <output id="selected"></output></span>
-            <button type="button" id="start-wave"></button>
             <button type="button" id="pause"></button>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
+            <div id="next-wave"><button type="button" id="start-wave"></button></div>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
             <output id="obstacle-name"></output>
@@ -43,8 +43,25 @@
         </div>
         <div id="top-right">
           <div class="panel" id="game-actions">
+            <button type="button" id="show-help" aria-controls="help" aria-expanded="false">?</button>
             <button type="button" id="restart-level"></button>
             <button type="button" id="to-map"></button>
+            <dl class="panel" id="help" hidden>
+              <dt>1–9</dt>
+              <dd>pick tower or upgrade</dd>
+              <dt>Click</dt>
+              <dd>select or build</dd>
+              <dt>Right-click / Esc</dt>
+              <dd>cancel</dd>
+              <dt>Drag / WASD</dt>
+              <dd>move the map</dd>
+              <dt>Wheel</dt>
+              <dd>zoom</dd>
+              <dt>Enter</dt>
+              <dd>start wave</dd>
+              <dt>Space</dt>
+              <dd>pause</dd>
+            </dl>
           </div>
           <section class="panel" id="announcement" role="status" hidden>
             <h2>Next: wave <output id="announcement-wave"></output></h2>
@@ -81,10 +98,6 @@
           <fieldset id="branches" aria-label="Upgrades"></fieldset>
         </div>
       </div>
-      <p class="panel" id="help">
-        1–9: pick tower or upgrade · Click: select or build · Right-click / Esc: cancel · Drag / WASD: move the map · Wheel: zoom · Enter: start wave ·
-        Space: pause
-      </p>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

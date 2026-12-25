@@ -157,6 +157,7 @@ button:enabled:active {
 }
 
 #game-actions {
+  position: relative;
   display: flex;
   gap: 8px;
 }
@@ -172,6 +173,10 @@ button:enabled:active {
 #hud [data-tip] {
   position: relative;
   pointer-events: auto;
+}
+
+#hud [data-tip]:is(:hover, :focus-visible) {
+  z-index: 2;
 }
 
 #hud [data-tip]:is(:hover, :focus-visible)::after {
@@ -198,8 +203,14 @@ button:enabled:active {
 #stats button,
 #game-actions button,
 #sell {
-  min-width: 0;
+  min-width: 40px;
   padding: 7px 10px;
+}
+
+/* A line between the speeds and the next wave. */
+#next-wave {
+  padding-left: 20px;
+  border-left: 2px solid rgb(255 255 255 / 30%);
 }
 
 /* A cover that shrinks as the wait runs out. */
@@ -319,8 +330,38 @@ button:enabled:active {
   margin: auto 0 8px;
 }
 
-#help {
+#show-help {
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* The controls take the place of its tip. */
+#hud #show-help[aria-expanded="true"]::after {
+  display: none;
+}
+
+/* Lies over what is below, so that opening it moves nothing. */
+#help:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  background: rgb(16 20 18);
   font-size: 14px;
+  white-space: nowrap;
+  /* Keeps what is below from showing its tips. */
+  pointer-events: auto;
+}
+
+#help dt {
+  font-weight: 700;
+}
+
+#help dd {
+  margin: 0;
 }
 
 #hud button {
