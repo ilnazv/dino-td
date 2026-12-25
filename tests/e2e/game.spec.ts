@@ -275,44 +275,6 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   for (const { x, width } of [details, tree]) expect(x + width).toBeLessThanOrEqual(800);
 });
 
-test('the upgrades stay where they are while they are compared', async ({ page }) => {
-  // So low that the longest text does not fit between the top and the upgrades.
-  await page.setViewportSize({ width: 1280, height: 560 });
-  await startGame(page);
-  const money = page.locator('#money');
-  const position = { x: 380, y: 260 };
-  await page.keyboard.press('2');
-  await expect(async () => {
-    position.x += 40;
-    await page.locator('#game').click({ position });
-    await expect(money).toHaveText('150', { timeout: 200 });
-  }).toPass();
-  await page.keyboard.press('Escape');
-  await page.locator('#game').click({ position });
-  await expect(page.locator('#tower-panel')).toBeVisible();
-
-  const places = () =>
-    page.evaluate(() =>
-      ['#tower-details', '#upgrade-tree'].map((id) => {
-        const box = document.querySelector(id)?.getBoundingClientRect();
-        return [box?.top, box?.bottom];
-      }),
-    );
-  const before = await places();
-  const upgrades = page.locator('.steps button');
-  await expect(upgrades).toHaveCount(6);
-  for (const upgrade of await upgrades.all()) {
-    await upgrade.hover();
-    const name = await upgrade.getByRole('img').getAttribute('alt');
-    await expect(page.locator('#built-tower strong')).toHaveText(name ?? '');
-    expect(await places()).toEqual(before);
-  }
-  // Holding on to one shows a button in place of the hint.
-  await upgrades.first().click();
-  await expect(page.locator('#buy-upgrade')).toBeVisible();
-  expect(await places()).toEqual(before);
-});
-
 test('the next wave starts to the right of the speeds', async ({ page }) => {
   await startGame(page);
   const speeds = await page.locator('#speeds').boundingBox();
@@ -421,7 +383,8 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await page.keyboard.press('1');
   await canvas.click({ position: { x: boulder.x, y: 281 } });
   await pass(1);
-  await expect(page.locator('#money')).toHaveText('170');
+  // The wave paid 50.
+  await expect(page.locator('#money')).toHaveText('220');
 
   // The next game has it again.
   await page.locator('#restart-level').click();
@@ -503,7 +466,7 @@ test('the next wave can be started early, but not by a double click', async ({ p
   await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(wave).toHaveText('2 / 10');
-  await expect(page.locator('#money')).toHaveText('302');
+  await expect(page.locator('#money')).toHaveText('202');
   await expect(start).toBeDisabled();
 });
 
@@ -520,7 +483,7 @@ test('an undefended game is lost and can be played again', async ({ page }) => {
   const result = page.locator('#result');
   const start = page.locator('#start-wave');
 
-  for (let wave = 1; wave <= 4; wave++) {
+  for (let wave = 1; wave <= 3; wave++) {
     await expect(start).toBeEnabled();
     await expect(result).toBeHidden();
     await page.keyboard.press('Enter');

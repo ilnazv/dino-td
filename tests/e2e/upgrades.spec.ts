@@ -151,3 +151,41 @@ test('a tower at the end of its branch has nothing left to buy', async ({ page }
   await page.keyboard.press('1');
   await expect(money).toHaveText('180');
 });
+
+test('the upgrades stay where they are while they are compared', async ({ page }) => {
+  // So low that the longest text does not fit between the top and the upgrades.
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await startRich(page);
+  const money = page.locator('#money');
+  const position = { x: 380, y: 260 };
+  await page.keyboard.press('2');
+  await expect(async () => {
+    position.x += 40;
+    await page.locator('#game').click({ position });
+    await expect(money).toHaveText('550', { timeout: 200 });
+  }).toPass();
+  await page.keyboard.press('Escape');
+  await page.locator('#game').click({ position });
+  await expect(page.locator('#tower-panel')).toBeVisible();
+
+  const places = () =>
+    page.evaluate(() =>
+      ['#tower-details', '#upgrade-tree'].map((id) => {
+        const box = document.querySelector(id)?.getBoundingClientRect();
+        return [box?.top, box?.bottom];
+      }),
+    );
+  const before = await places();
+  const upgrades = page.locator('.steps button');
+  await expect(upgrades).toHaveCount(6);
+  for (const upgrade of await upgrades.all()) {
+    await upgrade.hover();
+    const name = await upgrade.getByRole('img').getAttribute('alt');
+    await expect(page.locator('#built-tower strong')).toHaveText(name ?? '');
+    expect(await places()).toEqual(before);
+  }
+  // Holding on to one shows a button in place of the hint.
+  await upgrades.first().click();
+  await expect(page.locator('#buy-upgrade')).toBeVisible();
+  expect(await places()).toEqual(before);
+});
