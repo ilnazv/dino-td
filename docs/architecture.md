@@ -309,7 +309,9 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   tower is built or sold, the view tells the theme's `Ground` which tiles are taken, and it draws the
   rest again.
 - `obstacles.ts` builds the objects that block building, by id. One with no look here gets the grey block of the
-  plain theme. No object may hide more than a quarter of another tile, which a test checks.
+  plain theme. No object may hide more than a quarter of another tile, which a test checks. Each can also be
+  drawn partly cleared. How much is left of it comes from `workLeft` in `src/sim/world.ts`, which also counts the
+  dinos of the running waves that are gone.
 - `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
   they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

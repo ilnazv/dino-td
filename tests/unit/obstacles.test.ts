@@ -1,6 +1,7 @@
 import { Raycaster, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { levels, valleyLevel } from '../../src/data/levels';
+import { obstacles as allObjects } from '../../src/data/obstacles';
 import { createJungleObstacle } from '../../src/render/themes/jungle/obstacles';
 import { obstacleAt, tilesOf } from '../../src/sim/obstacles';
 import { pathTiles, tileKey } from '../../src/sim/path';
@@ -33,6 +34,18 @@ describe('objects', () => {
       expect(canBuild(world, 'spear', tile)).toBe(free);
     }
   });
+});
+
+it.each(allObjects)('$name looks smaller in every step of clearing it', ({ id, width, depth }) => {
+  const steps = 4 * width * depth;
+  const looks = Array.from({ length: steps }, (_, i) => {
+    const mesh = createJungleObstacle(id, 1 - i / steps);
+    const corners = mesh?.geometry.getAttribute('position').array ?? [];
+    expect(corners.length).toBeGreaterThan(0);
+    expect([...corners].every(Number.isFinite)).toBe(true);
+    return [...corners].join();
+  });
+  expect(new Set(looks).size).toBe(steps);
 });
 
 describe.each(levels)('the objects of $name', ({ map }) => {

@@ -18,9 +18,9 @@ const WALK_OFF = 2;
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
   createGround: (map) => ({ model: createTiles(map), cover: () => {} }),
-  createObstacle: ({ width, depth }) => {
+  createObstacle: ({ width, depth }, left) => {
     const block = new Mesh(
-      new BoxGeometry(width - 0.2, 0.5, depth - 0.2).translate(0, 0.25, 0),
+      new BoxGeometry(width - 0.2, 0.5 * left, depth - 0.2).translate(0, 0.25 * left, 0),
       new MeshStandardMaterial({ color: 0x7d807b }),
     );
     block.castShadow = true;
