@@ -1,8 +1,8 @@
 import {
+  BufferAttribute,
   BufferGeometry,
   type Color,
   DoubleSide,
-  Float32BufferAttribute,
   Mesh,
   MeshBasicMaterial,
 } from 'three';
@@ -23,40 +23,63 @@ export interface Placing {
   readonly tint: Color | number;
 }
 
+/** A copy of a shape, with its size and turn worked out. */
+interface Copy {
+  readonly shape: Facets;
+  readonly x: number;
+  readonly z: number;
+  readonly height: number;
+  readonly cos: number;
+  readonly sin: number;
+  readonly red: number;
+  readonly green: number;
+  readonly blue: number;
+}
+
 /**
  * Joins many copies of shapes that never move into a few large ones. Without a graphics card, that is
  * much quicker to draw than each copy on its own.
  */
 export class Blocks {
-  private readonly blocks = new Map<string, Facets>();
+  private readonly blocks = new Map<string, Copy[]>();
 
-  add({ positions, colors }: Facets, { x, z, width, height, turn = 0, tint }: Placing): void {
+  add(shape: Facets, { x, z, width, height, turn = 0, tint }: Placing): void {
     const key = `${Math.floor(x / SIZE)},${Math.floor(z / SIZE)}`;
-    const block = this.blocks.get(key) ?? { positions: [], colors: [] };
+    const block = this.blocks.get(key) ?? [];
     this.blocks.set(key, block);
+    const { r, g, b } = typeof tint === 'number' ? { r: tint, g: tint, b: tint } : tint;
     const [cos, sin] = [Math.cos(turn) * width, Math.sin(turn) * width];
-    const {
-      r: red,
-      g: green,
-      b: blue,
-    } = typeof tint === 'number' ? { r: tint, g: tint, b: tint } : tint;
-    for (let i = 0; i < positions.length; i += 3) {
-      const [px = 0, py = 0, pz = 0] = [positions[i], positions[i + 1], positions[i + 2]];
-      block.positions.push(x + px * cos + pz * sin, py * height, z + pz * cos - px * sin);
-      const [r = 0, g = 0, b = 0] = [colors[i], colors[i + 1], colors[i + 2]];
-      block.colors.push(r * red, g * green, b * blue);
-    }
+    block.push({ shape, x, z, height, cos, sin, red: r, green: g, blue: b });
   }
 
   /** `flat` things are seen from both sides. */
   build({ flat = false } = {}): Mesh[] {
     const material = new MeshBasicMaterial({ vertexColors: true });
     if (flat) material.side = DoubleSide;
-    return [...this.blocks.values()].map(({ positions, colors }) => {
-      const shape = new BufferGeometry()
-        .setAttribute('position', new Float32BufferAttribute(positions, 3))
-        .setAttribute('color', new Float32BufferAttribute(colors, 3));
-      return new Mesh(shape, material);
-    });
+    return [...this.blocks.values()].map((copies) => new Mesh(join(copies), material));
   }
+}
+
+/** A forest has half a million corners and the player waits for it, so this makes nothing for each of them. */
+function join(copies: readonly Copy[]): BufferGeometry {
+  const length = copies.reduce((sum, { shape }) => sum + shape.positions.length, 0);
+  const positions = new Float32Array(length);
+  const colors = new Float32Array(length);
+  let to = 0;
+  for (const { shape, x, z, height, cos, sin, red, green, blue } of copies) {
+    const { positions: from, colors: paint } = shape;
+    for (let i = 0; i < from.length; i += 3, to += 3) {
+      const px = from[i] ?? 0;
+      const pz = from[i + 2] ?? 0;
+      positions[to] = x + px * cos + pz * sin;
+      positions[to + 1] = (from[i + 1] ?? 0) * height;
+      positions[to + 2] = z + pz * cos - px * sin;
+      colors[to] = (paint[i] ?? 0) * red;
+      colors[to + 1] = (paint[i + 1] ?? 0) * green;
+      colors[to + 2] = (paint[i + 2] ?? 0) * blue;
+    }
+  }
+  return new BufferGeometry()
+    .setAttribute('position', new BufferAttribute(positions, 3))
+    .setAttribute('color', new BufferAttribute(colors, 3));
 }

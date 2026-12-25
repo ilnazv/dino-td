@@ -1,0 +1,95 @@
+/*
+ * Only opacity changes, which browsers keep moving while the script is busy with the level.
+ */
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  visibility: hidden;
+  background: var(--loading);
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+
+#loading[data-open] {
+  visibility: visible;
+  opacity: 1;
+  transition-duration: 0.1s;
+}
+
+#loading:not([data-open]) {
+  pointer-events: none;
+}
+
+#loading-level {
+  margin: 0;
+  color: var(--title);
+  font-size: clamp(30px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow:
+    0 2px 0 var(--title-edge),
+    0 4px 0 var(--title-edge);
+}
+
+/* The tracks of a dino that walks by. */
+#loading-tracks {
+  display: flex;
+  gap: 16px;
+}
+
+#loading-tracks i {
+  width: 30px;
+  height: 34px;
+  rotate: 90deg;
+  background: var(--title);
+  opacity: 0.15;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M15 34Q9 32 10 25L2 13Q0 7 5 9L12 17L12 5Q15 -3 18 5L18 17L25 9Q30 7 28 13L20 25Q21 32 15 34Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  animation: track 1.2s linear infinite;
+}
+
+#loading-tracks i:nth-child(even) {
+  translate: 0 22px;
+}
+
+#loading-tracks i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+#loading-tracks i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+#loading-tracks i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+#loading-tracks i:nth-child(5) {
+  animation-delay: 0.6s;
+}
+
+@keyframes track {
+  12%,
+  45% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loading-tracks i {
+    opacity: 1;
+    animation: none;
+  }
+}

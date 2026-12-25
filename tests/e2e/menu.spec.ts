@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame } from './helpers/game';
+import { GRASS, startGame, waitForGame } from './helpers/game';
 
 const place = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`\\d\\. ${name}`) });
@@ -36,6 +36,23 @@ test('the game opens on the map, and Enter alone starts the next level', async (
     'aria-pressed',
     'false',
   );
+});
+
+test('a cover with the name of the level shows while it is built', async ({ page }) => {
+  await openMap(page);
+  const cover = page.locator('#loading');
+  await expect(cover).toBeHidden();
+  // Looks at the cover right after the click, before the level can be ready. The second click does nothing.
+  const shown = await place(page, 'Valley').evaluate((button: HTMLElement) => {
+    button.click();
+    button.click();
+    const loading = document.querySelector<HTMLElement>('#loading');
+    return { name: loading?.textContent?.trim(), open: loading?.dataset.open !== undefined };
+  });
+  expect(shown).toEqual({ name: 'Valley', open: true });
+  await waitForGame(page);
+  await expect(page.locator('#game canvas')).toHaveCount(1);
+  await expect(page.locator('#menu')).toBeHidden();
 });
 
 test('places show what is won, open and locked, also from earlier visits', async ({ page }) => {

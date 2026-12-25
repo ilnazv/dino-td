@@ -1,4 +1,4 @@
-import { type PathPoint, tileKey } from '../../../sim/path';
+import type { PathPoint } from '../../../sim/path';
 import type { MapDef, Vec2 } from '../../../sim/types';
 import { patches } from '../../noise';
 import { ENTRY_ROAD, EXIT_WALK, exitOf } from './jungleLayout';
@@ -11,6 +11,8 @@ const YARD = { ahead: 5.4, long: 2.7, wide: 2.3 } as const;
 const UNEVEN = 0.3;
 /** Distances from the road further than this are not worked out. */
 const FAR = 1.5;
+/** What counts as the distance from a road that is further away. */
+const NOWHERE = 1e9;
 
 /** The shape of the road along a map's path and on into the jungle, with the village's yard. */
 export interface DirtRoad {
@@ -24,13 +26,21 @@ export function dirtRoad(map: MapDef): DirtRoad {
   const line = roundedLine(map.path);
   const exit = exitOf(map);
   const nearby = piecesByTile(line);
+  const yardEdge = yardOf(exit);
+  // The paintings ask this for each of their spots while the player waits, so it avoids needless work.
   const middle = (x: number, y: number) => {
-    const pieces = nearby.get(tileKey({ x: Math.round(x), y: Math.round(y) })) ?? [];
-    return pieces.reduce((least, [a, b]) => Math.min(least, distanceTo(a, b, x, y)), 1e9);
+    let least = NOWHERE;
+    for (const piece of nearby.get(spotKey(Math.round(x), Math.round(y))) ?? [])
+      least = Math.min(least, distanceTo(piece[0], piece[1], x, y));
+    return least;
   };
   return {
     middle,
-    edge: (x, y) => Math.min(middle(x, y) - halfWidth(x, y), yardEdge(exit, x, y)),
+    edge: (x, y) => {
+      const road = middle(x, y);
+      const yard = yardEdge(x, y);
+      return road === NOWHERE ? yard : Math.min(road - halfWidth(x, y), yard);
+    },
   };
 }
 
@@ -38,12 +48,16 @@ function halfWidth(x: number, y: number): number {
   return 0.46 + (patches(x * 2.3, y * 2.3, 40) - 0.5) * UNEVEN;
 }
 
-function yardEdge({ x: exitX, y: exitY, heading }: PathPoint, x: number, y: number): number {
-  const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
-  const along = (x - exitX) * cos + (y - exitY) * sin - YARD.ahead;
-  const aside = (y - exitY) * cos - (x - exitX) * sin;
-  const out = (Math.hypot(along / YARD.long, aside / YARD.wide) - 1) * 2.4;
-  return out > 1 ? out : out + (patches(x * 1.3, y * 1.3, 45) - 0.5) * 0.7;
+/** How far a spot is from the edge of the yard of this road's end. */
+function yardOf({ x: exitX, y: exitY, heading }: PathPoint): (x: number, y: number) => number {
+  const cos = Math.cos(heading);
+  const sin = Math.sin(heading);
+  return (x, y) => {
+    const along = ((x - exitX) * cos + (y - exitY) * sin - YARD.ahead) / YARD.long;
+    const aside = ((y - exitY) * cos - (x - exitX) * sin) / YARD.wide;
+    const out = (Math.sqrt(along * along + aside * aside) - 1) * 2.4;
+    return out > 1 ? out : out + (patches(x * 1.3, y * 1.3, 45) - 0.5) * 0.7;
+  };
 }
 
 type Piece = readonly [Vec2, Vec2];
@@ -77,14 +91,14 @@ function towards(from: Vec2, to: Vec2, tiles: number): Vec2 {
 }
 
 /** For each tile, the pieces that may be near something on it. Most tiles have none or a few. */
-function piecesByTile(line: readonly Vec2[]): Map<string, Piece[]> {
-  const tiles = new Map<string, Piece[]>();
+function piecesByTile(line: readonly Vec2[]): Map<number, Piece[]> {
+  const tiles = new Map<number, Piece[]>();
   for (const [i, b] of line.entries()) {
     const a = line[i - 1];
     if (!a) continue;
     for (let y = Math.floor(Math.min(a.y, b.y) - FAR); y <= Math.max(a.y, b.y) + FAR; y++) {
       for (let x = Math.floor(Math.min(a.x, b.x) - FAR); x <= Math.max(a.x, b.x) + FAR; x++) {
-        const key = tileKey({ x, y });
+        const key = spotKey(x, y);
         tiles.set(key, [...(tiles.get(key) ?? []), [a, b]]);
       }
     }
@@ -92,9 +106,17 @@ function piecesByTile(line: readonly Vec2[]): Map<string, Piece[]> {
   return tiles;
 }
 
+/** A number for each tile, which is quicker to look up than a text. */
+function spotKey(x: number, y: number): number {
+  return y * 4096 + x;
+}
+
 function distanceTo(a: Vec2, b: Vec2, x: number, y: number): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
   const along = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1);
   const t = Math.min(1, Math.max(0, along));
-  return Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+  const across = x - a.x - t * dx;
+  const down = y - a.y - t * dy;
+  return Math.sqrt(across * across + down * down);
 }

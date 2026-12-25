@@ -51,7 +51,7 @@ export function createPaintedGround(map: MapDef): Group {
   const road = dirtRoad(map);
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
-    fill(painting, area, SPOTS_PER_TILE, (x, y) => [...groundColor(road, x, y), 255]);
+    fill(painting, area, SPOTS_PER_TILE, (x, y) => groundColor(road, x, y));
     addStrokes(painting, area, road, { perTile: 150, width: 0.022, seed: SEED.strokes });
     addFootprints(painting, map, road);
   }
