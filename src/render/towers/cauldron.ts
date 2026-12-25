@@ -1,4 +1,6 @@
+import { Group, type Object3D } from 'three';
 import { colors, glow, Kit, once } from './kit';
+import type { SprayRig } from './sprayer';
 
 const sides = [1, -1] as const;
 
@@ -27,7 +29,7 @@ function runs(
 }
 
 /** Logs in a ring of stones, and the posts that hold the pot. It stands still. */
-export const createHearth = once(
+const createHearth = once(
   () => {
     const kit = new Kit().disc([0, 0.012, 0], 0.4, 0x4d4038, 11);
     kit.around(9, (k, i) =>
@@ -56,7 +58,7 @@ export const createHearth = once(
   { grounded: true },
 );
 /** A copper pot full of tar, with some running down its sides. */
-export const createPot = once(() => {
+const createPot = once(() => {
   const kit = new Kit();
   kit.lathe(
     [
@@ -80,8 +82,32 @@ export const createPot = once(() => {
   return kit;
 });
 /** One flame that stands on y = 0. */
-export const createFlame = glow(() =>
+const createFlame = glow(() =>
   new Kit()
     .cone([0, 0, 0], 0.075, 0.24, 0xff7a1f, undefined, 5)
     .cone([0.03, 0, 0.03], 0.045, 0.16, 0xffd23f, undefined, 5),
 );
+const FLAMES = 4;
+const FLAME_REACH = 0.25;
+
+/** The pot over its fire, with more things next to it. */
+export function createCauldron(...extras: readonly Object3D[]): SprayRig {
+  const [model, body] = [new Group(), new Group().add(createPot())];
+  const flames = Array.from({ length: FLAMES }, () => createFlame());
+  model.add(createHearth(), body, ...flames, ...extras);
+  return {
+    model,
+    body,
+    spouts: { height: 0.76, reach: 0.3 },
+    surface: { height: 0.72, reach: 0.19 },
+    move: (clock, heat) => {
+      flames.forEach((flame, i) => {
+        const angle = 0.8 + (i / FLAMES) * 2 * Math.PI;
+        const flare = 1 + 0.25 * Math.sin(clock * (9 + i * 2.3) + i * 2);
+        flame.position.set(Math.cos(angle) * FLAME_REACH, 0.05, Math.sin(angle) * FLAME_REACH);
+        flame.scale.y = (0.75 + 0.55 * heat) * flare;
+        flame.rotation.y = clock * (1 + i * 0.4);
+      });
+    },
+  };
+}

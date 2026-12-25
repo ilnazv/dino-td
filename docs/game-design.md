@@ -125,6 +125,12 @@ Armor is subtracted from every hit.
 | Twin rockslide  | Net of stones | 130  | 3.5           | 30     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles                                   |
 | Hornet nest     | Catapult      | 80   | 3.5           | 10     | 0.5              | Hits all within 1 tile, then hornets: 28 per second within 1.2 tiles for 3 s |
 | Queen's palm    | Hornet nest   | 140  | 3.5           | 15     | 0.5              | Hits all within 1 tile, then hornets: 40 per second within 1.3 tiles for 4 s |
+| Tar pool        | Tar sprayer   | 50   | 2.4           | 0      | Constant         | Slows by 50%, and for 1 s after                                              |
+| Tar idol        | Tar pool      | 100  | 2.7           | 0      | Constant         | Slows by 55%, and for 1 s after; holds all for 1 s every 4 s                 |
+
+Tar that sticks to dinos goes on slowing them for a second after they have left. The Tar idol stamps every 4 seconds
+while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,
+also not by another idol, or a few of them would stop every dino for good.
 
 Several throwers on one tower take turns. The first aims at the dino furthest along, and each one after it at a
 dino further back, or at the same one if there is no other. Stones go where those before them do not hit.
