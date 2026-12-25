@@ -4,10 +4,10 @@ import { spearThrower } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { createTower } from '../../src/render/tower';
 import {
+  Hunter,
   RELEASE_SECONDS,
   releasePoint,
   SpearFlight,
-  SpearThrower,
   spearLook,
 } from '../../src/render/towers/spear';
 
@@ -63,7 +63,7 @@ describe('a spear thrower', () => {
   });
 
   it('lets go of its spear where the flying one starts', () => {
-    const thrower = new SpearThrower();
+    const thrower = new Hunter();
     thrower.model.position.set(3, 0, 2);
     thrower.fire(2);
     thrower.update(null, RELEASE_SECONDS);
@@ -107,6 +107,7 @@ describe('a flying spear', () => {
     const to = { x: 1.5, y: 0 };
     const count = () => effects.model.children.length;
     spearLook.launch(effects, {
+      thrower: 0,
       from: { x: 0, y: 0 },
       to,
       duration: 0.15,
@@ -128,7 +129,14 @@ describe('a flying spear', () => {
     const effects = new Effects();
     const to = { x: 1, y: 0 };
     const from = { x: 0, y: 0 };
-    spearLook.launch(effects, { from, to, duration, splashRadius: 0, follow: () => null });
+    spearLook.launch(effects, {
+      thrower: 0,
+      from,
+      to,
+      duration,
+      splashRadius: 0,
+      follow: () => null,
+    });
     effects.update(duration);
     expect(effects.model.children.some((model) => model instanceof Group)).toBe(false);
   });

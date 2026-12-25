@@ -41,7 +41,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       // The tower is busy from the first dino in range to the last one leaving.
       const busy = seconds + (group.count - 1) * group.interval;
       const perHit = Math.max(0, attack.damage - dino.armor);
-      harm += perHit * attack.shotsPerSecond * busy * (hits / seconds);
+      harm += perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * (hits / seconds);
     }
     const danger = group.count * dino.livesLost;
     total += danger * Math.log(1 + harm / (group.count * dino.health));

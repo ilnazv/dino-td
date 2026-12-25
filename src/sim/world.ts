@@ -34,6 +34,8 @@ export interface Tower {
   spent: number;
   /** Steps until it can attack again. */
   cooldown: number;
+  /** Which of its throwers is next, counted from 0. */
+  thrower: number;
 }
 
 /** A shot in flight, which does its damage when it lands. */
@@ -42,6 +44,8 @@ export interface Shot {
   /** What its tower was when it fired, which is still known if that is sold or upgraded. */
   readonly def: TowerDef;
   readonly towerId: number;
+  /** Which of the tower's throwers threw it. */
+  readonly thrower: number;
   readonly from: Vec2;
   /** Where the target was when the shot was fired. */
   readonly to: Vec2;
@@ -257,7 +261,7 @@ function buildTower(world: World, towerId: string, tile: Vec2): void {
   if (!def || !canBuild(world, towerId, tile)) return;
   const { cost } = towerStats(world, { def });
   world.money -= cost;
-  world.towers.push({ id: world.nextTowerId++, def, tile, spent: cost, cooldown: 0 });
+  world.towers.push({ id: world.nextTowerId++, def, tile, spent: cost, cooldown: 0, thrower: 0 });
 }
 
 /** It goes on reloading where it was, so that an upgrade is no free shot. */
@@ -269,6 +273,7 @@ function upgradeTower(world: World, id: number, to: string): void {
   world.money -= cost;
   tower.spent += cost;
   tower.def = def;
+  tower.thrower = 0;
 }
 
 function sellTower(world: World, id: number): void {

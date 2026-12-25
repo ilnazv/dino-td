@@ -67,7 +67,7 @@ export function fireTowers(world: World, events: GameEvent[]): void {
 function shoot(
   world: World,
   tower: Tower,
-  { damage, shotsPerSecond, flightTime }: DirectAttack | LobbedAttack,
+  { damage, shotsPerSecond, flightTime, throwers = 1 }: DirectAttack | LobbedAttack,
   splashRadius: number | null,
   events: GameEvent[],
 ): void {
@@ -75,12 +75,14 @@ function shoot(
   if (tower.cooldown > 0) return;
   const target = findTarget(world, tower);
   if (!target) return;
-  tower.cooldown = toSteps(1 / shotsPerSecond);
+  // They take turns, evenly spread.
+  tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
   const { x, y } = pointAt(world.level.map.path, target.distance);
   const shot: Shot = {
     id: world.nextShotId++,
     def: tower.def,
     towerId: tower.id,
+    thrower: tower.thrower,
     from: tower.tile,
     to: { x, y },
     targetId: target.id,
@@ -89,29 +91,42 @@ function shoot(
     age: 0,
     duration: toSteps(flightTime),
   };
+  tower.thrower = (tower.thrower + 1) % throwers;
   world.shots.push(shot);
   events.push({ type: 'shotFired', shot: { ...shot } });
 }
 
 /**
  * The living enemy on the map and within `reach`, normally the tower's range, that is furthest along.
- * A tower that shoots passes over enemies that are already doomed.
+ * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
+ * further back, out of the splash of the one before, unless there is none.
  */
 export function findTarget<E extends EnemyView>(
   world: WorldView & { readonly enemies: readonly E[] },
   tower: TowerView,
   reach = towerStats(world, tower).range,
 ): E | null {
+  const { attack } = towerStats(world, tower);
   // A slowing tower fires nothing, so it works on doomed enemies as on any other.
-  const shoots = towerStats(world, tower).attack.kind !== 'slow';
-  let target: E | null = null;
-  for (const enemy of world.enemies) {
-    if (enemy.health <= 0 || !isOnMap(enemy)) continue;
-    if (target && enemy.distance <= target.distance) continue;
-    const { x, y } = pointAt(world.level.map.path, enemy.distance);
-    if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > reach) continue;
-    if (shoots && isDoomed(world, enemy)) continue;
-    target = enemy;
+  const shoots = attack.kind !== 'slow';
+  const furthestBefore = (limit: number): E | null => {
+    let target: E | null = null;
+    for (const enemy of world.enemies) {
+      if (enemy.health <= 0 || !isOnMap(enemy) || enemy.distance >= limit) continue;
+      if (target && enemy.distance <= target.distance) continue;
+      const { x, y } = pointAt(world.level.map.path, enemy.distance);
+      if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > reach) continue;
+      if (shoots && isDoomed(world, enemy)) continue;
+      target = enemy;
+    }
+    return target;
+  };
+  let target = furthestBefore(Number.POSITIVE_INFINITY);
+  const apart = attack.kind === 'lobbed' ? attack.splashRadius : 0;
+  for (let i = 0; i < tower.thrower && target; i++) {
+    const next = furthestBefore(target.distance - apart);
+    if (!next) break;
+    target = next;
   }
   return target;
 }

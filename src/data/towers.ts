@@ -1,5 +1,25 @@
 import type { TowerDef } from '../sim/types';
 
+const huntingParty = {
+  id: 'huntingParty',
+  name: 'Hunting party',
+  description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
+  cost: 90,
+  range: 2.5,
+  attack: { kind: 'direct', damage: 12, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
+} as const satisfies TowerDef;
+
+const huntingPair = {
+  id: 'huntingPair',
+  name: 'Hunting pair',
+  description: 'A second hunter joins, and each one picks another dino. Good against swarms.',
+  cost: 50,
+  range: 2.5,
+  branch: { name: 'Hunting party', goodAgainst: ['raptor', 'compy'] },
+  attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
+  upgrades: [huntingParty],
+} as const satisfies TowerDef;
+
 export const spearThrower = {
   id: 'spear',
   name: 'Spear thrower',
@@ -7,6 +27,7 @@ export const spearThrower = {
   cost: 50,
   range: 2.5,
   attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15 },
+  upgrades: [huntingPair],
 } as const satisfies TowerDef;
 
 const bigBoulder = {
@@ -19,6 +40,22 @@ const bigBoulder = {
   attack: { kind: 'lobbed', damage: 45, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
 } as const satisfies TowerDef;
 
+const rockslide = {
+  id: 'rockslide',
+  name: 'Twin rockslide',
+  description: 'Two arms throw nets at two places, one at the front and one further back.',
+  cost: 130,
+  range: 3.5,
+  attack: {
+    kind: 'lobbed',
+    damage: 30,
+    shotsPerSecond: 0.6,
+    splashRadius: 1.5,
+    flightTime: 0.5,
+    throwers: 2,
+  },
+} as const satisfies TowerDef;
+
 const stoneNet = {
   id: 'stoneNet',
   name: 'Net of stones',
@@ -27,6 +64,7 @@ const stoneNet = {
   range: 3.5,
   branch: { name: 'Stone rain', goodAgainst: ['compy'] },
   attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.5, flightTime: 0.5 },
+  upgrades: [rockslide],
 } as const satisfies TowerDef;
 
 export const catapult = {
