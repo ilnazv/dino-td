@@ -3,6 +3,7 @@ import { towers } from '../data/towers';
 import { DinoModel } from '../render/dino';
 import { dinoLooks } from '../render/dinos';
 import type { DinoLook } from '../render/dinos/look';
+import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
@@ -52,7 +53,7 @@ const dinos: readonly Exhibit[] = enemies.map((def) => {
   const looks = others.map((look) => createDinoLook(def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
 });
-const towerModels: readonly Exhibit[] = towers.map((def) => {
+const towerModels: readonly Exhibit[] = towers.flatMap(formsOf).map((def) => {
   const { id, name, attack } = def;
   const action: Action =
     attack.kind === 'slow'

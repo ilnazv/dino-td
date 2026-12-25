@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { build, type Game, pause, record, sell } from './helpers/recording';
+import { build, type Game, pause, record, sell, upgrade } from './helpers/recording';
 
 // Each game must go exactly as recorded, so that reshaping the code cannot change the rules unnoticed.
 // After a change that is meant to alter them, run `npm run record-games` and read the difference.
@@ -114,6 +114,26 @@ const games: readonly Game[] = [
       pause(1800),
       build(3000, 'tar', 3, 3),
       build(5000, 'spear', 8, 4),
+    ],
+  },
+  {
+    name: 'upgrading-catapults',
+    seed: 6,
+    waveGap: 60,
+    actions: [
+      build(0, 'catapult', 6, 4),
+      build(0, 'spear', 3, 4),
+      upgrade(10, 'stoneNet', 6, 4),
+      // Spear throwers have no such upgrade, and a branch cannot be changed.
+      upgrade(20, 'stoneNet', 3, 4),
+      upgrade(1500, 'bigBoulder', 6, 4),
+      build(2000, 'catapult', 7, 4),
+      upgrade(4000, 'bigBoulder', 7, 4),
+      build(5000, 'tar', 3, 3),
+      sell(7000, 6, 4),
+      build(7100, 'spear', 5, 4),
+      build(8000, 'catapult', 6, 4),
+      upgrade(9000, 'stoneNet', 6, 4),
     ],
   },
 ];

@@ -10,6 +10,7 @@ import { Herd } from '../../src/render/herd';
 import { createJungleObstacle } from '../../src/render/themes/jungle/obstacles';
 import { Village } from '../../src/render/themes/jungle/village';
 import { placeholderTower, towerLook } from '../../src/render/towers';
+import { formsOf } from '../../src/sim/forms';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
@@ -23,7 +24,7 @@ describe('every dino, tower and object in the data', () => {
     expect(createJungleObstacle(id)).not.toBeNull();
   });
 
-  it.each(towers)('the $name has a look of its own', ({ id }) => {
+  it.each(towers.flatMap(formsOf))('the $name has a look of its own', ({ id }) => {
     expect(towerLook(id)).not.toBe(placeholderTower);
   });
 });

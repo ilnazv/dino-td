@@ -11,7 +11,16 @@ test('every model can be shown', async ({ page }) => {
   });
   await page.goto('/playground.html');
 
-  const names = ['Compy', 'Raptor', 'Triceratops', 'Spear thrower', 'Catapult', 'Tar sprayer'];
+  const names = [
+    'Compy',
+    'Raptor',
+    'Triceratops',
+    'Spear thrower',
+    'Catapult',
+    'Big boulder',
+    'Net of stones',
+    'Tar sprayer',
+  ];
   await expect(page.locator('#models button')).toHaveText(names);
   const pictures = new Set<string>();
   for (const name of names) {

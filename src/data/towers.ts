@@ -9,6 +9,24 @@ export const spearThrower = {
   attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15 },
 } as const satisfies TowerDef;
 
+const bigBoulder = {
+  id: 'bigBoulder',
+  name: 'Big boulder',
+  description: 'Kicks like a mule and throws a far heavier boulder. Good against triceratops.',
+  cost: 80,
+  range: 3.5,
+  attack: { kind: 'lobbed', damage: 45, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
+} as const satisfies TowerDef;
+
+const stoneNet = {
+  id: 'stoneNet',
+  name: 'Net of stones',
+  description: 'The net opens in the air, and stones rain over a wide area. Good against swarms.',
+  cost: 70,
+  range: 3.5,
+  attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.5, flightTime: 0.5 },
+} as const satisfies TowerDef;
+
 export const catapult = {
   id: 'catapult',
   name: 'Catapult',
@@ -16,6 +34,7 @@ export const catapult = {
   cost: 100,
   range: 3.5,
   attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.5, splashRadius: 1, flightTime: 0.5 },
+  upgrades: [bigBoulder, stoneNet],
 } as const satisfies TowerDef;
 
 export const tarSprayer = {
@@ -27,5 +46,5 @@ export const tarSprayer = {
   attack: { kind: 'slow', slowPercent: 40 },
 } as const satisfies TowerDef;
 
-/** Every tower. Each level lists the ones it offers. */
+/** Every tower that can be built. Each level lists the ones it offers, and each tower its upgrades. */
 export const towers: readonly TowerDef[] = [spearThrower, catapult, tarSprayer];

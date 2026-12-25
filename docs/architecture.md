@@ -80,12 +80,21 @@ tower has one attack with its own numbers.
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
   script's choice of tiles.
 
+### Upgrades
+
+An upgrade is a `TowerDef` like any other, with its own id, look and numbers. It stands in the `upgrades` of the tower
+it comes from, and can have upgrades itself, so the branches of a tower are a tree. Its `cost` is the price of the
+upgrade alone. The `upgradeTower` command puts it in the place of the tower's `def`, so nothing else in the rules has
+to know about upgrades. A `Tower` counts what was `spent` on it, for the refund. `formsOf` in `src/sim/forms.ts` lists a
+tower with everything it can become, which saved games need to find definitions by id. The view makes a new model
+when the id of a tower's definition changes. The balance script does not buy upgrades yet.
+
 ### Stats
 
 A definition holds the numbers a tower or dino starts out with. The rules, the renderer, the interface and the
 balance script read them only through `towerStats` and `dinoStats` in `src/sim/stats.ts`, which take the world
-and a built tower, a dino or a picked definition. Today they return the definition. Upgrades and perks will
-plug in there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
+and a built tower, a dino or a picked definition. Today they return the definition. Perks will plug
+in there. An upgrade is another definition, so it needs nothing there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
 stands will need the model told. The Playground has no world and reads definitions.
 
 ## Copying a game
@@ -207,6 +216,9 @@ A dino, after its numbers in `src/data/enemies.ts`:
 2. `src/render/dinos/index.ts`: add it to the table.
 
 A tower, after its numbers in `src/data/towers.ts`:
+
+An upgrade works the same way, only its data goes into the `upgrades` of its tower. Those of the catapult reuse the
+`Catapult` model with other `CatapultParts`.
 
 1. `src/render/towers/<id>.ts`: its `TowerLook`. `launch` should show a shot arriving after the `duration` it
    is given, which is when the dino is hit.

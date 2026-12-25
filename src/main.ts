@@ -104,6 +104,10 @@ const hud = new Hud({
   onChooseSpeed: (chosen) => {
     speed = chosen;
   },
+  onUpgradeTower: (to) => {
+    const tower = selected && towerAt(session.world, selected);
+    if (tower) session.apply({ type: 'upgradeTower', id: tower.id, to });
+  },
   onSellTower: () => {
     const tower = selected && towerAt(session.world, selected);
     if (tower) session.apply({ type: 'sellTower', id: tower.id });

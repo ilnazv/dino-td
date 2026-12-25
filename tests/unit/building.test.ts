@@ -115,8 +115,7 @@ describe('selling a tower', () => {
   const sell = (world: World, id: number) => applyCommand(world, { type: 'sellTower', id });
 
   it('pays 70% of the cost, rounded down to whole money', () => {
-    const price = (cost: number, level = valleyLevel) =>
-      salePrice(level, { ...spearThrower, cost });
+    const price = (spent: number, level = valleyLevel) => salePrice(level, { spent });
     expect([50, 75, 100, 1].map((cost) => price(cost))).toEqual([35, 52, 70, 0]);
     // In floating point, 0.57 * 100 is slightly less than 57.
     expect(price(100, { ...valleyLevel, refundPercent: 57 })).toBe(57);

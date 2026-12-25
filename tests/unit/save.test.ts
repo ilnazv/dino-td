@@ -60,6 +60,8 @@ const laterCommands: Record<number, Command> = {
   100: build(spearThrower, 3, 5),
   200: { type: 'sellTower', id: 2 },
   300: build(catapult, 10, 4),
+  400: { type: 'upgradeTower', id: 3, to: 'stoneNet' },
+  500: { type: 'sellTower', id: 3 },
 };
 
 const inFlight = (world: World, splashes: boolean) =>
@@ -73,6 +75,13 @@ const moments: readonly (readonly [string, (world: World) => boolean])[] = [
   ['with a stone in the air', (world) => inFlight(world, true)],
   ['with a spear in the air', (world) => inFlight(world, false)],
   ['with slowed dinos', (world) => world.enemies.some((enemy) => enemy.slowPercent > 0)],
+  [
+    'with an upgraded tower and its stone in the air',
+    (world) => {
+      applyCommand(world, { type: 'upgradeTower', id: 3, to: 'bigBoulder' });
+      return world.shots.some(({ def }) => def.id === 'bigBoulder');
+    },
+  ],
   ['between waves', (world) => world.status === 'ready' && world.wave === 2],
 ];
 

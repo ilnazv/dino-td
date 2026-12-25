@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
+import { formsOf } from '../../src/sim/forms';
 import { towerFacts } from '../../src/ui/towerCard';
 
 describe('the description of a tower', () => {
@@ -18,7 +19,7 @@ describe('the description of a tower', () => {
     ]);
   });
 
-  it.each(towers)('is short for $name', ({ description }) => {
+  it.each(towers.flatMap(formsOf))('is short for $name', ({ description }) => {
     expect(description.length).toBeGreaterThan(10);
     expect(description.length).toBeLessThan(100);
   });

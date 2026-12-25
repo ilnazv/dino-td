@@ -174,10 +174,11 @@ export class Dent implements Effect {
   });
   private age = 0;
 
-  constructor(at: Vector3) {
+  /** `size` is how many times as wide it is as the catapult's. */
+  constructor(at: Vector3, size = 1) {
     this.model = new Mesh(markShape, this.material);
     this.model.position.copy(at).setY(DENT_HEIGHT);
-    this.model.scale.setScalar(DENT_RADIUS);
+    this.model.scale.setScalar(DENT_RADIUS * size);
     this.update(0);
   }
 

@@ -3,7 +3,7 @@ import type { GameEvent } from './events';
 import { obstacleAt } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
-import { dinoStats, type TowerStats, towerStats } from './stats';
+import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
@@ -27,8 +27,11 @@ export interface Enemy {
 
 export interface Tower {
   readonly id: number;
-  readonly def: TowerDef;
+  /** What it is now, which an upgrade changes. */
+  def: TowerDef;
   readonly tile: Vec2;
+  /** Money paid for building and upgrading it. */
+  spent: number;
   /** Steps until it can attack again. */
   cooldown: number;
 }
@@ -36,7 +39,7 @@ export interface Tower {
 /** A shot in flight, which does its damage when it lands. */
 export interface Shot {
   readonly id: number;
-  /** The kind of tower that fired it, which is still known if that tower is sold. */
+  /** What its tower was when it fired, which is still known if that is sold or upgraded. */
   readonly def: TowerDef;
   readonly towerId: number;
   readonly from: Vec2;
@@ -95,6 +98,8 @@ export type Command =
   | { readonly type: 'startWave' }
   | { readonly type: 'togglePause' }
   | { readonly type: 'buildTower'; readonly tower: string; readonly tile: Vec2 }
+  /** `to` is the id of one of its upgrades. */
+  | { readonly type: 'upgradeTower'; readonly id: number; readonly to: string }
   | { readonly type: 'sellTower'; readonly id: number };
 
 export function createWorld(level: LevelDef, seed: number): World {
@@ -140,10 +145,10 @@ export function towerAt(world: WorldView, tile: Vec2): TowerView | undefined {
   return world.towers.find((tower) => tower.tile.x === tile.x && tower.tile.y === tile.y);
 }
 
-/** Money paid back for selling this tower, rounded down. */
-export function salePrice(level: LevelDef, { cost }: TowerStats): number {
+/** Money paid back for selling this tower with its upgrades, rounded down. */
+export function salePrice(level: LevelDef, { spent }: Pick<Tower, 'spent'>): number {
   // Multiplying whole numbers before dividing avoids floating point error.
-  return Math.floor((cost * level.refundPercent) / 100);
+  return Math.floor((spent * level.refundPercent) / 100);
 }
 
 function offeredTower(level: LevelDef, id: string): TowerDef | undefined {
@@ -168,6 +173,16 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   );
 }
 
+/** Whether the player can pay right now for turning this tower into the upgrade with this id. */
+export function canUpgrade(world: WorldView, { def }: TowerView, to: string): boolean {
+  const upgrade = def.upgrades?.find(({ id }) => id === to);
+  return (
+    upgrade !== undefined &&
+    (world.status === 'ready' || world.status === 'wave') &&
+    world.money >= towerStats(world, { def: upgrade }).cost
+  );
+}
+
 /**
  * Carries out a player's request, and is the only way for outside code to make one.
  * Requests that make no sense at the moment are ignored. Returns what happened because of it.
@@ -183,6 +198,9 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
       break;
     case 'buildTower':
       buildTower(world, command.tower, command.tile);
+      break;
+    case 'upgradeTower':
+      upgradeTower(world, command.id, command.to);
       break;
     case 'sellTower':
       sellTower(world, command.id);
@@ -237,14 +255,26 @@ function startWave(world: World, events: GameEvent[]): void {
 function buildTower(world: World, towerId: string, tile: Vec2): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
-  world.money -= towerStats(world, { def }).cost;
-  world.towers.push({ id: world.nextTowerId++, def, tile, cooldown: 0 });
+  const { cost } = towerStats(world, { def });
+  world.money -= cost;
+  world.towers.push({ id: world.nextTowerId++, def, tile, spent: cost, cooldown: 0 });
+}
+
+/** It goes on reloading where it was, so that an upgrade is no free shot. */
+function upgradeTower(world: World, id: number, to: string): void {
+  const tower = world.towers.find((built) => built.id === id);
+  const def = tower?.def.upgrades?.find((upgrade) => upgrade.id === to);
+  if (!tower || !def || !canUpgrade(world, tower, to)) return;
+  const { cost } = towerStats(world, { def });
+  world.money -= cost;
+  tower.spent += cost;
+  tower.def = def;
 }
 
 function sellTower(world: World, id: number): void {
   const tower = world.towers.find((built) => built.id === id);
   if (!tower || world.status === 'won' || world.status === 'lost') return;
-  world.money += salePrice(world.level, towerStats(world, tower));
+  world.money += salePrice(world.level, tower);
   world.towers = world.towers.filter((built) => built !== tower);
 }
 

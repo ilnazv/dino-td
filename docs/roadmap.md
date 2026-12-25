@@ -80,6 +80,53 @@ and other numbers are in [game-design.md](game-design.md).
 - Starting a wave while dinos are left pays a small bonus, which the start button shows
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
+- Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them
+
+## Next: tower upgrades
+
+What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
+
+### U1b. The upgrade tree
+
+The picker in the plan, instead of the plain buttons.
+
+- [ ] Selecting a tower shows its tree in place of the tower bar, and deselecting it brings the bar back.
+- [ ] Pointing at an upgrade compares its numbers with the tower's, and shows its range on the map.
+- [ ] One click never spends money. The second one buys, also with keys 1 to 3.
+- [ ] The tree works with the keyboard alone, and fits in a window of 800 by 600 pixels.
+
+### U2. Simulated players buy upgrades
+
+Before any balancing, or the report would test a game that nobody plays.
+
+- [ ] The four players choose between a new tower and an upgrade, the better ones more wisely.
+- [ ] Building plans can name upgrades, and the report shows which branches were bought.
+- [ ] `npm run balance` can change the numbers of an upgrade.
+
+### U3 to U10. The other branches
+
+One pull request each, with its looks, animation, rule and unit tests.
+
+- [ ] U3. Hunting party and Twin rockslide: one tower attacks several places.
+- [ ] U4. Harpoons: ignore armor, and hit several dinos in a line.
+- [ ] U5. Poison frogs: harm over time, which spreads.
+- [ ] U6. Quake trebuchet: throws dinos back.
+- [ ] U7. Hornets: an area that does harm for a while, and moves.
+- [ ] U8. Deep tar: slows after leaving, and holds dinos.
+- [ ] U9. Lava: harms everyone in range.
+- [ ] U10. Witch's brew: takes armor away.
+
+### U11. Balance towers and upgrades
+
+- [ ] Every branch is the best choice on at least one level, and none is best on all five.
+- [ ] One kind of tower without upgrades still loses everywhere.
+- [ ] No upgrade is so good that new towers are never worth it, nor the other way round.
+
+### U12. Balance levels and waves
+
+- [ ] All four players are within 15 points of their targets on all five levels.
+- [ ] Money stays tight: the shares of money needed in `game-design.md` hold with upgrades.
+- [ ] Late waves ask for upgrades, and the first four can be won without any.
 
 ## Next: first playable version
 
@@ -174,7 +221,6 @@ Split these into pull requests with acceptance criteria before starting them.
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
 - Sound and music
 - Tools that let the player remove blocking objects
-- Tower upgrades
 - Perks
 - More worlds, which only look different at first. A river valley and red highlands are drawn and waiting in
   [plans/around-the-map.md](plans/around-the-map.md)

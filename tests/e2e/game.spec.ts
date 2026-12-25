@@ -240,6 +240,57 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(money).toHaveText('185');
 });
 
+test('a tower can be upgraded, and sells for more', async ({ page }) => {
+  await startGame(page);
+  const canvas = page.locator('#game');
+  const money = page.locator('#money');
+  const panel = page.locator('#tower-panel');
+  const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 80' });
+  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 70' });
+
+  // Something without upgrades offers none.
+  await page.keyboard.press('1');
+  await canvas.click({ position: { x: GRASS.x + 210, y: GRASS.y } });
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: { x: GRASS.x + 210, y: GRASS.y } });
+  await expect(panel).toContainText('Spear thrower');
+  await expect(page.locator('#upgrades')).toBeHidden();
+  await page.getByRole('button', { name: 'Sell for 35' }).click();
+  await expect(money).toHaveText('235');
+
+  await page.keyboard.press('2');
+  await canvas.click({ position: GRASS });
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: GRASS });
+  await expect(money).toHaveText('135');
+  await expect(boulder).toBeEnabled();
+  const before = await canvas.screenshot({ style: '#hud { opacity: 0 }' });
+  await net.click();
+  await expect(money).toHaveText('65');
+  await expect(panel).toContainText('Net of stones');
+  await expect(panel).toContainText('Hits within: 1.5 tiles');
+  await expect(page.locator('#upgrades')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Sell for 119' })).toBeVisible();
+  expect(await canvas.screenshot({ style: '#hud { opacity: 0 }' })).not.toEqual(before);
+
+  // Too little money is left to upgrade another one.
+  await page.getByRole('button', { name: 'Sell for 119' }).click();
+  await expect(money).toHaveText('184');
+  await page.keyboard.press('2');
+  await canvas.click({ position: GRASS });
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: GRASS });
+  await expect(money).toHaveText('84');
+  await expect(boulder).toBeEnabled();
+  await page.keyboard.press('1');
+  await canvas.click({ position: { x: GRASS.x + 210, y: GRASS.y } });
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: GRASS });
+  await expect(money).toHaveText('34');
+  await expect(boulder).toBeDisabled();
+  await expect(net).toBeDisabled();
+});
+
 test('an object shows its name and blocks building', async ({ page }) => {
   await startGame(page);
   const canvas = page.locator('#game');
