@@ -409,6 +409,9 @@ browser tests cannot affect the game, so it publishes nothing. Pull requests do 
 GitHub; they are run locally before merging. To go back to an older version, revert the
 change on `main`.
 
+GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
+The runs of several commits overlap, so a commit is not published once a newer one has been.
+
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.
 
