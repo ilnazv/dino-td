@@ -21,6 +21,7 @@ import type {
   Line,
   PlacedObstacle,
   Poison,
+  SlowAttack,
   Swarm,
   TowerDef,
   Vec2,
@@ -469,9 +470,13 @@ function spawnDueEnemies(world: World): void {
 }
 
 function moveEnemies(world: World): void {
+  const slowing = world.towers.flatMap(({ def, tile }): Slowing[] => {
+    const { attack, range } = towerStats(world, { def });
+    return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
+  });
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
-    const slowPercent = strongestSlow(world, enemy);
+    const slowPercent = strongestSlow(world, enemy, slowing);
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
@@ -485,15 +490,21 @@ function moveEnemies(world: World): void {
   }
 }
 
+/** A tower that slows. */
+interface Slowing {
+  readonly tile: Vec2;
+  readonly range: number;
+  readonly attack: SlowAttack;
+}
+
 /** Also covers the enemy in tar that sticks to it, or lets that wear off. */
-function strongestSlow(world: World, enemy: Enemy): number {
-  if (!isOnMap(enemy)) return 0;
+function strongestSlow(world: World, enemy: Enemy, slowing: readonly Slowing[]): number {
+  if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
   let sticks: StickingTar | null = null;
-  for (const tower of world.towers) {
-    const { attack, range } = towerStats(world, tower);
-    if (attack.kind !== 'slow' || lengthOf(x - tower.tile.x, y - tower.tile.y) > range) continue;
+  for (const { tile, range, attack } of slowing) {
+    if (lengthOf(x - tile.x, y - tile.y) > range) continue;
     const { slowPercent, lingers = 0 } = attack;
     strongest = Math.max(strongest, slowPercent);
     if (lingers > 0 && slowPercent > (sticks?.slowPercent ?? 0))

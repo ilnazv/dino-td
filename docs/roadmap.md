@@ -108,6 +108,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
 - Sound effects for fighting, building, upgrading, selling and lost lives, which stay clear in busy waves, and separate volumes for music and effects
 - Simulated games run about twice as fast and still go exactly the same
+- The balance report takes 25 seconds instead of 68, and the comparison of branches two and a half minutes instead of ten
 
 ## Next: first playable version
 
@@ -119,14 +120,6 @@ and other numbers are in [game-design.md](game-design.md).
 
 More dinos, towers and levels mean more games to simulate, so balancing has to get faster first. These come in this
 order, and then item 22.
-
-### B2. Fewer games
-
-- [ ] The expert drops an idea as soon as it cannot win, and plays exactly the same games as before.
-- [ ] The comparison of branches skips steps that are sure wins, and the money needed is searched for, not tried in
-      ten steps.
-- [ ] The full report takes at most 25 seconds and the branches at most 4 minutes, on the computer where they took 68
-      seconds and 10 minutes.
 
 ### B3. Only what changed
 

@@ -4,7 +4,7 @@ import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
 import { canStartWave, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { nextUpgrades, rankObjects, rankTiles } from './tiles';
+import { rankObjects, rankTiles } from './tiles';
 
 /**
  * A way to play: which towers and upgrades to buy, by id and in order. When the list runs out, it starts again. An
@@ -80,7 +80,7 @@ export function play(
       const [tower, ...rest] = queue;
       if (!tower) return;
       const isUpgrade = !level.towers.includes(tower);
-      if (isUpgrade && !nextUpgrades(world).includes(tower)) {
+      if (isUpgrade && !world.towers.some(({ def }) => def.upgrades?.includes(tower))) {
         queue = rest;
         leftOut++;
         continue;

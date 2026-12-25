@@ -395,13 +395,14 @@ random numbers, so it cannot see the future. The players are guesses at how peop
 
 Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
-spending only a share of the money earned, from 50% up. The report gives the smallest share that still wins, and,
+spending only a share of the money earned, from 50% up until it always wins. The report gives the smallest share that still wins, and,
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
-`npm run balance -- branches` compares the branches of each tower instead, which takes some minutes. An expert plays
+`npm run balance -- branches` compares the branches of each tower instead, which takes a few minutes. An expert plays
 every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health
-and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
-cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
+and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one
+there (`branches.ts`). Steps that are won without any upgrades and without losing a life are not played again with
+some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and

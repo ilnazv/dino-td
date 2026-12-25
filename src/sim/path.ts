@@ -45,11 +45,12 @@ function segmentsOf(path: readonly Vec2[]): readonly Segment[] {
  */
 export function pointAt(path: readonly Vec2[], distance: number): PathPoint {
   const parts = segmentsOf(path);
-  const last = parts.at(-1);
   let remaining = distance;
-  for (const part of parts) {
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part) break;
     const { from, dx, dy, length, heading } = part;
-    if (remaining <= length || part === last) {
+    if (remaining <= length || i === parts.length - 1) {
       const t = length === 0 ? 0 : Math.min(1, remaining / length);
       return { x: from.x + dx * t, y: from.y + dy * t, heading };
     }

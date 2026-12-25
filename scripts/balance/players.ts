@@ -140,8 +140,8 @@ function createMind(level: LevelDef, seed: number): Mind {
   };
 }
 
-/** Plays one wave until it ends or the player goes on to the next, and returns the money dinos paid. */
-function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false): number {
+/** Plays one wave until it ends or the player goes on or gives up, and returns the money dinos paid. */
+function playWave(world: World, player: Habits, mind: Mind, stops = () => false): number {
   let paid = 0;
   mind.escaped = [];
   sendCrew(world, player, mind);
@@ -152,7 +152,7 @@ function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false
       if (event.type === 'dinoDefeated') paid += event.reward;
       if (event.type === 'dinoEscaped') mind.escaped.push(event.enemy.def);
     }
-  } while (isInWave(world) && !goesOn());
+  } while (isInWave(world) && !stops());
   return paid;
 }
 
@@ -240,7 +240,9 @@ function planAhead(world: World, mind: Mind): void {
     tried.add(outcome);
     for (let i = 0; i < LOOK_AHEAD && isReady(copy); i++) {
       if (i > 0) spend(copy, habits.expert, trying);
-      playWave(copy, habits.expert, trying);
+      // Lives never come back, and what the player owns only counts among equal lives.
+      const isHopeless = () => best !== undefined && copy.lives < Math.floor(best.score);
+      playWave(copy, habits.expert, trying, isHopeless);
     }
     const score = promiseOf(copy);
     if (!best || score > best.score) best = { idea, score };
