@@ -5,6 +5,7 @@ import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
 export interface Change {
   /** The id of a dino, tower or upgrade, or `level`. */
   readonly target: string;
+  /** `damage`, or `poison.seconds` for a number of a part of an attack. */
   readonly field: string;
   readonly value: number;
 }
@@ -14,7 +15,8 @@ const LEVEL_FIELDS = ['startingMoney', 'startingLives', 'earlyStartBonus'];
 /** Reads changes as typed on the command line. Throws a message for the reader if one makes no sense. */
 export function parseChanges(texts: readonly string[], level: LevelDef): Change[] {
   return texts.map((text) => {
-    const [, target = '', field = '', digits = ''] = /^(\w+)\.(\w+)=([\d.]+)$/.exec(text) ?? [];
+    const [, target = '', field = '', digits = ''] =
+      /^(\w+)\.(\w+(?:\.\w+)?)=([\d.]+)$/.exec(text) ?? [];
     if (!target) throw new Error(`'${text}' should look like triceratops.health=200`);
     const numbers = numbersOf(level, target);
     if (!numbers) throw new Error(`'${target}' is not one of ${targetsOf(level).join(', ')}`);
@@ -42,7 +44,7 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
     return {
       ...def,
       ...Object.fromEntries(inTower),
-      attack: { ...def.attack, ...Object.fromEntries(inAttack) },
+      attack: withParts({ ...def.attack, ...Object.fromEntries(inAttack) }, values),
       ...(def.upgrades && { upgrades: def.upgrades.map(tower) }),
     };
   };
@@ -53,6 +55,20 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
     waves: level.waves.map((wave) => wave.map((group) => ({ ...group, enemy: dino(group.enemy) }))),
   };
 }
+
+/** The attack with the changed numbers of its parts, such as `poison.seconds`. */
+function withParts<A extends object>(attack: A, values: Record<string, number>): A {
+  const parts = partsOf(attack).map(([name, part]) => {
+    const own = Object.keys(part).filter((field) => `${name}.${field}` in values);
+    const changed = Object.fromEntries(own.map((field) => [field, values[`${name}.${field}`]]));
+    return [name, { ...part, ...changed }];
+  });
+  return { ...attack, ...Object.fromEntries(parts) };
+}
+
+/** The parts of an attack that have numbers of their own, such as its poison. */
+const partsOf = (attack: object) =>
+  Object.entries(attack).filter(([, part]) => typeof part === 'object');
 
 function valuesFor(changes: readonly Change[], target: string): Record<string, number> {
   const own = changes.filter((change) => change.target === target);
@@ -71,7 +87,12 @@ function targetsOf(level: LevelDef): string[] {
 function numbersOf(level: LevelDef, target: string): Record<string, number> | null {
   if (target === 'level') return onlyNumbers(level, LEVEL_FIELDS);
   const tower = formsIn(level).find(({ id }) => id === target);
-  if (tower) return { ...onlyNumbers(tower), ...onlyNumbers(tower.attack) };
+  if (tower) {
+    const parts = partsOf(tower.attack).flatMap(([name, part]) =>
+      Object.entries(onlyNumbers(part)).map(([field, value]) => [`${name}.${field}`, value]),
+    );
+    return { ...onlyNumbers(tower), ...onlyNumbers(tower.attack), ...Object.fromEntries(parts) };
+  }
   const dino = dinosOf(level).find(({ id }) => id === target);
   return dino ? onlyNumbers(dino) : null;
 }

@@ -14,6 +14,7 @@ import { fight } from './helpers/fight';
 
 const [, , poisonSpears] = spearThrower.upgrades;
 const [frogRider] = poisonSpears.upgrades;
+const { harmPerSecond, seconds } = poisonSpears.attack.poison;
 const AT = { x: 7, y: 0 };
 
 function step(world: World, seconds: number): GameEvent[] {
@@ -39,9 +40,9 @@ describe('poison', () => {
     step(world, 5);
     // The spear itself does nothing to its armor.
     expect(poisonSpears.attack.damage - triceratops.armor).toBe(0);
-    expect(healthOf(world)).toEqual([triceratops.health - 12 * 3]);
+    expect(healthOf(world)).toEqual([triceratops.health - harmPerSecond * seconds]);
     expect(world.enemies[0]).toMatchObject({ poison: null });
-    expect(world.enemies[0]?.suffered).toBeCloseTo(36);
+    expect(world.enemies[0]?.suffered).toBeCloseTo(harmPerSecond * seconds);
   });
 
   it('does not add up, but starts again with every hit', () => {
@@ -50,8 +51,8 @@ describe('poison', () => {
     applyCommand(world, { type: 'sellTower', id: 1 });
     world.shots = [];
     const [dino] = world.enemies;
-    expect(dino?.suffered).toBeGreaterThan(12 * 4.5);
-    expect(dino?.suffered).toBeLessThan(12 * 5);
+    expect(dino?.suffered).toBeGreaterThan(harmPerSecond * 4.5);
+    expect(dino?.suffered).toBeLessThan(harmPerSecond * 5);
     step(world, 2.4);
     expect(dino?.poison).not.toBeNull();
   });
@@ -95,7 +96,10 @@ describe('poison', () => {
 
   it('of a frog rider spreads from a dead dino to those near it, and on from there', () => {
     const upgraded = (distances: readonly number[]) => {
-      const world = fight(frogRider, AT, distances, { ...raptor, health: 30 });
+      // It dies of the hit and 1.1 seconds of poison.
+      const { damage, poison } = frogRider.attack;
+      const health = damage + 1.1 * poison.harmPerSecond;
+      const world = fight(frogRider, AT, distances, { ...raptor, health });
       hitOnce(world);
       return world;
     };

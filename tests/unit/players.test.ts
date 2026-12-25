@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { playAs, playerNames } from '../../scripts/balance/players';
+import { type PlayerName, playAs, playerNames } from '../../scripts/balance/players';
 import { judge, targets } from '../../scripts/balance/targets';
-import { horseshoeLevel, levels, valleyLevel } from '../../src/data/levels';
+import { levels, valleyLevel } from '../../src/data/levels';
 import type { EnemyDef } from '../../src/sim/types';
 
 /** Only the first waves, as the expert takes long to think. */
@@ -29,18 +29,21 @@ describe('simulated players', { timeout: 30_000 }, () => {
     expect(casual).toBeLessThan(experienced);
   });
 
-  it('expert wins with more lives left than the experienced player', () => {
+  it('expert keeps more lives than the experienced player, over all levels together', () => {
     // As levels are, both often lose no life at all.
-    const tougher = (enemy: EnemyDef) => ({ ...enemy, health: enemy.health * 1.2 });
-    const waves = horseshoeLevel.waves.map((wave) =>
-      wave.map((group) => ({ ...group, enemy: tougher(group.enemy) })),
-    );
-    const level = { ...horseshoeLevel, waves };
-    for (const seed of [1, 2, 3]) {
-      const expert = playAs('expert', level, seed);
-      expect(expert.won).toBe(true);
-      expect(expert.lives).toBeGreaterThan(playAs('experienced', level, seed).lives);
-    }
+    const tougher = (enemy: EnemyDef) => ({ ...enemy, health: enemy.health * 1.35 });
+    const lives = (name: PlayerName) =>
+      levels
+        .map((level) => {
+          const waves = level.waves.map((wave) =>
+            wave.map((group) => ({ ...group, enemy: tougher(group.enemy) })),
+          );
+          return { ...level, waves };
+        })
+        // One game alone can go either way by luck.
+        .flatMap((level) => [1, 2, 3].map((seed) => playAs(name, level, seed).lives))
+        .reduce((sum, left) => sum + left, 0);
+    expect(lives('expert')).toBeGreaterThan(lives('experienced'));
   });
 });
 

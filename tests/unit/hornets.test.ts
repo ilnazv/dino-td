@@ -14,6 +14,7 @@ import { fight } from './helpers/fight';
 const hornetNest = catapult.upgrades[2];
 const [queensPalm] = hornetNest.upgrades;
 const AT = { x: 7, y: 0 };
+const { damage, swarm } = hornetNest.attack;
 const tough: EnemyDef = { ...raptor, health: 1000 };
 
 function step(world: World, steps: number): void {
@@ -23,7 +24,10 @@ function step(world: World, steps: number): void {
 /** Lets each tower throw one nest, and sells them all. */
 function throwNests(world: World): void {
   const count = world.towers.length;
-  while (world.swarms.length < count) stepWorld(world);
+  for (let i = 0; world.swarms.length < count; i++) {
+    if (i > 200) throw new Error('The nests never broke open');
+    stepWorld(world);
+  }
   for (const { id } of world.towers) applyCommand(world, { type: 'sellTower', id });
 }
 
@@ -33,15 +37,16 @@ describe('hornets', () => {
   it('stay where the nest broke, and sting all near for three seconds', () => {
     const world = fight(hornetNest, AT, [5, 4, 3], tough);
     throwNests(world);
-    expect(lost(world)).toEqual([10, 10, 0]);
+    expect(lost(world)).toEqual([damage, damage, 0]);
     const at = world.swarms[0]?.at;
     step(world, 60);
-    expect(lost(world)[0]).toBeCloseTo(10 + 28);
+    expect(lost(world)[0]).toBeCloseTo(damage + swarm.harmPerSecond);
     expect(world.swarms).toMatchObject([{ at }]);
     step(world, 200);
     expect(world.swarms).toEqual([]);
     const [first, second, third] = lost(world);
-    expect([first, second]).toEqual([expect.closeTo(10 + 84), expect.closeTo(10 + 84)]);
+    const all = damage + swarm.seconds * swarm.harmPerSecond;
+    expect([first, second]).toEqual([expect.closeTo(all), expect.closeTo(all)]);
     expect(third).toBe(0);
   });
 
@@ -49,8 +54,9 @@ describe('hornets', () => {
     const world = fight(hornetNest, AT, [5]);
     throwNests(world);
     step(world, 60);
-    // Of the nest and of each sting, armor of 8 leaves 2 of 10.
-    expect(lost(world)[0]).toBeCloseTo(2 + 28 * 0.2);
+    // Armor of 8 leaves 2 of each sting of 10.
+    const hit = damage - triceratops.armor;
+    expect(lost(world)[0]).toBeCloseTo(hit + swarm.harmPerSecond * 0.2);
   });
 
   it('do not add up', () => {
@@ -59,7 +65,7 @@ describe('hornets', () => {
     throwNests(world);
     expect(world.swarms).toHaveLength(2);
     step(world, 60);
-    expect(lost(world)[0]).toBeCloseTo(20 + 28);
+    expect(lost(world)[0]).toBeCloseTo(2 * damage + swarm.harmPerSecond);
   });
 
   it('of a queen fly after the nearest dino', () => {
@@ -79,7 +85,7 @@ describe('hornets', () => {
   });
 
   it('pay for the dinos they defeat, and leave when the wave is over', () => {
-    const world = fight(hornetNest, AT, [5], { ...raptor, health: 20 });
+    const world = fight(hornetNest, AT, [5], { ...raptor, health: damage + 10 });
     throwNests(world);
     const { money } = world;
     const { id } = world.swarms[0]?.tower ?? {};

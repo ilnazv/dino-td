@@ -393,8 +393,15 @@ They show whether one kind of tower wins alone, and how much money is to spare: 
 spending only a share of the money earned, from 50% up. The report gives the smallest share that still wins, and,
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
+`npm run balance -- branches` compares the branches of each tower instead, which takes some minutes. An expert plays
+every level several times, and may only upgrade one tower, along one branch. Dinos get more health step by step until
+the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
+cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
+with changed numbers.
+
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
-shows the results before and after. It takes any number of a dino, tower or upgrade, and `level.startingMoney`,
+shows the results before and after. It takes any number of a dino, tower or upgrade, such as
+`frogRider.poison.seconds=5` for a part of an attack, and `level.startingMoney`,
 `level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
 the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, also its reward, which otherwise
 differs between levels.

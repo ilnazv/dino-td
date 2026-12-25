@@ -38,19 +38,19 @@ const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
-  cost: 90,
+  cost: 75,
   range: 2.5,
-  attack: { kind: 'direct', damage: 12, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 14, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
   id: 'huntingPair',
   name: 'Hunting pair',
   description: 'A second hunter joins, and each one picks another dino. Good against swarms.',
-  cost: 50,
+  cost: 40,
   range: 2.5,
   branch: { name: 'Hunting party', goodAgainst: ['raptor', 'compy'] },
-  attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
+  attack: { kind: 'direct', damage: 12, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
@@ -58,7 +58,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 110,
+  cost: 100,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -73,7 +73,7 @@ const poisonSpears = {
   id: 'poisonSpears',
   name: 'Poison spears',
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
-  cost: 60,
+  cost: 50,
   range: 2.5,
   branch: { name: 'Poison frogs', goodAgainst: ['raptor', 'triceratops'] },
   attack: {
@@ -104,7 +104,7 @@ const quakeTrebuchet = {
   range: 4.5,
   attack: {
     kind: 'lobbed',
-    damage: 80,
+    damage: 75,
     shotsPerSecond: 0.42,
     splashRadius: 1.6,
     flightTime: 0.6,
@@ -127,11 +127,11 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms throw nets at two places, one at the front and one further back.',
-  cost: 130,
+  cost: 110,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 30,
+    damage: 32,
     shotsPerSecond: 0.6,
     splashRadius: 1.5,
     flightTime: 0.5,
@@ -143,10 +143,10 @@ const stoneNet = {
   id: 'stoneNet',
   name: 'Net of stones',
   description: 'The net opens in the air, and stones rain over a wide area. Good against swarms.',
-  cost: 70,
+  cost: 75,
   range: 3.5,
   branch: { name: 'Stone rain', goodAgainst: ['compy'] },
-  attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.5, flightTime: 0.5 },
+  attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.4, flightTime: 0.5 },
   upgrades: [rockslide],
 } as const satisfies TowerDef;
 
@@ -154,15 +154,15 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 140,
+  cost: 120,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 15,
+    damage: 25,
     shotsPerSecond: 0.5,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 40, radius: 1.3, seconds: 4, chases: 2.6 },
+    swarm: { sting: 10, harmPerSecond: 50, radius: 1.3, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
@@ -170,16 +170,16 @@ const hornetNest = {
   id: 'hornetNest',
   name: 'Hornet nest',
   description: 'Its hornets sting whoever runs through them. Armor stops most stings.',
-  cost: 80,
+  cost: 75,
   range: 3.5,
   branch: { name: 'Hornets', goodAgainst: ['raptor'] },
   attack: {
     kind: 'lobbed',
-    damage: 10,
+    damage: 14,
     shotsPerSecond: 0.5,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 28, radius: 1.2, seconds: 3 },
+    swarm: { sting: 10, harmPerSecond: 32, radius: 1.2, seconds: 3 },
   },
   upgrades: [queensPalm],
 } as const satisfies TowerDef;
@@ -198,11 +198,11 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 100,
+  cost: 85,
   range: 2.7,
   attack: {
     kind: 'slow',
-    slowPercent: 55,
+    slowPercent: 60,
     lingers: 1,
     holds: { seconds: 1, everySeconds: 4, delay: 0.8 },
   },
@@ -212,10 +212,10 @@ const tarPool = {
   id: 'tarPool',
   name: 'Tar pool',
   description: 'Puddles of tar reach further, and stick to dinos that have left them.',
-  cost: 50,
+  cost: 55,
   range: 2.4,
   branch: { name: 'Deep tar', goodAgainst: ['raptor'] },
-  attack: { kind: 'slow', slowPercent: 50, lingers: 1 },
+  attack: { kind: 'slow', slowPercent: 55, lingers: 1 },
   upgrades: [tarIdol],
 } as const satisfies TowerDef;
 
@@ -223,19 +223,19 @@ const volcano = {
   id: 'volcano',
   name: 'Volcano',
   description: 'Lava wells up all around it, and burns every dino there even through armor.',
-  cost: 130,
+  cost: 120,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, burns: 16 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 21 },
 } as const satisfies TowerDef;
 
 const boilingLava = {
   id: 'boilingLava',
   name: 'Boiling lava',
   description: 'Slows like tar, and burns every dino in range at once, even through armor.',
-  cost: 70,
+  cost: 65,
   range: 2,
   branch: { name: 'Lava', goodAgainst: ['compy'] },
-  attack: { kind: 'slow', slowPercent: 40, burns: 8 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 12 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
 
@@ -243,19 +243,19 @@ const witchDoctor = {
   id: 'witchDoctor',
   name: 'Witch doctor',
   description: 'Dances until armor falls off, and all towers do more harm to dinos in the brew.',
-  cost: 110,
+  cost: 100,
   range: 2.3,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 25 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 50 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {
   id: 'bitterBrew',
   name: 'Bitter brew',
   description: 'Slows like tar and halves armor, so other towers do more to triceratops.',
-  cost: 60,
+  cost: 50,
   range: 2,
   branch: { name: "Witch's brew", goodAgainst: ['triceratops'] },
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 50, harmPercent: 0 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 50, harmPercent: 25 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;
 

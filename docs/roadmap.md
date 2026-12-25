@@ -106,12 +106,6 @@ and other numbers are in [game-design.md](game-design.md).
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U11. Balance towers and upgrades
-
-- [ ] Every branch is the best choice on at least one level, and none is best on all five.
-- [ ] One kind of tower without upgrades still loses everywhere.
-- [ ] No upgrade is so good that new towers are never worth it, nor the other way round.
-
 ### U12. Balance levels and waves
 
 - [ ] All four players are within 15 points of their targets on all five levels.
