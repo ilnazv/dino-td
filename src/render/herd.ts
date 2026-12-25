@@ -9,6 +9,7 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
+import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 
 /** Sums of small numbers are not exact. */
@@ -26,6 +27,8 @@ interface Dino {
   health: number;
   /** Seconds since that last happened. */
   sinceHit: number;
+  /** Whether tar held it in the previous frame. */
+  held: boolean;
   /** The part of the next bit of fumes that is due. */
   fumes: number;
 }
@@ -85,6 +88,8 @@ export class Herd {
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       if (enemy.poison) dino.fumes = this.fumes.rise(body.model.position, dino.fumes, seconds);
+      if (enemy.held > 0 && !dino.held) this.hold(dino);
+      dino.held = enemy.held > 0;
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
@@ -130,11 +135,19 @@ export class Herd {
       distance: 0,
       health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
+      held: false,
       fumes: 0,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
     return dino;
+  }
+
+  /** Shows tar holding on to its feet for as long as that lasts. */
+  private hold({ enemy, body }: Dino): void {
+    const { halfWidth, scale } = body.look;
+    const isHeld = () => enemy.held > 0 && this.dinos.has(enemy.id);
+    this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
   }
 
   private place({ enemy, body, dripper, distance }: Dino): void {

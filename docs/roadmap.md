@@ -91,16 +91,16 @@ and other numbers are in [game-design.md](game-design.md).
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
 - Big boulders grow into a Quake trebuchet, which cracks the ground and throws dinos back
 - Catapults can also throw a Hornet nest, whose hornets sting for a while, and as a Queen's palm chase dinos
+- Tar sprayers grow into a Tar pool, which sticks to dinos, and a Tar idol, which holds them for a moment
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U8 to U10. The other branches
+### U9 and U10. The other branches
 
 One pull request each, with its looks, animation, rule and unit tests.
 
-- [ ] U8. Deep tar: slows after leaving, and holds dinos.
 - [ ] U9. Lava: harms everyone in range.
 - [ ] U10. Witch's brew: takes armor away.
 

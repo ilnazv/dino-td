@@ -1,4 +1,4 @@
-import { InstancedMesh, Matrix4, Vector3 } from 'three';
+import { Group, InstancedMesh, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { tarSprayer } from '../../src/data/towers';
 import { DinoModel } from '../../src/render/dino';
@@ -75,8 +75,11 @@ describe('a tar sprayer', () => {
       let most = 0;
       for (let i = 0; i < 60; i++) {
         tower.update(null, FRAME, inRange);
-        for (const { rotation } of tower.model.children)
-          most = Math.max(most, Math.abs(rotation.x), Math.abs(rotation.z));
+        // The pot is the only group that tilts. Single meshes, such as logs, may lean by themselves.
+        tower.model.traverse((part) => {
+          if (part instanceof Group)
+            most = Math.max(most, Math.abs(part.rotation.x), Math.abs(part.rotation.z));
+        });
       }
       return most;
     };

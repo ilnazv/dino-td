@@ -1,6 +1,6 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { LevelDef, Line, Poison, Swarm, Vec2 } from './types';
+import type { Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
 import {
   type ActiveSwarm,
   createWorld,
@@ -30,6 +30,9 @@ type SavedEnemy = Saved<
     readonly health: number;
     readonly suffered: number;
     readonly thrownBack: number;
+    readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
+    readonly held: number;
+    readonly holdable: number;
     readonly poison: {
       readonly poison: Poison;
       readonly tower: { readonly id: number; readonly def: string };
@@ -68,6 +71,7 @@ type SavedShot = Saved<
     readonly ignoresArmor: boolean;
     readonly throwsBack: number;
     readonly swarm: Swarm | null;
+    readonly holds: Hold | null;
     readonly poison: Poison | null;
     readonly age: number;
     readonly duration: number;
@@ -117,8 +121,9 @@ export function saveWorld(world: World): SavedWorld {
     level: level.id,
     rng: { ...state.rng },
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
-    enemies: state.enemies.map(({ poison, ...enemy }) => ({
+    enemies: state.enemies.map(({ poison, tar, ...enemy }) => ({
       ...enemy,
+      tar: tar && { ...tar },
       def: enemy.def.id,
       poison: poison && {
         ...poison,
@@ -160,8 +165,9 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     level,
     rng: { ...saved.rng },
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
-    enemies: saved.enemies.map(({ poison, ...enemy }) => ({
+    enemies: saved.enemies.map(({ poison, tar, ...enemy }) => ({
       ...enemy,
+      tar: tar && { ...tar },
       def: enemyDef(enemy.def),
       poison: poison && {
         ...poison,

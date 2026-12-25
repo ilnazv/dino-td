@@ -87,6 +87,8 @@ tower has one attack with its own numbers.
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
   `moveSwarms` lets it chase and sting, which is harm over time too, and `src/render/swarms.ts` draws it.
+- A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
+  a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
@@ -230,7 +232,8 @@ tower motion run on the view's own clock, which stops only when the game is paus
 wave ends and steps stop. A spear leaves the hunter's hand a moment after the simulation fires, and still arrives
 on time. It follows its target as it flies, and flies to where that last was if it is gone. A stone lands where
 its target was, just as the simulation does its damage. A tar sprayer has no shots: it sprays while the
-simulation finds it a target.
+simulation finds it a target. `Sprayer` in `sprayer.ts` does that for any `SprayPlan`, which says what it looks like
+and what it sprays.
 
 `src/render/herd.ts` draws the dinos. Whenever one's health drops, it flinches. When the world drops one, it
 goes down if it has no health left: `DefeatShow` in `src/render/defeat.ts` plays one of the three defeats of

@@ -10,7 +10,7 @@ import { frogRiderLook, poisonSpearsLook } from './poisonFrogs';
 import { quakeTrebuchetLook } from './quakeTrebuchet';
 import { spearLook } from './spear';
 import { rockslideLook, stoneNetLook } from './stoneNet';
-import { tarLook } from './tar';
+import { tarIdolLook, tarLook, tarPoolLook } from './tar';
 
 export { placeholderTower };
 
@@ -30,6 +30,8 @@ const looks: ReadonlyMap<string, TowerLook> = new Map([
   ['poisonSpears', poisonSpearsLook],
   ['frogRider', frogRiderLook],
   ['tar', tarLook],
+  ['tarPool', tarPoolLook],
+  ['tarIdol', tarIdolLook],
 ]);
 
 export function towerLook(id: string): TowerLook {
