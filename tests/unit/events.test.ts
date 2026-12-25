@@ -174,6 +174,7 @@ describe('events', () => {
       build(spearThrower, { x: 5, y: 4 }),
       build(catapult, { x: 7, y: 4 }),
       build(catapult, { x: 6, y: 5 }),
+      build(spearThrower, { x: 8, y: 4 }),
     ];
     let spent = 0;
 
@@ -192,6 +193,7 @@ describe('events', () => {
       for (const enemy of world.enemies) health.set(enemy.id, enemy.health);
     }
 
+    expect(world.status).toBe('won');
     const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
     const defeated = ofType(events, 'dinoDefeated');
     const escaped = ofType(events, 'dinoEscaped');

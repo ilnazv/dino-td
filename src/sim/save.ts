@@ -1,6 +1,6 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
+import type { Brew, EnemyDef, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
 import {
   type ActiveSwarm,
   type Crew,
@@ -19,14 +19,21 @@ import {
  */
 type Saved<Running, Shape extends Record<keyof Running, unknown>> = Shape;
 
+/** A dino's definition. One of the same kind can differ from wave to wave, such as in health. */
+interface SavedDino {
+  readonly id: string;
+  /** The first of the level's waves in which it comes like this, from 0. */
+  readonly wave: number;
+}
+
 /** Definitions are saved by their ids. */
-type SavedSpawn = Saved<Spawn, { readonly def: string; readonly step: number }>;
+type SavedSpawn = Saved<Spawn, { readonly def: SavedDino; readonly step: number }>;
 
 type SavedEnemy = Saved<
   Enemy,
   {
     readonly id: number;
-    readonly def: string;
+    readonly def: SavedDino;
     readonly speed: number;
     readonly slowPercent: number;
     readonly health: number;
@@ -140,11 +147,11 @@ export function saveWorld(world: World): SavedWorld {
     rng: { ...state.rng },
     crew: state.crew && { ...state.crew },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
-    spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
+    spawns: state.spawns.map((spawn) => ({ ...spawn, def: savedDino(level, spawn.def) })),
     enemies: state.enemies.map(({ poison, tar, ...enemy }) => ({
       ...enemy,
       tar: tar && { ...tar },
-      def: enemy.def.id,
+      def: savedDino(level, enemy.def),
       poison: poison && {
         ...poison,
         tower: { id: poison.tower.id, def: poison.tower.def.id },
@@ -157,6 +164,10 @@ export function saveWorld(world: World): SavedWorld {
       tower: { id: swarm.tower.id, def: swarm.tower.def.id },
     })),
   };
+}
+
+function savedDino({ waves }: LevelDef, def: EnemyDef): SavedDino {
+  return { id: def.id, wave: waves.findIndex((wave) => wave.some(({ enemy }) => enemy === def)) };
 }
 
 /** Looks up the definitions that a saved game names. */
@@ -173,10 +184,8 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
   if (saved.level !== level.id) {
     throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
   }
-  const enemyDef = finder(
-    'dino',
-    level.waves.flat().map((group) => group.enemy),
-  );
+  const enemyDef = ({ id, wave }: SavedDino) =>
+    finder('dino', level.waves[wave]?.map((group) => group.enemy) ?? [])(id);
   const obstacleDef = finder(
     'object',
     (level.map.obstacles ?? []).map(({ def }) => def),

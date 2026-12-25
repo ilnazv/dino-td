@@ -121,8 +121,8 @@ stands will need the model told. The Playground has no world and reads definitio
 ## Copying a game
 
 A world is plain data apart from the definitions it points to, down to how far its random numbers have got.
-`src/sim/save.ts` turns it into a `SavedWorld` that survives JSON: definitions are named by their ids, and
-what the level can work out again is left out. `loadWorld` rebuilds the world on the same level, and the copy
+`src/sim/save.ts` turns it into a `SavedWorld` that survives JSON: definitions are named by their ids, those of
+dinos also by a wave they come in, as later waves can bring tougher ones, and what the level can work out again is left out. `loadWorld` rebuilds the world on the same level, and the copy
 plays on exactly like the original. The saved shapes must list every field of the running ones, so a new field
 is a type error there until it is saved too.
 
@@ -398,8 +398,8 @@ spending only a share of the money earned, from 50% up. The report gives the sma
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- branches` compares the branches of each tower instead, which takes some minutes. An expert plays
-every level several times, and may only upgrade one tower, along one branch. Dinos get more health step by step until
-the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
+every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health
+and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
 cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers.
 
@@ -408,10 +408,13 @@ shows the results before and after. It takes any number of a dino, tower or upgr
 `frogRider.poison.seconds=5` for a part of an attack, and `level.startingMoney`,
 `level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
 the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, also its reward, which otherwise
-differs between levels.
+differs between levels. Its health is that of the first wave with one, and tougher ones in later waves stay as much
+tougher.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
-experienced player loses most games, or a casual one cannot win. The targets are not tested. It also fails if any mix wins with too small a share of the money;
+experienced player loses most games, or a casual one cannot win a level that is meant for them. It fails too if the
+first four waves need upgrades, or a level for skilled players can be won without any. The targets are not tested.
+It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 
 ## Tunes

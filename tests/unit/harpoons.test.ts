@@ -10,6 +10,8 @@ import { fight } from './helpers/fight';
 
 const [harpooner] = spearThrower.upgrades;
 const [boneBallista] = harpooner.upgrades;
+const HARPOON = harpooner.attack.damage;
+const BONE = boneBallista.attack.damage;
 const { health, armor } = triceratops;
 
 /** The health that each dino loses to the first shot. */
@@ -24,7 +26,7 @@ describe('harpoons', () => {
     const at = { x: 7, y: 0 };
     expect(armor).toBeGreaterThan(0);
     expect(firstShot(fight(spearThrower, at, [5]))).toEqual([spearThrower.attack.damage - armor]);
-    expect(firstShot(fight(harpooner, at, [5]))).toEqual([30]);
+    expect(firstShot(fight(harpooner, at, [5]))).toEqual([HARPOON]);
   });
 
   it('are not thrown at a dino that those in the air defeat', () => {
@@ -36,9 +38,9 @@ describe('harpoons', () => {
 
   it('of a ballista go through up to three dinos in a line', () => {
     const at = { x: 7, y: 0 };
-    expect(firstShot(fight(boneBallista, at, [5.8, 5, 4.2, 3.4]))).toEqual([70, 70, 70, 0]);
+    expect(firstShot(fight(boneBallista, at, [5.8, 5, 4.2, 3.4]))).toEqual([BONE, BONE, BONE, 0]);
     // The harpooner's stop at the first.
-    expect(firstShot(fight(harpooner, at, [5.8, 5]))).toEqual([30, 0]);
+    expect(firstShot(fight(harpooner, at, [5.8, 5]))).toEqual([HARPOON, 0]);
   });
 
   it('reach others behind the range, but not past the end of the line', () => {
@@ -46,19 +48,19 @@ describe('harpoons', () => {
     const { length } = attack.line;
     expect(length).toBeGreaterThan(range);
     const beyond = [4, 7 - length + 0.1, 7 - length - 0.1];
-    expect(firstShot(fight(boneBallista, { x: 7, y: 0 }, beyond))).toEqual([70, 70, 0]);
+    expect(firstShot(fight(boneBallista, { x: 7, y: 0 }, beyond))).toEqual([BONE, BONE, 0]);
   });
 
   it('miss dinos beside the line and behind the tower', () => {
     // The path goes down on x = 6. The target is on (6, 5), the others on (6, 4), (6, 3) and (6, 2).
     const world = fight(boneBallista, { x: 7, y: 4 }, [11, 10, 9, 8]);
-    expect(firstShot(world)).toEqual([70, 0, 0, 0]);
+    expect(firstShot(world)).toEqual([BONE, 0, 0, 0]);
   });
 
   it('always hit the target, even behind three others', () => {
     // Around the corner from (3, 1), all four are in a line. The first one is the target, and furthest away.
     const world = fight(boneBallista, { x: 3, y: 1 }, [6.3, 5.7, 5.5, 5.3]);
-    expect(firstShot(world)).toEqual([70, 0, 70, 70]);
+    expect(firstShot(world)).toEqual([BONE, 0, BONE, BONE]);
   });
 });
 
