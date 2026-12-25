@@ -1,36 +1,45 @@
-import { Vector3 } from 'three';
-import { Motes } from './motes';
+import { Group, Vector3 } from 'three';
+import { fireMotes, Motes } from './motes';
 
-/** Fumes per second that rise from a poisoned dino. */
-const RATE = 12;
 const BURST = 34;
 
-/** What rises from poisoned dinos, and bursts out of them when their poison spreads. */
+/** What rises from dinos that suffer from something, and bursts out of them when their poison spreads. */
 export class Fumes {
-  private readonly motes = new Motes({
+  readonly model = new Group();
+  private readonly poison = new Motes({
     colors: [0xc8ff7a, 0x6fcf2f, 0x3f8f1f],
     size: 0.055,
     life: 0.6,
   });
-  readonly model = this.motes.model;
+  private readonly fire = new Motes(fireMotes);
+  /** How many rise in a second, from where and how fast. */
+  private readonly kinds = {
+    poison: { motes: this.poison, rate: 12, height: 0.35, spread: 0.2, speed: 0.7 },
+    fire: { motes: this.fire, rate: 18, height: 0.12, spread: 0.22, speed: 1 },
+  };
+
+  constructor() {
+    this.model.add(this.poison.model, this.fire.model);
+  }
 
   /** `due` is what the dino has left over from the frame before. Returns what is left over now. */
-  rise({ x, z }: Vector3, due: number, seconds: number): number {
-    let left = due + RATE * seconds;
-    for (; left >= 1; left--) this.motes.rise(new Vector3(x, 0.35, z), 0.2, 0.7);
+  rise(kind: 'poison' | 'fire', { x, z }: Vector3, due: number, seconds: number): number {
+    const { motes, rate, height, spread, speed } = this.kinds[kind];
+    let left = due + rate * seconds;
+    for (; left >= 1; left--) motes.rise(new Vector3(x, height, z), spread, speed);
     return left;
   }
 
   /** Shows poison reaching everyone within `radius` tiles. */
   burst({ x, z }: Vector3, radius: number): void {
-    this.motes.burst(new Vector3(x, 0.3, z), BURST, radius);
+    this.poison.burst(new Vector3(x, 0.3, z), BURST, radius);
   }
 
   update(seconds: number): void {
-    this.motes.update(seconds);
+    for (const { motes } of Object.values(this.kinds)) motes.update(seconds);
   }
 
   clear(): void {
-    this.motes.clear();
+    for (const { motes } of Object.values(this.kinds)) motes.clear();
   }
 }

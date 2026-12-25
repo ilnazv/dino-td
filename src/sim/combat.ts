@@ -2,7 +2,7 @@ import type { GameEvent } from './events';
 import { pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { DirectAttack, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import type { DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
 import type { ActiveSwarm, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
@@ -30,6 +30,10 @@ export function ageShots(world: World, events: GameEvent[]): void {
 
 /** Does a shot's damage to everyone it hits. */
 function land(world: World, shot: Shot, events: GameEvent[]): void {
+  if (shot.holds) {
+    for (const enemy of hitBy(world, shot)) hold(enemy, shot.holds);
+    return;
+  }
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
   const { swarm, to, towerId, def } = shot;
   if (!swarm) return;
@@ -89,7 +93,8 @@ export function fireTowers(world: World, events: GameEvent[]): void {
         break;
       }
       case 'slow':
-        // Never fires: it slows enemies as they move.
+        // It slows enemies as they move.
+        if (attack.holds) stamp(world, tower, attack.holds, events);
         break;
       default:
         // A new kind of attack does not compile until it has a case above.
@@ -99,9 +104,50 @@ export function fireTowers(world: World, events: GameEvent[]): void {
   world.enemies = world.enemies.filter((enemy) => enemy.health > 0);
 }
 
+/** Begins to hold everyone in range, if the tower is ready and finds one. */
+function stamp(world: World, tower: Tower, holds: Hold, events: GameEvent[]): void {
+  if (tower.cooldown > 0) tower.cooldown--;
+  if (tower.cooldown > 0) return;
+  const target = findTarget(world, tower);
+  if (!target) return;
+  tower.cooldown = toSteps(holds.everySeconds);
+  const shot: Shot = {
+    id: world.nextShotId++,
+    def: tower.def,
+    towerId: tower.id,
+    thrower: 0,
+    from: tower.tile,
+    to: tower.tile,
+    targetId: target.id,
+    damage: 0,
+    ...plain,
+    splashRadius: towerStats(world, tower).range,
+    holds,
+    ignoresArmor: false,
+    age: 0,
+    duration: toSteps(holds.delay),
+  };
+  world.shots.push(shot);
+  events.push({ type: 'shotFired', shot: { ...shot } });
+}
+
+/** Does nothing to an enemy that was held a short while ago, or many towers could hold it forever. */
+function hold(enemy: Enemy, { seconds, everySeconds }: Hold): void {
+  if (enemy.holdable > 0) return;
+  enemy.held = toSteps(seconds);
+  enemy.holdable = toSteps(everySeconds);
+}
+
 /** What only some shots do. */
-type Special = Pick<Shot, 'splashRadius' | 'line' | 'poison' | 'throwsBack' | 'swarm'>;
-const plain: Special = { splashRadius: null, line: null, poison: null, throwsBack: 0, swarm: null };
+type Special = Pick<Shot, 'splashRadius' | 'line' | 'poison' | 'throwsBack' | 'swarm' | 'holds'>;
+const plain: Special = {
+  splashRadius: null,
+  line: null,
+  poison: null,
+  throwsBack: 0,
+  swarm: null,
+  holds: null,
+};
 
 /** Fires at an enemy, if the tower is ready and finds one. Nothing happens to it until the shot lands. */
 function shoot(
@@ -244,6 +290,27 @@ function suffer(
   enemy.health -= harm;
   enemy.suffered += harm;
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
+}
+
+/** Lets lava harm every enemy in its range. */
+export function burnEnemies(world: World, events: GameEvent[]): void {
+  const burning = world.towers.flatMap((tower) => {
+    const { attack, range } = towerStats(world, tower);
+    return attack.kind === 'slow' && attack.burns ? [{ tower, range, harm: attack.burns }] : [];
+  });
+  for (const enemy of world.enemies) {
+    enemy.burning = 0;
+    if (burning.length === 0 || enemy.health <= 0 || !isOnMap(enemy)) continue;
+    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    let source: Source | null = null;
+    for (const { tower, range, harm } of burning) {
+      if (harm <= enemy.burning) continue;
+      if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
+      enemy.burning = harm;
+      source = tower;
+    }
+    if (source) suffer(world, enemy, enemy.burning, source, events);
+  }
 }
 
 /** Lets swarms fly on, and sting everyone near them. */

@@ -1,4 +1,4 @@
-import { ageShots, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
+import { ageShots, burnEnemies, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
@@ -7,6 +7,7 @@ import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
   EnemyDef,
+  Hold,
   LevelDef,
   Line,
   PlacedObstacle,
@@ -27,18 +28,31 @@ export interface Enemy {
   readonly def: EnemyDef;
   /** Tiles per second when nothing slows it. */
   readonly speed: number;
-  /** Speed lost to tar in the latest step, in percent. */
+  /** Speed lost to tar in the latest step, in percent. All of it while the dino is held. */
   slowPercent: number;
   health: number;
   /** Health lost so far to harm over time, such as poison, and not to hits. */
   suffered: number;
   poison: ActivePoison | null;
+  /** Health it lost to lava in the latest step, per second. */
+  burning: number;
+  /** Tar that sticks to it after it has left. */
+  tar: StickingTar | null;
+  /** Steps that it is still held in place. */
+  held: number;
+  /** Steps until it can be held again. */
+  holdable: number;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
+}
+
+export interface StickingTar {
+  readonly slowPercent: number;
+  stepsLeft: number;
 }
 
 /** A swarm that is on the map. */
@@ -100,6 +114,8 @@ export interface Shot {
   readonly throwsBack: number;
   /** What it leaves behind. */
   readonly swarm: Swarm | null;
+  /** Holds those it hits, and does nothing else to them. */
+  readonly holds: Hold | null;
   readonly poison: Poison | null;
   /** Steps since it was fired. */
   age: number;
@@ -306,6 +322,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   moveEnemies(world);
   removeEscaped(world, events);
   sufferPoison(world, events);
+  burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
@@ -407,6 +424,10 @@ function spawnDueEnemies(world: World): void {
       health,
       suffered: 0,
       poison: null,
+      burning: 0,
+      tar: null,
+      held: 0,
+      holdable: 0,
       thrownBack: 0,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
@@ -417,7 +438,10 @@ function spawnDueEnemies(world: World): void {
 function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
-    enemy.slowPercent = strongestSlow(world, enemy);
+    const slowPercent = strongestSlow(world, enemy);
+    enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
+    if (enemy.held > 0) enemy.held--;
+    if (enemy.holdable > 0) enemy.holdable--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
       enemy.thrownBack -= back;
@@ -428,14 +452,25 @@ function moveEnemies(world: World): void {
   }
 }
 
+/** Also covers the enemy in tar that sticks to it, or lets that wear off. */
 function strongestSlow(world: World, enemy: Enemy): number {
   if (!isOnMap(enemy)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
+  let sticks: StickingTar | null = null;
   for (const tower of world.towers) {
     const { attack, range } = towerStats(world, tower);
     if (attack.kind !== 'slow' || Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
-    strongest = Math.max(strongest, attack.slowPercent);
+    const { slowPercent, lingers = 0 } = attack;
+    strongest = Math.max(strongest, slowPercent);
+    if (lingers > 0 && slowPercent > (sticks?.slowPercent ?? 0))
+      sticks = { slowPercent, stepsLeft: toSteps(lingers) };
+  }
+  if (sticks && sticks.slowPercent >= (enemy.tar?.slowPercent ?? 0)) {
+    enemy.tar = sticks;
+  } else if (enemy.tar) {
+    strongest = Math.max(strongest, enemy.tar.slowPercent);
+    if (--enemy.tar.stepsLeft === 0) enemy.tar = null;
   }
   return strongest;
 }

@@ -117,6 +117,7 @@ describe('shots', () => {
         poison: null,
         throwsBack: 0,
         swarm: null,
+        holds: null,
         age: 0,
         duration: 9,
       },

@@ -116,6 +116,21 @@ export interface SlowAttack {
   readonly kind: 'slow';
   /** Speed taken away, in whole percent. Slows do not add up: the strongest one applies. */
   readonly slowPercent: number;
+  /** Seconds that it still slows a dino that has left. */
+  readonly lingers?: number;
+  /** Harm per second to all dinos in range, whatever their armor. It does not add up: the strongest one applies. */
+  readonly burns?: number;
+  /** Also holds all dinos in range again and again. */
+  readonly holds?: Hold;
+}
+
+/** Keeps dinos where they are for a moment. */
+export interface Hold {
+  readonly seconds: number;
+  /** From one time to the next. A dino that was held cannot be held again before that, also not by another tower. */
+  readonly everySeconds: number;
+  /** Seconds from when the tower begins until the dinos are held. */
+  readonly delay: number;
 }
 
 /** What a tower does to enemies. Each kind is named after what it does, so towers can share one. */

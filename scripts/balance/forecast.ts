@@ -1,5 +1,5 @@
 import { stingHarm } from '../../src/sim/combat';
-import { dinoStats, towerStats } from '../../src/sim/stats';
+import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
 import type { EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import type { WorldView } from '../../src/sim/worldView';
 import { covers, type Placed, SAMPLE_GAP, samplePath } from './tiles';
@@ -14,18 +14,11 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     const stats = towerStats(world, { def });
     return { stats, covered: path.map((point) => covers(stats, tile, point)) };
   });
-  const slowed = path.map((_, i) =>
-    Math.max(
-      0,
-      ...placed.map(({ stats: { attack }, covered }) =>
-        attack.kind === 'slow' && covered[i] ? attack.slowPercent : 0,
-      ),
-    ),
-  );
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
-    let harm = 0;
+    const slowed = slowsAlong(placed, dino.speed);
+    let harm = group.count * burnsAlong(placed, slowed, dino.speed);
     for (const { stats, covered } of placed) {
       const { attack } = stats;
       if (attack.kind === 'slow') continue;
@@ -68,6 +61,46 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }
   return total;
+}
+
+/** How much slower a dino walks at each point of the path, in percent. */
+function slowsAlong(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  speed: number,
+): readonly number[] {
+  const slows = (placed[0]?.covered ?? []).map(() => 0);
+  for (const { stats, covered } of placed) {
+    const { attack } = stats;
+    if (attack.kind !== 'slow') continue;
+    const { slowPercent, lingers = 0, holds } = attack;
+    const held = holds ? holds.seconds / holds.everySeconds : 0;
+    const inRange = 100 - (100 - slowPercent) * (1 - held);
+    // Tar still sticks to it for some steps along the path.
+    const after = (lingers * speed * (1 - slowPercent / 100)) / SAMPLE_GAP;
+    let since = Number.POSITIVE_INFINITY;
+    covered.forEach((isIn, i) => {
+      since = isIn ? 0 : since + 1;
+      const slow = isIn ? inRange : since <= after ? slowPercent : 0;
+      slows[i] = Math.max(slows[i] ?? 0, slow);
+    });
+  }
+  return slows;
+}
+
+/** How much health lava takes from one dino on its way along the path. */
+function burnsAlong(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  slowed: readonly number[],
+  speed: number,
+): number {
+  let harm = 0;
+  slowed.forEach((slow, i) => {
+    const burns = placed.map(({ stats: { attack }, covered }) =>
+      attack.kind === 'slow' && covered[i] ? (attack.burns ?? 0) : 0,
+    );
+    harm += (Math.max(0, ...burns) * SAMPLE_GAP) / (speed * (1 - slow / 100));
+  });
+  return harm;
 }
 
 /** How many dinos of a group a swarm stings at a time, given how many the nest hits. */

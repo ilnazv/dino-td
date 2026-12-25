@@ -16,8 +16,17 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     { name: 'Cost', value: cost },
     { name: 'Range', value: range, unit: 'tiles' },
   ];
-  if (attack.kind === 'slow')
-    return [...facts, { name: 'Slows by', value: attack.slowPercent, unit: '%' }];
+  if (attack.kind === 'slow') {
+    const { slowPercent, burns = 0, lingers = 0, holds } = attack;
+    return [
+      ...facts,
+      { name: 'Slows by', value: slowPercent, unit: '%' },
+      { name: 'Burns per second', value: burns, usual: 0 },
+      { name: 'Sticks to dinos for', value: lingers, unit: 'seconds', usual: 0 },
+      { name: 'Holds dinos for', value: holds?.seconds ?? 0, unit: 'seconds', usual: 0 },
+      { name: 'Holds them every', value: holds?.everySeconds ?? 0, unit: 'seconds', usual: 0 },
+    ];
+  }
   const { throwers = 1 } = attack;
   facts.push(
     { name: 'Throwers', value: throwers, usual: 1 },

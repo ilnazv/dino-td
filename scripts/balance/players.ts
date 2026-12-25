@@ -288,7 +288,7 @@ function waveAtHand(world: World): WaveDef {
 }
 
 const attackersOf = (towers: readonly TowerDef[]) =>
-  towers.filter(({ attack }) => attack.kind !== 'slow');
+  towers.filter(({ attack }) => attack.kind !== 'slow' || attack.burns);
 
 /** Dinos that got through, as if they came again one by one. */
 function groupsOf(dinos: readonly EnemyDef[]): WaveDef {

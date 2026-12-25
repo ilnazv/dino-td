@@ -194,6 +194,51 @@ export const catapult = {
   upgrades: [bigBoulder, stoneNet, hornetNest],
 } as const satisfies TowerDef;
 
+const tarIdol = {
+  id: 'tarIdol',
+  name: 'Tar idol',
+  description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
+  cost: 100,
+  range: 2.7,
+  attack: {
+    kind: 'slow',
+    slowPercent: 55,
+    lingers: 1,
+    holds: { seconds: 1, everySeconds: 4, delay: 0.8 },
+  },
+} as const satisfies TowerDef;
+
+const tarPool = {
+  id: 'tarPool',
+  name: 'Tar pool',
+  description: 'Puddles of tar reach further, and stick to dinos that have left them.',
+  cost: 50,
+  range: 2.4,
+  branch: { name: 'Deep tar', goodAgainst: ['raptor'] },
+  attack: { kind: 'slow', slowPercent: 50, lingers: 1 },
+  upgrades: [tarIdol],
+} as const satisfies TowerDef;
+
+const volcano = {
+  id: 'volcano',
+  name: 'Volcano',
+  description: 'Lava wells up all around it, and burns every dino there even through armor.',
+  cost: 130,
+  range: 2.4,
+  attack: { kind: 'slow', slowPercent: 40, burns: 16 },
+} as const satisfies TowerDef;
+
+const boilingLava = {
+  id: 'boilingLava',
+  name: 'Boiling lava',
+  description: 'Slows like tar, and burns every dino in range at once, even through armor.',
+  cost: 70,
+  range: 2,
+  branch: { name: 'Lava', goodAgainst: ['compy'] },
+  attack: { kind: 'slow', slowPercent: 40, burns: 8 },
+  upgrades: [volcano],
+} as const satisfies TowerDef;
+
 export const tarSprayer = {
   id: 'tar',
   name: 'Tar sprayer',
@@ -201,6 +246,7 @@ export const tarSprayer = {
   cost: 75,
   range: 2,
   attack: { kind: 'slow', slowPercent: 40 },
+  upgrades: [tarPool, boilingLava],
 } as const satisfies TowerDef;
 
 /** Every tower that can be built. Each level lists the ones it offers, and each tower its upgrades. */
