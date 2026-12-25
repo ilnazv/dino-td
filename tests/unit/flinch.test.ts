@@ -101,7 +101,7 @@ describe('a dino hit by a spear', () => {
 
     step();
     step();
-    const share = 1 - once.attack.damage / raptor.health;
+    const share = 1 - (once.attack.damage - raptor.armor) / raptor.health;
     const hit = look();
     expect(hit.brightness).toBeGreaterThan(before.brightness);
     expect(hit.lean).toBeGreaterThan(0.03);

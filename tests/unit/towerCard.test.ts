@@ -6,14 +6,14 @@ import { compareTowers, towerFacts } from '../../src/ui/towerCard';
 describe('the description of a tower', () => {
   it('names the numbers that its kind of attack has', () => {
     expect(towerFacts({ ...spearThrower, range: 2.5 })).toEqual([
-      ['Cost', '50'],
+      ['Cost', String(spearThrower.cost)],
       ['Range', '2.5 tiles'],
       ['Damage', '11'],
       ['Shots per second', '2'],
     ]);
     expect(towerFacts(catapult)).toContainEqual(['Hits within', '1 tile']);
     expect(towerFacts(tarSprayer)).toEqual([
-      ['Cost', '75'],
+      ['Cost', String(tarSprayer.cost)],
       ['Range', '2 tiles'],
       ['Slows by', '40%'],
     ]);

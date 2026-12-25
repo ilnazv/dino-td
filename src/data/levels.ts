@@ -32,44 +32,44 @@ const tanks = (count: number, start = 0, interval = 0.75): EnemyGroup => ({
 /** Even closer together. */
 const herd = (count: number, start = 0): EnemyGroup => tanks(count, start, 0.6);
 
-/** Few dinos in the first waves, as players start with little money and build up from what the dinos pay. */
+/** Few dinos in the first waves, as players start with little money and build up from what the waves pay. */
 const valleyWaves: readonly WaveDef[] = [
   [compys(6)],
-  [compys(4), compys(3, 6)],
-  [raptors(3)],
-  [compys(8), raptors(1, 6)],
-  [raptors(4), compys(7, 6)],
-  [tanks(1), compys(8, 8)],
-  [tanks(1), raptors(6, 8)],
-  [compys(16), compys(12, 6), pack(5, 8)],
-  [herd(4), pack(7, 6)],
-  [herd(13), compys(26, 4), compys(22, 10), densePack(24, 13)],
+  [compys(5), compys(5, 6)],
+  [raptors(4)],
+  [compys(12), raptors(3, 6)],
+  [raptors(8), compys(13, 5)],
+  [tanks(3), compys(18, 7)],
+  [tanks(4), pack(10, 6)],
+  [compys(31), compys(23, 6), pack(16, 8), tanks(3, 10)],
+  [herd(9), pack(17, 6)],
+  [herd(13), compys(23, 4), compys(18, 10), densePack(23, 13)],
 ];
 
 const horseshoeWaves: readonly WaveDef[] = [
-  [compys(4)],
-  [compys(3), compys(3, 6)],
-  [raptors(2)],
-  [compys(5), raptors(1, 6)],
-  [raptors(3), compys(5, 6)],
-  [tanks(1), compys(8, 8)],
-  [raptors(5), compys(8, 6)],
-  [compys(15), compys(12, 5), pack(8, 8)],
-  [tanks(4), pack(9, 6)],
-  [herd(20), compys(26, 3), compys(22, 9), raptors(24, 12)],
+  [compys(6)],
+  [compys(5), compys(5, 6)],
+  [raptors(4)],
+  [compys(12), raptors(4, 6)],
+  [raptors(8), compys(14, 5)],
+  [tanks(3), compys(18, 6)],
+  [tanks(5), pack(11, 6)],
+  [compys(32), compys(24, 5), pack(18, 8), tanks(4, 10)],
+  [herd(13), pack(19, 6)],
+  [herd(19), compys(23, 3), compys(22, 9), raptors(24, 12)],
 ];
 
 const switchbackWaves: readonly WaveDef[] = [
-  [compys(4)],
-  [compys(4), compys(4, 6)],
-  [raptors(2)],
-  [compys(6), raptors(2, 6)],
-  [raptors(3), compys(6, 6)],
-  [tanks(1), compys(10, 8)],
-  [raptors(5), compys(8, 6)],
-  [compys(20), compys(14, 4), raptors(7, 8)],
-  [tanks(5), raptors(7, 5)],
-  [herd(26), compys(23, 3), compys(22, 9), raptors(28, 12)],
+  [compys(6)],
+  [compys(6), compys(6, 6)],
+  [raptors(4)],
+  [compys(14), raptors(4, 6)],
+  [raptors(8), compys(16, 5)],
+  [tanks(5), compys(20, 6)],
+  [tanks(7), pack(13, 6)],
+  [compys(32), compys(25, 4), pack(19, 8), tanks(5, 10)],
+  [herd(18), pack(22, 5)],
+  [herd(22), compys(22, 3), compys(20, 9), raptors(24, 12)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -123,7 +123,7 @@ function withEnemies(
 
 /**
  * The same waves, with this much money for defeating each kind of dino. Later levels bring far more
- * dinos, so at the first level's rewards their players would swim in money.
+ * dinos, which must not bring far more money.
  */
 function paying(
   pay: { readonly compy: number; readonly raptor: number; readonly triceratops: number },
@@ -167,8 +167,12 @@ export const valleyLevel: LevelDef = {
   id: 'valley',
   name: 'Valley',
   map: valley,
-  startingMoney: 300,
-  waves: paying({ compy: 6, raptor: 12, triceratops: 12 }, valleyWaves),
+  startingMoney: 200,
+  waveRewards: [50, 55, 65, 70, 75, 80, 90, 95, 100],
+  waves: paying(
+    { compy: 1, raptor: 2, triceratops: 3 },
+    tougher([1, 1, 1, 1, 1, 1, 1.1, 1.3, 1.4, 1.4], valleyWaves),
+  ),
 };
 
 export const horseshoeLevel: LevelDef = {
@@ -176,8 +180,12 @@ export const horseshoeLevel: LevelDef = {
   id: 'horseshoe',
   name: 'Horseshoe',
   map: horseshoe,
-  startingMoney: 275,
-  waves: paying({ compy: 6, raptor: 10, triceratops: 10 }, horseshoeWaves),
+  startingMoney: 200,
+  waveRewards: [60, 65, 70, 75, 80, 80, 85, 90, 95],
+  waves: paying(
+    { compy: 1, raptor: 2, triceratops: 3 },
+    tougher([1, 1, 1, 1, 1, 1, 1.1, 1.3, 1.4, 1.4], horseshoeWaves),
+  ),
 };
 
 export const switchbackLevel: LevelDef = {
@@ -185,10 +193,11 @@ export const switchbackLevel: LevelDef = {
   id: 'switchback',
   name: 'Switchback',
   map: switchback,
-  startingMoney: 250,
+  startingMoney: 180,
+  waveRewards: [60, 65, 65, 70, 70, 75, 75, 80, 80],
   waves: paying(
-    { compy: 6, raptor: 9, triceratops: 9 },
-    tougher([1, 1, 1, 1, 1, 1, 1, 1, 1, 1.15], switchbackWaves),
+    { compy: 1, raptor: 2, triceratops: 3 },
+    tougher([1, 1, 1, 1, 1, 1.1, 1.2, 1.4, 1.4, 1.5], switchbackWaves),
   ),
 };
 
@@ -197,10 +206,11 @@ export const crossingLevel: LevelDef = {
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
-  startingMoney: 175,
+  startingMoney: 180,
+  waveRewards: [50, 55, 60, 65, 70, 75, 80, 85, 90],
   waves: paying(
-    { compy: 2, raptor: 4, triceratops: 4 },
-    tougher([1, 1, 1, 1, 1.1, 1.4, 1.8, 2.1, 2.1, 2.7], crossingWaves),
+    { compy: 1, raptor: 2, triceratops: 2 },
+    tougher([1, 1, 1, 1, 1.1, 1.4, 1.8, 2.2, 2.4, 4.2], crossingWaves),
   ),
 };
 
@@ -209,10 +219,11 @@ export const spiralLevel: LevelDef = {
   id: 'spiral',
   name: 'Spiral',
   map: spiral,
-  startingMoney: 175,
+  startingMoney: 160,
+  waveRewards: [50, 60, 70, 75, 85, 95, 100, 110, 120],
   waves: paying(
-    { compy: 2, raptor: 4, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1, 1.1, 1.3, 1.5, 1.7, 2.5], spiralWaves),
+    { compy: 1, raptor: 2, triceratops: 2 },
+    tougher([1, 1, 1, 1, 1.1, 1.3, 1.7, 2.1, 2.6, 5], spiralWaves),
   ),
 };
 

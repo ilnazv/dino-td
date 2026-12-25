@@ -13,7 +13,7 @@ const FLIGHT_STEPS = 9;
 const DAMAGE = spearThrower.attack.damage;
 
 /** Stands still just inside the map. One spear does not defeat it. */
-const dummy: EnemyDef = { ...raptor, speed: 0, health: 15 };
+const dummy: EnemyDef = { ...raptor, speed: 0, health: 15, armor: 0 };
 
 /** A long straight path along the top row, with these dinos all at once. */
 function level(dinos: readonly EnemyDef[]): LevelDef {
@@ -21,6 +21,7 @@ function level(dinos: readonly EnemyDef[]): LevelDef {
     ...valleyLevel,
     approach: 0,
     startingMoney: 1000,
+    waveRewards: [],
     map: {
       id: 'straight',
       width: 21,

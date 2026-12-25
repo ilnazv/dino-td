@@ -16,7 +16,7 @@ const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
 ];
 
 function level(waves: readonly WaveDef[], startingLives = 20): LevelDef {
-  return { ...valleyLevel, approach: 0, waves, startingLives };
+  return { ...valleyLevel, approach: 0, waves, waveRewards: [], startingLives };
 }
 
 function run(world: World, seconds: number): void {
@@ -103,6 +103,28 @@ describe('waves', () => {
     expect(earlyStartBonus(world)).toBe(0);
     applyCommand(world, { type: 'startWave' });
     expect(world.money).toBe(money + 7);
+  });
+
+  it('pay their reward once no dino is left', () => {
+    const waves = [wave(raptor), wave(raptor), wave(raptor)];
+    const world = createWorld({ ...level(waves), earlyStartBonus: 7, waveRewards: [40, 50] }, 1);
+    const { money } = world;
+    applyCommand(world, { type: 'startWave' });
+    run(world, 1);
+    expect(world.money).toBe(money);
+    // Both run together from here, so both are paid when the second one ends.
+    playWave(world);
+    expect(world).toMatchObject({ status: 'ready', wave: 2, money: money + 7 + 40 + 50 });
+    // The last wave has no reward here.
+    playWave(world);
+    expect(world).toMatchObject({ status: 'won', money: money + 7 + 40 + 50 });
+  });
+
+  it('pay nothing when the game is lost', () => {
+    const world = createWorld({ ...level([wave(raptor)], 1), waveRewards: [40] }, 1);
+    const { money } = world;
+    playWave(world);
+    expect(world).toMatchObject({ status: 'lost', money });
   });
 
   it('can be started while paused, and wait with the others', () => {

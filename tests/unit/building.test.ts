@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { raptor } from '../../src/data/enemies';
 import { valleyLevel as valley } from '../../src/data/levels';
-import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
+import { catapult, spearThrower as realSpearThrower, tarSprayer } from '../../src/data/towers';
 import type { Vec2 } from '../../src/sim/types';
 import {
   applyCommand,
@@ -12,7 +12,14 @@ import {
   type World,
 } from '../../src/sim/world';
 
-const valleyLevel = { ...valley, startingMoney: 250 };
+// Prices of its own, so that balancing the game does not change these tests.
+const spearThrower = { ...realSpearThrower, cost: 50 };
+const valleyLevel = {
+  ...valley,
+  startingMoney: 250,
+  waveRewards: [],
+  towers: [spearThrower, catapult, tarSprayer],
+};
 const grass = { x: 6, y: 5 };
 
 function build(world: World, tile: Vec2): void {
@@ -164,7 +171,7 @@ describe('selling a tower', () => {
     applyCommand(world, { type: 'startWave' });
     // Long enough for the first spear to land.
     for (let i = 0; i < 10; i++) stepWorld(world);
-    const health = raptor.health - spearThrower.attack.damage;
+    const health = raptor.health - (spearThrower.attack.damage - raptor.armor);
     expect(world.enemies[0]?.health).toBe(health);
     sell(world, 1);
     for (let i = 0; i < 120; i++) stepWorld(world);

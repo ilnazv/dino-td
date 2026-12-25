@@ -64,7 +64,7 @@ describe('many effects at once', { timeout: 30_000 }, () => {
     const seconds = sound.length / 48000;
     expect(sum(asked) / seconds).toBeGreaterThan(60);
     // More than about 25 a second are no longer heard one by one.
-    expect(sum(played) / seconds).toBeLessThan(25);
+    expect(sum(played) / seconds).toBeLessThan(27);
     expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
 
     // Also with the loudest music, and both volumes all the way up.

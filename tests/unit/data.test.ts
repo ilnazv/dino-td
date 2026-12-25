@@ -55,6 +55,11 @@ describe('ids in the data', () => {
     for (const { def } of level.map.obstacles ?? []) expect(obstacleData.obstacles).toContain(def);
   });
 
+  it.each(levels)('reward every wave but the last in $name', ({ waves, waveRewards }) => {
+    expect(waveRewards).toHaveLength(waves.length - 1);
+    for (const reward of waveRewards) expect(reward).toBeGreaterThan(0);
+  });
+
   it('include every dino, tower, object and level in the lists', () => {
     expect(obstacleData.obstacles).toEqual(obstacles);
     expect(enemyData.enemies).toEqual(dinos);

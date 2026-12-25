@@ -15,7 +15,7 @@ const hornetNest = catapult.upgrades[2];
 const [queensPalm] = hornetNest.upgrades;
 const AT = { x: 7, y: 0 };
 const { damage, swarm } = hornetNest.attack;
-const tough: EnemyDef = { ...raptor, health: 1000 };
+const tough: EnemyDef = { ...raptor, health: 1000, armor: 0 };
 
 function step(world: World, steps: number): void {
   for (let i = 0; i < steps; i++) stepWorld(world);

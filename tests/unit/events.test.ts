@@ -33,6 +33,7 @@ function level(enemies: readonly EnemyDef[], waves = 1): LevelDef {
     },
     waves: Array.from({ length: waves }, () => wave),
     startingMoney: 1000,
+    waveRewards: [20, 30],
   };
 }
 
@@ -136,7 +137,7 @@ describe('events', () => {
     expect(ofType(events, 'dinoHit').map(({ harm }) => harm)).toEqual([11, 4]);
     expect(events.slice(-2)).toEqual([
       { type: 'dinoDefeated', enemy, tower: { id: 2, def: spearThrower }, reward: compy.reward },
-      { type: 'waveEnded', wave: 1 },
+      { type: 'waveEnded', wave: 1, reward: 20 },
     ]);
     expect(ofType(events, 'dinoDefeated')).toHaveLength(1);
   });
@@ -148,7 +149,7 @@ describe('events', () => {
     expect(ofType(events, 'shotLanded')).toHaveLength(2);
     expect(ofType(events, 'dinoHit')).toMatchObject([{ harm: compy.health }]);
     expect(ofType(events, 'dinoDefeated')).toMatchObject([{ tower: { id: 1 } }]);
-    expect(world.money).toBe(money + compy.reward);
+    expect(world.money).toBe(money + compy.reward + 20);
   });
 
   it('report a dino that escapes, with no more lives than were left to lose', () => {
@@ -156,7 +157,7 @@ describe('events', () => {
     const world = start({ ...level([runner, runner]), startingLives: 4 });
     const events = step(world, 60);
     expect(ofType(events, 'dinoEscaped').map(({ livesLost }) => livesLost)).toEqual([3, 1]);
-    expect(events.at(-1)).toEqual({ type: 'waveEnded', wave: 1 });
+    expect(events.at(-1)).toEqual({ type: 'waveEnded', wave: 1, reward: 0 });
     expect(world.status).toBe('lost');
   });
 
@@ -165,7 +166,9 @@ describe('events', () => {
     for (const wave of [1, 2]) {
       expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
       expect(applyCommand(world, { type: 'sellTower', id: 99 })).toEqual([]);
-      expect(ofType(step(world, 60), 'waveEnded')).toEqual([{ type: 'waveEnded', wave }]);
+      expect(ofType(step(world, 60), 'waveEnded')).toEqual([
+        { type: 'waveEnded', wave, reward: wave === 1 ? 20 : 30 },
+      ]);
     }
     expect(world.status).toBe('won');
     expect(applyCommand(world, { type: 'startWave' })).toEqual([]);
@@ -176,14 +179,20 @@ describe('events', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const wave of [1, 2])
       expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
-    expect(ofType(step(world, 60), 'waveEnded')).toEqual([{ type: 'waveEnded', wave: 2 }]);
+    expect(ofType(step(world, 60), 'waveEnded')).toEqual([
+      { type: 'waveEnded', wave: 2, reward: 50 },
+    ]);
     expect(world.status).toBe('won');
   });
 
   it('add up to what happened to the world over a whole game', () => {
-    // Without objects, these towers win but let some dinos through.
+    // Without objects, these towers win. Only a runner in the first wave gets through.
     const map = { ...valleyLevel.map, obstacles: [] };
-    const world = createWorld({ ...valleyLevel, map }, 1);
+    const startingMoney = 260;
+    const runner = { enemy: { ...raptor, speed: 60 }, count: 1, start: 0, interval: 1 };
+    const [first = [], ...later] = valleyLevel.waves;
+    const withRunner = [[runner, ...first], ...later];
+    const world = createWorld({ ...valleyLevel, map, startingMoney, waves: withRunner }, 1);
     const events: GameEvent[] = [];
     // The latest health of every dino that has been in the world.
     const health = new Map<number, number>();
@@ -197,6 +206,11 @@ describe('events', () => {
       build(spearThrower, { x: 8, y: 4 }),
       build(catapult, { x: 7, y: 5 }),
       build(spearThrower, { x: 8, y: 5 }),
+      build(catapult, { x: 5, y: 5 }),
+      build(catapult, { x: 6, y: 3 }),
+      build(tarSprayer, { x: 10, y: 4 }),
+      build(spearThrower, { x: 10, y: 5 }),
+      build(catapult, { x: 8, y: 7 }),
     ];
     let spent = 0;
 
@@ -233,8 +247,9 @@ describe('events', () => {
       expect(lost).toBe(enemy.def.health - (health.get(enemy.id) ?? Number.NaN));
     }
 
-    const earned = sum(defeated.map(({ reward }) => reward));
-    expect(world.money).toBe(valleyLevel.startingMoney - spent + earned);
+    const paid = [...defeated, ...ofType(events, 'waveEnded')];
+    const earned = sum(paid.map(({ reward }) => reward));
+    expect(world.money).toBe(startingMoney - spent + earned);
     expect(world.lives).toBe(
       valleyLevel.startingLives - sum(escaped.map(({ livesLost }) => livesLost)),
     );

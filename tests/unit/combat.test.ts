@@ -20,6 +20,7 @@ function straight(enemy: EnemyDef, count = 1): LevelDef {
       ],
     },
     waves: [[{ enemy, count, start: 0, interval: 1 }]],
+    waveRewards: [],
   };
 }
 
@@ -46,7 +47,7 @@ function stepUntil(world: World, done: () => boolean): void {
 
 describe('spear throwers', () => {
   it('hit an enemy in range twice a second', () => {
-    const world = start(straight({ ...raptor, speed: 0.1 }), [{ x: 0, y: 1 }]);
+    const world = start(straight({ ...raptor, armor: 0, speed: 0.1 }), [{ x: 0, y: 1 }]);
     stepTimes(world, UNTIL_FIRST_HIT);
     const health = [0, 29, 1, 30].map((steps) => {
       stepTimes(world, steps);
@@ -85,7 +86,7 @@ describe('spear throwers', () => {
   });
 
   it('do not attack while the game is paused', () => {
-    const world = start(straight(raptor), [{ x: 0, y: 1 }]);
+    const world = start(straight({ ...raptor, armor: 0 }), [{ x: 0, y: 1 }]);
     stepTimes(world, UNTIL_FIRST_HIT);
     applyCommand(world, { type: 'togglePause' });
     for (let i = 0; i < 120; i++) stepWorld(world);
@@ -171,7 +172,7 @@ describe('defeated dinos', () => {
 
   it('make a defended wave end with more money and lives than an undefended one', () => {
     const play = (tiles: readonly Vec2[]) => {
-      const world = start(valleyLevel, tiles);
+      const world = start({ ...valleyLevel, waveRewards: [] }, tiles);
       const moneyAtStart = world.money;
       stepUntil(world, () => world.status !== 'wave');
       return { earned: world.money - moneyAtStart, lives: world.lives };

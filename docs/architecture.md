@@ -41,7 +41,8 @@ starting money and lives, and which theme it is drawn in. The simulation reaches
 and has no list of its own, so a level with changed numbers plays by them. Dinos, towers and levels have ids.
 A new dino needs no new type, only data, though the renderer still needs a look for its id. The `buildTower`
 command names a tower by its id, and a tower the level does not offer cannot be built. A world's `status`
-moves from `ready` to `wave` and back until the game is `won` or `lost`. Playing again makes a new world.
+moves from `ready` to `wave` and back until the game is `won` or `lost`. `waveRewards` are paid on the way back, for
+all waves that ended together, and `waveEnded` says how much that was. Playing again makes a new world.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -426,7 +427,7 @@ tougher.
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start, rewards, and how many
+on target. Otherwise it takes small random steps from the best numbers so far: money at the start, rewards for dinos and waves, and how many
 and how tough the dinos of a wave are. Every step is judged by how far the players are from their targets, by the same
 checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
 the best three play more, and the slow expert only plays with one that is about to win. At the end it drops changes that make no
@@ -435,7 +436,8 @@ for a level, or longer with `minutes=5`.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level that is meant for them. It fails too if the
-first four waves need upgrades, or a level for skilled players can be won without any. The targets are not tested.
+first four waves need upgrades, or if on a level for skilled players four upgraded towers win (`fewTowersPlans`) or more
+than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 

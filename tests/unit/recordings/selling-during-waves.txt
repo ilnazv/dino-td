@@ -1,38 +1,33 @@
 seed 3
 step 0: build catapult at 6,4: done
 step 0: build spear at 3,4: done
-step 303: wave 1 ended, lives 20, money 186
+step 274: wave 1 ended, lives 20, money 176
 step 590: sell at 6,4: done
 step 591: build tar at 3,3: done
-step 600: fingerprint 1593ce50
-step 1032: wave 2 ended, lives 20, money 223
-step 1200: fingerprint 7d86c5d1
+step 600: fingerprint 9ad469fe
+step 1200: fingerprint 05ebebaa
+step 1337: wave 2 ended, lives 19, money 235
 step 1500: build spear at 5,4: done
-step 1677: wave 3 ended, lives 19, money 197
-step 1800: fingerprint 3d8e6715
+step 1800: fingerprint b1de0ada
+step 1882: wave 3 ended, lives 19, money 278
 step 1900: sell at 3,3: done
 step 1900: sell at 3,4: done
 step 1901: build catapult at 6,4: done
-step 2357: wave 4 ended, lives 19, money 244
-step 2400: fingerprint 1995e24f
-step 3000: fingerprint aca88874
+step 2400: fingerprint 4f67eb96
+step 2968: wave 4 ended, lives 16, money 359
+step 3000: fingerprint 230fc05a
 step 3000: build spear at 8,4: done
-step 3120: wave 5 ended, lives 17, money 260
-step 3600: fingerprint 6cb8aee7
+step 3600: fingerprint 5caf0394
 step 4000: sell at 5,4: done
-step 4200: fingerprint 8cdac05d
+step 4050: wave 5 ended, lives 5, money 438
+step 4200: fingerprint 43b0b3a1
 step 4300: build catapult at 7,4: done
-step 4331: wave 6 ended, lives 17, money 255
-step 4800: fingerprint 5861d39f
-step 5400: fingerprint 8e103747
-step 5670: wave 7 ended, lives 13, money 291
-step 6000: fingerprint b913d483
+step 4800: fingerprint eb72f3ab
+step 5205: wave 6 ended, lives 5, money 495
+step 5400: fingerprint fad62e1f
+step 6000: fingerprint 64db1790
 step 6000: sell at 6,4: done
-step 6600: fingerprint ba7557be
-step 6868: wave 8 ended, lives 6, money 517
-step 7200: fingerprint e78d23dd
-step 7800: fingerprint c5821171
-step 8249: wave 9 ended, lives 0, money 541
-result: lost, wave 9, lives 0, money 541
-steps: 8249
-fingerprint: f80adbf8
+step 6294: wave 7 ended, lives 0, money 532
+result: lost, wave 7, lives 0, money 532
+steps: 6294
+fingerprint: c7306521

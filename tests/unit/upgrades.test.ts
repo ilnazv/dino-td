@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
-import { catapult, spearThrower } from '../../src/data/towers';
+import { catapult as realCatapult, spearThrower } from '../../src/data/towers';
 import { pathTo } from '../../src/sim/forms';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
 import {
@@ -13,7 +13,10 @@ import {
   type World,
 } from '../../src/sim/world';
 
-const [bigBoulder, stoneNet] = catapult.upgrades;
+// Prices of its own, so that balancing the game does not change these tests.
+const [realBoulder, stoneNet] = realCatapult.upgrades;
+const catapult = { ...realCatapult, cost: 100 };
+const bigBoulder = { ...realBoulder, cost: 80 };
 const last = { ...stoneNet, id: 'last', cost: 40 };
 /** A catapult that can be upgraded twice on one of its branches. */
 const tower: TowerDef = {
@@ -108,7 +111,7 @@ describe('the way to an upgrade', () => {
 describe('an upgrade during a fight', () => {
   /** A catapult next to a dino that hardly moves, which has just fired. */
   function fight(): World {
-    const enemy = { ...raptor, speed: 0.01, health: 1000 };
+    const enemy = { ...raptor, armor: 0, speed: 0.01, health: 1000 };
     const waves = [[{ enemy, count: 1, start: 0, interval: 1 }]];
     const world = withCatapult(1000, { x: 0, y: 1 }, waves);
     applyCommand(world, { type: 'startWave' });

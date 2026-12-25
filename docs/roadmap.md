@@ -112,6 +112,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The balance reports remember their results and play only what a change touches, and can show one level or tower
 - `npm run balance -- suggest` looks for small changes to the money and waves of a level that bring every player to the targets
 - Players start with about half the money, and build up from what the dinos pay, which is more than before
+- Getting through a wave pays money, which its announcement shows, and dinos pay less. Basic towers are cheaper and
+  upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 
 ## Next: first playable version
 

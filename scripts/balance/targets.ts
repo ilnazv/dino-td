@@ -27,8 +27,8 @@ export function judge(won: number, target: number): 'too hard' | 'on target' | '
  */
 export const tooLittle: Readonly<Record<string, number>> = {
   valley: 0.4,
-  horseshoe: 0.45,
-  switchback: 0.45,
+  horseshoe: 0.4,
+  switchback: 0.5,
   crossing: 0.7,
   spiral: 0.75,
 };

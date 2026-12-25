@@ -27,7 +27,9 @@ describe('numbers to try', () => {
   it('keep the dinos of later waves as much tougher when their health changes', () => {
     const health = (level: LevelDef) =>
       level.waves.flat().flatMap(({ enemy }) => (enemy.id === 'triceratops' ? enemy.health : []));
-    const doubled = withChanges(spiralLevel, parseChanges(['triceratops.health=400'], spiralLevel));
+    // Twice as much as the first ones have.
+    const twice = `triceratops.health=${2 * (health(spiralLevel)[0] ?? 0)}`;
+    const doubled = withChanges(spiralLevel, parseChanges([twice], spiralLevel));
     expect(new Set(health(spiralLevel)).size).toBeGreaterThan(1);
     expect(health(doubled)).toEqual(health(spiralLevel).map((each) => each * 2));
   });

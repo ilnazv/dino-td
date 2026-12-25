@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mixedPlans, singleKindPlans, upgradePlans } from '../../scripts/balance/plans';
+import {
+  fewTowersPlans,
+  mixedPlans,
+  singleKindPlans,
+  upgradePlans,
+} from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { playAs } from '../../scripts/balance/players';
 import { LEEWAY, targets, tooLittle } from '../../scripts/balance/targets';
@@ -38,7 +43,13 @@ describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
     expect(winner).toBeDefined();
   });
 
-  it.runIf(!isForCasual).each(mixedPlans)('$name loses without upgrades', (plan) => {
+  // Catapults and tar alone can do it, with about 30 towers.
+  it.runIf(!isForCasual)('at most one plan wins without upgrades', () => {
+    const winners = mixedPlans.filter((plan) => seeds.some((seed) => play(level, plan, seed).won));
+    expect(winners.length).toBeLessThanOrEqual(1);
+  });
+
+  it.runIf(!isForCasual).each(fewTowersPlans)('$name are not enough', (plan) => {
     expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);
   });
 

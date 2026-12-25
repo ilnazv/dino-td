@@ -8,11 +8,13 @@ import { rankObjects, rankTiles } from './tiles';
 
 /**
  * A way to play: which towers and upgrades to buy, by id and in order. When the list runs out, it starts again. An
- * upgrade that no tower could get is left out until the list comes to it again.
+ * upgrade that no tower could get, or a tower too many, is left out until the list comes to it again.
  */
 export interface Plan {
   readonly name: string;
   readonly buy: readonly string[];
+  /** How many towers to build at most. The rest of the money goes into their upgrades. */
+  readonly most?: number;
 }
 
 /** When a player starts the next wave: once no dino is left, or for the bonus when only one is. */
@@ -80,7 +82,10 @@ export function play(
       const [tower, ...rest] = queue;
       if (!tower) return;
       const isUpgrade = !level.towers.includes(tower);
-      if (isUpgrade && !world.towers.some(({ def }) => def.upgrades?.includes(tower))) {
+      const isNoUse = isUpgrade
+        ? !world.towers.some(({ def }) => def.upgrades?.includes(tower))
+        : world.towers.length >= (plan.most ?? Number.POSITIVE_INFINITY);
+      if (isNoUse) {
         queue = rest;
         leftOut++;
         continue;
