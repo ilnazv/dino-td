@@ -101,6 +101,7 @@ and other numbers are in [game-design.md](game-design.md).
   is gone and go home
 - Wood is chopped, stone broken with picks, ponds emptied with buckets, plants pulled out, and bones and nests
   carried home
+- `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 
 ## Next: tower upgrades
 
@@ -111,6 +112,32 @@ What they are, how the picker works and why is in [plans/tower-upgrades.md](plan
 - [ ] All four players are within 15 points of their targets on all five levels.
 - [ ] Money stays tight: the shares of money needed in `game-design.md` hold with upgrades.
 - [ ] Late waves ask for upgrades, and the first four can be won without any.
+
+## Next: sound and music
+
+Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
+[decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
+
+### S2. Music in the game
+
+- [ ] The map of levels and the levels have music, which a person picked from three variants of each tune.
+- [ ] It starts with the first click or key, as browsers allow no sound before that, and repeats without a gap.
+- [ ] A button mutes it and a slider sets the volume, and the browser remembers both.
+- [ ] It is silent while the tab is hidden, and keeps its tempo at double and triple speed.
+- [ ] Opening a level takes no noticeably longer than before.
+- [ ] A skill describes how to write a tune, with the steps that worked.
+
+### S3. Music follows the game
+
+- [ ] Drums join when a wave starts and leave when it is over, and the horn joins when few lives are left.
+- [ ] Parts come in on the beat and fade, without a break in the music.
+- [ ] Winning and losing each have a short tune.
+
+### S4. Sound effects
+
+- [ ] Shots, hits, defeated dinos, lost lives, building, upgrading and selling each make a sound.
+- [ ] The last wave of Spiral at triple speed, with many towers, is neither distorted nor just noise.
+- [ ] Effects and music have their own volume.
 
 ## Next: clearing objects
 
@@ -214,7 +241,6 @@ A development page for improving the visuals. It always draws with the game's ow
 Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
-- Sound and music
 - Rewards for clearing objects. Ideas, where the best ones also make it tempting to leave the object alone:
   - Termite mound and old nest: eggs worth money, or compies that swarm out
   - Dino skeleton: bones that pay for part of a tower

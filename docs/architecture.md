@@ -414,6 +414,24 @@ differs between levels.
 experienced player loses most games, or a casual one cannot win. The targets are not tested. It also fails if any mix wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 
+## Tunes
+
+`src/data/tunes.ts` holds the tunes as text. Each part of a tune is an instrument with its bars, in which every
+sign is one step, a quarter of a beat. `src/audio/tune.ts` explains the signs and rejects mistakes. The game does not
+play the tunes yet.
+
+`src/audio/instruments.ts` calculates the sound wave of a note for each instrument. `renderPart` in `mix.ts` adds up
+the notes of a part and the echo of a small cave. What rings on after the end is added to the start, so a tune repeats
+without a gap. All parts of a tune are equally long, and a tune is nothing but their sum, so parts can come and go
+while it plays. A part says from which mood on it plays: `calm`, `wave` or `danger`.
+
+`npm run tune` runs `scripts/tune/`. For each mood it shows the range, density, biggest leap in semitones and
+loudness of every part, and its bars as letters, where equal bars share one. Then it lists what is likely to sound
+wrong: notes that clash or sound muddy, parts that are hard to hear, notes too low for a laptop, too much volume, a
+click where the tune starts again, and halves that are the same. Loudness follows the standard ITU-R BS.1770, which
+weighs sounds as ears do. `tests/unit/tunes.test.ts` fails if a tune of the game has any such problem. Whether it is
+nice, a person has to hear in the sound files in `tunes/`.
+
 ## Recorded games
 
 `tests/unit/recordedGames.test.ts` plays a few games from fixed scripts and compares them with the files in
@@ -446,9 +464,9 @@ agrees with what a click will do. The selected tower is whichever one stands on 
 
 ## What enforces this
 
-- `tsconfig.sim.json` type-checks `sim/` and `data/` without any browser types.
+- `tsconfig.sim.json` type-checks `sim/`, `data/` and `audio/` without any browser types.
 - `tests/unit/boundaries.test.ts` checks the imports of every folder against the code map in `CLAUDE.md`, and
-  rejects real time and unseeded randomness in `sim/` and `data/`.
+  rejects real time and unseeded randomness in `sim/`, `data/` and `audio/`.
 - The same test rejects reading a tower's or dino's number straight from a `def` outside `src/sim/stats.ts`.
 - `tests/unit/worldView.test.ts` fails the type check if a `WorldView` can be changed.
 - `tests/e2e/renderer.spec.ts` shuts a renderer down and starts another on the same page.
