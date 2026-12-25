@@ -14,7 +14,7 @@ import {
   secondsPerStep,
   type Tune,
 } from '../../src/audio/tune';
-import { clicksAtLoop, loudnessOf, peakOf } from './measure';
+import { clicksAtLoop, endsInSilence, loudnessOf, peakOf } from './measure';
 
 /** A part this much quieter than the loudest one is hard to hear, in dB. */
 const BURIED = 15;
@@ -90,7 +90,9 @@ function inspectMood(tune: Tune, mood: Mood, heard: readonly HeardPart[]): MoodR
     }
   }
   if (peak > LOUDEST) problems.push(`too loud: the peak is ${peak.toFixed(2)}, above ${LOUDEST}`);
-  if (clicksAtLoop(sound)) problems.push('clicks where the tune starts again');
+  if (tune.once) {
+    if (!endsInSilence(sound)) problems.push('is cut off: it still sounds at the end');
+  } else if (clicksAtLoop(sound)) problems.push('clicks where the tune starts again');
   const bars = barsIn(tune);
   const whole = Array.from({ length: bars }, (_, i) =>
     heard.map(({ part }) => part.bars[i % part.bars.length]).join(),

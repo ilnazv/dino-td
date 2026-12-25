@@ -8,7 +8,7 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   sim: ['sim', 'data'],
   data: ['data', 'sim', 'audio'], // Only types from `sim` and `audio`, checked below.
   audio: ['audio', 'sim'],
-  sound: ['sound', 'audio'],
+  sound: ['sound', 'audio', 'sim'],
   render: ['render', 'sim', 'three'],
   // Only the interface from `render`, checked below.
   render2d: ['render2d', 'sim', 'render'],
@@ -65,7 +65,7 @@ describe('import boundaries', () => {
       expect(area === 'data' || typeOnly).toBe(true);
   });
 
-  it.each(inAreas('render', 'render2d', 'ui'))('%s does not change the world', (file) => {
+  it.each(inAreas('render', 'render2d', 'ui', 'sound'))('%s does not change the world', (file) => {
     expect(read(file)).not.toMatch(/\b(applyCommand|stepWorld|createWorld|GameSession)\b/);
   });
 

@@ -103,6 +103,7 @@ and other numbers are in [game-design.md](game-design.md).
   carried home
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 - Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
+- Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
 
 ## Next: tower upgrades
 
@@ -118,12 +119,6 @@ What they are, how the picker works and why is in [plans/tower-upgrades.md](plan
 
 Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
 [decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
-
-### S3. Music follows the game
-
-- [ ] Drums join when a wave starts and leave when it is over, and the horn joins when few lives are left.
-- [ ] Parts come in on the beat and fade, without a break in the music.
-- [ ] Winning and losing each have a short tune.
 
 ### S4. Sound effects
 
