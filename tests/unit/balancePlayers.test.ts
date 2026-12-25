@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { play } from '../../scripts/balance/play';
+import { playAs, playerNames } from '../../scripts/balance/players';
+import { nextUpgrades, place, rankTiles } from '../../scripts/balance/tiles';
+import { valleyLevel } from '../../src/data/levels';
+import { catapult } from '../../src/data/towers';
+import { createWorld } from '../../src/sim/world';
+
+const [bigBoulder, stoneNet] = catapult.upgrades;
+const level = { ...valleyLevel, startingMoney: 1000 };
+
+describe('a building plan', () => {
+  it('buys the upgrades it names, and builds on when no tower can get one', () => {
+    const plan = { name: '', buy: ['stoneNet', 'catapult', 'stoneNet', 'catapult', 'bigBoulder'] };
+    const { upgrades, towers } = play(level, plan, 1);
+    // The first one has to wait until there is a catapult.
+    expect(upgrades.slice(0, 3)).toEqual(['stoneNet', 'bigBoulder', 'stoneNet']);
+    expect(towers).toBeGreaterThan(2);
+  });
+
+  it('ends when all it names are upgrades that no tower can get', () => {
+    expect(play(level, { name: '', buy: ['stoneNet'] }, 1)).toMatchObject({
+      towers: 0,
+      upgrades: [],
+      won: false,
+    });
+  });
+});
+
+describe('simulated players', () => {
+  it.each(playerNames)('the %s buys upgrades and still builds towers', (name) => {
+    const games = [1, 2, 3].map((seed) => playAs(name, level, seed));
+    const upgrades = games.flatMap((game) => game.upgrades);
+    expect(upgrades.length).toBeGreaterThan(0);
+    for (const id of upgrades) expect([bigBoulder.id, stoneNet.id]).toContain(id);
+    for (const { towers } of games) expect(towers).toBeGreaterThan(2);
+  });
+});
+
+describe('where to upgrade', () => {
+  it('is the tower that covers most of the path, and only one that can get it', () => {
+    const world = createWorld(level, 1);
+    expect(nextUpgrades(world)).toEqual([]);
+    expect(rankTiles(world, stoneNet)).toEqual([]);
+
+    const best = rankTiles(world, catapult);
+    const [good, poor] = [best[0], best.at(-1)];
+    if (!good || !poor) throw new Error('Nowhere to build');
+    for (const { tile } of [poor, good]) expect(place(world, { def: catapult, tile })).toBe(true);
+    expect(nextUpgrades(world)).toEqual([bigBoulder, stoneNet]);
+    expect(rankTiles(world, stoneNet).map(({ tile }) => tile)).toEqual([good.tile, poor.tile]);
+
+    expect(place(world, { def: stoneNet, tile: good.tile })).toBe(true);
+    expect(place(world, { def: bigBoulder, tile: good.tile })).toBe(false);
+    expect(rankTiles(world, stoneNet).map(({ tile }) => tile)).toEqual([poor.tile]);
+  });
+});

@@ -1,11 +1,15 @@
+import { formsOf } from '../../src/sim/forms';
 import { GameSession } from '../../src/sim/session';
 import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
-import { canStartWave } from '../../src/sim/world';
+import { canStartWave, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { rankTiles } from './tiles';
+import { nextUpgrades, rankTiles } from './tiles';
 
-/** A way to play: which towers to buy, by id and in order. When the list runs out, it starts again. */
+/**
+ * A way to play: which towers and upgrades to buy, by id and in order. When the list runs out, it starts again. An
+ * upgrade that no tower could get is left out until the list comes to it again.
+ */
 export interface Plan {
   readonly name: string;
   readonly buy: readonly string[];
@@ -36,6 +40,8 @@ export interface Result {
   /** The last wave that was started. */
   readonly wave: number;
   readonly towers: number;
+  /** The ids of the upgrades bought, in order. */
+  readonly upgrades: readonly string[];
   readonly waves: readonly WaveResult[];
 }
 
@@ -57,22 +63,35 @@ export function play(
   let useful = plan.buy.map((id) => offered(level, id));
   let queue: readonly TowerDef[] = [];
   let spent = 0;
+  const upgrades: string[] = [];
   const earned = () => world.money + spent;
   const waves: WaveResult[] = [];
   const buy = () => {
-    while (useful.length > 0) {
+    // Ends when everything on the list has been left out in a row.
+    for (let leftOut = 0; leftOut < useful.length; ) {
       if (queue.length === 0) queue = useful;
       const [tower, ...rest] = queue;
       if (!tower) return;
+      const isUpgrade = !level.towers.includes(tower);
+      if (isUpgrade && !nextUpgrades(world).includes(tower)) {
+        queue = rest;
+        leftOut++;
+        continue;
+      }
       const { cost } = towerStats(world, { def: tower });
       if (spent + cost > earned() * share) return;
       queue = rest;
       const tile = rankTiles(world, tower)[0]?.tile;
+      const standing = tile && towerAt(world, tile);
+      if (standing) {
+        session.apply({ type: 'upgradeTower', id: standing.id, to: tower.id });
+        upgrades.push(tower.id);
+      } else if (tile) session.apply({ type: 'buildTower', tower: tower.id, tile });
       if (tile) {
-        session.apply({ type: 'buildTower', tower: tower.id, tile });
         spent += cost;
+        leftOut = 0;
       }
-      // Nowhere left where this kind would help, so stop buying it.
+      // Nowhere left where this would help, so stop buying it.
       else useful = useful.filter((other) => other !== tower);
     }
   };
@@ -94,12 +113,13 @@ export function play(
     lives: world.lives,
     wave: world.wave,
     towers: world.towers.length,
+    upgrades,
     waves,
   };
 }
 
 function offered(level: LevelDef, id: string): TowerDef {
-  const tower = level.towers.find((one) => one.id === id);
+  const tower = level.towers.flatMap(formsOf).find((one) => one.id === id);
   if (!tower) throw new Error(`The level does not offer the tower '${id}'`);
   return tower;
 }

@@ -23,6 +23,16 @@ describe('numbers to try', () => {
     expect(valleyLevel).toEqual(before);
   });
 
+  it('replace those of an upgrade, and leave its tower alone', () => {
+    const level = withChanges(valleyLevel, parse('stoneNet.cost=10', 'stoneNet.splashRadius=2'));
+    const [, before] = valleyLevel.towers;
+    const [, catapult] = level.towers;
+    const [bigBoulder, stoneNet] = catapult?.upgrades ?? [];
+    expect(stoneNet).toMatchObject({ cost: 10, attack: { splashRadius: 2, damage: 25 } });
+    expect(bigBoulder).toEqual(before?.upgrades?.[0]);
+    expect(catapult).toMatchObject({ cost: before?.cost, attack: before?.attack });
+  });
+
   it.each([
     ['spear', 'should look like'],
     ['spear.damage=lots', 'should look like'],

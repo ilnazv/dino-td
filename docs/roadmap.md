@@ -82,18 +82,11 @@ and other numbers are in [game-design.md](game-design.md).
 - Dragging the map with the left or middle mouse button moves the camera
 - Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them
 - The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
+- The simulated players and building plans of the balance command buy upgrades, and the report counts them
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
-
-### U2. Simulated players buy upgrades
-
-Before any balancing, or the report would test a game that nobody plays.
-
-- [ ] The four players choose between a new tower and an upgrade, the better ones more wisely.
-- [ ] Building plans can name upgrades, and the report shows which branches were bought.
-- [ ] `npm run balance` can change the numbers of an upgrade.
 
 ### U3 to U10. The other branches
 

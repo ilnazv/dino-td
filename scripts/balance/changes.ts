@@ -1,8 +1,9 @@
+import { formsOf } from '../../src/sim/forms';
 import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
 
 /** A number to try instead of the game's own, such as `triceratops.health=200`. */
 export interface Change {
-  /** The id of a dino or tower, or `level`. */
+  /** The id of a dino, tower or upgrade, or `level`. */
   readonly target: string;
   readonly field: string;
   readonly value: number;
@@ -42,6 +43,7 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
       ...def,
       ...Object.fromEntries(inTower),
       attack: { ...def.attack, ...Object.fromEntries(inAttack) },
+      ...(def.upgrades && { upgrades: def.upgrades.map(tower) }),
     };
   };
   return {
@@ -59,14 +61,16 @@ function valuesFor(changes: readonly Change[], target: string): Record<string, n
 
 const dinosOf = (level: LevelDef) => level.waves.flat().map(({ enemy }) => enemy);
 
+const formsIn = (level: LevelDef) => level.towers.flatMap(formsOf);
+
 function targetsOf(level: LevelDef): string[] {
-  return [...new Set([...dinosOf(level), ...level.towers].map(({ id }) => id)), 'level'];
+  return [...new Set([...dinosOf(level), ...formsIn(level)].map(({ id }) => id)), 'level'];
 }
 
-/** The numbers of a dino, a tower with its attack, or the level that can be changed. */
+/** The numbers of a dino, a tower or upgrade with its attack, or the level that can be changed. */
 function numbersOf(level: LevelDef, target: string): Record<string, number> | null {
   if (target === 'level') return onlyNumbers(level, LEVEL_FIELDS);
-  const tower = level.towers.find(({ id }) => id === target);
+  const tower = formsIn(level).find(({ id }) => id === target);
   if (tower) return { ...onlyNumbers(tower), ...onlyNumbers(tower.attack) };
   const dino = dinosOf(level).find(({ id }) => id === target);
   return dino ? onlyNumbers(dino) : null;

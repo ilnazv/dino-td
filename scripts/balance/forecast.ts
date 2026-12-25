@@ -1,13 +1,7 @@
 import { dinoStats, towerStats } from '../../src/sim/stats';
-import type { EnemyGroup, TowerDef, Vec2, WaveDef } from '../../src/sim/types';
+import type { EnemyGroup, TowerDef, WaveDef } from '../../src/sim/types';
 import type { WorldView } from '../../src/sim/worldView';
-import { covers, SAMPLE_GAP, samplePath } from './tiles';
-
-/** A tower that stands on the map, or that a player thinks of building. */
-export interface Placed {
-  readonly def: TowerDef;
-  readonly tile: Vec2;
-}
+import { covers, type Placed, SAMPLE_GAP, samplePath } from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for

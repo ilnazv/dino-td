@@ -9,9 +9,9 @@ import {
   stepWorld,
   type World,
 } from '../../src/sim/world';
-import { forecast, type Placed } from './forecast';
+import { forecast } from './forecast';
 import { isAlmostOver, type Result, type Start, type WaveResult } from './play';
-import { rankTiles } from './tiles';
+import { nextUpgrades, type Placed, place, rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
 export const playerNames = ['beginner', 'casual', 'experienced', 'expert'] as const;
@@ -27,6 +27,8 @@ interface Mind {
   escaped: EnemyDef[];
   /** The tower the player has decided on and may be saving for. */
   next: Placed | null;
+  /** The ids of the upgrades bought so far. */
+  readonly upgrades: string[];
 }
 
 interface Habits {
@@ -36,7 +38,7 @@ interface Habits {
   readonly buildsInWaves: boolean;
   /** The chance to leave it at that after building a tower, with money unspent. */
   readonly stopsEarly: number;
-  /** Which tower to buy next. */
+  /** Which tower or upgrade to buy next. */
   choose(world: World, mind: Mind): TowerDef;
 }
 
@@ -44,7 +46,12 @@ const beginner: Habits = {
   tileShare: 0.2,
   buildsInWaves: false,
   stopsEarly: 0.3,
-  choose: (world, { rng, favorite }) => (rng() < 0.6 ? favorite : pick(rng, world.level.towers)),
+  choose: (world, { rng, favorite }) => {
+    // Any upgrade, for the fun of it.
+    const upgrades = nextUpgrades(world);
+    if (upgrades.length > 0 && rng() < 0.2) return pick(rng, upgrades);
+    return rng() < 0.6 ? favorite : pick(rng, world.level.towers);
+  },
 };
 
 const casual: Habits = {
@@ -52,10 +59,13 @@ const casual: Habits = {
   buildsInWaves: false,
   stopsEarly: 0,
   choose: (world, { rng, escaped }) => {
-    const attackers = attackersOf(world.level);
+    const attackers = attackersOf(world.level.towers);
+    const upgrades = attackersOf(nextUpgrades(world));
     // After losing lives, whatever would have stopped the dinos that got through.
     const against = escaped.length > 0 && rng() < 0.7 ? groupsOf(escaped) : null;
-    if (against) return bestFor(world, attackers, against) ?? pick(rng, attackers);
+    if (against)
+      return bestFor(world, [...attackers, ...upgrades], against) ?? pick(rng, attackers);
+    if (upgrades.length > 0 && rng() < 0.3) return pick(rng, upgrades);
     return pick(rng, rng() < 0.15 ? world.level.towers : attackers);
   },
 };
@@ -65,7 +75,8 @@ const experienced: Habits = {
   buildsInWaves: true,
   stopsEarly: 0,
   choose: (world, { rng }) =>
-    bestFor(world, world.level.towers, waveAtHand(world)) ?? pick(rng, world.level.towers),
+    bestFor(world, [...world.level.towers, ...nextUpgrades(world)], waveAtHand(world)) ??
+    pick(rng, world.level.towers),
 };
 
 const habits: Record<PlayerName, Habits> = {
@@ -101,6 +112,7 @@ export function playAs(
     lives: world.lives,
     wave: world.wave,
     towers: world.towers.length,
+    upgrades: mind.upgrades,
     waves,
   };
 }
@@ -108,7 +120,13 @@ export function playAs(
 function createMind(level: LevelDef, seed: number): Mind {
   // Not the seed itself, or the player's chance would follow the game's.
   const rng = createRng(seed + 1_000_003);
-  return { rng, favorite: pick(rng, attackersOf(level)), escaped: [], next: null };
+  return {
+    rng,
+    favorite: pick(rng, attackersOf(level.towers)),
+    escaped: [],
+    next: null,
+    upgrades: [],
+  };
 }
 
 /** Plays one wave until it ends or the player goes on to the next, and returns the money dinos paid. */
@@ -126,11 +144,11 @@ function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false
   return paid;
 }
 
-/** Buys towers for as long as there is money and the player feels like it. */
+/** Buys towers and upgrades for as long as there is money and the player feels like it. */
 function spend(world: World, player: Habits, mind: Mind): void {
   for (;;) {
     mind.next ??= decide(world, player, mind);
-    if (!mind.next || !build(world, mind.next)) return;
+    if (!mind.next || !buy(world, mind, mind.next)) return;
     mind.next = null;
     if (mind.rng() < player.stopsEarly) return;
   }
@@ -138,38 +156,49 @@ function spend(world: World, player: Habits, mind: Mind): void {
 
 function decide(world: World, player: Habits, mind: Mind): Placed | null {
   const def = player.choose(world, mind);
-  const ranked = rankTiles(world, def);
-  const good = ranked.filter(({ score }) => score >= player.tileShare * (ranked[0]?.score ?? 0));
+  const tiles = rankTiles(world, def);
+  const good = tiles.filter(({ score }) => score >= player.tileShare * (tiles[0]?.score ?? 0));
   const tile = good.length > 0 ? pick(mind.rng, good).tile : undefined;
   return tile ? { def, tile } : null;
 }
 
-/** Builds the tower if there is money for it. */
-function build(world: World, { def, tile }: Placed): boolean {
-  if (world.money < towerStats(world, { def }).cost) return false;
-  applyCommand(world, { type: 'buildTower', tower: def.id, tile });
+/** Builds the tower or buys the upgrade, if there is money for it. */
+function buy(world: World, mind: Mind, placed: Placed): boolean {
+  if (!place(world, placed)) return false;
+  if (!world.level.towers.includes(placed.def)) mind.upgrades.push(placed.def.id);
   return true;
 }
 
-/** The tower that helps most against a wave for its price, on its best tile. */
+/** What a player would have after building or upgrading. */
+function towersWith(world: World, placed: Placed): readonly Placed[] {
+  const { x, y } = placed.tile;
+  return [...world.towers.filter(({ tile }) => tile.x !== x || tile.y !== y), placed];
+}
+
+/** The tower or upgrade that helps most against a wave for its price, on its best tile. */
 function bestFor(world: World, towers: readonly TowerDef[], wave: WaveDef): TowerDef | undefined {
+  return ranked(world, towers, wave)[0];
+}
+
+/** Those towers and upgrades that help against a wave, by how much they help for their price. */
+function ranked(world: World, towers: readonly TowerDef[], wave: WaveDef): readonly TowerDef[] {
   const now = forecast(world, world.towers, wave);
-  let best: TowerDef | undefined;
-  let most = 0;
-  for (const def of towers) {
-    const tile = rankTiles(world, def)[0]?.tile;
-    if (!tile) continue;
-    const gain = forecast(world, [...world.towers, { def, tile }], wave) - now;
-    const worth = gain / towerStats(world, { def }).cost;
-    if (worth <= most) continue;
-    best = def;
-    most = worth;
-  }
-  return best;
+  return towers
+    .flatMap((def) => {
+      const tile = rankTiles(world, def)[0]?.tile;
+      if (!tile) return [];
+      const gain = forecast(world, towersWith(world, { def, tile }), wave) - now;
+      return [{ def, worth: gain / towerStats(world, { def }).cost }];
+    })
+    .filter(({ worth }) => worth > 0)
+    .sort((a, b) => b.worth - a.worth)
+    .map(({ def }) => def);
 }
 
 /** How many waves the expert looks ahead when comparing ideas. */
 const LOOK_AHEAD = 2;
+/** How many upgrades the expert tries out, the most promising ones. */
+const IDEAS_TO_UPGRADE = 3;
 
 /**
  * The expert tries out each idea on a copy of the game, plays the next waves with it, and carries out the
@@ -183,7 +212,7 @@ function planAhead(world: World, mind: Mind): void {
     const copy = loadWorld(world.level, saveWorld(world));
     copy.rng.state = seed;
     const trying = createMind(world.level, seed);
-    carryOut(copy, idea);
+    carryOut(copy, trying, idea);
     // With little money, many ideas come down to the same.
     const outcome = copy.towers.map(({ def, tile }) => `${def.id} ${tile.x},${tile.y}`).join();
     if (tried.has(outcome)) continue;
@@ -196,37 +225,40 @@ function planAhead(world: World, mind: Mind): void {
     if (!best || score > best.score) best = { idea, score };
   }
   mind.next = null;
-  if (best) carryOut(world, best.idea);
+  if (best) carryOut(world, mind, best.idea);
 }
 
 /** Something to do between two waves: sell a tower or not, then buy these in turn while there is money. */
 interface Idea {
   readonly sell: number | null;
-  readonly buy: readonly TowerDef[];
+  /** Towers and upgrades. */
+  readonly purchases: readonly TowerDef[];
 }
 
 function ideas(world: World): Idea[] {
   const { towers } = world.level;
+  // Trying them all would take too long.
+  const upgrades = ranked(world, nextUpgrades(world), waveAtHand(world)).slice(0, IDEAS_TO_UPGRADE);
   const lists = [
     [],
-    ...towers.map((tower) => [tower]),
+    ...[...towers, ...upgrades].map((one) => [one]),
     ...towers.flatMap((one) =>
-      towers.filter((other) => other !== one).map((other) => [one, other]),
+      [...towers, ...upgrades].filter((other) => other !== one).map((other) => [one, other]),
     ),
   ];
   const useless = leastUseful(world);
   return [
-    ...lists.map((buy) => ({ sell: null, buy })),
-    ...(useless === null ? [] : towers.map((tower) => ({ sell: useless, buy: [tower] }))),
+    ...lists.map((purchases) => ({ sell: null, purchases })),
+    ...(useless === null ? [] : towers.map((tower) => ({ sell: useless, purchases: [tower] }))),
   ];
 }
 
-function carryOut(world: World, { sell, buy }: Idea): void {
+function carryOut(world: World, mind: Mind, { sell, purchases }: Idea): void {
   if (sell !== null) applyCommand(world, { type: 'sellTower', id: sell });
-  for (let i = 0; buy.length > 0; i++) {
-    const def = buy[i % buy.length];
+  for (let i = 0; purchases.length > 0; i++) {
+    const def = purchases[i % purchases.length];
     const tile = def && rankTiles(world, def)[0]?.tile;
-    if (!tile || !build(world, { def, tile })) return;
+    if (!tile || !buy(world, mind, { def, tile })) return;
   }
 }
 
@@ -244,7 +276,7 @@ function leastUseful(world: World): number | null {
 
 /** How good a game looks: first of all lives, then what the player owns. */
 function promiseOf(world: World): number {
-  const owned = world.towers.reduce((sum, { def }) => sum + towerStats(world, { def }).cost, 0);
+  const owned = world.towers.reduce((sum, { spent }) => sum + spent, 0);
   return world.lives + (world.money + owned) / 10_000;
 }
 
@@ -255,8 +287,8 @@ function waveAtHand(world: World): WaveDef {
   );
 }
 
-const attackersOf = (level: LevelDef) =>
-  level.towers.filter(({ attack }) => attack.kind !== 'slow');
+const attackersOf = (towers: readonly TowerDef[]) =>
+  towers.filter(({ attack }) => attack.kind !== 'slow');
 
 /** Dinos that got through, as if they came again one by one. */
 function groupsOf(dinos: readonly EnemyDef[]): WaveDef {
