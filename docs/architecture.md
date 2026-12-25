@@ -382,6 +382,10 @@ and says whether the level is too hard or too easy for them:
 | Experienced | Good tiles, the tower or upgrade that suits the announced wave best for its price, also during waves              |
 | Expert      | Before each wave, tries out what to build, upgrade or sell on copies of the game and does what went best          |
 
+They also have the villagers clear objects: the experienced player and the expert always, whatever frees the best tile
+soonest, the casual player often and less carefully, and the beginner now and then, anything (`rankObjects` in
+`tiles.ts`). The building plans clear like the expert. A table shows how many objects each player clears on each level.
+
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
 

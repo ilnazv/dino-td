@@ -1,3 +1,4 @@
+import { tilesOf } from '../../src/sim/obstacles';
 import { pointAt } from '../../src/sim/path';
 import { type TowerStats, towerStats } from '../../src/sim/stats';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
@@ -75,6 +76,39 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+export interface RankedObject {
+  readonly id: number;
+  /** How good its best tile is, where 1 is as good as the best free one, for each wave of work left. */
+  readonly score: number;
+}
+
+/** The objects that can be cleared before the last wave starts and block a tile near the path, best first. */
+export function rankObjects(world: WorldView): RankedObject[] {
+  const { map, towers, waves } = world.level;
+  const rich: WorldView = { ...world, money: Number.POSITIVE_INFINITY };
+  const all = Array.from({ length: map.width * map.height }, (_, i) => ({
+    x: i % map.width,
+    y: Math.floor(i / map.width),
+  }));
+  const kinds = towers.map((def) => {
+    const stats = towerStats(world, { def });
+    const covered = (tile: Vec2) =>
+      samplePath(world).filter((point) => covers(stats, tile, point)).length;
+    const free = all.filter((tile) => canBuild(rich, def.id, tile));
+    return { covered, best: Math.max(1, ...free.map(covered)) };
+  });
+  return world.obstacles
+    .filter(({ wavesLeft }) => wavesLeft < waves.length - world.wave)
+    .map((object) => {
+      const worth = kinds.flatMap(({ covered, best }) =>
+        tilesOf(object).map((tile) => covered(tile) / best),
+      );
+      return { id: object.id, score: Math.max(...worth) / object.wavesLeft };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score);
 }
 
 export function covers({ range }: TowerStats, tile: Vec2, point: Vec2): boolean {

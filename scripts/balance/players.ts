@@ -10,8 +10,8 @@ import {
   type World,
 } from '../../src/sim/world';
 import { forecast } from './forecast';
-import { isAlmostOver, type Result, type Start, type WaveResult } from './play';
-import { nextUpgrades, type Placed, place, rankTiles } from './tiles';
+import { clearedIn, isAlmostOver, type Result, type Start, type WaveResult } from './play';
+import { nextUpgrades, type Placed, place, rankObjects, rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
 export const playerNames = ['beginner', 'casual', 'experienced', 'expert'] as const;
@@ -38,6 +38,10 @@ interface Habits {
   readonly buildsInWaves: boolean;
   /** The chance to leave it at that after building a tower, with money unspent. */
   readonly stopsEarly: number;
+  /** The chance, before each wave, to think of the villagers when they have nothing to clear. */
+  readonly clears: number;
+  /** Has the villagers clear any object with at least this share of the best one's score. */
+  readonly objectShare: number;
   /** Which tower or upgrade to buy next. */
   choose(world: World, mind: Mind): TowerDef;
 }
@@ -46,6 +50,8 @@ const beginner: Habits = {
   tileShare: 0.2,
   buildsInWaves: false,
   stopsEarly: 0.3,
+  clears: 0.3,
+  objectShare: 0,
   choose: (world, { rng, favorite }) => {
     // Any upgrade, for the fun of it.
     const upgrades = nextUpgrades(world);
@@ -58,6 +64,8 @@ const casual: Habits = {
   tileShare: 0.5,
   buildsInWaves: false,
   stopsEarly: 0,
+  clears: 0.7,
+  objectShare: 0.4,
   choose: (world, { rng, escaped }) => {
     const attackers = attackersOf(world.level.towers);
     const upgrades = attackersOf(nextUpgrades(world));
@@ -74,6 +82,8 @@ const experienced: Habits = {
   tileShare: 0.85,
   buildsInWaves: true,
   stopsEarly: 0,
+  clears: 1,
+  objectShare: 0.85,
   choose: (world, { rng }) =>
     bestFor(world, [...world.level.towers, ...nextUpgrades(world)], waveAtHand(world)) ??
     pick(rng, world.level.towers),
@@ -84,7 +94,7 @@ const habits: Record<PlayerName, Habits> = {
   casual,
   experienced,
   // Between waves the expert tries things out instead, see `planAhead`.
-  expert: { ...experienced, tileShare: 1 },
+  expert: { ...experienced, tileShare: 1, objectShare: 1 },
 };
 
 /** Plays a whole level the way this player would. The same seed gives the same game. */
@@ -113,6 +123,7 @@ export function playAs(
     wave: world.wave,
     towers: world.towers.length,
     upgrades: mind.upgrades,
+    cleared: clearedIn(world),
     waves,
   };
 }
@@ -133,6 +144,7 @@ function createMind(level: LevelDef, seed: number): Mind {
 function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false): number {
   let paid = 0;
   mind.escaped = [];
+  sendCrew(world, player, mind);
   applyCommand(world, { type: 'startWave' });
   do {
     if (player.buildsInWaves) spend(world, player, mind);
@@ -142,6 +154,15 @@ function playWave(world: World, player: Habits, mind: Mind, goesOn = () => false
     }
   } while (isInWave(world) && !goesOn());
   return paid;
+}
+
+/** Gives the villagers something to clear, if they have nothing to do and the player thinks of it. */
+function sendCrew(world: World, player: Habits, { rng }: Mind): void {
+  if (world.crew || rng() >= player.clears) return;
+  const objects = rankObjects(world);
+  const best = objects[0]?.score ?? 0;
+  const good = objects.filter(({ score }) => score >= player.objectShare * best);
+  if (good.length > 0) applyCommand(world, { type: 'sendCrew', obstacle: pick(rng, good).id });
 }
 
 /** Buys towers and upgrades for as long as there is money and the player feels like it. */
