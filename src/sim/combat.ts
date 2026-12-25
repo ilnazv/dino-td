@@ -80,6 +80,8 @@ function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): 
 /** Lets every tower that is ready attack, then removes defeated enemies. */
 export function fireTowers(world: World, events: GameEvent[]): void {
   for (const tower of world.towers) {
+    if (tower.cooldown > 0) tower.cooldown--;
+    if (tower.cooldown > 0) continue;
     const { attack } = towerStats(world, tower);
     switch (attack.kind) {
       case 'direct': {
@@ -104,10 +106,8 @@ export function fireTowers(world: World, events: GameEvent[]): void {
   world.enemies = world.enemies.filter((enemy) => enemy.health > 0);
 }
 
-/** Begins to hold everyone in range, if the tower is ready and finds one. */
+/** Begins to hold everyone in range, if the tower finds one. */
 function stamp(world: World, tower: Tower, holds: Hold, events: GameEvent[]): void {
-  if (tower.cooldown > 0) tower.cooldown--;
-  if (tower.cooldown > 0) return;
   const target = findTarget(world, tower);
   if (!target) return;
   tower.cooldown = toSteps(holds.everySeconds);
@@ -149,7 +149,7 @@ const plain: Special = {
   holds: null,
 };
 
-/** Fires at an enemy, if the tower is ready and finds one. Nothing happens to it until the shot lands. */
+/** Fires at an enemy, if the tower finds one. Nothing happens to it until the shot lands. */
 function shoot(
   world: World,
   tower: Tower,
@@ -158,8 +158,6 @@ function shoot(
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
-  if (tower.cooldown > 0) tower.cooldown--;
-  if (tower.cooldown > 0) return;
   const target = findTarget(world, tower);
   if (!target) return;
   // They take turns, evenly spread.
@@ -346,6 +344,7 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
 
 /** Lets swarms fly on, and sting everyone near them. */
 export function moveSwarms(world: World, events: GameEvent[]): void {
+  if (world.swarms.length === 0) return;
   const { path } = world.level.map;
   const present = world.enemies
     .filter((enemy) => enemy.health > 0 && isOnMap(enemy))

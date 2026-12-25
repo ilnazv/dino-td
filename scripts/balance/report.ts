@@ -1,7 +1,7 @@
 import { levels } from '../../src/data/levels';
 import { formsOf } from '../../src/sim/forms';
 import type { LevelDef } from '../../src/sim/types';
-import { branchesOf, strengthOn, withOnly } from './branches';
+import { branchesOf, type Strength, strengthOn, withOnly } from './branches';
 import { type Change, parseChanges, withChanges } from './changes';
 import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { play, type Result } from './play';
@@ -11,7 +11,7 @@ import { judge, LEEWAY, targets } from './targets';
 const SEEDS = 20;
 /** The expert tries out so much that fewer games have to do. */
 const EXPERT_SEEDS = 10;
-/** Shares of the money earned that a plan tries to get by with, over a few games each. */
+/** Shares of the money earned that a plan tries to get by with, over a few games each. Smallest first. */
 const SHARES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
 const SHARE_SEEDS = 3;
 /** A wave is survived if it costs no more lives than this on average. */
@@ -23,8 +23,6 @@ const branches = branchesOf(levels[0].towers);
 const plans = [...singleKindPlans, ...mixedPlans, ...upgradePlans];
 
 /** Some games to play. Sent to a worker as plain data. */
-type Job = PlayerJob | PlanJob;
-
 interface CommonJob {
   readonly level: number;
   readonly changes: readonly Change[];
@@ -34,16 +32,23 @@ interface PlayerJob extends CommonJob {
   readonly player: PlayerName;
   readonly seed: number;
 }
-/** Several games that follow a building plan and spend a share of the money earned. */
+/** Several games that follow a building plan with all the money, or a search for the smallest share it needs. */
 interface PlanJob extends CommonJob {
   readonly plan: number;
+  readonly search: boolean;
+}
+/** Several games that spent a share of the money earned. */
+interface Tried {
   readonly share: number;
+  readonly results: readonly Result[];
 }
 
 /** A branch to measure in some games. */
 interface BranchJob extends CommonJob {
   readonly branch: number;
   readonly seed: number;
+  /** How many of the first steps are sure wins. */
+  readonly skipped: number;
 }
 
 function levelOf({ level, changes }: CommonJob): LevelDef {
@@ -53,27 +58,39 @@ function levelOf({ level, changes }: CommonJob): LevelDef {
 }
 
 /** Works on a job. This runs in the workers. */
-export function work(job: Job | BranchJob): Result[] | number {
-  if (!('branch' in job)) return playJob(job);
+export function work(job: PlayerJob | PlanJob | BranchJob): Result | readonly Tried[] | Strength {
+  if ('player' in job) return playAs(job.player, levelOf(job), job.seed);
+  if ('plan' in job) return playPlan(job);
   const branch = branches[job.branch];
   if (!branch) throw new Error(`No branch ${job.branch}`);
-  return strengthOn(withOnly(levelOf(job), branch), job.seed);
+  return strengthOn(withOnly(levelOf(job), branch), job.seed, job.skipped);
 }
 
-/** Plays a job's games. */
-function playJob(job: Job): Result[] {
-  const changed = levelOf(job);
-  if ('player' in job) return [playAs(job.player, changed, job.seed)];
+/** Plays a plan's games. */
+function playPlan(job: PlanJob): readonly Tried[] {
+  const level = levelOf(job);
   const plan = plans[job.plan];
   if (!plan) throw new Error(`No plan ${job.plan}`);
-  const length = job.share < 1 ? SHARE_SEEDS : SEEDS;
-  return Array.from({ length }, (_, seed) => play(changed, plan, seed, job.share));
+  const attempt = (share: number, seeds: number): Tried => ({
+    share,
+    results: Array.from({ length: seeds }, (_, seed) => play(level, plan, seed, share)),
+  });
+  if (!job.search) return [attempt(1, SEEDS)];
+  // From the smallest one up, until the plan always wins. Those that lose end early, so they take little time.
+  const tried: Tried[] = [];
+  for (const share of SHARES) {
+    const next = attempt(share, SHARE_SEEDS);
+    tried.push(next);
+    if (isAlwaysWon(next.results)) break;
+  }
+  return tried;
 }
 
 /** Shares jobs out over the workers. The results of `work` are in the order of the jobs. */
 interface WorkAll {
-  (jobs: readonly Job[]): Promise<Result[][]>;
-  (jobs: readonly BranchJob[]): Promise<number[]>;
+  (jobs: readonly PlayerJob[]): Promise<Result[]>;
+  (jobs: readonly PlanJob[]): Promise<(readonly Tried[])[]>;
+  (jobs: readonly BranchJob[]): Promise<Strength[]>;
 }
 type Versions = readonly (readonly Change[])[];
 
@@ -95,20 +112,33 @@ export async function report(args: readonly string[], workAll: WorkAll): Promise
 }
 
 async function reportBranches(versions: Versions, workAll: WorkAll): Promise<void> {
-  const jobs = branches.flatMap((_, branch) =>
-    levels.flatMap((_, level) =>
-      versions.flatMap((changes) =>
-        Array.from({ length: BRANCH_SEEDS }, (_, seed) => ({ branch, level, changes, seed })),
+  const without = levels.flatMap((_, level) =>
+    versions.flatMap((changes) =>
+      Array.from(
+        { length: BRANCH_SEEDS },
+        (_, seed): BranchJob => ({ branch: 0, level, changes, seed, skipped: 0 }),
       ),
     ),
   );
-  const results = await workAll(jobs);
+  const base = await workAll(without);
+  // What is won without losing a life and without upgrades is a sure win with some. One step less, to be safe.
+  const upgraded = branches.slice(1).flatMap((_, i) =>
+    without.map(
+      (job, k): BranchJob => ({
+        ...job,
+        branch: i + 1,
+        skipped: Math.max(0, (base[k]?.sureWins ?? 0) - 1),
+      }),
+    ),
+  );
+  const jobs = [...without, ...upgraded];
+  const results = [...base, ...(await workAll(upgraded))];
   const strengthOf = (branch: number, level: number, changes: readonly Change[]) => {
     const own = results.filter((_, i) => {
       const job = jobs[i];
       return job?.branch === branch && job.level === level && job.changes === changes;
     });
-    return own.reduce((sum, strength) => sum + strength, 0) / own.length;
+    return own.reduce((sum, { steps }) => sum + steps, 0) / own.length;
   };
 
   console.log(
@@ -162,7 +192,7 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
             const job = jobs[i];
             return job?.player === player && job.level === level && job.changes === changes;
           });
-          return Math.round((100 * wins(games.flat())) / games.length);
+          return Math.round((100 * wins(games)) / games.length);
         });
         const target = targets[id]?.[player];
         const won = shares.map((share) => `${share}%`).join(' → ');
@@ -182,12 +212,10 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
       const cell = (player: PlayerName) =>
         versions
           .map((changes) => {
-            const games = results
-              .filter((_, i) => {
-                const job = jobs[i];
-                return job?.player === player && job.level === level && job.changes === changes;
-              })
-              .flat();
+            const games = results.filter((_, i) => {
+              const job = jobs[i];
+              return job?.player === player && job.level === level && job.changes === changes;
+            });
             return (games.reduce((sum, game) => sum + game.cleared, 0) / games.length).toFixed(1);
           })
           .join(' → ');
@@ -205,9 +233,9 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
       const cell = (player: PlayerName) =>
         versions
           .map((changes) => {
-            const games = results
-              .filter((_, i) => jobs[i]?.player === player && jobs[i]?.changes === changes)
-              .flat();
+            const games = results.filter(
+              (_, i) => jobs[i]?.player === player && jobs[i]?.changes === changes,
+            );
             const bought = games.flatMap((game) => game.upgrades).filter((each) => each === id);
             return (bought.length / games.length).toFixed(1);
           })
@@ -223,10 +251,10 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
 async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> {
   const jobs = levels.flatMap((_, level) =>
     plans.flatMap((_, plan) =>
-      [1, ...SHARES]
-        // One kind of tower loses even with all the money.
-        .filter((share) => share === 1 || isMixed(plan))
-        .flatMap((share) => versions.map((changes) => ({ level, plan, share, changes }))),
+      // One kind of tower loses even with all the money.
+      (isMixed(plan) ? [false, true] : [false]).flatMap((search) =>
+        versions.map((changes) => ({ level, plan, search, changes })),
+      ),
     ),
   );
   const results = await workAll(jobs);
@@ -238,7 +266,9 @@ async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> 
   console.log(
     `through a wave losing at most ${FEW_LIVES} life. The lower, the more money is to spare.`,
   );
-  const games = jobs.map((job, i): Games => ({ ...job, results: results[i] ?? [] }));
+  const games = jobs.flatMap((job, i) =>
+    (results[i] ?? []).map((tried): Games => ({ ...job, ...tried })),
+  );
   levels.forEach(({ name, waves }, level) => {
     /** Shows a number for each version of the game, before and after the changes. */
     const cell = (show: (games: readonly Games[]) => number | string) =>
@@ -256,9 +286,7 @@ async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> 
           won: withAll(wins),
           'lives left': withAll(averageOf('lives')),
           'last wave': withAll(averageOf('wave')),
-          'money needed': cell((games) =>
-            smallestShare(own(games), (results) => wins(results) === results.length),
-          ),
+          'money needed': cell((games) => smallestShare(own(games), isAlwaysWon)),
         };
       }),
     );
@@ -277,9 +305,7 @@ async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> 
   });
 }
 
-interface Games extends PlanJob {
-  readonly results: readonly Result[];
-}
+type Games = PlanJob & Tried;
 
 const isMixed = (plan: number) => plan >= singleKindPlans.length;
 
@@ -306,6 +332,8 @@ function livesLostIn(results: readonly Result[], wave: number): number {
 }
 
 const wins = (results: readonly Result[]) => results.filter(({ won }) => won).length;
+
+const isAlwaysWon = (results: readonly Result[]) => wins(results) === results.length;
 
 const averageOf = (field: 'lives' | 'wave') => (results: readonly Result[]) =>
   Math.round((results.reduce((sum, result) => sum + result[field], 0) / results.length) * 10) / 10;

@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { rmSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
@@ -9,12 +10,16 @@ import { build } from 'vite';
 const file = isMainThread ? await bundle() : workerData;
 const module = await import(file);
 
+const workers = [];
+
 if (isMainThread) {
   try {
     await module.report(process.argv.slice(2), workAll);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
+  } finally {
+    for (const worker of workers) await worker.terminate();
   }
 } else {
   parentPort.on('message', (job) => parentPort.postMessage(module.work(job)));
@@ -42,23 +47,18 @@ async function bundle() {
 async function workAll(jobs) {
   const results = [];
   let next = 0;
-  const runWorker = () =>
-    new Promise((done, reject) => {
-      const worker = new Worker(new URL(import.meta.url), { workerData: file });
-      let index = next++;
-      const giveJob = () => {
-        if (index < jobs.length) worker.postMessage(jobs[index]);
-        else worker.terminate().then(done, reject);
-      };
-      worker.on('message', (result) => {
-        results[index] = result;
-        index = next++;
-        giveJob();
-      });
-      worker.on('error', reject);
-      giveJob();
-    });
+  const runWorker = async (worker) => {
+    while (next < jobs.length) {
+      const index = next++;
+      worker.postMessage(jobs[index]);
+      // Rejects if the worker fails.
+      [results[index]] = await once(worker, 'message');
+    }
+  };
   const count = Math.min(jobs.length, Math.max(1, availableParallelism() - 2));
-  await Promise.all(Array.from({ length: count }, runWorker));
+  // They stay for the next jobs, as starting them takes a while.
+  while (workers.length < count)
+    workers.push(new Worker(new URL(import.meta.url), { workerData: file }));
+  await Promise.all(workers.slice(0, count).map(runWorker));
   return results;
 }
