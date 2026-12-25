@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { raptor } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
-import { catapult } from '../../src/data/towers';
+import { catapult, spearThrower } from '../../src/data/towers';
+import { pathTo } from '../../src/sim/forms';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
 import {
   applyCommand,
@@ -89,6 +90,15 @@ describe('upgrading a tower', () => {
     expect(salePrice(world.level, world.towers[0] as World['towers'][0])).toBe(147);
     applyCommand(world, { type: 'sellTower', id: 1 });
     expect(world).toMatchObject({ money: 937, towers: [] });
+  });
+});
+
+describe('the way to an upgrade', () => {
+  it('goes from the tower over each upgrade in between', () => {
+    const net = tower.upgrades?.[1];
+    expect(pathTo([spearThrower, tower], last)).toEqual([tower, net, last]);
+    expect(pathTo([spearThrower, tower], tower)).toEqual([tower]);
+    expect(pathTo([spearThrower], last)).toEqual([]);
   });
 });
 

@@ -81,19 +81,11 @@ and other numbers are in [game-design.md](game-design.md).
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
 - Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them
+- The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
-
-### U1b. The upgrade tree
-
-The picker in the plan, instead of the plain buttons.
-
-- [ ] Selecting a tower shows its tree in place of the tower bar, and deselecting it brings the bar back.
-- [ ] Pointing at an upgrade compares its numbers with the tower's, and shows its range on the map.
-- [ ] One click never spends money. The second one buys, also with keys 1 to 3.
-- [ ] The tree works with the keyboard alone, and fits in a window of 800 by 600 pixels.
 
 ### U2. Simulated players buy upgrades
 

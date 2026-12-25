@@ -1,11 +1,12 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
-import { canStartWave, canUpgrade, earlyStartBonus, salePrice, towerAt } from '../sim/world';
-import type { TowerView, WorldView } from '../sim/worldView';
-import { getElement } from './dom';
+import { canStartWave, earlyStartBonus, towerAt } from '../sim/world';
+import type { WorldView } from '../sim/worldView';
+import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
 import { createIcon, createPicture, type Icon, type Pictures } from './icons';
 import { TowerCard } from './towerCard';
+import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
 import { WaveAnnouncement } from './waveAnnouncement';
 
 /** How many times faster than normal the player can let the game run. */
@@ -20,16 +21,12 @@ export interface HudState {
   readonly waveWait: number;
 }
 
-export interface HudHandlers {
+export interface HudHandlers extends TowerPanelHandlers {
   onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
   /** `speed` is how many times faster than normal the game should run. */
   onChooseSpeed(speed: number): void;
-  /** Turns the selected tower into its upgrade with this id. */
-  onUpgradeTower(to: string): void;
-  /** Sells the selected tower. */
-  onSellTower(): void;
   onRestart(): void;
   /** Goes on to the level after this one. */
   onNextLevel(): void;
@@ -47,14 +44,8 @@ export class Hud {
   private readonly earlyBonus = document.createElement('span');
   private readonly pause = getElement('pause', HTMLButtonElement);
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
-  private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
-  private readonly builtTower = new TowerCard(getElement('built-tower', HTMLDivElement));
-  private readonly upgrades = getElement('upgrades', HTMLFieldSetElement);
-  /** The upgrades on offer, by id, and the tower they are for. */
-  private readonly upgradeButtons = new Map<string, HTMLButtonElement>();
-  private upgradesOf: TowerView['def'] | null = null;
-  private readonly sell = getElement('sell', HTMLButtonElement);
-  private readonly salePrice = document.createElement('span');
+  /** The selected tower and its upgrades. */
+  readonly towerPanel: TowerPanel;
   private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
   private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
   private readonly result = getElement('result', HTMLDivElement);
@@ -63,6 +54,8 @@ export class Hud {
   private readonly announcement = new WaveAnnouncement();
   private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
   private readonly offeredTower = new TowerCard(this.offeredPanel);
+  /** Makes way for the panel of a selected tower. */
+  private readonly towersArea = getElement('tower-bar', HTMLDivElement);
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
     TowerDef,
@@ -73,6 +66,7 @@ export class Hud {
   hasNextLevel = false;
 
   constructor(private readonly handlers: HudHandlers) {
+    this.towerPanel = new TowerPanel(handlers);
     this.startWave.addEventListener('click', handlers.onStartWave);
     this.pause.addEventListener('click', handlers.onTogglePause);
     for (const speed of SPEEDS) {
@@ -86,10 +80,8 @@ export class Hud {
       this.speedButtons.set(speed, button);
     }
     getElement('speeds', HTMLFieldSetElement).append(...this.speedButtons.values());
-    this.sell.addEventListener('click', handlers.onSellTower);
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
     this.nextLevel.addEventListener('click', handlers.onNextLevel);
-    this.sell.append(createIcon('money'), this.salePrice);
     this.startWave.append(createIcon('nextWave'), this.earlyBonus);
     const restartLevel = getElement('restart-level', HTMLButtonElement);
     setIcon(restartLevel, 'restart');
@@ -111,6 +103,7 @@ export class Hud {
   /** Offers the towers of this level instead of any before. */
   showLevel({ towers }: LevelDef, pictures: Pictures): void {
     this.announcement.dinoPictures = pictures.dinos;
+    this.towerPanel.pictures = pictures;
     this.towerBar.replaceChildren();
     this.towerButtons.clear();
     towers.forEach((tower, index) => {
@@ -163,7 +156,10 @@ export class Hud {
     }
     this.announcement.update(world);
     this.updateOfferedTower(world, picked);
-    this.updateTowerPanel(world, selected, over);
+    const tower = (selected && towerAt(world, selected)) ?? null;
+    this.towerPanel.update(world, tower, over);
+    const hasTower = tower !== null;
+    if (this.towersArea.hidden !== hasTower) this.towersArea.hidden = hasTower;
     const obstacle = selected && obstacleAt(world.level.map, selected);
     if (obstacle) setText(this.obstacleName, obstacle.def.name);
     if (this.obstaclePanel.hidden === Boolean(obstacle)) this.obstaclePanel.hidden = !obstacle;
@@ -189,77 +185,9 @@ export class Hud {
     if (def) this.offeredTower.show(world, { def });
     if (this.offeredPanel.hidden === Boolean(def)) this.offeredPanel.hidden = !def;
   }
-
-  private updateTowerPanel(world: WorldView, selected: Vec2 | null, over: boolean): void {
-    const tower = selected && towerAt(world, selected);
-    if (tower) {
-      this.builtTower.show(world, tower);
-      const price = salePrice(world.level, tower);
-      setText(this.salePrice, `+${price}`);
-      setName(this.sell, `Sell for ${price}`);
-    }
-    this.updateUpgrades(world, tower);
-    const open = Boolean(tower);
-    // Also disabled while hidden, so that it gives up focus.
-    setEnabled(this.sell, open && !over);
-    if (this.towerPanel.hidden === open) this.towerPanel.hidden = !open;
-  }
-
-  /** Offers what the selected tower can be turned into. */
-  private updateUpgrades(world: WorldView, tower: TowerView | null | undefined): void {
-    const def = tower?.def ?? null;
-    if (def !== this.upgradesOf) {
-      this.upgradesOf = def;
-      this.upgradeButtons.clear();
-      for (const upgrade of def?.upgrades ?? []) {
-        const { cost } = towerStats(world, { def: upgrade });
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.append(upgrade.name, createIcon('money'), String(cost));
-        button.ariaLabel = `Upgrade to ${upgrade.name} for ${cost}`;
-        button.dataset.tip = upgrade.description;
-        button.addEventListener('click', () => this.handlers.onUpgradeTower(upgrade.id));
-        this.upgradeButtons.set(upgrade.id, button);
-      }
-      this.upgrades.replaceChildren(...this.upgradeButtons.values());
-      this.upgrades.hidden = this.upgradeButtons.size === 0;
-    }
-    if (!tower) return;
-    for (const [id, button] of this.upgradeButtons)
-      setEnabled(button, canUpgrade(world, tower, id));
-  }
-}
-
-/** After a mouse click, gives Enter and Space back to the game. */
-function blurAfterMouse(button: HTMLButtonElement, click: MouseEvent): void {
-  if (click.detail > 0) button.blur();
-}
-
-/** Skips unchanged text so the page is not laid out again every frame. */
-function setText(element: HTMLElement, text: string): void {
-  if (element.textContent !== text) element.textContent = text;
 }
 
 /** Puts an icon on a button instead of any before. */
 function setIcon(button: HTMLButtonElement, icon: Icon): void {
   if (button.querySelector('svg')?.dataset.icon !== icon) button.replaceChildren(createIcon(icon));
-}
-
-/** Names a button that shows no words, for screen readers and for whoever points at it. */
-function setName(button: HTMLButtonElement, name: string, key?: string): void {
-  if (button.ariaLabel !== name) button.ariaLabel = name;
-  const tip = key ? `${name} (${key})` : name;
-  if (button.dataset.tip !== tip) button.dataset.tip = tip;
-}
-
-function setPressed(button: HTMLButtonElement, pressed: boolean): void {
-  const value = String(pressed);
-  if (button.ariaPressed !== value) button.ariaPressed = value;
-}
-
-function setEnabled(button: HTMLButtonElement, enabled: boolean): void {
-  if (button.disabled !== enabled) return;
-  // A disabled button that keeps focus can swallow the game's keyboard shortcuts.
-  if (!enabled) button.blur();
-  button.disabled = !enabled;
 }

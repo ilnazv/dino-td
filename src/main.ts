@@ -139,6 +139,8 @@ const controls = new Controls(host, {
   },
   onCancel: () => {
     if (!playing) menu.back();
+    // The first press lets go of an upgrade, the next one of the tower.
+    else if (hud.towerPanel.letGo()) return;
     selected = null;
     picked = null;
   },
@@ -146,7 +148,11 @@ const controls = new Controls(host, {
     if (playing) view.drag(from, to);
   },
   onZoom: (factor) => view.zoomBy(factor),
-  onPickTower,
+  onPickTower: (index) => {
+    // While a tower is selected, the numbers choose its upgrades.
+    if (playing && selected && towerAt(session.world, selected)) hud.towerPanel.choose(index);
+    else onPickTower(index);
+  },
   onStartWave,
   onTogglePause,
 });
@@ -171,7 +177,13 @@ function frame(time: number): void {
 
   const { pointer } = controls;
   const hovered = playing && pointer ? tileUnder(pointer.clientX, pointer.clientY) : null;
-  view.render(session.world, session.blend, gameSeconds, { hovered, selected, picked }, events);
+  view.render(
+    session.world,
+    session.blend,
+    gameSeconds,
+    { hovered, selected, picked, upgrade: hud.towerPanel.shown },
+    events,
+  );
   hud.update(session.world, {
     selected,
     picked,

@@ -92,6 +92,12 @@ export interface TowerDef {
    * have upgrades too. Choosing one leaves the others behind for good.
    */
   readonly upgrades?: readonly TowerDef[];
+  /** What the interface says about the branch that this upgrade starts. */
+  readonly branch?: {
+    readonly name: string;
+    /** Ids of dinos. */
+    readonly goodAgainst: readonly string[];
+  };
 }
 
 /** A run of identical enemies within a wave. */

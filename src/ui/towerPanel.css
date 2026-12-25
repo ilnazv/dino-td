@@ -1,0 +1,158 @@
+/* The selected tower with the tree of its upgrades. */
+
+/* The tips of what is at the bottom go above it. */
+#tower-panel {
+  --tip-inset: auto auto calc(100% + 8px) 0;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+#tower-details {
+  box-sizing: border-box;
+  width: 270px;
+}
+
+#tower-details ul {
+  flex-direction: column;
+}
+
+#upgrade-hint {
+  margin: 4px 0 0;
+  color: #c4ccbf;
+  font-size: 13px;
+}
+
+#upgrade-hint:empty {
+  display: none;
+}
+
+#buy-upgrade {
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.tower-card .better {
+  color: #8fe08a;
+}
+
+.tower-card .worse {
+  color: #ff9d8c;
+}
+
+#branches {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#upgrade-tree,
+#branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.branch {
+  padding: 5px 8px 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.branch.closed {
+  opacity: 0.4;
+}
+
+.branch-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.branch-name .picture {
+  width: 30px;
+  height: 24px;
+}
+
+.steps {
+  display: flex;
+  gap: 12px;
+}
+
+.steps button {
+  position: relative;
+  min-width: 0;
+  padding: 3px 8px 5px;
+}
+
+.steps .picture {
+  width: 54px;
+  height: 54px;
+}
+
+.steps .price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.steps .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.steps kbd {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.steps .later {
+  opacity: 0.6;
+}
+
+.steps .owned {
+  box-shadow: inset 0 0 0 2px var(--title);
+}
+
+.steps .poor .price {
+  color: #ff9d8c;
+}
+
+.steps .poor .picture {
+  filter: grayscale(0.8) brightness(0.8);
+}
+
+#tree-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 104px;
+}
+
+#tree-tower {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--title);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+#tree-tower .picture {
+  width: 48px;
+  height: 48px;
+}

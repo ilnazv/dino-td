@@ -9,6 +9,7 @@ import {
   Plane,
   PlaneGeometry,
   Raycaster,
+  RingGeometry,
   type Scene,
   Vector2,
   Vector3,
@@ -61,6 +62,8 @@ export class GameView implements Renderer {
   private readonly hoverMarker = createMarker(tileShape, HOVER_COLOR, 0.35);
   private readonly selectionMarker = createMarker(tileShape, 0xffd65c, 0.75);
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
+  /** How far the selected tower would reach with an upgrade. */
+  private readonly reachMarker = createMarker(new RingGeometry(0.975, 1, 72), 0xffd84a, 0.95);
   private readonly mapGround: Ground;
   private readonly grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -96,6 +99,7 @@ export class GameView implements Renderer {
       this.hoverMarker,
       this.selectionMarker,
       this.rangeMarker,
+      this.reachMarker,
     );
     this.obstacles = (map.obstacles ?? []).map((obstacle) => {
       const model = look.createObstacle(obstacle.def);
@@ -201,7 +205,7 @@ export class GameView implements Renderer {
     this.raycaster.setFromCamera(pointer, this.camera);
   }
 
-  private updateMarkers(world: WorldView, { hovered, selected, picked }: Pointing): void {
+  private updateMarkers(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
     this.grid.visible = picked !== null;
     const obstacle = hovered && obstacleAt(this.map, hovered);
     // A tower needs one tile, but pointing at an object means all of it.
@@ -212,6 +216,8 @@ export class GameView implements Renderer {
     const tower = selected && towerAt(world, selected);
     placeMarker(this.rangeMarker, picked ? hovered : (tower?.tile ?? null));
     if (tower) this.rangeMarker.scale.setScalar(towerStats(world, tower).range);
+    placeMarker(this.reachMarker, (upgrade && tower?.tile) ?? null);
+    if (upgrade) this.reachMarker.scale.setScalar(towerStats(world, { def: upgrade }).range);
     let color = HOVER_COLOR;
     if (picked && hovered) {
       color = canBuild(world, picked.id, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
