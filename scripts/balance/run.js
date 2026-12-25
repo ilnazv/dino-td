@@ -7,17 +7,17 @@ const { module } = await runnerImport('./scripts/balance/report.ts');
 
 if (isMainThread) {
   try {
-    await module.report(process.argv.slice(2), playAll);
+    await module.report(process.argv.slice(2), workAll);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
   }
 } else {
-  parentPort.on('message', (job) => parentPort.postMessage(module.playJob(job)));
+  parentPort.on('message', (job) => parentPort.postMessage(module.work(job)));
 }
 
-/** Plays the jobs on most of the processor's cores. The results are in the order of the jobs. */
-async function playAll(jobs) {
+/** Works on the jobs on most of the processor's cores. The results are in the order of the jobs. */
+async function workAll(jobs) {
   const results = [];
   let next = 0;
   const runWorker = () =>

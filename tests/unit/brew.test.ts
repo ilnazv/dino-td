@@ -14,6 +14,9 @@ import { fight } from './helpers/fight';
 const [, , bitterBrew] = tarSprayer.upgrades;
 const [witchDoctor] = bitterBrew.upgrades;
 const [harpooner, , poisonSpears] = spearThrower.upgrades;
+const { harmPercent } = witchDoctor.attack.brew;
+const MORE = 1 + harmPercent / 100;
+const LITTLE_MORE = 1 + bitterBrew.attack.brew.harmPercent / 100;
 const AT = { x: 7, y: 0 };
 const tough: EnemyDef = { ...triceratops, health: 1000 };
 
@@ -32,12 +35,12 @@ const lost = (world: World) => tough.health - (world.enemies[0]?.health ?? 0);
 describe('brew', () => {
   it('halves armor', () => {
     expect(lost(hitInBrew(tarSprayer, spearThrower))).toBeCloseTo(11 - 8);
-    expect(lost(hitInBrew(bitterBrew, spearThrower))).toBeCloseTo(11 - 4);
+    expect(lost(hitInBrew(bitterBrew, spearThrower))).toBeCloseTo((11 - 4) * LITTLE_MORE);
   });
 
-  it('of a witch doctor takes all of it, and lets everything do a quarter more', () => {
-    expect(lost(hitInBrew(witchDoctor, spearThrower))).toBeCloseTo(11 * 1.25);
-    expect(lost(hitInBrew(witchDoctor, harpooner))).toBeCloseTo(30 * 1.25);
+  it('of a witch doctor takes all of it, and lets everything do more', () => {
+    expect(lost(hitInBrew(witchDoctor, spearThrower))).toBeCloseTo(11 * MORE);
+    expect(lost(hitInBrew(witchDoctor, harpooner))).toBeCloseTo(30 * MORE);
   });
 
   it('makes harm over time worse too', () => {
@@ -47,19 +50,19 @@ describe('brew', () => {
     world.shots = [];
     const before = lost(world);
     for (let i = 0; i < 60; i++) stepWorld(world);
-    expect(lost(world) - before).toBeCloseTo(12 * 1.25);
+    expect(lost(world) - before).toBeCloseTo(poisonSpears.attack.poison.harmPerSecond * MORE);
   });
 
   it('works only in range, where the strongest one counts', () => {
     const world = fight(bitterBrew, AT, [5.5, 2], tough);
     stepWorld(world);
     const brews = () => world.enemies.map(({ brew }) => brew);
-    expect(brews()).toEqual([{ armorPercent: 50, harmPercent: 0 }, null]);
+    expect(brews()).toEqual([bitterBrew.attack.brew, null]);
     applyCommand(world, { type: 'buildTower', tower: bitterBrew.id, tile: { x: 7, y: 1 } });
     const [, second] = world.towers;
     if (second) second.def = witchDoctor;
     stepWorld(world);
-    expect(brews()).toEqual([{ armorPercent: 100, harmPercent: 25 }, null]);
+    expect(brews()).toEqual([witchDoctor.attack.brew, null]);
     for (const { id } of world.towers) applyCommand(world, { type: 'sellTower', id });
     stepWorld(world);
     expect(brews()).toEqual([null, null]);

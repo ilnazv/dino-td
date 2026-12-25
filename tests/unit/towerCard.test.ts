@@ -32,8 +32,10 @@ describe('the description of a tower', () => {
   });
 
   it('says how many throwers there are only where it matters', () => {
-    const [, pair] = spearThrower.upgrades;
-    const [party] = pair.upgrades;
+    const [, { upgrades, ...before }] = spearThrower.upgrades;
+    // With the damage of a spear thrower, so that only the throwers change.
+    const pair = { ...before, cost: 50, attack: { ...before.attack, damage: 11 } };
+    const [party] = upgrades;
     expect(towerFacts(pair)).toEqual([
       ['Cost', '50'],
       ['Range', '2.5 tiles'],

@@ -20,17 +20,18 @@ function step(world: World, steps: number): void {
 const lost = (world: World) => world.enemies.map(({ def, health }) => def.health - health);
 
 describe('lava', () => {
-  it.each([
-    [boilingLava, 8],
-    [volcano, 16],
-  ])('of $name burns all in range through their armor, and slows them', (def, harm) => {
-    expect(triceratops.armor).toBeGreaterThan(0);
-    const world = fight(def, AT, [5.5, 5.2, 2]);
-    step(world, 60);
-    expect(lost(world)).toEqual([expect.closeTo(harm), expect.closeTo(harm), 0]);
-    expect(world.enemies.map(({ burning }) => burning)).toEqual([harm, harm, 0]);
-    expect(world.enemies.map(({ slowPercent }) => slowPercent)).toEqual([40, 40, 0]);
-  });
+  it.each([boilingLava, volcano])(
+    'of $name burns all in range through their armor, and slows them',
+    (def) => {
+      const harm = def.attack.burns;
+      expect(triceratops.armor).toBeGreaterThan(0);
+      const world = fight(def, AT, [5.5, 5.2, 2]);
+      step(world, 60);
+      expect(lost(world)).toEqual([expect.closeTo(harm), expect.closeTo(harm), 0]);
+      expect(world.enemies.map(({ burning }) => burning)).toEqual([harm, harm, 0]);
+      expect(world.enemies.map(({ slowPercent }) => slowPercent)).toEqual([40, 40, 0]);
+    },
+  );
 
   it('stops as soon as a dino has left', () => {
     const world = fight(volcano, AT, [5.5]);
@@ -48,10 +49,10 @@ describe('lava', () => {
     applyCommand(world, { type: 'buildTower', tower: boilingLava.id, tile: { x: 7, y: 1 } });
     const [, second] = world.towers;
     step(world, 60);
-    expect(lost(world)[0]).toBeCloseTo(8);
+    expect(lost(world)[0]).toBeCloseTo(boilingLava.attack.burns);
     if (second) second.def = volcano;
     step(world, 60);
-    expect(lost(world)[0]).toBeCloseTo(8 + 16);
+    expect(lost(world)[0]).toBeCloseTo(boilingLava.attack.burns + volcano.attack.burns);
   });
 
   it('pays for the dinos it defeats', () => {

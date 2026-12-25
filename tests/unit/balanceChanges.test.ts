@@ -33,11 +33,21 @@ describe('numbers to try', () => {
     expect(catapult).toMatchObject({ cost: before?.cost, attack: before?.attack });
   });
 
+  it('replace those of a part of an attack', () => {
+    const level = withChanges(valleyLevel, parse('poisonSpears.poison.seconds=9'));
+    const [, , poisonSpears] = level.towers[0]?.upgrades ?? [];
+    const [, , before] = valleyLevel.towers[0]?.upgrades ?? [];
+    if (before?.attack.kind !== 'direct') throw new Error('No poison spears');
+    const poison = { ...before.attack.poison, seconds: 9 };
+    expect(poisonSpears?.attack).toEqual({ ...before.attack, poison });
+  });
+
   it.each([
     ['spear', 'should look like'],
     ['spear.damage=lots', 'should look like'],
     ['trex.health=9', "'trex' is not one of compy, raptor, triceratops, spear"],
     ['spear.armor=1', "'spear' has no number 'armor'"],
+    ['poisonSpears.poison.sting=1', "has no number 'poison.sting'"],
     ['raptor.speed=0', 'cannot be 0'],
     ['spear.damage=1.2.3', 'cannot be 1.2.3'],
     ['tar.slowPercent=100', 'cannot be 100'],

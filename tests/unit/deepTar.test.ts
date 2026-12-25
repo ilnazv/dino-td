@@ -43,10 +43,10 @@ describe('a tar pool', () => {
   it('sticks to a dino for a second after it has left', () => {
     const world = fight(tarPool, AT, [5]);
     step(world, 1);
-    expect(slow(world)).toBe(50);
+    expect(slow(world)).toBe(tarPool.attack.slowPercent);
     put(world, 1);
     step(world, 60);
-    expect(slow(world)).toBe(50);
+    expect(slow(world)).toBe(tarPool.attack.slowPercent);
     step(world, 1);
     expect(slow(world)).toBe(0);
   });
@@ -71,7 +71,7 @@ describe('a tar pool', () => {
     const [tower] = world.towers;
     if (tower) tower.def = weak;
     step(world, 60);
-    expect(slow(world)).toBe(50);
+    expect(slow(world)).toBe(tarPool.attack.slowPercent);
     step(world, 1);
     expect(slow(world)).toBe(10);
   });

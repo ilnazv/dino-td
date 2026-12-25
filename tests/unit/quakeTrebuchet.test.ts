@@ -10,6 +10,8 @@ import { fight } from './helpers/fight';
 
 const [bigBoulder] = catapult.upgrades;
 const [quakeTrebuchet] = bigBoulder.upgrades;
+/** What armor leaves of its boulder. */
+const HIT = quakeTrebuchet.attack.damage - triceratops.armor;
 const AT = { x: 7, y: 0 };
 
 /** Steps until the first shots have landed, and sells the towers so that there are no more. */
@@ -26,7 +28,7 @@ describe('a quake', () => {
   it('throws back all it hits, quickly but not at once, and then they walk on', () => {
     const world = fight(quakeTrebuchet, AT, [5, 4, 3]);
     land(world);
-    expect(world.enemies.map(({ health }) => triceratops.health - health)).toEqual([72, 72, 0]);
+    expect(world.enemies.map(({ health }) => triceratops.health - health)).toEqual([HIT, HIT, 0]);
     stepWorld(world);
     expect(distances(world)[0]).toBeCloseTo(4.94, 1);
     for (let i = 0; i < 9; i++) stepWorld(world);
@@ -43,7 +45,7 @@ describe('a quake', () => {
     const world = fight(quakeTrebuchet, AT, [5]);
     applyCommand(world, { type: 'buildTower', tower: quakeTrebuchet.id, tile: { x: 7, y: 1 } });
     land(world);
-    expect(world.enemies[0]?.health).toBe(triceratops.health - 2 * 72);
+    expect(world.enemies[0]?.health).toBe(triceratops.health - 2 * HIT);
     for (let i = 0; i < 12; i++) stepWorld(world);
     expect(distances(world)[0]).toBeCloseTo(4.4, 1);
   });

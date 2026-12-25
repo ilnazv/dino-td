@@ -16,7 +16,10 @@ import {
 const [bigBoulder, stoneNet] = catapult.upgrades;
 const last = { ...stoneNet, id: 'last', cost: 40 };
 /** A catapult that can be upgraded twice on one of its branches. */
-const tower: TowerDef = { ...catapult, upgrades: [bigBoulder, { ...stoneNet, upgrades: [last] }] };
+const tower: TowerDef = {
+  ...catapult,
+  upgrades: [bigBoulder, { ...stoneNet, cost: 70, upgrades: [last] }],
+};
 const level = { ...valleyLevel, startingMoney: 1000, towers: [tower] };
 const grass = { x: 6, y: 5 };
 

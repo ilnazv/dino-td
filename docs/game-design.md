@@ -115,22 +115,22 @@ Armor is subtracted from every hit.
 | --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ---------------------------------------------------------------------------- |
 | Harpooner       | Spear thrower | 60   | 3             | 30     | 1                | Ignores armor                                                                |
 | Bone ballista   | Harpooner     | 120  | 3.5           | 70     | 0.6              | Ignores armor, hits up to 3 in a line                                        |
-| Hunting pair    | Spear thrower | 50   | 2.5           | 11     | 2 each           | 2 throwers                                                                   |
-| Hunting party   | Hunting pair  | 90   | 2.5           | 12     | 2.2 each         | 3 throwers                                                                   |
-| Poison spears   | Spear thrower | 60   | 2.5           | 8      | 2                | Poison: 12 per second for 3 s                                                |
-| Frog rider      | Poison spears | 110  | 2.5           | 10     | 2                | Poison: 18 per second for 4 s, spreads 1.2 tiles                             |
+| Hunting pair    | Spear thrower | 40   | 2.5           | 12     | 2 each           | 2 throwers                                                                   |
+| Hunting party   | Hunting pair  | 75   | 2.5           | 14     | 2.2 each         | 3 throwers                                                                   |
+| Poison spears   | Spear thrower | 50   | 2.5           | 8      | 2                | Poison: 12 per second for 3 s                                                |
+| Frog rider      | Poison spears | 100  | 2.5           | 10     | 2                | Poison: 18 per second for 4 s, spreads 1.2 tiles                             |
 | Big boulder     | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing                                     |
-| Quake trebuchet | Big boulder   | 150  | 4.5           | 80     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
-| Net of stones   | Catapult      | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing                                     |
-| Twin rockslide  | Net of stones | 130  | 3.5           | 30     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles                                   |
-| Hornet nest     | Catapult      | 80   | 3.5           | 10     | 0.5              | Hits all within 1 tile, then hornets: 28 per second within 1.2 tiles for 3 s |
-| Queen's palm    | Hornet nest   | 140  | 3.5           | 15     | 0.5              | Hits all within 1 tile, then hornets: 40 per second within 1.3 tiles for 4 s |
-| Tar pool        | Tar sprayer   | 50   | 2.4           | 0      | Constant         | Slows by 50%, and for 1 s after                                              |
-| Tar idol        | Tar pool      | 100  | 2.7           | 0      | Constant         | Slows by 55%, and for 1 s after; holds all for 1 s every 4 s                 |
-| Boiling lava    | Tar sprayer   | 70   | 2             | 0      | Constant         | Slows by 40%, burns 8 per second, ignores armor                              |
-| Volcano         | Boiling lava  | 130  | 2.4           | 0      | Constant         | Slows by 40%, burns 16 per second, ignores armor                             |
-| Bitter brew     | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, halves armor                                                   |
-| Witch doctor    | Bitter brew   | 110  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 25%                         |
+| Quake trebuchet | Big boulder   | 150  | 4.5           | 75     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
+| Net of stones   | Catapult      | 75   | 3.5           | 25     | 0.55             | Hits all within 1.4 tiles of the landing                                     |
+| Twin rockslide  | Net of stones | 110  | 3.5           | 32     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles                                   |
+| Hornet nest     | Catapult      | 75   | 3.5           | 14     | 0.5              | Hits all within 1 tile, then hornets: 32 per second within 1.2 tiles for 3 s |
+| Queen's palm    | Hornet nest   | 120  | 3.5           | 25     | 0.5              | Hits all within 1 tile, then hornets: 50 per second within 1.3 tiles for 4 s |
+| Tar pool        | Tar sprayer   | 55   | 2.4           | 0      | Constant         | Slows by 55%, and for 1 s after                                              |
+| Tar idol        | Tar pool      | 85   | 2.7           | 0      | Constant         | Slows by 60%, and for 1 s after; holds all for 1 s every 4 s                 |
+| Boiling lava    | Tar sprayer   | 65   | 2             | 0      | Constant         | Slows by 40%, burns 12 per second, ignores armor                             |
+| Volcano         | Boiling lava  | 120  | 2.4           | 0      | Constant         | Slows by 40%, burns 21 per second, ignores armor                             |
+| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, halves armor, all harm grows by 25%                            |
+| Witch doctor    | Bitter brew   | 100  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                         |
 
 Tar that sticks to dinos goes on slowing them for a second after they have left. The Tar idol stamps every 4 seconds
 while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,
@@ -155,6 +155,17 @@ killed it, and goes on spreading from there.
 Hornets stay where their nest broke open, and those of the queen's palm chase the nearest dino. Armor is subtracted
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 They leave when the wave is over.
+
+Every branch is the best one for its tower on some level, and none is on all five. This is how `npm run balance --
+branches` sees it, which lets an expert play with one branch at a time:
+
+| Tower         | Valley       | Horseshoe     | Switchback   | Crossing       | Spiral     |
+| ------------- | ------------ | ------------- | ------------ | -------------- | ---------- |
+| Spear thrower | Poison frogs | Hunting party | Poison frogs | Harpoons       | Harpoons   |
+| Catapult      | Hornets      | Hornets       | Hornets      | Giant boulders | Stone rain |
+| Tar sprayer   | Witch's brew | Deep tar      | Lava         | Lava           | Lava       |
+
+Some are close: on Valley and Switchback the best tar and spear branches lead by a hair.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
