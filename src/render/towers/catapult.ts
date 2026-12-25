@@ -1,11 +1,11 @@
-import { Group, MathUtils, Vector3 } from 'three';
+import { Group, MathUtils, type Object3D, Vector3 } from 'three';
 import type { Vec2 } from '../../sim/types';
-import { Dent, DustCloud, type Effect } from '../effects';
+import { Dent, DustCloud, type Effect, type Effects } from '../effects';
 import { grit, type PuffKind, Puffs, roundPuff, Trail } from '../puffs';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { colors } from './kit';
-import { headingTo, overshoot, type TowerLook } from './look';
+import { headingTo, type Launch, overshoot, type TowerLook } from './look';
 import { ARM, createArm, createBoulder, createFrame } from './mangonel';
 
 const { clamp, lerp, smoothstep } = MathUtils;
@@ -21,6 +21,16 @@ const WIND_BACK = 0.7;
 const WOUND = 1.5;
 const RELOADED = 1.75;
 
+/** What sets one kind of catapult apart from another. */
+export interface CatapultParts {
+  /** What lies in the basket. */
+  readonly load: () => Object3D;
+  /** Added to the frame. */
+  readonly extras?: () => Object3D;
+  /** The whole machine jumps and slides back when it throws, instead of only shuddering. */
+  readonly bucks?: boolean;
+}
+
 /** A log catapult that turns as a whole, and whose arm slams against the crossbar. */
 export class Catapult implements TowerModel {
   readonly model = new Group();
@@ -28,15 +38,18 @@ export class Catapult implements TowerModel {
   private readonly body = new Group();
   private readonly arm = new Group();
   private readonly stone = new Group();
+  private readonly bucks: boolean;
   private sinceShot = Number.POSITIVE_INFINITY;
 
-  constructor() {
+  constructor({ load, extras, bucks = false }: CatapultParts = { load: createBoulder }) {
+    this.bucks = bucks;
     this.stone.name = 'stone';
-    this.stone.add(createBoulder());
+    this.stone.add(load());
     this.stone.position.set(0.16, ARM - 0.02, 0);
     this.arm.add(createArm(), this.stone);
     this.arm.position.y = PIVOT_HEIGHT;
     this.body.add(createFrame(), this.arm);
+    if (extras) this.body.add(extras());
     this.top.add(this.body);
     this.model.add(this.top);
     this.pose();
@@ -64,13 +77,24 @@ export class Catapult implements TowerModel {
     const time = this.sinceShot;
     this.arm.rotation.z = armAngle(time);
     // The whole frame shudders when the arm hits the crossbar.
-    this.body.rotation.z = -0.05 * shiver(time - 0.08, 34, 7);
+    if (this.bucks) this.buck(time - RELEASE_SECONDS);
+    else this.body.rotation.z = -0.05 * shiver(time - 0.08, 34, 7);
     // Keeps the boulder upright while the arm swings.
     this.stone.rotation.z = -this.arm.rotation.z;
     // The next one drops into the basket and bounces a little.
     const size = time < RELEASE_SECONDS ? 1 : overshoot(smoothstep(time, WOUND, RELOADED));
     this.stone.visible = size > 0.01;
     this.stone.scale.setScalar(Math.max(0.01, size));
+  }
+
+  /** `time` is since the stone left, so that it leaves from where any catapult throws. */
+  private buck(time: number): void {
+    const hop = 0.17 * Math.sin(Math.PI * clamp(time / 0.27, 0, 1));
+    const slide = 0.14 * (smoothstep(time, 0, 0.15) - smoothstep(time, 0.8, 1.4));
+    const height = 1 - 0.13 * shiver(time - 0.27, 20, 8);
+    this.body.position.set(-slide, hop, 0);
+    this.body.rotation.z = -0.3 * shiver(time, 12, 4.2);
+    this.body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
   }
 }
 
@@ -118,15 +142,17 @@ export interface StoneThrow {
   readonly delay: number;
   /** Seconds in the air after that. */
   readonly duration: number;
-  /** Called with where the boulder is, while it flies. */
-  readonly onFly?: (at: Vector3) => void;
+  /** What flies, if not a boulder. It does not tumble by itself. */
+  readonly model?: Object3D;
+  /** Called with where it is and the share of its way it has gone, while it flies. */
+  readonly onFly?: (at: Vector3, progress: number) => void;
   /** Called with the point on the ground that it hit. */
   readonly onHit: (at: Vector3) => void;
 }
 
-/** A boulder tumbling through the air. */
+/** A boulder tumbling through the air, or something else that flies like one. */
 export class StoneFlight implements Effect {
-  readonly model = createBoulder();
+  readonly model: Object3D;
   private readonly plan: StoneThrow;
   private readonly end: Vector3;
   private readonly axis: Vector3;
@@ -134,6 +160,7 @@ export class StoneFlight implements Effect {
 
   constructor(plan: StoneThrow) {
     this.plan = plan;
+    this.model = plan.model ?? createBoulder();
     this.end = new Vector3(plan.to.x, STONE_RADIUS, plan.to.y);
     // Across the direction of flight, so that it rolls forwards.
     this.axis = up.clone().cross(this.end.clone().sub(plan.start)).normalize();
@@ -148,12 +175,42 @@ export class StoneFlight implements Effect {
     const progress = clamp(flying / duration, 0, 1);
     this.model.position.lerpVectors(start, this.end, progress);
     this.model.position.y += ARC_HEIGHT * 4 * progress * (1 - progress);
-    this.model.quaternion.setFromAxisAngle(this.axis, Math.max(0, flying) * TUMBLE_SPEED);
-    if (flying >= 0) onFly?.(this.model.position);
+    if (!this.plan.model)
+      this.model.quaternion.setFromAxisAngle(this.axis, Math.max(0, flying) * TUMBLE_SPEED);
+    if (flying >= 0) onFly?.(this.model.position, progress);
     if (progress < 1) return true;
     onHit(this.end.clone().setY(0));
     return false;
   }
+}
+
+/** When and where a shot leaves a catapult, for `StoneFlight`. */
+export function timing({ from, to, duration }: Launch) {
+  // A frame that comes late leaves less time than the arm takes to swing.
+  const delay = Math.min(RELEASE_SECONDS, duration / 2);
+  return { start: releasePoint(from, headingTo(from, to)), to, delay, duration: duration - delay };
+}
+
+/** Throws a boulder this many times as big as the first catapult's. */
+export function launchBoulder(effects: Effects, shot: Launch, size = 1): void {
+  const trail = new Trail({ ...crumbs, size: crumbs.size * size }, 0.14, 40, 0.04 * size);
+  const flight = new StoneFlight({
+    ...timing(shot),
+    onFly: (at) => trail.follow(at),
+    onHit: (at) => {
+      trail.puffs.finish();
+      effects.add(new DustCloud(at, shot.splashRadius));
+      effects.add(new Dent(at, size));
+      const count = Math.round(CHIPS * size);
+      const flying = new Puffs({ ...chips, size: chips.size * size }, count);
+      flying.burst(at, count, 1.7 * size, 3.6 * Math.sqrt(size));
+      flying.finish();
+      effects.add(flying);
+    },
+  });
+  flight.model.scale.setScalar(size);
+  effects.add(flight);
+  effects.add(trail.puffs);
 }
 
 const crumbs: PuffKind = {
@@ -173,28 +230,5 @@ const CHIPS = 11;
 
 export const catapultLook: TowerLook = {
   create: () => new Catapult(),
-  launch: (effects, { from, to, duration, splashRadius }) => {
-    const trail = new Trail(crumbs, 0.14, 40, 0.04);
-    // A frame that comes late leaves less time than the arm takes to swing.
-    const delay = Math.min(RELEASE_SECONDS, duration / 2);
-    effects.add(
-      new StoneFlight({
-        start: releasePoint(from, headingTo(from, to)),
-        to,
-        delay,
-        duration: duration - delay,
-        onFly: (at) => trail.follow(at),
-        onHit: (at) => {
-          trail.puffs.finish();
-          effects.add(new DustCloud(at, splashRadius));
-          effects.add(new Dent(at));
-          const flying = new Puffs(chips, CHIPS);
-          flying.burst(at, CHIPS, 1.7, 3.6);
-          flying.finish();
-          effects.add(flying);
-        },
-      }),
-    );
-    effects.add(trail.puffs);
-  },
+  launch: (effects, shot) => launchBoulder(effects, shot),
 };

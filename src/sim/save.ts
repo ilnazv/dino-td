@@ -1,3 +1,4 @@
+import { formsOf } from './forms';
 import type { RngState } from './rng';
 import type { LevelDef, Vec2 } from './types';
 import { createWorld, type Enemy, type Shot, type Spawn, type Tower, type World } from './world';
@@ -30,6 +31,7 @@ type SavedTower = Saved<
     readonly id: number;
     readonly def: string;
     readonly tile: Vec2;
+    readonly spent: number;
     readonly cooldown: number;
   }
 >;
@@ -104,7 +106,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     'dino',
     level.waves.flat().map((group) => group.enemy),
   );
-  const towerDef = finder('tower', level.towers);
+  const towerDef = finder('tower', level.towers.flatMap(formsOf));
   return {
     // For what the level decides. The seed does not matter, as the saved state replaces it.
     ...createWorld(level, 0),

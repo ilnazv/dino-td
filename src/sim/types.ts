@@ -82,10 +82,16 @@ export interface TowerDef {
   readonly name: string;
   /** What it is good at, in a sentence or two for the player. The rules do not use it. */
   readonly description: string;
+  /** Money for building it, or for turning a tower into it if it is an upgrade. */
   readonly cost: number;
   /** Tiles from the tower's centre. */
   readonly range: number;
   readonly attack: Attack;
+  /**
+   * What a built one can be turned into. Each is a tower of its own, with an id no other tower has, and can
+   * have upgrades too. Choosing one leaves the others behind for good.
+   */
+  readonly upgrades?: readonly TowerDef[];
 }
 
 /** A run of identical enemies within a wave. */

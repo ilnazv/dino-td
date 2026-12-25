@@ -44,8 +44,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name. Tools to remove them come later.
 - Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
-- Selling a tower refunds 70% of its cost.
-- There are no upgrades in this version, so the basics can be balanced first.
+- A selected tower offers its upgrades. An upgrade costs money and changes the tower's look and numbers at once,
+  also while paused. The first one picks a branch, which cannot be changed later. The branches and those still to be
+  built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
+- A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
+- Selling a tower refunds 70% of everything spent on it, upgrades included.
 
 ### Levels
 
@@ -105,6 +108,11 @@ Armor is subtracted from every hit.
 | 1   | Spear thrower | 50   | 2.5           | 11     | 2                | Never misses                          |
 | 2   | Catapult      | 100  | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 75   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
+
+| Upgrade       | Of       | Cost | Range (tiles) | Damage | Shots per second | Special                                  |
+| ------------- | -------- | ---- | ------------- | ------ | ---------------- | ---------------------------------------- |
+| Big boulder   | Catapult | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing |
+| Net of stones | Catapult | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing |
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

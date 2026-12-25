@@ -23,7 +23,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
-import { Effects } from './effects';
+import { DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { PagePoint, Pointing, Renderer } from './renderer';
@@ -41,6 +41,9 @@ const MAX_ZOOM = 3;
 
 /** Towers turn towards dinos this many tiles outside their range, to face them in time. */
 const LOOK_AHEAD = 1.5;
+
+/** How far the dust flies in which a tower changes into its upgrade, in tiles. */
+const UPGRADE_DUST = 0.7;
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -61,6 +64,8 @@ export class GameView implements Renderer {
   private readonly mapGround: Ground;
   private readonly grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
+  /** What each tower on screen is drawn as, by its id. An upgrade changes it. */
+  private readonly forms = new Map<number, string>();
   private readonly obstacles: readonly Object3D[];
   private readonly effects = new Effects();
   private readonly herd: Herd;
@@ -233,7 +238,12 @@ export class GameView implements Renderer {
       const { id, def, tile } = tower;
       standing.add(id);
       let drawn = this.towers.get(id);
-      if (!drawn) {
+      if (!drawn || this.forms.get(id) !== def.id) {
+        if (drawn) {
+          this.scene.remove(drawn.model);
+          this.effects.add(new DustCloud(new Vector3(tile.x, 0, tile.y), UPGRADE_DUST));
+        }
+        this.forms.set(id, def.id);
         drawn = createTower(def.id, towerStats(world, tower));
         drawn.model.position.set(tile.x, 0, tile.y);
         this.towers.set(id, drawn);
@@ -250,6 +260,7 @@ export class GameView implements Renderer {
       if (standing.has(id)) continue;
       this.scene.remove(tower.model);
       this.towers.delete(id);
+      this.forms.delete(id);
       changed = true;
     }
     if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));

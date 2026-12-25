@@ -32,9 +32,11 @@ export class TowerCard {
 
   constructor(private readonly root: HTMLElement) {}
 
-  show(world: WorldView, tower: { readonly def: TowerDef }): void {
+  /** `spent` is what a built tower cost with its upgrades. */
+  show(world: WorldView, tower: { readonly def: TowerDef; readonly spent?: number }): void {
     const { name, description } = tower.def;
-    const facts = towerFacts(towerStats(world, tower));
+    const stats = towerStats(world, tower);
+    const facts = towerFacts({ ...stats, cost: tower.spent ?? stats.cost });
     const content = JSON.stringify([name, description, facts]);
     if (content === this.shown) return;
     this.shown = content;

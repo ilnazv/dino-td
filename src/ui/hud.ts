@@ -1,8 +1,8 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
-import { canStartWave, earlyStartBonus, salePrice, towerAt } from '../sim/world';
-import type { WorldView } from '../sim/worldView';
+import { canStartWave, canUpgrade, earlyStartBonus, salePrice, towerAt } from '../sim/world';
+import type { TowerView, WorldView } from '../sim/worldView';
 import { getElement } from './dom';
 import { createIcon, createPicture, type Icon, type Pictures } from './icons';
 import { TowerCard } from './towerCard';
@@ -26,6 +26,8 @@ export interface HudHandlers {
   onTogglePause(): void;
   /** `speed` is how many times faster than normal the game should run. */
   onChooseSpeed(speed: number): void;
+  /** Turns the selected tower into its upgrade with this id. */
+  onUpgradeTower(to: string): void;
   /** Sells the selected tower. */
   onSellTower(): void;
   onRestart(): void;
@@ -47,6 +49,10 @@ export class Hud {
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
   private readonly towerPanel = getElement('tower-panel', HTMLDivElement);
   private readonly builtTower = new TowerCard(getElement('built-tower', HTMLDivElement));
+  private readonly upgrades = getElement('upgrades', HTMLFieldSetElement);
+  /** The upgrades on offer, by id, and the tower they are for. */
+  private readonly upgradeButtons = new Map<string, HTMLButtonElement>();
+  private upgradesOf: TowerView['def'] | null = null;
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly salePrice = document.createElement('span');
   private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
@@ -188,15 +194,39 @@ export class Hud {
     const tower = selected && towerAt(world, selected);
     if (tower) {
       this.builtTower.show(world, tower);
-      const stats = towerStats(world, tower);
-      const price = salePrice(world.level, stats);
+      const price = salePrice(world.level, tower);
       setText(this.salePrice, `+${price}`);
       setName(this.sell, `Sell for ${price}`);
     }
+    this.updateUpgrades(world, tower);
     const open = Boolean(tower);
     // Also disabled while hidden, so that it gives up focus.
     setEnabled(this.sell, open && !over);
     if (this.towerPanel.hidden === open) this.towerPanel.hidden = !open;
+  }
+
+  /** Offers what the selected tower can be turned into. */
+  private updateUpgrades(world: WorldView, tower: TowerView | null | undefined): void {
+    const def = tower?.def ?? null;
+    if (def !== this.upgradesOf) {
+      this.upgradesOf = def;
+      this.upgradeButtons.clear();
+      for (const upgrade of def?.upgrades ?? []) {
+        const { cost } = towerStats(world, { def: upgrade });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.append(upgrade.name, createIcon('money'), String(cost));
+        button.ariaLabel = `Upgrade to ${upgrade.name} for ${cost}`;
+        button.dataset.tip = upgrade.description;
+        button.addEventListener('click', () => this.handlers.onUpgradeTower(upgrade.id));
+        this.upgradeButtons.set(upgrade.id, button);
+      }
+      this.upgrades.replaceChildren(...this.upgradeButtons.values());
+      this.upgrades.hidden = this.upgradeButtons.size === 0;
+    }
+    if (!tower) return;
+    for (const [id, button] of this.upgradeButtons)
+      setEnabled(button, canUpgrade(world, tower, id));
   }
 }
 

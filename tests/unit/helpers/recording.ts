@@ -15,6 +15,7 @@ type TowerName = keyof typeof towers;
 /** What a player does before a given step. Towers are named by their tile, never by an id. */
 export type Action = { readonly step: number } & (
   | { readonly do: 'build'; readonly tower: TowerName; readonly tile: Vec2 }
+  | { readonly do: 'upgrade'; readonly to: string; readonly tile: Vec2 }
   | { readonly do: 'sell'; readonly tile: Vec2 }
   | { readonly do: 'pause' }
 );
@@ -23,6 +24,13 @@ export const build = (step: number, tower: TowerName, x: number, y: number): Act
   step,
   do: 'build',
   tower,
+  tile: { x, y },
+});
+/** `to` is the id of an upgrade. */
+export const upgrade = (step: number, to: string, x: number, y: number): Action => ({
+  step,
+  do: 'upgrade',
+  to,
   tile: { x, y },
 });
 export const sell = (step: number, x: number, y: number): Action => ({
@@ -51,6 +59,11 @@ function perform(world: World, action: Action): void {
         tile: action.tile,
       });
       break;
+    case 'upgrade': {
+      const tower = towerAt(world, action.tile);
+      if (tower) applyCommand(world, { type: 'upgradeTower', id: tower.id, to: action.to });
+      break;
+    }
     case 'sell': {
       const tower = towerAt(world, action.tile);
       if (tower) applyCommand(world, { type: 'sellTower', id: tower.id });
@@ -65,6 +78,7 @@ function perform(world: World, action: Action): void {
 function describeAction(action: Action): string {
   if (action.do === 'pause') return 'pause';
   const tile = `at ${action.tile.x},${action.tile.y}`;
+  if (action.do === 'upgrade') return `upgrade to ${action.to} ${tile}`;
   return action.do === 'build' ? `build ${action.tower} ${tile}` : `sell ${tile}`;
 }
 

@@ -3,6 +3,7 @@ import * as enemyData from '../../src/data/enemies';
 import * as levelData from '../../src/data/levels';
 import * as obstacleData from '../../src/data/obstacles';
 import * as towerData from '../../src/data/towers';
+import { formsOf } from '../../src/sim/forms';
 import type { EnemyDef, LevelDef, ObstacleDef, TowerDef } from '../../src/sim/types';
 
 // Every definition a file exports, including any left out of its list.
@@ -20,7 +21,7 @@ const repeated = (items: readonly { readonly id: string }[]) =>
 describe('ids in the data', () => {
   it.each([
     ['dinos', dinos],
-    ['towers', towers],
+    ['towers and their upgrades', towers.flatMap(formsOf)],
     ['objects', obstacles],
     ['levels', levels],
   ])('are unique among the %s', (_, items) => {
