@@ -43,16 +43,16 @@ async function bundle() {
   return pathToFileURL(resolve(outDir, 'report.mjs')).href;
 }
 
-/** Works on the jobs on most of the processor's cores. The results are in the order of the jobs. */
-async function workAll(jobs) {
-  const results = [];
+/** Works on the jobs on most of the processor's cores. Hands over each result with the job's place in the list. */
+async function workAll(jobs, onResult) {
   let next = 0;
   const runWorker = async (worker) => {
     while (next < jobs.length) {
       const index = next++;
       worker.postMessage(jobs[index]);
       // Rejects if the worker fails.
-      [results[index]] = await once(worker, 'message');
+      const [result] = await once(worker, 'message');
+      onResult(index, result);
     }
   };
   const count = Math.min(jobs.length, Math.max(1, availableParallelism() - 2));
@@ -60,5 +60,4 @@ async function workAll(jobs) {
   while (workers.length < count)
     workers.push(new Worker(new URL(import.meta.url), { workerData: file }));
   await Promise.all(workers.slice(0, count).map(runWorker));
-  return results;
 }

@@ -1,118 +1,106 @@
 import { levels } from '../../src/data/levels';
 import { formsOf } from '../../src/sim/forms';
-import type { LevelDef } from '../../src/sim/types';
-import { branchesOf, type Strength, strengthOn, withOnly } from './branches';
-import { type Change, parseChanges, withChanges } from './changes';
-import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
-import { play, type Result } from './play';
-import { type PlayerName, playAs, playerNames } from './players';
+import type { Strength } from './branches';
+import { type Change, parseChanges } from './changes';
+import {
+  type BranchJob,
+  branches,
+  isAlwaysWon,
+  type PlanJob,
+  type PlayerJob,
+  plans,
+  SEEDS,
+  SHARES,
+  type Tried,
+} from './jobs';
+import { Memory, type Workers } from './memory';
+import { singleKindPlans } from './plans';
+import type { Result } from './play';
+import { type PlayerName, playerNames } from './players';
 import { judge, LEEWAY, targets } from './targets';
 
-const SEEDS = 20;
+export { work } from './jobs';
+
 /** The expert tries out so much that fewer games have to do. */
 const EXPERT_SEEDS = 10;
-/** Shares of the money earned that a plan tries to get by with, over a few games each. Smallest first. */
-const SHARES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
-const SHARE_SEEDS = 3;
 /** A wave is survived if it costs no more lives than this on average. */
 const FEW_LIVES = 1;
+const BRANCH_SEEDS = 6;
 /** Asks for the report on branches. */
 const BRANCHES = 'branches';
-const BRANCH_SEEDS = 6;
-const branches = branchesOf(levels[0].towers);
-const plans = [...singleKindPlans, ...mixedPlans, ...upgradePlans];
+/** Asks to play every game, also those whose results are remembered. */
+const FRESH = 'fresh';
 
-/** Some games to play. Sent to a worker as plain data. */
-interface CommonJob {
-  readonly level: number;
-  readonly changes: readonly Change[];
-}
-/** One game of a simulated player. */
-interface PlayerJob extends CommonJob {
-  readonly player: PlayerName;
-  readonly seed: number;
-}
-/** Several games that follow a building plan with all the money, or a search for the smallest share it needs. */
-interface PlanJob extends CommonJob {
-  readonly plan: number;
-  readonly search: boolean;
-}
-/** Several games that spent a share of the money earned. */
-interface Tried {
-  readonly share: number;
-  readonly results: readonly Result[];
-}
-
-/** A branch to measure in some games. */
-interface BranchJob extends CommonJob {
-  readonly branch: number;
-  readonly seed: number;
-  /** How many of the first steps are sure wins. */
-  readonly skipped: number;
-}
-
-function levelOf({ level, changes }: CommonJob): LevelDef {
-  const def = levels[level];
-  if (!def) throw new Error(`No level ${level}`);
-  return withChanges(def, changes);
-}
-
-/** Works on a job. This runs in the workers. */
-export function work(job: PlayerJob | PlanJob | BranchJob): Result | readonly Tried[] | Strength {
-  if ('player' in job) return playAs(job.player, levelOf(job), job.seed);
-  if ('plan' in job) return playPlan(job);
-  const branch = branches[job.branch];
-  if (!branch) throw new Error(`No branch ${job.branch}`);
-  return strengthOn(withOnly(levelOf(job), branch), job.seed, job.skipped);
-}
-
-/** Plays a plan's games. */
-function playPlan(job: PlanJob): readonly Tried[] {
-  const level = levelOf(job);
-  const plan = plans[job.plan];
-  if (!plan) throw new Error(`No plan ${job.plan}`);
-  const attempt = (share: number, seeds: number): Tried => ({
-    share,
-    results: Array.from({ length: seeds }, (_, seed) => play(level, plan, seed, share)),
-  });
-  if (!job.search) return [attempt(1, SEEDS)];
-  // From the smallest one up, until the plan always wins. Those that lose end early, so they take little time.
-  const tried: Tried[] = [];
-  for (const share of SHARES) {
-    const next = attempt(share, SHARE_SEEDS);
-    tried.push(next);
-    if (isAlwaysWon(next.results)) break;
-  }
-  return tried;
-}
-
-/** Shares jobs out over the workers. The results of `work` are in the order of the jobs. */
+/** Works on jobs. The results of `work` are in the order of the jobs. */
 interface WorkAll {
   (jobs: readonly PlayerJob[]): Promise<Result[]>;
   (jobs: readonly PlanJob[]): Promise<(readonly Tried[])[]>;
   (jobs: readonly BranchJob[]): Promise<Strength[]>;
 }
 type Versions = readonly (readonly Change[])[];
+/** The levels to report on, with their places in the list of all levels. */
+type Shown = readonly { readonly def: (typeof levels)[number]; readonly level: number }[];
+
+/** Takes all `kind=id` out of the arguments. Returns the ids, or all known ones if there are none. */
+function pick(args: string[], kind: string, known: readonly string[]): readonly string[] {
+  const picked = args.filter((arg) => arg.startsWith(`${kind}=`));
+  for (const arg of picked) args.splice(args.indexOf(arg), 1);
+  const ids = picked.map((arg) => arg.slice(kind.length + 1));
+  const unknown = ids.find((id) => !known.includes(id));
+  if (unknown !== undefined)
+    throw new Error(`'${unknown}' is not a ${kind}. There are ${known.join(', ')}`);
+  return ids.length > 0 ? ids : known;
+}
+
+/** Takes this word out of the arguments, and says whether it was there. */
+function take(args: string[], word: string): boolean {
+  const index = args.indexOf(word);
+  if (index >= 0) args.splice(index, 1);
+  return index >= 0;
+}
 
 /**
  * Prints how each simulated player and each building plan does over several games of every level. With
  * changed numbers, such as `triceratops.health=200`, it shows the results before and after the change. With
- * `branches` it compares the branches of each tower instead.
+ * `branches` it compares the branches of each tower instead. `level=spiral` picks a level, and `tower=tarSprayer` a tower
+ * whose branches to compare.
  */
-export async function report(args: readonly string[], workAll: WorkAll): Promise<void> {
-  const changes = parseChanges(
-    args.filter((arg) => arg !== BRANCHES),
-    levels[0],
+export async function report(texts: readonly string[], workers: Workers): Promise<void> {
+  const args = [...texts];
+  const memory = new Memory(take(args, FRESH));
+  const workAll = ((jobs) => memory.workAll(jobs, workers)) as WorkAll;
+  const ids = pick(
+    args,
+    'level',
+    levels.map(({ id }) => id),
   );
+  const shown = levels.flatMap((def, level) => (ids.includes(def.id) ? [{ def, level }] : []));
+  const compares = take(args, BRANCHES);
+  const towers = compares
+    ? pick(
+        args,
+        'tower',
+        levels[0].towers.map(({ id }) => id),
+      )
+    : [];
+  const changes = parseChanges(args, levels[0]);
   const versions = changes.length > 0 ? [[], changes] : [[]];
   if (changes.length > 0) console.log('Results are shown before → after the changes.\n');
-  if (args.includes(BRANCHES)) return reportBranches(versions, workAll);
-  await reportPlayers(versions, workAll);
-  await reportPlans(versions, workAll);
+  if (compares) await reportBranches(shown, towers, versions, workAll);
+  else {
+    await reportPlayers(shown, versions, workAll);
+    await reportPlans(shown, versions, workAll);
+  }
+  console.log(`\n${memory.summary}`);
 }
 
-async function reportBranches(versions: Versions, workAll: WorkAll): Promise<void> {
-  const without = levels.flatMap((_, level) =>
+async function reportBranches(
+  shown: Shown,
+  towers: readonly string[],
+  versions: Versions,
+  workAll: WorkAll,
+): Promise<void> {
+  const without = shown.flatMap(({ level }) =>
     versions.flatMap((changes) =>
       Array.from(
         { length: BRANCH_SEEDS },
@@ -122,11 +110,14 @@ async function reportBranches(versions: Versions, workAll: WorkAll): Promise<voi
   );
   const base = await workAll(without);
   // What is won without losing a life and without upgrades is a sure win with some. One step less, to be safe.
-  const upgraded = branches.slice(1).flatMap((_, i) =>
+  const compared = branches.flatMap((def, branch) =>
+    def.tower !== null && towers.includes(def.tower) ? [branch] : [],
+  );
+  const upgraded = compared.flatMap((branch) =>
     without.map(
       (job, k): BranchJob => ({
         ...job,
-        branch: i + 1,
+        branch,
         skipped: Math.max(0, (base[k]?.sureWins ?? 0) - 1),
       }),
     ),
@@ -148,7 +139,8 @@ async function reportBranches(versions: Versions, workAll: WorkAll): Promise<voi
     `tower, along one branch. An average of ${BRANCH_SEEDS} games each. A star marks the tower's best.`,
   );
   console.table(
-    branches.map(({ tower, name }, branch) => {
+    [0, ...compared].map((branch) => {
+      const { tower = null, name = '' } = branches[branch] ?? {};
       const cell = (level: number) =>
         versions
           .map((changes) => {
@@ -162,19 +154,19 @@ async function reportBranches(versions: Versions, workAll: WorkAll): Promise<voi
       return {
         tower: tower ?? '',
         branch: name,
-        ...Object.fromEntries(levels.map(({ name }, level) => [name, cell(level)])),
+        ...Object.fromEntries(shown.map(({ def, level }) => [def.name, cell(level)])),
       };
     }),
   );
 }
 
-async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void> {
+async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll): Promise<void> {
   const seedsOf = (player: PlayerName) => (player === 'expert' ? EXPERT_SEEDS : SEEDS);
   // The expert's games take longest, so they come first to keep every processor core busy to the end.
   const jobs = [...playerNames]
     .reverse()
     .flatMap((player) =>
-      levels.flatMap((_, level) =>
+      shown.flatMap(({ level }) =>
         versions.flatMap((changes) =>
           Array.from({ length: seedsOf(player) }, (_, seed) => ({ player, level, changes, seed })),
         ),
@@ -185,7 +177,7 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
   console.log(`Players: share of ${SEEDS} games won, or ${EXPERT_SEEDS} for the expert.`);
   console.log(`A result within ${LEEWAY} points of the target is on target.`);
   console.table(
-    levels.map(({ id, name }, level) => {
+    shown.map(({ def: { id, name }, level }) => {
       const cell = (player: PlayerName) => {
         const shares = versions.map((changes) => {
           const games = results.filter((_, i) => {
@@ -208,7 +200,7 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
 
   console.log('\nObjects cleared per game on average.');
   console.table(
-    levels.map(({ name }, level) => {
+    shown.map(({ def: { name }, level }) => {
       const cell = (player: PlayerName) =>
         versions
           .map((changes) => {
@@ -226,7 +218,7 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
     }),
   );
 
-  console.log('\nUpgrades bought per game on average, over all levels.');
+  console.log('\nUpgrades bought per game on average, over these levels.');
   const upgrades = levels[0].towers.flatMap((tower) => formsOf(tower).slice(1));
   console.table(
     upgrades.map(({ id, name }) => {
@@ -248,8 +240,8 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
   );
 }
 
-async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> {
-  const jobs = levels.flatMap((_, level) =>
+async function reportPlans(shown: Shown, versions: Versions, workAll: WorkAll): Promise<void> {
+  const jobs = shown.flatMap(({ level }) =>
     plans.flatMap((_, plan) =>
       // One kind of tower loses even with all the money.
       (isMixed(plan) ? [false, true] : [false]).flatMap((search) =>
@@ -269,7 +261,7 @@ async function reportPlans(versions: Versions, workAll: WorkAll): Promise<void> 
   const games = jobs.flatMap((job, i) =>
     (results[i] ?? []).map((tried): Games => ({ ...job, ...tried })),
   );
-  levels.forEach(({ name, waves }, level) => {
+  shown.forEach(({ def: { name, waves }, level }) => {
     /** Shows a number for each version of the game, before and after the changes. */
     const cell = (show: (games: readonly Games[]) => number | string) =>
       versions
@@ -332,8 +324,6 @@ function livesLostIn(results: readonly Result[], wave: number): number {
 }
 
 const wins = (results: readonly Result[]) => results.filter(({ won }) => won).length;
-
-const isAlwaysWon = (results: readonly Result[]) => wins(results) === results.length;
 
 const averageOf = (field: 'lives' | 'wave') => (results: readonly Result[]) =>
   Math.round((results.reduce((sum, result) => sum + result[field], 0) / results.length) * 10) / 10;
