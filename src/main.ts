@@ -2,7 +2,7 @@ import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
-import { takePictures } from './render/pictures';
+import { Album } from './render/pictures';
 import { RegionView } from './render/regionView';
 import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
@@ -12,6 +12,7 @@ import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
+import { Loading } from './ui/loading';
 import { Menu } from './ui/menu';
 
 /** Camera speed in world units per second. */
@@ -35,6 +36,10 @@ interface Game {
 }
 /** The game on screen, or null while the map of levels is open. */
 let game: Game | null = null;
+const album = new Album();
+const loading = new Loading();
+/** Whether a level is being built. */
+let opening = false;
 /** What the map showed when it was last open in this visit. */
 let seen: readonly PlaceState[] | null = null;
 let selected: Vec2 | null = null;
@@ -49,15 +54,24 @@ function letGo(): void {
   picked = null;
 }
 
-/** Leaves the map of levels, or the level on screen, for a new game. */
-function play(level: LevelDef): void {
-  leaveGame();
+/** Leaves the map of levels for a new game. Building the level takes a moment, which a cover hides. */
+async function play(level: LevelDef): Promise<void> {
+  if (opening) return;
+  opening = true;
+  await loading.show(level.name);
   menu.close();
   const session = new GameSession(level, Date.now());
   game = { level, session, view: new View(host, level) };
   document.documentElement.dataset.theme = level.theme;
-  hud.showLevel(level, takePictures(session.world));
+  hud.showLevel(level, album.picturesOf(session.world));
   hud.visible = true;
+  opening = false;
+  await loading.hide();
+}
+
+/** Takes the pictures for all levels while the player looks at the map. */
+async function preparePictures(): Promise<void> {
+  for (const level of levels) await album.prepare(new GameSession(level, 0).world);
 }
 
 function restart(): void {
@@ -174,6 +188,7 @@ const controls = new Controls(host, {
 });
 
 openMenu();
+preparePictures();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.
 getElement('menu', HTMLElement).addEventListener('pointerdown', () => regionView.skip(), true);

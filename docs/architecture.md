@@ -173,8 +173,9 @@ level has nothing there. There is
 only one map so far: `RegionView` always draws the jungle's, and a second one should become part of its `Theme`.
 
 Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of
-towers and dinos are not files: when a level opens, `takePictures` in `src/render/pictures.ts` draws each model
-once, in the looks of the level's theme, and `main.ts` hands the images to the HUD. A new tower or dino therefore
+towers and dinos are not files: `Album` in `src/render/pictures.ts` draws each model once, in the looks of the level's
+theme. It does so bit by bit while the map is open, and when a level opens it takes those still missing. Then
+`main.ts` hands the images to the HUD. A new tower or dino therefore
 gets its picture by itself. A button without words needs a name, which `setName` in `src/ui/hud.ts` gives to
 screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts` describes a tower, with the
 `description` from its data and its numbers from `src/sim/stats.ts`.
@@ -187,6 +188,11 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
+
+Building a level keeps the page busy for about a second, most of it for painting the ground. `Loading` in
+`src/ui/loading.ts` covers that. Its animation changes only opacity, which browsers keep moving while a script is busy, but
+only after a short pause to start it. The paintings work out about a million spots, so code that they call for each one
+should make no arrays or texts.
 
 When the map opens, `newsSince` compares it with what it showed last in this visit. If a level was won, `main.ts` calls
 `RegionView.unlock` instead of `show`. The times of the animation are in `src/render/unlock.ts`, and `Trail.unlock`

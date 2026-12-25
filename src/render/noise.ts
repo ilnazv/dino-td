@@ -5,11 +5,15 @@ export function rand(x: number, y: number, seed: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Random values that change smoothly from place to place, about one bump to a unit. */
+/**
+ * Random values that change smoothly from place to place, about one bump to a unit. The paintings ask for
+ * millions of them while the player waits, so it makes no arrays and calls little.
+ */
 export function noise(x: number, y: number, seed: number): number {
-  const [left, top] = [Math.floor(x), Math.floor(y)];
-  const across = smooth(0, 1, x - left);
-  const down = smooth(0, 1, y - top);
+  const left = Math.floor(x);
+  const top = Math.floor(y);
+  const across = ease(x - left);
+  const down = ease(y - top);
   const upper = mix(rand(left, top, seed), rand(left + 1, top, seed), across);
   const lower = mix(rand(left, top + 1, seed), rand(left + 1, top + 1, seed), across);
   return mix(upper, lower, down);
@@ -22,6 +26,11 @@ export function patches(x: number, y: number, seed: number): number {
     noise(x * 2.1, y * 2.1, seed + 1) * 0.3 +
     noise(x * 4.3, y * 4.3, seed + 2) * 0.15
   );
+}
+
+/** `smooth(0, 1, share)` for a share that is never outside 0 to 1. */
+function ease(share: number): number {
+  return share * share * (3 - 2 * share);
 }
 
 /** Goes smoothly from 0 at `from` to 1 at `to`, which may be the lower one. */
