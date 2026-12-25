@@ -1,10 +1,13 @@
 import type { GameEvent } from './events';
 import { pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
-import { toSteps } from './time';
-import type { DirectAttack, LobbedAttack } from './types';
+import { STEP_SECONDS, toSteps } from './time';
+import type { DirectAttack, LobbedAttack, Poison } from './types';
 import type { Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
+
+/** The tower that something comes from. */
+type Source = Pick<Tower, 'id' | 'def'>;
 
 /** Distance along the path at which enemies cross the map's edge, half a tile before its first tile. */
 const MAP_EDGE = -0.5;
@@ -67,10 +70,22 @@ export function fireTowers(world: World, events: GameEvent[]): void {
     const { attack } = towerStats(world, tower);
     switch (attack.kind) {
       case 'direct':
-        shoot(world, tower, attack, { splashRadius: null, line: attack.line ?? null }, events);
+        shoot(
+          world,
+          tower,
+          attack,
+          { splashRadius: null, line: attack.line ?? null, poison: attack.poison ?? null },
+          events,
+        );
         break;
       case 'lobbed':
-        shoot(world, tower, attack, { splashRadius: attack.splashRadius, line: null }, events);
+        shoot(
+          world,
+          tower,
+          attack,
+          { splashRadius: attack.splashRadius, line: null, poison: null },
+          events,
+        );
         break;
       case 'slow':
         // Never fires: it slows enemies as they move.
@@ -88,7 +103,7 @@ function shoot(
   world: World,
   tower: Tower,
   attack: DirectAttack | LobbedAttack,
-  area: Pick<Shot, 'splashRadius' | 'line'>,
+  special: Pick<Shot, 'splashRadius' | 'line' | 'poison'>,
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
@@ -108,7 +123,7 @@ function shoot(
     to: { x, y },
     targetId: target.id,
     damage,
-    ...area,
+    ...special,
     ignoresArmor,
     age: 0,
     duration: toSteps(flightTime),
@@ -121,7 +136,8 @@ function shoot(
 /**
  * The living enemy on the map and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
- * further back, out of the splash of the one before, unless there is none.
+ * further back, out of the splash of the one before, unless there is none. A tower with poison prefers enemies that
+ * are not poisoned yet.
  */
 export function findTarget<E extends EnemyView>(
   world: WorldView & { readonly enemies: readonly E[] },
@@ -131,10 +147,11 @@ export function findTarget<E extends EnemyView>(
   const { attack } = towerStats(world, tower);
   // A slowing tower fires nothing, so it works on doomed enemies as on any other.
   const shoots = attack.kind !== 'slow';
-  const furthestBefore = (limit: number): E | null => {
+  const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
       if (enemy.health <= 0 || !isOnMap(enemy) || enemy.distance >= limit) continue;
+      if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = pointAt(world.level.map.path, enemy.distance);
       if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > reach) continue;
@@ -143,6 +160,10 @@ export function findTarget<E extends EnemyView>(
     }
     return target;
   };
+  if (attack.kind === 'direct' && attack.poison) {
+    const fresh = furthestBefore(Number.POSITIVE_INFINITY, ({ poison }) => !poison);
+    if (fresh) return fresh;
+  }
   let target = furthestBefore(Number.POSITIVE_INFINITY);
   const apart = attack.kind === 'lobbed' ? attack.splashRadius : 0;
   for (let i = 0; i < tower.thrower && target; i++) {
@@ -175,16 +196,50 @@ function harmOf(
   return Math.max(0, damage - dinoStats(world, enemy).armor);
 }
 
-/** Takes the health from a living enemy, and pays for it if that was the last of it. */
+/** Takes the health from a living enemy, and poisons it if the shot does that. */
 function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void {
   const harm = harmOf(world, enemy, shot);
   const tower = { id: shot.towerId, def: shot.def };
-  const source = { enemy: { id: enemy.id, def: enemy.def }, tower };
   // A dino cannot lose more health than it has.
-  events.push({ type: 'dinoHit', ...source, harm: Math.min(harm, enemy.health) });
+  const lost = Math.min(harm, enemy.health);
+  events.push({ type: 'dinoHit', enemy: { id: enemy.id, def: enemy.def }, tower, harm: lost });
   enemy.health -= harm;
-  if (enemy.health > 0) return;
+  if (shot.poison) givePoison(enemy, shot.poison, tower);
+  if (enemy.health <= 0) defeat(world, enemy, tower, events);
+}
+
+/** Does nothing if a stronger poison is at work already. */
+function givePoison(enemy: Enemy, poison: Poison, tower: Source): void {
+  if (enemy.poison && enemy.poison.poison.harmPerSecond > poison.harmPerSecond) return;
+  enemy.poison = { poison, tower, stepsLeft: toSteps(poison.seconds) };
+}
+
+/** Lets poison harm every enemy that has some. */
+export function sufferPoison(world: World, events: GameEvent[]): void {
+  for (const enemy of world.enemies) {
+    const active = enemy.poison;
+    if (!active || enemy.health <= 0) continue;
+    const harm = Math.min(enemy.health, active.poison.harmPerSecond * STEP_SECONDS);
+    enemy.health -= harm;
+    enemy.suffered += harm;
+    active.stepsLeft--;
+    if (enemy.health <= 0) defeat(world, enemy, active.tower, events);
+    else if (active.stepsLeft === 0) enemy.poison = null;
+  }
+}
+
+/** Pays for an enemy that has just lost its last health. Poison that spreads goes on to those near it. */
+function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]): void {
   const { reward } = dinoStats(world, enemy);
   world.money += reward;
-  events.push({ type: 'dinoDefeated', ...source, reward });
+  events.push({ type: 'dinoDefeated', enemy: { id: enemy.id, def: enemy.def }, tower, reward });
+  const { poison, tower: source } = enemy.poison ?? {};
+  if (!poison?.spreads || !source) return;
+  const { path } = world.level.map;
+  const { x, y } = pointAt(path, enemy.distance);
+  for (const near of world.enemies) {
+    if (near.health <= 0 || !isOnMap(near)) continue;
+    const place = pointAt(path, near.distance);
+    if (Math.hypot(place.x - x, place.y - y) <= poison.spreads) givePoison(near, poison, source);
+  }
 }

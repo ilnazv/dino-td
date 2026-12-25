@@ -42,6 +42,12 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       const busy = seconds + (group.count - 1) * group.interval;
       const perHit = attack.ignoresArmor ? attack.damage : Math.max(0, attack.damage - dino.armor);
       harm += perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * (hits / seconds);
+      if (attack.kind !== 'direct' || !attack.poison) continue;
+      // Poison works on as many dinos at once as were hit before it wears off.
+      const { harmPerSecond, seconds: lasting } = attack.poison;
+      const present = Math.min(group.count, 1 + seconds / group.interval);
+      const share = Math.min(1, (attack.shotsPerSecond * lasting) / present);
+      harm += harmPerSecond * (seconds + lasting) * group.count * share;
     }
     const danger = group.count * dino.livesLost;
     total += danger * Math.log(1 + harm / (group.count * dino.health));

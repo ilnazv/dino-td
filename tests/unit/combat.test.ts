@@ -114,6 +114,7 @@ describe('shots', () => {
         splashRadius: null,
         line: null,
         ignoresArmor: false,
+        poison: null,
         age: 0,
         duration: 9,
       },

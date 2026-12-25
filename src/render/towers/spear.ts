@@ -230,7 +230,6 @@ const splinters: PuffKind = {
   life: 0.45,
   gravity: 7,
 };
-const SPLINTERS = 9;
 let star: BufferGeometry | undefined;
 
 /** A white and yellow star that flares up at a hit. */
@@ -259,26 +258,46 @@ export interface Place {
 
 const ALONE: Place = { at: new Vector3(), scale: 1 };
 
-/** Throws the spear of a hunter who stands there. */
-export function launchSpear(effects: Effects, shot: Launch, { at, scale }: Place = ALONE): void {
+/** What is thrown, and what it leaves in the air and where it hits. */
+export interface Ammo {
+  readonly create: () => Object3D;
+  readonly streak: { readonly kind: PuffKind; readonly spacing: number; readonly stray?: number };
+  readonly chips: PuffKind;
+}
+
+const flint: Ammo = {
+  create: createSpear,
+  streak: { kind: streak, spacing: 0.06 },
+  chips: splinters,
+};
+const CHIPS = 9;
+
+/** Throws the spear of a hunter who stands at `place`. */
+export function launchSpear(
+  effects: Effects,
+  shot: Launch,
+  { place = ALONE, ammo = flint }: { readonly place?: Place; readonly ammo?: Ammo } = {},
+): void {
   const { from, to, duration, follow } = shot;
-  const trail = new Trail(streak, 0.06, 90);
+  const { kind, spacing, stray } = ammo.streak;
+  const trail = new Trail(kind, spacing, 90, stray);
   // A frame that comes late leaves less time than the arm takes to swing.
   const delay = Math.min(RELEASE_SECONDS, duration / 2);
-  const hand = releasePoint({ x: 0, y: 0 }, headingTo(from, to)).multiplyScalar(scale);
+  const hand = releasePoint({ x: 0, y: 0 }, headingTo(from, to)).multiplyScalar(place.scale);
   effects.add(
     new SpearFlight({
-      start: hand.add(at).add(new Vector3(from.x, 0, from.y)),
+      model: ammo.create(),
+      start: hand.add(place.at).add(new Vector3(from.x, 0, from.y)),
       to,
       delay,
       duration: duration - delay,
       follow,
-      onFly: (point) => trail.follow(point),
-      onHit: (point) => {
+      onFly: (at) => trail.follow(at),
+      onHit: (at) => {
         trail.puffs.finish();
-        effects.add(flare(point, 0.3));
-        const chips = new Puffs(splinters, SPLINTERS);
-        chips.burst(point, SPLINTERS, 1.5, 2);
+        effects.add(flare(at, 0.3));
+        const chips = new Puffs(ammo.chips, CHIPS);
+        chips.burst(at, CHIPS, 1.5, 2);
         chips.finish();
         effects.add(chips);
       },

@@ -12,7 +12,7 @@ export function createHitLoop({ id, speed }: EnemyDef, look: string): Figure {
     // It walks for a moment before the first hit.
     const sinceHit =
       seconds < SECONDS_BETWEEN_HITS ? Number.POSITIVE_INFINITY : seconds % SECONDS_BETWEEN_HITS;
-    dino.paint(false, sinceHit);
+    dino.paint(null, sinceHit);
     dino.flinch(sinceHit);
   };
   return { model: dino.model, animate };
