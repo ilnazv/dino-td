@@ -10,6 +10,8 @@ import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
 const SPEED_VARIATION = 0.1;
+/** Tiles per second that enemies are thrown back. */
+const THROWN_SPEED = 4;
 
 export interface Enemy {
   readonly id: number;
@@ -22,6 +24,8 @@ export interface Enemy {
   /** Health lost so far to harm over time, such as poison, and not to hits. */
   suffered: number;
   poison: ActivePoison | null;
+  /** Tiles that it is still being thrown back. It does not walk meanwhile. */
+  thrownBack: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -72,6 +76,8 @@ export interface Shot {
   /** The way it flies through its target, or null if it stops there. */
   readonly line: Line | null;
   readonly ignoresArmor: boolean;
+  /** Tiles that those it hits are thrown back. */
+  readonly throwsBack: number;
   readonly poison: Poison | null;
   /** Steps since it was fired. */
   age: number;
@@ -313,6 +319,7 @@ function spawnDueEnemies(world: World): void {
       health,
       suffered: 0,
       poison: null,
+      thrownBack: 0,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
     });
@@ -323,6 +330,12 @@ function moveEnemies(world: World): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
     enemy.slowPercent = strongestSlow(world, enemy);
+    if (enemy.thrownBack > 0) {
+      const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
+      enemy.thrownBack -= back;
+      enemy.distance -= back;
+      continue;
+    }
     enemy.distance += enemy.speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
   }
 }

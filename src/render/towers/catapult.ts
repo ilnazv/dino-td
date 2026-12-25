@@ -85,7 +85,7 @@ export class Catapult implements TowerModel {
     const time = this.sinceShot;
     this.arm.rotation.z = armAngle(time);
     // The whole frame shudders when the arm hits the crossbar.
-    if (this.bucks) this.buck(time - RELEASE_SECONDS);
+    if (this.bucks) buck(this.body, time - RELEASE_SECONDS);
     else this.body.rotation.z = -0.05 * shiver(time - 0.08, 34, 7);
     // Keeps the boulder upright while the arm swings.
     this.stone.rotation.z = -this.arm.rotation.z;
@@ -94,16 +94,16 @@ export class Catapult implements TowerModel {
     this.stone.visible = size > 0.01;
     this.stone.scale.setScalar(Math.max(0.01, size));
   }
+}
 
-  /** `time` is since the stone left, so that it leaves from where any catapult throws. */
-  private buck(time: number): void {
-    const hop = 0.17 * Math.sin(Math.PI * clamp(time / 0.27, 0, 1));
-    const slide = 0.14 * (smoothstep(time, 0, 0.15) - smoothstep(time, 0.8, 1.4));
-    const height = 1 - 0.13 * shiver(time - 0.27, 20, 8);
-    this.body.position.set(-slide, hop, 0);
-    this.body.rotation.z = -0.3 * shiver(time, 12, 4.2);
-    this.body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
-  }
+/** Makes a machine jump and slide back. `time` is since its stone left, which must not move before that. */
+export function buck(body: Object3D, time: number): void {
+  const hop = 0.17 * Math.sin(Math.PI * clamp(time / 0.27, 0, 1));
+  const slide = 0.14 * (smoothstep(time, 0, 0.15) - smoothstep(time, 0.8, 1.4));
+  const height = 1 - 0.13 * shiver(time - 0.27, 20, 8);
+  body.position.set(-slide, hop, 0);
+  body.rotation.z = -0.3 * shiver(time, 12, 4.2);
+  body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
 }
 
 function armAngle(time: number): number {
@@ -114,7 +114,7 @@ function armAngle(time: number): number {
 }
 
 /** A shake that dies out, from the moment that `time` is 0. */
-function shiver(time: number, speed: number, fading: number): number {
+export function shiver(time: number, speed: number, fading: number): number {
   return time > 0 && time < 2 ? Math.sin(time * speed) * Math.exp(-time * fading) : 0;
 }
 
@@ -195,27 +195,44 @@ export class StoneFlight implements Effect {
 }
 
 /** When and where a shot leaves a catapult, for `StoneFlight`. */
-export function timing({ from, to, duration }: Launch, half?: 1 | -1) {
+export function timing(
+  { from, to, duration }: Launch,
+  start = releasePoint(from, headingTo(from, to)),
+) {
   // A frame that comes late leaves less time than the arm takes to swing.
   const delay = Math.min(RELEASE_SECONDS, duration / 2);
   return {
-    start: releasePoint(from, headingTo(from, to), half),
+    start,
     to,
     delay,
     duration: duration - delay,
   };
 }
 
-/** Throws a boulder this many times as big as the first catapult's. */
-export function launchBoulder(effects: Effects, shot: Launch, size = 1): void {
+export interface BoulderOptions {
+  /** How many times as big as the first catapult's it is. */
+  readonly size?: number;
+  /** Where it leaves the machine, if that is not a catapult. */
+  readonly start?: Vector3;
+  /** Called with the point on the ground that it hit, to show more there. */
+  readonly onHit?: (at: Vector3) => void;
+}
+
+/** Throws a boulder, which lands in a cloud of dust. */
+export function launchBoulder(
+  effects: Effects,
+  shot: Launch,
+  { size = 1, start, onHit }: BoulderOptions = {},
+): void {
   const trail = new Trail({ ...crumbs, size: crumbs.size * size }, 0.14, 40, 0.04 * size);
   const flight = new StoneFlight({
-    ...timing(shot),
+    ...timing(shot, start),
     onFly: (at) => trail.follow(at),
     onHit: (at) => {
       trail.puffs.finish();
       effects.add(new DustCloud(at, shot.splashRadius));
       effects.add(new Dent(at, size));
+      onHit?.(at);
       const count = Math.round(CHIPS * size);
       const flying = new Puffs({ ...chips, size: chips.size * size }, count);
       flying.burst(at, count, 1.7 * size, 3.6 * Math.sqrt(size));

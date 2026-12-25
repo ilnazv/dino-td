@@ -39,7 +39,10 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     );
   }
   if (attack.kind === 'lobbed')
-    facts.push({ name: 'Hits within', value: attack.splashRadius, unit: 'tiles' });
+    facts.push(
+      { name: 'Hits within', value: attack.splashRadius, unit: 'tiles' },
+      { name: 'Throws back', value: attack.throwsBack ?? 0, unit: 'tiles', usual: 0 },
+    );
   return facts;
 }
 

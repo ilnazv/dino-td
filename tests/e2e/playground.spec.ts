@@ -24,6 +24,7 @@ test('every model can be shown', async ({ page }) => {
     'Frog rider',
     'Catapult',
     'Big boulder',
+    'Quake trebuchet',
     'Net of stones',
     'Twin rockslide',
     'Tar sprayer',

@@ -21,6 +21,7 @@ type SavedEnemy = Saved<
     readonly slowPercent: number;
     readonly health: number;
     readonly suffered: number;
+    readonly thrownBack: number;
     readonly poison: {
       readonly poison: Poison;
       readonly tower: { readonly id: number; readonly def: string };
@@ -57,6 +58,7 @@ type SavedShot = Saved<
     readonly splashRadius: number | null;
     readonly line: Line | null;
     readonly ignoresArmor: boolean;
+    readonly throwsBack: number;
     readonly poison: Poison | null;
     readonly age: number;
     readonly duration: number;
