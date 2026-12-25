@@ -39,7 +39,7 @@ jobs:
   # Only on main, just before publishing. On a pull request these take minutes, so they are run locally instead.
   browser:
     needs: check
-    if: github.event_name == 'push' && needs.check.outputs.game == 'true'
+    if: needs.check.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
