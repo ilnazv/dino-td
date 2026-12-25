@@ -87,7 +87,7 @@ it comes from, and can have upgrades itself, so the branches of a tower are a tr
 upgrade alone. The `upgradeTower` command puts it in the place of the tower's `def`, so nothing else in the rules has
 to know about upgrades. A `Tower` counts what was `spent` on it, for the refund. `formsOf` in `src/sim/forms.ts` lists a
 tower with everything it can become, which saved games need to find definitions by id. The view makes a new model
-when the id of a tower's definition changes. The balance script does not buy upgrades yet.
+when the id of a tower's definition changes.
 
 ### Stats
 
@@ -324,12 +324,15 @@ milliseconds. `npm run balance` shares them out over most of the processor's cor
 First it shows how many games four simulated players win, next to the target in `scripts/balance/targets.ts`,
 and says whether the level is too hard or too easy for them:
 
-| Player      | How it plays, in `scripts/balance/players.ts`                                                  |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| Beginner    | Any tile that helps a little, mostly one kind of tower, often leaves money unspent             |
-| Casual      | Fairly good tiles, a loose mix, only between waves. After losing lives, what would have helped |
-| Experienced | Good tiles, the tower that suits the announced wave best for its price, also during waves      |
-| Expert      | Before each wave, tries out what to buy or sell on copies of the game and does what went best  |
+| Player      | How it plays, in `scripts/balance/players.ts`                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| Beginner    | Any tile that helps a little, mostly one kind of tower, now and then any upgrade, often leaves money unspent      |
+| Casual      | Fairly good tiles, a loose mix with some upgrades, only between waves. After losing lives, what would have helped |
+| Experienced | Good tiles, the tower or upgrade that suits the announced wave best for its price, also during waves              |
+| Expert      | Before each wave, tries out what to build, upgrade or sell on copies of the game and does what went best          |
+
+A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
+builds on a free tile and upgrades the tower on a taken one.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
 random numbers, so it cannot see the future. The players are guesses at how people play, not measured.
@@ -340,7 +343,7 @@ spending only a share of the money earned, from 50% up. The report gives the sma
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
-shows the results before and after. It takes any number of a dino or tower, and `level.startingMoney`,
+shows the results before and after. It takes any number of a dino, tower or upgrade, and `level.startingMoney`,
 `level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
 the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, also its reward, which otherwise
 differs between levels.

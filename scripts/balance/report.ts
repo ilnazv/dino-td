@@ -1,6 +1,7 @@
 import { levels } from '../../src/data/levels';
+import { formsOf } from '../../src/sim/forms';
 import { type Change, parseChanges, withChanges } from './changes';
-import { mixedPlans, singleKindPlans } from './plans';
+import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { play, type Result } from './play';
 import { type PlayerName, playAs, playerNames } from './players';
 import { judge, LEEWAY, targets } from './targets';
@@ -13,7 +14,7 @@ const SHARES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
 const SHARE_SEEDS = 3;
 /** A wave is survived if it costs no more lives than this on average. */
 const FEW_LIVES = 1;
-const plans = [...singleKindPlans, ...mixedPlans];
+const plans = [...singleKindPlans, ...mixedPlans, ...upgradePlans];
 
 /** Some games to play. Sent to a worker as plain data. */
 type Job = PlayerJob | PlanJob;
@@ -93,6 +94,27 @@ async function reportPlayers(versions: Versions, playAll: PlayAll): Promise<void
       };
       return {
         level: name,
+        ...Object.fromEntries(playerNames.map((player) => [player, cell(player)])),
+      };
+    }),
+  );
+
+  console.log('\nUpgrades bought per game on average, over all levels.');
+  const upgrades = levels[0].towers.flatMap((tower) => formsOf(tower).slice(1));
+  console.table(
+    upgrades.map(({ id, name }) => {
+      const cell = (player: PlayerName) =>
+        versions
+          .map((changes) => {
+            const games = results
+              .filter((_, i) => jobs[i]?.player === player && jobs[i]?.changes === changes)
+              .flat();
+            const bought = games.flatMap((game) => game.upgrades).filter((each) => each === id);
+            return (bought.length / games.length).toFixed(1);
+          })
+          .join(' → ');
+      return {
+        upgrade: name,
         ...Object.fromEntries(playerNames.map((player) => [player, cell(player)])),
       };
     }),

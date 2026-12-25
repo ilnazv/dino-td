@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playAs, playerNames } from '../../scripts/balance/players';
 import { judge, targets } from '../../scripts/balance/targets';
-import { levels, switchbackLevel, valleyLevel } from '../../src/data/levels';
+import { horseshoeLevel, levels, valleyLevel } from '../../src/data/levels';
 
 /** Only the first waves, as the expert takes long to think. */
 const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
@@ -29,9 +29,11 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   it('expert wins with more lives left than the experienced player', () => {
-    const expert = playAs('expert', switchbackLevel, 1);
-    expect(expert.won).toBe(true);
-    expect(expert.lives).toBeGreaterThan(playAs('experienced', switchbackLevel, 1).lives);
+    for (const seed of [1, 2, 3]) {
+      const expert = playAs('expert', horseshoeLevel, seed);
+      expect(expert.won).toBe(true);
+      expect(expert.lives).toBeGreaterThan(playAs('experienced', horseshoeLevel, seed).lives);
+    }
   });
 });
 
