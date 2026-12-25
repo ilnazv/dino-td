@@ -112,6 +112,18 @@ describe('many effects at once', { timeout: 30_000 }, () => {
     expect(crowd.admit('compyDefeat', 11)).toBe(1);
   });
 
+  it('get rarer and quieter the more is heard, but a few are left alone', () => {
+    const [calm, busy] = [new Crowd(), new Crowd()];
+    const others = ['throwStone', 'crash', 'stamp', 'raptorDefeat', 'triceratopsDefeat'] as const;
+    for (const effect of others) busy.admit(effect, 10);
+    expect(calm.admit('hit', 10)).toBe(1);
+    expect(busy.admit('hit', 10)).toBeLessThan(1);
+    expect(calm.admit('hit', 10.3)).toBeGreaterThan(0);
+    expect(busy.admit('hit', 10.3)).toBe(0);
+    // The player's own actions are always heard in full.
+    expect(busy.admit('build', 10.3)).toBe(1);
+  });
+
   it('do not keep another kind from being heard', () => {
     const crowd = new Crowd();
     for (let i = 0; i < 100; i++) crowd.admit('throwSpear', 10 + i / 100);
@@ -124,8 +136,10 @@ describe('many effects at once', { timeout: 30_000 }, () => {
       [...counts.values()].reduce((a, b) => a + b);
     const seconds = sound.length / 48000;
     expect(sum(asked) / seconds).toBeGreaterThan(30);
-    // More than about 25 a second are no longer heard one by one.
-    expect(sum(played) / seconds).toBeLessThan(25);
+    // 23 a second were too intense for a player.
+    expect(sum(played) / seconds).toBeLessThan(10);
+    // The calmest music of a level is at -20, and a fight should not be louder.
+    expect(loudnessOf(sound)).toBeLessThan(-21);
     expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
     if (towers === 30) expect(loops).toEqual(loopNames);
 

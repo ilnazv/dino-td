@@ -212,9 +212,9 @@ better.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
-- Spears, stones, hits and lost lives make sounds, and so do building, upgrading and selling. When a lot happens at once,
-  only some of it is heard, but always some of each kind.
-- Every kind of dino has four last calls of its own, picked at random: compys squeak, raptors shriek, and triceratops
+- Spears, stones, hits and lost lives make sounds, and so do building, upgrading and selling. The more
+  happens at once, the rarer and quieter the sounds of fighting get, but some of each kind are always heard.
+- Every kind of dino has four last calls of its own, picked at random: compys hiss and snarl, raptors shriek, and triceratops
   bellow and fall with a thud.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol

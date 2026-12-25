@@ -45,35 +45,40 @@ const callOf =
     },
   });
 
-const small = callOf(0.15);
-/** Squeaks and chirps. */
+const small = callOf(0.17);
+/** Hisses, rasps and snarls of a small lizard. High, clear tones would be cute. */
 export const compyCalls = [
-  // Drops from high up.
+  // A snarl that runs out.
   small({
-    pitch: '0:2000 0.04:2350 0.24:850',
-    loud: '0:0 0.01:1 0.12:0.7 0.26:0',
-    bright: 0.3,
-    growl: [31, 0.3],
+    pitch: '0:520 0.04:690 0.3:260',
+    loud: '0:0 0.01:1 0.12:0.8 0.32:0',
+    bright: 0.8,
+    growl: [58, 0.85],
+    breath: 0.5,
   }),
-  // Two chirps, the second one lower.
+  // Snaps, then hisses.
   small({
-    pitch: '0:1500 0.07:2300 0.12:2000 0.13:1300 0.28:900',
-    loud: '0:0 0.01:0.9 0.07:0.8 0.1:0 0.13:0 0.14:1 0.3:0',
-    bright: 0.25,
+    pitch: '0:780 0.05:430 0.08:620 0.36:480',
+    loud: '0:0 0.005:1 0.05:0.4 0.07:0.1 0.11:0.6 0.36:0',
+    bright: 0.75,
+    growl: [90, 0.9],
+    breath: 1.1,
   }),
-  // A trill that runs out of air.
+  // A dry rattle.
   small({
-    pitch: '0:1900 0.12:1750 0.36:1050',
-    loud: '0:0 0.02:1 0.15:0.8 0.38:0',
-    bright: 0.25,
-    growl: [24, 0.95],
+    pitch: '0:460 0.1:410 0.38:230',
+    loud: '0:0 0.01:1 0.2:0.7 0.4:0',
+    bright: 0.85,
+    growl: [27, 1],
+    breath: 0.6,
   }),
-  // A yelp.
+  // A hoarse croak, cut short.
   small({
-    pitch: '0:950 0.06:1950 0.1:1900 0.2:700',
-    loud: '0:0 0.015:1 0.1:0.9 0.22:0',
-    bright: 0.45,
-    breath: 0.15,
+    pitch: '0:330 0.05:560 0.11:500 0.2:240',
+    loud: '0:0 0.01:1 0.12:0.9 0.22:0',
+    bright: 0.85,
+    growl: [74, 0.7],
+    breath: 0.4,
   }),
 ];
 

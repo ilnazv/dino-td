@@ -32,6 +32,7 @@ export function loopsOf(world: WorldView): LoopGains {
     if (!loops || !findTarget(world, tower)) continue;
     for (const loop of loops) counts.set(loop, (counts.get(loop) ?? 0) + 1);
   }
-  // Four pots are a third louder than one, not four times as loud.
-  return new Map([...counts].map(([loop, count]) => [loop, Math.min(count, MOST) ** 0.2]));
+  // Four pots are a third louder than one, not four times as loud. Different ones share the room.
+  const share = 1 / Math.sqrt(counts.size);
+  return new Map([...counts].map(([loop, count]) => [loop, share * Math.min(count, MOST) ** 0.2]));
 }
