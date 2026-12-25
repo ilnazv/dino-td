@@ -176,6 +176,28 @@ async function reportPlayers(versions: Versions, workAll: WorkAll): Promise<void
     }),
   );
 
+  console.log('\nObjects cleared per game on average.');
+  console.table(
+    levels.map(({ name }, level) => {
+      const cell = (player: PlayerName) =>
+        versions
+          .map((changes) => {
+            const games = results
+              .filter((_, i) => {
+                const job = jobs[i];
+                return job?.player === player && job.level === level && job.changes === changes;
+              })
+              .flat();
+            return (games.reduce((sum, game) => sum + game.cleared, 0) / games.length).toFixed(1);
+          })
+          .join(' → ');
+      return {
+        level: name,
+        ...Object.fromEntries(playerNames.map((player) => [player, cell(player)])),
+      };
+    }),
+  );
+
   console.log('\nUpgrades bought per game on average, over all levels.');
   const upgrades = levels[0].towers.flatMap((tower) => formsOf(tower).slice(1));
   console.table(

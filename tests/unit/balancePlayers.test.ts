@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { play } from '../../scripts/balance/play';
 import { playAs, playerNames } from '../../scripts/balance/players';
-import { nextUpgrades, place, rankTiles } from '../../scripts/balance/tiles';
-import { valleyLevel } from '../../src/data/levels';
+import { nextUpgrades, place, rankObjects, rankTiles } from '../../scripts/balance/tiles';
+import { levels, valleyLevel } from '../../src/data/levels';
 import { catapult } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
-import { createWorld } from '../../src/sim/world';
+import { tilesOf } from '../../src/sim/obstacles';
+import { canBuild, createWorld } from '../../src/sim/world';
 
 const [bigBoulder, stoneNet] = catapult.upgrades;
 const allUpgrades = valleyLevel.towers.flatMap((def) =>
@@ -64,5 +65,52 @@ describe('where to upgrade', () => {
     expect(place(world, { def: stoneNet, tile: good.tile })).toBe(true);
     expect(place(world, { def: bigBoulder, tile: good.tile })).toBe(false);
     expect(rankTiles(world, stoneNet).map(({ tile }) => tile)).toEqual([poor.tile]);
+  });
+});
+
+describe('what to clear', () => {
+  it.each(levels)('is at least two objects on good tiles on $name', (def) => {
+    const world = createWorld(def, 1);
+    const good = rankObjects(world).filter(({ id, score }) => {
+      const wavesLeft = world.obstacles.find((object) => object.id === id)?.wavesLeft ?? 0;
+      return score * wavesLeft >= 0.8;
+    });
+    expect(good.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is nothing that would be done after the last wave has started', () => {
+    const world = createWorld(valleyLevel, 1);
+    world.wave = valleyLevel.waves.length - 2;
+    const works = rankObjects(world).map(
+      ({ id }) => world.obstacles.find((object) => object.id === id)?.wavesLeft,
+    );
+    expect(new Set(works)).toEqual(new Set([1]));
+    world.wave++;
+    expect(rankObjects(world)).toEqual([]);
+  });
+
+  it('gives new tiles to build on', () => {
+    const world = createWorld(valleyLevel, 1);
+    const [best] = rankObjects(world);
+    const object = world.obstacles.find(({ id }) => id === best?.id);
+    const [tile] = object ? tilesOf(object) : [];
+    if (!best || !tile) throw new Error('Nothing to clear');
+    const isOffered = () =>
+      rankTiles(world, catapult).some(
+        (ranked) => ranked.tile.x === tile.x && ranked.tile.y === tile.y,
+      );
+    expect(isOffered()).toBe(false);
+    world.obstacles = world.obstacles.filter(({ id }) => id !== best.id);
+    expect(canBuild(world, catapult.id, tile)).toBe(true);
+    expect(isOffered()).toBe(true);
+  });
+
+  it('is up to the player: the more skilled, the more they clear', () => {
+    const cleared = (name: (typeof playerNames)[number]) =>
+      [1, 2, 3, 4, 5].reduce((sum, seed) => sum + playAs(name, level, seed).cleared, 0);
+    expect(cleared('beginner')).toBeGreaterThan(0);
+    expect(cleared('casual')).toBeGreaterThan(cleared('beginner'));
+    expect(cleared('experienced')).toBeGreaterThan(cleared('casual'));
+    expect(play(level, { name: '', buy: ['spear', 'catapult'] }, 1).cleared).toBeGreaterThan(3);
   });
 });

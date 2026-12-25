@@ -4,7 +4,7 @@ import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
 import { canStartWave, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { nextUpgrades, rankTiles } from './tiles';
+import { nextUpgrades, rankObjects, rankTiles } from './tiles';
 
 /**
  * A way to play: which towers and upgrades to buy, by id and in order. When the list runs out, it starts again. An
@@ -42,12 +42,19 @@ export interface Result {
   readonly towers: number;
   /** The ids of the upgrades bought, in order. */
   readonly upgrades: readonly string[];
+  /** How many objects the villagers cleared. */
+  readonly cleared: number;
   readonly waves: readonly WaveResult[];
+}
+
+/** How many objects are gone from the map. */
+export function clearedIn({ level, obstacles }: WorldView): number {
+  return (level.map.obstacles?.length ?? 0) - obstacles.length;
 }
 
 /**
  * Plays a whole level, building the towers of the plan in order, each on the best tile as soon as there is
- * money for it. With a `share` below 1 only that share of the money earned is spent, which shows how much of
+ * money for it, and clearing the object that frees the best tile soonest. With a `share` below 1 only that share of the money earned is spent, which shows how much of
  * it a level needs.
  */
 export function play(
@@ -99,6 +106,8 @@ export function play(
   const is = (status: WorldView['status']) => world.status === status;
   const goesOn = () => start === 'early' && isAlmostOver(world);
   while (is('ready') || goesOn()) {
+    const [object] = world.crew ? [] : rankObjects(world);
+    if (object) session.apply({ type: 'sendCrew', obstacle: object.id });
     buy();
     const before = { earned: earned(), lives: world.lives };
     session.apply({ type: 'startWave' });
@@ -114,6 +123,7 @@ export function play(
     wave: world.wave,
     towers: world.towers.length,
     upgrades,
+    cleared: clearedIn(world),
     waves,
   };
 }

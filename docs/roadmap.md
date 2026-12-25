@@ -120,9 +120,8 @@ to clear first. Clearing gives nothing but the free tiles for now.
 
 ### C3. Balance clearing
 
-- [ ] The simulated players clear objects, and the balance report counts how many.
 - [ ] No player wins more than 5 points more often on any level than before clearing, or the levels are adjusted.
-- [ ] Every level has at least two objects on tiles worth clearing, such as inside a bend of the road.
+      Part of U12, whose players clear objects.
 
 ## Next: first playable version
 
