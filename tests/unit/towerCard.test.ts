@@ -31,6 +31,26 @@ describe('the description of a tower', () => {
     expect(worse.map(({ name }) => name)).toEqual(['Damage', 'Hits within']);
   });
 
+  it('says how many throwers there are only where it matters', () => {
+    const [pair] = spearThrower.upgrades;
+    const [party] = pair.upgrades;
+    expect(towerFacts(pair)).toEqual([
+      ['Cost', '50'],
+      ['Range', '2.5 tiles'],
+      ['Throwers', '2'],
+      ['Damage', '11'],
+      ['Shots per second', '2 each'],
+    ]);
+    const changes = compareTowers(spearThrower, pair).filter(({ effect }) => effect !== 'same');
+    expect(changes).toEqual([{ name: 'Throwers', before: '1', after: '2', effect: 'better' }]);
+    expect(compareTowers(pair, party)).toContainEqual({
+      name: 'Shots per second',
+      before: '2',
+      after: '2.2 each',
+      effect: 'better',
+    });
+  });
+
   it.each(towers.flatMap(formsOf))('is short for $name', ({ description }) => {
     expect(description.length).toBeGreaterThan(10);
     expect(description.length).toBeLessThan(100);

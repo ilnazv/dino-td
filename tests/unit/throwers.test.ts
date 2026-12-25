@@ -1,0 +1,137 @@
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { triceratops } from '../../src/data/enemies';
+import { valleyLevel } from '../../src/data/levels';
+import { catapult, spearThrower } from '../../src/data/towers';
+import { Effects } from '../../src/render/effects';
+import { towerLook } from '../../src/render/towers';
+import { RELEASE_SECONDS as THROWN } from '../../src/render/towers/catapult';
+import { RELEASE_SECONDS as SPEARED } from '../../src/render/towers/spear';
+import { Turntable } from '../../src/render/turntable';
+import type { TowerDef } from '../../src/sim/types';
+import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
+
+const [pair] = spearThrower.upgrades;
+const [party] = pair.upgrades;
+const [, stoneNet] = catapult.upgrades;
+const [rockslide] = stoneNet.upgrades;
+
+/** Slow dinos that no shot defeats, walking behind each other past a tower. */
+function fight(def: TowerDef, count: number, gap: number): World {
+  const enemy = { ...triceratops, speed: 0.01, health: 100_000, armor: 0 };
+  const waves = [[{ enemy, count, start: 0, interval: 1 / 60 }]];
+  const level = { ...valleyLevel, approach: 0, waves, towers: [def], startingMoney: 1000 };
+  const world = createWorld(level, 1);
+  applyCommand(world, { type: 'startWave' });
+  while (world.enemies.length < count) stepWorld(world);
+  // The first one is furthest along.
+  world.enemies.forEach((dino, i) => {
+    dino.distance = 2 - i * gap;
+  });
+  applyCommand(world, { type: 'buildTower', tower: def.id, tile: { x: 1, y: 1 } });
+  return world;
+}
+
+/** Runs for some seconds, and returns who threw at which dino. */
+function shotsOf(world: World, seconds: number): (readonly [thrower: number, target: number])[] {
+  const shots: (readonly [number, number])[] = [];
+  for (let i = 0; i < seconds * 60; i++) {
+    for (const event of stepWorld(world))
+      if (event.type === 'shotFired') shots.push([event.shot.thrower, event.shot.targetId]);
+  }
+  return shots;
+}
+
+describe('a tower with several throwers', () => {
+  it('lets them throw in turn, each at another dino', () => {
+    const shots = shotsOf(fight(party, 5, 0.1), 0.9);
+    expect(shots).toEqual([
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [0, 1],
+      [1, 2],
+      [2, 3],
+    ]);
+  });
+
+  it('lets them share a dino when there are fewer', () => {
+    const shots = shotsOf(fight(party, 2, 0.1), 0.4);
+    expect(shots).toEqual([
+      [0, 1],
+      [1, 2],
+      [2, 2],
+    ]);
+  });
+
+  it('throws as often as that many single ones', () => {
+    expect(shotsOf(fight(spearThrower, 1, 0), 10)).toHaveLength(20);
+    expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(40);
+    expect(Math.abs(shotsOf(fight(party, 1, 0), 10).length - 66)).toBeLessThan(2);
+    expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(12);
+  });
+
+  it('aims stones where those before it do not hit', () => {
+    // Dinos 0.5 tiles apart, so the fourth one behind the first is out of a splash of 1.5 tiles.
+    expect(shotsOf(fight(rockslide, 6, 0.5), 1.5)).toEqual([
+      [0, 1],
+      [1, 5],
+    ]);
+    // Where all stand together, both help.
+    expect(shotsOf(fight(rockslide, 3, 0.1), 1.5)).toEqual([
+      [0, 1],
+      [1, 1],
+    ]);
+  });
+});
+
+describe('how several throwers are drawn', () => {
+  it('turns both catapults as one, and hunters each by themselves', () => {
+    /** Where the shots in hand are after throwing in opposite directions, seen from the middle. */
+    const angles = (def: TowerDef, part: string) => {
+      const tower = towerLook(def.id).create(def);
+      tower.fire(0, 0);
+      tower.update(null, 0.4);
+      tower.fire(Math.PI, 1);
+      tower.update(null, 1e-6);
+      tower.model.updateMatrixWorld(true);
+      const facing: number[] = [];
+      tower.model.traverse((each) => {
+        if (!(each instanceof Turntable) || !each.getObjectByName(part)) return;
+        const { x, z } = each.getWorldDirection(new Vector3());
+        facing.push(Math.atan2(z, x));
+      });
+      return facing.map((angle) => Math.cos(angle - (facing.at(-1) ?? 0)));
+    };
+    for (const cosine of angles(rockslide, 'stone')) expect(cosine).toBeCloseTo(1);
+    expect(angles(pair, 'spear')[0]).toBeCloseTo(-1);
+  });
+
+  it.each([
+    { def: pair, part: 'spear', release: SPEARED },
+    { def: party, part: 'spear', release: SPEARED },
+    { def: rockslide, part: 'stone', release: THROWN },
+  ])('$def.name throws from the hands of the one whose turn it is', ({ def, part, release }) => {
+    const starts = Array.from({ length: def.attack.throwers }, (_, thrower) => {
+      const tower = towerLook(def.id).create(def);
+      const heading = Math.atan2(1, 2);
+      tower.fire(heading, thrower);
+      tower.update(null, release - 1e-6);
+      tower.model.updateMatrixWorld(true);
+      const held: Vector3[] = [];
+      tower.model.traverse((each) => {
+        if (each.name === part) held.push(each.getWorldPosition(new Vector3()));
+      });
+
+      const effects = new Effects();
+      const shot = { from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, duration: 10, splashRadius: 1 };
+      towerLook(def.id).launch(effects, { ...shot, thrower, follow: () => null });
+      const start = effects.model.children[0]?.position ?? new Vector3();
+      expect(held[thrower]?.distanceTo(start)).toBeLessThan(0.02);
+      return start;
+    });
+    // Each from another place.
+    const [first, ...others] = starts;
+    for (const other of others) expect(first?.distanceTo(other)).toBeGreaterThan(0.2);
+  });
+});

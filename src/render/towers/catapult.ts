@@ -29,6 +29,8 @@ export interface CatapultParts {
   readonly extras?: () => Object3D;
   /** The whole machine jumps and slides back when it throws, instead of only shuddering. */
   readonly bucks?: boolean;
+  /** Narrow, on the right (1) or left (-1) half of its tile, so that two fit side by side. */
+  readonly half?: 1 | -1;
 }
 
 /** A log catapult that turns as a whole, and whose arm slams against the crossbar. */
@@ -41,7 +43,7 @@ export class Catapult implements TowerModel {
   private readonly bucks: boolean;
   private sinceShot = Number.POSITIVE_INFINITY;
 
-  constructor({ load, extras, bucks = false }: CatapultParts = { load: createBoulder }) {
+  constructor({ load, extras, bucks = false, half }: CatapultParts = { load: createBoulder }) {
     this.bucks = bucks;
     this.stone.name = 'stone';
     this.stone.add(load());
@@ -50,7 +52,13 @@ export class Catapult implements TowerModel {
     this.arm.position.y = PIVOT_HEIGHT;
     this.body.add(createFrame(), this.arm);
     if (extras) this.body.add(extras());
-    this.top.add(this.body);
+    const place = new Group();
+    place.add(this.body);
+    if (half) {
+      place.scale.set(0.94, 1, 0.66);
+      place.position.set(0, 0.06, half * 0.27);
+    }
+    this.top.add(place);
     this.model.add(this.top);
     this.pose();
   }
@@ -110,15 +118,17 @@ function shiver(time: number, speed: number, fading: number): number {
   return time > 0 && time < 2 ? Math.sin(time * speed) * Math.exp(-time * fading) : 0;
 }
 
-let basket: Vector3 | undefined;
+const baskets = new Map<CatapultParts['half'], Vector3>();
 
-/** Where the boulder leaves the basket of a catapult on this tile. */
-export function releasePoint(tile: Vec2, heading: number): Vector3 {
+/** Where the boulder leaves the basket of a catapult on this tile, or on one half of it. */
+export function releasePoint(tile: Vec2, heading: number, half?: 1 | -1): Vector3 {
+  let basket = baskets.get(half);
   if (!basket) {
-    const catapult = new Catapult();
+    const catapult = new Catapult({ load: createBoulder, ...(half && { half }) });
     catapult.fire(0);
     catapult.update(null, RELEASE_SECONDS);
     basket = catapult.basket();
+    baskets.set(half, basket);
   }
   return basket
     .clone()
@@ -185,10 +195,15 @@ export class StoneFlight implements Effect {
 }
 
 /** When and where a shot leaves a catapult, for `StoneFlight`. */
-export function timing({ from, to, duration }: Launch) {
+export function timing({ from, to, duration }: Launch, half?: 1 | -1) {
   // A frame that comes late leaves less time than the arm takes to swing.
   const delay = Math.min(RELEASE_SECONDS, duration / 2);
-  return { start: releasePoint(from, headingTo(from, to)), to, delay, duration: duration - delay };
+  return {
+    start: releasePoint(from, headingTo(from, to), half),
+    to,
+    delay,
+    duration: duration - delay,
+  };
 }
 
 /** Throws a boulder this many times as big as the first catapult's. */

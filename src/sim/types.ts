@@ -46,24 +46,27 @@ export interface EnemyDef {
   readonly livesLost: number;
 }
 
-/** Shoots at one enemy, and hits it when the shot lands, wherever it is by then. */
-export interface DirectAttack {
-  readonly kind: 'direct';
+/** What towers that shoot have in common. */
+interface ShootingAttack {
   readonly damage: number;
+  /** Of each thrower. */
   readonly shotsPerSecond: number;
   /** Seconds the shot is in the air, whatever the distance. */
   readonly flightTime: number;
+  /** How many shoot in turn, each at another target if there is one. One if left out. */
+  readonly throwers?: number;
+}
+
+/** Shoots at one enemy, and hits it when the shot lands, wherever it is by then. */
+export interface DirectAttack extends ShootingAttack {
+  readonly kind: 'direct';
 }
 
 /** Lobs a shot at where an enemy is, hitting everyone near the spot when it lands. */
-export interface LobbedAttack {
+export interface LobbedAttack extends ShootingAttack {
   readonly kind: 'lobbed';
-  readonly damage: number;
-  readonly shotsPerSecond: number;
   /** Tiles from the landing point. */
   readonly splashRadius: number;
-  /** Seconds the shot is in the air, whatever the distance. */
-  readonly flightTime: number;
 }
 
 /** Slows every enemy in range, all the time. */

@@ -83,7 +83,14 @@ describe('a tower without a look', () => {
     const effects = new Effects();
     const to = { x: 2, y: 0 };
     const from = { x: 0, y: 0 };
-    look.launch(effects, { from, to, duration: 0.2, splashRadius: 0, follow: () => null });
+    look.launch(effects, {
+      thrower: 0,
+      from,
+      to,
+      duration: 0.2,
+      splashRadius: 0,
+      follow: () => null,
+    });
     const [shot] = effects.model.children;
     effects.update(0.1);
     expect(effects.model.children).toEqual([shot]);

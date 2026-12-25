@@ -16,9 +16,12 @@ test('every model can be shown', async ({ page }) => {
     'Raptor',
     'Triceratops',
     'Spear thrower',
+    'Hunting pair',
+    'Hunting party',
     'Catapult',
     'Big boulder',
     'Net of stones',
+    'Twin rockslide',
     'Tar sprayer',
   ];
   await expect(page.locator('#models button')).toHaveText(names);

@@ -72,6 +72,7 @@ describe('a flying stone', () => {
     const to = { x: 2, y: 0 };
     const { flightTime: duration, splashRadius } = catapult.attack;
     catapultLook.launch(effects, {
+      thrower: 0,
       from: { x: 0, y: 0 },
       to,
       duration,

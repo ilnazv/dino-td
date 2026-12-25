@@ -111,10 +111,16 @@ Armor is subtracted from every hit.
 | 2   | Catapult      | 100  | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 75   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
-| Upgrade       | Of       | Cost | Range (tiles) | Damage | Shots per second | Special                                  |
-| ------------- | -------- | ---- | ------------- | ------ | ---------------- | ---------------------------------------- |
-| Big boulder   | Catapult | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing |
-| Net of stones | Catapult | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing |
+| Upgrade        | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                    |
+| -------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------ |
+| Hunting pair   | Spear thrower | 50   | 2.5           | 11     | 2 each           | 2 throwers                                 |
+| Hunting party  | Hunting pair  | 90   | 2.5           | 12     | 2.2 each         | 3 throwers                                 |
+| Big boulder    | Catapult      | 80   | 3.5           | 45     | 0.5              | Hits all within 1.2 tiles of the landing   |
+| Net of stones  | Catapult      | 70   | 3.5           | 25     | 0.55             | Hits all within 1.5 tiles of the landing   |
+| Twin rockslide | Net of stones | 130  | 3.5           | 30     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles |
+
+Several throwers on one tower take turns. The first aims at the dino furthest along, and each one after it at a
+dino further back, or at the same one if there is no other. Stones go where those before them do not hit.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

@@ -6,7 +6,9 @@ interface Fact {
   readonly name: string;
   /** More is always better, except for the cost. */
   readonly value: number;
-  readonly unit?: 'tiles' | '%';
+  readonly unit?: 'tiles' | '%' | 'each';
+  /** What goes without saying. Left out unless an upgrade changes it. */
+  readonly usual?: number;
 }
 
 function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
@@ -16,9 +18,15 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
   ];
   if (attack.kind === 'slow')
     return [...facts, { name: 'Slows by', value: attack.slowPercent, unit: '%' }];
+  const { throwers = 1 } = attack;
   facts.push(
+    { name: 'Throwers', value: throwers, usual: 1 },
     { name: 'Damage', value: attack.damage },
-    { name: 'Shots per second', value: attack.shotsPerSecond },
+    {
+      name: 'Shots per second',
+      value: attack.shotsPerSecond,
+      ...(throwers > 1 && { unit: 'each' }),
+    },
   );
   if (attack.kind === 'lobbed')
     facts.push({ name: 'Hits within', value: attack.splashRadius, unit: 'tiles' });
@@ -27,12 +35,14 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
 
 function withUnit({ value, unit }: Fact): string {
   if (unit === 'tiles') return `${value} ${value === 1 ? 'tile' : 'tiles'}`;
+  if (unit === 'each') return `${value} each`;
   return `${value}${unit ?? ''}`;
 }
 
 /** What a tower's numbers mean to the player: the name of each and its value. */
 export function towerFacts(stats: TowerStats): readonly (readonly [string, string])[] {
-  return factsOf(stats).map((fact) => [fact.name, withUnit(fact)]);
+  const facts = factsOf(stats).filter(({ value, usual }) => value !== usual);
+  return facts.map((fact) => [fact.name, withUnit(fact)]);
 }
 
 /** A number of an upgrade next to the one it replaces. */
@@ -49,6 +59,7 @@ export function compareTowers(before: TowerStats, after: TowerStats): readonly C
   const old = new Map(factsOf(before).map(({ name, value }) => [name, value]));
   return factsOf(after)
     .filter(({ name }) => name !== 'Cost')
+    .filter(({ name, value, usual }) => value !== usual || value !== old.get(name))
     .map((fact) => {
       const { name, value } = fact;
       const was = old.get(name);

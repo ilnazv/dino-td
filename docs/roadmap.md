@@ -84,16 +84,16 @@ and other numbers are in [game-design.md](game-design.md).
 - The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
 - The game opens on a map of the levels, a road through the rainforest with a clearing for each, in place of the menu
+- Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U3 to U10. The other branches
+### U4 to U10. The other branches
 
 One pull request each, with its looks, animation, rule and unit tests.
 
-- [ ] U3. Hunting party and Twin rockslide: one tower attacks several places.
 - [ ] U4. Harpoons: ignore armor, and hit several dinos in a line.
 - [ ] U5. Poison frogs: harm over time, which spreads.
 - [ ] U6. Quake trebuchet: throws dinos back.

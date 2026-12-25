@@ -1,9 +1,10 @@
 import { Group, MathUtils, Vector3 } from 'three';
-import { Dent, DustCloud } from '../effects';
+import { Dent, DustCloud, type Effects } from '../effects';
 import { grit, type PuffKind, Puffs } from '../puffs';
 import { Catapult, StoneFlight, timing } from './catapult';
+import { Crew } from './crew';
 import { colors, Kit, once } from './kit';
-import type { TowerLook } from './look';
+import type { Launch, TowerLook } from './look';
 
 const sides = [1, -1] as const;
 
@@ -71,36 +72,62 @@ const chips: PuffKind = {
 };
 const CHIPS = 4;
 
+function createLoad(): Group {
+  const { model } = createNet(0);
+  model.scale.setScalar(1.15);
+  return model;
+}
+
+/** Throws a net from a catapult, or from one half of a tile. */
+function launchNet(effects: Effects, shot: Launch, half?: 1 | -1): void {
+  const { model, open } = createNet(shot.splashRadius);
+  effects.add(
+    new StoneFlight({
+      ...timing(shot, half),
+      model,
+      onFly: (_, progress) => open(MathUtils.smoothstep(progress, 0.25, 1)),
+      onHit: (at) => {
+        effects.add(new DustCloud(at, shot.splashRadius));
+        const flying = new Puffs(chips, CHIPS * SPOTS.length);
+        for (const spot of SPOTS) {
+          const place = at.clone().addScaledVector(spot, shot.splashRadius);
+          effects.add(new Dent(place, 0.45));
+          flying.burst(place, CHIPS, 1, 3);
+        }
+        flying.finish();
+        effects.add(flying);
+      },
+    }),
+  );
+}
+
 /** The catapult with nets of small stones, which open in the air. */
 export const stoneNetLook: TowerLook = {
+  create: () => new Catapult({ load: createLoad, extras: createRack }),
+  launch: (effects, shot) => launchNet(effects, shot),
+};
+
+/** A round floor on stones, which both catapults share. */
+const createFloor = once(
+  () =>
+    new Kit()
+      .log([0, 0.1, 0], [0, 0.2, 0], 0.5, colors.darkWood, { sides: 12, cap: colors.paleWood })
+      .around(10, (kit, i) =>
+        kit.rock([0.5, 0.06, 0], 0.11, i % 2 ? colors.stone : colors.darkStone, {
+          seed: i + 3,
+          flat: 0.8,
+          moss: 0.7,
+        }),
+      ),
+  { grounded: true },
+);
+
+/** Two narrow catapults side by side, which throw nets in turn. */
+export const rockslideLook: TowerLook = {
   create: () =>
-    new Catapult({
-      load: () => {
-        const { model } = createNet(0);
-        model.scale.setScalar(1.15);
-        return model;
-      },
-      extras: createRack,
-    }),
-  launch: (effects, shot) => {
-    const { model, open } = createNet(shot.splashRadius);
-    effects.add(
-      new StoneFlight({
-        ...timing(shot),
-        model,
-        onFly: (_, progress) => open(MathUtils.smoothstep(progress, 0.25, 1)),
-        onHit: (at) => {
-          effects.add(new DustCloud(at, shot.splashRadius));
-          const flying = new Puffs(chips, CHIPS * SPOTS.length);
-          for (const spot of SPOTS) {
-            const place = at.clone().addScaledVector(spot, shot.splashRadius);
-            effects.add(new Dent(place, 0.45));
-            flying.burst(place, CHIPS, 1, 3);
-          }
-          flying.finish();
-          effects.add(flying);
-        },
-      }),
-    );
-  },
+    new Crew(
+      ([1, -1] as const).map((half) => new Catapult({ load: createLoad, half })),
+      { still: [createFloor()], turnAsOne: true },
+    ),
+  launch: (effects, shot) => launchNet(effects, shot, shot.thrower % 2 ? -1 : 1),
 };

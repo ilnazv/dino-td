@@ -33,6 +33,7 @@ type SavedTower = Saved<
     readonly tile: Vec2;
     readonly spent: number;
     readonly cooldown: number;
+    readonly thrower: number;
   }
 >;
 
@@ -42,6 +43,7 @@ type SavedShot = Saved<
     readonly id: number;
     readonly def: string;
     readonly towerId: number;
+    readonly thrower: number;
     readonly from: Vec2;
     readonly to: Vec2;
     readonly targetId: number;
