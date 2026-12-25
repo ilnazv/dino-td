@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { waitForGame } from './helpers/game';
 
 /** Opens a game with two short levels, in which time only runs when the test says so. */
 async function openTwoLevels(page: Page): Promise<void> {
@@ -31,7 +32,7 @@ async function openTwoLevels(page: Page): Promise<void> {
 async function winFirstOfTwo(page: Page): Promise<void> {
   await openTwoLevels(page);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#towers button')).toHaveCount(3);
+  await waitForGame(page);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -49,6 +50,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(first).toHaveAccessibleName('1. Valley, play next');
   await expect(second).toHaveAccessibleName('2. Second, locked');
   await page.keyboard.press('Enter');
+  await waitForGame(page);
   await expect(towers).toHaveCount(3);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
@@ -69,6 +71,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(second).toHaveAccessibleName('2. Second, play next');
 
   await page.keyboard.press('Enter');
+  await waitForGame(page);
   await expect(towers).toHaveCount(1);
   await expect(towers).toHaveAccessibleName('1: Catapult (100)');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
@@ -76,6 +79,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.getByRole('button', { name: 'Level map' }).click();
 
   await first.click();
+  await waitForGame(page);
   await expect(towers).toHaveCount(3);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'jungle');
   await expect(page.locator('#game canvas')).toHaveCount(1);
@@ -88,6 +92,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
 
   // After the last level, a key skips to the end.
   await page.keyboard.press('Enter');
+  await waitForGame(page);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the second!');

@@ -228,9 +228,10 @@ export function playableArea({ width, height }: MapDef): Area {
 }
 
 /** Tiles between a spot and the map. 0 on the map. */
-export function tilesOutside(map: MapDef, x: number, y: number): number {
-  const { left, right, top, bottom } = playableArea(map);
-  return Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
+export function tilesOutside({ width, height }: MapDef, x: number, y: number): number {
+  const across = Math.max(-0.5 - x, x - width + 0.5, 0);
+  const down = Math.max(-0.5 - y, y - height + 0.5, 0);
+  return Math.sqrt(across * across + down * down);
 }
 
 /** The village, and the ground between it and the map. */

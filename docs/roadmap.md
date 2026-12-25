@@ -86,6 +86,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The game opens on a map of the levels, a road through the rainforest with a clearing for each, in place of the menu
 - Each place on the map looks like its level, the village stands where the road begins, and smoke and flags move
 - After a first win the map shows the flag going up, the road growing and the next level opening. The win message leads there in place of its Next level button
+- Levels open about twice as fast, and a cover with walking tracks shows while they are built
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 - Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it

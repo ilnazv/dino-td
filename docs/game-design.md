@@ -173,6 +173,7 @@ better.
   levels that are open.
 - The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
   is focused, as the next one is from the start. A locked place says which level to win first.
+- While a level is built, a cover shows its name and the tracks of a dino that walks by.
 - The first level is always open. Winning a level unlocks the next one. Won levels can be played again.
 - The win message leads back to the map with Continue, or plays the level again.
 - After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the

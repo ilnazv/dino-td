@@ -113,10 +113,7 @@ function paint({ road, wildness }: TrailLayout) {
   const nowhere: DirtRoad = { middle: () => 9, edge: () => 9 };
   const grass = createPainting(AREA, PIXELS_PER_TILE);
   if (grass) {
-    fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) => [
-      ...groundColor(nowhere, x, y, wildness(x, y)),
-      255,
-    ]);
+    fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) => groundColor(nowhere, x, y, wildness(x, y)));
     const blades = { perTile: 60, width: 0.03, seed: 170, wildAt: wildness };
     addStrokes(grass, AREA, nowhere, blades);
   }

@@ -45,10 +45,10 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
   if (painting) {
     fill(painting, area, SPOTS_PER_TILE, (x, y) => {
       const out = tilesOutside(map, x, y);
-      // The map covers this, but not quite at its edge.
-      if (tilesInside(map, x, y) > 0.5) return [...PLAIN, 255];
+      // The map covers this, but not quite at its edge. Far out the floor is plain.
+      if (out > MARGIN - 0.5 || (out === 0 && tilesInside(map, x, y) > 0.5)) return PLAIN;
       const color = groundColor(road, x, y, wildness(out, x, y));
-      return [...blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out)), 255];
+      return blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out));
     });
     addShade(painting, area, map, plants);
     addStrokes(painting, area, road, {

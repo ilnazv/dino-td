@@ -1,6 +1,7 @@
 import { Box3, Group, OrthographicCamera, Vector3, WebGLRenderer } from 'three';
 import { formsOf } from '../sim/forms';
 import { towerStats } from '../sim/stats';
+import type { TowerDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { DinoModel } from './dino';
 import { createLight, free, GAME_CAMERA_OFFSET } from './stage';
@@ -16,29 +17,95 @@ export interface Pictures {
   readonly dinos: ReadonlyMap<string, string>;
 }
 
-/** Takes pictures of the towers, their upgrades and the dinos of a level, from their models and seen as in the game. */
-export function takePictures(world: WorldView): Pictures {
-  const { theme, towers, waves } = world.level;
-  const { dinos } = themeLook(theme);
-  const studio = new Studio();
-  const pictures = {
-    towers: new Map(
-      towers
-        .flatMap(formsOf)
-        .map((def) => [
-          def.id,
-          studio.photograph(createTower(def.id, towerStats(world, { def })).model),
-        ]),
-    ),
-    dinos: new Map(
-      [...new Set(waves.flat().map(({ enemy }) => enemy.id))].map((id) => [
-        id,
-        studio.photograph(new DinoModel(id, dinos[id]).model),
-      ]),
-    ),
-  };
-  studio.close();
-  return pictures;
+/** A picture that is still to be taken. */
+interface Order {
+  readonly key: string;
+  readonly create: () => Group;
+}
+
+/**
+ * Pictures of the towers, their upgrades and the dinos of levels, from their models and seen as in the
+ * game. Each is taken once.
+ */
+export class Album {
+  private readonly taken = new Map<string, string>();
+
+  /** Those of a level. What is missing is taken now. */
+  picturesOf(world: WorldView): Pictures {
+    const missing = this.missing(world);
+    if (missing.length > 0) {
+      const studio = new Studio();
+      for (const order of missing) this.take(studio, order);
+      studio.close();
+    }
+    const find = (kind: Kind, ids: readonly string[]) =>
+      new Map(ids.map((id) => [id, this.taken.get(keyOf(world, kind, id)) ?? '']));
+    return {
+      towers: find(
+        'tower',
+        formsIn(world).map(({ id }) => id),
+      ),
+      dinos: find('dino', dinosIn(world)),
+    };
+  }
+
+  /** Takes those of a level one by one while nothing else happens, so that the level opens sooner. */
+  async prepare(world: WorldView): Promise<void> {
+    if (this.missing(world).length === 0) return;
+    const studio = new Studio();
+    // The first picture waits for the graphics card to learn how to draw it. This does not stop the page.
+    for (const { create } of this.missing(world)) await studio.learn(create());
+    for (;;) {
+      await quietMoment();
+      // The level may have been opened in the meantime, which took them all.
+      const next = this.missing(world)[0];
+      if (!next) break;
+      this.take(studio, next);
+    }
+    studio.close();
+  }
+
+  private take(studio: Studio, { key, create }: Order): void {
+    this.taken.set(key, studio.photograph(create()));
+  }
+
+  private missing(world: WorldView): Order[] {
+    const { dinos } = themeLook(world.level.theme);
+    return [
+      ...formsIn(world).map((def) => ({
+        key: keyOf(world, 'tower', def.id),
+        create: () => createTower(def.id, towerStats(world, { def })).model,
+      })),
+      ...dinosIn(world).map((id) => ({
+        key: keyOf(world, 'dino', id),
+        create: () => new DinoModel(id, dinos[id]).model,
+      })),
+    ].filter(({ key }) => !this.taken.has(key));
+  }
+}
+
+type Kind = 'tower' | 'dino';
+
+/** Each theme has its own dinos. */
+function keyOf({ level }: WorldView, kind: Kind, id: string): string {
+  return `${level.theme} ${kind} ${id}`;
+}
+
+function formsIn({ level }: WorldView): TowerDef[] {
+  return level.towers.flatMap(formsOf);
+}
+
+function dinosIn({ level }: WorldView): string[] {
+  return [...new Set(level.waves.flat().map(({ enemy }) => enemy.id))];
+}
+
+/** Resolves when the page has time to spare. */
+function quietMoment(): Promise<void> {
+  return new Promise((resolve) => {
+    // Safari does not have the first one.
+    if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 500 });
+    else setTimeout(resolve, 30);
+  });
 }
 
 class Studio {
@@ -54,6 +121,13 @@ class Studio {
     this.camera.near = -100;
     this.camera.far = 100;
     this.scene.add(this.holder);
+  }
+
+  /** Prepares the graphics card for a model, without waiting for it. */
+  async learn(model: Group): Promise<void> {
+    this.holder.clear();
+    this.holder.add(model);
+    await this.renderer.compileAsync(this.scene, this.camera);
   }
 
   /** Fills the picture with the model, and returns the address of the picture. */

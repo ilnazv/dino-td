@@ -35,23 +35,30 @@ export function createPainting(area: Area, pixelsPerTile: number): CanvasRenderi
 }
 
 /**
- * Covers an area with colours worked out for each spot: red, green, blue and how solid, from 0 to 255.
+ * Covers an area with colours worked out for each spot: red, green, blue and how solid, from 0 to 255. Without
+ * the last one they are solid.
  * Fewer spots to a tile than the painting has pixels take less time and come out softer.
  */
 export function fill(
   painting: CanvasRenderingContext2D,
   area: Area,
   spotsPerTile: number,
-  colorAt: (x: number, y: number) => readonly [...Rgb, number],
+  colorAt: (x: number, y: number) => Rgb | readonly [...Rgb, number],
 ): void {
   const layer = createPainting(area, spotsPerTile);
   if (!layer) return;
   const { width, height } = layer.canvas;
   const image = layer.createImageData(width, height);
-  for (let i = 0; i < width * height; i++) {
-    const x = area.left + ((i % width) + 0.5) / spotsPerTile;
-    const y = area.top + (Math.floor(i / width) + 0.5) / spotsPerTile;
-    image.data.set(colorAt(x, y), i * 4);
+  const { data } = image;
+  for (let row = 0, i = 0; row < height; row++) {
+    const y = area.top + (row + 0.5) / spotsPerTile;
+    for (let column = 0; column < width; column++, i += 4) {
+      const color = colorAt(area.left + (column + 0.5) / spotsPerTile, y);
+      data[i] = color[0];
+      data[i + 1] = color[1];
+      data[i + 2] = color[2];
+      data[i + 3] = color[3] ?? 255;
+    }
   }
   layer.putImageData(image, 0, 0);
   const { left, top, right, bottom } = area;
