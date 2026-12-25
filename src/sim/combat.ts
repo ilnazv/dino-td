@@ -1,5 +1,5 @@
 import type { GameEvent } from './events';
-import { pointAt } from './path';
+import { lengthOf, pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
@@ -54,14 +54,14 @@ function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): 
   if (splashRadius !== null) {
     return enemies.filter((enemy) => {
       const { x, y } = placeOf(enemy);
-      return Math.hypot(x - to.x, y - to.y) <= splashRadius;
+      return lengthOf(x - to.x, y - to.y) <= splashRadius;
     });
   }
   const target = enemies.find(({ id }) => id === targetId);
   if (!target) return [];
   if (!line) return [target];
   const aim = placeOf(target);
-  const distance = Math.hypot(aim.x - from.x, aim.y - from.y);
+  const distance = lengthOf(aim.x - from.x, aim.y - from.y);
   // Towers never stand on the path, so the target is never at the tower.
   const [x, y] = [(aim.x - from.x) / distance, (aim.y - from.y) / distance];
   const others = enemies
@@ -205,7 +205,7 @@ export function findTarget<E extends EnemyView>(
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = pointAt(world.level.map.path, enemy.distance);
-      if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > reach) continue;
+      if (lengthOf(x - tower.tile.x, y - tower.tile.y) > reach) continue;
       if (shoots && isDoomed(world, enemy)) continue;
       target = enemy;
     }
@@ -258,7 +258,7 @@ export function brewEnemies(world: World): void {
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
     for (const { tile, range, brew } of brewing) {
-      if (Math.hypot(x - tile.x, y - tile.y) > range) continue;
+      if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
       enemy.brew = {
         armorPercent: Math.max(armorPercent, brew.armorPercent),
@@ -336,7 +336,7 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
     let source: Source | null = null;
     for (const { tower, range, harm } of burning) {
       if (harm <= enemy.burning) continue;
-      if (Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
+      if (lengthOf(x - tower.tile.x, y - tower.tile.y) > range) continue;
       enemy.burning = harm;
       source = tower;
     }
@@ -358,7 +358,7 @@ export function moveSwarms(world: World, events: GameEvent[]): void {
     let worst = 0;
     let source: Source | null = null;
     for (const { at, swarm, tower } of world.swarms) {
-      if (Math.hypot(place.x - at.x, place.y - at.y) > swarm.radius) continue;
+      if (lengthOf(place.x - at.x, place.y - at.y) > swarm.radius) continue;
       const harm = stingHarm(swarm, armorOf(world, enemy));
       if (harm > worst) [worst, source] = [harm, tower];
     }
@@ -378,7 +378,7 @@ function chase(active: ActiveSwarm, present: readonly { place: Vec2 }[], reach: 
   let goal: Vec2 | null = null;
   const { x, y } = active.at;
   for (const { place } of present) {
-    const distance = Math.hypot(place.x - x, place.y - y);
+    const distance = lengthOf(place.x - x, place.y - y);
     if (distance < nearest) [nearest, goal] = [distance, place];
   }
   if (!goal || nearest === 0) return;
@@ -398,6 +398,6 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
   for (const near of world.enemies) {
     if (near.health <= 0 || !isOnMap(near)) continue;
     const place = pointAt(path, near.distance);
-    if (Math.hypot(place.x - x, place.y - y) <= poison.spreads) givePoison(near, poison, source);
+    if (lengthOf(place.x - x, place.y - y) <= poison.spreads) givePoison(near, poison, source);
   }
 }

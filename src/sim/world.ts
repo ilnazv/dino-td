@@ -9,7 +9,7 @@ import {
 } from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt, wavesToClear } from './obstacles';
-import { pathLength, pathTiles, pointAt, tileKey } from './path';
+import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
@@ -493,7 +493,7 @@ function strongestSlow(world: World, enemy: Enemy): number {
   let sticks: StickingTar | null = null;
   for (const tower of world.towers) {
     const { attack, range } = towerStats(world, tower);
-    if (attack.kind !== 'slow' || Math.hypot(x - tower.tile.x, y - tower.tile.y) > range) continue;
+    if (attack.kind !== 'slow' || lengthOf(x - tower.tile.x, y - tower.tile.y) > range) continue;
     const { slowPercent, lingers = 0 } = attack;
     strongest = Math.max(strongest, slowPercent);
     if (lingers > 0 && slowPercent > (sticks?.slowPercent ?? 0))

@@ -15,26 +15,52 @@ export function pathLength(path: readonly Vec2[]): number {
   return total;
 }
 
+/** A straight part of a path. */
+interface Segment {
+  readonly from: Vec2;
+  readonly dx: number;
+  readonly dy: number;
+  readonly length: number;
+  readonly heading: number;
+}
+
+const segments = new WeakMap<readonly Vec2[], readonly Segment[]>();
+
+/** Worked out once for each path, as every dino is looked up on it several times in every step. */
+function segmentsOf(path: readonly Vec2[]): readonly Segment[] {
+  const known = segments.get(path);
+  if (known) return known;
+  const worked = path.slice(1).map((to, i): Segment => {
+    const from = path[i] ?? to;
+    const [dx, dy] = [to.x - from.x, to.y - from.y];
+    return { from, dx, dy, length: Math.hypot(dx, dy), heading: Math.atan2(dy, dx) };
+  });
+  segments.set(path, worked);
+  return worked;
+}
+
 /**
  * The point `distance` tiles along the path. Below 0 it lies straight back from the start, outside the
  * map. Past the end it stays there.
  */
 export function pointAt(path: readonly Vec2[], distance: number): PathPoint {
+  const parts = segmentsOf(path);
+  const last = parts.at(-1);
   let remaining = distance;
-  for (let i = 1; i < path.length; i++) {
-    const from = path[i - 1];
-    const to = path[i];
-    if (!from || !to) break;
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy);
-    if (remaining <= length || i === path.length - 1) {
+  for (const part of parts) {
+    const { from, dx, dy, length, heading } = part;
+    if (remaining <= length || part === last) {
       const t = length === 0 ? 0 : Math.min(1, remaining / length);
-      return { x: from.x + dx * t, y: from.y + dy * t, heading: Math.atan2(dy, dx) };
+      return { x: from.x + dx * t, y: from.y + dy * t, heading };
     }
     remaining -= length;
   }
   throw new Error('A path needs at least two points');
+}
+
+/** How long this vector is. Much faster than `Math.hypot`, which guards against huge numbers. */
+export function lengthOf(x: number, y: number): number {
+  return Math.sqrt(x * x + y * y);
 }
 
 export function tileKey(tile: Vec2): string {
