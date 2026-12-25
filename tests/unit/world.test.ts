@@ -137,7 +137,10 @@ describe('waves', () => {
 
 describe('lives, winning and losing', () => {
   it('starts with the level’s money and lives', () => {
-    expect(createWorld(valleyLevel, 1)).toMatchObject({ money: 250, lives: 20 });
+    expect(createWorld(valleyLevel, 1)).toMatchObject({
+      money: valleyLevel.startingMoney,
+      lives: valleyLevel.startingLives,
+    });
   });
 
   it('takes the lives each escaped enemy costs, then waits for the next wave', () => {

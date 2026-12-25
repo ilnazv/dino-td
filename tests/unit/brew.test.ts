@@ -40,7 +40,7 @@ describe('brew', () => {
 
   it('of a witch doctor takes all of it, and lets everything do more', () => {
     expect(lost(hitInBrew(witchDoctor, spearThrower))).toBeCloseTo(11 * MORE);
-    expect(lost(hitInBrew(witchDoctor, harpooner))).toBeCloseTo(30 * MORE);
+    expect(lost(hitInBrew(witchDoctor, harpooner))).toBeCloseTo(harpooner.attack.damage * MORE);
   });
 
   it('makes harm over time worse too', () => {

@@ -1,12 +1,15 @@
 import type { PlayerName } from './players';
 
-/** The share of games, in percent, that each player should win on each level, by the level's id. */
+/**
+ * The share of games, in percent, that each player should win on each level, by the level's id. The last two levels
+ * are for skilled players.
+ */
 export const targets: Readonly<Record<string, Readonly<Record<PlayerName, number>>>> = {
   valley: { beginner: 60, casual: 85, experienced: 100, expert: 100 },
   horseshoe: { beginner: 40, casual: 70, experienced: 95, expert: 100 },
   switchback: { beginner: 25, casual: 55, experienced: 90, expert: 100 },
-  crossing: { beginner: 10, casual: 40, experienced: 80, expert: 95 },
-  spiral: { beginner: 5, casual: 30, experienced: 70, expert: 90 },
+  crossing: { beginner: 0, casual: 5, experienced: 80, expert: 95 },
+  spiral: { beginner: 0, casual: 5, experienced: 70, expert: 90 },
 };
 
 /** How many percentage points from its target a result may be, as so few games are partly luck. */

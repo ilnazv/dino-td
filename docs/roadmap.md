@@ -101,31 +101,12 @@ and other numbers are in [game-design.md](game-design.md).
   is gone and go home
 - Wood is chopped, stone broken with picks, ponds emptied with buckets, plants pulled out, and bones and nests
   carried home
+- Levels and waves balanced for upgrades and clearing: the first three for everyone, the last two for skilled players,
+  where late dinos are tougher. What the upgrades are and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md)
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 - Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
 - Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
 - Sound effects for fighting, building, upgrading, selling and lost lives, which stay clear in busy waves, and separate volumes for music and effects
-
-## Next: tower upgrades
-
-What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
-
-### U12. Balance levels and waves
-
-- [ ] All four players are within 15 points of their targets on all five levels.
-- [ ] Money stays tight: the shares of money needed in `game-design.md` hold with upgrades.
-- [ ] Late waves ask for upgrades, and the first four can be won without any.
-
-## Next: clearing objects
-
-Villagers clear the objects that block building. It is free, and costs waves instead: one for each tile that the
-object covers, so 1 for a boulder, 2 for a fallen log and 4 for a pond. There is one crew, so the choice is what
-to clear first. Clearing gives nothing but the free tiles for now.
-
-### C3. Balance clearing
-
-- [ ] No player wins more than 5 points more often on any level than before clearing, or the levels are adjusted.
-      Part of U12, whose players clear objects.
 
 ## Next: first playable version
 

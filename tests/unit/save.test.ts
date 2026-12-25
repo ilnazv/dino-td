@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { valleyLevel } from '../../src/data/levels';
+import { spiralLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import { isOnMap } from '../../src/sim/combat';
 import { loadWorld, type SavedWorld, saveWorld } from '../../src/sim/save';
@@ -114,6 +114,18 @@ describe('a saved game', () => {
   it.each(moments)('plays on like the original when saved %s', (_, moment) => {
     const original = playUntil(moment);
     expectSameGame(original, throughJson(original));
+  });
+
+  it('keeps the health of dinos that are tougher in some waves', () => {
+    const waves = [spiralLevel.waves[0] ?? [], spiralLevel.waves[9] ?? []];
+    const original = createWorld({ ...spiralLevel, waves }, 1);
+    for (let i = 0; i < 20_000 && original.wave < 2; i++) advance(original);
+    for (let i = 0; i < 300; i++) advance(original);
+    const saved = JSON.parse(JSON.stringify(saveWorld(original))) as SavedWorld;
+    const copy = loadWorld(original.level, saved);
+    expect(original.enemies.length).toBeGreaterThan(0);
+    expect(original.spawns.length).toBeGreaterThan(0);
+    expect(copy).toEqual(original);
   });
 
   it('stays paused, and then plays on like the original', () => {

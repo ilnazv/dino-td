@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { raptor } from '../../src/data/enemies';
-import { valleyLevel } from '../../src/data/levels';
+import { valleyLevel as valley } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import type { Vec2 } from '../../src/sim/types';
 import {
@@ -12,6 +12,7 @@ import {
   type World,
 } from '../../src/sim/world';
 
+const valleyLevel = { ...valley, startingMoney: 250 };
 const grass = { x: 6, y: 5 };
 
 function build(world: World, tile: Vec2): void {
