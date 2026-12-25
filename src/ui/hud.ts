@@ -89,6 +89,10 @@ export class Hud {
       blurAfterMouse(this.crew, event);
     });
     this.goOn.addEventListener('click', handlers.onMap);
+    this.lives.before(createIcon('health'));
+    this.money.before(createIcon('money'));
+    this.wave.before(createIcon('wave'));
+    this.earlyBonus.className = 'badge';
     this.startWave.append(createIcon('nextWave'), this.earlyBonus);
     const help = getElement('help', HTMLDListElement);
     const showHelp = getElement('show-help', HTMLButtonElement);
