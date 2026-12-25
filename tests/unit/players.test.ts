@@ -29,7 +29,10 @@ describe('simulated players', { timeout: 30_000 }, () => {
     expect(casual).toBeLessThan(experienced);
   });
 
-  it('expert keeps more lives than the experienced player, over all levels together', () => {
+  // The expert plays whole games here, which takes most of 30 seconds even on a computer with nothing else to do.
+  it('expert keeps more lives than the experienced player, over all levels together', {
+    timeout: 120_000,
+  }, () => {
     // As levels are, both often lose no life at all.
     const tougher = (enemy: EnemyDef) => ({ ...enemy, health: enemy.health * 1.35 });
     const lives = (name: PlayerName) =>
