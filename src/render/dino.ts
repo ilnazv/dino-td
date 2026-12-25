@@ -32,12 +32,22 @@ const tarred = new MeshStandardMaterial({
   emissive: 0x1d1822,
   emissiveIntensity: 0.5,
 });
+const poisoned = new MeshStandardMaterial({
+  ...paint,
+  color: 0x8fe07a,
+  emissive: 0x3fae1c,
+  emissiveIntensity: 0.35,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
   emissive: 0xffffff,
   emissiveIntensity: 0.18,
 });
+
+/** What a dino can be covered with. */
+export type Coat = 'tar' | 'poison';
+const coats: Readonly<Record<Coat, MeshStandardMaterial>> = { tar: tarred, poison: poisoned };
 
 interface LegModel {
   readonly leg: Leg;
@@ -107,9 +117,9 @@ export class DinoModel {
     });
   }
 
-  /** Covers the dino in tar while it is slowed, and makes it flash just after a hit. */
-  paint(slowed: boolean, sinceHit = Number.POSITIVE_INFINITY): void {
-    const material = sinceHit < FLASH_SECONDS ? flashing : slowed ? tarred : clean;
+  /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
+  paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
+    const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : clean;
     for (const mesh of this.meshes) mesh.material = material;
   }
 

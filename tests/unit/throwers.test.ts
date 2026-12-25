@@ -11,7 +11,7 @@ import { Turntable } from '../../src/render/turntable';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
-const [pair] = spearThrower.upgrades;
+const [, pair] = spearThrower.upgrades;
 const [party] = pair.upgrades;
 const [, stoneNet] = catapult.upgrades;
 const [rockslide] = stoneNet.upgrades;
@@ -124,7 +124,13 @@ describe('how several throwers are drawn', () => {
       });
 
       const effects = new Effects();
-      const shot = { from: { x: 0, y: 0 }, to: { x: 2, y: 1 }, duration: 10, splashRadius: 1 };
+      const shot = {
+        from: { x: 0, y: 0 },
+        to: { x: 2, y: 1 },
+        duration: 10,
+        splashRadius: 1,
+        lineLength: 0,
+      };
       towerLook(def.id).launch(effects, { ...shot, thrower, follow: () => null });
       const start = effects.model.children[0]?.position ?? new Vector3();
       expect(held[thrower]?.distanceTo(start)).toBeLessThan(0.02);

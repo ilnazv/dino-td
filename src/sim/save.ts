@@ -1,6 +1,6 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { LevelDef, Vec2 } from './types';
+import type { LevelDef, Line, Poison, Vec2 } from './types';
 import { createWorld, type Enemy, type Shot, type Spawn, type Tower, type World } from './world';
 
 /**
@@ -20,6 +20,13 @@ type SavedEnemy = Saved<
     readonly speed: number;
     readonly slowPercent: number;
     readonly health: number;
+    readonly suffered: number;
+    readonly thrownBack: number;
+    readonly poison: {
+      readonly poison: Poison;
+      readonly tower: { readonly id: number; readonly def: string };
+      readonly stepsLeft: number;
+    } | null;
     readonly distance: number;
     readonly previousDistance: number;
   }
@@ -49,6 +56,10 @@ type SavedShot = Saved<
     readonly targetId: number;
     readonly damage: number;
     readonly splashRadius: number | null;
+    readonly line: Line | null;
+    readonly ignoresArmor: boolean;
+    readonly throwsBack: number;
+    readonly poison: Poison | null;
     readonly age: number;
     readonly duration: number;
   }
@@ -84,7 +95,14 @@ export function saveWorld(world: World): SavedWorld {
     level: level.id,
     rng: { ...state.rng },
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
-    enemies: state.enemies.map((enemy) => ({ ...enemy, def: enemy.def.id })),
+    enemies: state.enemies.map(({ poison, ...enemy }) => ({
+      ...enemy,
+      def: enemy.def.id,
+      poison: poison && {
+        ...poison,
+        tower: { id: poison.tower.id, def: poison.tower.def.id },
+      },
+    })),
     towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
     shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id })),
   };
@@ -116,7 +134,14 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     level,
     rng: { ...saved.rng },
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
-    enemies: saved.enemies.map((enemy) => ({ ...enemy, def: enemyDef(enemy.def) })),
+    enemies: saved.enemies.map(({ poison, ...enemy }) => ({
+      ...enemy,
+      def: enemyDef(enemy.def),
+      poison: poison && {
+        ...poison,
+        tower: { id: poison.tower.id, def: towerDef(poison.tower.def) },
+      },
+    })),
     towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
     shots: saved.shots.map((shot) => ({ ...shot, def: towerDef(shot.def) })),
   };
