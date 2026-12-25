@@ -16,7 +16,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 20 lives, and with 300 to 600 money, depending on the level.
+- The player starts with 20 lives, and with 175 to 300 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
@@ -35,7 +35,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
   play on together. After starting one, the player has to wait three seconds, so that a double click starts only
   one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight. In every level compys come first, raptors join from
-  wave 3 and triceratops from wave 5.
+  wave 3 and triceratops from wave 6, or from wave 5 on the last two levels.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
@@ -71,25 +71,29 @@ Triceratops walk close together, closest in the last two levels, where raptors a
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
-Each level should be harder than the one before, and money should stay tight to the end. Most of it is there from the
-start, more on the first levels, so that beginners survive the first waves. Dinos pay little:
+Each level should be harder than the one before, and money should stay tight to the end. Players start with enough for
+a few towers: three catapults on Valley, but only one and a spear thrower on Spiral. They build up from what the dinos
+pay, so the first waves are small, and only the last ones are big:
 
-| Level         | Money at the start | Compy | Raptor | Triceratops |
-| ------------- | ------------------ | ----- | ------ | ----------- |
-| 1. Valley     | 600                | 1     | 2      | 2           |
-| 2. Horseshoe  | 500                | 1     | 3      | 4           |
-| 3. Switchback | 480                | 1     | 4      | 4           |
-| 4. Crossing   | 325                | 1     | 3      | 3           |
-| 5. Spiral     | 300                | 1     | 3      | 3           |
+| Level         | Money at the start | Compy | Raptor | Triceratops | Money in all before the last wave |
+| ------------- | ------------------ | ----- | ------ | ----------- | --------------------------------- |
+| 1. Valley     | 300                | 6     | 12     | 12          | 1068                              |
+| 2. Horseshoe  | 275                | 6     | 10     | 10          | 983                               |
+| 3. Switchback | 250                | 6     | 9      | 9           | 994                               |
+| 4. Crossing   | 175                | 2     | 4      | 4           | 717                               |
+| 5. Spiral     | 175                | 2     | 4      | 3           | 916                               |
+
+The last levels pay less for each dino, as far more of them come.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 50% is too little on Valley and Horseshoe, 55% on Switchback, 70% on Crossing and
+is, whichever upgrades are bought: 40% is too little on Valley, 45% on Horseshoe and Switchback, 70% on Crossing and
 75% on Spiral.
 
 The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
 they need upgrades, and casual players hardly ever win them. From wave 5 or 6 on, all dinos there are tougher than
-usual, more so with each wave: at the end they have 2.4 times their health on Crossing and 1.9 times on Spiral. More
-dinos instead would also bring more money, which skilled players turn into more towers. The first four waves of every
+usual, more so with each wave: at the end they have 2.7 times their health on Crossing and 2.5 times on Spiral. On
+Switchback only the last wave is a little tougher. More dinos instead would also bring more money, which skilled
+players turn into more towers. The first four waves of every
 level can be won without upgrades.
 
 This is the share of games that players of different skill should win. They are goals to balance towards, and

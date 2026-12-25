@@ -14,7 +14,7 @@ test('each wave is announced until it starts, also while another runs', async ({
 
   await expect(announcement).toContainText('Next: wave 1');
   await expect(row).toHaveCount(1);
-  await expect(row.locator('th, td')).toHaveText(['× 9', '20', '2.2', '0', '1', '1']);
+  await expect(row.locator('th, td')).toHaveText(['× 6', '20', '2.2', '0', '1', '6']);
   await expect(row.getByRole('img', { name: 'Compy' })).toBeVisible();
 
   // Pointing at an icon says what it means.
@@ -27,5 +27,5 @@ test('each wave is announced until it starts, also while another runs', async ({
   await page.keyboard.press('Enter');
   await expect(announcement).toContainText('Next: wave 2');
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText('× 9');
+  await expect(row).toContainText('× 7');
 });

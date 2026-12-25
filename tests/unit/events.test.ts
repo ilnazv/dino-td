@@ -195,6 +195,8 @@ describe('events', () => {
       build(catapult, { x: 7, y: 4 }),
       build(catapult, { x: 6, y: 5 }),
       build(spearThrower, { x: 8, y: 4 }),
+      build(catapult, { x: 7, y: 5 }),
+      build(spearThrower, { x: 8, y: 5 }),
     ];
     let spent = 0;
 

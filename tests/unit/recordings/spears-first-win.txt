@@ -1,41 +1,43 @@
 seed 7
 step 0: build spear at 3,4: done
 step 30: build spear at 5,4: done
-step 521: wave 1 ended, lives 20, money 509
-step 600: fingerprint 150c5f23
-step 1200: fingerprint 1cc21b12
+step 431: wave 1 ended, lives 20, money 236
+step 600: fingerprint f47fc6c9
+step 1132: wave 2 ended, lives 20, money 278
+step 1200: fingerprint 8577a7fb
 step 1230: build catapult at 6,4: done
-step 1261: wave 2 ended, lives 20, money 418
-step 1772: wave 3 ended, lives 20, money 426
-step 1800: fingerprint c7c58d45
-step 2400: fingerprint 1fe82729
-step 2414: wave 4 ended, lives 20, money 437
+step 1571: wave 3 ended, lives 20, money 214
+step 1800: fingerprint a28a5fff
+step 2211: wave 4 ended, lives 20, money 274
+step 2400: fingerprint 041286b2
 step 2430: build tar at 3,3: done
-step 3000: fingerprint a6ad8829
-step 3550: wave 5 ended, lives 20, money 379
-step 3600: fingerprint 918ecb5e
-step 4200: fingerprint 522c96c7
+step 2931: wave 5 ended, lives 20, money 289
+step 3000: fingerprint a2cc9128
+step 3600: fingerprint ddb79881
+step 4200: fingerprint 8116e2c5
 step 4230: build spear at 8,4: done
-step 4528: wave 6 ended, lives 20, money 357
-step 4800: fingerprint 731c210f
-step 5400: fingerprint 09aa8bcb
-step 6000: fingerprint a16381fb
+step 4240: wave 6 ended, lives 20, money 299
+step 4800: fingerprint 86668899
+step 5400: fingerprint 6a06ae40
+step 5646: wave 7 ended, lives 20, money 383
+step 6000: fingerprint aafb00fe
 step 6090: build catapult at 7,4: done
-step 6366: wave 7 ended, lives 11, money 267
-step 6600: fingerprint 9556fc0d
-step 7200: fingerprint a4ded230
-step 7440: build catapult at 6,5: done
-step 7454: wave 8 ended, lives 11, money 227
-step 7800: fingerprint ed41181f
-step 8400: fingerprint d4af69ae
-step 8400: build spear at 10,4: done
-step 8620: wave 9 ended, lives 11, money 203
-step 9000: fingerprint f65d8460
-step 9180: build spear at 7,5: done
-step 9600: fingerprint a8c931c3
-step 10200: fingerprint ef00b9f7
-step 10350: build catapult at 6,3: done
-step 10382: wave 10 ended, lives 11, money 147
-result: won, wave 10, lives 11, money 147
-steps: 10382
-fingerprint: 8e37337f
+step 6581: wave 8 ended, lives 20, money 511
+step 6600: fingerprint 6ab1b24a
+step 6800: build catapult at 6,5: done
+step 7200: fingerprint 7decaf1d
+step 7300: build spear at 10,4: done
+step 7600: build catapult at 7,5: done
+step 7719: wave 9 ended, lives 20, money 393
+step 7800: fingerprint 6cf5b339
+step 8000: build catapult at 6,3: done
+step 8300: build spear at 8,5: done
+step 8400: fingerprint c7875aa7
+step 8500: build tar at 5,5: done
+step 8600: build catapult at 8,7: done
+step 9000: fingerprint d7304010
+step 9600: fingerprint ea96ca87
+step 9635: wave 10 ended, lives 20, money 800
+result: won, wave 10, lives 20, money 800
+steps: 9635
+fingerprint: 45a31b59

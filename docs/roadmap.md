@@ -111,6 +111,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The balance report takes 25 seconds instead of 68, and the comparison of branches two and a half minutes instead of ten
 - The balance reports remember their results and play only what a change touches, and can show one level or tower
 - `npm run balance -- suggest` looks for small changes to the money and waves of a level that bring every player to the targets
+- Players start with about half the money, and build up from what the dinos pay, which is more than before
 
 ## Next: first playable version
 
