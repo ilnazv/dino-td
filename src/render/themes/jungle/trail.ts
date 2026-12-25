@@ -11,9 +11,10 @@ import {
 import type { PlaceState, RegionDef } from '../../../sim/types';
 import { Blocks } from '../../blocks';
 import { smooth } from '../../noise';
-import { createClouds, createFlag } from '../../placeMarks';
+import { Clouds, createFlag, Smoke } from '../../placeMarks';
 import type { DirtRoad } from './dirtRoad';
 import type { Area } from './jungleLayout';
+import { createHome, createLandmark } from './landmarks';
 import { addStrokes, groundColor } from './paintedGround';
 import { createPainting, fill, layDown, toTexture } from './painting';
 import { plantShape } from './plants';
@@ -28,12 +29,18 @@ const SPOTS_PER_TILE = { grass: 12, road: 22 } as const;
 const HALF_STRIP = 0.75;
 const STRIP_PIECES = 80;
 const FLAG_AT = new Vector3(1.55, 0, -0.55);
+/** Landmarks stand a little back, so that the road passes in front of them. */
+const LANDMARK_AT = new Vector3(-0.15, 0, -0.15);
+/** Over the roof of a hut, from the middle of the village. */
+const SMOKE_AT = new Vector3(-0.8, 1.1, -0.6);
 
 /** The jungle's map of levels. */
 export interface Trail {
   readonly model: Group;
   /** Shows how far the player is, in the order of the places. */
   show(states: readonly PlaceState[]): void;
+  /** Moves flags, clouds and smoke to where they are after this many seconds. */
+  move(seconds: number): void;
 }
 
 /** A road through the rainforest, with a clearing for each level. */
@@ -53,21 +60,35 @@ export function createTrail(region: RegionDef): Trail {
   model.add(ground, ...strips, ...createForest(layout));
 
   const marks = layout.clearings.map((clearing, i) => {
-    const [flag, clouds] = [createFlag(), createClouds(i + 1)];
+    const [flag, clouds] = [createFlag(), new Clouds(i + 1)];
+    const landmark = createLandmark(region.places[i]?.level.id ?? '');
     flag.position.copy(clearing).add(FLAG_AT);
-    clouds.position.copy(clearing);
-    model.add(flag, clouds);
-    return { flag, clouds };
+    landmark.position.copy(clearing).add(LANDMARK_AT);
+    clouds.model.position.copy(clearing);
+    model.add(landmark, flag, clouds.model);
+    return { landmark, flag, clouds };
   });
+  const [home, smoke] = [createHome(), new Smoke()];
+  home.position.copy(layout.home).add(LANDMARK_AT);
+  smoke.model.position.copy(home.position).add(SMOKE_AT);
+  model.add(home, smoke.model);
   return {
     model,
     show: (states) => {
-      for (const [i, { flag, clouds }] of marks.entries()) {
+      for (const [i, { landmark, flag, clouds }] of marks.entries()) {
         const state = states[i];
         flag.visible = state === 'won';
-        clouds.visible = state === 'locked';
+        landmark.visible = state !== 'locked';
+        clouds.model.visible = state === 'locked';
         const strip = strips[i];
         if (strip) strip.visible = state !== 'locked';
+      }
+    },
+    move: (seconds) => {
+      smoke.move(seconds);
+      for (const [i, { flag, clouds }] of marks.entries()) {
+        flag.rotation.y = Math.sin(seconds * 2.6 + i * 1.7) * 0.2;
+        clouds.move(seconds);
       }
     },
   };

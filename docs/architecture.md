@@ -144,12 +144,14 @@ middle of the screen. A new level needs a place there, or a test fails.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
 place. The view tells where the places are on the page whenever the window changes. Both get a `PlaceState` for each
-place from `src/progress.ts`: won, next, open or locked. Nothing on the map moves, so it is drawn only when something
-changed. It stays in memory during a game, so that it is back at once.
+place from `src/progress.ts`: won, next, open or locked. Flags, clouds and smoke move, but not
+without a graphics card or for players who ask for less motion. There it is drawn only when something changed. It stays in memory during a game, so that it is back at once.
 
 The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
-from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags and clouds. There is
+from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
+stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
+level has nothing there. There is
 only one map so far: `RegionView` always draws the jungle's, and a second one should become part of its `Theme`.
 
 Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of

@@ -84,6 +84,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
 - The game opens on a map of the levels, a road through the rainforest with a clearing for each, in place of the menu
+- Each place on the map looks like its level, the village stands where the road begins, and smoke and flags move
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 
 ## Next: tower upgrades
@@ -134,15 +135,6 @@ later, each with its own levels and theme.
 - [ ] It plays once for each level. Winning a level again, or opening the game later, just shows the map as it is.
 - [ ] Players who ask their computer for less motion see the result without the animation.
 - [ ] Winning the last level shows its flag and says that the whole map is won.
-
-### 25. Places that look like their levels
-
-- [ ] Each place is a small model of its level, made of the same plants, rocks and objects: the pond of Valley, the
-      flowers and standing stones of Horseshoe, the winding road of Switchback, the crossroads of Crossing, and
-      the dark, bone-strewn forest of Spiral.
-- [ ] The village stands on the map too.
-- [ ] A person can tell the five places apart without reading their names.
-- [ ] The map moves a little, such as smoke over the village, and stays smooth without a graphics card.
 
 ## Next: automatic balancing
 

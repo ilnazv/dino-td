@@ -140,7 +140,7 @@ export interface PlaceDef {
   readonly level: LevelDef;
   /** Tiles right of and above the middle of the screen, where the road reaches the place. */
   readonly at: Vec2;
-  /** The bends of the road that leads here, from the place before or from outside the map. */
+  /** The bends of the road that leads here, from the place before or from home. */
   readonly via: readonly Vec2[];
 }
 
@@ -152,5 +152,7 @@ export interface RegionDef {
   readonly id: string;
   /** The id of how it looks, as in its levels. */
   readonly theme: string;
+  /** Where the road begins, at the player's village. In tiles, as the places. */
+  readonly home: Vec2;
   readonly places: readonly PlaceDef[];
 }
