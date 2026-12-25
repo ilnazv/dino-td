@@ -202,8 +202,11 @@ better.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
-- The button and slider at the top right mute it and set its volume. The browser remembers both.
-- It keeps its tempo when the game runs faster, goes on during a pause, and rests while the page is hidden.
+- Spears, stones, hits, defeated dinos and lost lives make sounds, and so do building, upgrading and selling. Small dinos
+  squeak and big ones groan. When a lot happens at once, only some of it is heard, but always some of each kind.
+- The sound button at the top right opens a panel with a volume for music, one for effects, and mute. The browser
+  remembers them.
+- The music keeps its tempo when the game runs faster, goes on during a pause, and rests while the page is hidden.
 
 ## Controls
 

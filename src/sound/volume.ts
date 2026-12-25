@@ -1,12 +1,14 @@
+import { type Channel, channels, type Gains } from './output';
+
 const KEY = 'dino-td.sound';
 
 /** The part of the browser's storage that is used, so that tests need no browser. */
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** How loud the player wants the game, remembered between visits. */
+/** How loud the player wants music and effects, remembered between visits. */
 export class Volume {
-  /** From 0 to 1. */
-  level = 0.7;
+  /** Each from 0 to 1. */
+  readonly levels: Record<Channel, number> = { music: 0.85, effects: 0.85 };
   muted = false;
 
   /** `openStore` may throw, as browsers can refuse to store anything. Then a visit is all that counts. */
@@ -14,8 +16,9 @@ export class Volume {
     try {
       const saved: unknown = JSON.parse(this.openStore().getItem(KEY) ?? 'null');
       if (typeof saved !== 'object' || saved === null) return;
-      if ('level' in saved && typeof saved.level === 'number') {
-        this.level = Math.min(1, Math.max(0, saved.level));
+      for (const channel of channels) {
+        const level = (saved as Partial<Record<Channel, unknown>>)[channel];
+        if (typeof level === 'number') this.levels[channel] = Math.min(1, Math.max(0, level));
       }
       this.muted = 'muted' in saved && saved.muted === true;
     } catch {
@@ -23,9 +26,9 @@ export class Volume {
     }
   }
 
-  /** Moving the slider also ends the silence. */
-  setLevel(level: number): void {
-    this.level = level;
+  /** Moving a slider also ends the silence. */
+  setLevel(channel: Channel, level: number): void {
+    this.levels[channel] = level;
     this.muted = false;
     this.save();
   }
@@ -36,14 +39,15 @@ export class Volume {
   }
 
   /** What to multiply the sound with. Ears hear small steps better in quiet sounds, so it is not even. */
-  get gain(): number {
-    return this.muted ? 0 : this.level ** 2;
+  get gains(): Gains {
+    const gainOf = (channel: Channel) => (this.muted ? 0 : this.levels[channel] ** 2);
+    return { music: gainOf('music'), effects: gainOf('effects') };
   }
 
   private save(): void {
     try {
-      const { level, muted } = this;
-      this.openStore().setItem(KEY, JSON.stringify({ level, muted }));
+      const { levels, muted } = this;
+      this.openStore().setItem(KEY, JSON.stringify({ ...levels, muted }));
     } catch {
       // Still remembered until the page closes.
     }

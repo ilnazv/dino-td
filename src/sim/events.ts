@@ -15,6 +15,8 @@ interface EnemySource {
 }
 
 type Happening =
+  /** `tower` is what it is now, so after an upgrade the new one. */
+  | { type: 'towerBuilt' | 'towerUpgraded' | 'towerSold'; tower: TowerSource }
   /** The shot as it left its tower. */
   | { type: 'shotFired'; shot: Shot }
   /** The shot arrived. One still flying when its wave ends never does. */

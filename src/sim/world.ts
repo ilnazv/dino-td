@@ -305,13 +305,13 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
       if (world.status === 'wave') world.paused = !world.paused;
       break;
     case 'buildTower':
-      buildTower(world, command.tower, command.tile);
+      buildTower(world, command.tower, command.tile, events);
       break;
     case 'upgradeTower':
-      upgradeTower(world, command.id, command.to);
+      upgradeTower(world, command.id, command.to, events);
       break;
     case 'sellTower':
-      sellTower(world, command.id);
+      sellTower(world, command.id, events);
       break;
     case 'sendCrew':
       sendCrew(world, command.obstacle);
@@ -374,16 +374,18 @@ function startWave(world: World, events: GameEvent[]): void {
   events.push({ type: 'waveStarted', wave: world.wave });
 }
 
-function buildTower(world: World, towerId: string, tile: Vec2): void {
+function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent[]): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
   const { cost } = towerStats(world, { def });
   world.money -= cost;
-  world.towers.push({ id: world.nextTowerId++, def, tile, spent: cost, cooldown: 0, thrower: 0 });
+  const id = world.nextTowerId++;
+  world.towers.push({ id, def, tile, spent: cost, cooldown: 0, thrower: 0 });
+  events.push({ type: 'towerBuilt', tower: { id, def } });
 }
 
 /** It goes on reloading where it was, so that an upgrade is no free shot. */
-function upgradeTower(world: World, id: number, to: string): void {
+function upgradeTower(world: World, id: number, to: string, events: GameEvent[]): void {
   const tower = world.towers.find((built) => built.id === id);
   const def = tower?.def.upgrades?.find((upgrade) => upgrade.id === to);
   if (!tower || !def || !canUpgrade(world, tower, to)) return;
@@ -392,13 +394,15 @@ function upgradeTower(world: World, id: number, to: string): void {
   tower.spent += cost;
   tower.def = def;
   tower.thrower = 0;
+  events.push({ type: 'towerUpgraded', tower: { id, def } });
 }
 
-function sellTower(world: World, id: number): void {
+function sellTower(world: World, id: number, events: GameEvent[]): void {
   const tower = world.towers.find((built) => built.id === id);
   if (!tower || world.status === 'won' || world.status === 'lost') return;
   world.money += salePrice(world.level, tower);
   world.towers = world.towers.filter((built) => built !== tower);
+  events.push({ type: 'towerSold', tower: { id, def: tower.def } });
 }
 
 /** Only waves that start from now on count. Work done on an object stays when the crew leaves it. */

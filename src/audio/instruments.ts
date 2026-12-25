@@ -1,7 +1,7 @@
 import type { Rng } from '../sim/rng';
 
 /** The sound wave of one note, asked for once for every sample in order. `t` is in seconds. */
-type Wave = (t: number) => number;
+export type Wave = (t: number) => number;
 
 export interface Instrument {
   /** Whether it plays notes, and not only noise. */

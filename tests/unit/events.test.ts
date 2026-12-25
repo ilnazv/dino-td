@@ -64,6 +64,26 @@ const types = (events: readonly GameEvent[]) => events.map(({ type }) => type);
 const spearSource = { id: 1, def: spearThrower };
 
 describe('events', () => {
+  it('report towers built, upgraded and sold, but not requests that were ignored', () => {
+    const world = createWorld(level([still]), 1);
+    const tile = { x: 0, y: 1 };
+    const [bigBoulder] = catapult.upgrades ?? [];
+    if (!bigBoulder) throw new Error('The catapult has no upgrades');
+    const upgrade: Command = { type: 'upgradeTower', id: 1, to: bigBoulder.id };
+    const sell: Command = { type: 'sellTower', id: 1 };
+    const apply = (command: Command) => applyCommand(world, command);
+
+    expect(apply(build(catapult, tile))).toEqual([
+      { type: 'towerBuilt', tower: { id: 1, def: catapult } },
+    ]);
+    expect(apply(build(catapult, tile))).toEqual([]);
+    const tower = { id: 1, def: bigBoulder };
+    expect(apply(upgrade)).toEqual([{ type: 'towerUpgraded', tower }]);
+    expect(apply(upgrade)).toEqual([]);
+    expect(apply(sell)).toEqual([{ type: 'towerSold', tower }]);
+    expect(apply(sell)).toEqual([]);
+  });
+
   it('report a spear fired, and later its landing and then its hit', () => {
     const world = start(level([still]), spearThrower);
     const enemy = { id: 1, def: still };

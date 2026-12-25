@@ -12,36 +12,40 @@ function storeWith(saved: string | null = null): Store {
 }
 
 describe('the volume', () => {
-  it('is remembered on the next visit, and so is mute', () => {
+  it('is remembered for music and effects on the next visit, and so is mute', () => {
     const store = storeWith();
     const volume = new Volume(() => store);
-    volume.setLevel(0.4);
+    volume.setLevel('music', 0.4);
+    volume.setLevel('effects', 1);
+    expect(new Volume(() => store).gains).toEqual({ music: 0.4 ** 2, effects: 1 });
     volume.toggleMuted();
-    expect(new Volume(() => store)).toMatchObject({ level: 0.4, muted: true, gain: 0 });
+    const later = new Volume(() => store);
+    expect(later.levels).toEqual({ music: 0.4, effects: 1 });
+    expect(later.gains).toEqual({ music: 0, effects: 0 });
   });
 
-  it('comes back after mute, and moving the slider ends mute', () => {
+  it('comes back after mute, and moving a slider ends mute', () => {
     const volume = new Volume(() => storeWith());
-    const { gain } = volume;
+    const { gains } = volume;
     volume.toggleMuted();
-    expect(volume.gain).toBe(0);
+    expect(volume.gains).toEqual({ music: 0, effects: 0 });
     volume.toggleMuted();
-    expect(volume.gain).toBe(gain);
+    expect(volume.gains).toEqual(gains);
     volume.toggleMuted();
-    volume.setLevel(1);
-    expect(volume).toMatchObject({ muted: false, gain: 1 });
+    volume.setLevel('music', 1);
+    expect(volume.gains).toEqual({ ...gains, music: 1 });
   });
 
-  it.each(['nonsense', '5', '{"level":"loud","muted":1}'])('ignores %s in the store', (saved) => {
+  it.each(['nonsense', '5', '{"music":"loud","muted":1}'])('ignores %s in the store', (saved) => {
     const usual = new Volume(() => storeWith());
-    expect(new Volume(() => storeWith(saved)).gain).toBe(usual.gain);
+    expect(new Volume(() => storeWith(saved)).gains).toEqual(usual.gains);
   });
 
   it('works in a browser that refuses to store anything', () => {
     const volume = new Volume(() => {
       throw new Error('No storage');
     });
-    volume.setLevel(0.2);
-    expect(volume.level).toBe(0.2);
+    volume.setLevel('effects', 0.2);
+    expect(volume.levels.effects).toBe(0.2);
   });
 });
