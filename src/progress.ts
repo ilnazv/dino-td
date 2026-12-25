@@ -1,4 +1,4 @@
-import type { LevelDef } from './sim/types';
+import type { LevelDef, PlaceState } from './sim/types';
 
 const KEY = 'dino-td.finished-levels';
 
@@ -37,6 +37,13 @@ export class Progress {
   /** The level to play next: the first one not won yet, or the first of all once every one is. */
   next(levels: readonly [LevelDef, ...LevelDef[]]): LevelDef {
     return levels.find((level) => !this.isFinished(level)) ?? levels[0];
+  }
+
+  /** How far the player is with a level. Once all are won, there is no next one. */
+  stateOf(levels: readonly [LevelDef, ...LevelDef[]], level: LevelDef): PlaceState {
+    if (this.isFinished(level)) return 'won';
+    if (!this.isUnlocked(levels, level)) return 'locked';
+    return level === this.next(levels) ? 'next' : 'open';
   }
 
   private load(): string[] {

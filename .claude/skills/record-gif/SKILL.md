@@ -31,12 +31,12 @@ export default async (page) => {
 ```
 
 The page's clock only moves when the scene calls `advance(seconds)`, so call it after input that the game
-handles in its next frame. The game opens on its main menu, so press Start first. This scene for `--page / --size 1280x720 --crop 320,60,640,460` zooms in, builds
+handles in its next frame. The game opens on the map of levels, so start one first. This scene for `--page / --size 1280x720 --crop 320,60,640,460` zooms in, builds
 three spear throwers by the path and starts the first wave:
 
 ```js
 export default async (page, advance) => {
-  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('button', { name: /1\. Valley/ }).click();
   await page.mouse.move(640, 360);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -300);
   await advance(0.1);

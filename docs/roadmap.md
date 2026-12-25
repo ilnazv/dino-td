@@ -83,6 +83,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them
 - The upgrade tree shows a tower's branches, compares an upgrade before buying it, and buys with the second click
 - The simulated players and building plans of the balance command buy upgrades, and the report counts them
+- The game opens on a map of the levels, a road through the rainforest with a clearing for each, in place of the menu
 - Spear throwers can grow into a Hunting party and nets of stones into a Twin rockslide, which attack several dinos
 - Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
@@ -118,6 +119,30 @@ One pull request each, with its looks, animation, rule and unit tests.
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
+
+## Next: a map to choose levels on
+
+The jungle trail, chosen from a prototype in [plans/world-map.md](plans/world-map.md). More maps with other looks come
+later, each with its own levels and theme.
+
+### 24. A new level opens
+
+- [ ] The win message leads back to the map, in place of its Next level button. A second button plays the level again.
+- [ ] After a first win the map shows it: the place gets its flag, the road grows from there to the next place, the
+      mist around that one lifts, and it becomes the next to play.
+- [ ] It takes about three seconds. A click or a key skips it, and then the next level can be played at once.
+- [ ] It plays once for each level. Winning a level again, or opening the game later, just shows the map as it is.
+- [ ] Players who ask their computer for less motion see the result without the animation.
+- [ ] Winning the last level shows its flag and says that the whole map is won.
+
+### 25. Places that look like their levels
+
+- [ ] Each place is a small model of its level, made of the same plants, rocks and objects: the pond of Valley, the
+      flowers and standing stones of Horseshoe, the winding road of Switchback, the crossroads of Crossing, and
+      the dark, bone-strewn forest of Spiral.
+- [ ] The village stands on the map too.
+- [ ] A person can tell the five places apart without reading their names.
+- [ ] The map moves a little, such as smoke over the village, and stays smooth without a graphics card.
 
 ## Next: automatic balancing
 
@@ -207,6 +232,9 @@ Split these into pull requests with acceptance criteria before starting them.
 - Sound and music
 - Tools that let the player remove blocking objects
 - Perks
-- More worlds, which only look different at first. A river valley and red highlands are drawn and waiting in
-  [plans/around-the-map.md](plans/around-the-map.md)
+- A second map, which opens with an animation when every level of the first is won. It and its levels look
+  different: the river valley or the red highlands, drawn and waiting in
+  [plans/around-the-map.md](plans/around-the-map.md), with some of the dino looks that wait for later themes, such
+  as Gecko, Night streak and Mossback. Needs new levels, and a way to go from one map to the other
+- A third map, with the world and the dino looks that are left
 - Saving a game to continue later

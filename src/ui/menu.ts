@@ -1,70 +1,93 @@
-import type { LevelDef } from '../sim/types';
+import type { LevelDef, PlaceState, RegionDef } from '../sim/types';
 import { getElement } from './dom';
 
-export interface MenuHandlers {
-  onStart(): void;
-  onChooseLevel(level: LevelDef): void;
-}
+/** What a place says about its level, after its name. */
+const words: Readonly<Record<PlaceState, string>> = {
+  won: 'won',
+  next: 'play next',
+  open: 'open',
+  locked: 'locked',
+};
+const LOCK = '\u{1F512}';
 
-/** The main menu, and the list of levels behind its second button. */
+/** The names of the levels on their map, which are the buttons that start them. */
 export class Menu {
   private readonly root = getElement('menu', HTMLElement);
-  private readonly home = getElement('menu-home', HTMLDivElement);
-  private readonly start = getElement('start', HTMLButtonElement);
-  private readonly choose = getElement('choose-level', HTMLButtonElement);
-  private readonly levels = getElement('menu-levels', HTMLDivElement);
-  private readonly levelList = getElement('level-list', HTMLUListElement);
-  private readonly levelHint = getElement('level-hint', HTMLParagraphElement);
-  private readonly backButton = getElement('menu-back', HTMLButtonElement);
+  private readonly hint = getElement('place-hint', HTMLParagraphElement);
+  private readonly places: readonly HTMLButtonElement[];
+  private states: readonly PlaceState[] = [];
 
-  constructor(private readonly handlers: MenuHandlers) {
-    this.start.addEventListener('click', handlers.onStart);
-    this.choose.addEventListener('click', () => this.showLevels());
-    this.backButton.addEventListener('click', () => this.back());
+  constructor(
+    private readonly region: RegionDef,
+    private readonly onPlay: (level: LevelDef) => void,
+  ) {
+    this.places = region.places.map(({ level }, i) => this.createPlace(level, i));
+    getElement('places', HTMLOListElement).append(
+      ...this.places.map((place) => {
+        const item = document.createElement('li');
+        item.append(place);
+        return item;
+      }),
+    );
   }
 
-  /** Opens the main menu. Only unlocked levels can be chosen from its list. */
-  open(levels: readonly LevelDef[], isUnlocked: (level: LevelDef) => boolean): void {
-    this.levelList.replaceChildren(
-      ...levels.map((level, index) => this.createLevel(level, index + 1, isUnlocked(level))),
-    );
-    this.levelHint.hidden = levels.every(isUnlocked);
+  /** Opens the map, ready to start the next level with Enter. */
+  open(states: readonly PlaceState[]): void {
+    this.states = states;
+    this.say('');
+    for (const [i, place] of this.places.entries()) this.showState(place, i);
     this.root.hidden = false;
-    this.showHome();
-    this.start.focus();
+    const next = this.places[states.indexOf('next')] ?? this.places[0];
+    next?.focus();
   }
 
   close(): void {
     this.root.hidden = true;
   }
 
-  /** Returns from the list of levels to the main menu. */
-  back(): void {
-    if (this.levels.hidden) return;
-    this.showHome();
-    this.choose.focus();
+  /** Puts the names where the places are on the page. `tile` is the width of a tile in pixels. */
+  arrange(spots: readonly { clientX: number; clientY: number }[], tile: number): void {
+    this.root.style.setProperty('--tile', `${tile}px`);
+    for (const [i, { clientX, clientY }] of spots.entries()) {
+      const place = this.places[i];
+      if (!place) continue;
+      place.style.left = `${clientX}px`;
+      place.style.top = `${clientY}px`;
+    }
   }
 
-  private showHome(): void {
-    this.levels.hidden = true;
-    this.home.hidden = false;
+  private createPlace(level: LevelDef, i: number): HTMLButtonElement {
+    const place = document.createElement('button');
+    place.type = 'button';
+    place.className = 'place';
+    const [badge, name] = [document.createElement('b'), document.createElement('span')];
+    name.textContent = level.name;
+    place.append(badge, name);
+    place.addEventListener('click', () => {
+      if (this.states[i] !== 'locked') this.onPlay(level);
+      else this.say(this.whatOpens(i));
+    });
+    return place;
   }
 
-  private showLevels(): void {
-    this.home.hidden = true;
-    this.levels.hidden = false;
-    const open = this.levelList.querySelector<HTMLButtonElement>('button:enabled');
-    (open ?? this.backButton).focus();
+  private showState(place: HTMLButtonElement, i: number): void {
+    const state = this.states[i] ?? 'locked';
+    const locked = state === 'locked';
+    place.dataset.state = state;
+    // It can still be clicked, to say how to unlock it.
+    place.ariaDisabled = String(locked);
+    place.tabIndex = locked ? -1 : 0;
+    place.ariaLabel = `${i + 1}. ${this.region.places[i]?.level.name}, ${words[state]}`;
+    if (place.firstElementChild) place.firstElementChild.textContent = locked ? LOCK : `${i + 1}`;
   }
 
-  private createLevel(level: LevelDef, number: number, unlocked: boolean): HTMLLIElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = `${number}. ${level.name}${unlocked ? '' : ' (locked)'}`;
-    button.disabled = !unlocked;
-    button.addEventListener('click', () => this.handlers.onChooseLevel(level));
-    const item = document.createElement('li');
-    item.append(button);
-    return item;
+  /** A locked level opens when the one before it is won. */
+  private whatOpens(i: number): string {
+    return `Win ${this.region.places[i - 1]?.level.name} to unlock this level.`;
+  }
+
+  private say(text: string): void {
+    this.hint.textContent = text;
+    this.hint.hidden = text === '';
   }
 }

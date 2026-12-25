@@ -125,7 +125,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onSellTower: ignore,
       onRestart: ignore,
       onNextLevel: ignore,
-      onMainMenu: ignore,
+      onMap: ignore,
     });
     type Marker = { visible: boolean; scale: { x: number } };
     const { rangeMarker, reachMarker } = game as unknown as Record<

@@ -46,6 +46,18 @@ describe('progress', () => {
     expect(unlocked()).toEqual(three);
   });
 
+  it('says how far the player is with each level', () => {
+    const three = [first, second, third] as const;
+    const progress = new Progress(memoryStore);
+    const states = () => three.map((level) => progress.stateOf(three, level));
+    expect(states()).toEqual(['next', 'locked', 'locked']);
+    progress.finish(first);
+    expect(states()).toEqual(['won', 'next', 'locked']);
+    progress.finish(third);
+    progress.finish(second);
+    expect(states()).toEqual(['won', 'won', 'won']);
+  });
+
   it('keeps a won level unlocked when a new level is put before it', () => {
     const progress = new Progress(memoryStore);
     progress.finish(second);
