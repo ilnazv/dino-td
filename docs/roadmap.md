@@ -109,23 +109,13 @@ and other numbers are in [game-design.md](game-design.md).
 - Sound effects for fighting, building, upgrading, selling and lost lives, which stay clear in busy waves, and separate volumes for music and effects
 - Simulated games run about twice as fast and still go exactly the same
 - The balance report takes 25 seconds instead of 68, and the comparison of branches two and a half minutes instead of ten
+- The balance reports remember their results and play only what a change touches, and can show one level or tower
 
 ## Next: first playable version
 
 ### 7. Balance the ten waves
 
 - [ ] A person has played all ten waves and agreed with the difficulty.
-
-## Next: faster balancing
-
-More dinos, towers and levels mean more games to simulate, so balancing has to get faster first. These come in this
-order, and then item 22.
-
-### B3. Only what changed
-
-- [ ] Results are remembered, and only games whose level, towers, dinos or rules changed are played again.
-- [ ] A remembered result is never used after a change to the rules or to how the players play.
-- [ ] The report can be asked for one level, and the branches for one level or tower.
 
 ## Next: automatic balancing
 

@@ -373,6 +373,17 @@ the game links to it. Its code is in `src/playground/`, and the game never impor
 milliseconds. `npm run balance` shares them out over most of the processor's cores and reports on every level.
 `run.js` bundles the code first, as it runs much slower when Vite loads the modules one by one.
 
+Results are remembered in `node_modules/.cache/balance/results`, so only what changed is played again (`memory.ts`).
+There is a file for each version of the rules and the players' code, and in it each result is found by a text with
+everything else that decides how the games go: the level with its dinos, towers and numbers, and the player or plan
+(`jobs.ts`). Of a tower that a plan does not buy it only gets the range, which counts when it picks an
+object to clear, so most changes to a tower touch only the plans that buy it. The simulated players may buy any tower,
+so for them every change counts. Files that were not used for two weeks
+are deleted. `npm run balance -- fresh` plays everything again.
+
+`npm run balance -- level=spiral` reports on one level. It goes together with changed numbers and `branches`, and can be
+given several times.
+
 First it shows how many games four simulated players win, next to the target in `scripts/balance/targets.ts`,
 and says whether the level is too hard or too easy for them:
 
@@ -403,7 +414,7 @@ every level several times, and may only upgrade one tower, along one branch. Din
 and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one
 there (`branches.ts`). Steps that are won without any upgrades and without losing a life are not played again with
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
-with changed numbers.
+with changed numbers, and `tower=tar` compares the branches of one tower.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
