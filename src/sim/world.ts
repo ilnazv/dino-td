@@ -25,7 +25,7 @@ import type {
   TowerDef,
   Vec2,
 } from './types';
-import type { TowerView, WorldView } from './worldView';
+import type { ObstacleView, TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
 const SPEED_VARIATION = 0.1;
@@ -407,6 +407,22 @@ function sendCrew(world: World, id: number): void {
   if (world.obstacles.some((obstacle) => obstacle.id === id)) {
     world.crew = { obstacle: id, since: world.wave };
   }
+}
+
+/**
+ * Waves of work left on an object, counting those that are running by how many of their dinos are gone. It is
+ * only for show: the work counts once no dino is left.
+ */
+export function workLeft(world: WorldView, { id, wavesLeft }: ObstacleView): number {
+  const { crew, level, wave } = world;
+  if (crew?.obstacle !== id || wave === crew.since) return wavesLeft;
+  const dinos = level.waves
+    .slice(crew.since, wave)
+    .flat()
+    .reduce((sum, { count }) => sum + count, 0);
+  // Some may be left from waves that do not count for the crew.
+  const gone = Math.max(0, dinos - world.spawns.length - world.enemies.length);
+  return Math.max(0, wavesLeft - (wave - crew.since) * (gone / dinos));
 }
 
 /** Once no dino is left, each wave that started since the crew was sent is one wave of work. */

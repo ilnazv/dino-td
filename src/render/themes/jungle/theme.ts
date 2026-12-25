@@ -15,7 +15,8 @@ export const jungleTheme: Theme = {
     ground.add(details.model);
     return { model: ground, cover: (tiles) => details.cover(tiles) };
   },
-  createObstacle: (def) => createJungleObstacle(def.id) ?? plainTheme.createObstacle(def),
+  createObstacle: (def, left) =>
+    createJungleObstacle(def.id, left) ?? plainTheme.createObstacle(def, left),
   createScenery: createJungle,
   dinos: { compy: 'Sunny', raptor: 'Tiger', triceratops: 'Classic' },
   createRoadEnd: (map, effects) => new Village(map, effects),

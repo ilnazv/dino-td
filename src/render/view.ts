@@ -17,14 +17,14 @@ import {
 } from 'three';
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
-import { obstacleAt } from '../sim/obstacles';
+import { obstacleAt, wavesToClear } from '../sim/obstacles';
 import { pointAt } from '../sim/path';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
-import { canBuild, type Shot, towerAt } from '../sim/world';
-import type { WorldView } from '../sim/worldView';
-import { DustCloud, Effects } from './effects';
+import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
+import type { ObstacleView, WorldView } from '../sim/worldView';
+import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { PagePoint, Pointing, Renderer } from './renderer';
@@ -49,6 +49,9 @@ const UPGRADE_DUST = 0.7;
 
 /** The same where an object was cleared. */
 const CLEARED_DUST = 1;
+
+/** How many times an object gets smaller in each wave of work. */
+const STEPS_PER_WAVE = 4;
 
 const HOVER_COLOR = 0xffffff;
 const ALLOWED_COLOR = 0x4ade80;
@@ -75,6 +78,8 @@ export class GameView implements Renderer {
   private readonly forms = new Map<number, string>();
   /** The objects on screen, by their ids in the world. */
   private readonly obstacles = new Map<number, Object3D>();
+  /** The share of each object that is drawn, by its id. */
+  private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
   private readonly herd: Herd;
@@ -164,8 +169,12 @@ export class GameView implements Renderer {
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
     this.mapGround.cover([]);
-    for (const model of this.obstacles.values()) this.scene.remove(model);
+    for (const model of this.obstacles.values()) {
+      this.scene.remove(model);
+      freeShapes(model);
+    }
     this.obstacles.clear();
+    this.drawnShares.clear();
     this.effects.clear();
   }
 
@@ -247,23 +256,42 @@ export class GameView implements Renderer {
     marker.scale.set(width, depth, 1);
   }
 
-  /** Puts up the objects of a new game, and takes away those that were cleared. */
-  private updateObstacles({ obstacles }: WorldView): void {
+  /** How much of an object to draw, in steps and never nothing while it still blocks building. */
+  private shareToDraw(world: WorldView, obstacle: ObstacleView): number {
+    const steps = Math.max(1, Math.ceil(workLeft(world, obstacle) * STEPS_PER_WAVE));
+    const share = steps / (wavesToClear(obstacle.def) * STEPS_PER_WAVE);
+    // Another wave brings new dinos, but what the crew has taken away does not grow back.
+    const drawn = world.crew?.obstacle === obstacle.id ? this.drawnShares.get(obstacle.id) : 1;
+    return Math.min(share, drawn ?? 1);
+  }
+
+  /** Puts up the objects of a new game, and takes away what was cleared of them. */
+  private updateObstacles(world: WorldView): void {
+    const { obstacles } = world;
     const standing = new Map(obstacles.map((obstacle) => [obstacle.id, obstacle]));
     let changed = false;
     for (const [id, obstacle] of standing) {
-      if (this.obstacles.has(id)) continue;
-      const model = this.look.createObstacle(obstacle.def);
+      const old = this.obstacles.get(id);
+      const share = this.shareToDraw(world, obstacle);
+      if (old && share === this.drawnShares.get(id)) continue;
+      const model = this.look.createObstacle(obstacle.def, share);
       const { x, y } = areaOf(obstacle);
       model.position.set(x, 0, y);
       this.obstacles.set(id, model);
+      this.drawnShares.set(id, share);
       this.scene.add(model);
-      changed = true;
+      if (old) {
+        this.scene.remove(old);
+        freeShapes(old);
+        this.effects.add(new Burst(new Vector3(x, 0.3, y), clearingChips));
+      } else changed = true;
     }
     for (const [id, model] of this.obstacles) {
       if (standing.has(id)) continue;
       this.scene.remove(model);
+      freeShapes(model);
       this.obstacles.delete(id);
+      this.drawnShares.delete(id);
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
@@ -374,6 +402,13 @@ function secondsToLand(world: WorldView, { id, duration }: Shot, blend: number):
 /** The middle and size of the tiles an object stands on. */
 function areaOf({ def: { width, depth }, tile }: PlacedObstacle) {
   return { x: tile.x + (width - 1) / 2, y: tile.y + (depth - 1) / 2, width, depth };
+}
+
+/** Frees the shapes of something that is not drawn any more. Its materials may be in use elsewhere. */
+function freeShapes(object: Object3D): void {
+  object.traverse((part) => {
+    if (part instanceof Mesh) part.geometry.dispose();
+  });
 }
 
 type Marker = Mesh<BufferGeometry, MeshBasicMaterial>;

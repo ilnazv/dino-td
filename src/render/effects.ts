@@ -60,6 +60,14 @@ export const spearChips: Chips = {
   speed: 1.9,
   seconds: 0.3,
 };
+/** Bits that come off an object that is being cleared. */
+export const clearingChips: Chips = {
+  material: new MeshStandardMaterial({ color: 0xc9ad80, flatShading: true }),
+  count: 9,
+  size: 0.13,
+  speed: 1.7,
+  seconds: 0.5,
+};
 export const woodChips: Chips = {
   material: new MeshStandardMaterial({ color: 0x8a5a34, flatShading: true }),
   count: 9,

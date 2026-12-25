@@ -30,8 +30,11 @@ export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
   readonly createGround: (map: MapDef) => Ground;
-  /** An object that blocks building, around the middle of its tiles. */
-  readonly createObstacle: (obstacle: ObstacleDef) => Object3D;
+  /**
+   * An object that blocks building, around the middle of its tiles. `left` is the share of it that is not
+   * cleared yet, from 1 for a whole one to just above 0. Its shapes are its own, and its materials may be shared.
+   */
+  readonly createObstacle: (obstacle: ObstacleDef, left: number) => Object3D;
   /** What stands around the map. */
   readonly createScenery: (map: MapDef) => Object3D;
   /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */

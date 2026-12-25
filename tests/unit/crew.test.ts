@@ -3,7 +3,14 @@ import { valleyLevel } from '../../src/data/levels';
 import { boulder, log, pond, stump } from '../../src/data/obstacles';
 import type { GameEvent } from '../../src/sim/events';
 import type { LevelDef, ObstacleDef } from '../../src/sim/types';
-import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  canBuild,
+  createWorld,
+  stepWorld,
+  type World,
+  workLeft,
+} from '../../src/sim/world';
 
 /** Nobody defends, so the dinos of a wave walk through and are gone. */
 const level: LevelDef = { ...valleyLevel, startingLives: 1000 };
@@ -104,6 +111,34 @@ describe('the crew', () => {
     send(world, log);
     finish(world);
     expect(objectIn(world, log).wavesLeft).toBe(1);
+  });
+
+  it('gets on with its work as the dinos of the wave go, for show', () => {
+    const world = createWorld(level, 1);
+    send(world, log);
+    const object = objectIn(world, log);
+    expect(workLeft(world, object)).toBe(2);
+    start(world);
+    const seen = new Set<number>();
+    let last = 2;
+    while (world.status === 'wave') {
+      const left = workLeft(world, object);
+      if (object.wavesLeft === 2) expect(left).toBeLessThanOrEqual(last);
+      last = left;
+      seen.add(left);
+      stepWorld(world);
+    }
+    // One step for each of the six dinos.
+    expect(seen.size).toBeGreaterThan(3);
+    expect(last).toBeGreaterThanOrEqual(1);
+    expect(workLeft(world, object)).toBe(1);
+    // Another object is not worked on, nor is this one once the crew is gone.
+    start(world);
+    for (let i = 0; i < 900; i++) stepWorld(world);
+    expect(workLeft(world, object)).toBeLessThan(1);
+    expect(workLeft(world, objectIn(world, pond))).toBe(4);
+    applyCommand(world, { type: 'callCrewBack' });
+    expect(workLeft(world, object)).toBe(1);
   });
 
   it('ignores objects that are not there, and games that are over', () => {
