@@ -19,6 +19,12 @@ export interface MoteKind {
   readonly life: number;
 }
 
+export const fireMotes: MoteKind = {
+  colors: [0xffe36a, 0xff8a2a, 0xc8321a],
+  size: 0.075,
+  life: 0.45,
+};
+
 interface Mote {
   readonly at: Vector3;
   readonly speed: Vector3;
@@ -46,6 +52,8 @@ export class Motes {
     this.kind = kind;
     this.colors = kind.colors.map((each) => new Color(each));
     this.mesh.frustumCulled = false;
+    // They are too small and quick to point at.
+    this.mesh.raycast = () => {};
     this.mesh.setColorAt(0, color);
     this.mesh.count = 0;
     this.model.add(this.mesh);

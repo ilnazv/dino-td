@@ -89,6 +89,8 @@ tower has one attack with its own numbers.
   `moveSwarms` lets it chase and sting, which is harm over time too, and `src/render/swarms.ts` draws it.
 - A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
+- A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as
+  `burning`, for the renderer.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
@@ -208,7 +210,7 @@ A dino's pose depends only on how far it has walked, which `DinoModel.walk` turn
 feet therefore do not slide, and tar or a pause slows or stops the steps without any extra rules. A `Walk` in
 `src/render/dinos/walks.ts` says when each foot lands and how the body, neck, head, jaw and tail move. Hips and
 knees then bend to reach from the body to the feet. Each part of a dino is one shape with its colours in it, so
-all dinos share three materials: clean, tarred and flashing.
+all dinos share a few materials: clean, flashing, and one for each `Coat`, such as tar.
 
 Detailed dinos are made of small facets. `src/render/dinos/sculpt.ts` has a `Sculpt`, which collects them, and
 a `Tube`, a round shape along a line that can be given stripes, spots and crests. `theropod.ts` builds a dino

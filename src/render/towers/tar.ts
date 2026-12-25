@@ -18,7 +18,7 @@ const spraying = (plan: SprayPlan): TowerLook => ({
 
 /** A pot of tar over a fire. */
 export const tarLook = spraying({
-  rig: createCauldron,
+  rig: () => createCauldron(),
   liquid: tar,
   dropsPerSecond: 62,
   dropRadius: 0.055,
@@ -45,7 +45,7 @@ const createBarrels = once(
 );
 
 export const tarPoolLook = spraying({
-  rig: () => createCauldron(createBarrels()),
+  rig: () => createCauldron(undefined, createBarrels()),
   liquid: tar,
   dropsPerSecond: 26,
   dropRadius: 0.05,

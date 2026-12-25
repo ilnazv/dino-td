@@ -3,6 +3,7 @@ import { raptor } from '../data/enemies';
 import { DinoModel } from '../render/dino';
 import { Dripper } from '../render/drip';
 import { Effects } from '../render/effects';
+import { Fumes } from '../render/fumes';
 import { TarHands } from '../render/tarHands';
 import { createTower } from '../render/tower';
 import { towerLook } from '../render/towers';
@@ -17,7 +18,7 @@ const END = 2.4;
 /** A tar sprayer with a raptor running past again and again, in and out of range. */
 export function createTarLane(
   def: TowerDef,
-  { slowPercent, lingers = 0, holds }: SlowAttack,
+  { slowPercent, burns, lingers = 0, holds }: SlowAttack,
 ): Figure {
   const model = new Group();
   const tower = createTower(def.id, def);
@@ -26,7 +27,11 @@ export function createTarLane(
   let dripper = new Dripper();
   model.add(tower.model, effects.model);
 
+  const fumes = new Fumes();
+  model.add(fumes.model);
+
   let last = 0;
+  let due = 0;
   let distance = 0;
   /** Seconds since it was last in range, and until the tower holds it and lets go of it. */
   let away = Number.POSITIVE_INFINITY;
@@ -67,9 +72,11 @@ export function createTarLane(
     }
     dino.model.position.set(distance - END, 0, LANE);
     dino.walk(distance);
-    dino.paint(slowed ? 'tar' : null);
+    dino.paint(slowed ? (burns ? 'hot' : 'tar') : null);
+    if (slowed && burns) due = fumes.rise('fire', dino.model.position, due, seconds);
+    fumes.update(seconds);
     model.add(dino.model);
-    dripper.update(dino.model, distance, slowed, effects);
+    dripper.update(dino.model, distance, slowed && !burns, effects);
     tower.update(null, seconds, inRange);
     effects.update(seconds);
   };

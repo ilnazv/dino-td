@@ -14,7 +14,7 @@ import type { TowerStats } from '../../sim/stats';
 import { rand } from '../noise';
 import type { TowerModel } from '../tower';
 import { colors } from './kit';
-import { Puddles } from './puddles';
+import { type PuddlePlan, Puddles } from './puddles';
 
 const { lerp, smoothstep } = MathUtils;
 
@@ -71,7 +71,7 @@ export interface SprayPlan {
   /** How far drops rise above a straight line. */
   readonly arc: number;
   /** Also lets this many puddles well up. */
-  readonly puddles?: { readonly count: number; readonly size: number };
+  readonly puddles?: PuddlePlan;
   readonly scale?: number;
 }
 
