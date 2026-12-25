@@ -7,6 +7,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/ui/themes.css" />
     <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/ui/towerPanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
   </head>
   <body>
@@ -36,11 +37,6 @@
             <button type="button" id="start-wave"></button>
             <button type="button" id="pause"></button>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
-          </div>
-          <div class="panel" id="tower-panel" hidden>
-            <div class="tower-card" id="built-tower"></div>
-            <fieldset id="upgrades" aria-label="Upgrades"></fieldset>
-            <button type="button" id="sell"></button>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
             <output id="obstacle-name"></output>
@@ -72,8 +68,23 @@
         <div class="panel tower-card" id="offered-tower" role="tooltip" hidden></div>
         <div class="panel" id="towers"></div>
       </div>
+      <!-- Takes the place of the bar above while a tower is selected. -->
+      <div id="tower-panel" hidden>
+        <section class="panel" id="tower-details" aria-label="Selected tower" aria-live="polite">
+          <div class="tower-card" id="built-tower"></div>
+          <p id="upgrade-hint"></p>
+          <button type="button" id="buy-upgrade" hidden></button>
+        </section>
+        <div class="panel" id="upgrade-tree">
+          <div id="tree-now">
+            <div id="tree-tower"></div>
+            <button type="button" id="sell"></button>
+          </div>
+          <fieldset id="branches" aria-label="Upgrades"></fieldset>
+        </div>
+      </div>
       <p class="panel" id="help">
-        1–9: pick tower · Click: select or build · Right-click / Esc: cancel · Drag / WASD: move the map · Wheel: zoom · Enter: start wave ·
+        1–9: pick tower or upgrade · Click: select or build · Right-click / Esc: cancel · Drag / WASD: move the map · Wheel: zoom · Enter: start wave ·
         Space: pause
       </p>
     </div>

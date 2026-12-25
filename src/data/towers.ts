@@ -15,6 +15,7 @@ const bigBoulder = {
   description: 'Kicks like a mule and throws a far heavier boulder. Good against triceratops.',
   cost: 80,
   range: 3.5,
+  branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
   attack: { kind: 'lobbed', damage: 45, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
 } as const satisfies TowerDef;
 
@@ -24,6 +25,7 @@ const stoneNet = {
   description: 'The net opens in the air, and stones rain over a wide area. Good against swarms.',
   cost: 70,
   range: 3.5,
+  branch: { name: 'Stone rain', goodAgainst: ['compy'] },
   attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.5, flightTime: 0.5 },
 } as const satisfies TowerDef;
 

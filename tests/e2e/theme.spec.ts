@@ -27,7 +27,7 @@ test('a level with the plain theme is drawn while dinos get through', async ({ p
     const world = sim.createWorld(level, 1);
     sim.applyCommand(world, { type: 'startWave' });
     const game = new GameView(document.getElementById('host') as HTMLElement, level);
-    const pointing = { hovered: null, selected: null, picked: null };
+    const pointing = { hovered: null, selected: null, picked: null, upgrade: null };
     // Ten steps to a picture, as drawing is slow without a graphics card.
     const draw = () => {
       for (let step = 0; step < 10; step++) sim.stepWorld(world);

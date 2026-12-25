@@ -8,6 +8,8 @@ export interface Pointing {
   readonly selected: Vec2 | null;
   /** The tower about to be placed. */
   readonly picked: TowerDef | null;
+  /** The upgrade of the selected tower that is being looked at. */
+  readonly upgrade: TowerDef | null;
 }
 
 /** A point in page pixels. */

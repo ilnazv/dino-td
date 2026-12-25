@@ -146,6 +146,11 @@ gets its picture by itself. A button without words needs a name, which `setName`
 screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts` describes a tower, with the
 `description` from its data and its numbers from `src/sim/stats.ts`.
 
+`TowerPanel` in `src/ui/towerPanel.ts` shows a selected tower with the tree of its upgrades, made from its definitions, so
+a new upgrade appears by itself. Its first one names the branch and the dinos it is good against, as `branch` in the
+data. The panel knows which upgrade is looked at (`shown`), and `main.ts` passes that on to the renderer, which draws its
+range. While a tower is selected, `main.ts` sends the number keys to the panel instead of picking a tower to build.
+
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
 of a published level. Start plays the first level not won yet, or the first of all once every one is won. In
 the list, the first level is always unlocked, and each other level once the one before it is won.

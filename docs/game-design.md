@@ -44,7 +44,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name. Tools to remove them come later.
 - Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
-- A selected tower offers its upgrades. An upgrade costs money and changes the tower's look and numbers at once,
+- A selected tower shows the tree of its upgrades in place of the tower bar. Pointing at one compares its numbers
+  and shows its range on the map. The first click holds on to it, and only the second one spends money.
+- An upgrade costs money and changes the tower's look and numbers at once,
   also while paused. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
@@ -130,17 +132,18 @@ better.
 
 ## Controls
 
-| Input               | Action                 | Built |
-| ------------------- | ---------------------- | ----- |
-| Left-click          | Select a tile          | Yes   |
-| Left-click          | Build the picked tower | Yes   |
-| Left-click          | Select a tower         | Yes   |
-| Right-click or Esc  | Cancel                 | Yes   |
-| W A S D             | Move the camera        | Yes   |
-| Left or middle drag | Move the camera        | Yes   |
-| Mouse wheel         | Zoom                   | Yes   |
-| Enter               | Start the next wave    | Yes   |
-| Space               | Pause or resume        | Yes   |
-| 1                   | Pick the spear thrower | Yes   |
-| 2                   | Pick the catapult      | Yes   |
-| 3                   | Pick the tar sprayer   | Yes   |
+| Input               | Action                                               | Built |
+| ------------------- | ---------------------------------------------------- | ----- |
+| Left-click          | Select a tile                                        | Yes   |
+| Left-click          | Build the picked tower                               | Yes   |
+| Left-click          | Select a tower                                       | Yes   |
+| Right-click or Esc  | Let go of an upgrade, or cancel                      | Yes   |
+| W A S D             | Move the camera                                      | Yes   |
+| Left or middle drag | Move the camera                                      | Yes   |
+| Mouse wheel         | Zoom                                                 | Yes   |
+| Enter               | Start the next wave                                  | Yes   |
+| Space               | Pause or resume                                      | Yes   |
+| 1 to 3              | Choose an upgrade of the selected tower, then buy it | Yes   |
+| 1                   | Pick the spear thrower                               | Yes   |
+| 2                   | Pick the catapult                                    | Yes   |
+| 3                   | Pick the tar sprayer                                 | Yes   |

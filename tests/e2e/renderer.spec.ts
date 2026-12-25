@@ -43,7 +43,12 @@ test('a renderer can be shut down and another started on the same page', async (
     const host = document.getElementById('host') as HTMLElement;
     const drawAndDispose = () => {
       const game = new GameView(host, level);
-      const pointing = { hovered: { x: 2, y: 3 }, selected: { x: 3, y: 3 }, picked: null };
+      const pointing = {
+        hovered: { x: 2, y: 3 },
+        selected: { x: 3, y: 3 },
+        picked: null,
+        upgrade: null,
+      };
       // The shots that are in the air at this moment.
       const fired = world.shots.map((shot) => ({ type: 'shotFired' as const, shot }));
       game.render(world, 1, 1 / 60, pointing, fired);
@@ -122,17 +127,31 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onNextLevel: ignore,
       onMainMenu: ignore,
     });
-    const { rangeMarker } = game as unknown as { rangeMarker: { scale: { x: number } } };
+    type Marker = { visible: boolean; scale: { x: number } };
+    const { rangeMarker, reachMarker } = game as unknown as Record<
+      'rangeMarker' | 'reachMarker',
+      Marker
+    >;
     const drawnRange = (picked: (typeof level.towers)[number] | null) => {
-      game.render(world, 1, 0, { hovered: picked ? tile : null, selected: tile, picked }, []);
+      game.render(
+        world,
+        1,
+        0,
+        { hovered: picked ? tile : null, selected: tile, picked, upgrade: null },
+        [],
+      );
       return rangeMarker.scale.x;
     };
     const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
     hud.update(world, { selected: tile, picked: null, speed: 1, waveWait: 0 });
-    return drawn;
+    const before = reachMarker.visible;
+    const upgrade = { ...level.towers[0], range: 5 } as (typeof level.towers)[number];
+    game.render(world, 1, 0, { hovered: null, selected: tile, picked: null, upgrade }, []);
+    const after = reachMarker.visible && reachMarker.scale.x;
+    return { ...drawn, before, after };
   });
 
-  expect(ranges).toEqual({ built: 5, picked: 5 });
+  expect(ranges).toEqual({ built: 5, picked: 5, before: false, after: 5 });
   await expect(page.locator('#built-tower')).toContainText('Range: 5 tiles');
 });
 
@@ -176,7 +195,7 @@ test('every shot is drawn when each picture covers many steps', async ({ page })
       if (effect instanceof spear.SpearFlight) drawn++;
       add(effect);
     };
-    const pointing = { hovered: null, selected: null, picked: null };
+    const pointing = { hovered: null, selected: null, picked: null, upgrade: null };
     // 12 or 13 steps to a picture, longer than a spear stays in the world.
     const seconds = 12.5 / 60;
     while (session.world.status === 'wave') {
@@ -232,7 +251,7 @@ test('a drawn spear arrives in the frame that shows its hit', async ({ page }) =
       if (added instanceof Flash) flashes++;
       add(added);
     };
-    const pointing = { hovered: null, selected: null, picked: null };
+    const pointing = { hovered: null, selected: null, picked: null, upgrade: null };
     const seen: { hits: number; flashes: number }[] = [];
     // Uneven frames, both shorter and longer than a step, as a busy screen gives.
     const lengths = [0.0071, 0.0163, 0.0312, 0.0119];

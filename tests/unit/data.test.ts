@@ -28,6 +28,16 @@ describe('ids in the data', () => {
     expect(repeated(items)).toEqual([]);
   });
 
+  it.each(towers.flatMap(({ upgrades = [] }) => upgrades))(
+    'name dinos that exist for the branch of the $name',
+    ({ branch }) => {
+      expect(branch?.name).toBeTruthy();
+      expect(branch?.goodAgainst.length).toBeGreaterThan(0);
+      for (const id of branch?.goodAgainst ?? [])
+        expect(dinos.map((dino) => dino.id)).toContain(id);
+    },
+  );
+
   it.each(levels)('are unique among what $name offers', (level) => {
     expect(repeated(level.towers)).toEqual([]);
   });

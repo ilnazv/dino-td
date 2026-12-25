@@ -246,36 +246,14 @@ button:enabled:active {
   line-height: 1.2;
 }
 
-#upgrades button {
+#speeds {
   display: flex;
-  align-items: center;
   gap: 6px;
-}
-
-#speeds,
-#upgrades {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-#speeds {
-  display: flex;
-  gap: 6px;
-}
-
-/* Below the numbers and the price for selling, across the whole panel. */
-#upgrades:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  order: 1;
-  /* Fills the panel without making it wider. */
-  width: 0;
-  min-width: 100%;
-}
-
-#tower-panel:not([hidden]),
 #obstacle-panel:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
@@ -333,7 +311,8 @@ button:enabled:active {
   width: fit-content;
 }
 
-#tower-bar {
+#tower-bar:not([hidden]),
+#tower-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 8px;

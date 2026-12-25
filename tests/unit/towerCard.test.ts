@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
-import { towerFacts } from '../../src/ui/towerCard';
+import { compareTowers, towerFacts } from '../../src/ui/towerCard';
 
 describe('the description of a tower', () => {
   it('names the numbers that its kind of attack has', () => {
@@ -17,6 +17,18 @@ describe('the description of a tower', () => {
       ['Range', '2 tiles'],
       ['Slows by', '40%'],
     ]);
+  });
+
+  it('compares an upgrade with what it replaces, but not the cost', () => {
+    const [bigBoulder] = catapult.upgrades;
+    expect(compareTowers(catapult, bigBoulder)).toEqual([
+      { name: 'Range', before: null, after: '3.5 tiles', effect: 'same' },
+      { name: 'Damage', before: '25', after: '45', effect: 'better' },
+      { name: 'Shots per second', before: null, after: '0.5', effect: 'same' },
+      { name: 'Hits within', before: '1', after: '1.2 tiles', effect: 'better' },
+    ]);
+    const worse = compareTowers(bigBoulder, catapult).filter(({ effect }) => effect === 'worse');
+    expect(worse.map(({ name }) => name)).toEqual(['Damage', 'Hits within']);
   });
 
   it.each(towers.flatMap(formsOf))('is short for $name', ({ description }) => {

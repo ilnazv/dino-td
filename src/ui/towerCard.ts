@@ -2,27 +2,65 @@ import { type TowerStats, towerStats } from '../sim/stats';
 import type { TowerDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 
-/** What a tower's numbers mean to the player: the name of each and its value. */
-export function towerFacts({
-  cost,
-  range,
-  attack,
-}: TowerStats): readonly (readonly [string, string])[] {
-  const facts: [string, string][] = [
-    ['Cost', String(cost)],
-    ['Range', tiles(range)],
+interface Fact {
+  readonly name: string;
+  /** More is always better, except for the cost. */
+  readonly value: number;
+  readonly unit?: 'tiles' | '%';
+}
+
+function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
+  const facts: Fact[] = [
+    { name: 'Cost', value: cost },
+    { name: 'Range', value: range, unit: 'tiles' },
   ];
-  if (attack.kind === 'slow') return [...facts, ['Slows by', `${attack.slowPercent}%`]];
+  if (attack.kind === 'slow')
+    return [...facts, { name: 'Slows by', value: attack.slowPercent, unit: '%' }];
   facts.push(
-    ['Damage', String(attack.damage)],
-    ['Shots per second', String(attack.shotsPerSecond)],
+    { name: 'Damage', value: attack.damage },
+    { name: 'Shots per second', value: attack.shotsPerSecond },
   );
-  if (attack.kind === 'lobbed') facts.push(['Hits within', tiles(attack.splashRadius)]);
+  if (attack.kind === 'lobbed')
+    facts.push({ name: 'Hits within', value: attack.splashRadius, unit: 'tiles' });
   return facts;
 }
 
-function tiles(length: number): string {
-  return `${length} ${length === 1 ? 'tile' : 'tiles'}`;
+function withUnit({ value, unit }: Fact): string {
+  if (unit === 'tiles') return `${value} ${value === 1 ? 'tile' : 'tiles'}`;
+  return `${value}${unit ?? ''}`;
+}
+
+/** What a tower's numbers mean to the player: the name of each and its value. */
+export function towerFacts(stats: TowerStats): readonly (readonly [string, string])[] {
+  return factsOf(stats).map((fact) => [fact.name, withUnit(fact)]);
+}
+
+/** A number of an upgrade next to the one it replaces. */
+export interface Change {
+  readonly name: string;
+  /** Null if the number stays the same or is new. */
+  readonly before: string | null;
+  readonly after: string;
+  readonly effect: 'better' | 'worse' | 'same';
+}
+
+/** What an upgrade does to the numbers of a tower. Its cost is not one of them. */
+export function compareTowers(before: TowerStats, after: TowerStats): readonly Change[] {
+  const old = new Map(factsOf(before).map(({ name, value }) => [name, value]));
+  return factsOf(after)
+    .filter(({ name }) => name !== 'Cost')
+    .map((fact) => {
+      const { name, value } = fact;
+      const was = old.get(name);
+      const same = was === value;
+      const effect = same ? 'same' : value > (was ?? 0) ? 'better' : 'worse';
+      return {
+        name,
+        before: same || was === undefined ? null : String(was),
+        after: withUnit(fact),
+        effect,
+      };
+    });
 }
 
 /** Describes a tower in an element of the page: its name, what it is good at, and its numbers in this game. */
@@ -32,11 +70,25 @@ export class TowerCard {
 
   constructor(private readonly root: HTMLElement) {}
 
-  /** `spent` is what a built tower cost with its upgrades. */
-  show(world: WorldView, tower: { readonly def: TowerDef; readonly spent?: number }): void {
+  /**
+   * `spent` is what a built tower cost with its upgrades. With `before`, the numbers are compared with those of that
+   * tower.
+   */
+  show(
+    world: WorldView,
+    tower: { readonly def: TowerDef; readonly spent?: number },
+    before?: TowerDef | null,
+  ): void {
     const { name, description } = tower.def;
     const stats = towerStats(world, tower);
-    const facts = towerFacts({ ...stats, cost: tower.spent ?? stats.cost });
+    const facts: readonly Change[] = before
+      ? compareTowers(towerStats(world, { def: before }), stats)
+      : towerFacts({ ...stats, cost: tower.spent ?? stats.cost }).map(([fact, after]) => ({
+          name: fact,
+          before: null,
+          after,
+          effect: 'same',
+        }));
     const content = JSON.stringify([name, description, facts]);
     if (content === this.shown) return;
     this.shown = content;
@@ -47,11 +99,12 @@ export class TowerCard {
     text.textContent = description;
     const list = document.createElement('ul');
     list.append(
-      ...facts.map(([fact, value]) => {
+      ...facts.map((fact) => {
         const item = document.createElement('li');
         const number = document.createElement('b');
-        number.textContent = value;
-        item.append(`${fact}: `, number);
+        number.textContent = fact.after;
+        number.className = fact.effect;
+        item.append(`${fact.name}: `, fact.before === null ? '' : `${fact.before} → `, number);
         return item;
       }),
     );

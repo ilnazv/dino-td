@@ -108,7 +108,7 @@ export class FlatView implements Renderer {
     context.setLineDash([]);
   }
 
-  private drawPointing(world: WorldView, { hovered, selected, picked }: Pointing): void {
+  private drawPointing(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
     const tower = selected && towerAt(world, selected);
     let color = '#ffffff';
     if (picked && hovered) {
@@ -116,6 +116,7 @@ export class FlatView implements Renderer {
       this.drawRange(hovered, towerStats(world, { def: picked }).range, color);
     } else if (!picked && tower) {
       this.drawRange(tower.tile, towerStats(world, tower).range, color);
+      if (upgrade) this.drawRange(tower.tile, towerStats(world, { def: upgrade }).range, '#ffd84a');
     }
     if (hovered) this.drawSquare(hovered, 0.96, `${color}80`);
     if (selected) this.drawSquare(selected, 0.96, '#ffd65c');

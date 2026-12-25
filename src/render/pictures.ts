@@ -1,4 +1,5 @@
 import { Box3, Group, OrthographicCamera, Vector3, WebGLRenderer } from 'three';
+import { formsOf } from '../sim/forms';
 import { towerStats } from '../sim/stats';
 import type { WorldView } from '../sim/worldView';
 import { DinoModel } from './dino';
@@ -15,17 +16,19 @@ export interface Pictures {
   readonly dinos: ReadonlyMap<string, string>;
 }
 
-/** Takes pictures of the towers and dinos of a level, from their models and seen as in the game. */
+/** Takes pictures of the towers, their upgrades and the dinos of a level, from their models and seen as in the game. */
 export function takePictures(world: WorldView): Pictures {
   const { theme, towers, waves } = world.level;
   const { dinos } = themeLook(theme);
   const studio = new Studio();
   const pictures = {
     towers: new Map(
-      towers.map((def) => [
-        def.id,
-        studio.photograph(createTower(def.id, towerStats(world, { def })).model),
-      ]),
+      towers
+        .flatMap(formsOf)
+        .map((def) => [
+          def.id,
+          studio.photograph(createTower(def.id, towerStats(world, { def })).model),
+        ]),
     ),
     dinos: new Map(
       [...new Set(waves.flat().map(({ enemy }) => enemy.id))].map((id) => [
