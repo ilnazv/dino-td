@@ -2,23 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { mixedPlans, singleKindPlans, upgradePlans } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { playAs } from '../../scripts/balance/players';
-import { LEEWAY, targets } from '../../scripts/balance/targets';
+import { LEEWAY, targets, tooLittle } from '../../scripts/balance/targets';
 import { levels } from '../../src/data/levels';
 
 // If a change to the numbers fails here, `npm run balance` shows how every plan does.
 const seeds = [1, 2, 3, 4, 5];
-
-/**
- * For each level, a share of the money earned that is too little to always win with, whatever the plan.
- * It rises, so later levels are harder, and keeps players from having far more money than they need.
- */
-const tooLittle: Record<string, number> = {
-  valley: 0.5,
-  horseshoe: 0.5,
-  switchback: 0.55,
-  crossing: 0.7,
-  spiral: 0.75,
-};
 
 // Each test plays several whole games, which can take a while on a busy computer.
 describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {

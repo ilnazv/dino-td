@@ -424,6 +424,15 @@ the bonus does not show in the report. `play` and `playAs` can also start `early
 differs between levels. Its health is that of the first wave with one, and tougher ones in later waves stay as much
 tougher.
 
+`npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
+game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
+on target. Otherwise it takes small random steps from the best numbers so far: money at the start, rewards, and how many
+and how tough the dinos of a wave are. Every step is judged by how far the players are from their targets, by the same
+checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
+the best three play more, and the slow expert only plays with one that is about to win. At the end it drops changes that make no
+clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
+for a level, or longer with `minutes=5`.
+
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level that is meant for them. It fails too if the
 first four waves need upgrades, or a level for skilled players can be won without any. The targets are not tested.

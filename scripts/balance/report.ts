@@ -6,20 +6,25 @@ import {
   type BranchJob,
   branches,
   isAlwaysWon,
+  type Job,
   type PlanJob,
   type PlayerJob,
   plans,
   SEEDS,
   SHARES,
   type Tried,
+  work as workJob,
 } from './jobs';
 import { Memory, type Workers } from './memory';
 import { singleKindPlans } from './plans';
 import type { Result } from './play';
 import { type PlayerName, playerNames } from './players';
+import { suggest } from './suggest';
 import { judge, LEEWAY, targets } from './targets';
+import { type Trial, workTrial } from './trials';
 
-export { work } from './jobs';
+/** Works on what the main thread sends. This runs in the workers. */
+export const work = (job: Job | Trial) => ('tweak' in job ? workTrial(job) : workJob(job));
 
 /** The expert tries out so much that fewer games have to do. */
 const EXPERT_SEEDS = 10;
@@ -28,6 +33,8 @@ const FEW_LIVES = 1;
 const BRANCH_SEEDS = 6;
 /** Asks for the report on branches. */
 const BRANCHES = 'branches';
+/** Asks for numbers that bring a level closer to its targets. */
+const SUGGEST = 'suggest';
 /** Asks to play every game, also those whose results are remembered. */
 const FRESH = 'fresh';
 
@@ -52,6 +59,15 @@ function pick(args: string[], kind: string, known: readonly string[]): readonly 
   return ids.length > 0 ? ids : known;
 }
 
+/** Takes `name=number` out of the arguments, if it is there. */
+function takeNumber(args: string[], name: string): number | undefined {
+  const index = args.findIndex((arg) => arg.startsWith(`${name}=`));
+  if (index < 0) return undefined;
+  const value = Number(args.splice(index, 1)[0]?.slice(name.length + 1));
+  if (!(value > 0)) throw new Error(`${name} should be a number above 0`);
+  return value;
+}
+
 /** Takes this word out of the arguments, and says whether it was there. */
 function take(args: string[], word: string): boolean {
   const index = args.indexOf(word);
@@ -63,7 +79,7 @@ function take(args: string[], word: string): boolean {
  * Prints how each simulated player and each building plan does over several games of every level. With
  * changed numbers, such as `triceratops.health=200`, it shows the results before and after the change. With
  * `branches` it compares the branches of each tower instead. `level=spiral` picks a level, and `tower=tarSprayer` a tower
- * whose branches to compare.
+ * whose branches to compare. With `suggest` it looks for better numbers for the levels.
  */
 export async function report(texts: readonly string[], workers: Workers): Promise<void> {
   const args = [...texts];
@@ -83,7 +99,13 @@ export async function report(texts: readonly string[], workers: Workers): Promis
         levels[0].towers.map(({ id }) => id),
       )
     : [];
+  const suggests = take(args, SUGGEST);
+  const minutes = suggests ? takeNumber(args, 'minutes') : undefined;
   const changes = parseChanges(args, levels[0]);
+  if (suggests) {
+    for (const { level } of shown) await suggest(level, changes, workers, minutes);
+    return;
+  }
   const versions = changes.length > 0 ? [[], changes] : [[]];
   if (changes.length > 0) console.log('Results are shown before → after the changes.\n');
   if (compares) await reportBranches(shown, towers, versions, workAll);

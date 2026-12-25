@@ -10,10 +10,11 @@ import {
   utimesSync,
 } from 'node:fs';
 import { describeJob, type Job } from './jobs';
+import type { Trial } from './trials';
 
 /** Shares jobs out over the workers, and hands over each result with the job's place in the list. */
 export type Workers = (
-  jobs: readonly Job[],
+  jobs: readonly (Job | Trial)[],
   onResult: (index: number, result: unknown) => void,
 ) => Promise<void>;
 
@@ -21,7 +22,16 @@ const FOLDER = 'node_modules/.cache/balance/results';
 /** Results of other versions of the code are kept this long, for going back to another branch. */
 const DAYS_KEPT = 14;
 /** Code that does not change how a game goes. The rest counts, new files too. */
-const NOT_RULES = ['changes.ts', 'memory.ts', 'plans.ts', 'report.ts', 'run.js', 'targets.ts'];
+const NOT_RULES = [
+  'changes.ts',
+  'memory.ts',
+  'plans.ts',
+  'report.ts',
+  'run.js',
+  'suggest.ts',
+  'targets.ts',
+  'trials.ts',
+];
 
 /** The files with the rules of the game and with how the simulated players play. */
 export function ruleFiles(): string[] {
