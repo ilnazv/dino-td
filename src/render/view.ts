@@ -29,6 +29,7 @@ import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
+import { Swarms } from './swarms';
 import { themeLook } from './themes';
 import type { Ground, RoadEnd } from './themes/look';
 import { createTower, type TowerModel } from './tower';
@@ -72,6 +73,7 @@ export class GameView implements Renderer {
   private readonly obstacles: readonly Object3D[];
   private readonly effects = new Effects();
   private readonly herd: Herd;
+  private readonly swarms = new Swarms();
   private readonly roadEnd: RoadEnd;
   private readonly canvas = document.createElement('canvas');
   private readonly resizing = new ResizeObserver(() => this.resize());
@@ -111,7 +113,8 @@ export class GameView implements Renderer {
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
-    this.scene.add(this.roadEnd.model, this.effects.model, this.herd.model, this.herd.fumes.model);
+    this.scene.add(this.roadEnd.model, this.effects.model, this.swarms.model);
+    this.scene.add(this.herd.model, this.herd.fumes.model);
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -154,6 +157,7 @@ export class GameView implements Renderer {
 
   reset(): void {
     this.herd.clear();
+    this.swarms.clear();
     this.roadEnd.reset();
     for (const { model } of this.towers.values()) this.scene.remove(model);
     this.towers.clear();
@@ -184,6 +188,7 @@ export class GameView implements Renderer {
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
+    this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);

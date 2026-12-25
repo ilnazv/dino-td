@@ -1,7 +1,15 @@
 import { formsOf } from './forms';
 import type { RngState } from './rng';
-import type { LevelDef, Line, Poison, Vec2 } from './types';
-import { createWorld, type Enemy, type Shot, type Spawn, type Tower, type World } from './world';
+import type { LevelDef, Line, Poison, Swarm, Vec2 } from './types';
+import {
+  type ActiveSwarm,
+  createWorld,
+  type Enemy,
+  type Shot,
+  type Spawn,
+  type Tower,
+  type World,
+} from './world';
 
 /**
  * A saved shape, which must have every field of the running one. A field added to the running one is
@@ -59,9 +67,21 @@ type SavedShot = Saved<
     readonly line: Line | null;
     readonly ignoresArmor: boolean;
     readonly throwsBack: number;
+    readonly swarm: Swarm | null;
     readonly poison: Poison | null;
     readonly age: number;
     readonly duration: number;
+  }
+>;
+
+type SavedSwarm = Saved<
+  ActiveSwarm,
+  {
+    readonly id: number;
+    readonly swarm: Swarm;
+    readonly tower: { readonly id: number; readonly def: string };
+    readonly at: Vec2;
+    readonly stepsLeft: number;
   }
 >;
 
@@ -85,6 +105,8 @@ export type SavedWorld = Saved<
     readonly nextTowerId: number;
     readonly shots: readonly SavedShot[];
     readonly nextShotId: number;
+    readonly swarms: readonly SavedSwarm[];
+    readonly nextSwarmId: number;
   }
 >;
 
@@ -105,6 +127,10 @@ export function saveWorld(world: World): SavedWorld {
     })),
     towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
     shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id })),
+    swarms: state.swarms.map((swarm) => ({
+      ...swarm,
+      tower: { id: swarm.tower.id, def: swarm.tower.def.id },
+    })),
   };
 }
 
@@ -144,5 +170,9 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     })),
     towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
     shots: saved.shots.map((shot) => ({ ...shot, def: towerDef(shot.def) })),
+    swarms: saved.swarms.map((swarm) => ({
+      ...swarm,
+      tower: { id: swarm.tower.id, def: towerDef(swarm.tower.def) },
+    })),
   };
 }

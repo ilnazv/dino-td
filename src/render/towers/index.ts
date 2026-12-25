@@ -2,6 +2,7 @@ import { bigBoulderLook } from './bigBoulder';
 import { boneBallistaLook } from './boneBallista';
 import { catapultLook } from './catapult';
 import { harpoonerLook } from './harpooner';
+import { hornetNestLook, queensPalmLook } from './hornets';
 import { huntingPairLook, huntingPartyLook } from './huntingParty';
 import type { TowerLook } from './look';
 import { placeholderTower } from './placeholder';
@@ -20,6 +21,8 @@ const looks: ReadonlyMap<string, TowerLook> = new Map([
   ['quakeTrebuchet', quakeTrebuchetLook],
   ['stoneNet', stoneNetLook],
   ['rockslide', rockslideLook],
+  ['hornetNest', hornetNestLook],
+  ['queensPalm', queensPalmLook],
   ['harpooner', harpoonerLook],
   ['boneBallista', boneBallistaLook],
   ['huntingPair', huntingPairLook],

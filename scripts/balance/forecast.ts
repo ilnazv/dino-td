@@ -1,5 +1,6 @@
+import { stingHarm } from '../../src/sim/combat';
 import { dinoStats, towerStats } from '../../src/sim/stats';
-import type { EnemyGroup, TowerDef, WaveDef } from '../../src/sim/types';
+import type { EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import type { WorldView } from '../../src/sim/worldView';
 import { covers, type Placed, SAMPLE_GAP, samplePath } from './tiles';
 
@@ -50,6 +51,13 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       const perHit = Math.min(dino.health, Math.max(0, attack.damage - armor));
       harm +=
         perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * longer * (hits / seconds);
+      if (attack.kind === 'lobbed' && attack.swarm) {
+        const { swarm } = attack;
+        // Swarms do not add up, so more than one at a time is no better.
+        const together = Math.min(1, attack.shotsPerSecond * swarm.seconds);
+        const stung = swarmStings(attack, group, dino.speed, hits / seconds);
+        harm += stingHarm(swarm, dino.armor) * busy * together * stung;
+      }
       if (attack.kind !== 'direct' || !attack.poison) continue;
       // Poison works on as many dinos at once as were hit before it wears off.
       const { harmPerSecond, seconds: lasting } = attack.poison;
@@ -60,6 +68,19 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }
   return total;
+}
+
+/** How many dinos of a group a swarm stings at a time, given how many the nest hits. */
+function swarmStings(
+  { swarm, splashRadius }: LobbedAttack,
+  { count, interval }: EnemyGroup,
+  speed: number,
+  hits: number,
+): number {
+  if (!swarm) return 0;
+  // Those that come after the first run through a swarm that stays, and never all of them at once.
+  const wider = (hits * swarm.radius) / splashRadius;
+  return Math.min(count, swarm.chases ? 1 + (2 * swarm.radius) / (speed * interval) : wider);
 }
 
 /** How many dinos of a group that walks at this speed one shot hits. */

@@ -150,6 +150,40 @@ const stoneNet = {
   upgrades: [rockslide],
 } as const satisfies TowerDef;
 
+const queensPalm = {
+  id: 'queensPalm',
+  name: "Queen's palm",
+  description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
+  cost: 140,
+  range: 3.5,
+  attack: {
+    kind: 'lobbed',
+    damage: 15,
+    shotsPerSecond: 0.5,
+    splashRadius: 1,
+    flightTime: 0.5,
+    swarm: { sting: 10, harmPerSecond: 40, radius: 1.3, seconds: 4, chases: 2.6 },
+  },
+} as const satisfies TowerDef;
+
+const hornetNest = {
+  id: 'hornetNest',
+  name: 'Hornet nest',
+  description: 'Its hornets sting whoever runs through them. Armor stops most stings.',
+  cost: 80,
+  range: 3.5,
+  branch: { name: 'Hornets', goodAgainst: ['raptor'] },
+  attack: {
+    kind: 'lobbed',
+    damage: 10,
+    shotsPerSecond: 0.5,
+    splashRadius: 1,
+    flightTime: 0.5,
+    swarm: { sting: 10, harmPerSecond: 28, radius: 1.2, seconds: 3 },
+  },
+  upgrades: [queensPalm],
+} as const satisfies TowerDef;
+
 export const catapult = {
   id: 'catapult',
   name: 'Catapult',
@@ -157,7 +191,7 @@ export const catapult = {
   cost: 100,
   range: 3.5,
   attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.5, splashRadius: 1, flightTime: 0.5 },
-  upgrades: [bigBoulder, stoneNet],
+  upgrades: [bigBoulder, stoneNet, hornetNest],
 } as const satisfies TowerDef;
 
 export const tarSprayer = {

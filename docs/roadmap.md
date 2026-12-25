@@ -89,16 +89,16 @@ and other numbers are in [game-design.md](game-design.md).
 - Or into a Harpooner and a Bone ballista, whose harpoons ignore armor and go through dinos in a line
 - Or into Poison spears and a Frog rider, whose poison ignores armor and spreads from dinos that die of it
 - Big boulders grow into a Quake trebuchet, which cracks the ground and throws dinos back
+- Catapults can also throw a Hornet nest, whose hornets sting for a while, and as a Queen's palm chase dinos
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 
-### U7 to U10. The other branches
+### U8 to U10. The other branches
 
 One pull request each, with its looks, animation, rule and unit tests.
 
-- [ ] U7. Hornets: an area that does harm for a while, and moves.
 - [ ] U8. Deep tar: slows after leaving, and holds dinos.
 - [ ] U9. Lava: harms everyone in range.
 - [ ] U10. Witch's brew: takes armor away.
