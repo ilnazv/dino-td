@@ -4,5 +4,5 @@
     "lib": ["ES2023"],
     "types": []
   },
-  "include": ["src/sim", "src/data"]
+  "include": ["src/sim", "src/data", "src/audio"]
 }

@@ -457,6 +457,39 @@ test('the next wave starts to the right of the speeds', async ({ page }) => {
   expect(start.x).toBeGreaterThan(speeds.x + speeds.width);
 });
 
+test('the buttons of the top bar stay where they are while its numbers change', async ({
+  page,
+}) => {
+  await startGame(page);
+  // The numbers stay on the page only until the next frame, so they are measured at once.
+  const places = (numbers: Record<string, string> = {}) =>
+    page.evaluate((texts) => {
+      for (const [id, text] of Object.entries(texts)) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = text;
+      }
+      return [...document.querySelectorAll('#stats button')].map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return [x, y, width, height];
+      });
+    }, numbers);
+  const before = await places();
+  expect(before).toHaveLength(5);
+  expect(await places({ lives: '3', money: '0', wave: '1 / 10' })).toEqual(before);
+  expect(await places({ lives: '20', money: '88888', wave: '10 / 10' })).toEqual(before);
+
+  // Starting early pays, which the button says without growing.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#start-wave')).toHaveText('+2');
+  await expect(page.locator('#start-wave')).toBeEnabled();
+  await page.mouse.move(700, 600);
+  expect(await places()).toEqual(before);
+
+  await page.locator('.stat').first().hover();
+  await expect(page.getByLabel('Lives', { exact: true })).toHaveText('20');
+  await expect(page.locator('.stat').first()).toHaveAttribute('data-tip', 'Lives');
+});
+
 test('the controls show only after a click on the question mark', async ({ page }) => {
   await startGame(page);
   const help = page.locator('#help');

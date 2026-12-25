@@ -67,6 +67,20 @@ button:enabled:active {
   fill: #ffd84a;
 }
 
+.icon[data-icon="wave"] {
+  fill: #7fd4ff;
+}
+
+/* Only for screen readers and tests. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .picture {
   display: block;
   object-fit: contain;
@@ -166,7 +180,28 @@ button:enabled:active {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 8px 16px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A little more room than the longest numbers need, so that the buttons after them stay where they are. */
+#lives {
+  min-width: 2.1ch;
+}
+
+#money {
+  min-width: 5.1ch;
+}
+
+#wave {
+  min-width: 7ch;
 }
 
 /* The name of what is pointed at, or reached with the keyboard. */
@@ -207,9 +242,9 @@ button:enabled:active {
   padding: 7px 10px;
 }
 
-/* A line between the speeds and the next wave. */
-#next-wave {
-  padding-left: 20px;
+/* A line before a group of buttons. */
+.divided {
+  padding-left: 16px;
   border-left: 2px solid rgb(255 255 255 / 30%);
 }
 
@@ -224,7 +259,25 @@ button:enabled:active {
   transform-origin: left;
 }
 
-#start-wave,
+/* On the corner of its button, which stays as wide as it is. */
+.badge {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #ffd84a;
+  color: #3a281c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-shadow: none;
+}
+
+.badge:empty {
+  display: none;
+}
+
 #sell {
   display: flex;
   align-items: center;

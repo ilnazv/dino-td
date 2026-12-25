@@ -74,7 +74,7 @@ and other numbers are in [game-design.md](game-design.md).
 - What the world around the map looks like, and two more worlds for later, are in
   [plans/around-the-map.md](plans/around-the-map.md)
 - Buttons run the game at normal, double or triple speed
-- Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
+- Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
 - The next wave can be started while others are still running, three seconds after the last one at the earliest
 - Starting a wave while dinos are left pays a small bonus, which the start button shows
@@ -103,6 +103,33 @@ and other numbers are in [game-design.md](game-design.md).
   carried home
 - Levels and waves balanced for upgrades and clearing: the first three for everyone, the last two for skilled players,
   where late dinos are tougher. What the upgrades are and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md)
+- `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
+
+## Next: sound and music
+
+Sound is made in code, and an AI writes the tunes with `npm run tune`. Why is in
+[decisions/0005-sound-from-code.md](decisions/0005-sound-from-code.md).
+
+### S2. Music in the game
+
+- [ ] The map of levels and the levels have music, which a person picked from three variants of each tune.
+- [ ] It starts with the first click or key, as browsers allow no sound before that, and repeats without a gap.
+- [ ] A button mutes it and a slider sets the volume, and the browser remembers both.
+- [ ] It is silent while the tab is hidden, and keeps its tempo at double and triple speed.
+- [ ] Opening a level takes no noticeably longer than before.
+- [ ] A skill describes how to write a tune, with the steps that worked.
+
+### S3. Music follows the game
+
+- [ ] Drums join when a wave starts and leave when it is over, and the horn joins when few lives are left.
+- [ ] Parts come in on the beat and fade, without a break in the music.
+- [ ] Winning and losing each have a short tune.
+
+### S4. Sound effects
+
+- [ ] Shots, hits, defeated dinos, lost lives, building, upgrading and selling each make a sound.
+- [ ] The last wave of Spiral at triple speed, with many towers, is neither distorted nor just noise.
+- [ ] Effects and music have their own volume.
 
 ## Next: first playable version
 
@@ -195,7 +222,6 @@ A development page for improving the visuals. It always draws with the game's ow
 Split these into pull requests with acceptance criteria before starting them.
 
 - Balance simulator, planned in [plans/balance-simulator.md](plans/balance-simulator.md)
-- Sound and music
 - Rewards for clearing objects. Ideas, where the best ones also make it tempting to leave the object alone:
   - Termite mound and old nest: eggs worth money, or compies that swarm out
   - Dino skeleton: bones that pay for part of a tower

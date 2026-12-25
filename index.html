@@ -27,13 +27,13 @@
       <div id="top">
         <div id="top-left">
           <div class="panel" id="stats">
-            <span>Lives: <output id="lives"></output></span>
-            <span>Money: <output id="money"></output></span>
-            <span>Wave: <output id="wave"></output></span>
-            <span>Tile: <output id="selected"></output></span>
-            <button type="button" id="pause"></button>
+            <span class="stat" data-tip="Lives"><output id="lives" aria-label="Lives"></output></span>
+            <span class="stat" data-tip="Money"><output id="money" aria-label="Money"></output></span>
+            <span class="stat" data-tip="Wave"><output id="wave" aria-label="Wave"></output></span>
+            <span class="visually-hidden">Tile: <output id="selected"></output></span>
+            <div class="divided"><button type="button" id="pause"></button></div>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
-            <div id="next-wave"><button type="button" id="start-wave"></button></div>
+            <div class="divided"><button type="button" id="start-wave"></button></div>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
             <output id="obstacle-name"></output>

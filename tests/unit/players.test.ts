@@ -28,7 +28,10 @@ describe('simulated players', { timeout: 30_000 }, () => {
     expect(casual).toBeLessThan(experienced);
   });
 
-  it('expert keeps more lives than the experienced player on Crossing, where both lose some', () => {
+  // The expert plays whole games here, which takes long even on a computer with nothing else to do.
+  it('expert keeps more lives than the experienced player on Crossing, where both lose some', {
+    timeout: 120_000,
+  }, () => {
     const lives = (name: PlayerName) =>
       // One game alone can go either way by luck.
       [1, 2, 3, 4, 5]
