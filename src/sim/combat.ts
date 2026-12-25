@@ -2,7 +2,7 @@ import type { GameEvent } from './events';
 import { pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
 import type { ActiveSwarm, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
@@ -237,14 +237,45 @@ function isDoomed(world: WorldView, enemy: EnemyView): boolean {
   return coming >= enemy.health;
 }
 
+/** What brew leaves of its armor. */
+function armorOf(world: WorldView, enemy: EnemyView): number {
+  return dinoStats(world, enemy).armor * (1 - (enemy.brew?.armorPercent ?? 0) / 100);
+}
+
+/** The harm that something does to an enemy, which is more if brew has weakened it. */
+function weakened({ brew }: EnemyView, harm: number): number {
+  return harm * (1 + (brew?.harmPercent ?? 0) / 100);
+}
+
+/** Weakens every enemy in range of a tower with brew, for this step. */
+export function brewEnemies(world: World): void {
+  const brewing = world.towers.flatMap(({ def, tile }) => {
+    const { attack, range } = towerStats(world, { def });
+    return attack.kind === 'slow' && attack.brew ? [{ tile, range, brew: attack.brew }] : [];
+  });
+  for (const enemy of world.enemies) {
+    enemy.brew = null;
+    if (brewing.length === 0 || !isOnMap(enemy)) continue;
+    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    for (const { tile, range, brew } of brewing) {
+      if (Math.hypot(x - tile.x, y - tile.y) > range) continue;
+      const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
+      enemy.brew = {
+        armorPercent: Math.max(armorPercent, brew.armorPercent),
+        harmPercent: Math.max(harmPercent, brew.harmPercent),
+      };
+    }
+  }
+}
+
 /** The health a hit takes, which is none if the enemy's armor absorbs all the damage. */
 function harmOf(
   world: WorldView,
   enemy: EnemyView,
   { damage, ignoresArmor }: Pick<Shot, 'damage' | 'ignoresArmor'>,
 ): number {
-  if (ignoresArmor) return damage;
-  return Math.max(0, damage - dinoStats(world, enemy).armor);
+  const armor = ignoresArmor ? 0 : armorOf(world, enemy);
+  return weakened(enemy, Math.max(0, damage - armor));
 }
 
 /** Takes the health from a living enemy, and poisons it if the shot does that. */
@@ -286,7 +317,7 @@ function suffer(
   tower: Source,
   events: GameEvent[],
 ): void {
-  const harm = Math.min(enemy.health, harmPerSecond * STEP_SECONDS);
+  const harm = Math.min(enemy.health, weakened(enemy, harmPerSecond) * STEP_SECONDS);
   enemy.health -= harm;
   enemy.suffered += harm;
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
@@ -328,7 +359,7 @@ export function moveSwarms(world: World, events: GameEvent[]): void {
     let source: Source | null = null;
     for (const { at, swarm, tower } of world.swarms) {
       if (Math.hypot(place.x - at.x, place.y - at.y) > swarm.radius) continue;
-      const harm = stingHarm(swarm, dinoStats(world, enemy).armor);
+      const harm = stingHarm(swarm, armorOf(world, enemy));
       if (harm > worst) [worst, source] = [harm, tower];
     }
     if (source) suffer(world, enemy, worst, source, events);

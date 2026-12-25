@@ -9,11 +9,21 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
+import { grit, type PuffKind, Puffs } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
+
+const PLATES = 16;
+const plates: PuffKind = {
+  shape: grit,
+  colors: [0x8fa0b8, 0xdfe6f2, 0x6f7f9a],
+  size: 0.085,
+  life: 0.9,
+  gravity: 7,
+};
 
 interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
@@ -32,12 +42,16 @@ interface Dino {
   /** The part of the next bit of fumes that is due, and the same for flames. */
   fumes: number;
   flames: number;
+  magic: number;
+  /** Whether brew has broken its armor before. */
+  cracked: boolean;
 }
 
 /** What a dino is covered in. Only one thing shows at a time, the worst first. */
-function coatOf({ poison, burning, slowPercent }: EnemyView): Coat | null {
+function coatOf({ poison, burning, brew, slowPercent }: EnemyView): Coat | null {
   if (poison) return 'poison';
   if (burning > 0) return 'hot';
+  if (brew) return 'brewed';
   return slowPercent > 0 ? 'tar' : null;
 }
 
@@ -98,6 +112,8 @@ export class Herd {
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
+      if (enemy.brew) dino.magic = this.fumes.rise('magic', at, dino.magic, seconds);
+      if (enemy.brew && !dino.cracked) this.crack(world, dino);
       if (enemy.held > 0 && !dino.held) this.hold(dino);
       dino.held = enemy.held > 0;
       if (!defeated && !escaped) continue;
@@ -148,10 +164,24 @@ export class Herd {
       held: false,
       fumes: 0,
       flames: 0,
+      magic: 0,
+      cracked: false,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
     return dino;
+  }
+
+  /** Lets pieces of its armor fly off, if it has any. More of them if it loses all of it. */
+  private crack(world: WorldView, dino: Dino): void {
+    dino.cracked = true;
+    const { enemy, body } = dino;
+    if (!enemy.brew || dinoStats(world, enemy).armor === 0) return;
+    const count = Math.round((PLATES * enemy.brew.armorPercent) / 100);
+    const flying = new Puffs(plates, count);
+    flying.burst(body.model.position.clone().setY(0.6), count, 1.6, 2.6);
+    flying.finish();
+    this.effects.add(flying);
   }
 
   /** Shows tar holding on to its feet for as long as that lasts. */
