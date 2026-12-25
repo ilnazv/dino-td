@@ -1,6 +1,6 @@
 import { stingHarm } from '../../src/sim/combat';
 import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
-import type { EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
+import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import type { WorldView } from '../../src/sim/worldView';
 import { covers, type Placed, SAMPLE_GAP, samplePath } from './tiles';
 
@@ -24,12 +24,22 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       if (attack.kind === 'slow') continue;
       let seconds = 0;
       let hits = 0;
+      // Summed up along the way, as brew works on a part of it only.
+      let armor = 0;
+      let more = 0;
+      let piercing = 0;
       covered.forEach((inRange, i) => {
         if (!inRange) return;
         const speed = dino.speed * (1 - (slowed[i] ?? 0) / 100);
         const time = SAMPLE_GAP / speed;
         seconds += time;
         hits += time * dinosHit(attack, group, speed);
+        const { armorPercent, harmPercent } = brewAt(placed, i);
+        const left = dino.armor * (1 - armorPercent / 100);
+        const factor = 1 + harmPercent / 100;
+        armor += time * left;
+        more += time * factor;
+        piercing += time * factor * Math.max(0, attack.damage - (attack.ignoresArmor ? 0 : left));
       });
       if (seconds === 0) continue;
       // The tower is busy from the first dino in range to the last one leaving.
@@ -39,9 +49,8 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       const throwsBack = attack.kind === 'lobbed' ? (attack.throwsBack ?? 0) : 0;
       const thrownPerSecond = (attack.shotsPerSecond * (hits / seconds) * throwsBack) / present;
       const longer = 1 / Math.max(0.5, 1 - thrownPerSecond / dino.speed);
-      const armor = attack.ignoresArmor ? 0 : dino.armor;
       // The rest of a hit on a weak dino is wasted.
-      const perHit = Math.min(dino.health, Math.max(0, attack.damage - armor));
+      const perHit = Math.min(dino.health, piercing / seconds);
       harm +=
         perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * longer * (hits / seconds);
       if (attack.kind === 'lobbed' && attack.swarm) {
@@ -49,7 +58,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
         // Swarms do not add up, so more than one at a time is no better.
         const together = Math.min(1, attack.shotsPerSecond * swarm.seconds);
         const stung = swarmStings(attack, group, dino.speed, hits / seconds);
-        harm += stingHarm(swarm, dino.armor) * busy * together * stung;
+        harm += stingHarm(swarm, armor / seconds) * (more / seconds) * busy * together * stung;
       }
       if (attack.kind !== 'direct' || !attack.poison) continue;
       // Poison works on as many dinos at once as were hit before it wears off.
@@ -61,6 +70,21 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }
   return total;
+}
+
+/** How much weaker towers make a dino at a point of the path. */
+function brewAt(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  i: number,
+): Brew {
+  let [armorPercent, harmPercent] = [0, 0];
+  for (const { stats, covered } of placed) {
+    const { attack } = stats;
+    if (attack.kind !== 'slow' || !attack.brew || !covered[i]) continue;
+    armorPercent = Math.max(armorPercent, attack.brew.armorPercent);
+    harmPercent = Math.max(harmPercent, attack.brew.harmPercent);
+  }
+  return { armorPercent, harmPercent };
 }
 
 /** How much slower a dino walks at each point of the path, in percent. */

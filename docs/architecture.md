@@ -94,6 +94,8 @@ tower has one attack with its own numbers.
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as
   `burning`, for the renderer.
+- A `slow` attack with `brew` weakens dinos. `brewEnemies` works out once per step what an `Enemy` has as `brew`, and
+  all harm goes through `armorOf` and `weakened` in `src/sim/combat.ts`.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance

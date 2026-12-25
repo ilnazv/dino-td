@@ -25,6 +25,12 @@ export const fireMotes: MoteKind = {
   life: 0.45,
 };
 
+export const magicMotes: MoteKind = {
+  colors: [0xffc2ff, 0xd44cff, 0x7a1fa8],
+  size: 0.05,
+  life: 0.7,
+};
+
 interface Mote {
   readonly at: Vector3;
   readonly speed: Vector3;

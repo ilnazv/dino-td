@@ -44,6 +44,12 @@ const hot = new MeshStandardMaterial({
   emissive: 0xff4a00,
   emissiveIntensity: 0.4,
 });
+const brewed = new MeshStandardMaterial({
+  ...paint,
+  color: 0xe39bff,
+  emissive: 0xa018c8,
+  emissiveIntensity: 0.35,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
@@ -52,11 +58,12 @@ const flashing = new MeshStandardMaterial({
 });
 
 /** What a dino can be covered with. */
-export type Coat = 'tar' | 'poison' | 'hot';
+export type Coat = 'tar' | 'poison' | 'hot' | 'brewed';
 const coats: Readonly<Record<Coat, MeshStandardMaterial>> = {
   tar: tarred,
   poison: poisoned,
   hot,
+  brewed,
 };
 
 interface LegModel {

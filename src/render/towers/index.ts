@@ -1,5 +1,6 @@
 import { bigBoulderLook } from './bigBoulder';
 import { boneBallistaLook } from './boneBallista';
+import { bitterBrewLook, witchDoctorLook } from './brew';
 import { catapultLook } from './catapult';
 import { harpoonerLook } from './harpooner';
 import { hornetNestLook, queensPalmLook } from './hornets';
@@ -35,6 +36,8 @@ const looks: ReadonlyMap<string, TowerLook> = new Map([
   ['tarIdol', tarIdolLook],
   ['boilingLava', boilingLavaLook],
   ['volcano', volcanoLook],
+  ['bitterBrew', bitterBrewLook],
+  ['witchDoctor', witchDoctorLook],
 ]);
 
 export function towerLook(id: string): TowerLook {

@@ -93,17 +93,12 @@ and other numbers are in [game-design.md](game-design.md).
 - Catapults can also throw a Hornet nest, whose hornets sting for a while, and as a Queen's palm chase dinos
 - Tar sprayers grow into a Tar pool, which sticks to dinos, and a Tar idol, which holds them for a moment
 - Or into Boiling lava and a Volcano, which burn all dinos in range through their armor
+- Or into a Bitter brew and a Witch doctor, which take armor away, so that all other towers do more
 - Villagers clear an object for free, in one wave for each of its tiles, and towers can then be built there
 
 ## Next: tower upgrades
 
 What they are, how the picker works and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md).
-
-### U10. The last branch
-
-One pull request, with its looks, animation, rule and unit tests.
-
-- [ ] U10. Witch's brew: takes armor away.
 
 ### U11. Balance towers and upgrades
 

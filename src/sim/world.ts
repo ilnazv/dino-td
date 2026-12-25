@@ -1,4 +1,12 @@
-import { ageShots, burnEnemies, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
+import {
+  ageShots,
+  brewEnemies,
+  burnEnemies,
+  fireTowers,
+  isOnMap,
+  moveSwarms,
+  sufferPoison,
+} from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
@@ -6,6 +14,7 @@ import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
+  Brew,
   EnemyDef,
   Hold,
   LevelDef,
@@ -34,6 +43,8 @@ export interface Enemy {
   /** Health lost so far to harm over time, such as poison, and not to hits. */
   suffered: number;
   poison: ActivePoison | null;
+  /** What makes it weaker in the latest step. */
+  brew: Brew | null;
   /** Health it lost to lava in the latest step, per second. */
   burning: number;
   /** Tar that sticks to it after it has left. */
@@ -321,6 +332,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   world.waveStep++;
   moveEnemies(world);
   removeEscaped(world, events);
+  brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
   moveSwarms(world, events);
@@ -424,6 +436,7 @@ function spawnDueEnemies(world: World): void {
       health,
       suffered: 0,
       poison: null,
+      brew: null,
       burning: 0,
       tar: null,
       held: 0,
