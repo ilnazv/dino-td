@@ -106,6 +106,35 @@ export function buck(body: Object3D, time: number): void {
   body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
 }
 
+/** How far a machine that bucks is wound: 1 is ready, 0 is thrown. */
+export function windUp(time: number): number {
+  if (time < RELEASE_SECONDS) return 1 - (time / RELEASE_SECONDS) ** 2;
+  return lerp(0.08 * shiver(time - RELEASE_SECONDS, 30, 5), 1, smoothstep(time, 0.85, 1.55));
+}
+
+/** How big the load is that drops into such a machine once it is wound. */
+export function loadSize(time: number): number {
+  return time < RELEASE_SECONDS ? 1 : overshoot(smoothstep(time, 1.55, 1.8));
+}
+
+/** Finds where the part with this name is on such a machine, at the moment it throws. */
+export function releaseFinder(create: () => TowerModel, name: string) {
+  let found: Vector3 | undefined;
+  return (tile: Vec2, heading: number): Vector3 => {
+    if (!found) {
+      const machine = create();
+      machine.fire(0);
+      machine.update(null, RELEASE_SECONDS);
+      machine.model.updateMatrixWorld(true);
+      found = machine.model.getObjectByName(name)?.getWorldPosition(new Vector3()) ?? new Vector3();
+    }
+    return found
+      .clone()
+      .applyAxisAngle(up, -heading)
+      .add(new Vector3(tile.x, 0, tile.y));
+  };
+}
+
 function armAngle(time: number): number {
   // Speeds up until it hits the crossbar, shivers, and is slowly wound back.
   if (time < RELEASE_SECONDS) return lerp(LOADED, THROWN, (time / RELEASE_SECONDS) ** 2);

@@ -2,8 +2,8 @@ import type { GameEvent } from './events';
 import { pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { DirectAttack, LobbedAttack, Poison } from './types';
-import type { Enemy, Shot, Tower, World } from './world';
+import type { DirectAttack, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import type { ActiveSwarm, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
 /** The tower that something comes from. */
@@ -31,6 +31,15 @@ export function ageShots(world: World, events: GameEvent[]): void {
 /** Does a shot's damage to everyone it hits. */
 function land(world: World, shot: Shot, events: GameEvent[]): void {
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
+  const { swarm, to, towerId, def } = shot;
+  if (!swarm) return;
+  world.swarms.push({
+    id: world.nextSwarmId++,
+    swarm,
+    tower: { id: towerId, def },
+    at: to,
+    stepsLeft: toSteps(swarm.seconds),
+  });
 }
 
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
@@ -71,12 +80,12 @@ export function fireTowers(world: World, events: GameEvent[]): void {
     switch (attack.kind) {
       case 'direct': {
         const { line = null, poison = null } = attack;
-        shoot(world, tower, attack, { splashRadius: null, line, poison, throwsBack: 0 }, events);
+        shoot(world, tower, attack, { ...plain, line, poison }, events);
         break;
       }
       case 'lobbed': {
-        const { splashRadius, throwsBack = 0 } = attack;
-        shoot(world, tower, attack, { splashRadius, line: null, poison: null, throwsBack }, events);
+        const { splashRadius, throwsBack = 0, swarm = null } = attack;
+        shoot(world, tower, attack, { ...plain, splashRadius, throwsBack, swarm }, events);
         break;
       }
       case 'slow':
@@ -90,12 +99,16 @@ export function fireTowers(world: World, events: GameEvent[]): void {
   world.enemies = world.enemies.filter((enemy) => enemy.health > 0);
 }
 
+/** What only some shots do. */
+type Special = Pick<Shot, 'splashRadius' | 'line' | 'poison' | 'throwsBack' | 'swarm'>;
+const plain: Special = { splashRadius: null, line: null, poison: null, throwsBack: 0, swarm: null };
+
 /** Fires at an enemy, if the tower is ready and finds one. Nothing happens to it until the shot lands. */
 function shoot(
   world: World,
   tower: Tower,
   attack: DirectAttack | LobbedAttack,
-  special: Pick<Shot, 'splashRadius' | 'line' | 'poison' | 'throwsBack'>,
+  special: Special,
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
@@ -213,13 +226,66 @@ export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
-    const harm = Math.min(enemy.health, active.poison.harmPerSecond * STEP_SECONDS);
-    enemy.health -= harm;
-    enemy.suffered += harm;
     active.stepsLeft--;
-    if (enemy.health <= 0) defeat(world, enemy, active.tower, events);
-    else if (active.stepsLeft === 0) enemy.poison = null;
+    suffer(world, enemy, active.poison.harmPerSecond, active.tower, events);
+    if (enemy.health > 0 && active.stepsLeft === 0) enemy.poison = null;
   }
+}
+
+/** Takes one step's worth of harm over time from a living enemy. */
+function suffer(
+  world: World,
+  enemy: Enemy,
+  harmPerSecond: number,
+  tower: Source,
+  events: GameEvent[],
+): void {
+  const harm = Math.min(enemy.health, harmPerSecond * STEP_SECONDS);
+  enemy.health -= harm;
+  enemy.suffered += harm;
+  if (enemy.health <= 0) defeat(world, enemy, tower, events);
+}
+
+/** Lets swarms fly on, and sting everyone near them. */
+export function moveSwarms(world: World, events: GameEvent[]): void {
+  const { path } = world.level.map;
+  const present = world.enemies
+    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
+    .map((enemy) => ({ enemy, place: pointAt(path, enemy.distance) }));
+  for (const active of world.swarms) {
+    active.stepsLeft--;
+    if (active.swarm.chases) chase(active, present, active.swarm.chases * STEP_SECONDS);
+  }
+  for (const { enemy, place } of present) {
+    let worst = 0;
+    let source: Source | null = null;
+    for (const { at, swarm, tower } of world.swarms) {
+      if (Math.hypot(place.x - at.x, place.y - at.y) > swarm.radius) continue;
+      const harm = stingHarm(swarm, dinoStats(world, enemy).armor);
+      if (harm > worst) [worst, source] = [harm, tower];
+    }
+    if (source) suffer(world, enemy, worst, source, events);
+  }
+  world.swarms = world.swarms.filter(({ stepsLeft }) => stepsLeft > 0);
+}
+
+/** Health per second that a swarm takes from a dino with this armor. */
+export function stingHarm({ sting, harmPerSecond }: Swarm, armor: number): number {
+  return harmPerSecond * Math.max(0, 1 - armor / sting);
+}
+
+/** Moves a swarm at most `reach` tiles towards the nearest of these places. */
+function chase(active: ActiveSwarm, present: readonly { place: Vec2 }[], reach: number): void {
+  let nearest = Number.POSITIVE_INFINITY;
+  let goal: Vec2 | null = null;
+  const { x, y } = active.at;
+  for (const { place } of present) {
+    const distance = Math.hypot(place.x - x, place.y - y);
+    if (distance < nearest) [nearest, goal] = [distance, place];
+  }
+  if (!goal || nearest === 0) return;
+  const share = Math.min(1, reach / nearest);
+  active.at = { x: x + (goal.x - x) * share, y: y + (goal.y - y) * share };
 }
 
 /** Pays for an enemy that has just lost its last health. Poison that spreads goes on to those near it. */
