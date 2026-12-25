@@ -74,7 +74,7 @@ and other numbers are in [game-design.md](game-design.md).
 - What the world around the map looks like, and two more worlds for later, are in
   [plans/around-the-map.md](plans/around-the-map.md)
 - Buttons run the game at normal, double or triple speed
-- Icons on the buttons during a game, and pictures of the towers and of the dinos in the next wave
+- Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
 - The next wave can be started while others are still running, three seconds after the last one at the earliest
 - Starting a wave while dinos are left pays a small bonus, which the start button shows
