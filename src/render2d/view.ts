@@ -61,6 +61,10 @@ export class FlatView implements Renderer {
     this.drawPointing(world, pointing);
     for (const { def, tile } of world.towers) this.drawTower(def, tile);
     for (const enemy of world.enemies) this.drawDino(world, enemy, blend);
+    for (const { at, swarm } of world.swarms) {
+      this.drawCircle(at, swarm.radius, '#ffc81f40');
+      this.stroke('#ffc81f', 0.04);
+    }
     // Between waves no steps are taken, so shots still in the air would hang there.
     if (world.status === 'wave') this.drawShots(world, blend);
   }

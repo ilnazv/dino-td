@@ -87,6 +87,19 @@ export interface DirectAttack extends ShootingAttack {
   readonly poison?: Poison;
 }
 
+/** Insects that sting every dino near them for a while. */
+export interface Swarm {
+  /** Damage of a single sting. Armor is subtracted from every one. */
+  readonly sting: number;
+  /** Damage of all stings on one dino without armor. Swarms do not add up: the worst one stings. */
+  readonly harmPerSecond: number;
+  /** Tiles around its middle. */
+  readonly radius: number;
+  readonly seconds: number;
+  /** Tiles per second that it flies after the nearest dino. It stays where it is if left out. */
+  readonly chases?: number;
+}
+
 /** Lobs a shot at where an enemy is, hitting everyone near the spot when it lands. */
 export interface LobbedAttack extends ShootingAttack {
   readonly kind: 'lobbed';
@@ -94,6 +107,8 @@ export interface LobbedAttack extends ShootingAttack {
   readonly splashRadius: number;
   /** Tiles along the path that it throws everyone back whom it hits. */
   readonly throwsBack?: number;
+  /** Left behind where it lands. */
+  readonly swarm?: Swarm;
 }
 
 /** Slows every enemy in range, all the time. */

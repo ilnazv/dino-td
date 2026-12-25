@@ -1,11 +1,11 @@
-import { ageShots, fireTowers, isOnMap, sufferPoison } from './combat';
+import { ageShots, fireTowers, isOnMap, moveSwarms, sufferPoison } from './combat';
 import type { GameEvent } from './events';
 import { obstacleAt } from './obstacles';
 import { pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
-import type { EnemyDef, LevelDef, Line, Poison, TowerDef, Vec2 } from './types';
+import type { EnemyDef, LevelDef, Line, Poison, Swarm, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -30,6 +30,17 @@ export interface Enemy {
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
+}
+
+/** A swarm that is on the map. */
+export interface ActiveSwarm {
+  readonly id: number;
+  readonly swarm: Swarm;
+  /** The tower it is from, which may have been sold or upgraded since. */
+  readonly tower: Pick<Tower, 'id' | 'def'>;
+  /** Its middle. */
+  at: Vec2;
+  stepsLeft: number;
 }
 
 /** Poison at work in an enemy. */
@@ -78,6 +89,8 @@ export interface Shot {
   readonly ignoresArmor: boolean;
   /** Tiles that those it hits are thrown back. */
   readonly throwsBack: number;
+  /** What it leaves behind. */
+  readonly swarm: Swarm | null;
   readonly poison: Poison | null;
   /** Steps since it was fired. */
   age: number;
@@ -117,6 +130,9 @@ export interface World {
   nextTowerId: number;
   shots: Shot[];
   nextShotId: number;
+  /** Gone at the end of a wave. */
+  swarms: ActiveSwarm[];
+  nextSwarmId: number;
 }
 
 export type Command =
@@ -146,6 +162,8 @@ export function createWorld(level: LevelDef, seed: number): World {
     nextTowerId: 1,
     shots: [],
     nextShotId: 1,
+    swarms: [],
+    nextSwarmId: 1,
   };
 }
 
@@ -244,6 +262,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   moveEnemies(world);
   removeEscaped(world, events);
   sufferPoison(world, events);
+  moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
 
@@ -252,7 +271,10 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length === 0 && world.enemies.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') events.push({ type: 'waveEnded', wave: world.wave });
+  if (world.status !== 'wave') {
+    world.swarms = [];
+    events.push({ type: 'waveEnded', wave: world.wave });
+  }
   return events;
 }
 

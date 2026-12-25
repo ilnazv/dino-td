@@ -27,6 +27,8 @@ test('every model can be shown', async ({ page }) => {
     'Quake trebuchet',
     'Net of stones',
     'Twin rockslide',
+    'Hornet nest',
+    "Queen's palm",
     'Tar sprayer',
   ];
   await expect(page.locator('#models button')).toHaveText(names);

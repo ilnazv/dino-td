@@ -85,6 +85,8 @@ tower has one attack with its own numbers.
   which makes a dino flinch, from poison, which does not.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.
+- A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
+  `moveSwarms` lets it chase and sting, which is harm over time too, and `src/render/swarms.ts` draws it.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
