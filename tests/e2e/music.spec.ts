@@ -97,6 +97,24 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
     .toContain('0.50');
 });
 
+test('a tar sprayer is heard while dinos are near it', async ({ page }) => {
+  await listen(page);
+  await startGame(page);
+  const volumes = () =>
+    page.evaluate(() => window.loops.map(({ volume }) => Math.round(volume.value * 10) / 10));
+  await page.keyboard.press('3');
+  await page.locator('#game').click({ position: GRASS });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'x3' }).click();
+  await expect.poll(volumes, { timeout: 40_000 }).toEqual([1]);
+  await page.locator('#pause').click();
+  await expect.poll(volumes).toEqual([0]);
+  await page.locator('#pause').click();
+  // Nobody is left at the end of the wave.
+  await expect.poll(volumes, { timeout: 40_000 }).toEqual([0]);
+});
+
 test('music stops while the page is hidden', async ({ page }) => {
   await listen(page);
   await startGame(page);

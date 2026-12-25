@@ -6,6 +6,8 @@ declare global {
     heard: { context: AudioContext; meter: AnalyserNode }[];
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
+    /** The loops of towers started so far. */
+    loops: { seconds: number; volume: AudioParam }[];
     /** Every layer of a tune started so far. */
     layers: { seconds: number; loop: boolean; start: number; volume: AudioParam }[];
   }
@@ -17,6 +19,7 @@ export async function listen(page: Page): Promise<void> {
     window.heard = [];
     window.layers = [];
     window.effects = [];
+    window.loops = [];
     const connect = AudioNode.prototype.connect as (to: AudioNode) => AudioNode;
     const volumes = new Map<AudioNode, AudioParam>();
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
@@ -34,8 +37,9 @@ export async function listen(page: Page): Promise<void> {
       const volume = volumes.get(this);
       if (!volume) throw new Error('A layer has no volume of its own');
       const seconds = this.buffer?.duration ?? 0;
-      // Every tune is longer than any effect.
+      // Every tune is longer than any loop, and every loop longer than any effect.
       if (seconds < 2) window.effects.push(seconds);
+      else if (seconds < 5) window.loops.push({ seconds, volume });
       else window.layers.push({ seconds, loop: this.loop, start: when, volume });
       start.call(this, when);
     };

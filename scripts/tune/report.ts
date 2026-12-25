@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { effectNames, renderEffect } from '../../src/audio/effects';
+import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
 import { tunes } from '../../src/data/tunes';
@@ -40,13 +41,19 @@ function reportEffects(): void {
     const seconds = `${(sound.length / SAMPLE_RATE).toFixed(2)} s`;
     const loudness = loudnessOf(padded).toFixed(1);
     console.log(
-      `  ${name.padEnd(12)}${seconds.padStart(8)}${loudness.padStart(10)}${peakOf(sound).toFixed(2).padStart(6)}  ${file}`,
+      `  ${name.padEnd(20)}${seconds.padStart(8)}${loudness.padStart(10)}${peakOf(sound).toFixed(2).padStart(6)}  ${file}`,
     );
   };
   console.log(
-    `\neffects\n  ${'name'.padEnd(12)}${'length'.padStart(8)}${'loudness'.padStart(10)}${'peak'.padStart(6)}`,
+    `\neffects\n  ${'name'.padEnd(20)}${'length'.padStart(8)}${'loudness'.padStart(10)}${'peak'.padStart(6)}`,
   );
-  for (const name of effectNames) write(name, renderEffect(name));
+  for (const name of effectNames) {
+    const versions = renderEffect(name);
+    for (const [i, sound] of versions.entries())
+      write(versions.length > 1 ? `${name}${i + 1}` : name, sound);
+  }
+  console.log('\nloops of towers that slow dinos');
+  for (const name of loopNames) write(name, renderLoop(name));
 
   const { sound, asked, played } = soundOfBattle(TOWERS);
   console.log(`\nthe last wave of the last level at triple speed, with ${TOWERS} towers`);
@@ -54,7 +61,7 @@ function reportEffects(): void {
   const perSecond = (count = 0) => ((count * SAMPLE_RATE) / sound.length).toFixed(1);
   for (const [name, count] of asked) {
     console.log(
-      `  ${name.padEnd(12)}${perSecond(played.get(name))} of ${perSecond(count)} a second are played`,
+      `  ${name.padEnd(20)}${perSecond(played.get(name))} of ${perSecond(count)} a second are played`,
     );
   }
 }

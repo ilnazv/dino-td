@@ -1,4 +1,4 @@
-import { type EffectName, effects } from '../audio/effects';
+import { type EffectName, versionsOf } from '../audio/effects';
 
 interface Limit {
   /** Seconds from one to the next at least. */
@@ -13,7 +13,10 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   throwStone: { gap: 0.15, most: 2 },
   hit: { gap: 0.11, most: 2 },
   crash: { gap: 0.14, most: 3 },
-  defeat: { gap: 0.09, most: 3 },
+  stamp: { gap: 0.2, most: 2 },
+  compyDefeat: { gap: 0.13, most: 3 },
+  raptorDefeat: { gap: 0.18, most: 2 },
+  triceratopsDefeat: { gap: 0.3, most: 2 },
   lifeLost: { gap: 0.35, most: 1 },
   build: { gap: 0.05, most: 2 },
   upgrade: { gap: 0.05, most: 2 },
@@ -29,7 +32,7 @@ export class Crowd {
   /** How loud to play an effect now, or 0 to leave it out. `now` is in seconds. */
   admit(effect: EffectName, now: number): number {
     const { gap, most } = limits[effect];
-    const { seconds } = effects[effect];
+    const seconds = Math.max(...versionsOf(effect).map((version) => version.seconds));
     const sounding = (this.starts.get(effect) ?? []).filter((start) => now - start < seconds);
     const last = sounding.at(-1);
     if (sounding.length >= most || (last !== undefined && now - last < gap)) return 0;

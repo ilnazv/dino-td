@@ -15,6 +15,7 @@ import { EffectPlayer } from './sound/effectPlayer';
 import { moodOf } from './sound/mood';
 import { Music } from './sound/music';
 import { Output } from './sound/output';
+import { loopsOf } from './sound/spraying';
 import { Volume } from './sound/volume';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -115,6 +116,7 @@ function restart(): void {
 function leaveGame(): void {
   waveWait = 0;
   letGo();
+  effects.setLoops(new Map());
   game?.view.dispose();
   game = null;
 }
@@ -253,6 +255,7 @@ function advance({ level, session, view }: Game, elapsed: number): void {
   const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
   effects.play(events);
+  effects.setLoops(loopsOf(session.world));
   music.setMood(moodOf(session.world));
   if (session.world.status !== status) {
     if (session.world.status === 'won') music.playEnding(winTune);
