@@ -1,13 +1,13 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { Controls } from './input/controls';
-import { Progress } from './progress';
+import { newsSince, Progress } from './progress';
 import { takePictures } from './render/pictures';
 import { RegionView } from './render/regionView';
 import type { Renderer } from './render/renderer';
 import { GameView } from './render/view';
 import { GameSession } from './sim/session';
-import type { LevelDef, TowerDef, Vec2 } from './sim/types';
+import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { towerAt } from './sim/world';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -34,6 +34,8 @@ interface Game {
 }
 /** The game on screen, or null while the map of levels is open. */
 let game: Game | null = null;
+/** What the map showed when it was last open in this visit. */
+let seen: readonly PlaceState[] | null = null;
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
@@ -46,10 +48,6 @@ function letGo(): void {
   picked = null;
 }
 
-function levelAfter(each: LevelDef): LevelDef | undefined {
-  return levels[levels.indexOf(each) + 1];
-}
-
 /** Leaves the map of levels, or the level on screen, for a new game. */
 function play(level: LevelDef): void {
   leaveGame();
@@ -58,7 +56,6 @@ function play(level: LevelDef): void {
   game = { level, session, view: new View(host, level) };
   document.documentElement.dataset.theme = level.theme;
   hud.showLevel(level, takePictures(session.world));
-  hud.hasNextLevel = levelAfter(level) !== undefined;
   hud.visible = true;
 }
 
@@ -82,8 +79,21 @@ function openMenu(): void {
   hud.visible = false;
   document.documentElement.dataset.theme = jungle.theme;
   const states = jungle.places.map(({ level }) => progress.stateOf(levels, level));
-  menu.open(states);
-  regionView.show(states);
+  const news = seen && newsSince(seen, states);
+  seen = states;
+  if (!news) {
+    menu.open(states);
+    menu.focusNext();
+    regionView.show(states);
+    return;
+  }
+  // The new place keeps its lock until its clouds part.
+  menu.open(states.map((state, i) => (i === news.opens ? 'locked' : state)));
+  regionView.unlock(states, news, () => {
+    menu.show(states);
+    menu.focusNext();
+    if (states.every((state) => state === 'won')) menu.say('You won every level on this map!');
+  });
 }
 
 // The keyboard also reaches these while the map of levels is open.
@@ -124,10 +134,6 @@ const hud = new Hud({
     selected = null;
   },
   onRestart: restart,
-  onNextLevel: () => {
-    const next = game && levelAfter(game.level);
-    if (next) play(next);
-  },
   onMap: openMenu,
 });
 const menu = new Menu(jungle, play);
@@ -162,6 +168,19 @@ const controls = new Controls(host, {
 });
 
 openMenu();
+
+// A click or a key skips a level opening. The click still counts, so it can start that level.
+getElement('menu', HTMLElement).addEventListener('pointerdown', () => regionView.skip(), true);
+window.addEventListener(
+  'keydown',
+  (event) => {
+    // A key still held from the win message does not count, and neither does one pressed in a game.
+    if (game || event.repeat || !regionView.skip()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  true,
+);
 
 let lastTime = performance.now();
 

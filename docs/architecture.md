@@ -175,6 +175,10 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
 
+When the map opens, `newsSince` compares it with what it showed last in this visit. If a level was won, `main.ts` calls
+`RegionView.unlock` instead of `show`. The times of the animation are in `src/render/unlock.ts`, and `Trail.unlock`
+draws one moment of it. The menu keeps the new level locked until `RegionView` says that the player can go on.
+
 ## Coordinates
 
 The simulation uses grid positions, with tile centres on whole numbers. In the scene, grid `x` is

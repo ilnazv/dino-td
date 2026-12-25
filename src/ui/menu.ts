@@ -31,13 +31,22 @@ export class Menu {
     );
   }
 
-  /** Opens the map, ready to start the next level with Enter. */
+  /** Opens the map. */
   open(states: readonly PlaceState[]): void {
-    this.states = states;
     this.say('');
-    for (const [i, place] of this.places.entries()) this.showState(place, i);
+    this.show(states);
     this.root.hidden = false;
-    const next = this.places[states.indexOf('next')] ?? this.places[0];
+  }
+
+  /** Shows how far the player is with each level. */
+  show(states: readonly PlaceState[]): void {
+    this.states = states;
+    for (const [i, place] of this.places.entries()) this.showState(place, i);
+  }
+
+  /** Makes Enter start the next level. */
+  focusNext(): void {
+    const next = this.places[this.states.indexOf('next')] ?? this.places[0];
     next?.focus();
   }
 
@@ -86,7 +95,8 @@ export class Menu {
     return `Win ${this.region.places[i - 1]?.level.name} to unlock this level.`;
   }
 
-  private say(text: string): void {
+  /** Shows a line of text at the bottom, or nothing. */
+  say(text: string): void {
     this.hint.textContent = text;
     this.hint.hidden = text === '';
   }

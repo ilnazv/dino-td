@@ -5,6 +5,7 @@ import { groundAt } from './screen';
 import { createStage, GAME_CAMERA_OFFSET, hasGraphicsCard, resizeRenderer } from './stage';
 import { themeLook } from './themes';
 import { createTrail, type Trail } from './themes/jungle/trail';
+import { FLAG_SECONDS, OPEN_SECONDS, UNLOCK_SECONDS, unlockStage } from './unlock';
 
 /** Tiles on the screen that always fit in the window. */
 const VIEW = { width: 21.5, height: 11.6 } as const;
@@ -13,6 +14,15 @@ const SHADOWS = { id: 'region', width: 19, height: 19, path: [] } as const;
 
 /** Where the places are on the page, and how many pixels a tile is wide. */
 export type OnLayout = (places: readonly PagePoint[], tile: number) => void;
+
+/** A level that was just won, which is being shown. */
+interface Unlocking {
+  readonly won: number;
+  readonly opens: number | null;
+  seconds: number;
+  /** Called once, when the next level can be played. */
+  onOpen: (() => void) | null;
+}
 
 /** Draws the map of levels. */
 export class RegionView {
@@ -25,6 +35,7 @@ export class RegionView {
   private readonly trail: Trail;
   /** Seconds that flags have waved and smoke has risen. */
   private clock = 0;
+  private unlocking: Unlocking | null = null;
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(
@@ -51,19 +62,63 @@ export class RegionView {
 
   /** Shows how far the player is, in the order of the places. */
   show(states: readonly PlaceState[]): void {
+    this.unlocking = null;
     this.trail.show(states);
     this.fit();
   }
 
   /**
+   * Shows how a place was won and how it opens another, if it does. `states` is how things are afterwards.
+   * Players who asked for less motion see that at once. `onOpen` is called when the player can go on.
+   */
+  unlock(
+    states: readonly PlaceState[],
+    { won, opens }: { readonly won: number; readonly opens: number | null },
+    onOpen: () => void,
+  ): void {
+    this.show(states);
+    if (this.calm.matches) {
+      onOpen();
+      return;
+    }
+    this.unlocking = { won, opens, seconds: 0, onOpen };
+    this.trail.unlock(won, opens, unlockStage(0));
+    this.fit();
+  }
+
+  /** Goes straight to the end of what is being shown. Returns whether there was anything to skip. */
+  skip(): boolean {
+    if (!this.unlocking) return false;
+    this.play(this.unlocking, UNLOCK_SECONDS);
+    this.renderer.render(this.scene, this.camera);
+    return true;
+  }
+
+  /**
    * Lets a little time pass. Without a graphics card a picture takes long to draw, so there the map stands
-   * still, as it does for players who asked for less motion.
+   * still unless a level opens, as it does for players who asked for less motion.
    */
   move(seconds: number): void {
-    if (this.calm.matches || !hasGraphicsCard()) return;
-    this.clock += seconds;
-    this.trail.move(this.clock);
-    this.renderer.render(this.scene, this.camera);
+    const { unlocking } = this;
+    if (unlocking) this.play(unlocking, seconds);
+    const lively = !this.calm.matches && hasGraphicsCard();
+    if (lively) {
+      this.clock += seconds;
+      this.trail.move(this.clock);
+    }
+    if (lively || unlocking) this.renderer.render(this.scene, this.camera);
+  }
+
+  private play(unlocking: Unlocking, seconds: number): void {
+    const { won, opens, onOpen } = unlocking;
+    unlocking.seconds += seconds;
+    this.trail.unlock(won, opens, unlockStage(unlocking.seconds));
+    const [open, end] =
+      opens === null ? [FLAG_SECONDS, FLAG_SECONDS] : [OPEN_SECONDS, UNLOCK_SECONDS];
+    if (unlocking.seconds >= end) this.unlocking = null;
+    if (unlocking.seconds < open || !onOpen) return;
+    unlocking.onOpen = null;
+    onOpen();
   }
 
   /** Fits the picture to the window, draws it, and tells where the places are. */

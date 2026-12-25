@@ -1,10 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-test('winning a level unlocks the next one, and Enter goes on to the next one', async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+/** Opens a game with two short levels, in which time only runs when the test says so. */
+async function openTwoLevels(page: Page): Promise<void> {
   // Run time forward instead of watching the dino walk, drawing only five times per game second.
   await page.clock.install();
   await page.addInitScript(() => {
@@ -27,12 +24,28 @@ test('winning a level unlocks the next one, and Enter goes on to the next one', 
     expect(body).not.toBe(source);
     await route.fulfill({ response, body });
   });
+  await page.goto('/');
+}
+
+/** Wins the first level and goes back to the map. */
+async function winFirstOfTwo(page: Page): Promise<void> {
+  await openTwoLevels(page);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#towers button')).toHaveCount(3);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(20_000);
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+test('winning a level opens the next one on the map, once', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await openTwoLevels(page);
   const first = page.getByRole('button', { name: /1\. Valley/ });
   const second = page.getByRole('button', { name: /2\. Second/ });
   const towers = page.locator('#towers button');
-  const nextLevel = page.getByRole('button', { name: 'Next level' });
+  const goOn = page.getByRole('button', { name: 'Continue' });
 
-  await page.goto('/');
   await expect(first).toHaveAccessibleName('1. Valley, play next');
   await expect(second).toHaveAccessibleName('2. Second, locked');
   await page.keyboard.press('Enter');
@@ -40,8 +53,14 @@ test('winning a level unlocks the next one, and Enter goes on to the next one', 
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
-  await expect(nextLevel).toBeVisible();
-  await page.getByRole('button', { name: 'Level map' }).click();
+  await goOn.click();
+  // It stays locked until its clouds part.
+  await expect(first).toHaveAccessibleName('1. Valley, won');
+  await expect(second).toHaveAccessibleName('2. Second, locked');
+  await page.clock.runFor(1_000);
+  await expect(second).toHaveAccessibleName('2. Second, locked');
+  await page.clock.runFor(10_000);
+  await expect(second).toHaveAccessibleName('2. Second, play next');
   await expect(second).toBeFocused();
 
   // Remembered on the next visit.
@@ -61,19 +80,39 @@ test('winning a level unlocks the next one, and Enter goes on to the next one', 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'jungle');
   await expect(page.locator('#game canvas')).toHaveCount(1);
 
-  // The win message leads straight to the next level, but not on from the last one.
+  // Winning it again opens nothing, so the map is ready at once.
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
-  await nextLevel.click();
-  await expect(page.locator('#result')).toBeHidden();
-  await expect(page.locator('#wave')).toHaveText('0 / 1');
-  await expect(towers).toHaveCount(1);
-  await expect(towers).toHaveAccessibleName('1: Catapult (100)');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
+  await goOn.click();
+  await expect(second).toBeFocused();
+
+  // After the last level, a key skips to the end.
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the second!');
-  await expect(nextLevel).toBeHidden();
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+  await goOn.click();
+  const hint = page.locator('#place-hint');
+  await expect(hint).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(hint).toHaveText('You won every level on this map!');
+  await expect(second).toHaveAccessibleName('2. Second, won');
+  await expect(page.locator('#hud')).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('with less motion, the next level is open at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await winFirstOfTwo(page);
+  await expect(page.getByRole('button', { name: /2\. Second/ })).toBeFocused();
+});
+
+test('a click on the opening level skips to its game', async ({ page }) => {
+  await winFirstOfTwo(page);
+  const second = page.getByRole('button', { name: /2\. Second/ });
+  await expect(second).toHaveAccessibleName('2. Second, locked');
+  // It counts as disabled, so Playwright would wait for it.
+  await second.click({ force: true });
+  await expect(page.locator('#towers button')).toHaveCount(1);
 });

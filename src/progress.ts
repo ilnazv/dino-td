@@ -55,3 +55,16 @@ export class Progress {
     }
   }
 }
+
+/** The place that was won since the map was last seen, and the one that this opened, by their positions. */
+export interface News {
+  readonly won: number;
+  readonly opens: number | null;
+}
+
+export function newsSince(before: readonly PlaceState[], now: readonly PlaceState[]): News | null {
+  const won = now.findIndex((state, i) => state === 'won' && before[i] !== 'won');
+  if (won < 0) return null;
+  const opens = now.findIndex((state, i) => state !== 'locked' && before[i] === 'locked');
+  return { won, opens: opens < 0 ? null : opens };
+}

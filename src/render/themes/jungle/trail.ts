@@ -11,7 +11,8 @@ import {
 import type { PlaceState, RegionDef } from '../../../sim/types';
 import { Blocks } from '../../blocks';
 import { smooth } from '../../noise';
-import { Clouds, createFlag, Smoke } from '../../placeMarks';
+import { Clouds, Flag, Smoke } from '../../placeMarks';
+import type { UnlockStage } from '../../unlock';
 import type { DirtRoad } from './dirtRoad';
 import type { Area } from './jungleLayout';
 import { createHome, createLandmark } from './landmarks';
@@ -39,6 +40,8 @@ export interface Trail {
   readonly model: Group;
   /** Shows how far the player is, in the order of the places. */
   show(states: readonly PlaceState[]): void;
+  /** Shows a moment of a place being won, and of the place it opens, if any. Call after `show`. */
+  unlock(won: number, opens: number | null, stage: UnlockStage): void;
   /** Moves flags, clouds and smoke to where they are after this many seconds. */
   move(seconds: number): void;
 }
@@ -60,34 +63,45 @@ export function createTrail(region: RegionDef): Trail {
   model.add(ground, ...strips, ...createForest(layout));
 
   const marks = layout.clearings.map((clearing, i) => {
-    const [flag, clouds] = [createFlag(), new Clouds(i + 1)];
+    const [flag, clouds] = [new Flag(), new Clouds(i + 1)];
     const landmark = createLandmark(region.places[i]?.level.id ?? '');
-    flag.position.copy(clearing).add(FLAG_AT);
+    flag.model.position.copy(clearing).add(FLAG_AT);
     landmark.position.copy(clearing).add(LANDMARK_AT);
     clouds.model.position.copy(clearing);
-    model.add(landmark, flag, clouds.model);
+    model.add(landmark, flag.model, clouds.model);
     return { landmark, flag, clouds };
   });
   const [home, smoke] = [createHome(), new Smoke()];
   home.position.copy(layout.home).add(LANDMARK_AT);
   smoke.model.position.copy(home.position).add(SMOKE_AT);
   model.add(home, smoke.model);
+  /** Six corners draw each piece of a strip. */
+  const showRoad = (i: number, share: number) =>
+    strips[i]?.geometry.setDrawRange(0, Math.round(share * STRIP_PIECES) * 6);
   return {
     model,
     show: (states) => {
       for (const [i, { landmark, flag, clouds }] of marks.entries()) {
         const state = states[i];
-        flag.visible = state === 'won';
-        landmark.visible = state !== 'locked';
-        clouds.model.visible = state === 'locked';
-        const strip = strips[i];
-        if (strip) strip.visible = state !== 'locked';
+        const share = state === 'locked' ? 0 : 1;
+        flag.raise(state === 'won' ? 1 : 0);
+        landmark.visible = share > 0;
+        clouds.part(share);
+        showRoad(i, share);
       }
+    },
+    unlock: (won, opens, stage) => {
+      marks[won]?.flag.raise(stage.flag);
+      const next = opens === null ? undefined : marks[opens];
+      if (opens === null || !next) return;
+      showRoad(opens, stage.road);
+      next.landmark.visible = stage.clouds > 0;
+      next.clouds.part(stage.clouds);
     },
     move: (seconds) => {
       smoke.move(seconds);
-      for (const [i, { flag, clouds }] of marks.entries()) {
-        flag.rotation.y = Math.sin(seconds * 2.6 + i * 1.7) * 0.2;
+      for (const { flag, clouds } of marks) {
+        flag.wave(seconds);
         clouds.move(seconds);
       }
     },
