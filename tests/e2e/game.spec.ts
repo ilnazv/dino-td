@@ -275,7 +275,7 @@ test('the upgrade tree compares upgrades and buys with the second click', async 
   const before = await picture();
   await boulder.hover();
   await expect(details).toContainText('Big boulder');
-  await expect(details).toContainText('Damage: 25 → 45');
+  await expect(details).toContainText('Damage: 25 → 42');
   await expect(details).toContainText('Range: 3.5 tiles');
   // The circle on the map.
   expect(await picture()).not.toEqual(before);
@@ -292,7 +292,7 @@ test('the upgrade tree compares upgrades and buys with the second click', async 
   await expect(panel).toBeVisible();
 
   // The second step of a branch can be looked at, but not bought yet.
-  await page.getByRole('button', { name: 'Twin rockslide for 110, later' }).click();
+  await page.getByRole('button', { name: 'Twin rockslide for 100, later' }).click();
   await expect(details).toContainText('Throwers: 1 → 2');
   await expect(details).toContainText('Needs Net of stones first.');
 
@@ -304,7 +304,7 @@ test('the upgrade tree compares upgrades and buys with the second click', async 
   await expect(details).toContainText('Hits within: 1.4 tiles');
   await expect(details).toContainText('Point at an upgrade to compare it.');
   await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 110' }),
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Net of stones, bought' })).toBeVisible();
   await page.getByRole('button', { name: 'Big boulder for 80, on a closed branch' }).click();
@@ -343,7 +343,7 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await expect(money).toHaveText('371');
   // Goes on from the next upgrade.
   await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 110' }),
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
   ).toBeFocused();
   // Enter bought the upgrade and did not start a wave.
   await expect(page.locator('#wave')).toHaveText('0 / 10');
@@ -353,15 +353,15 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await buildAndSelect(page, '2');
   await expect(money).toHaveText('393');
   for (const key of ['2', '2', '1', '1']) await page.keyboard.press(key);
-  await expect(money).toHaveText('208');
+  await expect(money).toHaveText('218');
   await page.keyboard.press('Escape');
   await buildAndSelect(page, '2', { x: 760, y: 360 });
   for (let i = 0; i < 2; i++) await page.keyboard.press('2');
-  await expect(money).toHaveText('33');
+  await expect(money).toHaveText('43');
   await page.keyboard.press('1');
-  await expect(details).toContainText('Needs 77 more money.');
+  await expect(details).toContainText('Needs 57 more money.');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('33');
+  await expect(money).toHaveText('43');
 });
 
 test('a tower at the end of its branch has nothing left to buy', async ({ page }) => {

@@ -29,8 +29,11 @@ export function withOnly(level: LevelDef, { tower, first }: Branch): LevelDef {
   return { ...level, towers };
 }
 
-/** How many times their health dinos get, step by step. */
-const TOUGHER = [1, 1.15, 1.3, 1.45, 1.6, 1.8, 2, 2.2, 2.5];
+/**
+ * How many times their health dinos get, step by step. The first steps are easier than the game, as one branch alone
+ * is too little for the last levels.
+ */
+const TOUGHER = [0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.2, 1.4, 1.6, 1.8, 2.1, 2.4, 2.8, 3.2];
 /** The expert may lose one step by bad luck. */
 const LOSSES = 2;
 

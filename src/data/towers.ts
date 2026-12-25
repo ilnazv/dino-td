@@ -8,7 +8,7 @@ const boneBallista = {
   range: 3.5,
   attack: {
     kind: 'direct',
-    damage: 70,
+    damage: 85,
     shotsPerSecond: 0.6,
     flightTime: 0.2,
     ignoresArmor: true,
@@ -21,12 +21,12 @@ const harpooner = {
   name: 'Harpooner',
   description:
     'Throws one heavy harpoon at a time, straight through armor. Good against triceratops.',
-  cost: 60,
+  cost: 50,
   range: 3,
   branch: { name: 'Harpoons', goodAgainst: ['triceratops'] },
   attack: {
     kind: 'direct',
-    damage: 30,
+    damage: 36,
     shotsPerSecond: 1,
     flightTime: 0.2,
     ignoresArmor: true,
@@ -40,7 +40,7 @@ const huntingParty = {
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 75,
   range: 2.5,
-  attack: { kind: 'direct', damage: 14, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 16, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
@@ -50,7 +50,7 @@ const huntingPair = {
   cost: 40,
   range: 2.5,
   branch: { name: 'Hunting party', goodAgainst: ['raptor', 'compy'] },
-  attack: { kind: 'direct', damage: 12, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
+  attack: { kind: 'direct', damage: 13, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
@@ -104,7 +104,7 @@ const quakeTrebuchet = {
   range: 4.5,
   attack: {
     kind: 'lobbed',
-    damage: 75,
+    damage: 80,
     shotsPerSecond: 0.42,
     splashRadius: 1.6,
     flightTime: 0.6,
@@ -119,7 +119,7 @@ const bigBoulder = {
   cost: 80,
   range: 3.5,
   branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
-  attack: { kind: 'lobbed', damage: 45, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
+  attack: { kind: 'lobbed', damage: 42, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
 
@@ -127,11 +127,11 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms throw nets at two places, one at the front and one further back.',
-  cost: 110,
+  cost: 100,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 32,
+    damage: 35,
     shotsPerSecond: 0.6,
     splashRadius: 1.5,
     flightTime: 0.5,
@@ -146,7 +146,7 @@ const stoneNet = {
   cost: 75,
   range: 3.5,
   branch: { name: 'Stone rain', goodAgainst: ['compy'] },
-  attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.55, splashRadius: 1.4, flightTime: 0.5 },
+  attack: { kind: 'lobbed', damage: 28, shotsPerSecond: 0.55, splashRadius: 1.4, flightTime: 0.5 },
   upgrades: [rockslide],
 } as const satisfies TowerDef;
 
@@ -154,15 +154,15 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 120,
+  cost: 110,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 25,
+    damage: 26,
     shotsPerSecond: 0.5,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 50, radius: 1.3, seconds: 4, chases: 2.6 },
+    swarm: { sting: 10, harmPerSecond: 60, radius: 1.3, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
@@ -170,16 +170,16 @@ const hornetNest = {
   id: 'hornetNest',
   name: 'Hornet nest',
   description: 'Its hornets sting whoever runs through them. Armor stops most stings.',
-  cost: 75,
+  cost: 60,
   range: 3.5,
   branch: { name: 'Hornets', goodAgainst: ['raptor'] },
   attack: {
     kind: 'lobbed',
-    damage: 14,
+    damage: 17,
     shotsPerSecond: 0.5,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 32, radius: 1.2, seconds: 3 },
+    swarm: { sting: 10, harmPerSecond: 40, radius: 1.2, seconds: 3 },
   },
   upgrades: [queensPalm],
 } as const satisfies TowerDef;
@@ -202,7 +202,7 @@ const tarIdol = {
   range: 2.7,
   attack: {
     kind: 'slow',
-    slowPercent: 60,
+    slowPercent: 52,
     lingers: 1,
     holds: { seconds: 1, everySeconds: 4, delay: 0.8 },
   },
@@ -215,7 +215,7 @@ const tarPool = {
   cost: 55,
   range: 2.4,
   branch: { name: 'Deep tar', goodAgainst: ['raptor'] },
-  attack: { kind: 'slow', slowPercent: 55, lingers: 1 },
+  attack: { kind: 'slow', slowPercent: 50, lingers: 1 },
   upgrades: [tarIdol],
 } as const satisfies TowerDef;
 
@@ -223,9 +223,9 @@ const volcano = {
   id: 'volcano',
   name: 'Volcano',
   description: 'Lava wells up all around it, and burns every dino there even through armor.',
-  cost: 120,
+  cost: 130,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, burns: 11 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 14 },
 } as const satisfies TowerDef;
 
 const boilingLava = {
@@ -235,7 +235,7 @@ const boilingLava = {
   cost: 65,
   range: 2,
   branch: { name: 'Lava', goodAgainst: ['compy'] },
-  attack: { kind: 'slow', slowPercent: 40, burns: 7 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 9 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
 

@@ -56,7 +56,7 @@ const horseshoeWaves: readonly WaveDef[] = [
   [tanks(1), compys(22, 6)],
   [compys(24), compys(24, 5), pack(9, 8)],
   [tanks(4), pack(9, 6)],
-  [herd(9), compys(26, 3), compys(19, 9), raptors(12, 12)],
+  [herd(11), compys(26, 3), compys(19, 9), raptors(15, 12)],
 ];
 
 const switchbackWaves: readonly WaveDef[] = [
@@ -69,7 +69,7 @@ const switchbackWaves: readonly WaveDef[] = [
   [tanks(1), compys(20, 6)],
   [compys(32), compys(24, 4), raptors(6, 8), tanks(1, 10)],
   [tanks(6), raptors(6, 5)],
-  [herd(14), compys(23, 3), compys(22, 9), raptors(18, 12)],
+  [herd(19), compys(23, 3), compys(22, 9), raptors(22, 12)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -185,7 +185,7 @@ export const switchbackLevel: LevelDef = {
   id: 'switchback',
   name: 'Switchback',
   map: switchback,
-  startingMoney: 475,
+  startingMoney: 480,
   waves: paying({ compy: 1, raptor: 4, triceratops: 4 }, switchbackWaves),
 };
 
@@ -194,10 +194,10 @@ export const crossingLevel: LevelDef = {
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
-  startingMoney: 300,
+  startingMoney: 325,
   waves: paying(
     { compy: 1, raptor: 3, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1.2, 1.5, 2, 2.3, 2.4, 2.4], crossingWaves),
+    tougher([1, 1, 1, 1, 1.2, 1.5, 2, 2.2, 2.3, 2.4], crossingWaves),
   ),
 };
 
@@ -209,7 +209,7 @@ export const spiralLevel: LevelDef = {
   startingMoney: 300,
   waves: paying(
     { compy: 1, raptor: 3, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1, 1.1, 1.3, 1.5, 1.7, 1.8], spiralWaves),
+    tougher([1, 1, 1, 1, 1, 1.1, 1.3, 1.5, 1.8, 1.9], spiralWaves),
   ),
 };
 

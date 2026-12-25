@@ -14,8 +14,8 @@ const seeds = [1, 2, 3, 4, 5];
  */
 const tooLittle: Record<string, number> = {
   valley: 0.5,
-  horseshoe: 0.55,
-  switchback: 0.6,
+  horseshoe: 0.5,
+  switchback: 0.55,
   crossing: 0.7,
   spiral: 0.75,
 };

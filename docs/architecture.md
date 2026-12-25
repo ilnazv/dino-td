@@ -398,8 +398,8 @@ spending only a share of the money earned, from 50% up. The report gives the sma
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
 
 `npm run balance -- branches` compares the branches of each tower instead, which takes some minutes. An expert plays
-every level several times, and may only upgrade one tower, along one branch. Dinos get more health step by step until
-the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
+every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health
+and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one there (`branches.ts`). Fixed plans
 cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers.
 

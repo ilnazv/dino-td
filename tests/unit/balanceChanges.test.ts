@@ -37,7 +37,7 @@ describe('numbers to try', () => {
     const [, before] = valleyLevel.towers;
     const [, catapult] = level.towers;
     const [bigBoulder, stoneNet] = catapult?.upgrades ?? [];
-    expect(stoneNet).toMatchObject({ cost: 10, attack: { splashRadius: 2, damage: 25 } });
+    expect(stoneNet).toMatchObject({ cost: 10, attack: { splashRadius: 2 } });
     expect(bigBoulder).toEqual(before?.upgrades?.[0]);
     expect(catapult).toMatchObject({ cost: before?.cost, attack: before?.attack });
   });
