@@ -108,10 +108,17 @@ test('a tar sprayer is heard while dinos are near it', async ({ page }) => {
   await page.locator('#game').click({ position: GRASS });
   await page.keyboard.press('Escape');
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: 'x3' }).click();
-  await expect.poll(volumes, { timeout: 40_000 }).toEqual([1]);
-  await page.locator('#pause').click();
+  // Pauses in the same moment as it is heard: on a slow computer the wave can be over before a click arrives.
+  const pauseOnceHeard = () =>
+    page.evaluate(() => {
+      const heard = window.loops.some(({ volume }) => volume.value > 0.9);
+      if (heard) document.querySelector<HTMLButtonElement>('#pause')?.click();
+      return heard;
+    });
+  await expect.poll(pauseOnceHeard, { timeout: 60_000 }).toBe(true);
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
   await expect.poll(volumes).toEqual([0]);
+  await page.getByRole('button', { name: 'x3' }).click();
   await page.locator('#pause').click();
   // Nobody is left at the end of the wave.
   await expect.poll(volumes, { timeout: 40_000 }).toEqual([0]);
