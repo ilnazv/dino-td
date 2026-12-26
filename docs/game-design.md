@@ -287,8 +287,8 @@ better.
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
   that every level is won.
 - The browser remembers which levels are won. A game that is being played is not saved.
-- During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, and
-  Level map asks first, as progress in a level is not saved. The game is paused meanwhile.
+- During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
+  they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
 
 ## Sound

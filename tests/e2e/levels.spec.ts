@@ -123,6 +123,20 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test('once a game is over, it is restarted without a question', async ({ page }) => {
+  await openTwoLevels(page);
+  await page.keyboard.press('Enter');
+  await waitForGame(page);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(20_000);
+  await expect(page.locator('#result')).toContainText('You held the valley!');
+  await page.locator('#restart-level').click();
+  await page.clock.runFor(400);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('#result')).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText(/^0 /);
+});
+
 test('with less motion, the next level is open at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await winFirstOfTwo(page);

@@ -45,6 +45,17 @@ export interface HudHandlers extends TowerPanelHandlers {
   onMap(): void;
 }
 
+/** What gives up the game that is being played, so the player is asked first. */
+type GiveUp = 'restart' | 'leave';
+
+const QUESTIONS: Record<
+  GiveUp,
+  { readonly title: string; readonly yes: string; readonly no: string }
+> = {
+  restart: { title: 'Restart the level?', yes: 'Restart', no: 'Cancel' },
+  leave: { title: 'Leave the level?', yes: 'Leave', no: 'Stay' },
+};
+
 /** The HTML overlay that shows game status. */
 export class Hud {
   private readonly root = getElement('hud', HTMLDivElement);
@@ -68,9 +79,11 @@ export class Hud {
   private readonly pauseMenu = getElement('pause-menu', HTMLDialogElement);
   private readonly pauseTitle = getElement('pause-title', HTMLHeadingElement);
   private readonly pauseChoices = getElement('pause-choices', HTMLDivElement);
-  private readonly leaveQuestion = getElement('leave-question', HTMLDivElement);
-  /** Where the player asked for the level map: that is where staying leads back to. */
-  private leavingFrom: 'game' | 'menu' | null = null;
+  private readonly question = getElement('pause-question', HTMLDivElement);
+  private readonly yes = getElement('give-up', HTMLButtonElement);
+  private readonly no = getElement('keep-playing', HTMLButtonElement);
+  /** What the player is being asked about, and where they chose it: that is where refusing leads back to. */
+  private asked: { readonly what: GiveUp; readonly from: 'game' | 'menu' } | null = null;
   /** What the player got for a first win. */
   private readonly unlocked = new BranchCard('unlocked', 'Unlocked:');
   /** What the level is about, until its first wave. */
@@ -97,12 +110,16 @@ export class Hud {
       blurAfterMouse(this.pause, event);
     });
     getElement('resume', HTMLButtonElement).addEventListener('click', handlers.onTogglePause);
-    getElement('pause-restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
-    getElement('pause-map', HTMLButtonElement).addEventListener('click', () => {
-      this.askToLeave('menu');
+    getElement('pause-restart', HTMLButtonElement).addEventListener('click', () => {
+      this.ask({ what: 'restart', from: 'menu' });
     });
-    getElement('leave', HTMLButtonElement).addEventListener('click', handlers.onMap);
-    getElement('stay', HTMLButtonElement).addEventListener('click', () => this.goBack());
+    getElement('pause-map', HTMLButtonElement).addEventListener('click', () => {
+      this.ask({ what: 'leave', from: 'menu' });
+    });
+    this.yes.addEventListener('click', () => {
+      if (this.asked) this.giveUp(this.asked.what);
+    });
+    this.no.addEventListener('click', () => this.goBack());
     this.pauseMenu.addEventListener('cancel', (event) => {
       // It closes once the game goes on.
       event.preventDefault();
@@ -141,21 +158,15 @@ export class Hud {
     setIcon(restartLevel, 'restart');
     setName(restartLevel, 'Restart');
     restartLevel.addEventListener('click', (event) => {
-      handlers.onRestart();
       blurAfterMouse(restartLevel, event);
+      this.askInGame('restart');
     });
     const map = getElement('to-map', HTMLButtonElement);
     setIcon(map, 'home');
     setName(map, 'Level map');
     map.addEventListener('click', (event) => {
       blurAfterMouse(map, event);
-      // Once the game is over there is nothing to lose.
-      if (!this.result.hidden) {
-        handlers.onMap();
-        return;
-      }
-      this.askToLeave('game');
-      handlers.onTogglePause();
+      this.askInGame('leave');
     });
   }
 
@@ -164,26 +175,47 @@ export class Hud {
     if (!visible) this.closePauseMenu();
   }
 
+  private giveUp(what: GiveUp): void {
+    if (what === 'restart') this.handlers.onRestart();
+    else this.handlers.onMap();
+  }
+
   /** Asks in the pause menu, as the game must not go on meanwhile. */
-  private askToLeave(from: 'game' | 'menu' | null): void {
-    this.leavingFrom = from;
-    this.pauseTitle.textContent = from ? 'Leave the level?' : 'Paused';
-    this.pauseChoices.hidden = from !== null;
-    this.leaveQuestion.hidden = from === null;
+  private askInGame(what: GiveUp): void {
+    // Once the game is over there is nothing to lose.
+    if (!this.result.hidden) {
+      this.giveUp(what);
+      return;
+    }
+    this.ask({ what, from: 'game' });
+    this.handlers.onTogglePause();
+  }
+
+  /** Shows a question in the pause menu, or its choices again. */
+  private ask(asked: Hud['asked']): void {
+    this.asked = asked;
+    const question = asked && QUESTIONS[asked.what];
+    this.pauseTitle.textContent = question?.title ?? 'Paused';
+    this.pauseChoices.hidden = question !== null;
+    this.question.hidden = question === null;
+    if (question) {
+      this.yes.textContent = question.yes;
+      this.no.textContent = question.no;
+    }
     // The button that was clicked may be gone.
     if (this.pauseMenu.open) this.pauseMenu.focus();
   }
 
   /** One step back: from the question to the menu it was asked in, or else to the game. */
   private goBack(): void {
-    if (this.leavingFrom === 'menu') this.askToLeave(null);
+    if (this.asked?.from === 'menu') this.ask(null);
     else this.handlers.onTogglePause();
   }
 
   private closePauseMenu(): void {
     if (!this.pauseMenu.open) return;
     this.pauseMenu.close();
-    this.askToLeave(null);
+    this.ask(null);
   }
 
   /** Offers the towers of this level instead of any before. */

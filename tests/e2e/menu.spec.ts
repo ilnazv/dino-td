@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, leaveGame, startGame, waitForGame } from './helpers/game';
+import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
 import { expectRoomForPlaces } from './helpers/map';
 
 const place = (page: Page, name: string) =>
@@ -118,7 +118,7 @@ test('a running game can be restarted or left for the map', async ({ page }) => 
   };
 
   await playAWhile();
-  await page.getByRole('button', { name: 'Restart' }).click();
+  await restartGame(page);
   await expect(money).toHaveText('240');
   await expect(wave).toHaveText('0 / 10');
 
