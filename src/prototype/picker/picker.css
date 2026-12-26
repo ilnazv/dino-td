@@ -1,0 +1,424 @@
+/* The pickers replace the panel that the game shows for a selected tower. */
+#tower-panel,
+[data-picker="tree"].tower-selected #tower-bar {
+  display: none !important;
+}
+
+.picker,
+.upgrade-card {
+  position: fixed;
+  z-index: 2;
+}
+
+.picker[hidden],
+.upgrade-card[hidden] {
+  display: none;
+}
+
+.picker .panel,
+.upgrade-card {
+  pointer-events: auto;
+}
+
+.picker .icon,
+.upgrade-card .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.picker .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.picker .poor .price {
+  color: #ff9d8c;
+}
+
+.picker .poor .picture {
+  filter: grayscale(0.8) brightness(0.8);
+}
+
+.picker .upgrade.shown {
+  filter: brightness(1.15);
+}
+
+#hud .picker .upgrade[aria-pressed="true"] {
+  outline: 3px solid var(--title);
+}
+
+.picker kbd {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+}
+
+.pips i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+}
+
+.pips i.on {
+  background: var(--title);
+}
+
+.against {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.against img {
+  width: 30px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* What is known about one upgrade. */
+.upgrade-card {
+  box-sizing: border-box;
+  width: 270px;
+  padding: 12px 14px;
+  background: rgb(20 28 23 / 95%);
+  font-size: 14px;
+}
+
+.upgrade-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.upgrade-card strong,
+.now strong {
+  color: var(--title);
+  font-size: 16px;
+}
+
+.upgrade-card p {
+  margin: 4px 0;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 1px 16px;
+  margin: 8px 0 4px;
+}
+
+.numbers dt {
+  color: #c4ccbf;
+}
+
+.numbers dd {
+  margin: 0;
+  color: #c4ccbf;
+  text-align: right;
+}
+
+.numbers .changed {
+  color: #f4f1e6;
+}
+
+.better {
+  color: #8fe08a;
+}
+
+.worse {
+  color: #ff9d8c;
+}
+
+.upgrade-card .good {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.upgrade-card .hint {
+  color: #c4ccbf;
+  font-size: 13px;
+}
+
+.upgrade-card .buy {
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.now > div {
+  flex: 1;
+}
+
+.now .picture {
+  width: 48px;
+  height: 48px;
+}
+
+.picker .sell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.full {
+  margin: 8px 0 2px;
+  color: var(--title);
+}
+
+/* A. A panel under the numbers of the game. */
+.picker.panel {
+  top: 76px;
+  left: 16px;
+  width: 290px;
+  padding: 0;
+  background: none;
+}
+
+.picker.panel > .panel {
+  padding: 10px 12px;
+}
+
+.picker.panel h3 {
+  margin: 8px 0 6px;
+  font-size: 14px;
+}
+
+.picker .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 9px;
+  padding: 5px 10px;
+  text-align: left;
+}
+
+.picker .row .picture {
+  width: 50px;
+  height: 50px;
+}
+
+.picker .names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+/* B. Buttons in a ring around the tower. */
+.picker.ring {
+  width: 0;
+  height: 0;
+}
+
+.picker .round {
+  position: absolute;
+  left: calc(cos(var(--angle)) * var(--reach) - 36px);
+  top: calc(sin(var(--angle)) * var(--reach) - 36px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 72px;
+  height: 72px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  animation: open 0.16s ease-out;
+}
+
+.picker .round .picture {
+  width: 46px;
+  height: 44px;
+}
+
+.picker .round kbd {
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 20px;
+  border-radius: 50%;
+  background: rgb(20 28 23 / 95%);
+  line-height: 20px;
+}
+
+.picker .round.sell {
+  left: -28px;
+  top: calc(var(--reach) - 28px);
+  width: 56px;
+  height: 56px;
+  font-size: 14px;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translate(
+        calc(cos(var(--angle)) * var(--reach) * -0.6),
+        calc(sin(var(--angle)) * var(--reach) * -0.6)
+      )
+      scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker .round {
+    animation: none;
+  }
+}
+
+/* C. All paths in a row at the bottom. */
+.picker.tree {
+  bottom: 16px;
+  left: 16px;
+  max-width: calc(100vw - 32px);
+}
+
+.tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.tree-row .now {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 116px;
+  text-align: center;
+}
+
+.tree-row .now > div {
+  flex: none;
+}
+
+.tree-row .now strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.tree-row .now .pips {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.lane {
+  padding: 5px 8px 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.lane.closed {
+  opacity: 0.4;
+}
+
+.lane-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+}
+
+.arrow {
+  width: 12px;
+  height: 3px;
+  background: rgb(255 255 255 / 40%);
+}
+
+.picker .node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 8px 5px;
+}
+
+.picker .node .picture {
+  width: 54px;
+  height: 54px;
+}
+
+.picker .node kbd {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+}
+
+.picker .node.later {
+  opacity: 0.6;
+}
+
+.picker .node.owned {
+  box-shadow: inset 0 0 0 2px var(--title);
+}
+
+/* The switches of this page, which are not part of the game. */
+#lab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  width: 340px;
+  padding: 10px 14px;
+  border: 2px dashed rgb(255 255 255 / 45%);
+  border-radius: 8px;
+  background: rgb(24 28 40 / 92%);
+  font-size: 13px;
+}
+
+#lab p {
+  margin: 6px 0;
+}
+
+#lab .keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+
+#lab button {
+  min-width: 0;
+  padding: 4px 9px;
+}
+
+#lab button[aria-pressed="true"] {
+  outline: 3px solid #fff;
+}
+
+@media (max-width: 1100px) {
+  [data-picker="tree"].tower-selected #lab {
+    bottom: 176px;
+  }
+}

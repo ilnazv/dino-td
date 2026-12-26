@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="jungle">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose the upgrade picker</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/prototype/picker/picker.css" />
+  </head>
+  <body>
+    <section id="game" aria-label="Game map"></section>
+    <div id="hud" hidden>
+      <div id="top">
+        <div id="top-left">
+          <div class="panel" id="stats">
+            <span>Lives: <output id="lives"></output></span>
+            <span>Money: <output id="money"></output></span>
+            <span>Wave: <output id="wave"></output></span>
+            <span>Tile: <output id="selected"></output></span>
+            <button type="button" id="start-wave"></button>
+            <button type="button" id="pause"></button>
+            <fieldset id="speeds" aria-label="Game speed"></fieldset>
+          </div>
+          <div class="panel" id="tower-panel" hidden>
+            <div class="tower-card" id="built-tower"></div>
+            <button type="button" id="sell"></button>
+          </div>
+          <div class="panel" id="obstacle-panel" hidden>
+            <output id="obstacle-name"></output>
+            <span>Blocks building</span>
+          </div>
+        </div>
+        <div id="top-right">
+          <div class="panel" id="game-actions">
+            <button type="button" id="restart-level"></button>
+            <button type="button" id="main-menu"></button>
+          </div>
+          <section class="panel" id="announcement" role="status" hidden>
+            <h2>Next: wave <output id="announcement-wave"></output></h2>
+            <table>
+              <thead>
+                <tr id="announcement-columns"></tr>
+              </thead>
+              <tbody id="announcement-dinos"></tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+      <div class="panel" id="result" role="status" hidden>
+        <p id="result-text"></p>
+        <button type="button" id="next-level" hidden>Next level</button>
+        <button type="button" id="restart">Play again</button>
+      </div>
+      <div id="tower-bar">
+        <div class="panel tower-card" id="offered-tower" role="tooltip" hidden></div>
+        <div class="panel" id="towers"></div>
+      </div>
+    </div>
+    <aside id="lab" aria-label="Prototype">
+      <fieldset class="keys" id="kinds" aria-label="Picker"></fieldset>
+      <p id="about" role="status"></p>
+      <fieldset class="keys" id="amounts" aria-label="Money"></fieldset>
+      <p>Click a tower · 1–3: choose, again: buy · Esc: let go · Enter: start wave</p>
+    </aside>
+    <script type="module" src="/src/prototype/picker/page.ts"></script>
+  </body>
+</html>
