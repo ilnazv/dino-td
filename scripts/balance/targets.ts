@@ -26,9 +26,9 @@ export function judge(won: number, target: number): 'too hard' | 'on target' | '
  * It rises, so later levels are harder, and keeps players from having far more money than they need.
  */
 export const tooLittle: Readonly<Record<string, number>> = {
-  valley: 0.4,
-  horseshoe: 0.4,
-  switchback: 0.5,
+  valley: 0.25,
+  horseshoe: 0.3,
+  switchback: 0.4,
   crossing: 0.7,
   spiral: 0.75,
 };

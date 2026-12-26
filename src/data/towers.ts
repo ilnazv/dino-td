@@ -4,7 +4,7 @@ const boneBallista = {
   id: 'boneBallista',
   name: 'Bone ballista',
   description: 'A crossbow of tusks. Its harpoon flies on and hits up to three dinos in a line.',
-  cost: 300,
+  cost: 225,
   range: 3.5,
   attack: {
     kind: 'direct',
@@ -38,7 +38,7 @@ const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
-  cost: 300,
+  cost: 225,
   range: 2.5,
   attack: { kind: 'direct', damage: 16, shotsPerSecond: 2.2, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
@@ -58,7 +58,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 330,
+  cost: 250,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -90,7 +90,7 @@ export const spearThrower = {
   id: 'spear',
   name: 'Spear thrower',
   description: 'Throws fast and never misses. Good against raptors, weak against armor.',
-  cost: 30,
+  cost: 25,
   range: 2.5,
   attack: { kind: 'direct', damage: 11, shotsPerSecond: 2, flightTime: 0.15 },
   upgrades: [harpooner, huntingPair, poisonSpears],
@@ -100,7 +100,7 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 440,
+  cost: 330,
   range: 4.5,
   attack: {
     kind: 'lobbed',
@@ -127,7 +127,7 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms throw nets at two places, one at the front and one further back.',
-  cost: 420,
+  cost: 315,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -154,7 +154,7 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 500,
+  cost: 375,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -188,7 +188,7 @@ export const catapult = {
   id: 'catapult',
   name: 'Catapult',
   description: 'Its stones hit whole groups, even armored ones, but fast dinos outrun them.',
-  cost: 50,
+  cost: 40,
   range: 3.5,
   attack: { kind: 'lobbed', damage: 25, shotsPerSecond: 0.5, splashRadius: 1, flightTime: 0.5 },
   upgrades: [bigBoulder, stoneNet, hornetNest],
@@ -198,7 +198,7 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 300,
+  cost: 225,
   range: 2.7,
   attack: {
     kind: 'slow',
@@ -223,7 +223,7 @@ const volcano = {
   id: 'volcano',
   name: 'Volcano',
   description: 'Lava wells up all around it, and burns every dino there even through armor.',
-  cost: 370,
+  cost: 280,
   range: 2.4,
   attack: { kind: 'slow', slowPercent: 40, burns: 14 },
 } as const satisfies TowerDef;
@@ -243,7 +243,7 @@ const witchDoctor = {
   id: 'witchDoctor',
   name: 'Witch doctor',
   description: 'Dances until armor falls off, and all towers do more harm to dinos in the brew.',
-  cost: 360,
+  cost: 270,
   range: 2.3,
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 50 } },
 } as const satisfies TowerDef;
@@ -263,7 +263,7 @@ export const tarSprayer = {
   id: 'tar',
   name: 'Tar sprayer',
   description: 'Does no harm, but slows every dino in range, so other towers hit more often.',
-  cost: 40,
+  cost: 35,
   range: 2,
   attack: { kind: 'slow', slowPercent: 40 },
   upgrades: [tarPool, boilingLava, bitterBrew],

@@ -16,7 +16,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 20 lives, and with 160 to 200 money, depending on the level.
+- The player starts with 20 lives, and with 160 to 250 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
@@ -74,15 +74,15 @@ throwers hit one dino at a time and are overrun, while a stone from a catapult h
 makes a mix of towers necessary.
 
 Each level should be harder than the one before, and money should stay tight to the end. Players start with enough for
-a few towers, four catapults on Valley and three on Spiral, and build up from what the waves pay. So the first waves are
+a few towers, six catapults on Valley and four on Spiral, and build up from what the waves pay. So the first waves are
 small, and only the last ones are big. Dinos pay 1 for a compy, 2 for a raptor and 3 for a triceratops, or 2 on the last
 two levels:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
-| 1. Valley     | 200                | 50              | 100             | 680           | 286                            | 1166                              |
-| 2. Horseshoe  | 200                | 60              | 95              | 700           | 319                            | 1219                              |
-| 3. Switchback | 180                | 60              | 80              | 640           | 370                            | 1190                              |
+| 1. Valley     | 250                | 55              | 105             | 725           | 286                            | 1261                              |
+| 2. Horseshoe  | 250                | 60              | 95              | 700           | 319                            | 1269                              |
+| 3. Switchback | 230                | 60              | 80              | 640           | 370                            | 1240                              |
 | 4. Crossing   | 180                | 50              | 90              | 630           | 271                            | 1081                              |
 | 5. Spiral     | 160                | 50              | 120             | 765           | 407                            | 1332                              |
 
@@ -91,14 +91,14 @@ it is for tiles that are too good for a basic tower. Four towers on the best til
 levels, however far they are upgraded. On the first three they can be, if every one of them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 40% is too little on Valley and Horseshoe, 50% on Switchback, 70% on Crossing and
+is, whichever upgrades are bought: 25% is too little on Valley, 30% on Horseshoe, 40% on Switchback, 70% on Crossing and
 75% on Spiral.
 
 The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
 they need upgrades there, or about 30 catapults and tar sprayers on well chosen tiles, and casual players hardly ever
-win them. From wave 5 on, all dinos there are tougher than usual, more so with each wave: at the end they have 4.2 times
-their health on Crossing and 5 times on Spiral. On the first three levels they get up to 1.5 times as tough, from wave 6
-or 7 on. The first four waves of every
+win them. From wave 5 on, all dinos there are tougher than usual, more so with each wave: at the end they have
+5 times their health on Crossing and 6 times on Spiral. On the first three levels, most waves are weaker than usual, so
+that beginners can catch up, and only the last ones are tougher, up to 1.7 times. The first four waves of every
 level can be won without upgrades.
 
 This is the share of games that players of different skill should win. They are goals to balance towards, and
@@ -120,36 +120,36 @@ This is the share of games that players of different skill should win. They are 
 | Raptor      | Fast, slips past slow weapons     | 50     | 3               | 2     | 2      | 1          |
 | Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 2–3    | 3          |
 
-The health is what they have on the first levels. Armor is subtracted from every hit.
+The health is the usual one: a wave can bring weaker or tougher dinos, which its announcement shows. Armor is subtracted from every hit.
 
 ### Towers
 
 | Key | Tower         | Cost | Range (tiles) | Damage | Shots per second | Special                               |
 | --- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------- |
-| 1   | Spear thrower | 30   | 2.5           | 11     | 2                | Never misses                          |
-| 2   | Catapult      | 50   | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
-| 3   | Tar sprayer   | 40   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
+| 1   | Spear thrower | 25   | 2.5           | 11     | 2                | Never misses                          |
+| 2   | Catapult      | 40   | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
+| 3   | Tar sprayer   | 35   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
 | Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                      |
 | --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ---------------------------------------------------------------------------- |
 | Harpooner       | Spear thrower | 100  | 3             | 36     | 1                | Ignores armor                                                                |
-| Bone ballista   | Harpooner     | 300  | 3.5           | 85     | 0.6              | Ignores armor, hits up to 3 in a line                                        |
+| Bone ballista   | Harpooner     | 225  | 3.5           | 85     | 0.6              | Ignores armor, hits up to 3 in a line                                        |
 | Hunting pair    | Spear thrower | 90   | 2.5           | 13     | 2 each           | 2 throwers                                                                   |
-| Hunting party   | Hunting pair  | 300  | 2.5           | 16     | 2.2 each         | 3 throwers                                                                   |
+| Hunting party   | Hunting pair  | 225  | 2.5           | 16     | 2.2 each         | 3 throwers                                                                   |
 | Poison spears   | Spear thrower | 110  | 2.5           | 8      | 2                | Poison: 10 per second for 3 s                                                |
-| Frog rider      | Poison spears | 330  | 2.5           | 10     | 2                | Poison: 15 per second for 4 s, spreads 1.2 tiles                             |
+| Frog rider      | Poison spears | 250  | 2.5           | 10     | 2                | Poison: 15 per second for 4 s, spreads 1.2 tiles                             |
 | Big boulder     | Catapult      | 170  | 3.5           | 42     | 0.5              | Hits all within 1.2 tiles of the landing                                     |
-| Quake trebuchet | Big boulder   | 440  | 4.5           | 80     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
+| Quake trebuchet | Big boulder   | 330  | 4.5           | 80     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
 | Net of stones   | Catapult      | 160  | 3.5           | 28     | 0.55             | Hits all within 1.4 tiles of the landing                                     |
-| Twin rockslide  | Net of stones | 420  | 3.5           | 35     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles                                   |
+| Twin rockslide  | Net of stones | 315  | 3.5           | 35     | 0.6 each         | 2 throwers, each hits all within 1.5 tiles                                   |
 | Hornet nest     | Catapult      | 180  | 3.5           | 17     | 0.5              | Hits all within 1 tile, then hornets: 40 per second within 1.2 tiles for 3 s |
-| Queen's palm    | Hornet nest   | 500  | 3.5           | 26     | 0.5              | Hits all within 1 tile, then hornets: 60 per second within 1.3 tiles for 4 s |
+| Queen's palm    | Hornet nest   | 375  | 3.5           | 26     | 0.5              | Hits all within 1 tile, then hornets: 60 per second within 1.3 tiles for 4 s |
 | Tar pool        | Tar sprayer   | 120  | 2.4           | 0      | Constant         | Slows by 50%, and for 1 s after                                              |
-| Tar idol        | Tar pool      | 300  | 2.7           | 0      | Constant         | Slows by 52%, and for 1 s after; holds all for 1 s every 4 s                 |
+| Tar idol        | Tar pool      | 225  | 2.7           | 0      | Constant         | Slows by 52%, and for 1 s after; holds all for 1 s every 4 s                 |
 | Boiling lava    | Tar sprayer   | 150  | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                              |
-| Volcano         | Boiling lava  | 370  | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                             |
+| Volcano         | Boiling lava  | 280  | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                             |
 | Bitter brew     | Tar sprayer   | 140  | 2             | 0      | Constant         | Slows by 40%, halves armor, all harm grows by 25%                            |
-| Witch doctor    | Bitter brew   | 360  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                         |
+| Witch doctor    | Bitter brew   | 270  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                         |
 
 Tar that sticks to dinos goes on slowing them for a second after they have left. The Tar idol stamps every 4 seconds
 while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,

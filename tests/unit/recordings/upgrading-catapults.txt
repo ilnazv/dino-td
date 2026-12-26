@@ -2,50 +2,48 @@ seed 6
 step 0: build catapult at 6,4: done
 step 0: build spear at 3,4: done
 step 5: build spear at 5,4: done
+step 6: build tar at 3,3: done
 step 10: upgrade to stoneNet at 6,4: ignored
-step 321: wave 1 ended, lives 20, money 146
-step 600: fingerprint a21ac87b
-step 956: wave 2 ended, lives 20, money 211
+step 296: wave 1 ended, lives 20, money 186
+step 600: fingerprint ad40af21
+step 974: wave 2 ended, lives 20, money 256
 step 980: upgrade to stoneNet at 6,4: done
 step 990: upgrade to stoneNet at 3,4: ignored
-step 1200: fingerprint 8cfd592d
-step 1478: wave 3 ended, lives 20, money 124
+step 1200: fingerprint 3a914fd8
+step 1414: wave 3 ended, lives 20, money 174
 step 1700: build catapult at 7,4: done
-step 1700: build tar at 3,3: done
-step 1800: fingerprint 788ae405
-step 2239: wave 4 ended, lives 20, money 122
-step 2400: fingerprint 7711f80d
+step 1800: fingerprint 104aba7a
+step 2175: wave 4 ended, lives 20, money 227
+step 2400: fingerprint 81855bfb
 step 2800: upgrade to bigBoulder at 6,4: ignored
 step 2800: build spear at 8,4: done
-step 3000: fingerprint 0e1678ca
-step 3027: wave 5 ended, lives 20, money 196
-step 3600: fingerprint 5e6ce83f
-step 4171: wave 6 ended, lives 20, money 303
-step 4200: fingerprint d8fe26d4
-step 4800: fingerprint 6791be53
+step 2927: wave 5 ended, lives 20, money 311
+step 3000: fingerprint d3195919
+step 3600: fingerprint 827520e8
+step 3948: wave 6 ended, lives 20, money 423
+step 4200: fingerprint 64ca2d60
+step 4800: fingerprint 0bd90799
 step 4900: upgrade to bigBoulder at 7,4: done
 step 4950: build spear at 10,4: done
-step 5400: fingerprint de18161c
+step 5130: wave 7 ended, lives 20, money 355
+step 5400: fingerprint 673746b0
 step 5500: sell at 6,4: done
 step 5550: build catapult at 6,4: done
-step 5581: wave 7 ended, lives 20, money 322
 step 5600: build catapult at 6,5: done
-step 6000: fingerprint 6bebc68a
-step 6600: fingerprint 610c41d3
+step 6000: fingerprint 447e9609
+step 6600: fingerprint 518e9566
+step 6797: wave 8 ended, lives 20, money 610
 step 6800: upgrade to stoneNet at 6,4: done
 step 7000: build tar at 10,5: done
-step 7200: fingerprint ff4b8d68
-step 7633: wave 8 ended, lives 20, money 262
-step 7800: fingerprint ba9deac4
-step 8400: fingerprint b7867ee2
-step 9000: fingerprint ec0db97b
-step 9600: fingerprint 7422236f
-step 9719: wave 9 ended, lives 20, money 423
-step 10200: fingerprint eaef07ce
-step 10800: fingerprint ea6abca9
-step 11400: fingerprint 7f019f1c
-step 12000: fingerprint bee6802c
-step 12090: wave 10 ended, lives 15, money 542
-result: won, wave 10, lives 15, money 542
-steps: 12090
-fingerprint: d371c215
+step 7200: fingerprint 4895c2d1
+step 7800: fingerprint e564863d
+step 8400: fingerprint 7ee19721
+step 8883: wave 9 ended, lives 20, money 581
+step 9000: fingerprint 00720057
+step 9600: fingerprint c7d0e06a
+step 10200: fingerprint 4da56d02
+step 10800: fingerprint 47838d64
+step 11073: wave 10 ended, lives 0, money 677
+result: lost, wave 10, lives 0, money 677
+steps: 11073
+fingerprint: 689f2cf1

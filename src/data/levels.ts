@@ -141,8 +141,8 @@ function paying(
 }
 
 /**
- * The same waves, with the dinos of each wave this many times as healthy. More dinos also bring more
- * money, so only tougher ones are a match for the best upgrades.
+ * The same waves, with the dinos of each wave this many times as healthy, where less than 1 makes them
+ * weaker. More dinos also bring more money, so only tougher ones are a match for the best upgrades.
  */
 function tougher(healthTimes: readonly number[], waves: readonly WaveDef[]): readonly WaveDef[] {
   return withEnemies(waves, (enemy, wave) => ({
@@ -167,11 +167,11 @@ export const valleyLevel: LevelDef = {
   id: 'valley',
   name: 'Valley',
   map: valley,
-  startingMoney: 200,
-  waveRewards: [50, 55, 65, 70, 75, 80, 90, 95, 100],
+  startingMoney: 250,
+  waveRewards: [55, 60, 70, 75, 80, 85, 95, 100, 105],
   waves: paying(
     { compy: 1, raptor: 2, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1, 1, 1.1, 1.3, 1.4, 1.4], valleyWaves),
+    tougher([0.75, 0.75, 0.75, 0.75, 0.7, 0.7, 0.75, 0.95, 1.35, 1.7], valleyWaves),
   ),
 };
 
@@ -180,11 +180,11 @@ export const horseshoeLevel: LevelDef = {
   id: 'horseshoe',
   name: 'Horseshoe',
   map: horseshoe,
-  startingMoney: 200,
+  startingMoney: 250,
   waveRewards: [60, 65, 70, 75, 80, 80, 85, 90, 95],
   waves: paying(
     { compy: 1, raptor: 2, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1, 1, 1.1, 1.3, 1.4, 1.4], horseshoeWaves),
+    tougher([0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.85, 1.05, 1.4, 1.55], horseshoeWaves),
   ),
 };
 
@@ -193,11 +193,11 @@ export const switchbackLevel: LevelDef = {
   id: 'switchback',
   name: 'Switchback',
   map: switchback,
-  startingMoney: 180,
+  startingMoney: 230,
   waveRewards: [60, 65, 65, 70, 70, 75, 75, 80, 80],
   waves: paying(
     { compy: 1, raptor: 2, triceratops: 3 },
-    tougher([1, 1, 1, 1, 1, 1.1, 1.2, 1.4, 1.4, 1.5], switchbackWaves),
+    tougher([0.8, 0.8, 0.8, 0.8, 0.8, 0.85, 0.9, 1.1, 1.4, 1.65], switchbackWaves),
   ),
 };
 
@@ -210,7 +210,7 @@ export const crossingLevel: LevelDef = {
   waveRewards: [50, 55, 60, 65, 70, 75, 80, 85, 90],
   waves: paying(
     { compy: 1, raptor: 2, triceratops: 2 },
-    tougher([1, 1, 1, 1, 1.1, 1.4, 1.8, 2.2, 2.4, 4.2], crossingWaves),
+    tougher([1, 1, 1, 1, 1.1, 1.55, 2.05, 2.65, 2.9, 5], crossingWaves),
   ),
 };
 
@@ -223,7 +223,7 @@ export const spiralLevel: LevelDef = {
   waveRewards: [50, 60, 70, 75, 85, 95, 100, 110, 120],
   waves: paying(
     { compy: 1, raptor: 2, triceratops: 2 },
-    tougher([1, 1, 1, 1, 1.1, 1.3, 1.7, 2.1, 2.6, 5], spiralWaves),
+    tougher([1, 1, 1, 1, 1.1, 1.4, 1.9, 2.5, 3.1, 6], spiralWaves),
   ),
 };
 
