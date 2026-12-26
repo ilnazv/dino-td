@@ -131,14 +131,14 @@ test('a running game can be restarted or left for the map', async ({ page }) => 
   const playAWhile = async () => {
     await page.keyboard.press('1');
     await page.locator('#game').click({ position: GRASS });
-    await expect(money).toHaveText('305');
+    await expect(money).toHaveText('245');
     await page.keyboard.press('Enter');
     await expect(wave).toHaveText('1 / 10');
   };
 
   await playAWhile();
   await page.getByRole('button', { name: 'Restart' }).click();
-  await expect(money).toHaveText('330');
+  await expect(money).toHaveText('270');
   await expect(wave).toHaveText('0 / 10');
 
   // Clicking Restart left the keyboard to the game.
@@ -149,6 +149,6 @@ test('a running game can be restarted or left for the map', async ({ page }) => 
   await expect(page.locator('#game canvas')).toHaveCount(0);
 
   await place(page, 'Valley').click();
-  await expect(money).toHaveText('330');
+  await expect(money).toHaveText('270');
   await expect(wave).toHaveText('0 / 10');
 });

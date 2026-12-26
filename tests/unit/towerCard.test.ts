@@ -24,9 +24,9 @@ describe('the description of a tower', () => {
     const [bigBoulder] = catapult.upgrades;
     expect(compareTowers(catapult, bigBoulder)).toEqual([
       { name: 'Range', before: null, after: '3.5 tiles', effect: 'same' },
-      { name: 'Damage', before: '25', after: '42', effect: 'better' },
-      { name: 'Shots per second', before: null, after: '0.5', effect: 'same' },
-      { name: 'Hits within', before: '1', after: '1.2 tiles', effect: 'better' },
+      { name: 'Damage', before: '25', after: '110', effect: 'better' },
+      { name: 'Shots per second', before: '0.5', after: '0.35', effect: 'worse' },
+      { name: 'Hits within', before: '1', after: '1.4 tiles', effect: 'better' },
     ]);
     const worse = compareTowers(bigBoulder, catapult).filter(({ effect }) => effect === 'worse');
     expect(worse.map(({ name }) => name)).toEqual(['Damage', 'Hits within']);

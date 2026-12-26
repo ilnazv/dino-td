@@ -90,7 +90,7 @@ tower has one attack with its own numbers.
   which makes a dino flinch, from poison, which does not.
 - A dino can have a `charge`. `hit` in `src/sim/combat.ts` starts it, the `Enemy` counts it down as `charging`, and
   `moveEnemies` makes it faster meanwhile. The renderer blends its walk into the `charge` of its `DinoLook`.
-- A dino can have a `honk`. `src/sim/honk.ts` counts down to it and gives `hurry` to those near it, and `moveEnemies`
+- A dino can have a `honk`. `src/sim/honk.ts` counts down to it, unless the dino is held or stung, and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and

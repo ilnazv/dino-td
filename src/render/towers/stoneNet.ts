@@ -7,6 +7,8 @@ import { colors, Kit, once } from './kit';
 import { headingTo, type Launch, type TowerLook } from './look';
 
 const sides = [1, -1] as const;
+/** Both throw about once a second. */
+const PACE = 0.45;
 
 /** Where the stones lie in the closed net. */
 const BUNDLE = [
@@ -103,7 +105,7 @@ function launchNet(effects: Effects, shot: Launch, half?: 1 | -1): void {
 
 /** The catapult with nets of small stones, which open in the air. */
 export const stoneNetLook: TowerLook = {
-  create: () => new Catapult({ load: createLoad, extras: createRack }),
+  create: () => new Catapult({ load: createLoad, extras: createRack, pace: PACE }),
   launch: (effects, shot) => launchNet(effects, shot),
 };
 
@@ -126,7 +128,7 @@ const createFloor = once(
 export const rockslideLook: TowerLook = {
   create: () =>
     new Crew(
-      ([1, -1] as const).map((half) => new Catapult({ load: createLoad, half })),
+      ([1, -1] as const).map((half) => new Catapult({ load: createLoad, half, pace: PACE })),
       { still: [createFloor()], turnAsOne: true },
     ),
   launch: (effects, shot) => launchNet(effects, shot, shot.thrower % 2 ? -1 : 1),

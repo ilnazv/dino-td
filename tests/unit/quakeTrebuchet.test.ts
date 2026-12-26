@@ -16,7 +16,7 @@ const AT = { x: 7, y: 0 };
 
 /** Steps until the first shots have landed, and sells the towers so that there are no more. */
 function land(world: World): void {
-  for (let i = 0; i < 60 && world.shots.every(({ age, duration }) => age < duration); i++)
+  for (let i = 0; i < 100 && world.shots.every(({ age, duration }) => age < duration); i++)
     stepWorld(world);
   for (const { id } of world.towers) applyCommand(world, { type: 'sellTower', id });
 }

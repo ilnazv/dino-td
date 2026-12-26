@@ -103,14 +103,14 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 330,
+  cost: 170,
   range: 4.5,
   attack: {
     kind: 'lobbed',
-    damage: 80,
-    shotsPerSecond: 0.42,
+    damage: 180,
+    shotsPerSecond: 0.35,
     splashRadius: 1.6,
-    flightTime: 0.6,
+    flightTime: 1.1,
     throwsBack: 0.6,
   },
 } as const satisfies TowerDef;
@@ -118,11 +118,12 @@ const quakeTrebuchet = {
 const bigBoulder = {
   id: 'bigBoulder',
   name: 'Big boulder',
-  description: 'Kicks like a mule and throws a far heavier boulder.',
-  cost: 170,
+  description:
+    'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
+  cost: 90,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'broodMother'] },
-  attack: { kind: 'lobbed', damage: 42, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
+  branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
+  attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.35, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
 
@@ -130,13 +131,13 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms throw nets at two places, one at the front and one further back.',
-  cost: 315,
+  cost: 110,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 35,
-    shotsPerSecond: 0.6,
-    splashRadius: 1.5,
+    damage: 14,
+    shotsPerSecond: 1.1,
+    splashRadius: 2.2,
     flightTime: 0.5,
     throwers: 2,
   },
@@ -145,11 +146,12 @@ const rockslide = {
 const stoneNet = {
   id: 'stoneNet',
   name: 'Net of stones',
-  description: 'The net opens in the air, and stones rain over a wide area.',
-  cost: 160,
+  description:
+    'Small stones rain over a wide area. Enough for swarms, but armor stops most of them.',
+  cost: 60,
   range: 3.5,
   branch: { name: 'Stone rain', goodAgainst: ['compy'] },
-  attack: { kind: 'lobbed', damage: 28, shotsPerSecond: 0.55, splashRadius: 1.4, flightTime: 0.5 },
+  attack: { kind: 'lobbed', damage: 12, shotsPerSecond: 1.1, splashRadius: 2, flightTime: 0.5 },
   upgrades: [rockslide],
 } as const satisfies TowerDef;
 
@@ -157,32 +159,33 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 375,
+  cost: 100,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 26,
-    shotsPerSecond: 0.5,
+    damage: 4,
+    shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 60, radius: 1.3, seconds: 4, chases: 2.6 },
+    swarm: { sting: 10, harmPerSecond: 62, radius: 1.4, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
 const hornetNest = {
   id: 'hornetNest',
   name: 'Hornet nest',
-  description: 'Its hornets sting whoever runs through them. Armor stops most stings.',
-  cost: 180,
+  description:
+    'Stings all who run through, but armor helps. A stung Parasaurolophus does not honk.',
+  cost: 60,
   range: 3.5,
-  branch: { name: 'Hornets', goodAgainst: ['raptor', 'parasaurolophus'] },
+  branch: { name: 'Hornets', goodAgainst: ['compy', 'raptor', 'parasaurolophus'] },
   attack: {
     kind: 'lobbed',
-    damage: 17,
-    shotsPerSecond: 0.5,
+    damage: 3,
+    shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 40, radius: 1.2, seconds: 3 },
+    swarm: { sting: 10, harmPerSecond: 43, radius: 1.3, seconds: 4 },
   },
   upgrades: [queensPalm],
 } as const satisfies TowerDef;

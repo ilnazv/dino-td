@@ -34,7 +34,7 @@ function throwNests(world: World): void {
 const lost = (world: World) => world.enemies.map(({ def, health }) => def.health - health);
 
 describe('hornets', () => {
-  it('stay where the nest broke, and sting all near for three seconds', () => {
+  it('stay where the nest broke, and sting all near for a while', () => {
     const world = fight(hornetNest, AT, [5, 4, 3], tough);
     throwNests(world);
     expect(lost(world)).toEqual([damage, damage, 0]);
@@ -55,7 +55,7 @@ describe('hornets', () => {
     throwNests(world);
     step(world, 60);
     // Armor of 8 leaves 2 of each sting of 10.
-    const hit = damage - triceratops.armor;
+    const hit = Math.max(0, damage - triceratops.armor);
     expect(lost(world)[0]).toBeCloseTo(hit + swarm.harmPerSecond * 0.2);
   });
 

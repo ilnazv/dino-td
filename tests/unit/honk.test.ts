@@ -1,10 +1,11 @@
 import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
 import { pachycephalosaurus, parasaurolophus, triceratops } from '../../src/data/enemies';
-import { tarSprayer } from '../../src/data/towers';
+import { catapult, tarSprayer } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
 import { Village } from '../../src/render/themes/jungle/village';
+import { pointAt } from '../../src/sim/path';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { STEP_SECONDS, toSteps } from '../../src/sim/time';
 import { applyCommand, type Enemy, stepWorld, type World } from '../../src/sim/world';
@@ -92,6 +93,28 @@ describe('a Parasaurolophus', () => {
     enemyAt(world, 0).distance = 2;
     enemyAt(world, 0).held = 90;
     expect(honks(world, every + 90)).toEqual([every + 90]);
+  });
+
+  it('neither honks nor waits while hornets sting it', () => {
+    const { swarm } = catapult.upgrades[2].attack;
+    const world = start(4);
+    const sting = (x: number) => {
+      const tower = { id: 1, def: catapult.upgrades[2] };
+      const place = pointAt(world.level.map.path, 4);
+      world.swarms = [
+        {
+          id: 1,
+          at: { ...place, x: place.x + x },
+          swarm: { ...swarm, harmPerSecond: 1 },
+          tower,
+          stepsLeft: 90,
+        },
+      ];
+    };
+    sting(0.9 * swarm.radius);
+    expect(honks(world, every + 90)).toEqual([every + 90]);
+    sting(1.1 * swarm.radius);
+    expect(honks(world, every)).toEqual([every]);
   });
 
   it('goes on the same way in a saved game', () => {

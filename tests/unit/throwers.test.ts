@@ -9,6 +9,7 @@ import { RELEASE_SECONDS as THROWN } from '../../src/render/towers/catapult';
 import { PACE } from '../../src/render/towers/huntingParty';
 import { RELEASE_SECONDS } from '../../src/render/towers/spear';
 import { Turntable } from '../../src/render/turntable';
+import { formsOf } from '../../src/sim/forms';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
@@ -71,20 +72,42 @@ describe('a tower with several throwers', () => {
     expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(120);
     // Every third step of the game, which is as close to 3 times 6.6 as it gets.
     expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(200);
-    expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(12);
+    expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(23);
   });
 
   it('aims stones where those before it do not hit', () => {
-    // Dinos 0.5 tiles apart, so the fourth one behind the first is out of a splash of 1.5 tiles.
-    expect(shotsOf(fight(rockslide, 6, 0.5), 1.5)).toEqual([
+    // Dinos 0.5 tiles apart, so the fifth one behind the first is out of a splash of 2.2 tiles.
+    expect(shotsOf(fight(rockslide, 7, 0.5), 0.6)).toEqual([
       [0, 1],
-      [1, 5],
+      [1, 6],
     ]);
     // Where all stand together, both help.
-    expect(shotsOf(fight(rockslide, 3, 0.1), 1.5)).toEqual([
+    expect(shotsOf(fight(rockslide, 3, 0.1), 0.6)).toEqual([
       [0, 1],
       [1, 1],
     ]);
+  });
+});
+
+describe('a catapult', () => {
+  it.each(formsOf(catapult))('is drawn loaded again when $name throws next', (def) => {
+    if (def.attack.kind !== 'lobbed') return;
+    const tower = towerLook(def.id).create(def);
+    const size = () => {
+      let least = 1;
+      tower.model.updateMatrixWorld(true);
+      tower.model.traverse((each) => {
+        if (each.name === 'stone' || each.name === 'nest') least = Math.min(least, each.scale.x);
+      });
+      return least;
+    };
+    tower.update(null, 10);
+    const loaded = size();
+    for (let i = 0; i < (def.attack.throwers ?? 1); i++) tower.fire(0, i);
+    tower.update(null, 0.5 / def.attack.shotsPerSecond);
+    expect(size()).toBeLessThan(0.5 * loaded);
+    tower.update(null, 0.5 / def.attack.shotsPerSecond);
+    expect(size()).toBeCloseTo(loaded, 1);
   });
 });
 

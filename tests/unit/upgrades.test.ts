@@ -131,7 +131,7 @@ describe('an upgrade during a fight', () => {
     run(world, 60);
     expect(world.shots).toHaveLength(0);
     expect(world.enemies[0]?.health).toBe(1000 - catapult.attack.damage);
-    run(world, 120);
+    run(world, 150);
     expect(world.enemies[0]?.health).toBe(1000 - catapult.attack.damage - bigBoulder.attack.damage);
   });
 });
