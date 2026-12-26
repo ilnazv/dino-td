@@ -17,6 +17,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   compyDefeat: { gap: 0.09, most: 3 },
   raptorDefeat: { gap: 0.12, most: 2 },
   triceratopsDefeat: { gap: 0.2, most: 2 },
+  pachycephalosaurusDefeat: { gap: 0.14, most: 2 },
   lifeLost: { gap: 0.35, most: 1 },
   build: { gap: 0.05, most: 2 },
   upgrade: { gap: 0.05, most: 2 },
@@ -28,7 +29,7 @@ const QUIETER = 0.7;
 /** The sounds of a fight. The more of them were heard in the last second, the rarer and quieter they get. */
 const fighting: ReadonlySet<EffectName> = new Set<EffectName>([
   ...(['throwSpear', 'throwStone', 'hit', 'crash', 'stamp'] as const),
-  ...(['compyDefeat', 'raptorDefeat', 'triceratopsDefeat'] as const),
+  ...(['compyDefeat', 'raptorDefeat', 'triceratopsDefeat', 'pachycephalosaurusDefeat'] as const),
 ]);
 /** So many a second change nothing yet. */
 const FEW = 3;

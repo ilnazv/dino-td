@@ -19,7 +19,12 @@ export const jungleTheme: Theme = {
   createObstacle: (def, left) =>
     createJungleObstacle(def.id, left) ?? plainTheme.createObstacle(def, left),
   createScenery: createJungle,
-  dinos: { compy: 'Sunny', raptor: 'Tiger', triceratops: 'Classic' },
+  dinos: {
+    compy: 'Sunny',
+    raptor: 'Tiger',
+    triceratops: 'Classic',
+    pachycephalosaurus: 'Brawler',
+  },
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),
 };
