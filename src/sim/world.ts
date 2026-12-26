@@ -57,6 +57,8 @@ export interface Enemy {
   holdable: number;
   /** Steps that it still charges, or null if it has not done so yet. */
   charging: number | null;
+  /** How many it has left. */
+  plates: number;
   /** Steps until it honks, if it is one that does. */
   honkIn: number;
   /** Steps that it still stands and honks. */
@@ -468,7 +470,7 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def } = world.spawns[0];
-    const { speed, health, honk } = dinoStats(world, world.spawns[0]);
+    const { speed, health, honk, plates = 0 } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -485,6 +487,7 @@ function spawnDueEnemies(world: World): void {
       held: 0,
       holdable: 0,
       charging: null,
+      plates,
       honkIn: honk ? toSteps(honk.everySeconds) : 0,
       honking: 0,
       hurry: null,

@@ -91,6 +91,9 @@ tower has one attack with its own numbers.
   `moveEnemies` makes it faster meanwhile. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A dino can have a `honk`. `src/sim/honk.ts` counts down to it and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
+- A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
+  `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
+  `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.

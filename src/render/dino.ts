@@ -90,6 +90,7 @@ export class DinoModel {
   private readonly tail: readonly Group[];
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
+  private readonly plates: readonly Group[];
   private readonly meshes: Mesh[] = [];
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
@@ -117,6 +118,7 @@ export class DinoModel {
       return parent;
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
+    this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -160,6 +162,29 @@ export class DinoModel {
   private cyclesAt(distance: number): number {
     const { planted, reach } = this.gait;
     return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
+  }
+
+  /**
+   * Shows only this many of its plates. Returns copies of those that went, each where it was, seen from what the
+   * dino's model is in.
+   */
+  keepPlates(count: number): Object3D[] {
+    const lost = this.plates.filter((plate, i) => plate.visible && i < this.plates.length - count);
+    return lost.map((plate) => {
+      const copy = plate.clone();
+      copy.traverse((part) => {
+        if (part instanceof Mesh) part.material = clean;
+      });
+      plate.visible = false;
+      for (const each of [this.model, this.body, plate]) each.updateMatrix();
+      const { matrix } = this.model;
+      matrix
+        .clone()
+        .multiply(this.body.matrix)
+        .multiply(plate.matrix)
+        .decompose(copy.position, copy.quaternion, copy.scale);
+      return copy;
+    });
   }
 
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */

@@ -13,6 +13,7 @@ import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop } from './honkLoop';
 import { type Figure, ModelView } from './modelView';
+import { createPlateLoop } from './plateLoop';
 import { createTarLane } from './tarLane';
 
 /** Something the Playground can show. */
@@ -37,7 +38,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
-  const { charge, honk } = def;
+  const { charge, honk, plates } = def;
   return {
     name,
     actions: [
@@ -45,6 +46,9 @@ function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
+      ...(plates
+        ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
+        : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
         create: () => createDefeatLoop(def, name, defeat),

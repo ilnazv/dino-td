@@ -19,6 +19,8 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     const dino = dinoStats(world, { def: group.enemy });
     const slowed = slowsAlong(placed, dino.speed);
     let harm = group.count * burnsAlong(placed, slowed, dino.speed);
+    // What hits do, and how many there are. The first ones only cost a dino its plates.
+    let [harmOfHits, strikes] = [0, 0];
     for (const { stats, covered } of placed) {
       const { attack } = stats;
       if (attack.kind === 'slow') continue;
@@ -51,8 +53,10 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       const longer = 1 / Math.max(0.5, 1 - thrownPerSecond / dino.speed);
       // The rest of a hit on a weak dino is wasted.
       const perHit = Math.min(dino.health, piercing / seconds);
-      harm +=
-        perHit * attack.shotsPerSecond * (attack.throwers ?? 1) * busy * longer * (hits / seconds);
+      const struck =
+        attack.shotsPerSecond * (attack.throwers ?? 1) * busy * longer * (hits / seconds);
+      harmOfHits += perHit * struck;
+      strikes += struck;
       if (attack.kind === 'lobbed' && attack.swarm) {
         const { swarm } = attack;
         // Swarms do not add up, so more than one at a time is no better.
@@ -66,6 +70,8 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       const share = Math.min(1, (attack.shotsPerSecond * lasting) / present);
       harm += harmPerSecond * (seconds + lasting) * group.count * share;
     }
+    const blocked = Math.min(strikes, group.count * (dino.plates ?? 0));
+    if (strikes > 0) harm += harmOfHits * (1 - blocked / strikes);
     const danger = group.count * dino.livesLost;
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }

@@ -225,14 +225,17 @@ export function findTarget<E extends EnemyView>(
 
 /** Whether direct shots already in the air will defeat an enemy. Lobbed ones may miss, so they do not count. */
 function isDoomed(world: WorldView, enemy: EnemyView): boolean {
-  let coming = 0;
-  for (const shot of world.shots) {
-    const { targetId, splashRadius, age, duration } = shot;
-    // A shot that has landed stays in the world for one more step, with its damage already done.
-    if (targetId !== enemy.id || splashRadius !== null || age >= duration) continue;
-    coming += harmOf(world, enemy, shot);
+  // A shot that has landed stays in the world for one more step, with its damage already done.
+  const coming = world.shots.filter(
+    ({ targetId, splashRadius, age, duration }) =>
+      targetId === enemy.id && splashRadius === null && age < duration,
+  );
+  if (enemy.plates > 0) {
+    // The first to arrive hit its plates.
+    coming.sort((one, other) => one.duration - one.age - (other.duration - other.age));
+    coming.splice(0, enemy.plates);
   }
-  return coming >= enemy.health;
+  return coming.reduce((sum, shot) => sum + harmOf(world, enemy, shot), 0) >= enemy.health;
 }
 
 /** What brew leaves of its armor. */
@@ -278,8 +281,13 @@ function harmOf(
 
 /** Takes the health from a living enemy, and poisons it if the shot does that. */
 function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void {
-  const harm = harmOf(world, enemy, shot);
   const tower = { id: shot.towerId, def: shot.def };
+  if (enemy.plates > 0) {
+    enemy.plates--;
+    events.push({ type: 'plateLost', enemy: { id: enemy.id, def: enemy.def }, tower });
+    return;
+  }
+  const harm = harmOf(world, enemy, shot);
   // A dino cannot lose more health than it has.
   const lost = Math.min(harm, enemy.health);
   events.push({ type: 'dinoHit', enemy: { id: enemy.id, def: enemy.def }, tower, harm: lost });

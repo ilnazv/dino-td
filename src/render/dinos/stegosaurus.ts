@@ -8,7 +8,7 @@ import { heavyPlod, lowAmble, tailWhip } from './walks';
 
 const { PI, sin } = Math;
 
-/** Its big plates, from the back to the front. */
+/** Its big plates, from the back to the front. The rules have as many. */
 const PLATES = 6;
 
 /** Where a plate stands. */
@@ -86,7 +86,17 @@ function slotOf(i: number): Slot {
   };
 }
 
-function stegosaurus({ skin, eyes, spike, plate, dress }: Design): Build {
+/** One plate, which turns around its own middle when it is knocked off. */
+function plateOf({ plate }: Design, i: number): Joint {
+  const slot = slotOf(i);
+  const sculpt = new Sculpt();
+  plate(sculpt, slot);
+  const { x, y, z } = slot.at.clone().addScaledVector(slot.up, slot.size / 2);
+  return { pivot: [x, y, z], shape: sculpt.build([x, y, z]) };
+}
+
+function stegosaurus(design: Design): Build {
+  const { skin, eyes, spike, plate, dress } = design;
   const [body, neck, head, jaw] = [new Sculpt(), new Sculpt(), new Sculpt(), new Sculpt()];
   const tails = [new Sculpt(), new Sculpt()] as const;
   const tailAt = (t: number) => (t < 0.48 ? tails[0] : tails[1]);
@@ -114,7 +124,6 @@ function stegosaurus({ skin, eyes, spike, plate, dress }: Design): Build {
   eye(head, [0.645, 0.495, 0.064], 0.045, eyes);
   for (const side of both) skull.spot(head, 0.9, side * 0.9, 0.011, 0x2a1d22);
 
-  for (let i = 0; i < PLATES; i++) plate(body, slotOf(i));
   // Small ones on its neck and tail stay on.
   for (const [i, t] of [0.35, 0.72].entries())
     plate(neck, small(neckTube, t, i % 2 ? 1 : -1, 0.15 - i * 0.03));
@@ -152,6 +161,7 @@ function stegosaurus({ skin, eyes, spike, plate, dress }: Design): Build {
     jaw: joint(0.54, 0.41, jaw),
     tail: [joint(-0.46, 0.58, tails[0]), joint(-0.77, 0.5, tails[1])],
     legs: legs.map(({ finish }) => finish()),
+    plates: Array.from({ length: PLATES }, (_, i) => plateOf(design, i)),
   };
 }
 
