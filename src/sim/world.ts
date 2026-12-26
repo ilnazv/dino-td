@@ -70,7 +70,7 @@ export interface Enemy {
   laying: number;
   /** Piles it has laid. */
   laid: number;
-  /** What a honk near it does to it. */
+  /** What a honk near it, or its own eggs when they hatch, do to it. */
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;

@@ -85,9 +85,10 @@ describe('a boss', () => {
 
 describe('the steps of a boss', () => {
   it('are heard whenever one of its feet lands', () => {
-    const { scale, walk: gait } = dinoLook(broodMother.id);
+    const { scale, walk: gait, charge } = dinoLook(broodMother.id);
     // Two feet land in every cycle, evenly spread.
     expect(STRIDE).toBeCloseTo((gait.reach * scale) / gait.planted, 3);
+    expect([charge?.reach, charge?.planted]).toEqual([gait.reach, gait.planted]);
     const world = walk(barren);
     const footsteps = new Footsteps();
     let heard = 0;

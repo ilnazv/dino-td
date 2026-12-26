@@ -62,7 +62,7 @@ export interface DinoLook {
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
   readonly walk: Walk;
-  /** How it runs when it charges, if it is a kind that does. */
+  /** How it runs when it charges, or when its eggs have hatched, if it is a kind that does. */
   readonly charge?: Walk;
   /** How it stands when it honks, if it is a kind that does. */
   readonly honk?: Walk;
