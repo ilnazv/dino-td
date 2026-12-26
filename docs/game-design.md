@@ -219,6 +219,9 @@ levels again:
 | Switchback | Giant boulders | Crossing   |
 | Crossing   | Witch's brew   | Spiral     |
 
+The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
+level names the branch again below the announcement of its first wave, until that wave starts.
+
 The others have no level yet and can be bought from the start. The upgrade tree shows a locked branch in grey with the
 level to win, and it can be looked at but not bought. Whoever had won levels before there were locks has the branches for
 them.

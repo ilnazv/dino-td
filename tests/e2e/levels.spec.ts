@@ -17,7 +17,7 @@ async function openTwoLevels(page: Page): Promise<void> {
       /export const levels\b[^;]*;/,
       `export const levels = [
         { ...valleyLevel, waves: [[{ ...compys(1)}]] },
-        { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain', waves: [[{ ...compys(1)}]],
+        { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain', teaches: 'stoneNet', waves: [[{ ...compys(1)}]],
           map: { ...valley, id: 'second', obstacles: [], path: [{ x: 0, y: 4 }, { x: 13, y: 4 }] },
           towers: [catapult] },
       ];`,
@@ -46,6 +46,8 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   const second = page.getByRole('button', { name: /2\. Second/ });
   const towers = page.locator('#towers button');
   const goOn = page.getByRole('button', { name: 'Continue' });
+  const unlocked = page.locator('#unlocked');
+  const lesson = page.locator('#lesson');
 
   await expect(first).toHaveAccessibleName('1. Valley, play next');
   await expect(second).toHaveAccessibleName('2. Second, locked');
@@ -55,6 +57,12 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
+  // The win message shows what it unlocked: both upgrades and the dinos they are good against.
+  await expect(unlocked).toContainText('Unlocked: Stone rain');
+  await expect(unlocked).toContainText('Upgrades of the catapult');
+  await expect(unlocked).toContainText('Net of stones');
+  await expect(unlocked).toContainText('Twin rockslide');
+  await expect(unlocked.getByRole('img', { name: 'Compy' })).toBeVisible();
   await goOn.click();
   // It stays locked until its clouds part.
   await expect(first).toHaveAccessibleName('1. Valley, won');
@@ -74,6 +82,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await waitForGame(page);
   await expect(towers).toHaveCount(1);
   await expect(towers).toHaveAccessibleName('1: Catapult (40)');
+  await expect(lesson).toContainText('Try Stone rain');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
   await page.getByRole('button', { name: 'Level map' }).click();
@@ -85,17 +94,23 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(page.locator('#game canvas')).toHaveCount(1);
 
   // Winning it again opens nothing, so the map is ready at once.
+  await expect(lesson).toBeHidden();
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
+  await expect(page.locator('#result')).toContainText('You held the valley!');
+  await expect(unlocked).toBeHidden();
   await goOn.click();
   await expect(second).toBeFocused();
 
   // After the last level, a key skips to the end.
   await page.keyboard.press('Enter');
   await waitForGame(page);
+  await expect(lesson).toBeVisible();
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
+  await expect(lesson).toBeHidden();
   await expect(page.locator('#result')).toContainText('You held the second!');
+  await expect(unlocked).toBeHidden();
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   await goOn.click();
   const hint = page.locator('#place-hint');
@@ -120,4 +135,21 @@ test('a click on the opening level skips to its game', async ({ page }) => {
   // It counts as disabled, so Playwright would wait for it.
   await second.click({ force: true });
   await expect(page.locator('#towers button')).toHaveCount(1);
+});
+
+test('the hint before the first wave shows all of the branch in a low window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.addInitScript(() =>
+    localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley'])),
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: /2\. Horseshoe/ }).click();
+  await waitForGame(page);
+  const lesson = page.locator('#lesson');
+  await expect(lesson).toContainText('Try Stone rain');
+  const card = await lesson.boundingBox();
+  const dino = await lesson.getByRole('img', { name: 'Compy' }).boundingBox();
+  if (!card || !dino) throw new Error('Nothing is shown');
+  expect(dino.y).toBeGreaterThan(card.y);
+  expect(dino.y + dino.height).toBeLessThan(card.y + card.height);
 });

@@ -10,7 +10,7 @@ import { GameView } from './render/view';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
-import { withLocks } from './sim/unlocks';
+import { newlyTaught, withLocks } from './sim/unlocks';
 import { towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { moodOf } from './sound/mood';
@@ -117,6 +117,14 @@ function restart(): void {
   game.session.restart(Date.now(), withPlayersLocks(game.level));
   music.play(levelTune);
   game.view.reset();
+}
+
+/** Adds what a win has just unlocked to its message. A level that was won before unlocks nothing. */
+function showUnlocked({ level, session }: Game): void {
+  const taught = newlyTaught(levels, session.world.level, withPlayersLocks(level));
+  // Its dinos may not come to the level that was won.
+  if (taught) hud.showUnlocked(taught, album.picturesOf(new GameSession(taught, 0).world));
+  else hud.showUnlocked(null);
 }
 
 function leaveGame(): void {
@@ -254,7 +262,8 @@ function frame(time: number): void {
   else regionView.move(elapsed);
 }
 
-function advance({ level, session, view }: Game, elapsed: number): void {
+function advance(playing: Game, elapsed: number): void {
+  const { level, session, view } = playing;
   waveWait = Math.max(0, waveWait - elapsed);
   const gameSeconds = elapsed * speed;
   const { status } = session.world;
@@ -264,6 +273,7 @@ function advance({ level, session, view }: Game, elapsed: number): void {
   effects.setLoops(loopsOf(session.world));
   music.setMood(moodOf(session.world));
   if (session.world.status !== status) {
+    showUnlocked(playing);
     if (session.world.status === 'won') music.playEnding(winTune);
     if (session.world.status === 'lost') music.playEnding(loseTune);
   }

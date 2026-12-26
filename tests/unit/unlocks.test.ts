@@ -6,7 +6,7 @@ import { catapult } from '../../src/data/towers';
 import { Progress } from '../../src/progress';
 import { GameSession } from '../../src/sim/session';
 import type { LevelDef } from '../../src/sim/types';
-import { withLocks } from '../../src/sim/unlocks';
+import { newlyTaught, withLocks } from '../../src/sim/unlocks';
 import { applyCommand, canUpgrade, createWorld } from '../../src/sim/world';
 
 const [boulder, net] = catapult.upgrades;
@@ -56,6 +56,20 @@ describe('a branch that a level teaches', () => {
     expect(session.world.level.locks).toEqual([]);
     session.restart(3);
     expect(session.world.level.locks).toEqual([]);
+  });
+});
+
+describe('what a win unlocked', () => {
+  const locked = withLocks(both, first, (level) => level === first);
+  const open = withLocks(both, first, () => true);
+
+  it('is the branch of the level that it opened', () => {
+    expect(newlyTaught(both, locked, open)).toBe(second);
+  });
+
+  it('is nothing if the branch was there before, or if nothing opened', () => {
+    expect(newlyTaught(both, open, open)).toBeNull();
+    expect(newlyTaught(both, locked, locked)).toBeNull();
   });
 });
 
