@@ -9,7 +9,7 @@ import type { WorldView } from './worldView';
 export type TowerStats = Pick<TowerDef, 'cost' | 'range' | 'attack'>;
 export type DinoStats = Pick<
   EnemyDef,
-  'speed' | 'health' | 'armor' | 'reward' | 'livesLost' | 'charge' | 'honk' | 'plates'
+  'speed' | 'health' | 'armor' | 'reward' | 'livesLost' | 'charge' | 'honk' | 'plates' | 'boss'
 >;
 
 /** For a tower that is built, or one that is only picked. */

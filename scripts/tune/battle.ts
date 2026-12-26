@@ -9,6 +9,7 @@ import type { LevelDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, towerAt } from '../../src/sim/world';
 import { Crowd } from '../../src/sound/crowd';
 import { cueOf, nextVersion, vary } from '../../src/sound/cues';
+import { Footsteps } from '../../src/sound/footsteps';
 import { FADE_IN, FADE_OUT, loopsOf } from '../../src/sound/spraying';
 
 const SPEED = 3;
@@ -64,6 +65,7 @@ export function soundOfBattle(count: number): Battle {
   for (const tile of tiles) build(shooting[world.towers.length % shooting.length] ?? [], tile);
 
   const crowd = new Crowd();
+  const footsteps = new Footsteps();
   const rng = createRng(1);
   const sounds = new Map(effectNames.map((name) => [name, renderEffect(name)]));
   const versions = new Map<EffectName, number>();
@@ -76,8 +78,9 @@ export function soundOfBattle(count: number): Battle {
   applyCommand(world, { type: 'startWave' });
   let now = 0;
   for (; world.status === 'wave'; now += STEP_SECONDS / SPEED) {
-    for (const event of stepWorld(world)) {
-      const effect = cueOf(event);
+    const effects = stepWorld(world).map(cueOf);
+    if (footsteps.heard(world)) effects.push('broodMotherStep');
+    for (const effect of effects) {
       const choice = effect && sounds.get(effect);
       if (!effect || !choice) continue;
       increase(asked, effect);

@@ -346,7 +346,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   spawnDueEnemies(world);
   world.waveStep++;
   honkEnemies(world, events);
-  moveEnemies(world);
+  moveEnemies(world, events);
   removeEscaped(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
@@ -498,14 +498,16 @@ function spawnDueEnemies(world: World): void {
   }
 }
 
-function moveEnemies(world: World): void {
+function moveEnemies(world: World, events: GameEvent[]): void {
   const slowing = world.towers.flatMap(({ def, tile }): Slowing[] => {
     const { attack, range } = towerStats(world, { def });
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
   });
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
-    const slowPercent = strongestSlow(world, enemy, slowing);
+    const { boss } = dinoStats(world, enemy);
+    const slowPercent = (strongestSlow(world, enemy, slowing) * (boss?.slowedPercent ?? 100)) / 100;
+    const wasOnMap = isOnMap(enemy);
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
@@ -521,6 +523,8 @@ function moveEnemies(world: World): void {
     if (stands) continue;
     enemy.distance +=
       enemy.speed * (1 + faster / 100) * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
+    if (boss && !wasOnMap && isOnMap(enemy))
+      events.push({ type: 'bossArrived', enemy: { id: enemy.id, def: enemy.def } });
   }
 }
 

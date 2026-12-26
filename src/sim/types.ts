@@ -51,6 +51,12 @@ export interface Honk {
   readonly seconds: number;
 }
 
+/** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
+export interface Boss {
+  /** How much of what slows others works on it, in percent. */
+  readonly slowedPercent: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -70,6 +76,7 @@ export interface EnemyDef {
   readonly honk?: Honk;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
+  readonly boss?: Boss;
 }
 
 /** What towers that shoot have in common. */

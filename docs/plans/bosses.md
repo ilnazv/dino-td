@@ -1,7 +1,7 @@
 # Plan: bosses
 
-**Status:** the Brood Mother was chosen for the jungle on 2026-12-26. Her look and
-sounds are built, but no level has her yet. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
+**Status:** the Brood Mother was chosen for the jungle on 2026-12-26. She walks in
+the last wave of Spiral, but has no skills yet. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
 
 ## Brood Mother, the boss of the jungle
 

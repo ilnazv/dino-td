@@ -3,6 +3,7 @@ import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { canStartWave, earlyStartBonus, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
+import { BossBar } from './bossBar';
 import {
   blurAfterMouse,
   getElement,
@@ -65,6 +66,7 @@ export class Hud {
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly goOn = getElement('continue', HTMLButtonElement);
   private readonly announcement = new WaveAnnouncement();
+  private readonly boss = new BossBar();
   private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
   private readonly offeredTower = new TowerCard(this.offeredPanel);
   /** Makes way for the panel of a selected tower. */
@@ -182,6 +184,7 @@ export class Hud {
       setPressed(button, tower === picked);
     }
     this.announcement.update(world);
+    this.boss.update(world);
     this.updateOfferedTower(world, picked);
     const tower = (selected && towerAt(world, selected)) ?? null;
     this.towerPanel.update(world, tower, over);

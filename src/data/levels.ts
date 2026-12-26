@@ -1,5 +1,6 @@
 import type { EnemyGroup, LevelDef, WaveDef } from '../sim/types';
 import {
+  broodMother,
   compy,
   pachycephalosaurus,
   parasaurolophus,
@@ -158,6 +159,8 @@ const spiralWaves: readonly WaveDef[] = [
   ],
   [herd(104), shields(11, 3), densePack(55, 6), trumpeters(5, 5)],
   [
+    // First, so that the others soon overtake her and draw the shots.
+    { enemy: broodMother, count: 1, start: 0, interval: 0 },
     herd(125),
     shields(18, 4),
     compys(45, 3),

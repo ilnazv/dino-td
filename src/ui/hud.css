@@ -120,6 +120,28 @@ button:enabled:active {
   gap: 8px;
 }
 
+#boss:not([hidden]) {
+  /* Fills the gap between the two sides, so that it covers little of the map. */
+  flex: 1 1 260px;
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+#boss-name {
+  color: var(--title);
+  font-weight: 700;
+}
+
+#boss-bar {
+  height: 14px;
+  margin: 2px 0;
+  border-radius: 7px;
+  background: linear-gradient(#e0483a, #a31f22) no-repeat 0 / var(--health, 100%) 100% #1f1514;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 45%);
+}
+
 #top-left {
   display: flex;
   flex-direction: column;
@@ -168,6 +190,18 @@ button:enabled:active {
 #announcement :is(td, th):first-child {
   padding-left: 0;
   text-align: left;
+}
+
+#announcement .boss td {
+  max-width: 0;
+  padding-bottom: 4px;
+  text-align: left;
+  white-space: normal;
+}
+
+#announcement .boss-title {
+  display: block;
+  color: #ff9d86;
 }
 
 #announcement-reward:not([hidden]) {

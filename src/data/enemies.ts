@@ -76,11 +76,13 @@ export const stegosaurus = {
 export const broodMother = {
   id: 'broodMother',
   name: 'Brood Mother',
+  description: 'Tar slows her half as much, and nothing holds her or throws her back',
   speed: 0.5,
   health: 5000,
   armor: 4,
   reward: 0,
   livesLost: 10,
+  boss: { slowedPercent: 50 },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */
