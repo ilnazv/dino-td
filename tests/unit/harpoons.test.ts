@@ -5,6 +5,7 @@ import { spearThrower } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { towerLook } from '../../src/render/towers';
 import { BoneBallista } from '../../src/render/towers/boneBallista';
+import { END_HEIGHT } from '../../src/render/towers/spear';
 import { applyCommand, stepWorld, type World } from '../../src/sim/world';
 import { fight } from './helpers/fight';
 
@@ -81,7 +82,7 @@ describe('a flying harpoon', () => {
     effects.update(0.199);
     expect(count()).toBe(2);
     effects.update(0.002);
-    expect(harpoon?.position.distanceTo(new Vector3(to.x, 0.42, to.y))).toBeLessThan(0.05);
+    expect(harpoon?.position.distanceTo(new Vector3(to.x, END_HEIGHT, to.y))).toBeLessThan(0.05);
     // A flash, a ring and splinters.
     expect(count()).toBe(5);
 

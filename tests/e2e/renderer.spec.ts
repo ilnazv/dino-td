@@ -189,10 +189,10 @@ test('every shot is drawn when each picture covers many steps', async ({ page })
     session.apply({ type: 'startWave' });
 
     const game = new GameView(document.getElementById('host') as HTMLElement, level);
-    const { effects } = game as unknown as { effects: { add: (effect: object) => void } };
+    const { shots } = game as unknown as { shots: { add: (effect: object) => void } };
     let drawn = 0;
-    const add = effects.add.bind(effects);
-    effects.add = (effect) => {
+    const add = shots.add.bind(shots);
+    shots.add = (effect) => {
       if (effect instanceof spear.SpearFlight) drawn++;
       add(effect);
     };
@@ -244,10 +244,10 @@ test('a drawn spear arrives in the frame that shows its hit', async ({ page }) =
     session.apply({ type: 'startWave' });
 
     const game = new GameView(document.getElementById('host') as HTMLElement, level);
-    const { effects } = game as unknown as { effects: { add: (added: object) => void } };
+    const { shots } = game as unknown as { shots: { add: (added: object) => void } };
     let flashes = 0;
-    const add = effects.add.bind(effects);
-    effects.add = (added) => {
+    const add = shots.add.bind(shots);
+    shots.add = (added) => {
       // Every spear that hits flashes once.
       if (added instanceof Flash) flashes++;
       add(added);

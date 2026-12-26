@@ -1,14 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
 import { GRASS, startGame } from './helpers/game';
 
-/** Starts the first level with 600 money, enough for upgrades that players only afford after some waves. */
+/**
+ * Starts the first level with 600 money, enough for upgrades that players only afford after some waves. Selling never
+ * pays back everything.
+ */
 async function startRich(page: Page): Promise<void> {
   await page.route('**/src/data/levels.ts', async (route) => {
     const response = await route.fetch();
     const source = await response.text();
     const body = source.replace(
       /export const levels\b[^;]*;/,
-      'export const levels = [{ ...valleyLevel, startingMoney: 600 }];',
+      'export const levels = [{ ...valleyLevel, startingMoney: 600, fullRefundSeconds: 0 }];',
     );
     expect(body).not.toBe(source);
     await route.fulfill({ response, body });

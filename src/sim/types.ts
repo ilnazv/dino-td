@@ -57,6 +57,29 @@ export interface Boss {
   readonly slowedPercent: number;
 }
 
+/** Stops now and then to lay a pile of eggs, from which other dinos hatch unless it is smashed. */
+export interface Laying {
+  /** From when it comes onto the map until it lays its first pile. */
+  readonly firstAfterSeconds: number;
+  /** From the start of one pile to the start of the next. */
+  readonly everySeconds: number;
+  /** How long it stands still for one. */
+  readonly standsSeconds: number;
+  /** Tiles from its middle back to the pile. */
+  readonly behind: number;
+  /** It lays none on this many tiles at the end of the path. */
+  readonly stopsBefore: number;
+  readonly pileHealth: number;
+  /** From when the pile is laid. */
+  readonly hatchSeconds: number;
+  /** From one of the young to the next. */
+  readonly youngEverySeconds: number;
+  /** Who hatches from each pile, in order. All after the last one are like that. */
+  readonly broods: readonly Brood[];
+}
+
+export type Brood = readonly { readonly enemy: EnemyDef; readonly count: number }[];
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -77,6 +100,7 @@ export interface EnemyDef {
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   readonly boss?: Boss;
+  readonly lays?: Laying;
 }
 
 /** What towers that shoot have in common. */
@@ -233,6 +257,8 @@ export interface LevelDef {
   readonly startingLives: number;
   /** Share of a tower's cost paid back when it is sold, in whole percent. */
   readonly refundPercent: number;
+  /** Seconds of game time after building a tower in which selling it pays back everything, in case it was a mistake. */
+  readonly fullRefundSeconds: number;
   /** Money paid for starting a wave while dinos of earlier ones are left. */
   readonly earlyStartBonus: number;
 }

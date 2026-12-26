@@ -172,8 +172,10 @@ export class TowerCard {
     if (dinos.length > 0) {
       const against = document.createElement('div');
       against.className = 'good-against';
+      const label = document.createElement('span');
+      label.textContent = 'Good against';
       against.append(
-        'Good against',
+        label,
         ...dinos.map((dino) => {
           const picture = createPicture(this.dinoPictures.get(dino.id), dino.name);
           picture.title = dino.name;

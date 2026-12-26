@@ -64,7 +64,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   also while paused. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
-- Selling a tower refunds 70% of everything spent on it, upgrades included.
+- Selling a tower refunds 70% of everything spent on it, upgrades included. For 5 seconds after building it, all of it
+  comes back, so that a tower placed by mistake costs nothing. These are seconds of game time: they do not run between
+  waves or while paused, and run faster at double or triple speed. An upgrade does not start them again.
 
 ### Levels
 
@@ -128,8 +130,12 @@ Levels differ in how many dinos come, how close together, and in money. Somethin
 
 Each map of levels ends with a boss, in the last wave of its last level. Its name and health are shown at the top while
 it is on the map. Tar and its upgrades slow it half as much as others, and it cannot be held or thrown back. The boss of
-the jungle is the Brood Mother, in wave 10 of Spiral. She has no skills yet. What she will do is in
-[plans/bosses.md](plans/bosses.md).
+the jungle is the Brood Mother, in wave 10 of Spiral.
+
+Every 15 seconds she crouches and leaves a pile of eggs on the road, which shakes and hatches 5 seconds later. The first brings 10 compys, the
+second 20, the third 5 raptors, the fourth 5 raptors and 10 compys, and each one after that 10 raptors and 20 compys.
+Stones, hornets and lava smash a pile. Towers do not aim at it. The less is left of it, the fewer hatch, and none if it is
+gone. The wave goes on until no pile is left. Her second skill is still to come, see [plans/bosses.md](plans/bosses.md).
 
 | Dino               | Role                                | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ------------------ | ----------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
@@ -258,7 +264,8 @@ better.
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. The Brood Mother booms from her chest and screams hoarsely,
-  like a carrion bird, when she comes onto the map and when she falls, and each of her steps is a thud.
+  like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
+  when she lays them and when they hatch.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

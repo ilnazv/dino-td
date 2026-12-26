@@ -194,7 +194,7 @@ const boom = {
 /** Two booms, and then a scream. */
 export const arrives = sound(
   3.1,
-  0.145,
+  0.125,
   voice(boom),
   voice({ ...boom, at: 0.55 }),
   voice({
@@ -225,7 +225,7 @@ export const step = sound(0.8, 0.155, weight(0, 0.9), cracks([0.03, 0.06], 0.35)
 /** She croaks as she presses, and something wet slaps down. */
 export const lays = sound(
   2.1,
-  0.28,
+  0.13,
   voice({
     ...torn,
     throat: '0:600 1.3:480',
@@ -243,7 +243,7 @@ export const lays = sound(
 
 export const hatch = sound(
   2.3,
-  0.2,
+  0.065,
   cracks([0, 0.07, 0.19, 0.26], 0.9),
   voice({
     ...torn,
@@ -272,7 +272,7 @@ export const hatch = sound(
 const dies = (pitch: string, loud: string, groan: string) =>
   sound(
     2.9,
-    0.17,
+    0.145,
     voice({
       ...torn,
       pitch,

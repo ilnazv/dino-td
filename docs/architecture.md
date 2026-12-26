@@ -61,8 +61,9 @@ all the way down and has no random numbers. Changing the world through it is a t
 
 What happened is reported as `GameEvent`s (`src/sim/events.ts`), told apart by their `type`, so that nothing
 has to guess it by comparing worlds: a shot was fired or landed, a dino was hit, defeated or escaped, and a
-wave started or ended, or a boss arrived. They come in the order they happened. The world does not store them,
-and there are no listeners: whoever calls `applyCommand` or `stepWorld` gets them.
+wave started or ended, a boss arrived, or eggs were laid, hatched or smashed. They come in the
+order they happened. The world does not store them, and there are no listeners: whoever calls `applyCommand` or
+`stepWorld` gets them.
 
 - Hits and defeats name the tower by its id and definition, also if it was sold while its shot was in the air.
 - Health and lives in events are what was really lost, never more than there was. A hit that armor absorbs is
@@ -96,6 +97,10 @@ tower has one attack with its own numbers.
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
 - A dino can be a `boss`. Then `moveEnemies` slows it less, `hold` and `hit` do not hold it or throw it back, and
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
+- A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
+  into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
+  with the distance where they come `from`. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every
+  kind that a level can bring, also those that only hatch.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
@@ -116,7 +121,8 @@ tower has one attack with its own numbers.
 An upgrade is a `TowerDef` like any other, with its own id, look and numbers. It stands in the `upgrades` of the tower
 it comes from, and can have upgrades itself, so the branches of a tower are a tree. Its `cost` is the price of the
 upgrade alone. The `upgradeTower` command puts it in the place of the tower's `def`, so nothing else in the rules has
-to know about upgrades. A `Tower` counts what was `spent` on it, for the refund. `formsOf` in `src/sim/forms.ts` lists a
+to know about upgrades. A `Tower` counts what was `spent` on it, for the refund, and the steps left
+of its `fullRefund`. `formsOf` in `src/sim/forms.ts` lists a
 tower with everything it can become, which saved games need to find definitions by id. The view makes a new model
 when the id of a tower's definition changes.
 
@@ -261,6 +267,12 @@ and what it sprays.
 goes down if it has no health left: `DefeatShow` in `src/render/defeat.ts` plays one of the three defeats of
 its `DinoLook`, chosen by the dino's id. Defeats are in `src/render/dinos/defeats.ts`. Dinos that escaped just
 leave.
+
+How big things are drawn is in `src/render/sizes.ts`: towers and people, objects that block building, and the village
+are all smaller than their shapes are built, while big dinos are not, which makes those look huge. A dino's own size is
+the `scale` of its look. Tower looks and their shots are built as if towers had full size. `createTower` makes the model
+smaller, and `Shots` in `tower.ts` plays shots in a space that is just as much smaller, so they leave from the right spot
+and still land where the simulation says.
 
 `src/render/stage.ts` makes the sky, sun and shadows. The game and the Playground both use it, and give it
 the ground of a theme.

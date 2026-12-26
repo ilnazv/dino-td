@@ -313,12 +313,12 @@ const material = new MeshStandardMaterial({ vertexColors: true, flatShading: tru
 
 /**
  * The object with this id as one shape, or null if the jungle has none. `left` is the share of it that is not
- * cleared yet, above 0.
+ * cleared yet, above 0. `size` is how big it is, where 1 fills its tiles.
  */
-export function createJungleObstacle(id: string, left = 1): Mesh | null {
+export function createJungleObstacle(id: string, left = 1, size = 1): Mesh | null {
   const pieces = builders[id]?.(left);
   if (!pieces) return null;
-  const mesh = new Mesh(join(pieces), material);
+  const mesh = new Mesh(join(pieces).scale(size, size, size), material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;

@@ -3,6 +3,7 @@ import { tileKey } from '../../../sim/path';
 import type { MapDef, Vec2 } from '../../../sim/types';
 import { Blocks } from '../../blocks';
 import { noise, rand } from '../../noise';
+import { OBSTACLE_SIZE } from '../../sizes';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { playableArea } from './jungleLayout';
 import { grassLight } from './paintedGround';
@@ -123,7 +124,7 @@ function isUnderObstacle({ obstacles = [] }: MapDef, x: number, z: number): bool
   return obstacles.some(({ def: { width, depth }, tile }) => {
     const across = (x - tile.x - (width - 1) / 2) / width;
     const down = (z - tile.y - (depth - 1) / 2) / depth;
-    return Math.hypot(across, down) < 0.45;
+    return Math.hypot(across, down) < 0.45 * OBSTACLE_SIZE;
   });
 }
 

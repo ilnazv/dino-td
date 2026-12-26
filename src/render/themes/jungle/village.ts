@@ -13,12 +13,13 @@ import { bakeColored } from '../../bake';
 import type { DinoModel } from '../../dino';
 import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
+import { VILLAGE_SIZE } from '../../sizes';
 import { Kit } from '../../towers/kit';
 import type { RoadEnd } from '../look';
 import { TO_FRONT } from './foliage';
 import { besideRoad, exitOf } from './jungleLayout';
 import { Raid } from './raid';
-import { type Breakable, breakables, favorites } from './villageParts';
+import { type Breakable, breakables, favorites, wall } from './villageParts';
 import { Villagers } from './villagers';
 
 /** How many times things can be broken before the village is in ruins. */
@@ -147,6 +148,9 @@ export class Village implements RoadEnd {
       : thing.states[this.damage.get(thing) ?? 0];
     const { x, y, heading } = this.exit;
     const shape = (look?.(TO_FRONT + heading) ?? new Kit()).build();
+    // Each gets smaller where it stands. The fence keeps its size, so that it has no gaps and big dinos fit the gate.
+    const size = wall.includes(thing) ? 1 : VILLAGE_SIZE;
+    shape.translate(-thing.x, 0, -thing.z).scale(size, size, size).translate(thing.x, 0, thing.z);
     return bakeColored(shape.rotateY(-heading).translate(x, 0, y));
   }
 }

@@ -3,7 +3,7 @@ import { lengthOf, pointAt } from './path';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
-import type { ActiveSwarm, Enemy, Shot, Tower, World } from './world';
+import type { ActiveSwarm, EggPile, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
 /** The tower that something comes from. */
@@ -13,7 +13,7 @@ type Source = Pick<Tower, 'id' | 'def'>;
 const MAP_EDGE = -0.5;
 
 /** Towers can only harm, slow or notice enemies on the map. */
-export function isOnMap(enemy: EnemyView): boolean {
+export function isOnMap(enemy: Pick<EnemyView, 'distance'>): boolean {
   return enemy.distance >= MAP_EDGE;
 }
 
@@ -35,6 +35,13 @@ function land(world: World, shot: Shot, events: GameEvent[]): void {
     return;
   }
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
+  if (shot.splashRadius !== null) {
+    const tower = { id: shot.towerId, def: shot.def };
+    for (const { pile, place } of pilesOf(world)) {
+      if (lengthOf(place.x - shot.to.x, place.y - shot.to.y) > shot.splashRadius) continue;
+      smash(world, pile, shot.damage, tower, events);
+    }
+  }
   const { swarm, to, towerId, def } = shot;
   if (!swarm) return;
   world.swarms.push({
@@ -44,6 +51,26 @@ function land(world: World, shot: Shot, events: GameEvent[]): void {
     at: to,
     stepsLeft: toSteps(swarm.seconds),
   });
+}
+
+/** The piles of eggs, and where they are. Copied, because a smashed one is taken away at once. */
+function pilesOf(world: World): readonly { pile: EggPile; place: Vec2 }[] {
+  const { path } = world.level.map;
+  return world.piles.map((pile) => ({ pile, place: pointAt(path, pile.distance) }));
+}
+
+/** Takes health from a pile, which has no armor. Nobody hatches once it has none left. */
+function smash(
+  world: World,
+  pile: EggPile,
+  harm: number,
+  tower: Source,
+  events: GameEvent[],
+): void {
+  pile.health = Math.max(0, pile.health - harm);
+  if (pile.health > 0) return;
+  world.piles = world.piles.filter((other) => other !== pile);
+  events.push({ type: 'eggsSmashed', pile: { ...pile }, tower });
 }
 
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
@@ -338,7 +365,7 @@ function suffer(
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
 }
 
-/** Lets lava harm every enemy in its range. */
+/** Lets lava harm every enemy and all eggs in its range. */
 export function burnEnemies(world: World, events: GameEvent[]): void {
   const burning = world.towers.flatMap((tower) => {
     const { attack, range } = towerStats(world, tower);
@@ -357,9 +384,19 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
     }
     if (source) suffer(world, enemy, enemy.burning, source, events);
   }
+  if (burning.length === 0) return;
+  for (const { pile, place } of pilesOf(world)) {
+    const near = burning.filter(
+      ({ tower, range }) => lengthOf(place.x - tower.tile.x, place.y - tower.tile.y) <= range,
+    );
+    const [first, ...others] = near;
+    if (!first) continue;
+    const worst = others.reduce((most, each) => (each.harm > most.harm ? each : most), first);
+    smash(world, pile, worst.harm * STEP_SECONDS, worst.tower, events);
+  }
 }
 
-/** Lets swarms fly on, and sting everyone near them. */
+/** Lets swarms fly on, and sting everyone and all eggs near them. */
 export function moveSwarms(world: World, events: GameEvent[]): void {
   if (world.swarms.length === 0) return;
   const { path } = world.level.map;
@@ -379,6 +416,18 @@ export function moveSwarms(world: World, events: GameEvent[]): void {
       if (harm > worst) [worst, source] = [harm, tower];
     }
     if (source) suffer(world, enemy, worst, source, events);
+  }
+  for (const { pile, place } of pilesOf(world)) {
+    const near = world.swarms.filter(
+      ({ at, swarm }) => lengthOf(place.x - at.x, place.y - at.y) <= swarm.radius,
+    );
+    const [first, ...others] = near;
+    if (!first) continue;
+    const worst = others.reduce(
+      (most, each) => (each.swarm.harmPerSecond > most.swarm.harmPerSecond ? each : most),
+      first,
+    );
+    smash(world, pile, worst.swarm.harmPerSecond * STEP_SECONDS, worst.tower, events);
   }
   world.swarms = world.swarms.filter(({ stepsLeft }) => stepsLeft > 0);
 }

@@ -1,4 +1,5 @@
 import { MathUtils } from 'three';
+import { PEOPLE_SIZE } from '../../../sizes';
 import type { Way } from './jobs';
 import type { Spot, Worker } from './worker';
 
@@ -18,7 +19,7 @@ const { clamp, lerp, smoothstep } = MathUtils;
 
 /** Lifts the tool slowly, brings it down fast on something this high, and lets it bounce off a little. */
 export function swing(worker: Worker, beat: number, hit: number, height: number): void {
-  const lowest = clamp((height * 0.6 - 0.42) / 0.6, -0.55, 0.05);
+  const lowest = clamp(((height / PEOPLE_SIZE) * 0.6 - 0.42) / 0.6, -0.55, 0.05);
   const up = smoothstep(beat, 0.05, 0.5) * (1 - smoothstep(beat, 0.55, hit));
   const bounce = 0.18 * Math.max(0, Math.sin(((beat - hit) / (1 - hit)) * Math.PI));
   worker.pose({ lift: lerp(lowest, 2.05, up) + bounce, lean: lerp(0.22, -0.16, up) });

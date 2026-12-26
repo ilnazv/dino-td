@@ -1,5 +1,5 @@
 import type { EnemyDef, TowerDef } from './types';
-import type { Obstacle, Shot } from './world';
+import type { EggPile, Obstacle, Shot } from './world';
 import type { DeepReadonly } from './worldView';
 
 /** The tower that caused something, which may have been sold since. */
@@ -33,6 +33,12 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
+  /** It stops to lay a pile of eggs, which is there once it is done. */
+  | { type: 'layingStarted'; enemy: EnemySource }
+  /** The pile as it hatched. */
+  | { type: 'eggsHatched'; pile: EggPile }
+  /** Nothing is left of the pile, so nobody hatches. */
+  | { type: 'eggsSmashed'; pile: EggPile; tower: TowerSource }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
   | { type: 'waveStarted'; wave: number }
   /**

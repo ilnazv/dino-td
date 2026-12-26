@@ -10,6 +10,8 @@ import { cueOf } from '../../src/sound/cues';
 import { Footsteps, STRIDE } from '../../src/sound/footsteps';
 import { fight } from './helpers/fight';
 
+/** One that lays no eggs, so that nobody else comes. */
+const barren: EnemyDef = { ...broodMother, lays: undefined };
 const AT = { x: 7, y: 0 };
 const [
   {
@@ -64,7 +66,7 @@ describe('a boss', () => {
   });
 
   it('is announced once, when it comes onto the map, and costs its lives at the end', () => {
-    const world = walk(broodMother);
+    const world = walk(barren);
     const events: GameEvent[] = [];
     while (world.status === 'wave') {
       for (const event of stepWorld(world)) {
@@ -86,7 +88,7 @@ describe('the steps of a boss', () => {
     const { scale, walk: gait } = dinoLook(broodMother.id);
     // Two feet land in every cycle, evenly spread.
     expect(STRIDE).toBeCloseTo((gait.reach * scale) / gait.planted, 3);
-    const world = walk(broodMother);
+    const world = walk(barren);
     const footsteps = new Footsteps();
     let heard = 0;
     while (world.status === 'wave') {

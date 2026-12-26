@@ -1,3 +1,4 @@
+import { OBSTACLE_SIZE } from '../../sizes';
 import type { Theme } from '../look';
 import { plainTheme } from '../plain';
 import { Crew } from './clearing/crew';
@@ -17,7 +18,7 @@ export const jungleTheme: Theme = {
     return { model: ground, cover: (tiles) => details.cover(tiles) };
   },
   createObstacle: (def, left) =>
-    createJungleObstacle(def.id, left) ?? plainTheme.createObstacle(def, left),
+    createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
   createScenery: createJungle,
   dinos: {
     compy: 'Sunny',

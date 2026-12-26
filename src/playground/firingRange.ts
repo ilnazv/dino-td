@@ -1,7 +1,5 @@
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Effects } from '../render/effects';
-import { createTower } from '../render/tower';
-import { towerLook } from '../render/towers';
+import { createTower, Shots } from '../render/tower';
 import type { DirectAttack, LobbedAttack, TowerDef } from '../sim/types';
 import type { Figure } from './modelView';
 
@@ -14,13 +12,13 @@ const SWAY = 1.2;
 export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAttack): Figure {
   const model = new Group();
   const tower = createTower(def.id, def);
-  const effects = new Effects();
+  const flying = new Shots();
   const dummy = new Mesh(
     new BoxGeometry(0.3, 0.7, 0.3),
     new MeshStandardMaterial({ color: 0xc8643c, flatShading: true }),
   );
   dummy.castShadow = true;
-  model.add(tower.model, effects.model);
+  model.add(tower.model, flying.model);
   const isLobbed = attack.kind === 'lobbed';
   // Lobbed shots land where the target was, so they only hit a slow one.
   const swaySpeed = isLobbed ? 0.25 : 0.8;
@@ -34,7 +32,7 @@ export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAt
     dummy.position.set(Math.cos(heading) * DISTANCE, 0.35, Math.sin(heading) * DISTANCE);
     model.add(dummy);
     tower.update(heading, seconds);
-    effects.update(seconds);
+    flying.update(seconds);
     const { throwers = 1 } = attack;
     const perSecond = attack.shotsPerSecond * throwers;
     if (time * perSecond < shots) return;
@@ -42,7 +40,7 @@ export function createFiringRange(def: TowerDef, attack: DirectAttack | LobbedAt
     const thrower = (shots - 1) % throwers;
     tower.fire(heading, thrower);
     const follow = () => ({ x: dummy.position.x, y: dummy.position.z });
-    towerLook(def.id).launch(effects, {
+    flying.launch(def.id, {
       thrower,
       from: { x: 0, y: 0 },
       to: follow(),
