@@ -76,13 +76,37 @@ export const stegosaurus = {
 export const broodMother = {
   id: 'broodMother',
   name: 'Brood Mother',
-  description: 'Tar slows her half as much, and nothing holds her or throws her back',
+  description:
+    'Lays piles of eggs. Smash them with stones, hornets or lava before they hatch. Tar slows her half as much, and nothing holds her or throws her back',
   speed: 0.5,
   health: 5000,
   armor: 4,
   reward: 0,
   livesLost: 10,
   boss: { slowedPercent: 50 },
+  lays: {
+    firstAfterSeconds: 5,
+    everySeconds: 15,
+    standsSeconds: 2.5,
+    behind: 1.9,
+    stopsBefore: 8,
+    pileHealth: 300,
+    hatchSeconds: 5,
+    youngEverySeconds: 0.07,
+    broods: [
+      [{ enemy: compy, count: 10 }],
+      [{ enemy: compy, count: 20 }],
+      [{ enemy: raptor, count: 5 }],
+      [
+        { enemy: raptor, count: 5 },
+        { enemy: compy, count: 10 },
+      ],
+      [
+        { enemy: raptor, count: 10 },
+        { enemy: compy, count: 20 },
+      ],
+    ],
+  },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */

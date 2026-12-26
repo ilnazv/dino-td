@@ -65,6 +65,12 @@ export class FlatView implements Renderer {
       this.drawCircle(at, swarm.radius, '#ffc81f40');
       this.stroke('#ffc81f', 0.04);
     }
+    for (const pile of world.piles) {
+      const { lays } = dinoStats(world, pile);
+      const share = lays ? pile.health / lays.pileHealth : 1;
+      this.drawCircle(pointAt(world.level.map.path, pile.distance), 0.2 + 0.3 * share, '#e8e4d0');
+      this.stroke('#4b1a1c', 0.05);
+    }
     // Between waves no steps are taken, so shots still in the air would hang there.
     if (world.status === 'wave') this.drawShots(world, blend);
   }

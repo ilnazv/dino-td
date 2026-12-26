@@ -7,6 +7,7 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { honkEnemies } from './honk';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -63,6 +64,12 @@ export interface Enemy {
   honkIn: number;
   /** Steps that it still stands and honks. */
   honking: number;
+  /** Steps until it may lay eggs, if it is one that does. */
+  layIn: number;
+  /** Steps that it still stands and lays. */
+  laying: number;
+  /** Piles it has laid. */
+  laid: number;
   /** What a honk near it does to it. */
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
@@ -87,6 +94,20 @@ export interface ActiveSwarm {
   /** Its middle. */
   at: Vec2;
   stepsLeft: number;
+}
+
+/** Eggs on the path. Only what hits an area harms them. */
+export interface EggPile {
+  /** The id of the dino that laid it, which may be gone by now. */
+  readonly mother: number;
+  readonly def: EnemyDef;
+  /** How many that dino had laid before, which tells it from its others and decides who hatches. */
+  readonly number: number;
+  /** Tiles along the path. */
+  readonly distance: number;
+  health: number;
+  /** Steps until it hatches. */
+  hatchIn: number;
 }
 
 /** Poison at work in an enemy. */
@@ -165,6 +186,8 @@ export interface Spawn {
   readonly def: EnemyDef;
   /** The `waveStep` at which it comes. */
   readonly step: number;
+  /** The distance along the path where it hatches, or null if it comes from outside the map. */
+  readonly from: number | null;
 }
 
 /** `ready` means that no dino is left and the player has to start the next wave. */
@@ -198,6 +221,8 @@ export interface World {
   /** Gone at the end of a wave. */
   swarms: ActiveSwarm[];
   nextSwarmId: number;
+  /** The wave goes on until they have hatched or are smashed. */
+  piles: EggPile[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
   /** Null while they are in the village. */
@@ -237,6 +262,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     nextShotId: 1,
     swarms: [],
     nextSwarmId: 1,
+    piles: [],
     obstacles: (level.map.obstacles ?? []).map(({ def, tile }, i) => ({
       id: i + 1,
       def,
@@ -346,6 +372,8 @@ export function stepWorld(world: World): readonly GameEvent[] {
   spawnDueEnemies(world);
   world.waveStep++;
   honkEnemies(world, events);
+  hatchEggs(world, events);
+  layEggs(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
   brewEnemies(world);
@@ -357,7 +385,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
 
   if (world.lives === 0) {
     world.status = 'lost';
-  } else if (world.spawns.length === 0 && world.enemies.length === 0) {
+  } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
   if (world.status !== 'wave') {
@@ -392,6 +420,7 @@ function startWave(world: World, events: GameEvent[]): void {
     Array.from({ length: group.count }, (_, i) => ({
       def: group.enemy,
       step: world.waveStep + toSteps(group.start + i * group.interval),
+      from: null,
     })),
   );
   // Joins the dinos of a wave that is still running.
@@ -469,8 +498,9 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
-    const { def } = world.spawns[0];
-    const { speed, health, honk, plates = 0 } = dinoStats(world, world.spawns[0]);
+    const { def, from } = world.spawns[0];
+    const distance = from ?? -world.level.approach;
+    const { speed, health, honk, lays, plates = 0 } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -490,10 +520,13 @@ function spawnDueEnemies(world: World): void {
       plates,
       honkIn: honk ? toSteps(honk.everySeconds) : 0,
       honking: 0,
+      layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
+      laying: 0,
+      laid: 0,
       hurry: null,
       thrownBack: 0,
-      distance: -world.level.approach,
-      previousDistance: -world.level.approach,
+      distance,
+      previousDistance: distance,
     });
   }
 }
@@ -512,8 +545,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
     const faster = fasterBy(world, enemy);
-    const stands = enemy.honking > 0;
-    if (stands) enemy.honking--;
+    const stands = enemy.honking > 0 || enemy.laying > 0;
+    if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
       enemy.thrownBack -= back;

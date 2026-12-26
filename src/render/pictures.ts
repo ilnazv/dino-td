@@ -1,4 +1,5 @@
 import { Box3, Group, OrthographicCamera, Vector3, WebGLRenderer } from 'three';
+import { dinosOf } from '../sim/eggs';
 import { formsOf } from '../sim/forms';
 import { towerStats } from '../sim/stats';
 import type { TowerDef } from '../sim/types';
@@ -96,7 +97,7 @@ function formsIn({ level }: WorldView): TowerDef[] {
 }
 
 function dinosIn({ level }: WorldView): string[] {
-  return [...new Set(level.waves.flat().map(({ enemy }) => enemy.id))];
+  return [...new Set(dinosOf(level).map(({ id }) => id))];
 }
 
 /** Resolves when the page has time to spare. */
