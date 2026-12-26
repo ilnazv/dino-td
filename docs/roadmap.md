@@ -123,8 +123,11 @@ and other numbers are in [game-design.md](game-design.md).
   lays eggs, with booms and hoarse screams
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
-- Each branch of the spear thrower has one job at which it beats basic towers: Harpoons against triceratops, the Hunting
-  party against Stegosaurus and Poison frogs against Pachycephalosaurus. A test proves it
+- Each branch of the spear thrower beats basic towers against some dinos and not against others, which a test proves.
+  Harpoons are for triceratops, Poison frogs for Pachycephalosaurus and Parasaurolophus, and the Hunting party for
+  Stegosaurus, raptors and Parasaurolophus
+- At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181, and are
+  now hard by little money and longer waves. How to balance the game is a skill, with the decisions so far
 - She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
   catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
   the dinos near her walk faster for a moment
@@ -148,8 +151,9 @@ roads, the job of each branch and the first numbers are in [plans/ten-levels.md]
 the game works after every step. T1, one job for each spear branch, is done. T1 to T4 replace the rule in
 [game-design.md](game-design.md#levels) that many basic towers beat a few upgraded ones.
 
-"Has one job" means here: for the same money, both upgrades of the branch clearly beat basic towers against the dinos of
-the plan, and are no better than them against at least two other kinds. A test proves both.
+"Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
+clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
+test proves both.
 
 ### T2. One job for each catapult branch
 

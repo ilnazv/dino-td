@@ -1,10 +1,11 @@
 import { levels } from '../../src/data/levels';
 import type { LevelDef } from '../../src/sim/types';
 import { type Change, withChanges } from './changes';
+import { mostAtOnce } from './crowd';
 import { fewTowersPlans, mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { type Plan, play, type Start } from './play';
 import { type PlayerName, playAs } from './players';
-import { LEEWAY, targets, tooLittle } from './targets';
+import { crowdLimitOf, LEEWAY, targets, tooLittle } from './targets';
 
 /** Changes to the money and the waves of a level. The lists have a number for each wave. */
 export interface Tweak {
@@ -39,6 +40,7 @@ type Check = {
     | 'too much money'
     | 'mix'
     | 'no upgrades'
+    | 'crowd'
     | 'start';
   readonly plan: Plan;
   readonly share: number;
@@ -60,6 +62,10 @@ const checks: readonly Check[] = [
     (plan): Check => ({ kind: 'no upgrades', plan, share: 1, start: 'when ready' }),
   ),
   ...mixedPlans.map((plan): Check => ({ kind: 'start', plan, share: 1, start: 'when ready' })),
+  // Only the waves count here, whatever the plan.
+  ...mixedPlans
+    .slice(0, 1)
+    .map((plan): Check => ({ kind: 'crowd', plan, share: 1, start: 'when ready' })),
 ];
 
 /** The first waves, which must not need upgrades. */
@@ -101,6 +107,10 @@ export function workTrial({ level: index, changes, tweak, test, seed }: Trial): 
   if (!check) throw new Error(`No check ${test.check}`);
   const seeds = Array.from({ length: CHECK_SEEDS }, (_, i) => seed + i);
   const { kind, plan, start } = check;
+  if (kind === 'crowd') {
+    const limit = crowdLimitOf(level.id);
+    return { won: level.waves.some((wave) => mostAtOnce(level, wave) > limit), ease: 0 };
+  }
   if (kind === 'start') {
     const first = { ...level, waves: level.waves.slice(0, START) };
     const isEasy = (each: number) => play(first, plan, each).lives === level.startingLives;
@@ -147,6 +157,7 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
       text: 'it can be won without upgrades',
       size: isForCasual || basic.did.length <= 1 ? 0 : basic.size,
     },
+    { text: 'too many dinos are on the map at once', size: of('crowd').size },
     { text: 'no mix of towers always wins', size: of('mix').did.length > 0 ? 0 : 1 },
     { text: `the first ${START} waves need upgrades`, size: of('start').did.length > 0 ? 0 : 1 },
   ].filter(({ size }) => size > 0);

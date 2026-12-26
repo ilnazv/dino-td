@@ -440,6 +440,9 @@ there (`branches.ts`). Steps that are won without any upgrades and without losin
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
 
+`scripts/balance/crowd.ts` counts the most dinos of a wave that are on the map at once if nobody stops them, which the
+balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it too.
+
 `scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
 which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
 `tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.

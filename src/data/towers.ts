@@ -36,10 +36,10 @@ const harpooner = {
 const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
-  description: 'The leader climbs into a basket on top, and all three throw even faster.',
+  description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 60,
   range: 2.5,
-  attack: { kind: 'direct', damage: 8, shotsPerSecond: 6.6, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 10, shotsPerSecond: 6.6, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
@@ -49,7 +49,10 @@ const huntingPair = {
     'Two hunters throw many light spears. That soon breaks plates, but armor stops them.',
   cost: 35,
   range: 2.5,
-  branch: { name: 'Hunting party', goodAgainst: ['stegosaurus', 'broodMother'] },
+  branch: {
+    name: 'Hunting party',
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'broodMother'],
+  },
   attack: { kind: 'direct', damage: 8, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
@@ -58,14 +61,14 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 170,
+  cost: 130,
   range: 2.5,
   attack: {
     kind: 'direct',
     damage: 4,
     shotsPerSecond: 2,
     flightTime: 0.16,
-    poison: { harmPerSecond: 18, seconds: 8, spreads: 1.2 },
+    poison: { harmPerSecond: 20, seconds: 10, spreads: 1.2 },
   },
 } as const satisfies TowerDef;
 
@@ -75,13 +78,13 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 80,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus'] },
+  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'parasaurolophus'] },
   attack: {
     kind: 'direct',
     damage: 3,
     shotsPerSecond: 2,
     flightTime: 0.16,
-    poison: { harmPerSecond: 15, seconds: 8 },
+    poison: { harmPerSecond: 16, seconds: 10 },
   },
   upgrades: [frogRider],
 } as const satisfies TowerDef;

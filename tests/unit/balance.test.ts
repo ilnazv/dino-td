@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mostAtOnce } from '../../scripts/balance/crowd';
 import {
   fewTowersPlans,
   mixedPlans,
@@ -7,7 +8,7 @@ import {
 } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { playAs } from '../../scripts/balance/players';
-import { LEEWAY, targets, tooLittle } from '../../scripts/balance/targets';
+import { crowdLimitOf, LEEWAY, targets, tooLittle } from '../../scripts/balance/targets';
 import { levels } from '../../src/data/levels';
 
 // If a change to the numbers fails here, `npm run balance` shows how every plan does.
@@ -17,6 +18,11 @@ const seeds = [1, 2, 3, 4, 5];
 describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
   // The others are for skilled players.
   const isForCasual = (targets[level.id]?.casual ?? 0) > LEEWAY;
+
+  it('never has more dinos on the map at once than its limit', () => {
+    const most = level.waves.map((wave) => mostAtOnce(level, wave));
+    expect(Math.max(...most)).toBeLessThanOrEqual(crowdLimitOf(level.id));
+  });
 
   it.each(singleKindPlans)('$name loses', (plan) => {
     expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);

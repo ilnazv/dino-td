@@ -12,8 +12,8 @@ good, as they were meant to be: many basic towers should beat a few upgraded one
 
 - The first level has only basic towers. Winning a level unlocks one branch, with both its upgrades.
 - The next level teaches that branch: its dinos and its road are the problem that the branch solves.
-- Each branch has one job at which it clearly beats basic towers for the same money. No branch is good against
-  everything.
+- Each branch has a job at which it clearly beats basic towers for the same money. It may be good against several kinds of
+  dino, but not against everything.
 - This replaces the rule that many basic towers beat a few upgraded ones. They stay the best for general use.
 
 ## Consequences

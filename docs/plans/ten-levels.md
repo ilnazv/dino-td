@@ -45,8 +45,8 @@ The new roads, by their corners. They are drafts: they are valid, but no wave ha
 ## One job for each branch
 
 Today spending the same money on basic towers is nearly always at least as good as an upgrade, so there is nothing to
-teach. Each branch gets one job at which it clearly beats basic towers, and no branch is good against everything. Basic
-towers stay the best for general use.
+teach. Each branch gets a job, which may be several kinds of dino, at which it clearly beats basic towers, and no branch
+is good against everything. Basic towers stay the best for general use.
 
 These are first trials of the first upgrade of each branch: the money needed to stop a group of dinos, compared with the
 best basic towers. Lower is better, and 100% is no better than basic towers. Two sets of numbers were tried where there

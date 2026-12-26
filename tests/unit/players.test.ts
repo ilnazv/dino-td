@@ -17,14 +17,15 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   it('get further the more skilled they are', () => {
-    const reached = (name: (typeof playerNames)[number]) =>
+    /** How far they get on average. The weaker two are close, so they need many games, and are quick. */
+    const reached = (name: (typeof playerNames)[number], games: number) =>
       levels
-        .flatMap((level) => [1, 2, 3, 4, 5, 6].map((seed) => playAs(name, level, seed)))
-        .reduce((sum, { wave, won }) => sum + wave + (won ? 1 : 0), 0);
+        .flatMap((level) => Array.from({ length: games }, (_, seed) => playAs(name, level, seed)))
+        .reduce((sum, { wave, won }) => sum + wave + (won ? 1 : 0), 0) / games;
     const [beginner, casual, experienced] = [
-      reached('beginner'),
-      reached('casual'),
-      reached('experienced'),
+      reached('beginner', 20),
+      reached('casual', 20),
+      reached('experienced', 5),
     ];
     expect(beginner).toBeLessThan(casual);
     expect(casual).toBeLessThan(experienced);

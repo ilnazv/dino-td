@@ -22,6 +22,14 @@ export function judge(won: number, target: number): 'too hard' | 'on target' | '
 }
 
 /**
+ * How many dinos may be on the map at once, as `mostAtOnce` counts them. More are hard to tell apart. A level may have
+ * its own limit in `crowdLimits` if its map or its idea needs more, but never just to make it harder.
+ */
+export const CROWD_LIMIT = 60;
+const crowdLimits: Readonly<Record<string, number>> = {};
+export const crowdLimitOf = (level: string): number => crowdLimits[level] ?? CROWD_LIMIT;
+
+/**
  * For each level, a share of the money earned that is too little to always win with, whatever the plan.
  * It rises, so later levels are harder, and keeps players from having far more money than they need.
  */

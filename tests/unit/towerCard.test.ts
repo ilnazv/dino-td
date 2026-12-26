@@ -70,14 +70,19 @@ describe('the dinos a tower is good against', () => {
     goodAgainst(level, def).map(({ name }) => name);
 
   it('are the same for both upgrades of a branch', () => {
-    const expected = ['Stegosaurus'];
+    const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
     expect(names(crossingLevel, huntingPair)).toEqual(expected);
     expect(names(crossingLevel, huntingPair.upgrades[0])).toEqual(expected);
   });
 
   it('are only those that come in the level', () => {
-    expect(names(valleyLevel, huntingPair)).toEqual([]);
-    expect(names(spiralLevel, huntingPair)).toEqual(['Stegosaurus', 'Brood Mother']);
+    expect(names(valleyLevel, huntingPair)).toEqual(['Raptor']);
+    expect(names(spiralLevel, huntingPair)).toEqual([
+      'Raptor',
+      'Parasaurolophus',
+      'Stegosaurus',
+      'Brood Mother',
+    ]);
   });
 
   it('are none before a branch is picked', () => {

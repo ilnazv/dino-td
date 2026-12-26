@@ -88,7 +88,7 @@ const horseshoeWaves: readonly WaveDef[] = [
   [tanks(1), pack(5, 6), brawlers(2, 9)],
   [compys(24), compys(18, 5), pack(14, 8), tanks(1, 10)],
   [herd(5), pack(12, 6), brawlers(5, 9)],
-  [herd(8), compys(30, 3), compys(28, 9), raptors(29, 12), brawlers(7, 14)],
+  [herd(8), compys(27, 3), compys(25, 9), raptors(29, 12), brawlers(7, 14)],
 ];
 
 const switchbackWaves: readonly WaveDef[] = [
@@ -101,7 +101,7 @@ const switchbackWaves: readonly WaveDef[] = [
   [tanks(1), pack(5, 6), brawlers(2, 9)],
   [compys(22), compys(17, 4), pack(11, 8), tanks(1, 10), trumpeters(2, 8)],
   [herd(6), pack(12, 5), trumpeters(1, 2), brawlers(3, 9)],
-  [herd(9), compys(29, 3), compys(26, 9), raptors(25, 12), trumpeters(2, 5), brawlers(5, 14)],
+  [herd(9), compys(20, 3), compys(20, 11), raptors(25, 13), trumpeters(2, 5), brawlers(5, 16)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -122,23 +122,23 @@ const crossingWaves: readonly WaveDef[] = [
   [raptors(4), brawlers(2, 3), compys(19, 6), herd(1, 8), trumpeters(1, 7)],
   [herd(3), shields(1, 4), compys(30, 6)],
   [
-    compys(30),
-    compys(30, 4),
-    pack(11, 8),
-    brawlers(4, 12),
-    herd(12, 6),
+    compys(18),
+    compys(18, 9),
+    pack(11, 16),
+    brawlers(4, 18),
+    herd(14, 6),
     shields(3, 9),
     trumpeters(2, 8),
   ],
-  [herd(56), shields(8, 3), densePack(23, 6), trumpeters(4, 5)],
+  [tanks(46, 0, 1), shields(8, 3, 4), densePack(12, 10), trumpeters(3, 5, 9)],
   [
-    herd(105),
-    shields(14, 4),
-    compys(35, 3),
-    compys(35, 9),
-    densePack(68, 12),
-    trumpeters(6, 6),
-    brawlers(14, 16),
+    tanks(76, 0, 1.25),
+    shields(8, 4, 9),
+    densePack(9, 16),
+    densePack(10, 42),
+    densePack(12, 70),
+    trumpeters(4, 6, 20),
+    brawlers(8, 26, 8),
   ],
 ];
 
@@ -149,25 +149,27 @@ const spiralWaves: readonly WaveDef[] = [
   [raptors(6), brawlers(2, 4), compys(22, 5), herd(2, 6), trumpeters(1, 7)],
   [herd(5), shields(1, 4), compys(28, 6)],
   [
-    compys(45),
-    compys(45, 4),
-    pack(18, 8),
-    brawlers(5, 12),
-    herd(18, 6),
+    compys(16),
+    compys(18, 12),
+    pack(14, 22),
+    brawlers(4, 14),
+    herd(16, 6),
     shields(4, 9),
-    trumpeters(3, 8),
+    trumpeters(2, 8),
   ],
-  [herd(104), shields(11, 3), densePack(55, 6), trumpeters(5, 5)],
+  [tanks(56, 0, 1.4), shields(8, 3, 7), densePack(12, 14), densePack(14, 50), trumpeters(4, 5, 14)],
   [
     // First, so that the others soon overtake her and draw the shots.
     { enemy: broodMother, count: 1, start: 0, interval: 0 },
-    herd(125),
-    shields(18, 4),
-    compys(45, 3),
-    compys(45, 9),
-    densePack(104, 14),
-    trumpeters(8, 6),
-    brawlers(20, 18),
+    tanks(95, 0, 1.6),
+    shields(12, 4, 10),
+    densePack(12, 20),
+    densePack(12, 45),
+    densePack(14, 75),
+    densePack(14, 105),
+    densePack(14, 130),
+    trumpeters(6, 6, 24),
+    brawlers(12, 24, 10),
   ],
 ];
 
@@ -199,7 +201,7 @@ export const horseshoeLevel: LevelDef = {
   name: 'Horseshoe',
   map: horseshoe,
   startingMoney: 300,
-  waveRewards: [75, 80, 85, 90, 95, 95, 100, 105, 110],
+  waveRewards: [70, 75, 80, 85, 90, 90, 95, 100, 105],
   waves: horseshoeWaves,
 };
 
@@ -209,7 +211,7 @@ export const switchbackLevel: LevelDef = {
   name: 'Switchback',
   map: switchback,
   startingMoney: 280,
-  waveRewards: [67, 72, 72, 77, 77, 82, 82, 87, 87],
+  waveRewards: [57, 62, 62, 67, 67, 72, 72, 77, 77],
   waves: switchbackWaves,
 };
 
@@ -218,8 +220,8 @@ export const crossingLevel: LevelDef = {
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
-  startingMoney: 190,
-  waveRewards: [30, 30, 35, 35, 40, 40, 45, 45, 50],
+  startingMoney: 170,
+  waveRewards: [20, 20, 25, 25, 30, 30, 35, 35, 40],
   waves: crossingWaves,
 };
 
@@ -228,8 +230,8 @@ export const spiralLevel: LevelDef = {
   id: 'spiral',
   name: 'Spiral',
   map: spiral,
-  startingMoney: 160,
-  waveRewards: [25, 30, 35, 35, 40, 45, 50, 55, 60],
+  startingMoney: 145,
+  waveRewards: [12, 17, 22, 22, 27, 32, 37, 42, 47],
   waves: spiralWaves,
 };
 

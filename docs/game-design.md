@@ -72,31 +72,35 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 
-| Level         | Map     | What is special                                                                                    |
-| ------------- | ------- | -------------------------------------------------------------------------------------------------- |
-| 1. Valley     | 14 × 9  | A short path with two bends                                                                        |
-| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                  |
-| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                            |
-| 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Herds of triceratops come |
-| 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The biggest herds                  |
+| Level         | Map     | What is special                                                                                         |
+| ------------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| 1. Valley     | 14 × 9  | A short path with two bends                                                                             |
+| 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                       |
+| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                                 |
+| 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
+| 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
 
-Triceratops walk close together, closest in the last two levels, where raptors also run in the densest packs. Spear
+At most 60 dinos are on the map at once if nobody stops them, not counting the boss and those that hatch from her eggs.
+More are hard to tell apart. A level may have more if its map or its idea needs them, but not to make it harder. The limit
+and what else counts when balancing is in [.claude/skills/balance-game](../.claude/skills/balance-game/SKILL.md).
+
+Triceratops walk close together, and on the last two levels in herds that take over a minute to come. Spear
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
 Each level should be harder than the one before, and money should stay tight to the end. Players start with enough for
-a few towers, eight catapults on Valley and four on Spiral, and build up from what the waves pay. So the first waves are
+a few towers, eight catapults on Valley and three on Spiral, and build up from what the waves pay. So the first waves are
 small, and only the last ones are big. The last two levels pay less for each wave, as their many dinos pay too:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
 | 1. Valley     | 330                | 70              | 120             | 860           | 121                            | 1311                              |
-| 2. Horseshoe  | 300                | 75              | 110             | 835           | 146                            | 1281                              |
-| 3. Switchback | 280                | 67              | 87              | 703           | 146                            | 1129                              |
-| 4. Crossing   | 190                | 30              | 50              | 350           | 347                            | 887                               |
-| 5. Spiral     | 160                | 25              | 60              | 375           | 539                            | 1074                              |
+| 2. Horseshoe  | 300                | 70              | 105             | 790           | 145                            | 1235                              |
+| 3. Switchback | 280                | 57              | 77              | 613           | 143                            | 1036                              |
+| 4. Crossing   | 170                | 20              | 40              | 260           | 304                            | 734                               |
+| 5. Spiral     | 145                | 12              | 47              | 258           | 354                            | 757                               |
 
-Basic towers are the best for general use. Each branch of the spear thrower has one job at which it clearly beats them for
+Basic towers are the best for general use. Each branch of the spear thrower clearly beats them against some dinos for
 the same money ([decision 8](decisions/0008-unlocking-upgrades.md)). The branches of the other two towers are still as they
 were: their upgrades cost several times as much as a basic tower, and many basic towers beat a few of them. Four towers
 on the best tiles are never enough on the last two levels, however far they are upgraded. On the first three they can be,
@@ -108,8 +112,8 @@ is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40
 
 The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
 they need upgrades there, or about 30 catapults and tar sprayers on well chosen tiles, and casual players hardly ever
-win them. What makes them hard is the number of dinos and how little money there is, up to 323 dinos in the last wave of
-Spiral, and never the dinos themselves. The first four waves of every level can be won without upgrades.
+win them. What makes them hard is how little money there is and how long their waves go on, with many tough dinos, and
+never the number of dinos at once or the dinos themselves. The first four waves of every level can be won without upgrades.
 
 This is the share of games that players of different skill should win. They are goals to balance towards, and
 `npm run balance` shows how far simulated players are from them:
@@ -164,9 +168,9 @@ Armor is subtracted from every hit.
 | Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                |
 | Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                        |
 | Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                   |
-| Hunting party   | Hunting pair  | 60   | 2.5           | 8      | 6.6 each         | 3 throwers                                                                   |
-| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 15 per second for 8 s                                                |
-| Frog rider      | Poison spears | 170  | 2.5           | 4      | 2                | Poison: 18 per second for 8 s, spreads 1.2 tiles                             |
+| Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                   |
+| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                               |
+| Frog rider      | Poison spears | 130  | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                            |
 | Big boulder     | Catapult      | 170  | 3.5           | 42     | 0.5              | Hits all within 1.2 tiles of the landing                                     |
 | Quake trebuchet | Big boulder   | 330  | 4.5           | 80     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
 | Net of stones   | Catapult      | 160  | 3.5           | 28     | 0.55             | Hits all within 1.4 tiles of the landing                                     |
@@ -204,22 +208,21 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 They leave when the wave is over.
 
-Each branch of the spear thrower has one job. The table shows the money that its two upgrades need to stop a crowd of
-one kind of dino, compared with the best basic towers. Below 100% they are better, and `tests/unit/oneJob.test.ts` proves
-that they are at their job and are not against at least two other kinds:
+Each branch of the spear thrower is good against some dinos. The table shows the money that its two upgrades need to stop
+a crowd of one kind, compared with the best basic towers. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
+proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
-| Branch        | Its job            | Money needed for the job | No better than basic towers against |
-| ------------- | ------------------ | ------------------------ | ----------------------------------- |
-| Harpoons      | Triceratops        | 63% and 71%              | All others but the Brood Mother     |
-| Hunting party | Stegosaurus        | 75% and 75%              | Compy, triceratops                  |
-| Poison frogs  | Pachycephalosaurus | 40% and 40%              | All others                          |
+| Branch        | Clearly better against (first and second upgrade)                                              | No better than basic towers against |
+| ------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Harpoons      | Triceratops (63%, 71%), Brood Mother (75%, 80%)                                                | All others                          |
+| Hunting party | Stegosaurus (75%, 68%), raptor (71%, 71%), Parasaurolophus (71%, 67%), Brood Mother (67%, 64%) | Compy, triceratops                  |
+| Poison frogs  | Pachycephalosaurus (40%, 40%), Parasaurolophus (43%, 43%)                                      | All others                          |
 
-Harpoons and the Hunting party are good against the Brood Mother too. The light spears of the Hunting party do nothing to
-a triceratops, as its armor takes all of their damage.
+The light spears of the Hunting pair do nothing to a triceratops, as its armor takes all of their damage.
 
 Every branch should be the best one for its tower on some level, and none on all five. This is how `npm run balance --
 branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money,
-upgrades got dearer and the spear branches got their jobs, and not since:
+upgrades got dearer and the spear branches changed, and not since:
 
 | Tower         | Valley        | Horseshoe      | Switchback | Crossing     | Spiral                    |
 | ------------- | ------------- | -------------- | ---------- | ------------ | ------------------------- |
