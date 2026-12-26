@@ -268,3 +268,48 @@ export const pickAFight = twoLegs({ reach: 0.19, planted: 0.5, lift: 0.19 }, (m)
     tail: (i) => [0.22 * late(m - i * 0.15), 0.08],
   };
 });
+
+/** Head down and tail out: nothing will stop it now. */
+export const headlong = twoLegs({ reach: 0.27, planted: 0.32, lift: 0.18 }, (m) => ({
+  y: -0.05 - 0.03 * wave(2 * m),
+  pitch: -0.24 + 0.04 * late(2 * m),
+  roll: 0.05 * wave(m),
+  neck: -0.42 + 0.05 * wave(2 * m),
+  head: -0.38 + 0.05 * late(2 * m),
+  arms: [-1 + 0.2 * wave(m), -1 - 0.2 * wave(m)],
+  tail: (i) => [0.06 * late(m - i * 0.1), 0.16 + 0.05 * wave(2 * m - i * 0.1)],
+}));
+
+/** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
+export function between(from: Walk, to: Walk, share: number): Walk {
+  if (share <= 0) return from;
+  if (share >= 1) return to;
+  const mix = (a = 0, b = 0) => a + (b - a) * share;
+  return {
+    reach: mix(from.reach, to.reach),
+    planted: mix(from.planted, to.planted),
+    lift: mix(from.lift, to.lift),
+    lands: from.lands,
+    pose: (cycles) => {
+      const [a, b] = [from.pose(cycles), to.pose(cycles)];
+      return {
+        x: mix(a.x, b.x),
+        y: mix(a.y, b.y),
+        roll: mix(a.roll, b.roll),
+        pitch: mix(a.pitch, b.pitch),
+        yaw: mix(a.yaw, b.yaw),
+        neck: mix(a.neck, b.neck),
+        neckYaw: mix(a.neckYaw, b.neckYaw),
+        head: mix(a.head, b.head),
+        headYaw: mix(a.headYaw, b.headYaw),
+        headRoll: mix(a.headRoll, b.headRoll),
+        jaw: mix(a.jaw, b.jaw),
+        arms: [mix(a.arms?.[0], b.arms?.[0]), mix(a.arms?.[1], b.arms?.[1])],
+        tail: (part) => {
+          const [one, other] = [a.tail?.(part), b.tail?.(part)];
+          return [mix(one?.[0], other?.[0]), mix(one?.[1], other?.[1])];
+        },
+      };
+    },
+  };
+}

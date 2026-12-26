@@ -39,7 +39,11 @@ export function parseChanges(texts: readonly string[], level: LevelDef): Change[
 
 /** The same level, played by the changed numbers. */
 export function withChanges(level: LevelDef, changes: readonly Change[]): LevelDef {
-  const dino = (def: EnemyDef): EnemyDef => ({ ...def, ...valuesFor(changes, def.id) });
+  const dino = (def: EnemyDef): EnemyDef => {
+    const values = valuesFor(changes, def.id);
+    const own = Object.entries(values).filter(([field]) => field in def);
+    return withParts({ ...def, ...Object.fromEntries(own) }, values);
+  };
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);
     const inAttack = Object.entries(values).filter(([field]) => field in def.attack);
@@ -59,19 +63,27 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
   };
 }
 
-/** The attack with the changed numbers of its parts, such as `poison.seconds`. */
-function withParts<A extends object>(attack: A, values: Record<string, number>): A {
-  const parts = partsOf(attack).map(([name, part]) => {
+/** An attack or dino with the changed numbers of its parts, such as `poison.seconds`. */
+function withParts<A extends object>(whole: A, values: Record<string, number>): A {
+  const parts = partsOf(whole).map(([name, part]) => {
     const own = Object.keys(part).filter((field) => `${name}.${field}` in values);
     const changed = Object.fromEntries(own.map((field) => [field, values[`${name}.${field}`]]));
     return [name, { ...part, ...changed }];
   });
-  return { ...attack, ...Object.fromEntries(parts) };
+  return { ...whole, ...Object.fromEntries(parts) };
 }
 
-/** The parts of an attack that have numbers of their own, such as its poison. */
-const partsOf = (attack: object) =>
-  Object.entries(attack).filter(([, part]) => typeof part === 'object');
+/** The parts of an attack or dino that have numbers of their own, such as its poison or its charge. */
+const partsOf = (whole: object) =>
+  Object.entries(whole).filter(([, part]) => typeof part === 'object');
+
+/** Its own numbers, and those of its parts. */
+function numbersIn(whole: object): Record<string, number> {
+  const parts = partsOf(whole).flatMap(([name, part]) =>
+    Object.entries(onlyNumbers(part)).map(([field, value]) => [`${name}.${field}`, value]),
+  );
+  return { ...onlyNumbers(whole), ...Object.fromEntries(parts) };
+}
 
 function valuesFor(changes: readonly Change[], target: string): Record<string, number> {
   const own = changes.filter((change) => change.target === target);
@@ -90,14 +102,9 @@ function targetsOf(level: LevelDef): string[] {
 function numbersOf(level: LevelDef, target: string): Record<string, number> | null {
   if (target === 'level') return onlyNumbers(level, LEVEL_FIELDS);
   const tower = formsIn(level).find(({ id }) => id === target);
-  if (tower) {
-    const parts = partsOf(tower.attack).flatMap(([name, part]) =>
-      Object.entries(onlyNumbers(part)).map(([field, value]) => [`${name}.${field}`, value]),
-    );
-    return { ...onlyNumbers(tower), ...onlyNumbers(tower.attack), ...Object.fromEntries(parts) };
-  }
+  if (tower) return { ...onlyNumbers(tower), ...numbersIn(tower.attack) };
   const dino = dinosOf(level).find(({ id }) => id === target);
-  return dino ? onlyNumbers(dino) : null;
+  return dino ? numbersIn(dino) : null;
 }
 
 function onlyNumbers(def: object, fields = Object.keys(def)): Record<string, number> {

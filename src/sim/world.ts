@@ -54,6 +54,8 @@ export interface Enemy {
   held: number;
   /** Steps until it can be held again. */
   holdable: number;
+  /** Steps that it still charges, or null if it has not done so yet. */
+  charging: number | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
@@ -474,6 +476,7 @@ function spawnDueEnemies(world: World): void {
       tar: null,
       held: 0,
       holdable: 0,
+      charging: null,
       thrownBack: 0,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
@@ -492,14 +495,23 @@ function moveEnemies(world: World): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
+    const faster = chargeOf(world, enemy);
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
       enemy.thrownBack -= back;
       enemy.distance -= back;
       continue;
     }
-    enemy.distance += enemy.speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
+    enemy.distance +=
+      enemy.speed * (1 + faster / 100) * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
   }
+}
+
+/** How much faster it is in this step because it charges, in percent. */
+function chargeOf(world: World, enemy: Enemy): number {
+  if (!enemy.charging) return 0;
+  enemy.charging--;
+  return dinoStats(world, enemy).charge?.fasterPercent ?? 0;
 }
 
 /** A tower that slows. */

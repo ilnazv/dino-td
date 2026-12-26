@@ -60,6 +60,8 @@ export interface DinoLook {
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
   readonly walk: Walk;
+  /** How it runs when it charges, if it is a kind that does. */
+  readonly charge?: Walk;
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */
   readonly defeats: readonly [Defeat, ...Defeat[]];
   /** Half its thickness when it lies on its side, in tiles before scaling. */

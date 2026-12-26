@@ -30,14 +30,17 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one.
 - Getting through a wave pays money once none of its dinos is left, more with each wave, so that the player can build
   before the next one. Waves that end together are all paid then. The last wave pays nothing, and neither does a lost game.
+- A Pachycephalosaurus charges when the first hit harms it but does not defeat it: it lowers its head and runs twice as
+  fast for 2 seconds, once in its life. Tar slows a charge too, and a dino that is held stands still. Poison, lava and
+  hornets do not start one.
 - Defeated dinos pay a little too. Escaped dinos cost lives.
 - Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
-  lost if they get through, and reward, and what the whole wave pays. It shows pictures and icons, and pointing at one says what it means. When
+  lost if they get through, and reward, and what the whole wave pays. It shows pictures and icons, and pointing at one says what it means and what only that dino does. When
   a wave starts, the panel turns to the one after it.
 - The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
   play on together. After starting one, the player has to wait three seconds, so that a double click starts only
   one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight. In every level compys come first, raptors join from
-  wave 3 and triceratops from wave 6, or from wave 5 on the last two levels.
+  wave 3 and triceratops from wave 6, or from wave 5 on the last two levels. Pachycephalosaurus come from Horseshoe on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
   paused is allowed.
@@ -115,11 +118,12 @@ A dino is the same in every wave of every level: its health, speed, armor, rewar
 Levels differ in how many dinos come, how close together, and in money. Something tougher is a new kind of dino. Why is in
 [decisions/0006-constant-dino-stats.md](decisions/0006-constant-dino-stats.md).
 
-| Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
-| ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy       | Swarm, in tight groups of 4 to 45 | 20     | 2.6             | 0     | 1      | 1          |
-| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 2     | 1      | 1          |
-| Triceratops | Tank, shrugs off small hits       | 600    | 1               | 8     | 2      | 3          |
+| Dino               | Role                               | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
+| ------------------ | ---------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
+| Compy              | Swarm, in tight groups of 4 to 45  | 20     | 2.6             | 0     | 1      | 1          |
+| Raptor             | Fast, slips past slow weapons      | 50     | 3               | 2     | 1      | 1          |
+| Triceratops        | Tank, shrugs off small hits        | 600    | 1               | 8     | 2      | 3          |
+| Pachycephalosaurus | Hot-headed, charges when it is hit | 120    | 1.6             | 2     | 1      | 1          |
 
 Armor is subtracted from every hit.
 
@@ -222,7 +226,7 @@ better.
 - Spears, stones, hits and lost lives make sounds, and so do building, upgrading and selling. The more
   happens at once, the rarer and quieter the sounds of fighting get, but some of each kind are always heard.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
-  triceratops grunt and fall with a thud.
+  triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

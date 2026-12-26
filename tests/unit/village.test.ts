@@ -54,6 +54,7 @@ function start(map = valley) {
       previousDistance: 20,
       slowPercent: 0,
       suffered: 0,
+      charging: null,
       poison: null,
       thrownBack: 0,
       brew: null,

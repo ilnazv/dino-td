@@ -48,7 +48,14 @@ export class WaveAnnouncement {
     const rows = wave.map(({ def, count }) => {
       const { health, speed, armor, reward, livesLost } = dinoStats(world, { def });
       const picture = this.dinoPictures.get(def.id);
-      return { name: def.name, picture, count, numbers: [health, speed, armor, livesLost, reward] };
+      const about = def.description ? `${def.name}: ${def.description}` : def.name;
+      return {
+        name: def.name,
+        about,
+        picture,
+        count,
+        numbers: [health, speed, armor, livesLost, reward],
+      };
     });
     const reward = world.level.waveRewards[world.wave] ?? 0;
     const content = JSON.stringify([number, rows, reward]);
@@ -63,18 +70,19 @@ export class WaveAnnouncement {
 }
 
 interface Row {
-  readonly name: string;
+  /** Its name, and what only it does. */
+  readonly about: string;
   readonly picture: string | undefined;
   readonly count: number;
   readonly numbers: readonly number[];
 }
 
-function createRow({ name, picture, count, numbers }: Row): HTMLTableRowElement {
+function createRow({ about, picture, count, numbers }: Row): HTMLTableRowElement {
   const row = document.createElement('tr');
   const heading = document.createElement('th');
   heading.scope = 'row';
-  heading.dataset.tip = name;
-  heading.append(createPicture(picture, name), ` × ${count}`);
+  heading.dataset.tip = about;
+  heading.append(createPicture(picture, about), ` × ${count}`);
   row.append(heading);
   for (const number of numbers) row.insertCell().textContent = String(number);
   return row;

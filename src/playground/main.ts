@@ -7,6 +7,7 @@ import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -35,11 +36,13 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
+  const { charge } = def;
   return {
     name,
     actions: [
       { name: 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
+      ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
         create: () => createDefeatLoop(def, name, defeat),

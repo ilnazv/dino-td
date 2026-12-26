@@ -9,12 +9,22 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
-import { grit, type PuffKind, Puffs } from './puffs';
+import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
+
+/** Seconds in which a dino changes from walking to charging, and back. */
+const CHARGE_CHANGE = 0.18;
+const DUST = 9;
+const dust: PuffKind = {
+  shape: roundPuff,
+  colors: [0xd9c7a2, 0xb9a783],
+  size: 0.1,
+  life: 0.6,
+};
 
 const PLATES = 16;
 const plates: PuffKind = {
@@ -43,6 +53,8 @@ interface Dino {
   fumes: number;
   flames: number;
   magic: number;
+  /** How much it charges, from 0 to 1. */
+  charge: number;
   /** Whether brew has broken its armor before. */
   cracked: boolean;
 }
@@ -93,6 +105,7 @@ export class Herd {
     const alive = new Set(world.enemies);
     for (const enemy of world.enemies) {
       const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
+      this.charge(dino, seconds);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
@@ -126,6 +139,7 @@ export class Herd {
         const defeat = defeats[id % defeats.length] ?? defeats[0];
         this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
       } else {
+        body.charge(0);
         this.roadEnd.enter(body, enemy, distance, world);
       }
     }
@@ -165,11 +179,28 @@ export class Herd {
       fumes: 0,
       flames: 0,
       magic: 0,
+      charge: 0,
       cracked: false,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
     return dino;
+  }
+
+  /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */
+  private charge(dino: Dino, seconds: number): void {
+    const { enemy, body } = dino;
+    const until = enemy.charging ? 1 : 0;
+    if (dino.charge === until || seconds === 0) return;
+    if (dino.charge === 0) {
+      const flying = new Puffs(dust, DUST);
+      flying.burst(body.model.position.clone().setY(0.12), DUST, 0.9, 0.5);
+      flying.finish();
+      this.effects.add(flying);
+    }
+    const change = seconds / CHARGE_CHANGE;
+    dino.charge = MathUtils.clamp(dino.charge + (until ? change : -change), 0, 1);
+    body.charge(dino.charge);
   }
 
   /** Lets pieces of its armor fly off, if it has any. More of them if it loses all of it. */

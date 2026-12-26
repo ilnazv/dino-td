@@ -31,6 +31,7 @@ type SavedEnemy = Saved<
     readonly slowPercent: number;
     readonly health: number;
     readonly suffered: number;
+    readonly charging: number | null;
     readonly thrownBack: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
