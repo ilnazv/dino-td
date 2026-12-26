@@ -39,13 +39,7 @@ export function parseChanges(texts: readonly string[], level: LevelDef): Change[
 
 /** The same level, played by the changed numbers. */
 export function withChanges(level: LevelDef, changes: readonly Change[]): LevelDef {
-  const dino = (def: EnemyDef): EnemyDef => {
-    const values = valuesFor(changes, def.id);
-    // Later waves can bring tougher ones, which stay as much tougher.
-    const usual = dinosOf(level).find(({ id }) => id === def.id)?.health ?? def.health;
-    const health = Math.round((def.health * (values.health ?? usual)) / usual);
-    return { ...def, ...values, health };
-  };
+  const dino = (def: EnemyDef): EnemyDef => ({ ...def, ...valuesFor(changes, def.id) });
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);
     const inAttack = Object.entries(values).filter(([field]) => field in def.attack);

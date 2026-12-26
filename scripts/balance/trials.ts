@@ -1,7 +1,7 @@
 import { levels } from '../../src/data/levels';
 import type { LevelDef } from '../../src/sim/types';
 import { type Change, withChanges } from './changes';
-import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
+import { fewTowersPlans, mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { type Plan, play, type Start } from './play';
 import { type PlayerName, playAs } from './players';
 import { LEEWAY, targets, tooLittle } from './targets';
@@ -10,27 +10,21 @@ import { LEEWAY, targets, tooLittle } from './targets';
 export interface Tweak {
   /** Added to the money at the start. */
   readonly money: number;
-  /** Added to the reward for each kind of dino, by its id. */
-  readonly rewards: Readonly<Record<string, number>>;
+  /** Added to the money paid for each wave. */
+  readonly pay: number;
   /** How many times as many dinos come. */
   readonly sizes: readonly number[];
-  /** How many times as healthy they are. */
-  readonly health: readonly number[];
 }
 
-export function withTweak(level: LevelDef, { money, rewards, sizes, health }: Tweak): LevelDef {
+export function withTweak(level: LevelDef, { money, pay, sizes }: Tweak): LevelDef {
   return {
     ...level,
     startingMoney: level.startingMoney + money,
+    waveRewards: level.waveRewards.map((reward) => Math.max(0, reward + pay)),
     waves: level.waves.map((wave, i) =>
       wave.map((group) => ({
         ...group,
         count: Math.max(1, Math.round(group.count * (sizes[i] ?? 1))),
-        enemy: {
-          ...group.enemy,
-          reward: Math.max(1, group.enemy.reward + (rewards[group.enemy.id] ?? 0)),
-          health: Math.round(group.enemy.health * (health[i] ?? 1)),
-        },
       })),
     ),
   };
@@ -39,7 +33,13 @@ export function withTweak(level: LevelDef, { money, rewards, sizes, health }: Tw
 const mixes = [...mixedPlans, ...upgradePlans];
 
 type Check = {
-  readonly kind: 'one kind of tower wins' | 'too much money' | 'mix' | 'no upgrades' | 'start';
+  readonly kind:
+    | 'one kind of tower wins'
+    | 'few towers win'
+    | 'too much money'
+    | 'mix'
+    | 'no upgrades'
+    | 'start';
   readonly plan: Plan;
   readonly share: number;
   readonly start: Start;
@@ -51,6 +51,9 @@ const checks: readonly Check[] = [
     { kind: 'one kind of tower wins', plan, share: 1, start: 'when ready' },
     { kind: 'one kind of tower wins', plan, share: 1, start: 'early' },
   ]),
+  ...fewTowersPlans.map(
+    (plan): Check => ({ kind: 'few towers win', plan, share: 1, start: 'when ready' }),
+  ),
   ...mixes.map((plan): Check => ({ kind: 'too much money', plan, share: 0, start: 'when ready' })),
   ...mixes.map((plan): Check => ({ kind: 'mix', plan, share: 1, start: 'when ready' })),
   ...mixedPlans.map(
@@ -105,7 +108,7 @@ export function workTrial({ level: index, changes, tweak, test, seed }: Trial): 
   }
   const share = kind === 'too much money' ? (tooLittle[level.id] ?? 0.5) : check.share;
   const wins = (each: number) => play(level, plan, each, share, start).won;
-  const isBad = kind === 'one kind of tower wins' || kind === 'no upgrades';
+  const isBad = kind !== 'mix' && kind !== 'too much money';
   return { won: isBad ? seeds.some(wins) : seeds.every(wins), ease: 0 };
 }
 
@@ -124,8 +127,9 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
     const did = all.filter(({ i }) => results[i]);
     return { did, size: did.length / all.length };
   };
-  const [single, rich, basic] = [
+  const [single, few, rich, basic] = [
     of('one kind of tower wins'),
+    of('few towers win'),
     of('too much money'),
     of('no upgrades'),
   ];
@@ -134,8 +138,15 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
   const isForCasual = (targets[id]?.casual ?? 0) > LEEWAY;
   return [
     { text: `one kind of tower can win: ${names.join(', ')}`, size: single.size },
+    {
+      text: `${few.did.length} plans can win with only a few towers`,
+      size: isForCasual ? 0 : few.size,
+    },
     { text: `${rich.did.length} plans always win with ${share}% of the money`, size: rich.size },
-    { text: 'it can be won without upgrades', size: isForCasual ? 0 : basic.size },
+    {
+      text: 'it can be won without upgrades',
+      size: isForCasual || basic.did.length <= 1 ? 0 : basic.size,
+    },
     { text: 'no mix of towers always wins', size: of('mix').did.length > 0 ? 0 : 1 },
     { text: `the first ${START} waves need upgrades`, size: of('start').did.length > 0 ? 0 : 1 },
   ].filter(({ size }) => size > 0);

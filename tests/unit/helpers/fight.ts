@@ -24,7 +24,15 @@ export function fight(
 ): World {
   const enemy = { ...dino, speed: 0.01 };
   const waves = [[{ enemy, count: distances.length, start: 0, interval: 1 / 60 }]];
-  const level = { ...valleyLevel, map, approach: 0, waves, towers: [def], startingMoney: 1000 };
+  const level = {
+    ...valleyLevel,
+    map,
+    approach: 0,
+    waves,
+    towers: [def],
+    startingMoney: 1000,
+    waveRewards: [],
+  };
   const world = createWorld(level, 1);
   applyCommand(world, { type: 'startWave' });
   while (world.enemies.length < distances.length) stepWorld(world);

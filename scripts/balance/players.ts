@@ -140,7 +140,7 @@ function createMind(level: LevelDef, seed: number): Mind {
   };
 }
 
-/** Plays one wave until it ends or the player goes on or gives up, and returns the money dinos paid. */
+/** Plays one wave until it ends or the player goes on or gives up, and returns the money it paid. */
 function playWave(world: World, player: Habits, mind: Mind, stops = () => false): number {
   let paid = 0;
   mind.escaped = [];
@@ -149,7 +149,7 @@ function playWave(world: World, player: Habits, mind: Mind, stops = () => false)
   do {
     if (player.buildsInWaves) spend(world, player, mind);
     for (const event of stepWorld(world)) {
-      if (event.type === 'dinoDefeated') paid += event.reward;
+      if (event.type === 'dinoDefeated' || event.type === 'waveEnded') paid += event.reward;
       if (event.type === 'dinoEscaped') mind.escaped.push(event.enemy.def);
     }
   } while (isInWave(world) && !stops());

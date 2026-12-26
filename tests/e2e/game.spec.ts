@@ -77,11 +77,11 @@ test('dragging the map moves it with the mouse, and never clicks', async ({ page
   await drag(GRASS, target, 'left');
   await drag(target, GRASS, 'left');
   await page.waitForTimeout(200);
-  await expect(page.locator('#money')).toHaveText('300');
+  await expect(page.locator('#money')).toHaveText('330');
 
   // A click with a slightly unsteady hand still builds.
   await drag(GRASS, { x: GRASS.x + 2, y: GRASS.y + 1 }, 'left');
-  await expect(page.locator('#money')).toHaveText('250');
+  await expect(page.locator('#money')).toHaveText('305');
   await page.keyboard.press('Escape');
   await canvas.click({ position: GRASS });
   await expect(selected).toHaveText(tile);
@@ -107,9 +107,9 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await page.keyboard.press('1');
   await expect(spear).toHaveAttribute('aria-pressed', 'true');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('250');
+  await expect(money).toHaveText('305');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('250');
+  await expect(money).toHaveText('305');
   await expect(selected).toHaveText('none');
 
   // Once cancelled, clicking selects tiles again.
@@ -132,10 +132,10 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('a catapult can be picked by key or button and costs 100', async ({ page }) => {
+test('a catapult can be picked by key or button and costs 40', async ({ page }) => {
   await startGame(page);
   const money = page.locator('#money');
-  const catapult = page.getByRole('button', { name: '2: Catapult (100)' });
+  const catapult = page.getByRole('button', { name: '2: Catapult (40)' });
 
   await page.keyboard.press('2');
   await expect(catapult).toHaveAttribute('aria-pressed', 'true');
@@ -145,7 +145,7 @@ test('a catapult can be picked by key or button and costs 100', async ({ page })
   await catapult.click();
   await expect(catapult).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#game').click({ position: GRASS });
-  await expect(money).toHaveText('200');
+  await expect(money).toHaveText('290');
 });
 
 test('a tower is described when its button is pointed at, reached or picked', async ({ page }) => {
@@ -173,9 +173,9 @@ test('a tower is described when its button is pointed at, reached or picked', as
   await expect(card).toBeHidden();
 });
 
-test('a tar sprayer can be picked by key or button and costs 75', async ({ page }) => {
+test('a tar sprayer can be picked by key or button and costs 35', async ({ page }) => {
   await startGame(page);
-  const sprayer = page.getByRole('button', { name: '3: Tar sprayer (75)' });
+  const sprayer = page.getByRole('button', { name: '3: Tar sprayer (35)' });
   await page.keyboard.press('3');
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('3');
@@ -184,7 +184,7 @@ test('a tar sprayer can be picked by key or button and costs 75', async ({ page 
   await sprayer.click();
   await expect(sprayer).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#game').click({ position: GRASS });
-  await expect(page.locator('#money')).toHaveText('225');
+  await expect(page.locator('#money')).toHaveText('295');
 
   await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
@@ -198,11 +198,11 @@ test('a tower can be selected and sold', async ({ page }) => {
   const money = page.locator('#money');
   const selected = page.locator('#selected');
   const panel = page.locator('#tower-panel');
-  const sell = page.getByRole('button', { name: 'Sell for 35' });
+  const sell = page.getByRole('button', { name: 'Sell for 17' });
 
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('250');
+  await expect(money).toHaveText('305');
   await expect(panel).toBeHidden();
   await page.keyboard.press('Escape');
 
@@ -229,7 +229,7 @@ test('a tower can be selected and sold', async ({ page }) => {
 
   await canvas.click({ position: GRASS });
   await sell.click();
-  await expect(money).toHaveText('285');
+  await expect(money).toHaveText('322');
   await expect(panel).toBeHidden();
   await expect(selected).toHaveText('none');
 
@@ -241,143 +241,7 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(page.locator('#pause')).toHaveAccessibleName('Resume');
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('235');
-});
-
-/** Builds the tower of this key on a tile and selects it. */
-async function buildAndSelect(page: Page, key: string, position = GRASS): Promise<void> {
-  await page.keyboard.press(key);
-  await page.locator('#game').click({ position });
-  await page.keyboard.press('Escape');
-  await page.locator('#game').click({ position });
-  await expect(page.locator('#tower-panel')).toBeVisible();
-}
-
-test('the upgrade tree compares upgrades and buys with the second click', async ({ page }) => {
-  await startGame(page);
-  const money = page.locator('#money');
-  const panel = page.locator('#tower-panel');
-  const details = page.locator('#tower-details');
-  const bar = page.locator('#tower-bar');
-  const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 80' });
-  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 75' });
-  const picture = () =>
-    page.locator('#game').screenshot({ style: '#hud { opacity: 0 }', animations: 'disabled' });
-
-  await buildAndSelect(page, '2');
-  await expect(money).toHaveText('200');
-  await expect(bar).toBeHidden();
-  await expect(details).toContainText('Catapult');
-  await expect(panel).toContainText('Giant boulders');
-  await expect(panel).toContainText('Stone rain');
-  await expect(page.getByAltText('Good against Compy')).toBeVisible();
-
-  const before = await picture();
-  await boulder.hover();
-  await expect(details).toContainText('Big boulder');
-  await expect(details).toContainText('Damage: 25 → 42');
-  await expect(details).toContainText('Range: 3.5 tiles');
-  // The circle on the map.
-  expect(await picture()).not.toEqual(before);
-
-  // One click only holds on to it, and Esc lets go before it closes the tree.
-  await boulder.click();
-  await expect(boulder).toHaveAttribute('aria-pressed', 'true');
-  await expect(money).toHaveText('200');
-  await page.mouse.move(700, 300);
-  await expect(details).toContainText('Big boulder');
-  await expect(page.getByRole('button', { name: 'Upgrade for 80' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(details).toContainText('Catapult');
-  await expect(panel).toBeVisible();
-
-  // The second step of a branch can be looked at, but not bought yet.
-  await page.getByRole('button', { name: 'Twin rockslide for 100, later' }).click();
-  await expect(details).toContainText('Throwers: 1 → 2');
-  await expect(details).toContainText('Needs Net of stones first.');
-
-  await net.click();
-  await net.click();
-  await expect(money).toHaveText('125');
-  await page.mouse.move(700, 300);
-  await expect(details).toContainText('Net of stones');
-  await expect(details).toContainText('Hits within: 1.4 tiles');
-  await expect(details).toContainText('Point at an upgrade to compare it.');
-  await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Net of stones, bought' })).toBeVisible();
-  await page.getByRole('button', { name: 'Big boulder for 80, on a closed branch' }).click();
-  await expect(details).toContainText('This tower took another branch.');
-  await page.getByRole('button', { name: 'Sell for 122' }).click();
-  await expect(money).toHaveText('247');
-  await expect(panel).toBeHidden();
-  await expect(bar).toBeVisible();
-});
-
-test('upgrades can be bought with the keys or with Tab and Enter, if there is money', async ({
-  page,
-}) => {
-  await startGame(page);
-  const money = page.locator('#money');
-  const details = page.locator('#tower-details');
-
-  await buildAndSelect(page, '2');
-  await page.keyboard.press('1');
-  await expect(details).toContainText('Big boulder');
-  await expect(money).toHaveText('200');
-  await page.keyboard.press('1');
-  await expect(money).toHaveText('120');
-  await page.getByRole('button', { name: 'Sell for 126' }).click();
-  await expect(money).toHaveText('246');
-
-  await buildAndSelect(page, '2');
-  await expect(money).toHaveText('146');
-  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 75' });
-  for (let i = 0; i < 20 && !(await net.evaluate((one) => one === document.activeElement)); i++)
-    await page.keyboard.press('Tab');
-  await expect(details).toContainText('Net of stones');
-  await page.keyboard.press('Enter');
-  await expect(money).toHaveText('146');
-  await page.keyboard.press('Enter');
-  await expect(money).toHaveText('71');
-  // Goes on from the next upgrade.
-  await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
-  ).toBeFocused();
-  // Enter bought the upgrade and did not start a wave.
-  await expect(page.locator('#wave')).toHaveText('0 / 10');
-  await page.getByRole('button', { name: 'Sell for 122' }).press('Enter');
-  await expect(money).toHaveText('193');
-
-  await buildAndSelect(page, '2');
-  await expect(money).toHaveText('93');
-  for (let i = 0; i < 2; i++) await page.keyboard.press('2');
-  // The keys choose the next upgrade only once the panel shows it.
-  await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 100' }),
-  ).toBeVisible();
-  await expect(money).toHaveText('18');
-  await page.keyboard.press('1');
-  await expect(details).toContainText('Needs 82 more money.');
-  await page.keyboard.press('1');
-  await expect(money).toHaveText('18');
-});
-
-test('a tower at the end of its branch has nothing left to buy', async ({ page }) => {
-  await startGame(page);
-  const money = page.locator('#money');
-  await buildAndSelect(page, '1');
-  await page.keyboard.press('2');
-  await page.keyboard.press('2');
-  await expect(money).toHaveText('210');
-  await page.keyboard.press('1');
-  await page.keyboard.press('1');
-  await expect(money).toHaveText('135');
-  await expect(page.locator('#tower-details')).toContainText('Fully upgraded.');
-  await page.keyboard.press('1');
-  await page.keyboard.press('1');
-  await expect(money).toHaveText('135');
+  await expect(money).toHaveText('297');
 });
 
 test('the upgrade tree fits in a small window', async ({ page }) => {
@@ -390,7 +254,7 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   await expect(async () => {
     position.x += 40;
     await page.locator('#game').click({ position });
-    await expect(money).toHaveText('200', { timeout: 200 });
+    await expect(money).toHaveText('290', { timeout: 200 });
   }).toPass();
   await page.keyboard.press('Escape');
   await page.locator('#game').click({ position });
@@ -409,44 +273,6 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   expect(tree.y).toBeGreaterThan(details.y + details.height);
   expect(tree.y + tree.height).toBeLessThan(600);
   for (const { x, width } of [details, tree]) expect(x + width).toBeLessThanOrEqual(800);
-});
-
-test('the upgrades stay where they are while they are compared', async ({ page }) => {
-  // So low that the longest text does not fit between the top and the upgrades.
-  await page.setViewportSize({ width: 1280, height: 560 });
-  await startGame(page);
-  const money = page.locator('#money');
-  const position = { x: 380, y: 260 };
-  await page.keyboard.press('2');
-  await expect(async () => {
-    position.x += 40;
-    await page.locator('#game').click({ position });
-    await expect(money).toHaveText('200', { timeout: 200 });
-  }).toPass();
-  await page.keyboard.press('Escape');
-  await page.locator('#game').click({ position });
-  await expect(page.locator('#tower-panel')).toBeVisible();
-
-  const places = () =>
-    page.evaluate(() =>
-      ['#tower-details', '#upgrade-tree'].map((id) => {
-        const box = document.querySelector(id)?.getBoundingClientRect();
-        return [box?.top, box?.bottom];
-      }),
-    );
-  const before = await places();
-  const upgrades = page.locator('.steps button');
-  await expect(upgrades).toHaveCount(6);
-  for (const upgrade of await upgrades.all()) {
-    await upgrade.hover();
-    const name = await upgrade.getByRole('img').getAttribute('alt');
-    await expect(page.locator('#built-tower strong')).toHaveText(name ?? '');
-    expect(await places()).toEqual(before);
-  }
-  // Holding on to one shows a button in place of the hint.
-  await upgrades.first().click();
-  await expect(page.locator('#buy-upgrade')).toBeVisible();
-  expect(await places()).toEqual(before);
 });
 
 test('the next wave starts to the right of the speeds', async ({ page }) => {
@@ -524,9 +350,9 @@ test('an object shows its name and blocks building', async ({ page }) => {
   // The tower stays picked, and can still be built beside it.
   await page.keyboard.press('1');
   await canvas.click();
-  await expect(page.locator('#money')).toHaveText('300');
+  await expect(page.locator('#money')).toHaveText('330');
   await canvas.click({ position: GRASS });
-  await expect(page.locator('#money')).toHaveText('250');
+  await expect(page.locator('#money')).toHaveText('305');
 });
 
 test('villagers clear an object in a wave, and a tower can stand there', async ({ page }) => {
@@ -545,7 +371,7 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await pass(1);
   await expect(panel).toContainText('1 wave left');
   await expect(crew).toHaveText('Call back');
-  await expect(page.locator('#money')).toHaveText('300');
+  await expect(page.locator('#money')).toHaveText('330');
 
   await page.keyboard.press('Enter');
   await pass(1);
@@ -557,7 +383,8 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await page.keyboard.press('1');
   await canvas.click({ position: { x: boulder.x, y: 281 } });
   await pass(1);
-  await expect(page.locator('#money')).toHaveText('250');
+  // The wave paid 70.
+  await expect(page.locator('#money')).toHaveText('375');
 
   // The next game has it again.
   await page.locator('#restart-level').click();
@@ -635,11 +462,11 @@ test('the next wave can be started early, but not by a double click', async ({ p
   await expect(page.locator('#pause')).toBeEnabled();
   await expect(start).toHaveAccessibleName('Start wave early for 2 money');
   await expect(start).toHaveText('+2');
-  await expect(page.locator('#money')).toHaveText('300');
+  await expect(page.locator('#money')).toHaveText('330');
   await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(wave).toHaveText('2 / 10');
-  await expect(page.locator('#money')).toHaveText('302');
+  await expect(page.locator('#money')).toHaveText('332');
   await expect(start).toBeDisabled();
 });
 

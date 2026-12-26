@@ -192,6 +192,8 @@ export interface LevelDef {
   /** The towers that can be built, in the order of their number keys. */
   readonly towers: readonly TowerDef[];
   readonly waves: readonly WaveDef[];
+  /** Money paid for getting through each wave, in order. Nothing for a wave without a number. */
+  readonly waveRewards: readonly number[];
   /** Tiles that enemies walk outside the map before they reach the path's first tile. */
   readonly approach: number;
   readonly startingMoney: number;

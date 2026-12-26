@@ -25,24 +25,23 @@ describe('a tweak', () => {
     expect(effortOf(valley, none)).toBe(0);
   });
 
-  it('changes money, rewards, and the dinos of a wave, and says so', () => {
+  it('changes money and how many dinos come, and says so', () => {
     const tweak = {
       money: -50,
-      rewards: { raptor: 1 },
+      pay: 5,
       sizes: none.sizes.with(0, 2),
-      health: none.health.with(1, 1.5),
     };
     const level = withTweak(valley, tweak);
     expect(level.startingMoney).toBe(valley.startingMoney - 50);
+    expect(level.waveRewards).toEqual(valley.waveRewards.map((reward) => reward + 5));
     const [group] = valley.waves[0] ?? [];
     expect(level.waves[0]?.[0]?.count).toBe(2 * (group?.count ?? 0));
-    const tough = valley.waves[1]?.[0]?.enemy.health ?? 0;
-    expect(level.waves[1]?.[0]?.enemy.health).toBe(Math.round(1.5 * tough));
+    // A dino is the same everywhere.
+    expect(level.waves[0]?.[0]?.enemy).toBe(group?.enemy);
     expect(describeTweak(valley, tweak)).toEqual([
       `money at the start: ${valley.startingMoney} → ${valley.startingMoney - 50}`,
-      'reward for a Raptor: 12 → 13',
+      `money for the waves: ${valley.waveRewards.join(', ')} → ${level.waveRewards.join(', ')}`,
       `dinos in wave 1: ${group?.enemy.name} ${group?.count} → ${2 * (group?.count ?? 0)}`,
-      'health of the dinos in wave 2: 1.5 times as much',
     ]);
   });
 
@@ -62,11 +61,7 @@ describe('a tweak', () => {
     const level = withTweak(valley, tweak);
     expect(tweak).not.toEqual(none);
     expect(level.startingMoney).toBeGreaterThanOrEqual(100);
-    for (const { count, enemy } of level.waves.flat()) {
-      expect(count).toBeGreaterThanOrEqual(1);
-      expect(enemy.reward).toBeGreaterThanOrEqual(1);
-      expect(enemy.health).toBeGreaterThan(0);
-    }
+    for (const { count } of level.waves.flat()) expect(count).toBeGreaterThanOrEqual(1);
   });
 });
 

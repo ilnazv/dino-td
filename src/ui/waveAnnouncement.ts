@@ -18,6 +18,8 @@ export class WaveAnnouncement {
   private readonly root = getElement('announcement', HTMLElement);
   private readonly number = getElement('announcement-wave', HTMLOutputElement);
   private readonly rows = getElement('announcement-dinos', HTMLTableSectionElement);
+  private readonly reward = getElement('announcement-reward', HTMLParagraphElement);
+  private readonly rewardMoney = getElement('announcement-money', HTMLOutputElement);
   /** Addresses of pictures of the level's dinos, by id. */
   dinoPictures: ReadonlyMap<string, string> = new Map();
   /** What is on the page, to change it only when it would look different. */
@@ -33,6 +35,7 @@ export class WaveAnnouncement {
       heading.append(createIcon(icon));
       return heading;
     });
+    this.reward.prepend('Reward for the wave: ', createIcon('money'));
     getElement('announcement-columns', HTMLTableRowElement).append(dino, ...columns);
   }
 
@@ -47,10 +50,14 @@ export class WaveAnnouncement {
       const picture = this.dinoPictures.get(def.id);
       return { name: def.name, picture, count, numbers: [health, speed, armor, livesLost, reward] };
     });
-    const content = JSON.stringify([number, rows]);
+    const reward = world.level.waveRewards[world.wave] ?? 0;
+    const content = JSON.stringify([number, rows, reward]);
     if (content === this.shown) return;
     this.shown = content;
     this.number.textContent = String(number);
+    // The last wave pays nothing, as there is nothing left to buy.
+    this.reward.hidden = reward === 0;
+    this.rewardMoney.textContent = String(reward);
     this.rows.replaceChildren(...rows.map(createRow));
   }
 }

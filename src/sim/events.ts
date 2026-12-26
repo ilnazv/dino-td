@@ -29,9 +29,9 @@ type Happening =
   | { type: 'waveStarted'; wave: number }
   /**
    * No dino is left, or the game is lost. `wave` is the latest one started. One that was still running when
-   * the next was started ends together with it.
+   * the next was started ends together with it. `reward` is the money paid for all that ended.
    */
-  | { type: 'waveEnded'; wave: number }
+  | { type: 'waveEnded'; wave: number; reward: number }
   /** The crew finished its work on an object, which has left the world. */
   | { type: 'obstacleCleared'; obstacle: Obstacle };
 

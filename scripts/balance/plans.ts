@@ -59,3 +59,31 @@ export const upgradePlans: readonly Plan[] = [
     buy: ['spear', 'catapult', 'stoneNet', 'tar', 'rockslide'],
   },
 ];
+
+/** So few towers should not be enough, however far they are upgraded. */
+const FEW_TOWERS = 4;
+
+/** An upgrade of a tower and the one after it. */
+type Pair = readonly [first: string, last: string];
+const spearUpgrades: readonly Pair[] = [
+  ['harpooner', 'boneBallista'],
+  ['huntingPair', 'huntingParty'],
+  ['poisonSpears', 'frogRider'],
+];
+const catapultUpgrades: readonly Pair[] = [
+  ['bigBoulder', 'quakeTrebuchet'],
+  ['stoneNet', 'rockslide'],
+  ['hornetNest', 'queensPalm'],
+];
+
+/** A few towers on the best tiles, with every pair of branches for spear throwers and catapults. */
+export const fewTowersPlans: readonly Plan[] = spearUpgrades.flatMap(([spear, lastSpear]) =>
+  catapultUpgrades.map(([stone, lastStone]) => ({
+    name: `${FEW_TOWERS} towers, up to ${lastSpear} and ${lastStone}`,
+    buy: [
+      ...['spear', 'catapult', 'catapult', 'tar'],
+      ...[stone, spear, lastStone, 'bitterBrew', lastSpear, 'witchDoctor'],
+    ],
+    most: FEW_TOWERS,
+  })),
+);

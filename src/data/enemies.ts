@@ -4,10 +4,10 @@ import type { EnemyDef } from '../sim/types';
 export const compy: EnemyDef = {
   id: 'compy',
   name: 'Compy',
-  speed: 2.2,
+  speed: 2.6,
   health: 20,
   armor: 0,
-  reward: 2,
+  reward: 1,
   livesLost: 1,
 };
 
@@ -17,8 +17,8 @@ export const raptor: EnemyDef = {
   name: 'Raptor',
   speed: 3,
   health: 50,
-  armor: 0,
-  reward: 5,
+  armor: 2,
+  reward: 1,
   livesLost: 1,
 };
 
@@ -27,9 +27,9 @@ export const triceratops: EnemyDef = {
   id: 'triceratops',
   name: 'Triceratops',
   speed: 1,
-  health: 200,
+  health: 600,
   armor: 8,
-  reward: 8,
+  reward: 2,
   livesLost: 3,
 };
 

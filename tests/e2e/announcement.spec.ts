@@ -14,8 +14,11 @@ test('each wave is announced until it starts, also while another runs', async ({
 
   await expect(announcement).toContainText('Next: wave 1');
   await expect(row).toHaveCount(1);
-  await expect(row.locator('th, td')).toHaveText(['× 6', '20', '2.2', '0', '1', '6']);
+  await expect(row.locator('th, td')).toHaveText(['× 5', '20', '2.6', '0', '1', '1']);
   await expect(row.getByRole('img', { name: 'Compy' })).toBeVisible();
+
+  const reward = announcement.locator('#announcement-reward');
+  await expect(reward).toHaveText('Reward for the wave: 70');
 
   // Pointing at an icon says what it means.
   const armor = announcement.getByRole('columnheader', { name: /Armor/ });
@@ -27,5 +30,6 @@ test('each wave is announced until it starts, also while another runs', async ({
   await page.keyboard.press('Enter');
   await expect(announcement).toContainText('Next: wave 2');
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText('× 7');
+  await expect(row).toContainText('× 8');
+  await expect(reward).toHaveText('Reward for the wave: 75');
 });

@@ -170,6 +170,18 @@ button:enabled:active {
   text-align: left;
 }
 
+#announcement-reward:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+#announcement-reward .icon {
+  margin-left: 0;
+}
+
 #game-actions {
   position: relative;
   display: flex;

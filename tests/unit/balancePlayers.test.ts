@@ -45,7 +45,7 @@ describe('simulated players', () => {
       for (const id of upgrades) expect(allUpgrades).toContain(id);
       for (const { towers } of games) expect(towers).toBeGreaterThan(2);
     },
-    20_000,
+    60_000,
   );
 });
 

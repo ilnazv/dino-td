@@ -172,6 +172,8 @@ export interface World {
   lives: number;
   /** Waves started so far, so also the number of the latest wave. */
   wave: number;
+  /** Waves that have ended so far. */
+  wavesEnded: number;
   /** Steps since a wave was last started with no other running. */
   waveStep: number;
   /** Enemies of the running waves still to come, soonest first. */
@@ -213,6 +215,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     money: level.startingMoney,
     lives: level.startingLives,
     wave: 0,
+    wavesEnded: 0,
     waveStep: 0,
     spawns: [],
     enemies: [],
@@ -347,10 +350,19 @@ export function stepWorld(world: World): readonly GameEvent[] {
   }
   if (world.status !== 'wave') {
     world.swarms = [];
-    events.push({ type: 'waveEnded', wave: world.wave });
+    events.push({ type: 'waveEnded', wave: world.wave, reward: payForWaves(world) });
   }
   if (world.status === 'ready') countCrewWork(world, events);
   return events;
+}
+
+/** Pays for all waves that have just ended together, unless the game is lost. Returns the money paid. */
+function payForWaves(world: World): number {
+  const ended = world.level.waveRewards.slice(world.wavesEnded, world.wave);
+  world.wavesEnded = world.wave;
+  const reward = world.status === 'lost' ? 0 : ended.reduce((sum, each) => sum + each, 0);
+  world.money += reward;
+  return reward;
 }
 
 function startWave(world: World, events: GameEvent[]): void {
