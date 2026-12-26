@@ -321,10 +321,9 @@ Split these into pull requests with acceptance criteria before starting them.
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
-- A second map, which opens with an animation when every level of the first is won. It and its levels look
-  different: the river valley or the red highlands, drawn and waiting in
-  [plans/around-the-map.md](plans/around-the-map.md), with some of the dino looks that wait for later themes, such
-  as Gecko, Night streak and Mossback. Needs new levels, and a way to go from one map to the other
-- A third map, with the world and the dino looks that are left
-- A boss for each of these maps, from the ideas in [plans/bosses.md](plans/bosses.md)
+- Five more worlds after the jungle, each with its own map of ten levels, dinos, rule and boss, planned in
+  [plans/new-worlds.md](plans/new-worlds.md). The next one opens with an animation when every level of the one before
+  is won. The Great River comes first, and needs a way to go from one map to the other
+- The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md). The
+  jungle's intro can come before any new world
 - Saving a game to continue later
