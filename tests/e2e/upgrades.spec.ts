@@ -42,7 +42,13 @@ test('the upgrade tree compares upgrades and buys with the second click', async 
   await expect(details).toContainText('Catapult');
   await expect(panel).toContainText('Giant boulders');
   await expect(panel).toContainText('Stone rain');
-  await expect(page.getByAltText('Good against Compy')).toBeVisible();
+  // The dinos a branch is good against are only in the description of its upgrades.
+  await expect(panel).not.toContainText('Good against');
+  await net.hover();
+  await expect(details).toContainText('Good against');
+  await expect(details.getByAltText('Compy')).toBeVisible();
+  await page.mouse.move(700, 300);
+  await expect(details).not.toContainText('Good against');
 
   const before = await picture();
   await boulder.hover();

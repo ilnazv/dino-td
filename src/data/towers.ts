@@ -19,11 +19,10 @@ const boneBallista = {
 const harpooner = {
   id: 'harpooner',
   name: 'Harpooner',
-  description:
-    'Throws one heavy harpoon at a time, straight through armor. Good against triceratops.',
+  description: 'Throws one heavy harpoon at a time, straight through armor.',
   cost: 100,
   range: 3,
-  branch: { name: 'Harpoons', goodAgainst: ['triceratops'] },
+  branch: { name: 'Harpoons', goodAgainst: ['triceratops', 'broodMother'] },
   attack: {
     kind: 'direct',
     damage: 36,
@@ -46,10 +45,10 @@ const huntingParty = {
 const huntingPair = {
   id: 'huntingPair',
   name: 'Hunting pair',
-  description: 'A second hunter joins, and each one picks another dino. Good against swarms.',
+  description: 'A second hunter joins, and each one picks another dino.',
   cost: 90,
   range: 2.5,
-  branch: { name: 'Hunting party', goodAgainst: ['raptor', 'compy'] },
+  branch: { name: 'Hunting party', goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus'] },
   attack: { kind: 'direct', damage: 13, shotsPerSecond: 2, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
@@ -75,7 +74,7 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 110,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['raptor', 'triceratops'] },
+  branch: { name: 'Poison frogs', goodAgainst: ['raptor', 'pachycephalosaurus'] },
   attack: {
     kind: 'direct',
     damage: 8,
@@ -115,10 +114,10 @@ const quakeTrebuchet = {
 const bigBoulder = {
   id: 'bigBoulder',
   name: 'Big boulder',
-  description: 'Kicks like a mule and throws a far heavier boulder. Good against triceratops.',
+  description: 'Kicks like a mule and throws a far heavier boulder.',
   cost: 170,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
+  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'broodMother'] },
   attack: { kind: 'lobbed', damage: 42, shotsPerSecond: 0.5, splashRadius: 1.2, flightTime: 0.5 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
@@ -142,7 +141,7 @@ const rockslide = {
 const stoneNet = {
   id: 'stoneNet',
   name: 'Net of stones',
-  description: 'The net opens in the air, and stones rain over a wide area. Good against swarms.',
+  description: 'The net opens in the air, and stones rain over a wide area.',
   cost: 160,
   range: 3.5,
   branch: { name: 'Stone rain', goodAgainst: ['compy'] },
@@ -172,7 +171,7 @@ const hornetNest = {
   description: 'Its hornets sting whoever runs through them. Armor stops most stings.',
   cost: 180,
   range: 3.5,
-  branch: { name: 'Hornets', goodAgainst: ['raptor'] },
+  branch: { name: 'Hornets', goodAgainst: ['raptor', 'parasaurolophus'] },
   attack: {
     kind: 'lobbed',
     damage: 17,
@@ -214,7 +213,7 @@ const tarPool = {
   description: 'Puddles of tar reach further, and stick to dinos that have left them.',
   cost: 120,
   range: 2.4,
-  branch: { name: 'Deep tar', goodAgainst: ['raptor'] },
+  branch: { name: 'Deep tar', goodAgainst: ['raptor', 'stegosaurus'] },
   attack: { kind: 'slow', slowPercent: 50, lingers: 1 },
   upgrades: [tarIdol],
 } as const satisfies TowerDef;
@@ -234,7 +233,7 @@ const boilingLava = {
   description: 'Slows like tar, and burns every dino in range at once, even through armor.',
   cost: 150,
   range: 2,
-  branch: { name: 'Lava', goodAgainst: ['compy'] },
+  branch: { name: 'Lava', goodAgainst: ['compy', 'raptor', 'pachycephalosaurus'] },
   attack: { kind: 'slow', slowPercent: 40, burns: 9 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
@@ -254,7 +253,7 @@ const bitterBrew = {
   description: 'Slows like tar and halves armor, so other towers do more to triceratops.',
   cost: 140,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops'] },
+  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother'] },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 50, harmPercent: 25 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

@@ -21,7 +21,7 @@ before the player commits to one, and covers no road.
 - While a tower is selected, the tree takes the place of the tower bar. It shows the tower, the price it sells for, and
   each branch with both its upgrades. Branches that were not taken fade.
 - Pointing at an upgrade shows its numbers before and after, better ones green and worse ones red, and a circle on the
-  map shows its range. Small pictures show the dinos a branch is good against.
+  map shows its range. Small pictures there show the dinos of the level that the branch is good against.
 - The first click holds on to an upgrade and the second one buys it. Keys 1 to 3 do the same while a tower is selected,
   and Esc lets go.
 - An upgrade that costs too much has a red price, and says how much money is missing.

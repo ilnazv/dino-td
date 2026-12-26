@@ -39,7 +39,7 @@ export class TowerPanel {
   private tower: Pick<TowerView, 'id' | 'def'> | null = null;
   private held: TowerDef | null = null;
 
-  pictures: Pictures = { towers: new Map(), dinos: new Map() };
+  private pictures: Pictures = { towers: new Map(), dinos: new Map() };
 
   constructor(private readonly handlers: TowerPanelHandlers) {
     this.sell.append(createIcon('money'), this.salePrice);
@@ -47,6 +47,11 @@ export class TowerPanel {
     this.buy.addEventListener('click', () => {
       if (this.held) this.handlers.onUpgradeTower(this.held.id);
     });
+  }
+
+  showPictures(pictures: Pictures): void {
+    this.pictures = pictures;
+    this.card.dinoPictures = pictures.dinos;
   }
 
   /** The upgrade that is pointed at or has the keyboard, or else the held one. */
@@ -118,23 +123,13 @@ export class TowerPanel {
         const steps = document.createElement('div');
         steps.className = 'steps';
         steps.append(...formsOf(start).map((each) => this.createNode(world, each, path, isOther)));
-        branch.append(this.createTitle(world, start), steps);
+        const title = document.createElement('div');
+        title.className = 'branch-name';
+        title.textContent = start.branch?.name ?? start.name;
+        branch.append(title, steps);
         return branch;
       }),
     );
-  }
-
-  /** The name of a branch, with the dinos it is good against. */
-  private createTitle(world: WorldView, { name, branch }: TowerDef): HTMLElement {
-    const title = document.createElement('div');
-    title.className = 'branch-name';
-    const dinos = world.level.waves.flat().map(({ enemy }) => enemy);
-    const pictures = (branch?.goodAgainst ?? []).flatMap((id) => {
-      const dino = dinos.find((each) => each.id === id);
-      return dino ? [createPicture(this.pictures.dinos.get(id), `Good against ${dino.name}`)] : [];
-    });
-    title.append(branch?.name ?? name, ...pictures);
-    return title;
   }
 
   private createNode(

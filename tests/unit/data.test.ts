@@ -39,6 +39,11 @@ describe('ids in the data', () => {
     },
   );
 
+  it.each(dinos)('name a branch that is good against the $name', ({ id }) => {
+    const branches = towers.flatMap(({ upgrades = [] }) => upgrades.map(({ branch }) => branch));
+    expect(branches.some((branch) => branch?.goodAgainst.includes(id))).toBe(true);
+  });
+
   it.each(levels)('are unique among what $name offers', (level) => {
     expect(repeated(level.towers)).toEqual([]);
   });
