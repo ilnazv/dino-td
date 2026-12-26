@@ -41,7 +41,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, plates } = def;
+  const { charge, honk, lays, plates } = def;
   return {
     name,
     height: healthBar.above,
@@ -50,6 +50,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
+      ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),

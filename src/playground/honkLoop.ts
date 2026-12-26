@@ -2,7 +2,7 @@ import { Group, MathUtils } from 'three';
 import { DinoModel } from '../render/dino';
 import { Effects } from '../render/effects';
 import { HonkRings } from '../render/honkRings';
-import type { EnemyDef, Honk } from '../sim/types';
+import type { Call, EnemyDef } from '../sim/types';
 import type { Figure } from './modelView';
 
 /** Seconds that it walks before it honks, and in which it changes from one to the other. */
@@ -13,7 +13,7 @@ const CHANGE = 0.18;
 export function createHonkLoop(
   { id, speed }: EnemyDef,
   look: string,
-  { standsSeconds, radius }: Honk,
+  { standsSeconds, radius }: Call,
 ): Figure {
   const dino = new DinoModel(id, look);
   const effects = new Effects();

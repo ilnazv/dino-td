@@ -1,11 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { Quaternion } from 'three';
+import { describe, expect, it, vi } from 'vitest';
 import { withChanges } from '../../scripts/balance/changes';
 import { broodMother, compy, raptor } from '../../src/data/enemies';
 import { spiralLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
+import { DinoModel } from '../../src/render/dino';
+import { Effects } from '../../src/render/effects';
+import { Herd } from '../../src/render/herd';
+import { Village } from '../../src/render/themes/jungle/village';
 import { broodOf, dinosOf } from '../../src/sim/eggs';
 import type { GameEvent } from '../../src/sim/events';
-import { makeHurry } from '../../src/sim/honk';
 import { loadWorld, type SavedWorld, saveWorld } from '../../src/sim/save';
 import { toSteps } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
@@ -120,55 +124,84 @@ describe('the Brood Mother', () => {
 });
 
 describe('the Brood Mother, when her eggs hatch,', () => {
-  /** Tiles per second that she walks in the next step. */
-  const speedOf = (world: World) => {
-    const mother = first(world.enemies);
-    const before = mother.distance;
+  const { scream } = lays;
+  /** Tiles per second that each dino walks in the next step. */
+  const speeds = (world: World) => {
+    const before = world.enemies.map(({ distance }) => distance);
     stepWorld(world);
-    return (mother.distance - before) * toSteps(1);
+    return world.enemies.map(({ distance }, i) => (distance - (before[i] ?? 0)) * toSteps(1));
   };
 
-  it('walks faster for a while, and only then', () => {
-    const world = walk();
-    until(world, 'layingStarted');
-    play(world, lays.standsSeconds + 1);
-    const usual = speedOf(world);
-    const events = until(world, 'motherHurried');
-    expect(events.filter(({ type }) => type === 'eggsHatched')).toHaveLength(1);
-    expect(speedOf(world) / usual).toBeCloseTo(1 + lays.fasterPercent / 100);
-    play(world, lays.fasterSeconds - 0.1);
-    expect(speedOf(world) / usual).toBeCloseTo(1 + lays.fasterPercent / 100);
-    play(world, 0.1);
-    expect(speedOf(world)).toBeCloseTo(usual);
+  /** Her at the start of a long straight road, with others this many tiles ahead, right before a pile hatches. */
+  function aboutToHatch(...ahead: number[]): World {
+    const world = fight(tarSprayer, { x: 11, y: 4 }, [2, ...ahead.map((by) => 2 + by)], raptor);
+    applyCommand(world, { type: 'sellTower', id: 1 });
+    const mother = first(world.enemies);
+    Object.assign(mother, { def: broodMother, speed: broodMother.speed, layIn: 10_000 });
+    const pile = { mother: mother.id, def: broodMother, number: 0, distance: 0.5 };
+    world.piles.push({ ...pile, health: lays.pileHealth, hatchIn: 1 });
+    return world;
+  }
+
+  it('screams, and those near her walk faster for a while, but not she or those further away', () => {
+    const world = aboutToHatch(1, scream.radius - 0.2, scream.radius + 0.5);
+    const usual = world.enemies.map(({ speed }) => speed);
+    const [near, edge, far] = usual.slice(1);
+    const faster = 1 + scream.fasterPercent / 100;
+    const events = stepWorld(world).map(({ type }) => type);
+    expect(events).toContain('eggsHatched');
+    expect(events).toContain('motherScreamed');
+    // She stands still to scream.
+    const during = speeds(world);
+    expect(during[0]).toBe(0);
+    expect(during[1]).toBeCloseTo((near ?? 0) * faster);
+    expect(during[2]).toBeCloseTo((edge ?? 0) * faster);
+    expect(during[3]).toBeCloseTo(far ?? 0);
+    play(world, scream.standsSeconds);
+    expect(speeds(world)[0]).toBeCloseTo(broodMother.speed);
+    expect(first(world.enemies).hurry).toBeNull();
+    play(world, scream.seconds - scream.standsSeconds);
+    expect(speeds(world)[1]).toBeCloseTo(near ?? 0);
   });
 
-  it('starts again instead of adding up, and a honk does not make it weaker', () => {
-    const world = walk();
-    until(world, 'motherHurried');
-    play(world, 2);
-    const mother = first(world.enemies);
-    const pile = { mother: mother.id, def: broodMother, number: 0, distance: 1, health: 10 };
+  it('starts it again with another pile instead of adding up', () => {
+    const world = aboutToHatch(1);
+    const { mother } = first(world.piles);
+    stepWorld(world);
+    play(world, 1);
+    const pile = { mother, def: broodMother, distance: 0.5, health: 10 };
     world.piles = [1, 1].map((hatchIn, i) => ({ ...pile, number: i, hatchIn }));
     stepWorld(world);
-    const hurry = { fasterPercent: lays.fasterPercent, stepsLeft: toSteps(lays.fasterSeconds) - 1 };
-    expect(mother.hurry).toEqual(hurry);
-    makeHurry(mother, 40, 100);
-    expect(mother.hurry).toEqual(hurry);
+    const { fasterPercent, seconds } = scream;
+    expect(world.enemies[1]?.hurry).toEqual({ fasterPercent, stepsLeft: toSteps(seconds) - 1 });
   });
 
-  it('does not if the whole pile was smashed, or if she is gone', () => {
-    const [smashed, gone] = [walk(), walk()];
-    for (const world of [smashed, gone]) {
-      until(world, 'layingStarted');
-      play(world, lays.standsSeconds + 1);
-      expect(world.piles).toHaveLength(1);
-    }
+  it('does not scream if the whole pile was smashed, or if she is gone', () => {
+    const [smashed, gone] = [aboutToHatch(1), aboutToHatch(1)];
     smashed.piles = [];
-    gone.enemies = [];
+    gone.enemies.shift();
     for (const world of [smashed, gone]) {
-      const types = play(world, lays.hatchSeconds).map(({ type }) => type);
-      expect(types).not.toContain('motherHurried');
+      expect(play(world, 1).map(({ type }) => type)).not.toContain('motherScreamed');
+      expect(first(world.enemies.slice(-1)).hurry).toBeNull();
     }
+  });
+
+  it('is seen screaming, with rings around her', () => {
+    const world = aboutToHatch();
+    const effects = new Effects();
+    const { map } = world.level;
+    const herd = new Herd(map.path, effects, new Quaternion(), new Village(map, effects));
+    herd.update(world, 1, 0);
+    const honk = vi.spyOn(DinoModel.prototype, 'honk');
+    const lay = vi.spyOn(DinoModel.prototype, 'lay');
+    const before = effects.model.children.length;
+    stepWorld(world);
+    for (let i = 0; i < 20; i++) herd.update(world, 1, 1 / 60);
+    expect(effects.model.children.length).toBe(before + 1);
+    expect(honk).toHaveBeenLastCalledWith(1);
+    // Setting how far she crouches would take her head down again.
+    expect(lay).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });
 

@@ -38,10 +38,8 @@ export interface Charge {
   readonly seconds: number;
 }
 
-/** Stands still now and then to honk, which makes others hurry. */
-export interface Honk {
-  /** From the start of one to the start of the next, while it is on the map and nothing holds it. */
-  readonly everySeconds: number;
+/** Stands still to call, which makes others hurry. */
+export interface Call {
   /** How long it stands still. */
   readonly standsSeconds: number;
   /** Tiles around it in which other dinos hear it. */
@@ -49,6 +47,12 @@ export interface Honk {
   /** How much faster they walk, in percent, and for how long. */
   readonly fasterPercent: number;
   readonly seconds: number;
+}
+
+/** Calls again and again. */
+export interface Honk extends Call {
+  /** From the start of one to the start of the next, while it is on the map and nothing holds it. */
+  readonly everySeconds: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -74,9 +78,8 @@ export interface Laying {
   readonly hatchSeconds: number;
   /** From one of the young to the next. */
   readonly youngEverySeconds: number;
-  /** How much faster it walks once a pile has hatched, in percent, and for how long. */
-  readonly fasterPercent: number;
-  readonly fasterSeconds: number;
+  /** What it does when a pile hatches. */
+  readonly scream: Call;
   /** Who hatches from each pile, in order. All after the last one are like that. */
   readonly broods: readonly Brood[];
 }

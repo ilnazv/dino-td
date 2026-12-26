@@ -25,7 +25,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   broodMotherStep: { gap: 0.3, most: 1 },
   layEggs: { gap: 0.5, most: 1 },
   hatch: { gap: 0.5, most: 1 },
-  broodMotherHurries: { gap: 0.5, most: 1 },
+  broodMotherScreams: { gap: 0.5, most: 1 },
   charge: { gap: 0.3, most: 2 },
   honk: { gap: 0.6, most: 2 },
   plate: { gap: 0.2, most: 3 },

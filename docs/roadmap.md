@@ -124,8 +124,8 @@ and other numbers are in [game-design.md](game-design.md).
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
 - She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
-  catapults, hornets or lava smash them first. Whenever a pile hatches she walks faster for
-  a moment
+  catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
+  the dinos near her walk faster for a moment
 - Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
   the big dinos huge
 
