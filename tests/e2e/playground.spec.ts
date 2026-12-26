@@ -18,6 +18,7 @@ test('every model can be shown', async ({ page }) => {
     'Pachycephalosaurus',
     'Parasaurolophus',
     'Stegosaurus',
+    'Brood Mother',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',
@@ -112,6 +113,7 @@ for (const [model, action] of [
   ['raptor', 'Walk'],
   ['raptor', 'Hit'],
   ['raptor', 'Topple'],
+  ['broodMother', 'Lay eggs'],
   ['spear', 'Fire'],
   ['catapult', 'Fire'],
   ['tar', 'Spray'],
@@ -134,7 +136,8 @@ for (const [model, action] of [
     expect((await picture(page)).equals(standing)).toBe(true);
 
     await move.click();
-    await expect(page).toHaveURL(new RegExp(`move=${action.toLowerCase()}`));
+    // An address writes a space as a plus.
+    await expect(page).toHaveURL(new RegExp(`move=${action.toLowerCase().replace(' ', '\\+')}`));
     await page.reload();
     await expect(move).toHaveAttribute('aria-pressed', 'true');
     await expectMovement();

@@ -318,6 +318,30 @@ export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, -0.1],
 }));
 
+/** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
+export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
+  y: -0.02 - 0.026 * wave(2 * m),
+  pitch: 0.03,
+  roll: 0.05 * wave(m),
+  neck: -0.16 + 0.13 * late(2 * m),
+  head: 0.12 - 0.13 * late(2 * m),
+  headYaw: 0.1 * late(m / 3),
+  jaw: 0.06,
+  arms: [0.18 + 0.1 * wave(m), 0.18 - 0.1 * wave(m)],
+  tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
+}));
+
+/** Crouches with its tail up and its beak open, to lay eggs. */
+export const laying = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
+  y: -0.15,
+  pitch: 0.2,
+  neck: -0.35,
+  head: -0.12,
+  jaw: 0.35,
+  arms: [0.3, 0.3],
+  tail: () => [0, 0.4],
+}));
+
 /** Ambles with its nose near the ground, swinging the spikes on its tail from side to side. */
 export const lowAmble: Walk = {
   reach: 0.13,

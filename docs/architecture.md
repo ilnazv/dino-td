@@ -369,7 +369,9 @@ game leaves it out. It takes only the interface from `src/render/`.
 looks right there looks right in the game. Its camera can circle the model or take the game's angle. The page's
 address holds the model, angle and zoom, so a link or a reload gives the same picture. Buttons make the model
 move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, and a spear
-thrower or catapult attacks a moving dummy. A raptor runs past the tar sprayer, in and out of its range.
+thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
+pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
+A raptor runs past the tar sprayer, in and out of its range.
 
 It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.

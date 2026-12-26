@@ -9,6 +9,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   pachycephalosaurus: 'pachycephalosaurusDefeat',
   parasaurolophus: 'parasaurolophusDefeat',
   stegosaurus: 'stegosaurusDefeat',
+  broodMother: 'broodMotherDefeat',
 };
 
 /** What an event sounds like, or null if it makes no sound. */

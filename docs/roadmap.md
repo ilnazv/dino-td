@@ -119,6 +119,8 @@ and other numbers are in [game-design.md](game-design.md).
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
+- The Brood Mother, boss of the jungle, whom no level has yet: a giant bird in blood-red and black feathers with a nest of
+  eggs on her back, who lays piles of eggs in the Playground, with booms and hoarse screams
 
 ## Next: three new dinos
 
@@ -128,6 +130,45 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 - [x] All four players are as close to their targets on all five levels as before the new dinos, or closer.
 - [ ] A person has played Horseshoe, Switchback and Crossing and agreed that each new dino is a problem of its own.
+
+## Next: the Brood Mother
+
+The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
+[plans/bosses.md](plans/bosses.md).
+
+### B2. She comes in the last wave
+
+- [ ] She walks in wave 10 of Spiral, and a test proves that no other wave of any level has a boss.
+- [ ] Her booms and scream are heard when she arrives, and her heavy steps as she walks.
+- [ ] A wide health bar at the top shows her name and health while she is on the map.
+- [ ] Letting her through costs 10 lives and breaks that much of the village.
+- [ ] Tar slows her half as much, and she cannot be held or thrown back.
+- [ ] The announcement of wave 10 shows her picture and says that she is a boss.
+- [ ] An expert still wins Spiral within 15 points of the target.
+
+### B3. She lays eggs
+
+- [ ] She stops and lays a pile of eggs on the road, and can be seen getting ready for it.
+- [ ] The pile shakes before it hatches. The first brings 10 compys, the second 20, the third 5 raptors, the fourth 5
+      raptors and 10 compys, and every one after that 10 raptors and 20 compys, until she is defeated.
+- [ ] Catapults, hornets and lava can smash the pile. It shrinks, fewer dinos come out, and none if it is gone.
+- [ ] The wave ends only when no pile is left, and a saved game with a pile plays on exactly as before.
+- [ ] The game stays smooth while the biggest pile hatches in the middle of wave 10.
+- [ ] The announcement of wave 10 explains the skill.
+
+### B4. She speeds up when eggs hatch
+
+- [ ] When a pile hatches, she walks faster for a moment, which can be seen and heard.
+- [ ] She does not when the whole pile was smashed, and two piles do not add up.
+- [ ] The announcement of wave 10 explains the skill.
+
+### B5. Make Spiral harder
+
+- [ ] The targets for Spiral go down to 0% for beginners and casual players, 55% for experienced ones and 80% for
+      experts, and all four players are within 15 points of them.
+- [ ] Waves 1 to 9 of Spiral are not easier than before.
+- [ ] No kind of tower wins alone, and at least three building plans win.
+- [ ] A person has beaten her, and agreed that she is hard but fair.
 
 ## Next: first playable version
 
@@ -228,4 +269,5 @@ Split these into pull requests with acceptance criteria before starting them.
   [plans/around-the-map.md](plans/around-the-map.md), with some of the dino looks that wait for later themes, such
   as Gecko, Night streak and Mossback. Needs new levels, and a way to go from one map to the other
 - A third map, with the world and the dino looks that are left
+- A boss for each of these maps, from the ideas in [plans/bosses.md](plans/bosses.md)
 - Saving a game to continue later

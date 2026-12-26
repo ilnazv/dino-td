@@ -15,8 +15,10 @@ const stageMap: MapDef = {
     { x: 4, y: 0 },
   ],
 };
-/** World units visible from top to bottom at zoom 1. */
+/** World units visible from top to bottom at zoom 1, unless a model is too tall for it. */
 const VIEW_HEIGHT = 3.5;
+/** The tallest model that fits in it. */
+const TALLEST = 2;
 /** Height of the point the camera circles, roughly the middle of a model. */
 const FOCUS_HEIGHT = 0.5;
 const MIN_ZOOM = 0.3;
@@ -44,6 +46,9 @@ export class ModelView {
   private readonly draw: () => void;
   private model: Group | null = null;
   private nextFrame = 0;
+  /** How many times as much as usual is visible. */
+  private room = 1;
+  private readonly resize: () => void;
 
   constructor(canvas: HTMLCanvasElement, { angle, zoom }: CameraState) {
     const { renderer, scene, centre } = createStage(
@@ -77,21 +82,22 @@ export class ModelView {
       this.lookFrom(offset);
     } else this.useGameAngle();
 
-    const resize = () => {
+    this.resize = () => {
       const aspect = resizeRenderer(renderer, canvas);
       if (aspect === null) return;
-      this.camera.top = VIEW_HEIGHT / 2;
+      this.camera.top = (this.room * VIEW_HEIGHT) / 2;
       this.camera.bottom = -this.camera.top;
       this.camera.right = this.camera.top * aspect;
       this.camera.left = -this.camera.right;
       this.camera.updateProjectionMatrix();
       this.draw();
     };
-    resize();
-    new ResizeObserver(resize).observe(canvas);
+    this.resize();
+    new ResizeObserver(this.resize).observe(canvas);
   }
 
-  show({ model, animate }: Figure, moving: boolean): void {
+  show({ model, animate }: Figure, moving: boolean, height = 0): void {
+    this.makeRoom(height);
     cancelAnimationFrame(this.nextFrame);
     if (this.model) this.scene.remove(this.model);
     this.model = model;
@@ -106,6 +112,19 @@ export class ModelView {
       this.nextFrame = requestAnimationFrame(frame);
     };
     this.nextFrame = requestAnimationFrame(frame);
+  }
+
+  /** Shows more, and looks higher up, for a tall model. */
+  private makeRoom(height: number): void {
+    const room = Math.max(1, height / TALLEST);
+    if (room === this.room) return;
+    this.room = room;
+    const focus = FOCUS_HEIGHT + 0.7 * Math.max(0, height - TALLEST);
+    const up = focus - this.controls.target.y;
+    this.controls.target.y += up;
+    this.camera.position.y += up;
+    this.controls.update();
+    this.resize();
   }
 
   useGameAngle(): void {

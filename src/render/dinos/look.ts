@@ -66,6 +66,8 @@ export interface DinoLook {
   readonly charge?: Walk;
   /** How it stands when it honks, if it is a kind that does. */
   readonly honk?: Walk;
+  /** How it crouches when it lays eggs, if it is a kind that does. */
+  readonly lay?: Walk;
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */
   readonly defeats: readonly [Defeat, ...Defeat[]];
   /** Half its thickness when it lies on its side, in tiles before scaling. */
