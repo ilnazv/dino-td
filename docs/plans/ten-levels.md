@@ -1,6 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26. The branches and unlocking them are built, the new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+**Status:** agreed on 2026-12-26. The branches, unlocking them and Stampede are built, the other
+new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -24,7 +25,8 @@ of upgrades, and the next level is built around the problem that this branch sol
 Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
 what beats them, so they leave the levels before it.
 
-The new roads, by their corners. They are drafts: they are valid, but no wave has been played on them.
+The new roads, by their corners. Stampede is built with this one. The others are drafts: they are valid,
+but no wave has been played on them.
 
 | Level     | Corners                                                             |
 | --------- | ------------------------------------------------------------------- |
@@ -96,6 +98,12 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
 - `npm run balance` shows that an expert with this branch does clearly better than one without it,
 - no other branch unlocked by then does better there, and
 - the level can be won without it, so that nobody is stuck, but it is much harder.
+
+## What building Stampede showed
+
+- **Money:** the simulated players buy what they can afford between two waves. Where a wave pays less than the upgrade costs,
+  it is hardly ever bought, and the level does not reward its branch. So a level has to pay for what it teaches.
+- **Other dinos:** a few packs of raptors or swarms are enough for Deep tar to be the best branch.
 
 ## Targets
 

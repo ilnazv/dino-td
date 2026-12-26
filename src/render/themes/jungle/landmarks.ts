@@ -69,6 +69,19 @@ const landmarks: Readonly<Record<string, Landmark>> = {
       ['fern', 1.1, 0.75, 0.4, 0.8],
     ],
   },
+  stampede: {
+    things: [
+      ['mound', 1.15, -0.75, 0.8],
+      ['boulder', -1.2, 0.55, 0.65],
+    ],
+    plants: [
+      ['palm', -1.05, -0.95, 1.8, 0.1],
+      ['golden', 0.1, -1.4, 1.6, 0.6],
+      ['fern', 1.3, 0.15, 0.4, 0.8],
+      ['shrub', -1.35, -0.1, 0.5, 0.4],
+    ],
+    extra: once(stakesAndSkull),
+  },
   crossing: {
     things: [
       ['snapper', -0.95, 0.55, 1],
@@ -128,6 +141,54 @@ function signpost(): Kit {
     .box([0.85, 0.2, 0.05], [0.2, 1.12, 0.06], colors.paleWood, [0, 0.35, 0.08])
     .box([0.85, 0.2, 0.05], [-0.1, 0.82, 0.08], colors.cut, [0, 1.25, -0.06])
     .rock([0, 0, 0], 0.22, colors.stone, { flat: 0.6 });
+}
+
+/** The skull of a triceratops in front of sharpened stakes that were to stop it. */
+function stakesAndSkull(): Kit {
+  // Built to look along +x.
+  const kit = new Kit();
+  for (let i = 0; i < 7; i++) {
+    const z = (i - 3) * 0.3;
+    const x = -0.35 - Math.abs(i - 3) * 0.05;
+    const tip = [x + 0.42, 0.95 + (i % 2) * 0.12, z] as const;
+    kit.log([x, 0, z], [...tip], 0.075, i % 2 ? colors.wood : colors.darkWood);
+    kit.cone([...tip], 0.075, 0.2, colors.cut, [0, 0, -0.42], 7);
+  }
+  kit.log([-0.2, 0.42, -1.1], [-0.2, 0.42, 1.1], 0.05, colors.paleWood, { cap: colors.cut });
+  // Turned aside, so that its horns stand out.
+  return new Kit()
+    .join(kit, placed(0, -0.15, 1, -TO_FRONT))
+    .join(skull(), placed(0.3, 0.4, 1.25, 0.15 - TO_FRONT * 2));
+}
+
+function skull(): Kit {
+  const old = 0xd8c9a0;
+  // The frill leans back, with a hole and a rim of knobs on each side.
+  const frill = new Kit().ball([0, 0, 0], 0.5, old, [0.16, 1, 1.05]);
+  for (let i = 0; i < 9; i++) {
+    const turn = ((i - 4) / 4) * 1.75;
+    frill.ball([0, Math.cos(turn) * 0.5, Math.sin(turn) * 0.53], 0.075, colors.bone);
+  }
+  for (const side of [-1, 1])
+    frill.ball([0.06, 0.12, side * 0.24], 0.13, colors.dark, [0.35, 1.2, 0.8]);
+  const kit = new Kit()
+    .join(frill, new Matrix4().makeRotationZ(0.45).setPosition(-0.2, 0.5, 0))
+    .ball([0.16, 0.3, 0], 0.27, colors.bone, [1.25, 0.95, 0.85])
+    .ball([0.5, 0.17, 0], 0.17, colors.bone, [1.4, 0.95, 0.7])
+    .cone([0.72, 0.17, 0], 0.09, 0.2, old, [0, 0, -2.2])
+    .cone([0.52, 0.28, 0], 0.07, 0.24, colors.cream, [0, 0, -0.35]);
+  for (const side of [-1, 1]) {
+    kit.ball([0.3, 0.34, side * 0.2], 0.08, colors.dark).bend(
+      [
+        [0.18, 0.48, side * 0.15],
+        [0.45, 0.78, side * 0.25],
+        [0.95, 0.98, side * 0.3],
+      ],
+      (t) => 0.085 * (1 - t) + 0.008,
+      colors.cream,
+    );
+  }
+  return kit;
 }
 
 /** The village that the player protects, where the road begins. */

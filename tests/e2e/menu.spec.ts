@@ -58,12 +58,13 @@ test('a cover with the name of the level shows while it is built', async ({ page
 
 test('places show what is won, open and locked, also from earlier visits', async ({ page }) => {
   await openMap(page, 'valley', 'horseshoe');
-  await expect(page.locator('.place')).toHaveCount(5);
+  await expect(page.locator('.place')).toHaveCount(6);
   await expect(place(page, 'Valley')).toHaveAccessibleName('1. Valley, won');
   await expect(place(page, 'Horseshoe')).toHaveAccessibleName('2. Horseshoe, won');
   await expect(place(page, 'Switchback')).toHaveAccessibleName('3. Switchback, play next');
-  await expect(place(page, 'Crossing')).toHaveAccessibleName('4. Crossing, locked');
-  await expect(place(page, 'Spiral')).toHaveAccessibleName('5. Spiral, locked');
+  await expect(place(page, 'Stampede')).toHaveAccessibleName('4. Stampede, locked');
+  await expect(place(page, 'Crossing')).toHaveAccessibleName('5. Crossing, locked');
+  await expect(place(page, 'Spiral')).toHaveAccessibleName('6. Spiral, locked');
   await expect(place(page, 'Switchback')).toBeFocused();
 
   // Shift and Tab reach the won ones, and Tab passes over the locked ones.
@@ -71,7 +72,7 @@ test('places show what is won, open and locked, also from earlier visits', async
   await expect(place(page, 'Horseshoe')).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await expect(place(page, 'Crossing')).not.toBeFocused();
+  await expect(place(page, 'Stampede')).not.toBeFocused();
 
   // A locked place says what opens it. It counts as disabled, so Playwright would wait for it.
   await place(page, 'Spiral').click({ force: true });
@@ -87,8 +88,8 @@ test('places show what is won, open and locked, also from earlier visits', async
 });
 
 test('with every level won, the first is ready to play again', async ({ page }) => {
-  await openMap(page, 'valley', 'horseshoe', 'switchback', 'crossing', 'spiral');
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(5);
+  await openMap(page, 'valley', 'horseshoe', 'switchback', 'stampede', 'crossing', 'spiral');
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(6);
   await expect(place(page, 'Valley')).toBeFocused();
 });
 
@@ -101,7 +102,7 @@ for (const [width, height] of [
   test(`every place fits in a window of ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openMap(page);
-    await expectRoomForPlaces(page, 5);
+    await expectRoomForPlaces(page, 6);
   });
 }
 

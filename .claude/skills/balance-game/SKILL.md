@@ -87,6 +87,9 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - When a level gets easier, catapults alone may win. Raptors in a line, ahead of a herd, stop them. Dense packs do not.
 - When only the experienced player gets worse after a change to a tower, look at `scripts/balance/forecast.ts` first. That
   player buys what it says, and buys the wrong thing again and again if it overrates a tower.
+- A level rewards an upgrade only if a wave pays about as much as it costs. Players buy what they can afford between two
+  waves, and hardly ever save. Stampede pays more than its neighbours for this reason.
+- A few packs of raptors or swarms are enough to make Deep tar the best branch of a level.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.
 - When a level suddenly becomes easy, look at which upgrades the experienced player buys. Fix the upgrade, not the level.

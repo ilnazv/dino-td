@@ -109,6 +109,32 @@ export const switchback: MapDef = {
   ],
 };
 
+/** A dry plain with a road so straight that a harpoon can fly along it. */
+export const stampede: MapDef = {
+  id: 'stampede',
+  width: 18,
+  height: 7,
+  path: [
+    { x: 0, y: 2 },
+    { x: 8, y: 2 },
+    { x: 8, y: 4 },
+    { x: 17, y: 4 },
+  ],
+  obstacles: [
+    at(rocks, 11, 0),
+    at(stones, 5, 5),
+    at(skeleton, 2, 4),
+    at(log, 11, 6),
+    at(boulder, 5, 3),
+    at(boulder, 15, 5),
+    at(mound, 1, 0),
+    at(mound, 14, 2),
+    at(stump, 10, 3),
+    at(bush, 8, 0),
+    at(nest, 16, 2),
+  ],
+};
+
 /** The path crosses itself twice, so one tower can attack the same dinos again. */
 export const crossing: MapDef = {
   id: 'crossing',
