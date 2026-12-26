@@ -236,3 +236,35 @@ export const angryStomp: Walk = {
     };
   },
 };
+
+/** Marches with its dome held out in front, nodding at every step as if to knock on a door. */
+export const ramMarch = twoLegs({ reach: 0.2, planted: 0.46, lift: 0.13 }, (m) => ({
+  y: -0.02 - 0.022 * wave(2 * m),
+  pitch: -0.1 + 0.03 * late(2 * m),
+  roll: 0.08 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.24 + 0.1 * wave(2 * m - 0.1),
+  head: 0.06 - 0.16 * wave(2 * m - 0.2),
+  jaw: 0.25 * burst(m / 4 - 0.5),
+  arms: [-0.3 + 0.35 * wave(m), -0.3 - 0.35 * wave(m)],
+  tail: (i) => [0.14 * late(m - i * 0.12), 0.1 + 0.05 * wave(2 * m - i * 0.1)],
+}));
+
+/** Struts with a rolling chest, and throws its head at whoever looks at it. */
+export const pickAFight = twoLegs({ reach: 0.19, planted: 0.5, lift: 0.19 }, (m) => {
+  const butt = burst(m / 3 - 0.2, 10);
+  return {
+    x: 0.05 * butt,
+    y: -0.01 - 0.026 * wave(2 * m),
+    pitch: 0.1 - 0.2 * butt,
+    roll: 0.16 * wave(m),
+    yaw: 0.16 * late(m),
+    neck: 0.02 - 0.45 * butt,
+    neckYaw: 0.25 * glance(m / 6) * (1 - butt),
+    head: -0.08 - 0.45 * butt,
+    headRoll: 0.12 * wave(m),
+    jaw: 0.35 * burst(m / 3 - 0.5, 6),
+    arms: [0.5 * wave(m) - 0.3, -0.5 * wave(m) - 0.3],
+    tail: (i) => [0.22 * late(m - i * 0.15), 0.08],
+  };
+});

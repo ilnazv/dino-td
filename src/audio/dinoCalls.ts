@@ -1,5 +1,6 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
+import { type Throat, voiceOf } from './throat';
 import { curve, noise, resonance, softNoise, thud } from './waves';
 
 /**
@@ -193,5 +194,54 @@ export const triceratopsCalls = [
     rough: 0.9,
     breath: 0.7,
     falls: 0.2,
+  }),
+];
+
+/** A torn voice, and the weight of the body as it falls. */
+const torn = (volume: number, fallsAt: number, throat: Throat): Effect => ({
+  seconds: endOf(throat.loud) + 0.1,
+  play: (rng) => {
+    const voice = voiceOf(rng, throat);
+    return (t) => volume * (voice(t) + 1.1 * thud(t - fallsAt));
+  },
+});
+
+/** Angry grunts and hoarse roars, as of a boar. */
+export const pachycephalosaurusCalls = [
+  // A roar that gives out.
+  torn(0.15, 0.5, {
+    pitch: '0:240 0.08:300 0.3:210 0.75:75',
+    loud: '0:0 0.02:1 0.35:0.9 0.8:0',
+    throat: '0:820 0.3:700 0.75:360',
+    mouth: '0:1800 0.75:1000',
+    rough: 0.95,
+    under: 0.6,
+    drive: 4.5,
+    breath: 0.9,
+    flutter: [37, 0.55],
+  }),
+  // Three grunts, each lower.
+  torn(0.15, 0.42, {
+    pitch: '0:150 0.12:110 0.2:140 0.32:95 0.42:120 0.85:52',
+    loud: '0:0 0.02:1 0.12:0.15 0.2:0.9 0.32:0.12 0.42:0.8 0.9:0',
+    throat: '0:560 0.4:480 0.9:280',
+    mouth: '0:1500 0.9:850',
+    rough: 1,
+    under: 0.55,
+    drive: 4,
+    breath: 1.2,
+    flutter: [26, 0.4],
+  }),
+  // A grunt that tears into a roar.
+  torn(0.15, 0.55, {
+    pitch: '0:125 0.1:100 0.18:170 0.32:265 0.5:190 0.9:65',
+    loud: '0:0 0.02:0.8 0.1:0.15 0.2:0.8 0.32:1 0.55:0.8 0.95:0',
+    throat: '0:440 0.18:520 0.32:800 0.9:340',
+    mouth: '0:1300 0.32:1750 0.9:950',
+    rough: 0.95,
+    under: 0.6,
+    drive: 4.5,
+    breath: 1,
+    flutter: [31, 0.5],
   }),
 ];
