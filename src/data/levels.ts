@@ -197,7 +197,11 @@ const common = {
   startingLives: 20,
   refundPercent: 70,
   fullRefundSeconds: 5,
-  earlyStartBonus: 2,
+  waveBreakSeconds: 10,
+  startWaitSeconds: 2,
+  earlyStartBonus: 10,
+  lateStartBonus: 1,
+  bonusFadeShare: 0.5,
 } satisfies Partial<LevelDef>;
 
 export const valleyLevel: LevelDef = {

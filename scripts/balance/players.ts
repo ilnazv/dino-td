@@ -145,7 +145,9 @@ function playWave(world: World, player: Habits, mind: Mind, stops = () => false)
   let paid = 0;
   mind.escaped = [];
   sendCrew(world, player, mind);
-  applyCommand(world, { type: 'startWave' });
+  // During the break the next wave starts by itself.
+  if (world.breakLeft === null) applyCommand(world, { type: 'startWave' });
+  else while (isReady(world)) stepWorld(world);
   do {
     if (player.buildsInWaves) spend(world, player, mind);
     for (const event of stepWorld(world)) {

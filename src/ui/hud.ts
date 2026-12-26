@@ -1,7 +1,7 @@
 import { obstacleAt } from '../sim/obstacles';
 import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
-import { canStartWave, earlyStartBonus, towerAt } from '../sim/world';
+import { isOver, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { BossBar } from './bossBar';
 import { BranchCard } from './branchCard';
@@ -17,7 +17,7 @@ import {
 import { createIcon, createPicture, type Pictures } from './icons';
 import { TowerCard } from './towerCard';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
-import { WaveAnnouncement } from './waveAnnouncement';
+import { type Place, WaveButton } from './waveButton';
 
 /** How many times faster than normal the player can let the game run. */
 const SPEEDS = [1, 2, 3];
@@ -27,8 +27,8 @@ export interface HudState {
   readonly selected: Vec2 | null;
   readonly picked: TowerDef | null;
   readonly speed: number;
-  /** The share of the wait left until another wave can be started, from 1 down to 0. */
-  readonly waveWait: number;
+  /** Where the road starts on the page. */
+  readonly entrance: Place;
 }
 
 export interface HudHandlers extends TowerPanelHandlers {
@@ -45,6 +45,17 @@ export interface HudHandlers extends TowerPanelHandlers {
   onMap(): void;
 }
 
+/** What gives up the game that is being played, so the player is asked first. */
+type GiveUp = 'restart' | 'leave';
+
+const QUESTIONS: Record<
+  GiveUp,
+  { readonly title: string; readonly yes: string; readonly no: string }
+> = {
+  restart: { title: 'Restart the level?', yes: 'Restart', no: 'Cancel' },
+  leave: { title: 'Leave the level?', yes: 'Leave', no: 'Stay' },
+};
+
 /** The HTML overlay that shows game status. */
 export class Hud {
   private readonly root = getElement('hud', HTMLDivElement);
@@ -52,8 +63,7 @@ export class Hud {
   private readonly money = getElement('money', HTMLOutputElement);
   private readonly wave = getElement('wave', HTMLOutputElement);
   private readonly selected = getElement('selected', HTMLOutputElement);
-  private readonly startWave = getElement('start-wave', HTMLButtonElement);
-  private readonly earlyBonus = document.createElement('span');
+  readonly waveButton: WaveButton;
   private readonly pause = getElement('pause', HTMLButtonElement);
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
   /** The selected tower and its upgrades. */
@@ -66,9 +76,16 @@ export class Hud {
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly goOn = getElement('continue', HTMLButtonElement);
+  private readonly pauseMenu = getElement('pause-menu', HTMLDialogElement);
+  private readonly pauseTitle = getElement('pause-title', HTMLHeadingElement);
+  private readonly pauseChoices = getElement('pause-choices', HTMLDivElement);
+  private readonly question = getElement('pause-question', HTMLDivElement);
+  private readonly yes = getElement('give-up', HTMLButtonElement);
+  private readonly no = getElement('keep-playing', HTMLButtonElement);
+  /** What the player is being asked about, and where they chose it: that is where refusing leads back to. */
+  private asked: { readonly what: GiveUp; readonly from: 'game' | 'menu' } | null = null;
   /** What the player got for a first win. */
   private readonly unlocked = new BranchCard('unlocked', 'Unlocked:');
-  private readonly announcement = new WaveAnnouncement();
   /** What the level is about, until its first wave. */
   private readonly lesson = new BranchCard('lesson', 'Try');
   private readonly boss = new BossBar();
@@ -84,8 +101,30 @@ export class Hud {
 
   constructor(private readonly handlers: HudHandlers) {
     this.towerPanel = new TowerPanel(handlers);
-    this.startWave.addEventListener('click', handlers.onStartWave);
-    this.pause.addEventListener('click', handlers.onTogglePause);
+    this.waveButton = new WaveButton(handlers.onStartWave);
+    setIcon(this.pause, 'pause');
+    setName(this.pause, 'Pause', 'Space');
+    this.pause.addEventListener('click', (event) => {
+      handlers.onTogglePause();
+      // The menu gives the keyboard back to whatever had it.
+      blurAfterMouse(this.pause, event);
+    });
+    getElement('resume', HTMLButtonElement).addEventListener('click', handlers.onTogglePause);
+    getElement('pause-restart', HTMLButtonElement).addEventListener('click', () => {
+      this.ask({ what: 'restart', from: 'menu' });
+    });
+    getElement('pause-map', HTMLButtonElement).addEventListener('click', () => {
+      this.ask({ what: 'leave', from: 'menu' });
+    });
+    this.yes.addEventListener('click', () => {
+      if (this.asked) this.giveUp(this.asked.what);
+    });
+    this.no.addEventListener('click', () => this.goBack());
+    this.pauseMenu.addEventListener('cancel', (event) => {
+      // It closes once the game goes on.
+      event.preventDefault();
+      this.goBack();
+    });
     for (const speed of SPEEDS) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -107,8 +146,6 @@ export class Hud {
     this.lives.before(createIcon('health'));
     this.money.before(createIcon('money'));
     this.wave.before(createIcon('wave'));
-    this.earlyBonus.className = 'badge';
-    this.startWave.append(createIcon('nextWave'), this.earlyBonus);
     const help = getElement('help', HTMLDListElement);
     const showHelp = getElement('show-help', HTMLButtonElement);
     setName(showHelp, 'Controls');
@@ -121,24 +158,71 @@ export class Hud {
     setIcon(restartLevel, 'restart');
     setName(restartLevel, 'Restart');
     restartLevel.addEventListener('click', (event) => {
-      handlers.onRestart();
       blurAfterMouse(restartLevel, event);
+      this.askInGame('restart');
     });
     const map = getElement('to-map', HTMLButtonElement);
     setIcon(map, 'home');
     setName(map, 'Level map');
-    map.addEventListener('click', handlers.onMap);
+    map.addEventListener('click', (event) => {
+      blurAfterMouse(map, event);
+      this.askInGame('leave');
+    });
   }
 
   set visible(visible: boolean) {
     this.root.hidden = !visible;
+    if (!visible) this.closePauseMenu();
+  }
+
+  private giveUp(what: GiveUp): void {
+    if (what === 'restart') this.handlers.onRestart();
+    else this.handlers.onMap();
+  }
+
+  /** Asks in the pause menu, as the game must not go on meanwhile. */
+  private askInGame(what: GiveUp): void {
+    // Once the game is over there is nothing to lose.
+    if (!this.result.hidden) {
+      this.giveUp(what);
+      return;
+    }
+    this.ask({ what, from: 'game' });
+    this.handlers.onTogglePause();
+  }
+
+  /** Shows a question in the pause menu, or its choices again. */
+  private ask(asked: Hud['asked']): void {
+    this.asked = asked;
+    const question = asked && QUESTIONS[asked.what];
+    this.pauseTitle.textContent = question?.title ?? 'Paused';
+    this.pauseChoices.hidden = question !== null;
+    this.question.hidden = question === null;
+    if (question) {
+      this.yes.textContent = question.yes;
+      this.no.textContent = question.no;
+    }
+    // The button that was clicked may be gone.
+    if (this.pauseMenu.open) this.pauseMenu.focus();
+  }
+
+  /** One step back: from the question to the menu it was asked in, or else to the game. */
+  private goBack(): void {
+    if (this.asked?.from === 'menu') this.ask(null);
+    else this.handlers.onTogglePause();
+  }
+
+  private closePauseMenu(): void {
+    if (!this.pauseMenu.open) return;
+    this.pauseMenu.close();
+    this.ask(null);
   }
 
   /** Offers the towers of this level instead of any before. */
   showLevel(level: LevelDef, pictures: Pictures): void {
     const { towers } = level;
     this.lesson.show(level, pictures);
-    this.announcement.dinoPictures = pictures.dinos;
+    this.waveButton.dinoPictures = pictures.dinos;
     this.towerPanel.showPictures(pictures);
     this.towerBar.replaceChildren();
     this.towerButtons.clear();
@@ -166,23 +250,18 @@ export class Hud {
     this.unlocked.visible = true;
   }
 
-  update(world: WorldView, { selected, picked, speed, waveWait }: HudState): void {
+  update(world: WorldView, { selected, picked, speed, entrance }: HudState): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
     setText(this.selected, selected ? `${selected.x}, ${selected.y}` : 'none');
-    const bonus = earlyStartBonus(world);
-    setText(this.earlyBonus, bonus > 0 ? `+${bonus}` : '');
-    setName(
-      this.startWave,
-      bonus > 0 ? `Start wave early for ${bonus} money` : 'Start wave',
-      'Enter',
-    );
-    setIcon(this.pause, world.paused ? 'resume' : 'pause');
-    setName(this.pause, world.paused ? 'Resume' : 'Pause', 'Space');
-    setEnabled(this.startWave, canStartWave(world) && waveWait === 0);
-    this.startWave.style.setProperty('--wait', String(canStartWave(world) ? waveWait : 0));
-    setEnabled(this.pause, world.status === 'wave');
+    this.waveButton.update(world, entrance);
+    setEnabled(this.pause, !isOver(world));
+    if (world.paused && !this.pauseMenu.open) {
+      this.pauseMenu.showModal();
+      // Not its first button, or a key meant for the game would press it.
+      this.pauseMenu.focus();
+    } else if (!world.paused) this.closePauseMenu();
 
     for (const [each, button] of this.speedButtons) setPressed(button, each === speed);
 
@@ -196,7 +275,6 @@ export class Hud {
       setEnabled(button, !over);
       setPressed(button, tower === picked);
     }
-    this.announcement.update(world);
     this.lesson.visible = world.wave === 0;
     this.boss.update(world);
     this.updateOfferedTower(world, picked);

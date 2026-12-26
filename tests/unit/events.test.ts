@@ -164,7 +164,9 @@ describe('events', () => {
   it('report each wave that starts and ends, and nothing for ignored commands', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const wave of [1, 2]) {
-      expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
+      expect(applyCommand(world, { type: 'startWave' })).toEqual([
+        { type: 'waveStarted', wave, bonus: 0 },
+      ]);
       expect(applyCommand(world, { type: 'sellTower', id: 99 })).toEqual([]);
       expect(ofType(step(world, 60), 'waveEnded')).toEqual([
         { type: 'waveEnded', wave, reward: wave === 1 ? 20 : 30 },
@@ -177,8 +179,10 @@ describe('events', () => {
 
   it('report one end for waves that ran together', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
-    for (const wave of [1, 2])
-      expect(applyCommand(world, { type: 'startWave' })).toEqual([{ type: 'waveStarted', wave }]);
+    for (const bonus of [0, valleyLevel.earlyStartBonus])
+      expect(applyCommand(world, { type: 'startWave' })).toMatchObject([
+        { type: 'waveStarted', bonus },
+      ]);
     expect(ofType(step(world, 60), 'waveEnded')).toEqual([
       { type: 'waveEnded', wave: 2, reward: 50 },
     ]);
@@ -248,7 +252,8 @@ describe('events', () => {
     }
 
     const paid = [...defeated, ...ofType(events, 'waveEnded')];
-    const earned = sum(paid.map(({ reward }) => reward));
+    const bonuses = sum(ofType(events, 'waveStarted').map(({ bonus }) => bonus));
+    const earned = bonuses + sum(paid.map(({ reward }) => reward));
     expect(world.money).toBe(startingMoney - spent + earned);
     expect(world.lives).toBe(
       valleyLevel.startingLives - sum(escaped.map(({ livesLost }) => livesLost)),

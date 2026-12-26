@@ -1,0 +1,127 @@
+/* A round piece of the same wood as the other buttons, on the map where the road comes in. */
+#hud #start-wave {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  min-width: 0;
+  height: 68px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--button-edge);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  translate: -50% -50%;
+}
+
+#hud #start-wave[hidden] {
+  display: none;
+}
+
+#start-wave::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--button-face);
+}
+
+#start-wave > svg {
+  grid-area: 1 / 1;
+}
+
+#start-wave .icon {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+
+/* The gold runs out clockwise, starting at the top. */
+#break-ring {
+  width: 68px;
+  height: 68px;
+  fill: none;
+  stroke: rgb(0 0 0 / 45%);
+  stroke-width: 6px;
+  rotate: -90deg;
+}
+
+#break-ring circle + circle {
+  stroke: #ffd84a;
+  stroke-dasharray: var(--left, 1) 1;
+}
+
+#hud #start-wave:active {
+  scale: 0.95;
+}
+
+/* The first wave waits for the player. The button glows and stays in place, so that it is easy to hit. */
+@media (prefers-reduced-motion: no-preference) {
+  #hud #start-wave.waits {
+    animation: wave-waits 1.6s ease-out infinite;
+  }
+}
+
+@keyframes wave-waits {
+  from {
+    box-shadow:
+      0 4px 8px rgb(0 0 0 / 45%),
+      0 0 0 0 rgb(255 216 74 / 80%);
+  }
+
+  to {
+    box-shadow:
+      0 4px 8px rgb(0 0 0 / 45%),
+      0 0 0 18px rgb(255 216 74 / 0%);
+  }
+}
+
+#start-bonus {
+  position: absolute;
+  color: #ffd84a;
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 0 2px 3px #000;
+  opacity: 0;
+}
+
+#start-tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  visibility: hidden;
+  background: rgb(16 20 18 / 95%);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+#start-wave:is(:hover, :focus-visible) ~ #start-tip {
+  visibility: visible;
+}
+
+#start-wave[hidden] ~ #start-tip {
+  display: none;
+}
+
+#tip-title {
+  color: var(--title);
+  font-size: 16px;
+}
+
+#tip-dinos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#tip-dinos li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#tip-dinos .picture {
+  width: 34px;
+  height: 34px;
+}

@@ -144,7 +144,8 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       return rangeMarker.scale.x;
     };
     const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
-    hud.update(world, { selected: tile, picked: null, speed: 1, waveWait: 0 });
+    const entrance = game.pageAt({ x: 0, y: 2 });
+    hud.update(world, { selected: tile, picked: null, speed: 1, entrance });
     const before = reachMarker.visible;
     const upgrade = { ...level.towers[0], range: 5 } as (typeof level.towers)[number];
     game.render(world, 1, 0, { hovered: null, selected: tile, picked: null, upgrade }, []);

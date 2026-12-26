@@ -7,6 +7,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/ui/themes.css" />
     <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/ui/waveButton.css" />
     <link rel="stylesheet" href="/src/ui/towerPanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
     <link rel="stylesheet" href="/src/ui/loading.css" />
@@ -25,6 +26,18 @@
       <div id="loading-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div id="hud" hidden>
+      <button type="button" id="start-wave" hidden>
+        <svg id="break-ring" viewBox="0 0 68 68" aria-hidden="true">
+          <circle cx="34" cy="34" r="28" />
+          <circle cx="34" cy="34" r="28" pathLength="1" />
+        </svg>
+      </button>
+      <div class="panel" id="start-tip" role="tooltip">
+        <strong id="tip-title"></strong>
+        <span id="tip-bonus"></span>
+        <ul id="tip-dinos"></ul>
+      </div>
+      <span id="start-bonus" aria-hidden="true"></span>
       <div id="top">
         <div id="top-left">
           <div class="panel" id="stats">
@@ -34,7 +47,6 @@
             <span class="visually-hidden">Tile: <output id="selected"></output></span>
             <div class="divided"><button type="button" id="pause"></button></div>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
-            <div class="divided"><button type="button" id="start-wave"></button></div>
           </div>
           <div class="panel" id="obstacle-panel" hidden>
             <output id="obstacle-name"></output>
@@ -69,16 +81,6 @@
               <dd>pause</dd>
             </dl>
           </div>
-          <section class="panel" id="announcement" role="status" hidden>
-            <h2>Next: wave <output id="announcement-wave"></output></h2>
-            <table>
-              <thead>
-                <tr id="announcement-columns"></tr>
-              </thead>
-              <tbody id="announcement-dinos"></tbody>
-            </table>
-            <p id="announcement-reward"><output id="announcement-money"></output></p>
-          </section>
           <aside class="panel branch-card" id="lesson" hidden></aside>
         </div>
       </div>
@@ -108,6 +110,20 @@
         </div>
       </div>
     </div>
+    <!-- A modal dialog, so nothing behind it can be used. -->
+    <dialog class="panel" id="pause-menu" aria-labelledby="pause-title" tabindex="-1">
+      <h2 id="pause-title">Paused</h2>
+      <div id="pause-choices">
+        <button type="button" id="resume">Resume</button>
+        <button type="button" id="pause-restart">Restart</button>
+        <button type="button" id="pause-map">Level map</button>
+      </div>
+      <div id="pause-question" hidden>
+        <p>Your progress in this level is not saved.</p>
+        <button type="button" id="keep-playing"></button>
+        <button type="button" id="give-up"></button>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

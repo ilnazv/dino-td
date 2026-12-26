@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame } from './helpers/game';
+import { GRASS, restartGame, startGame } from './helpers/game';
 
 test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   const errors: string[] = [];
@@ -32,18 +32,17 @@ test('the map loads and responds to mouse and keyboard', async ({ page }) => {
 
   // Buttons without words have names, and show them with their key when pointed at.
   await expect(page.locator('#start-wave')).toHaveAccessibleName('Start wave');
-  await expect(page.locator('#start-wave')).toHaveAttribute('data-tip', 'Start wave (Enter)');
+  await expect(pause).toHaveAttribute('data-tip', 'Pause (Space)');
   await expect(page.locator('#towers img')).toHaveCount(3);
 
-  // Shortcuts still work after the button that was clicked becomes disabled.
-  await expect(pause).toBeDisabled();
+  // Shortcuts still work after the button that was clicked waits for a moment.
   await page.locator('#start-wave').click();
   await expect(page.locator('#wave')).toHaveText('1 / 10');
-  await expect(page.locator('#start-wave')).toBeDisabled();
+  const menu = page.getByRole('dialog', { name: 'Paused' });
   await page.keyboard.press('Space');
-  await expect(pause).toHaveAccessibleName('Resume');
-  await pause.click();
-  await expect(pause).toHaveAccessibleName('Pause');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(menu).toBeHidden();
 
   expect(errors).toEqual([]);
 });
@@ -237,12 +236,11 @@ test('a tower can be selected and sold', async ({ page }) => {
   // Selling must not stop Enter from starting a wave, and the tile is free again.
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
-  // Pause, or the new tower may already earn money while the test looks.
-  await page.keyboard.press('Space');
-  await expect(page.locator('#pause')).toHaveAccessibleName('Resume');
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('215');
+  await page.keyboard.press('Escape');
+  await canvas.click({ position: GRASS });
+  await expect(panel).toBeVisible();
 });
 
 test('the upgrade tree fits in a small window', async ({ page }) => {
@@ -276,12 +274,36 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   for (const { x, width } of [details, tree]) expect(x + width).toBeLessThanOrEqual(800);
 });
 
-test('the next wave starts to the right of the speeds', async ({ page }) => {
+test('the next wave starts on the map, where the road comes in', async ({ page }) => {
   await startGame(page);
-  const speeds = await page.locator('#speeds').boundingBox();
-  const start = await page.locator('#start-wave').boundingBox();
-  if (!speeds || !start) throw new Error('The top bar is not on the page');
-  expect(start.x).toBeGreaterThan(speeds.x + speeds.width);
+  const middle = async () => {
+    const box = await page.locator('#start-wave').boundingBox();
+    if (!box) throw new Error('The button is not on the page');
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const before = await middle();
+  expect(before.x).toBeGreaterThan(420);
+  expect(before.x).toBeLessThan(500);
+  expect(before.y).toBeGreaterThan(100);
+  expect(before.y).toBeLessThan(170);
+
+  // It moves along with the map.
+  await page.mouse.move(GRASS.x, GRASS.y);
+  await page.mouse.down();
+  await page.mouse.move(GRASS.x + 60, GRASS.y + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await middle()).x - before.x)).toBe(60);
+  expect(Math.round((await middle()).y - before.y)).toBe(40);
+
+  // Where the entrance goes out of sight, it stays in reach, below the top bar.
+  await page.mouse.move(GRASS.x + 300, GRASS.y + 300);
+  await page.mouse.down();
+  await page.mouse.move(GRASS.x - 500, GRASS.y - 300, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await middle()).x).toBeLessThan(before.x - 100);
+  await expect(page.locator('#start-wave')).toBeInViewport({ ratio: 1 });
+  await page.locator('#start-wave').click();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
 });
 
 test('the buttons of the top bar stay where they are while its numbers change', async ({
@@ -301,14 +323,12 @@ test('the buttons of the top bar stay where they are while its numbers change', 
       });
     }, numbers);
   const before = await places();
-  expect(before).toHaveLength(5);
+  expect(before).toHaveLength(4);
   expect(await places({ lives: '3', money: '0', wave: '1 / 10' })).toEqual(before);
   expect(await places({ lives: '20', money: '88888', wave: '10 / 10' })).toEqual(before);
 
-  // Starting early pays, which the button says without growing.
   await page.keyboard.press('Enter');
-  await expect(page.locator('#start-wave')).toHaveText('+2');
-  await expect(page.locator('#start-wave')).toBeEnabled();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.mouse.move(700, 600);
   expect(await places()).toEqual(before);
 
@@ -378,9 +398,8 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await page.keyboard.press('Enter');
   await pass(1);
   await expect(panel).toBeVisible();
-  await pass(40);
   // No dino is left, so the wave counts.
-  await expect(page.locator('#pause')).toBeDisabled();
+  await passUntilBreak(page);
   await expect(panel).toBeHidden();
   await page.keyboard.press('1');
   await canvas.click({ position: { x: boulder.x, y: 281 } });
@@ -389,8 +408,7 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await expect(page.locator('#money')).toHaveText('260');
 
   // The next game has it again.
-  await page.locator('#restart-level').click();
-  await pass(1);
+  await restartGame(page, () => pass(1));
   await page.keyboard.press('Escape');
   await canvas.click({ position: boulder });
   await pass(1);
@@ -408,11 +426,20 @@ async function startFrozenGame(page: Page): Promise<void> {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
 }
 
+/** Runs time forward until no dino of a wave is left. Returns how many seconds that took. */
+async function passUntilBreak(page: Page): Promise<number> {
+  for (let seconds = 0.5; seconds < 40; seconds += 0.5) {
+    await page.clock.runFor(500);
+    // The button for the next wave is gone during the break.
+    if (await page.locator('#start-wave').isHidden()) return seconds;
+  }
+  throw new Error('The wave does not end');
+}
+
 test('the game runs two or three times as fast when asked', async ({ page }) => {
   await startFrozenGame(page);
   const speed = (name: string) => page.getByRole('button', { name, exact: true });
-  // Only a running wave can be paused.
-  const pause = page.locator('#pause');
+  const start = page.locator('#start-wave');
   await expect(speed('x1')).toHaveAttribute('aria-pressed', 'true');
 
   // Nothing stops the first wave, which takes between 9 and 18 seconds to walk through.
@@ -424,13 +451,11 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(page.locator('#wave')).toHaveText('1 / 10');
-  await expect(pause).toBeEnabled();
-  await page.clock.runFor(6_500);
-  await expect(pause).toBeDisabled();
+  await expect(start).toBeVisible();
+  expect(await passUntilBreak(page)).toBeLessThanOrEqual(6.5);
 
   // A new game keeps the speed.
-  await page.getByRole('button', { name: 'Restart' }).click();
-  await page.clock.runFor(400);
+  await restartGame(page, () => page.clock.runFor(400));
   await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
 
   await speed('x1').click();
@@ -438,38 +463,134 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   await page.clock.runFor(400);
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.clock.runFor(6_500);
-  await expect(pause).toBeEnabled();
+  await expect(start).toBeVisible();
 });
 
-test('the next wave can be started early, but not by a double click', async ({ page }) => {
+test('the next wave starts by itself, or earlier for a bonus that gets less', async ({ page }) => {
   await startFrozenGame(page);
   const start = page.locator('#start-wave');
   const wave = page.locator('#wave');
-  // The wait is in real time, so a faster game does not shorten it. At x3 the first wave would end too soon.
-  await page.getByRole('button', { name: 'x2' }).click();
+  const money = page.locator('#money');
+  const bonus = async () =>
+    Number(/for (\d+) money/.exec((await start.getAttribute('aria-label')) ?? '')?.[1]);
 
+  // The first wave waits for the player, and a double click starts only one.
+  await page.clock.runFor(15_000);
+  await expect(wave).toHaveText('0 / 10');
   await start.dblclick();
+  await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(wave).toHaveText('1 / 10');
   await expect(start).toBeDisabled();
-  await page.keyboard.press('Enter');
-  await page.clock.runFor(400);
-  await page.clock.runFor(1_000);
-  await page.keyboard.press('Enter');
-  await page.clock.runFor(400);
-  await expect(wave).toHaveText('1 / 10');
 
-  await page.clock.runFor(1_400);
+  expect(await bonus()).toBe(10);
+  await page.clock.runFor(1_800);
   await expect(start).toBeEnabled();
-  await expect(page.locator('#pause')).toBeEnabled();
-  await expect(start).toHaveAccessibleName('Start wave early for 2 money');
-  await expect(start).toHaveText('+2');
-  await expect(page.locator('#money')).toHaveText('240');
+  const first = await bonus();
+  expect(first).toBeGreaterThanOrEqual(9);
+  await page.clock.runFor(4_000);
+  const second = await bonus();
+  expect(second).toBeLessThan(first - 2);
+  await start.click();
+  await page.clock.runFor(400);
+  await expect(wave).toHaveText('2 / 10');
+  await expect(money).toHaveText(String(240 + second));
+  await expect(page.locator('#start-bonus')).toHaveText(`+${second}`);
+
+  // Both waves pay once the map is clear: 45 and 50. Then there is no button, and Enter does nothing.
+  await passUntilBreak(page);
+  await expect(money).toHaveText(String(240 + second + 95));
   await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(wave).toHaveText('2 / 10');
-  await expect(page.locator('#money')).toHaveText('242');
-  await expect(start).toBeDisabled();
+  await page.clock.runFor(10_000);
+  await expect(wave).toHaveText('3 / 10');
+  await expect(money).toHaveText(String(240 + second + 95));
+  await expect(start).toBeVisible();
+});
+
+test('a paused game shows a menu, and nothing else reacts', async ({ page }) => {
+  await startFrozenGame(page);
+  const menu = page.getByRole('dialog', { name: 'Paused' });
+  const pass = () => page.clock.runFor(400);
+  const pause = page.locator('#pause');
+  // Also before the first wave.
+  await pause.click();
+  await pass();
+  await expect(menu).toBeVisible();
+  const box = await menu.boundingBox();
+  expect(box && Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(2);
+
+  const entrance = await page.locator('#start-wave').boundingBox();
+  for (const key of ['Enter', '1']) await page.keyboard.press(key);
+  await page.mouse.click(GRASS.x, GRASS.y);
+  await page.keyboard.down('d');
+  await pass();
+  await page.keyboard.up('d');
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+  await expect(page.locator('#money')).toHaveText('240');
+  await expect(page.locator('#towers [aria-pressed="true"]')).toHaveCount(0);
+  expect(await page.locator('#start-wave').boundingBox()).toEqual(entrance);
+
+  await menu.getByRole('button', { name: 'Resume' }).click();
+  await pass();
+  await expect(menu).toBeHidden();
+  await pause.click();
+  await pass();
+  await page.keyboard.press('Escape');
+  await pass();
+  await expect(menu).toBeHidden();
+
+  await page.keyboard.press('Enter');
+  await pass();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.keyboard.press('Space');
+  await pass();
+  // Restarting and leaving give up the game, so both ways to do either ask first.
+  const again = page.getByRole('dialog', { name: 'Restart the level?' });
+  await menu.getByRole('button', { name: 'Restart' }).click();
+  await expect(again).toContainText('not saved');
+  await again.getByRole('button', { name: 'Cancel' }).click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: 'Resume' }).click();
+  await pass();
+  await page.locator('#restart-level').click();
+  await pass();
+  await expect(again).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pass();
+  await expect(again).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.keyboard.press('Space');
+  await pass();
+  await menu.getByRole('button', { name: 'Restart' }).click();
+  await again.getByRole('button', { name: 'Restart' }).click();
+  await pass();
+  await expect(again).toBeHidden();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+
+  await page.keyboard.press('Space');
+  await pass();
+  const question = page.getByRole('dialog', { name: 'Leave the level?' });
+  await menu.getByRole('button', { name: 'Level map' }).click();
+  await expect(question).toContainText('not saved');
+  await question.getByRole('button', { name: 'Stay' }).click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: 'Resume' }).click();
+  await pass();
+  await page.locator('#to-map').click();
+  await pass();
+  await expect(question).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pass();
+  await expect(question).toBeHidden();
+  await expect(menu).toBeHidden();
+  await page.locator('#to-map').click();
+  await pass();
+  await question.getByRole('button', { name: 'Leave' }).click();
+  await expect(question).toBeHidden();
+  await expect(page.getByRole('button', { name: /1\. Valley/ })).toBeVisible();
 });
 
 test('an undefended game is lost and can be played again', async ({ page }) => {
@@ -485,13 +606,9 @@ test('an undefended game is lost and can be played again', async ({ page }) => {
   const result = page.locator('#result');
   const start = page.locator('#start-wave');
 
-  for (let wave = 1; wave <= 4; wave++) {
-    await expect(start).toBeEnabled();
-    await expect(result).toBeHidden();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#wave')).toHaveText(`${wave} / 10`);
-    await page.clock.runFor(20_000);
-  }
+  // The waves after the first start by themselves.
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 10 && !(await result.isVisible()); i++) await page.clock.runFor(20_000);
 
   await expect(result).toContainText('The dinos got through.');
   await expect(page.locator('#next-level')).toBeHidden();
@@ -500,5 +617,5 @@ test('an undefended game is lost and can be played again', async ({ page }) => {
   await expect(result).toBeHidden();
   await expect(page.locator('#lives')).toHaveText('20');
   await expect(page.locator('#wave')).toHaveText('0 / 10');
-  await expect(start).toBeEnabled();
+  await expect(start).toBeVisible();
 });

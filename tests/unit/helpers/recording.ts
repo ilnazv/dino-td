@@ -6,8 +6,14 @@ import { applyCommand, createWorld, stepWorld, towerAt, type World } from '../..
 // Plays a scripted game and writes down how it went. This is the only file that knows the game's
 // API: when commands or the world change shape, change it here, and leave the recordings alone.
 
-/** Without the objects that block building, which came later than the recordings. */
-const level = { ...valleyLevel, map: { ...valleyLevel.map, obstacles: [] } };
+/** Without the objects that block building, and waves that start by themselves or pay for it, which came later than the recordings. */
+const level = {
+  ...valleyLevel,
+  map: { ...valleyLevel.map, obstacles: [] },
+  waveBreakSeconds: 1000,
+  earlyStartBonus: 0,
+  lateStartBonus: 0,
+};
 
 const towers = { spear: spearThrower, catapult, tar: tarSprayer };
 type TowerName = keyof typeof towers;

@@ -25,9 +25,9 @@ test('a boss is announced, and its health is shown while it is on the map', asyn
   });
   await startGame(page);
 
-  const announcement = page.locator('#announcement');
-  await expect(announcement).toContainText('Boss: Brood Mother');
-  await expect(announcement.getByRole('img', { name: 'Brood Mother' })).toBeVisible();
+  await page.locator('#start-wave').hover();
+  await expect(page.locator('#start-tip')).toBeVisible();
+  await expect(page.locator('#start-tip')).toContainText('Boss: Brood Mother');
 
   const boss = page.locator('#boss');
   const health = page.getByRole('meter', { name: 'Brood Mother' });

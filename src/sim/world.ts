@@ -193,7 +193,7 @@ export interface Spawn {
   readonly from: number | null;
 }
 
-/** `ready` means that no dino is left and the player has to start the next wave. */
+/** `ready` means that no dino is left and the next wave has not started. */
 export type GameStatus = 'ready' | 'wave' | 'won' | 'lost';
 
 export interface World {
@@ -203,14 +203,20 @@ export interface World {
   readonly pathTiles: ReadonlySet<string>;
   readonly rng: RngState;
   status: GameStatus;
-  /** Only a running wave can be paused. */
+  /** Time stands still and the player can do nothing but carry on. */
   paused: boolean;
   money: number;
   lives: number;
   /** Waves started so far, so also the number of the latest wave. */
   wave: number;
+  /** Steps until the next wave starts by itself, or null during a wave, before the first one and once the game is over. */
+  breakLeft: number | null;
   /** Waves that have ended so far. */
   wavesEnded: number;
+  /** Steps until the player is offered the wave after the latest one, so that a double click starts only one. */
+  startWait: number;
+  /** Seconds that the running waves had left when that wait was over. */
+  waveSeconds: number;
   /** Steps since a wave was last started with no other running. */
   waveStep: number;
   /** Enemies of the running waves still to come, soonest first. */
@@ -254,7 +260,10 @@ export function createWorld(level: LevelDef, seed: number): World {
     money: level.startingMoney,
     lives: level.startingLives,
     wave: 0,
+    breakLeft: null,
     wavesEnded: 0,
+    startWait: 0,
+    waveSeconds: 0,
     waveStep: 0,
     spawns: [],
     enemies: [],
@@ -278,18 +287,54 @@ export function createWorld(level: LevelDef, seed: number): World {
 
 /** Whether stepping the world changes anything. */
 export function isRunning(world: WorldView): boolean {
-  return world.status === 'wave' && !world.paused;
+  return (world.status === 'wave' || world.breakLeft !== null) && !world.paused;
+}
+
+/** Whether the game is won or lost. */
+export function isOver(world: WorldView): boolean {
+  return world.status === 'won' || world.status === 'lost';
 }
 
 /** Whether there is a next wave and it can be started, which is also possible while others are running. */
 export function canStartWave(world: WorldView): boolean {
-  const isOver = world.status === 'won' || world.status === 'lost';
-  return !isOver && world.wave < world.level.waves.length;
+  return !isOver(world) && world.wave < world.level.waves.length;
 }
 
-/** Money that starting the next wave right now would pay. */
+/** Whether the player is offered to start it. Once the map is clear, the next wave comes by itself after the break. */
+export function offersWave(world: WorldView): boolean {
+  return canStartWave(world) && world.breakLeft === null;
+}
+
+function breakSteps(level: LevelDef): number {
+  // At least one, in which the next wave starts.
+  return Math.max(1, toSteps(level.waveBreakSeconds));
+}
+
+/** Longer than any wave. A dino that stands still would take forever, which cannot be saved. */
+const MOST_SECONDS = 1000;
+
+/** Seconds until the last dino would be through if nothing held it up. */
+function secondsLeft(world: WorldView): number {
+  const coming = world.spawns.map((spawn) => {
+    const way = world.pathLength - (spawn.from ?? -world.level.approach);
+    return (spawn.step - world.waveStep) * STEP_SECONDS + way / dinoStats(world, spawn).speed;
+  });
+  const walking = world.enemies.map(({ distance, speed }) => (world.pathLength - distance) / speed);
+  return Math.min(MOST_SECONDS, Math.max(0, ...coming, ...walking));
+}
+
+/** How much of the bonus for an early start is left, from 1 until the next wave is offered down to 0 part of the way through. */
+export function bonusShare(world: WorldView): number {
+  if (world.status !== 'wave' || world.startWait > 0 || world.waveSeconds === 0) return 1;
+  const gone = 1 - secondsLeft(world) / world.waveSeconds;
+  return Math.min(1, Math.max(0, 1 - gone / world.level.bonusFadeShare));
+}
+
+/** Money that starting the next wave right now would pay: less the longer the player waits, and none for the first one. */
 export function earlyStartBonus(world: WorldView): number {
-  return world.status === 'wave' && canStartWave(world) ? world.level.earlyStartBonus : 0;
+  if (world.status !== 'wave' || !canStartWave(world)) return 0;
+  const { earlyStartBonus: most, lateStartBonus: least } = world.level;
+  return Math.round(least + (most - least) * bonusShare(world));
 }
 
 /** The tower standing on this tile, if any. */
@@ -346,12 +391,13 @@ export function canUpgrade(world: WorldView, { def }: TowerView, to: string): bo
  */
 export function applyCommand(world: World, command: Command): readonly GameEvent[] {
   const events: GameEvent[] = [];
+  if (world.paused && command.type !== 'togglePause') return events;
   switch (command.type) {
     case 'startWave':
-      startWave(world, events);
+      if (canStartWave(world)) startWave(world, earlyStartBonus(world), events);
       break;
     case 'togglePause':
-      if (world.status === 'wave') world.paused = !world.paused;
+      if (!isOver(world)) world.paused = !world.paused;
       break;
     case 'buildTower':
       buildTower(world, command.tower, command.tile, events);
@@ -376,6 +422,11 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
 export function stepWorld(world: World): readonly GameEvent[] {
   if (!isRunning(world)) return [];
   const events: GameEvent[] = [];
+  if (world.breakLeft !== null) {
+    world.breakLeft--;
+    if (world.breakLeft === 0) startWave(world, 0, events);
+    return events;
+  }
 
   spawnDueEnemies(world);
   world.waveStep++;
@@ -391,6 +442,10 @@ export function stepWorld(world: World): readonly GameEvent[] {
   moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
+  if (world.startWait > 0) {
+    world.startWait--;
+    world.waveSeconds = secondsLeft(world);
+  }
 
   if (world.lives === 0) {
     world.status = 'lost';
@@ -401,7 +456,10 @@ export function stepWorld(world: World): readonly GameEvent[] {
     world.swarms = [];
     events.push({ type: 'waveEnded', wave: world.wave, reward: payForWaves(world) });
   }
-  if (world.status === 'ready') countCrewWork(world, events);
+  if (world.status === 'ready') {
+    world.breakLeft = breakSteps(world.level);
+    countCrewWork(world, events);
+  }
   return events;
 }
 
@@ -414,12 +472,14 @@ function payForWaves(world: World): number {
   return reward;
 }
 
-function startWave(world: World, events: GameEvent[]): void {
+/** `bonus` is the money to pay for it. */
+function startWave(world: World, bonus: number, events: GameEvent[]): void {
   const wave = world.level.waves[world.wave];
-  if (!wave || !canStartWave(world)) return;
-  world.money += earlyStartBonus(world);
+  if (!wave) return;
+  world.money += bonus;
   if (world.status === 'ready') {
     world.status = 'wave';
+    world.breakLeft = null;
     // Those still flying when the last wave ended have stood still since. They must not land in this one.
     world.shots = [];
     world.waveStep = 0;
@@ -434,7 +494,9 @@ function startWave(world: World, events: GameEvent[]): void {
   );
   // Joins the dinos of a wave that is still running.
   world.spawns = [...world.spawns, ...coming].sort((a, b) => a.step - b.step);
-  events.push({ type: 'waveStarted', wave: world.wave });
+  world.startWait = toSteps(world.level.startWaitSeconds);
+  world.waveSeconds = secondsLeft(world);
+  events.push({ type: 'waveStarted', wave: world.wave, bonus });
 }
 
 function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent[]): void {

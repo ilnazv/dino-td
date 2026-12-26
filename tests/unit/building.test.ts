@@ -69,14 +69,12 @@ describe('building a spear thrower', () => {
     expect(exact.towers).toHaveLength(1);
   });
 
-  it('works during a wave and while paused', () => {
+  it('works during a wave', () => {
     const world = createWorld(valleyLevel, 1);
     applyCommand(world, { type: 'startWave' });
     stepWorld(world);
     build(world, grass);
-    applyCommand(world, { type: 'togglePause' });
-    build(world, { x: 7, y: 5 });
-    expect(world.towers).toHaveLength(2);
+    expect(world.towers).toHaveLength(1);
   });
 
   it('is refused once the game is over', () => {
@@ -151,7 +149,7 @@ describe('selling a tower', () => {
     expect(world).toMatchObject({ money: 235, towers: [] });
   });
 
-  it('works during a wave and while paused', () => {
+  it('works during a wave', () => {
     const world = createWorld(valleyLevel, 1);
     build(world, grass);
     build(world, { x: 7, y: 5 });
@@ -159,9 +157,6 @@ describe('selling a tower', () => {
     stepWorld(world);
     sell(world, 1);
     expect(world).toMatchObject({ money: 185, towers: [{ id: 2 }] });
-    applyCommand(world, { type: 'togglePause' });
-    sell(world, 2);
-    expect(world).toMatchObject({ money: 220, towers: [], paused: true });
   });
 
   describe('that was just built', () => {
@@ -192,6 +187,7 @@ describe('selling a tower', () => {
       applyCommand(world, { type: 'startWave' });
       applyCommand(world, { type: 'togglePause' });
       for (let i = 0; i < 200; i++) stepWorld(world);
+      applyCommand(world, { type: 'togglePause' });
       sell(world, 1);
       expect(world).toMatchObject({ money: 250, towers: [] });
     });
