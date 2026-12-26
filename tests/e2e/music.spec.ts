@@ -69,6 +69,8 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
   await startGame(page);
   const played = () => page.evaluate(() => window.effects.splice(0).map((s) => s.toFixed(2)));
   await expect.poll(() => page.evaluate(() => window.heard[0]?.context.state)).toBe('running');
+  // The effects are calculated in the background, and nothing is heard before they are ready.
+  await expect.poll(() => page.evaluate(() => window.effectsReady)).toBe(true);
 
   await page.keyboard.press('1');
   await page.locator('#game').click({ position: GRASS });
