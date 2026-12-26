@@ -21,10 +21,10 @@ const shooting = [
 ];
 /** One for every loop. They reach less far, so they stand next to the path. */
 const slowing = [
+  ['tar', 'boilingLava'],
   ['tar', 'tarPool', 'tarIdol'],
   ['tar', 'boilingLava', 'volcano'],
   ['tar', 'bitterBrew', 'witchDoctor'],
-  ['tar', 'boilingLava'],
 ];
 
 export interface Battle {

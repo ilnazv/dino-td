@@ -105,6 +105,8 @@ tower has one attack with its own numbers.
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
   `moveSwarms` lets it chase and sting, which is harm over time too, and `src/render/swarms.ts` draws it.
+- A `slow` attack can have a `fastest` speed that no dino gets past. `slowOf` turns it into the percentage for a dino's
+  speed at the moment, which includes a charge or hurry.
 - A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as

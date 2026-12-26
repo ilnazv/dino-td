@@ -179,6 +179,8 @@ export interface SlowAttack {
   readonly kind: 'slow';
   /** Speed taken away, in whole percent. Slows do not add up: the strongest one applies. */
   readonly slowPercent: number;
+  /** Tiles per second that no dino gets past, however fast it is. Those that are slower anyway do not mind. */
+  readonly fastest?: number;
   /** Seconds that it still slows a dino that has left. */
   readonly lingers?: number;
   /** Harm per second to all dinos in range, whatever their armor. It does not add up: the strongest one applies. */

@@ -55,7 +55,7 @@ Do not reverse one without asking. Add new ones here, with the reason.
 [8]: ../../../docs/decisions/0008-unlocking-upgrades.md
 
 "Clearly better" means at most 80% of the money that the best basic towers need. An upgrade also has to be no better than
-them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both, for the spear thrower and the catapult so far.
+them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both.
 
 ## Steps
 
@@ -64,6 +64,7 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 2. Settle dinos and towers first, and levels last, as every change to a dino or tower changes all levels. Try numbers
    without changing files: `npm run balance -- harpooner.cost=90`.
 3. For an upgrade, measure what it is good against with `shareOfBasics` in `scripts/balance/oneJob.ts`.
+   If it helps against everything at any numbers, it needs a small rule of its own, such as the top speed of deep tar.
 4. For a level, change one thing at a time, in this order:
    1. Money for the waves and at the start, in `src/data/levels.ts`. 5 for each wave can be a lot.
    2. Which dinos come: more triceratops and Stegosaurus, fewer compys.

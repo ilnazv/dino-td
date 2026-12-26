@@ -1,6 +1,7 @@
 import { stingHarm } from '../../src/sim/combat';
 import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
+import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
 import { coverage, type Placed, SAMPLE_GAP } from './tiles';
 
@@ -129,7 +130,8 @@ function slowsAlong(
   for (const { stats, covered } of placed) {
     const { attack } = stats;
     if (attack.kind !== 'slow') continue;
-    const { slowPercent, lingers = 0, holds } = attack;
+    const { lingers = 0, holds } = attack;
+    const slowPercent = slowOf(attack, speed);
     const held = holds ? holds.seconds / holds.everySeconds : 0;
     const inRange = 100 - (100 - slowPercent) * (1 - held);
     // Tar still sticks to it for some steps along the path.

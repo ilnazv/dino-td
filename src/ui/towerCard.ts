@@ -6,9 +6,10 @@ import { createPicture, type Pictures } from './icons';
 
 interface Fact {
   readonly name: string;
-  /** More is always better, except for the cost. */
   readonly value: number;
-  readonly unit?: 'seconds' | 'tiles' | '%' | 'each' | 'yes or no';
+  /** Less is better. Otherwise more is, except for the cost. */
+  readonly less?: true;
+  readonly unit?: 'seconds' | 'tiles' | 'tiles per second' | '%' | 'each' | 'yes or no';
   /** What goes without saying. Left out unless an upgrade changes it. */
   readonly usual?: number;
 }
@@ -19,10 +20,24 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     { name: 'Range', value: range, unit: 'tiles' },
   ];
   if (attack.kind === 'slow') {
-    const { slowPercent, burns = 0, brew, lingers = 0, holds } = attack;
+    const {
+      slowPercent,
+      fastest = Number.POSITIVE_INFINITY,
+      burns = 0,
+      brew,
+      lingers = 0,
+      holds,
+    } = attack;
     return [
       ...facts,
       { name: 'Slows by', value: slowPercent, unit: '%' },
+      {
+        name: 'Dino top speed',
+        value: fastest,
+        unit: 'tiles per second',
+        less: true,
+        usual: Number.POSITIVE_INFINITY,
+      },
       { name: 'Burns per second', value: burns, usual: 0 },
       { name: 'Takes armor', value: brew?.armorPercent ?? 0, unit: '%', usual: 0 },
       { name: 'More harm by all towers', value: brew?.harmPercent ?? 0, unit: '%', usual: 0 },
@@ -67,6 +82,7 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
 
 function withUnit({ value, unit }: Fact): string {
   if (unit === 'tiles') return `${value} ${value === 1 ? 'tile' : 'tiles'}`;
+  if (unit === 'tiles per second') return Number.isFinite(value) ? `${value} tiles/s` : 'no limit';
   if (unit === 'seconds') return `${value} s`;
   if (unit === 'yes or no') return value ? 'yes' : 'no';
   if (unit === 'each') return `${value} each`;
@@ -75,7 +91,9 @@ function withUnit({ value, unit }: Fact): string {
 
 /** Without the unit, which stands after the new number. */
 function beforeText({ name, unit }: Fact, value: number): string {
-  return unit === 'yes or no' ? withUnit({ name, unit, value }) : String(value);
+  return unit === 'yes or no' || !Number.isFinite(value)
+    ? withUnit({ name, unit, value })
+    : String(value);
 }
 
 /** What a tower's numbers mean to the player: the name of each and its value. */
@@ -100,10 +118,11 @@ export function compareTowers(before: TowerStats, after: TowerStats): readonly C
     .filter(({ name }) => name !== 'Cost')
     .filter(({ name, value, usual }) => value !== usual || value !== old.get(name))
     .map((fact) => {
-      const { name, value } = fact;
+      const { name, value, less } = fact;
       const was = old.get(name);
       const same = was === value;
-      const effect = same ? 'same' : value > (was ?? 0) ? 'better' : 'worse';
+      const more = value > (was ?? 0);
+      const effect = same ? 'same' : more !== (less ?? false) ? 'better' : 'worse';
       return {
         name,
         before: same || was === undefined ? null : beforeText(fact, was),

@@ -94,16 +94,15 @@ the first waves are small, and only the last ones are big:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
-| 1. Valley     | 270                | 55              | 105             | 725           | 121                            | 1116                              |
+| 1. Valley     | 240                | 45              | 95              | 635           | 121                            | 996                               |
 | 2. Horseshoe  | 240                | 35              | 70              | 475           | 145                            | 860                               |
 | 3. Switchback | 230                | 30              | 50              | 370           | 143                            | 743                               |
 | 4. Crossing   | 200                | 30              | 50              | 350           | 262                            | 812                               |
 | 5. Spiral     | 180                | 30              | 65              | 420           | 276                            | 876                               |
 
-Basic towers are the best for general use. Each branch of the spear thrower and the catapult clearly beats them against
-some dinos for the same money ([decision 8](decisions/0008-unlocking-upgrades.md)). The branches of the tar sprayer are
-still as they were: they cost several times as much as a basic tower, and many basic towers beat a few of them. On every
-level a few towers can be enough if every one of them is placed and upgraded well.
+Basic towers are the best for general use. Each branch of an upgrade clearly beats them against some dinos for the same
+money ([decision 8](decisions/0008-unlocking-upgrades.md)). On every level a few towers can be enough if every one of
+them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
 is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 45% on Crossing and
@@ -161,28 +160,30 @@ Armor is subtracted from every hit.
 | 2   | Catapult      | 40   | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 35   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
-| Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                           |
-| --------------- | ------------- | ---- | ------------- | ------ | ---------------- | --------------------------------------------------------------------------------- |
-| Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                     |
-| Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                             |
-| Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                        |
-| Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                        |
-| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                    |
-| Frog rider      | Poison spears | 130  | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                 |
-| Big boulder     | Catapult      | 90   | 3.5           | 110    | 0.35             | Hits all within 1.4 tiles of the landing, 1.1 s in the air                        |
-| Quake trebuchet | Big boulder   | 170  | 4.5           | 180    | 0.35             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles |
-| Net of stones   | Catapult      | 60   | 3.5           | 12     | 1.1              | Hits all within 2 tiles of the landing                                            |
-| Twin rockslide  | Net of stones | 110  | 3.5           | 14     | 1.1 each         | 2 throwers, each hits all within 2.2 tiles                                        |
-| Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 43 per second within 1.3 tiles for 4 s      |
-| Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 62 per second within 1.4 tiles for 4 s      |
-| Tar pool        | Tar sprayer   | 120  | 2.4           | 0      | Constant         | Slows by 50%, and for 1 s after                                                   |
-| Tar idol        | Tar pool      | 225  | 2.7           | 0      | Constant         | Slows by 52%, and for 1 s after; holds all for 1 s every 4 s                      |
-| Boiling lava    | Tar sprayer   | 150  | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                                   |
-| Volcano         | Boiling lava  | 280  | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                                  |
-| Bitter brew     | Tar sprayer   | 140  | 2             | 0      | Constant         | Slows by 40%, halves armor, all harm grows by 25%                                 |
-| Witch doctor    | Bitter brew   | 270  | 2.3           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                              |
+| Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                                               |
+| --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                                         |
+| Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                                                 |
+| Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                                            |
+| Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                                            |
+| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                        |
+| Frog rider      | Poison spears | 130  | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                     |
+| Big boulder     | Catapult      | 90   | 3.5           | 110    | 0.35             | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                            |
+| Quake trebuchet | Big boulder   | 170  | 4.5           | 180    | 0.35             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                     |
+| Net of stones   | Catapult      | 60   | 3.5           | 12     | 1.1              | Hits all within 2 tiles of the landing                                                                |
+| Twin rockslide  | Net of stones | 110  | 3.5           | 14     | 1.1 each         | 2 throwers, each hits all within 2.2 tiles                                                            |
+| Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 43 per second within 1.3 tiles for 4 s                          |
+| Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 62 per second within 1.4 tiles for 4 s                          |
+| Tar pool        | Tar sprayer   | 50   | 2.2           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.9 tiles/s, also for 1 s after                              |
+| Tar idol        | Tar pool      | 60   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.5 tiles/s, also for 1 s after; holds all for 1 s every 4 s |
+| Boiling lava    | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                                                       |
+| Volcano         | Boiling lava  | 80   | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                                                      |
+| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                                                  |
+| Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 120%                                                 |
 
-Tar that sticks to dinos goes on slowing them for a second after they have left. The Tar idol stamps every 4 seconds
+Nobody can run through deep tar: raptors, compys and dinos that charge or hurry are all held to its top speed. Those that
+are slower anyway, such as triceratops, only feel the 40% of every tar tower. Tar that sticks to dinos goes on slowing
+them for a second after they have left. The Tar idol stamps every 4 seconds
 while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,
 also not by another idol, or a few of them would stop every dino for good.
 
@@ -206,8 +207,9 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 A Parasaurolophus that is being stung does not honk, and waits as long as before once it is out. They leave when the wave is over.
 
-Each branch of the spear thrower and the catapult is good against some dinos. The table shows the money that its two upgrades need to stop
-a crowd of one kind, compared with the best basic towers. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
+Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
+compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
+counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
 proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
 | Branch         | Clearly better against (first and second upgrade)                                              | No better than basic towers against                         |
@@ -218,6 +220,9 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | Giant boulders | Triceratops, one at a time (71%, 56%) and in herds (71%, 50%)                                  | Compy, raptor, Pachycephalosaurus, Stegosaurus              |
 | Stone rain     | Compy (71%, 71%)                                                                               | All others for the first upgrade, and nearly for the second |
 | Hornets        | Raptor (57%, 57%), compy (71%, 71%), Parasaurolophus (80%, 75%)                                | Triceratops, Brood Mother                                   |
+| Deep tar       | Raptor (71%, 71%), compy (71%, 71%)                                                            | Triceratops, Stegosaurus, Brood Mother                      |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (51%, 51%)                                          | Stegosaurus, Brood Mother                                   |
+| Witch's brew   | Triceratops, one at a time (50%, 54%) and in herds (71%, 71%), Brood Mother (75%, 75%)         | Compy, raptor, Stegosaurus                                  |
 
 A huge boulder is in the air for over a second, so everything faster than a triceratops has left by then.
 
@@ -225,7 +230,7 @@ The light spears of the Hunting pair do nothing to a triceratops, as its armor t
 
 Every branch should be the best one for its tower on some level, and none on all five. This is how `npm run balance --
 branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money,
-upgrades got dearer and the spear and catapult branches changed, and not since:
+upgrades got dearer and the branches changed, and not since:
 
 | Tower         | Valley        | Horseshoe      | Switchback | Crossing     | Spiral                    |
 | ------------- | ------------- | -------------- | ---------- | ------------ | ------------------------- |

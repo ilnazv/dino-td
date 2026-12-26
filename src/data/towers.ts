@@ -204,11 +204,12 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 225,
-  range: 2.7,
+  cost: 60,
+  range: 2.4,
   attack: {
     kind: 'slow',
-    slowPercent: 52,
+    slowPercent: 40,
+    fastest: 0.5,
     lingers: 1,
     holds: { seconds: 1, everySeconds: 4, delay: 0.8 },
   },
@@ -217,11 +218,12 @@ const tarIdol = {
 const tarPool = {
   id: 'tarPool',
   name: 'Tar pool',
-  description: 'Puddles of tar reach further, and stick to dinos that have left them.',
-  cost: 120,
-  range: 2.4,
-  branch: { name: 'Deep tar', goodAgainst: ['raptor', 'stegosaurus'] },
-  attack: { kind: 'slow', slowPercent: 50, lingers: 1 },
+  description:
+    'Deep puddles in which nobody can run, not even a dino that charges. Slow ones do not mind.',
+  cost: 50,
+  range: 2.2,
+  branch: { name: 'Deep tar', goodAgainst: ['compy', 'raptor'] },
+  attack: { kind: 'slow', slowPercent: 40, fastest: 0.9, lingers: 1 },
   upgrades: [tarIdol],
 } as const satisfies TowerDef;
 
@@ -229,7 +231,7 @@ const volcano = {
   id: 'volcano',
   name: 'Volcano',
   description: 'Lava wells up all around it, and burns every dino there even through armor.',
-  cost: 280,
+  cost: 80,
   range: 2.4,
   attack: { kind: 'slow', slowPercent: 40, burns: 14 },
 } as const satisfies TowerDef;
@@ -237,10 +239,11 @@ const volcano = {
 const boilingLava = {
   id: 'boilingLava',
   name: 'Boiling lava',
-  description: 'Slows like tar, and burns every dino in range at once, even through armor.',
-  cost: 150,
+  description:
+    'Burns every dino in range at once, through armor and plates. Best where swarms run through.',
+  cost: 60,
   range: 2,
-  branch: { name: 'Lava', goodAgainst: ['compy', 'raptor', 'pachycephalosaurus'] },
+  branch: { name: 'Lava', goodAgainst: ['compy'] },
   attack: { kind: 'slow', slowPercent: 40, burns: 9 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
@@ -248,20 +251,20 @@ const boilingLava = {
 const witchDoctor = {
   id: 'witchDoctor',
   name: 'Witch doctor',
-  description: 'Dances until armor falls off, and all towers do more harm to dinos in the brew.',
-  cost: 270,
-  range: 2.3,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 50 } },
+  description: 'Dances, and all towers do more than twice the harm to dinos in the brew.',
+  cost: 70,
+  range: 2.4,
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 120 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {
   id: 'bitterBrew',
   name: 'Bitter brew',
-  description: 'Slows like tar and halves armor, so other towers do more to triceratops.',
-  cost: 140,
+  description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
+  cost: 50,
   range: 2,
   branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother'] },
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 50, harmPercent: 25 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 50 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;
 

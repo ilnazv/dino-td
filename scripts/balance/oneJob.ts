@@ -21,15 +21,17 @@ const crowd = (enemy: EnemyDef, count: number, interval: number): EnemyGroup => 
 
 /** The crowd of each kind of dino that upgrades are tried on. Triceratops come one at a time, and close together in a herd. */
 export const crowds = {
-  compy: crowd(compy, 300, 0.06),
-  raptor: crowd(raptor, 100, 0.3),
-  triceratops: crowd(triceratops, 14, 2.5),
-  herd: crowd(triceratops, 24, 0.7),
-  pachycephalosaurus: crowd(pachycephalosaurus, 70, 0.5),
-  parasaurolophus: crowd(parasaurolophus, 60, 0.6),
-  stegosaurus: crowd(stegosaurus, 35, 0.8),
-  broodMother: crowd(broodMother, 1, 0),
-} as const satisfies Record<string, EnemyGroup>;
+  compy: [crowd(compy, 300, 0.06)],
+  raptor: [crowd(raptor, 100, 0.3)],
+  triceratops: [crowd(triceratops, 14, 2.5)],
+  herd: [crowd(triceratops, 24, 0.7)],
+  pachycephalosaurus: [crowd(pachycephalosaurus, 70, 0.5)],
+  parasaurolophus: [crowd(parasaurolophus, 60, 0.6)],
+  stegosaurus: [crowd(stegosaurus, 35, 0.8)],
+  broodMother: [crowd(broodMother, 1, 0)],
+  /** Those that soak up the hits meant for the compys. */
+  compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],
+} as const satisfies Record<string, readonly EnemyGroup[]>;
 export type Crowd = keyof typeof crowds;
 
 /** Basic towers only. The best of them is what an upgrade is compared with. */
@@ -55,6 +57,16 @@ export const catapultPlan = (first: string, second?: string): Plan => ({
     : ['tar', 'catapult', first, 'spear', 'catapult', first],
 });
 
+/**
+ * The tar sprayer needs others that do the harm. So these are several plans, one for each mix of basic towers next to it,
+ * and the best one counts, as with the basic towers.
+ */
+export const tarPlans = (first: string, second?: string): readonly Plan[] =>
+  basicPlans.map(({ name, buy: [tar = 'tar', one = '', ...others] }) => ({
+    name: `${second ?? first} and ${name}`,
+    buy: [tar, one, first, ...(second ? [second] : []), ...others],
+  }));
+
 /** Without objects, so that nothing but the road matters. */
 const roads: readonly LevelDef[] = [valleyLevel, horseshoeLevel].map((level) => ({
   ...level,
@@ -69,8 +81,9 @@ const LEAK = 0.1;
 
 /** The least money with which a plan stops a crowd, on average over two roads. */
 function moneyNeeded(plan: Plan, kind: Crowd, towers: readonly TowerDef[]): number {
-  const group = crowds[kind];
-  const lives = group.count * 2;
+  const groups = crowds[kind];
+  const count = groups.reduce((sum, group) => sum + group.count, 0);
+  const lives = count * 2;
   const needed = roads.map((road) => {
     for (let money = LEAST; money < MOST; money = Math.round(money * STEP)) {
       const level = {
@@ -78,9 +91,9 @@ function moneyNeeded(plan: Plan, kind: Crowd, towers: readonly TowerDef[]): numb
         towers,
         startingMoney: money,
         startingLives: lives,
-        waves: [[group]],
+        waves: [groups],
       };
-      if (lives - play(level, plan, 1).lives <= group.count * LEAK) return money;
+      if (lives - play(level, plan, 1).lives <= count * LEAK) return money;
     }
     return MOST;
   });
@@ -90,13 +103,18 @@ function moneyNeeded(plan: Plan, kind: Crowd, towers: readonly TowerDef[]): numb
 const basics = new Map<Crowd, number>();
 
 /**
- * The money that a plan needs to stop a crowd, as a share of what the best basic towers need. Below 1, the plan is
- * better than them for the same money.
+ * The money that the best of these plans needs to stop a crowd, as a share of what the best basic towers need. Below 1,
+ * it is better than them for the same money.
  */
-export function shareOfBasics(plan: Plan, kind: Crowd, towers = valleyLevel.towers): number {
+export function shareOfBasics(
+  plans: Plan | readonly Plan[],
+  kind: Crowd,
+  towers = valleyLevel.towers,
+): number {
   const basic =
     basics.get(kind) ??
     Math.min(...basicPlans.map((each) => moneyNeeded(each, kind, valleyLevel.towers)));
   basics.set(kind, basic);
-  return moneyNeeded(plan, kind, towers) / basic;
+  const needed = [plans].flat().map((plan) => moneyNeeded(plan, kind, towers));
+  return Math.min(...needed) / basic;
 }

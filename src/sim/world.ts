@@ -547,12 +547,14 @@ function moveEnemies(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
     const { boss } = dinoStats(world, enemy);
-    const slowPercent = (strongestSlow(world, enemy, slowing) * (boss?.slowedPercent ?? 100)) / 100;
+    const faster = fasterBy(world, enemy);
+    const speed = enemy.speed * (1 + faster / 100);
+    const slowPercent =
+      (strongestSlow(world, enemy, speed, slowing) * (boss?.slowedPercent ?? 100)) / 100;
     const wasOnMap = isOnMap(enemy);
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const faster = fasterBy(world, enemy);
     const stands = enemy.honking > 0 || enemy.laying > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
@@ -562,8 +564,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
       continue;
     }
     if (stands) continue;
-    enemy.distance +=
-      enemy.speed * (1 + faster / 100) * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
+    enemy.distance += speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
     if (boss && !wasOnMap && isOnMap(enemy))
       events.push({ type: 'bossArrived', enemy: { id: enemy.id, def: enemy.def } });
   }
@@ -591,15 +592,28 @@ interface Slowing {
   readonly attack: SlowAttack;
 }
 
-/** Also covers the enemy in tar that sticks to it, or lets that wear off. */
-function strongestSlow(world: World, enemy: Enemy, slowing: readonly Slowing[]): number {
+/** How much a tower slows a dino that walks at this speed, in percent. */
+export function slowOf({ slowPercent, fastest }: SlowAttack, speed: number): number {
+  return fastest === undefined || speed <= fastest
+    ? slowPercent
+    : Math.max(slowPercent, 100 * (1 - fastest / speed));
+}
+
+/** For an enemy that walks at this speed. Also covers it in tar that sticks to it, or lets that wear off. */
+function strongestSlow(
+  world: World,
+  enemy: Enemy,
+  speed: number,
+  slowing: readonly Slowing[],
+): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
   let strongest = 0;
   let sticks: StickingTar | null = null;
   for (const { tile, range, attack } of slowing) {
     if (lengthOf(x - tile.x, y - tile.y) > range) continue;
-    const { slowPercent, lingers = 0 } = attack;
+    const { lingers = 0 } = attack;
+    const slowPercent = slowOf(attack, speed);
     strongest = Math.max(strongest, slowPercent);
     if (lingers > 0 && slowPercent > (sticks?.slowPercent ?? 0))
       sticks = { slowPercent, stepsLeft: toSteps(lingers) };

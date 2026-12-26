@@ -184,8 +184,8 @@ export const valleyLevel: LevelDef = {
   id: 'valley',
   name: 'Valley',
   map: valley,
-  startingMoney: 270,
-  waveRewards: [55, 60, 70, 75, 80, 85, 95, 100, 105],
+  startingMoney: 240,
+  waveRewards: [45, 50, 60, 65, 70, 75, 85, 90, 95],
   waves: valleyWaves,
 };
 
