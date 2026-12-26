@@ -2,6 +2,7 @@ import { MathUtils } from 'three';
 import type { PathPoint } from '../../../sim/path';
 import type { DinoModel } from '../../dino';
 import type { Effect } from '../../effects';
+import type { Arrival } from '../look';
 import { besideRoad, EXIT_WALK } from './jungleLayout';
 
 /** Something to attack: where to stand for it, in tiles along the road and aside from it. */
@@ -52,14 +53,15 @@ export class Raid implements Effect {
     dino: DinoModel,
     speed: number,
     exit: PathPoint,
-    walked: number,
+    { distance, aside }: Arrival,
     visits: readonly Visit[] = [],
   ) {
     this.dino = dino;
     this.model = dino.model;
     this.speed = speed;
     this.exit = exit;
-    this.walked = walked;
+    this.walked = distance;
+    this.z = aside;
     this.attacks = visits.length > 0;
     const inOrder = [...visits].sort((a, b) => a.x - b.x);
     this.route = inOrder.flatMap(({ x, z, hit }) => [

@@ -345,8 +345,8 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
   and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
   its parts stand, so change it together with the shape in `obstacles.ts`.
-- `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
-  they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
+- `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
+  too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
@@ -358,6 +358,12 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   On those computers the smoothing of edges and of the painted map is left out.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
+
+Dinos are drawn spread over the road, although the rules keep all of them on the middle of the path and turn them
+sharply at its corners. `src/render/lanes.ts` picks a place across the road for each dino from its number, so that it
+keeps it, and rounds the corners. This is only for show: a dino can be drawn up to 0.35 tiles from where the rules
+have it, and up to 0.6 in corners. Use `Herd.positionOf` for what should follow a dino on screen. The flat
+2D view shows where the rules have it.
 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants off

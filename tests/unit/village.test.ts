@@ -71,7 +71,7 @@ function start(map = valley) {
       holdable: 0,
     };
     const dino = new DinoModel(def.id);
-    village.enter(dino, enemy, 20, world);
+    village.enter(dino, enemy, { distance: 20, aside: 0 }, world);
     return dino;
   };
   const look = () => [...cornersOf(village).array].join();
@@ -324,7 +324,7 @@ describe('villagers', () => {
 
 describe('a dino that got through', () => {
   it('walks straight on from the end of the path at its own speed, then is gone', () => {
-    const raid = new Raid(new DinoModel('raptor'), 2, exitOf(valley), 20);
+    const raid = new Raid(new DinoModel('raptor'), 2, exitOf(valley), { distance: 20, aside: 0 });
     const { position } = raid.model;
     expect(position.x).toBe(13);
     expect(position.y).toBeCloseTo(0);

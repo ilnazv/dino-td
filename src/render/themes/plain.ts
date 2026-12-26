@@ -32,16 +32,17 @@ export const plainTheme: Theme = {
   dinos: {},
   createRoadEnd: (map, effects) => {
     const exit = pointAt(map.path, pathLength(map.path));
+    const [cos, sin] = [Math.cos(exit.heading), Math.sin(exit.heading)];
     return {
       model: new Group(),
-      enter: (dino, { speed }, distance) => {
+      enter: (dino, { speed }, { distance, aside }) => {
         let beyond = 0;
         effects.add({
           model: dino.model,
           update: (seconds) => {
             beyond += speed * seconds;
-            dino.model.position.x = exit.x + Math.cos(exit.heading) * beyond;
-            dino.model.position.z = exit.y + Math.sin(exit.heading) * beyond;
+            dino.model.position.x = exit.x + cos * beyond - sin * aside;
+            dino.model.position.z = exit.y + sin * beyond + cos * aside;
             dino.walk(distance + beyond);
             return beyond < WALK_OFF;
           },
