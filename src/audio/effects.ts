@@ -1,4 +1,5 @@
 import { createRng, type Rng } from '../sim/rng';
+import * as broodMother from './broodMotherCalls';
 import {
   compyCalls,
   pachycephalosaurusCalls,
@@ -72,6 +73,13 @@ export const effects = {
   pachycephalosaurusDefeat: pachycephalosaurusCalls,
   parasaurolophusDefeat: parasaurolophusCalls,
   stegosaurusDefeat: stegosaurusCalls,
+  broodMotherDefeat: broodMother.defeats,
+  /** The boss comes onto the map. */
+  broodMotherArrives: broodMother.arrives,
+  broodMotherStep: broodMother.step,
+  layEggs: broodMother.lays,
+  /** Eggs break, and their mother screams. */
+  hatch: broodMother.hatch,
   /** A dino that was hit runs. */
   charge,
   /** A dino drives the others on. */

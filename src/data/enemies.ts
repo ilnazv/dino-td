@@ -72,6 +72,17 @@ export const stegosaurus = {
   plates: 6,
 } satisfies EnemyDef;
 
+/** The boss of the jungle: slow, and very hard to bring down. */
+export const broodMother = {
+  id: 'broodMother',
+  name: 'Brood Mother',
+  speed: 0.5,
+  health: 5000,
+  armor: 4,
+  reward: 0,
+  livesLost: 10,
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -80,4 +91,5 @@ export const enemies: readonly EnemyDef[] = [
   pachycephalosaurus,
   parasaurolophus,
   stegosaurus,
+  broodMother,
 ];

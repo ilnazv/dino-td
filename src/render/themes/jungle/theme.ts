@@ -26,6 +26,7 @@ export const jungleTheme: Theme = {
     pachycephalosaurus: 'Brawler',
     parasaurolophus: 'Bugle',
     stegosaurus: 'Ember',
+    broodMother: 'Bonebeak',
   },
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),

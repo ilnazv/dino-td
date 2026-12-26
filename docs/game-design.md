@@ -124,6 +124,9 @@ A dino is the same in every wave of every level: its health, speed, armor, rewar
 Levels differ in how many dinos come, how close together, and in money. Something tougher is a new kind of dino. Why is in
 [decisions/0006-constant-dino-stats.md](decisions/0006-constant-dino-stats.md).
 
+Each map of levels will end with a boss, in the last wave of its last level. The first is the Brood Mother of the jungle,
+who comes to no level yet and has no skills. What she will do is in [plans/bosses.md](plans/bosses.md).
+
 | Dino               | Role                                | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ------------------ | ----------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
 | Compy              | Swarm, in tight groups of 4 to 45   | 20     | 2.6             | 0     | 1      | 1          |
@@ -132,6 +135,7 @@ Levels differ in how many dinos come, how close together, and in money. Somethin
 | Pachycephalosaurus | Hot-headed, charges when it is hit  | 120    | 1.6             | 2     | 1      | 1          |
 | Parasaurolophus    | Leader, its honk makes others hurry | 160    | 1.6             | 0     | 1      | 1          |
 | Stegosaurus        | Shield, its plates block six hits   | 350    | 1.1             | 0     | 1      | 2          |
+| Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 4     | 0      | 10         |
 
 Armor is subtracted from every hit.
 
@@ -236,7 +240,8 @@ better.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong.
+  plate that falls off sounds like a blow on a dented gong. The Brood Mother booms from her chest and screams hoarsely,
+  like a carrion bird. So far no level has her, so none of her sounds are heard in the game.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

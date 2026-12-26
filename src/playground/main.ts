@@ -12,6 +12,7 @@ import { createDefeatLoop } from './defeatLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop } from './honkLoop';
+import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
 import { createTarLane } from './tarLane';
@@ -27,6 +28,8 @@ interface Exhibit {
 interface Look {
   /** Shown on its button when there are several. */
   readonly name: string;
+  /** How tall it is, in tiles, if the view has to make room for it. */
+  readonly height?: number;
   /** What it can do. While it stands still, it looks like the start of the first one. */
   readonly actions: readonly [Action, ...Action[]];
 }
@@ -37,10 +40,11 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
   const { charge, honk, plates } = def;
   return {
     name,
+    height: healthBar.above,
     actions: [
       { name: 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
@@ -49,6 +53,7 @@ function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
+      ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
         create: () => createDefeatLoop(def, name, defeat),
@@ -98,7 +103,7 @@ function show(exhibit: Exhibit): void {
   // Something that cannot do the same as the last one does its first action instead.
   const action = actions.find(({ name }) => name.toLowerCase() === doing) ?? actions[0];
   if (doing) doing = action.name.toLowerCase();
-  view.show(action.create(), doing !== null);
+  view.show(action.create(), doing !== null, look.height);
   for (const [key, button] of buttons) {
     button.setAttribute('aria-pressed', String(key === exhibit.id));
   }

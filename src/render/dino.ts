@@ -150,6 +150,11 @@ export class DinoModel {
     this.changeGait(this.look.honk, share);
   }
 
+  /** How much it crouches to lay eggs from now on, in the same way. */
+  lay(share: number): void {
+    this.changeGait(this.look.lay, share);
+  }
+
   private changeGait(to: Walk | undefined, share: number): void {
     if (!to) return;
     const cycles = this.cyclesAt(this.distance);
