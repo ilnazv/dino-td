@@ -1,5 +1,5 @@
 import type { EnemyGroup, LevelDef, WaveDef } from '../sim/types';
-import { compy, pachycephalosaurus, raptor, triceratops } from './enemies';
+import { compy, pachycephalosaurus, parasaurolophus, raptor, triceratops } from './enemies';
 import { crossing, horseshoe, spiral, switchback, valley } from './maps';
 import { catapult, spearThrower, tarSprayer } from './towers';
 
@@ -40,6 +40,14 @@ const brawlers = (count: number, start = 0, interval = 1): EnemyGroup => ({
   interval,
 });
 
+/** Spread out among the others, so that there is always one that drives them on. */
+const trumpeters = (count: number, start = 0, interval = 3): EnemyGroup => ({
+  enemy: parasaurolophus,
+  count,
+  start,
+  interval,
+});
+
 /** Few dinos in the first waves, as players start with little money and build up from what the waves pay. */
 const valleyWaves: readonly WaveDef[] = [
   [compys(5)],
@@ -73,11 +81,11 @@ const switchbackWaves: readonly WaveDef[] = [
   [raptors(3)],
   [compys(7), raptors(2, 6)],
   [raptors(4), compys(8, 5)],
-  [tanks(1), compys(10, 6)],
+  [tanks(1), compys(10, 6), trumpeters(1, 7)],
   [tanks(1), pack(5, 6), brawlers(2, 9)],
-  [compys(22), compys(17, 4), pack(13, 8), tanks(1, 10)],
-  [herd(6), pack(14, 5), brawlers(5, 9)],
-  [herd(9), compys(29, 3), compys(26, 9), raptors(22, 12), brawlers(7, 14)],
+  [compys(22), compys(17, 4), pack(11, 8), tanks(1, 10), trumpeters(2, 8)],
+  [herd(6), pack(12, 5), trumpeters(2, 2), brawlers(5, 9)],
+  [herd(10), compys(29, 3), compys(26, 9), raptors(25, 12), trumpeters(3, 5), brawlers(7, 14)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -95,22 +103,22 @@ const calmStart: readonly WaveDef[] = [
 const crossingWaves: readonly WaveDef[] = [
   ...calmStart,
   [herd(1), raptors(4, 4)],
-  [raptors(4), brawlers(2, 3), compys(19, 6), herd(1, 8)],
+  [raptors(4), brawlers(2, 3), compys(19, 6), herd(1, 8), trumpeters(1, 7)],
   [herd(4), compys(30, 6)],
-  [compys(30), compys(30, 4), pack(11, 8), brawlers(4, 12), herd(14, 6)],
-  [herd(56), densePack(26, 6)],
-  [herd(95), compys(35, 3), compys(35, 9), densePack(74, 12), brawlers(14, 16)],
+  [compys(30), compys(30, 4), pack(11, 8), brawlers(4, 12), herd(14, 6), trumpeters(2, 8)],
+  [herd(56), densePack(23, 6), trumpeters(4, 5)],
+  [herd(95), compys(35, 3), compys(35, 9), densePack(68, 12), trumpeters(6, 6), brawlers(14, 16)],
 ];
 
 /** The longest path of all, so the most triceratops and raptors. */
 const spiralWaves: readonly WaveDef[] = [
   ...calmStart,
   [herd(1), raptors(4, 3)],
-  [raptors(6), brawlers(2, 4), compys(22, 5), herd(2, 6)],
+  [raptors(6), brawlers(2, 4), compys(22, 5), herd(2, 6), trumpeters(1, 7)],
   [herd(6), compys(28, 6)],
-  [compys(45), compys(45, 4), pack(18, 8), brawlers(5, 12), herd(21, 6)],
-  [herd(104), densePack(60, 6)],
-  [herd(113), compys(45, 3), compys(45, 9), densePack(112, 14), brawlers(20, 18)],
+  [compys(45), compys(45, 4), pack(18, 8), brawlers(5, 12), herd(21, 6), trumpeters(3, 8)],
+  [herd(104), densePack(55, 6), trumpeters(5, 5)],
+  [herd(113), compys(45, 3), compys(45, 9), densePack(104, 14), trumpeters(8, 6), brawlers(20, 18)],
 ];
 
 /** What the levels have in common. */

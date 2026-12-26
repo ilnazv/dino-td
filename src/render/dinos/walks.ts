@@ -308,6 +308,16 @@ export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) =>
   tail: (i) => [0.14 * late(m - i * 0.14), 0.12 + 0.09 * wave(2 * m - 0.1 - i * 0.12)],
 }));
 
+/** Stands with its feet together, its head up and its mouth wide open. */
+export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
+  pitch: 0.2,
+  neck: 0.3,
+  head: 0.3,
+  jaw: 0.75,
+  arms: [-0.5, -0.5],
+  tail: () => [0, -0.1],
+}));
+
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
 export function between(from: Walk, to: Walk, share: number): Walk {
   if (share <= 0) return from;

@@ -6,7 +6,7 @@ import {
   raptorCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge } from './dinoMoves';
+import { charge, honk } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
@@ -72,6 +72,8 @@ export const effects = {
   parasaurolophusDefeat: parasaurolophusCalls,
   /** A dino that was hit runs. */
   charge,
+  /** A dino drives the others on. */
+  honk,
   /** A dino got through to the village: two low warnings of a horn. */
   lifeLost: {
     seconds: 0.7,

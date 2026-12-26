@@ -32,6 +32,9 @@ type SavedEnemy = Saved<
     readonly health: number;
     readonly suffered: number;
     readonly charging: number | null;
+    readonly honkIn: number;
+    readonly honking: number;
+    readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
@@ -143,9 +146,10 @@ export function saveWorld(world: World): SavedWorld {
     crew: state.crew && { ...state.crew },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
-    enemies: state.enemies.map(({ poison, tar, ...enemy }) => ({
+    enemies: state.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
       tar: tar && { ...tar },
+      hurry: hurry && { ...hurry },
       def: enemy.def.id,
       poison: poison && {
         ...poison,
@@ -193,9 +197,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     crew: saved.crew && { ...saved.crew },
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
-    enemies: saved.enemies.map(({ poison, tar, ...enemy }) => ({
+    enemies: saved.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
       tar: tar && { ...tar },
+      hurry: hurry && { ...hurry },
       def: enemyDef(enemy.def),
       poison: poison && {
         ...poison,

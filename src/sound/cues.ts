@@ -27,6 +27,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return defeats[event.enemy.def.id] ?? null;
     case 'dinoCharged':
       return 'charge';
+    case 'dinoHonked':
+      return 'honk';
     case 'dinoEscaped':
       return 'lifeLost';
     case 'towerBuilt':

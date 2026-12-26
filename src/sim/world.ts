@@ -8,6 +8,7 @@ import {
   sufferPoison,
 } from './combat';
 import type { GameEvent } from './events';
+import { honkEnemies } from './honk';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
@@ -56,6 +57,12 @@ export interface Enemy {
   holdable: number;
   /** Steps that it still charges, or null if it has not done so yet. */
   charging: number | null;
+  /** Steps until it honks, if it is one that does. */
+  honkIn: number;
+  /** Steps that it still stands and honks. */
+  honking: number;
+  /** What a honk near it does to it. */
+  hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
@@ -336,6 +343,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
 
   spawnDueEnemies(world);
   world.waveStep++;
+  honkEnemies(world, events);
   moveEnemies(world);
   removeEscaped(world, events);
   brewEnemies(world);
@@ -460,7 +468,7 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def } = world.spawns[0];
-    const { speed, health } = dinoStats(world, world.spawns[0]);
+    const { speed, health, honk } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -477,6 +485,9 @@ function spawnDueEnemies(world: World): void {
       held: 0,
       holdable: 0,
       charging: null,
+      honkIn: honk ? toSteps(honk.everySeconds) : 0,
+      honking: 0,
+      hurry: null,
       thrownBack: 0,
       distance: -world.level.approach,
       previousDistance: -world.level.approach,
@@ -495,23 +506,34 @@ function moveEnemies(world: World): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const faster = chargeOf(world, enemy);
+    const faster = fasterBy(world, enemy);
+    const stands = enemy.honking > 0;
+    if (stands) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
       enemy.thrownBack -= back;
       enemy.distance -= back;
       continue;
     }
+    if (stands) continue;
     enemy.distance +=
       enemy.speed * (1 + faster / 100) * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
   }
 }
 
-/** How much faster it is in this step because it charges, in percent. */
-function chargeOf(world: World, enemy: Enemy): number {
-  if (!enemy.charging) return 0;
-  enemy.charging--;
-  return dinoStats(world, enemy).charge?.fasterPercent ?? 0;
+/** How much faster it is in this step because it charges or hurries, in percent. The two do not add up. */
+function fasterBy(world: World, enemy: Enemy): number {
+  let faster = 0;
+  if (enemy.charging) {
+    enemy.charging--;
+    faster = dinoStats(world, enemy).charge?.fasterPercent ?? 0;
+  }
+  if (enemy.hurry) {
+    faster = Math.max(faster, enemy.hurry.fasterPercent);
+    enemy.hurry.stepsLeft--;
+    if (enemy.hurry.stepsLeft === 0) enemy.hurry = null;
+  }
+  return faster;
 }
 
 /** A tower that slows. */

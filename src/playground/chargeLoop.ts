@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 import { DinoModel } from '../render/dino';
-import type { EnemyDef } from '../sim/types';
+import type { Charge, EnemyDef } from '../sim/types';
 import type { Figure } from './modelView';
 
 /** Seconds that it walks before it is hit, and in which it changes to a charge. */
@@ -11,7 +11,7 @@ const CHANGE = 0.18;
 export function createChargeLoop(
   { id, speed }: EnemyDef,
   look: string,
-  { fasterPercent, seconds: charging }: { fasterPercent: number; seconds: number },
+  { fasterPercent, seconds: charging }: Charge,
 ): Figure {
   const dino = new DinoModel(id, look);
   let [last, walked] = [0, 0];

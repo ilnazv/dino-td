@@ -117,18 +117,11 @@ and other numbers are in [game-design.md](game-design.md).
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
-- A Parasaurolophus that no level has yet: Bugle, with a long hollow crest, two more looks and three last calls like a horn
+- A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
 
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
-
-### N4. Trumpeter: honk
-
-- [ ] Every 5 seconds it stops and honks, and rings of sound spread from it. Dinos within 2 tiles walk 40% faster for 2
-      seconds.
-- [ ] Several honks do not add up, and one that is held does not honk.
-- [ ] It comes from Switchback on, and every level can still be won with a mix and not with one kind of tower.
 
 ### N5. Shield wall: look and voice
 

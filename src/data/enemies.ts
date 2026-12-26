@@ -46,15 +46,17 @@ export const pachycephalosaurus = {
   charge: { fasterPercent: 100, seconds: 2 },
 } satisfies EnemyDef;
 
-/** Tall, calm and easy to hurt. */
+/** Easy to hurt, but it drives the others on, so it should go first. */
 export const parasaurolophus = {
   id: 'parasaurolophus',
   name: 'Parasaurolophus',
+  description: 'Honks, and those near it hurry',
   speed: 1.6,
   health: 160,
   armor: 0,
   reward: 1,
   livesLost: 1,
+  honk: { everySeconds: 5, standsSeconds: 1.2, radius: 2, fasterPercent: 40, seconds: 2 },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */
