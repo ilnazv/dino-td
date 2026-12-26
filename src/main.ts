@@ -254,7 +254,7 @@ function advance({ level, session, view }: Game, elapsed: number): void {
   const { status } = session.world;
   const events = session.advance(gameSeconds);
   if (session.world.status === 'won') progress.finish(level);
-  effects.play(events);
+  effects.play(events, session.world);
   effects.setLoops(loopsOf(session.world));
   music.setMood(moodOf(session.world));
   if (session.world.status !== status) {

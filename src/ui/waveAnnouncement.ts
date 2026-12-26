@@ -46,12 +46,13 @@ export class WaveAnnouncement {
 
     const number = world.wave + 1;
     const rows = wave.map(({ def, count }) => {
-      const { health, speed, armor, reward, livesLost } = dinoStats(world, { def });
+      const { health, speed, armor, reward, livesLost, boss } = dinoStats(world, { def });
       const picture = this.dinoPictures.get(def.id);
       const about = def.description ? `${def.name}: ${def.description}` : def.name;
       return {
         name: def.name,
         about,
+        boss: boss ? (def.description ?? '') : null,
         picture,
         count,
         numbers: [health, speed, armor, livesLost, reward],
@@ -65,11 +66,14 @@ export class WaveAnnouncement {
     // The last wave pays nothing, as there is nothing left to buy.
     this.reward.hidden = reward === 0;
     this.rewardMoney.textContent = String(reward);
-    this.rows.replaceChildren(...rows.map(createRow));
+    this.rows.replaceChildren(...rows.flatMap(createRows));
   }
 }
 
 interface Row {
+  readonly name: string;
+  /** What makes it a boss, or null if it is not one. */
+  readonly boss: string | null;
   /** Its name, and what only it does. */
   readonly about: string;
   readonly picture: string | undefined;
@@ -77,7 +81,8 @@ interface Row {
   readonly numbers: readonly number[];
 }
 
-function createRow({ about, picture, count, numbers }: Row): HTMLTableRowElement {
+/** A boss is introduced on a line of its own, as it changes how to play the wave. */
+function createRows({ name, boss, about, picture, count, numbers }: Row): HTMLTableRowElement[] {
   const row = document.createElement('tr');
   const heading = document.createElement('th');
   heading.scope = 'row';
@@ -85,5 +90,14 @@ function createRow({ about, picture, count, numbers }: Row): HTMLTableRowElement
   heading.append(createPicture(picture, about), ` × ${count}`);
   row.append(heading);
   for (const number of numbers) row.insertCell().textContent = String(number);
-  return row;
+  if (boss === null) return [row];
+  const intro = document.createElement('tr');
+  intro.className = 'boss';
+  const cell = intro.insertCell();
+  cell.colSpan = numbers.length + 1;
+  const title = document.createElement('strong');
+  title.className = 'boss-title';
+  title.textContent = `Boss: ${name}`;
+  cell.append(title, boss);
+  return [intro, row];
 }

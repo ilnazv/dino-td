@@ -31,7 +31,7 @@ export function ageShots(world: World, events: GameEvent[]): void {
 /** Does a shot's damage to everyone it hits. */
 function land(world: World, shot: Shot, events: GameEvent[]): void {
   if (shot.holds) {
-    for (const enemy of hitBy(world, shot)) hold(enemy, shot.holds);
+    for (const enemy of hitBy(world, shot)) hold(world, enemy, shot.holds);
     return;
   }
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
@@ -131,9 +131,9 @@ function stamp(world: World, tower: Tower, holds: Hold, events: GameEvent[]): vo
   events.push({ type: 'shotFired', shot: { ...shot } });
 }
 
-/** Does nothing to an enemy that was held a short while ago, or many towers could hold it forever. */
-function hold(enemy: Enemy, { seconds, everySeconds }: Hold): void {
-  if (enemy.holdable > 0) return;
+/** Does nothing to a boss, or to an enemy that was held a short while ago, or many towers could hold it forever. */
+function hold(world: World, enemy: Enemy, { seconds, everySeconds }: Hold): void {
+  if (enemy.holdable > 0 || dinoStats(world, enemy).boss) return;
   enemy.held = toSteps(seconds);
   enemy.holdable = toSteps(everySeconds);
 }
@@ -294,7 +294,7 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   enemy.health -= harm;
   if (shot.poison) givePoison(enemy, shot.poison, tower);
   // Two at once throw it no further than one.
-  enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
+  if (!dinoStats(world, enemy).boss) enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
   else if (harm > 0) startCharge(world, enemy, events);
 }

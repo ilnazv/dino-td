@@ -119,8 +119,10 @@ and other numbers are in [game-design.md](game-design.md).
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
-- The Brood Mother, boss of the jungle, whom no level has yet: a giant bird in blood-red and black feathers with a nest of
-  eggs on her back, who lays piles of eggs in the Playground, with booms and hoarse screams
+- The Brood Mother, boss of the jungle: a giant bird in blood-red and black feathers with a nest of eggs on her back, who
+  lays piles of eggs in the Playground, with booms and hoarse screams
+- She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
+  and nothing holds her or throws her back
 
 ## Next: three new dinos
 
@@ -135,16 +137,6 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
 [plans/bosses.md](plans/bosses.md).
-
-### B2. She comes in the last wave
-
-- [ ] She walks in wave 10 of Spiral, and a test proves that no other wave of any level has a boss.
-- [ ] Her booms and scream are heard when she arrives, and her heavy steps as she walks.
-- [ ] A wide health bar at the top shows her name and health while she is on the map.
-- [ ] Letting her through costs 10 lives and breaks that much of the village.
-- [ ] Tar slows her half as much, and she cannot be held or thrown back.
-- [ ] The announcement of wave 10 shows her picture and says that she is a boss.
-- [ ] An expert still wins Spiral within 15 points of the target.
 
 ### B3. She lays eggs
 
