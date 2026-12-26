@@ -28,6 +28,7 @@ import type {
   TowerDef,
   Vec2,
 } from './types';
+import { lockOf } from './unlocks';
 import type { ObstacleView, TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -328,11 +329,12 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   );
 }
 
-/** Whether the player can pay right now for turning this tower into the upgrade with this id. */
+/** Whether the player can turn this tower into the upgrade with this id right now: it is unlocked and there is money. */
 export function canUpgrade(world: WorldView, { def }: TowerView, to: string): boolean {
   const upgrade = def.upgrades?.find(({ id }) => id === to);
   return (
     upgrade !== undefined &&
+    !lockOf(world.level, upgrade) &&
     (world.status === 'ready' || world.status === 'wave') &&
     world.money >= towerStats(world, { def: upgrade }).cost
   );

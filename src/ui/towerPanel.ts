@@ -1,6 +1,7 @@
 import { formsOf, pathTo } from '../sim/forms';
 import { towerStats } from '../sim/stats';
-import type { TowerDef } from '../sim/types';
+import type { LockDef, TowerDef } from '../sim/types';
+import { lockOf } from '../sim/unlocks';
 import { canUpgrade, salePrice } from '../sim/world';
 import type { TowerView, WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
@@ -96,7 +97,8 @@ export class TowerPanel {
     setName(this.sell, `Sell for ${price}${tower.fullRefund > 0 ? ', all you paid' : ''}`);
     for (const { def, button } of this.nodes) {
       const next = tower.def.upgrades?.includes(def) ?? false;
-      button.classList.toggle('poor', next && missing(world, def) > 0);
+      const isLocked = lockOf(world.level, def) !== undefined;
+      button.classList.toggle('poor', next && !isLocked && missing(world, def) > 0);
       setPressed(button, def === this.held);
     }
     this.describe(world, tower);
@@ -123,6 +125,14 @@ export class TowerPanel {
         const steps = document.createElement('div');
         steps.className = 'steps';
         steps.append(...formsOf(start).map((each) => this.createNode(world, each, path, isOther)));
+        const lock = lockOf(world.level, start);
+        if (lock) {
+          branch.classList.add('locked');
+          const note = document.createElement('div');
+          note.className = 'lock';
+          note.append(createIcon('locked'), `Win ${lock.opensWith}`);
+          steps.append(note);
+        }
         const title = document.createElement('div');
         title.className = 'branch-name';
         title.textContent = start.branch?.name ?? start.name;
@@ -145,7 +155,12 @@ export class TowerPanel {
     price.className = 'price';
     button.append(createPicture(this.pictures.towers.get(def.id), def.name), price);
     const key = path.at(-1)?.upgrades?.indexOf(def) ?? -1;
-    if (path.includes(def)) {
+    const lock = lockFor(world, def);
+    if (lock) {
+      // The note about the lock goes over this empty line.
+      price.textContent = '\u00a0';
+      button.ariaLabel = `${def.name}, locked, win ${lock.opensWith} first`;
+    } else if (path.includes(def)) {
       button.classList.add('owned');
       price.textContent = '✓';
       button.ariaLabel = `${def.name}, bought`;
@@ -207,6 +222,12 @@ function comesBefore(world: WorldView, def: TowerDef): TowerDef | undefined {
   return pathTo(world.level.towers, def).at(-2);
 }
 
+/** What keeps the branch of this upgrade locked, if anything does. */
+function lockFor(world: WorldView, def: TowerDef): LockDef | undefined {
+  const [, start] = pathTo(world.level.towers, def);
+  return start && lockOf(world.level, start);
+}
+
 function missing(world: WorldView, def: TowerDef): number {
   return Math.max(0, towerStats(world, { def }).cost - world.money);
 }
@@ -219,6 +240,8 @@ function hintFor(world: WorldView, { def }: TowerView, shown: TowerDef | null): 
     return path.length > 1 ? 'Fully upgraded.' : '';
   }
   if (path.includes(shown)) return 'You have this.';
+  const lock = lockFor(world, shown);
+  if (lock) return `Win ${lock.opensWith} to unlock this branch.`;
   if (!def.upgrades?.includes(shown)) {
     const start = pathTo(world.level.towers, shown)[1];
     return path.length > 1 && start !== path[1]

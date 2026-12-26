@@ -19,7 +19,8 @@ interface Game {
 /** Plays whole games side by side, as they take long. */
 async function playAll(games: readonly Game[]): Promise<readonly Result[]> {
   const results: Result[] = [];
-  const pool = await startWorkers();
+  // Few, as other tests run at the same time.
+  const pool = await startWorkers(3);
   try {
     await pool.workAll(games, (index, result) => {
       results[index] = result as Result;

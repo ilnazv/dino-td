@@ -1,6 +1,6 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26, not built. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+**Status:** agreed on 2026-12-26. The branches and unlocking them are built, the new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -40,7 +40,9 @@ The new roads, by their corners. They are drafts: they are valid, but no wave ha
 - Winning a level unlocks the branch that the next level teaches, with both its upgrades.
 - What is unlocked can also be used when an earlier level is played again.
 - Players keep the branches for the levels they have already won.
-- While the new levels are being built, a branch that no level teaches yet can be used from the start, as today.
+- While the new levels are being built, a branch that no level teaches yet can be used from the start.
+- Each new level names its branch with `teaches` in `src/data/levels.ts`. The branch is then locked by itself until the level
+  opens.
 
 ## One job for each branch
 

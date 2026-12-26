@@ -206,6 +206,11 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
 
+A level names the branch of upgrades that it `teaches`, which is locked until that level is open. `withLocks` in
+`src/sim/unlocks.ts` adds the `locks` to the level of a game, so the rules need to know nothing about the player's
+progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. A branch that
+no level teaches is never locked.
+
 Building a level keeps the page busy for about a second, most of it for painting the ground. `Loading` in
 `src/ui/loading.ts` covers that. Its animation changes only opacity, which browsers keep moving while a script is busy, but
 only after a short pause to start it. The paintings work out about a million spots, so code that they call for each one
@@ -440,6 +445,9 @@ Then it shows fixed building plans, which build in the same order on the best ti
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
 spending only a share of the money earned, from 50% up until it always wins. The report gives the smallest share that still wins, and,
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
+
+The simulated players and the plans come to each level as if for the first time (`scripts/balance/levels.ts`), so a branch
+that is still locked there cannot be bought. A plan leaves it out.
 
 `npm run balance -- branches` compares the branches of each tower instead, which takes a few minutes. An expert plays
 every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health

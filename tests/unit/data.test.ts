@@ -56,6 +56,14 @@ describe('ids in the data', () => {
     for (const { def } of level.map.obstacles ?? []) expect(obstacleData.obstacles).toContain(def);
   });
 
+  it('are taught one new branch after the other, from the second level on', () => {
+    const starts = towers.flatMap(({ upgrades = [] }) => upgrades.map(({ id }) => id));
+    const [first, ...rest] = levelData.levels.map(({ teaches }) => teaches);
+    expect(first).toBeUndefined();
+    expect(new Set(rest).size).toBe(rest.length);
+    for (const id of rest) expect(starts).toContain(id);
+  });
+
   it.each(levels)('reward every wave but the last in $name', ({ waves, waveRewards }) => {
     expect(waveRewards).toHaveLength(waves.length - 1);
     for (const reward of waveRewards) expect(reward).toBeGreaterThan(0);

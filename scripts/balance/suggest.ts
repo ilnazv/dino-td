@@ -1,7 +1,7 @@
-import { levels } from '../../src/data/levels';
 import { createRng, type Rng } from '../../src/sim/rng';
 import type { LevelDef } from '../../src/sim/types';
 import { type Change, withChanges } from './changes';
+import { levelsAtFirst } from './levels';
 import type { Workers } from './memory';
 import { type PlayerName, playerNames } from './players';
 import { describeRange, judge, type Range, targets } from './targets';
@@ -220,7 +220,7 @@ export async function suggest(
   workers: Workers,
   minutes = SEARCH_MINUTES,
 ): Promise<void> {
-  const own = levels[index];
+  const own = levelsAtFirst[index];
   if (!own) throw new Error(`No level ${index}`);
   const def = withChanges(own, changes);
   const level: Level = { def, index, changes };
