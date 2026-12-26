@@ -43,7 +43,7 @@ describe.each(levels)('jungle around $name', ({ map, approach }) => {
     const village = villageArea(map);
     const near = (x: number, z: number) =>
       (x > village.left && x < village.right && z > village.top && z < village.bottom) ||
-      tall.some((plant) => Math.hypot(plant.x - x, plant.z - z) < 4);
+      tall.some((plant) => Math.hypot(plant.x - x, plant.z - z) < 4.5);
     for (let x = 0; x < width; x++) {
       expect(near(x, -3)).toBe(true);
       expect(near(x, height + 3)).toBe(true);

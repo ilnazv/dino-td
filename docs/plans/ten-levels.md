@@ -1,7 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26. The branches, unlocking them and Stampede are built, the other
-new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede and Waterhole are built, the
+other new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -25,7 +25,7 @@ of upgrades, and the next level is built around the problem that this branch sol
 Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
 what beats them, so they leave the levels before it.
 
-The new roads, by their corners. Stampede is built with this one. The others are drafts: they are valid,
+The new roads, by their corners. Stampede and Waterhole are built with these. The others are drafts: they are valid,
 but no wave has been played on them.
 
 | Level     | Corners                                                             |
@@ -104,6 +104,15 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
 - **Money:** the simulated players buy what they can afford between two waves. Where a wave pays less than the upgrade costs,
   it is hardly ever bought, and the level does not reward its branch. So a level has to pay for what it teaches.
 - **Other dinos:** a few packs of raptors or swarms are enough for Deep tar to be the best branch.
+
+## What building Waterhole showed
+
+- **The dino:** with 120 health and 2 armor, not even 260 Pachycephalosaurus were a problem for basic towers. A level needs
+  a dino that is tough enough for its branch to matter. So they got 110 health and 10 armor.
+- **Deep tar again:** it stopped every charge, and the Tar idol slowed everything down to a crawl, so it did as well as Poison
+  frogs. Now nothing slows a charge, and the idol is weaker and costs more. That made Harpoons stand out more on Stampede.
+- **Locks make earlier levels harder:** locking one more branch took up to half of the wins of casual players on
+  Switchback, although the Pachycephalosaurus had left. T9 to T11 lock one more each.
 
 ## Targets
 

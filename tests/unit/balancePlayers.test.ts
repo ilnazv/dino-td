@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { levelsAtFirst } from '../../scripts/balance/levels';
 import { play } from '../../scripts/balance/play';
 import { playAs, playerNames } from '../../scripts/balance/players';
 import { nextUpgrades, place, rankObjects, rankTiles } from '../../scripts/balance/tiles';
-import { levels, valleyLevel } from '../../src/data/levels';
+import { levels, valleyLevel, waterholeLevel } from '../../src/data/levels';
 import { catapult } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
 import { tilesOf } from '../../src/sim/obstacles';
@@ -47,6 +48,16 @@ describe('simulated players', () => {
     },
     60_000,
   );
+});
+
+describe('the experienced player', () => {
+  it('follows the hint of a level, and buys the branch it teaches', () => {
+    const first = levelsAtFirst.find(({ id }) => id === waterholeLevel.id);
+    if (!first) throw new Error('No Waterhole');
+    for (const seed of [1, 2, 3]) {
+      expect(playAs('experienced', first, seed).upgrades).toContain(waterholeLevel.teaches);
+    }
+  });
 });
 
 describe('where to upgrade', () => {

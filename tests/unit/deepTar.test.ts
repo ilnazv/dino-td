@@ -7,7 +7,7 @@ import { Herd } from '../../src/render/herd';
 import { Village } from '../../src/render/themes/jungle/village';
 import { towerLook } from '../../src/render/towers';
 import { loadWorld, saveWorld } from '../../src/sim/save';
-import { STEP_SECONDS } from '../../src/sim/time';
+import { STEP_SECONDS, toSteps } from '../../src/sim/time';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, stepWorld, type World } from '../../src/sim/world';
 import { fight } from './helpers/fight';
@@ -16,6 +16,8 @@ const [tarPool] = tarSprayer.upgrades;
 const [tarIdol] = tarPool.upgrades;
 const AT = { x: 7, y: 0 };
 const STAMP = 48;
+/** Steps that it holds a dino. */
+const HOLD = toSteps(tarIdol.attack.holds.seconds);
 
 function step(world: World, steps: number): void {
   for (let i = 0; i < steps; i++) stepWorld(world);
@@ -51,7 +53,7 @@ describe('a tar pool', () => {
     expect(slow(world)).toBe(0);
   });
 
-  it('lets no dino past its top speed, not even one that charges, and slows others as usual', () => {
+  it('lets no dino past its top speed, except one that charges, and slows others as usual', () => {
     const world = fight(tarPool, AT, [5], pachycephalosaurus);
     const [enemy] = world.enemies;
     if (!enemy) throw new Error('There is no dino');
@@ -63,7 +65,7 @@ describe('a tar pool', () => {
     };
     const { fastest, slowPercent } = tarPool.attack;
     expect(speedOf(3)).toBeCloseTo(fastest);
-    expect(speedOf(3, 10)).toBeCloseTo(fastest);
+    expect(speedOf(3, 10)).toBeCloseTo(3 * (1 + pachycephalosaurus.charge.fasterPercent / 100));
     expect(speedOf(1)).toBeCloseTo(1 - slowPercent / 100);
   });
 
@@ -94,17 +96,17 @@ describe('a tar pool', () => {
 });
 
 describe('a tar idol', () => {
-  it('holds all in range for one second, every four seconds', () => {
+  it('holds all in range for a moment, every four seconds', () => {
     const world = fight(tarIdol, AT, [5, 4.6, 1]);
     const [first, second, third] = world.enemies;
     step(world, STAMP + 1);
-    expect(world.enemies.map(({ held }) => held)).toEqual([60, 60, 0]);
+    expect(world.enemies.map(({ held }) => held)).toEqual([HOLD, HOLD, 0]);
     const before = first?.distance;
-    expect(heldSteps(world, 60)).toHaveLength(60);
+    expect(heldSteps(world, HOLD)).toHaveLength(HOLD);
     expect(first?.distance).toBe(before);
     expect([first, second, third].map((dino) => dino?.held)).toEqual([0, 0, 0]);
     // From the start of one hold to the next are 240 steps.
-    expect(heldSteps(world, 240)).toEqual(Array.from({ length: 60 }, (_, i) => 181 + i));
+    expect(heldSteps(world, 240)).toEqual(Array.from({ length: HOLD }, (_, i) => 241 - HOLD + i));
     stepWorld(world);
     const walked = (first?.distance ?? 0) - (first?.previousDistance ?? 0);
     expect(walked).toBeCloseTo(

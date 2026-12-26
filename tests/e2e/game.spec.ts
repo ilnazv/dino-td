@@ -404,8 +404,8 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await page.keyboard.press('1');
   await canvas.click({ position: { x: boulder.x, y: 281 } });
   await pass(1);
-  // The wave paid 70.
-  await expect(page.locator('#money')).toHaveText('260');
+  // The wave paid 50, and the tower cost 25.
+  await expect(page.locator('#money')).toHaveText('265');
 
   // The next game has it again.
   await restartGame(page, () => pass(1));
@@ -497,15 +497,15 @@ test('the next wave starts by itself, or earlier for a bonus that gets less', as
   await expect(money).toHaveText(String(240 + second));
   await expect(page.locator('#start-bonus')).toHaveText(`+${second}`);
 
-  // Both waves pay once the map is clear: 45 and 50. Then there is no button, and Enter does nothing.
+  // Both waves pay once the map is clear: 50 and 55. Then there is no button, and Enter does nothing.
   await passUntilBreak(page);
-  await expect(money).toHaveText(String(240 + second + 95));
+  await expect(money).toHaveText(String(240 + second + 105));
   await page.keyboard.press('Enter');
   await page.clock.runFor(400);
   await expect(wave).toHaveText('2 / 10');
   await page.clock.runFor(10_000);
   await expect(wave).toHaveText('3 / 10');
-  await expect(money).toHaveText(String(240 + second + 95));
+  await expect(money).toHaveText(String(240 + second + 105));
   await expect(start).toBeVisible();
 });
 
