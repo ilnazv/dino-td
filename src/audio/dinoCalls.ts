@@ -1,96 +1,89 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
+
+<<<<<<< HEAD
+
 import { type Throat, voiceOf } from './throat';
 import { curve, noise, resonance, softNoise, TURN, thud } from './waves';
 
-/** The last call of a dino. */
+=======
+
+import { curve, noise, resonance, softNoise, thud } from './waves';
+
+>>>>>>> origin/main
+
+/**
+ * The last call of a dino: a buzz of its vocal cords and some breath, which ring in its throat and mouth.
+ * Curves are written as `seconds:value` for each point in time, in between which they change evenly.
+ */
 interface Call {
-  /** In hertz, as `seconds:value` for each point in time, in between which it changes evenly. */
+  /** In hertz. */
   readonly pitch: string;
-  /** From 0 to 1, in the same way. The call is over at its last point. */
+  /** From 0 to 1. The voice is over at its last point. */
   readonly loud: string;
-  /** How strong each overtone is compared with the one below it: 0.2 is a whistle, 0.8 a roar. */
-  readonly bright: number;
-  /** How many times a second the voice breaks up, and how much of it, which makes it rough. */
-  readonly growl?: readonly [hertz: number, depth: number];
-  /** How much air is in the voice. */
-  readonly breath?: number;
-  /** When its body hits the ground, for heavy ones. */
-  readonly falls?: number;
-}
-
-const OVERTONES = 9;
-/** When the last point of a curve is. */
-const endOf = (text: string) => Number.parseFloat(text.split(' ').at(-1) ?? '');
-
-const callOf =
-  (volume: number) =>
-  ({ pitch, loud, bright, growl = [1, 0], breath = 0, falls }: Call): Effect => ({
-    seconds: endOf(loud),
-    play: (rng) => {
-      const air = softNoise(rng);
-      const [pitchAt, loudAt] = [curve(pitch), curve(loud)];
-      let turned = 0;
-      return (t) => {
-        const hertz = pitchAt(t);
-        turned += (TURN * hertz) / SAMPLE_RATE;
-        let [voice, strength, sum] = [0, 1, 0];
-        for (let n = 1; n <= OVERTONES; n++, strength *= bright) {
-          voice += strength * Math.sin(n * turned);
-          sum += strength;
-        }
-        const [rate, depth] = growl;
-        const rough = 1 - depth * (0.5 + 0.5 * Math.sin(TURN * rate * t + 2 * Math.sin(17 * t)));
-        const breathing = 3 * breath * air(Math.min(5000, 4 * hertz));
-        const body = falls === undefined ? 0 : 0.2 * thud(t - falls);
-        return volume * ((voice / Math.sqrt(sum)) * rough + breathing) * loudAt(t) + body;
-      };
-    },
-  });
-
-/** The hoarse caw of a small dino. Curves are written as in `Call`. */
-interface Caw {
-  readonly pitch: string;
-  readonly loud: string;
-  /** The two pitches that ring in its throat and mouth. They make it nasal. */
+  /** The two pitches that ring in its throat and mouth. The lower they are, the bigger the dino. */
   readonly throat: string;
   readonly mouth: string;
   /** From 0 to 1: how uneven the voice is, which makes it hoarse. */
   readonly rough: number;
   readonly breath: number;
+  /** When its body hits the ground, for heavy ones. */
+  readonly falls?: number;
 }
 
-const cawOf = ({ pitch, loud, throat, mouth, rough, breath }: Caw): Effect => ({
-  seconds: endOf(loud),
-  play: (rng) => {
-    const [pitchAt, loudAt] = [curve(pitch), curve(loud)];
-    const [throatAt, mouthAt] = [curve(throat), curve(mouth)];
-    const [inThroat, inMouth] = [resonance(130), resonance(195)];
-    const air = softNoise(rng);
-    /** How far the current buzz of the voice is, from 0 to 1. No two are equally long and loud. */
-    let buzz = 0;
-    let [speed, strength] = [1, 1];
-    return (t) => {
-      buzz += (pitchAt(t) * speed) / SAMPLE_RATE;
-      if (buzz >= 1) {
-        buzz -= 1;
-        speed = 1 + 0.35 * rough * noise(rng);
-        strength = 1 - 0.8 * rough * rng();
-      }
-      const voice = strength * (Math.exp(-9 * buzz) - 0.11);
-      const breathing = breath * air(6000) * (0.4 + Math.exp(-4 * buzz));
-      const source = voice + breathing;
-      const sound = inThroat(source, throatAt(t)) + 0.7 * inMouth(source, mouthAt(t));
-      return CAW_VOLUME * sound * loudAt(t);
-    };
-  },
-});
-const CAW_VOLUME = 0.25;
+/** What all calls of a kind of dino have in common. */
+interface Voice {
+  readonly volume: number;
+  /** How freely the throat rings, in hertz. The wider, the less nasal. */
+  readonly width: number;
+  /** Everything well above this pitch is taken out of the breath. */
+  readonly air: number;
+  /** From 0 to 1: how much weaker every second buzz is, which tears the voice. */
+  readonly torn?: number;
+  /** How much the voice is overloaded, which makes it harsh. */
+  readonly strain?: number;
+}
 
+const endOf = (text: string) => Number.parseFloat(text.split(' ').at(-1) ?? '');
+/** How long a body that hits the ground is heard. */
+const FALL = 0.4;
+
+const callOf =
+  ({ volume, width, air, torn = 0, strain = 0 }: Voice) =>
+  ({ pitch, loud, throat, mouth, rough, breath, falls }: Call): Effect => ({
+    seconds: Math.max(endOf(loud), falls === undefined ? 0 : falls + FALL),
+    play: (rng) => {
+      const [pitchAt, loudAt] = [curve(pitch), curve(loud)];
+      const [throatAt, mouthAt] = [curve(throat), curve(mouth)];
+      const [inThroat, inMouth] = [resonance(width), resonance(1.5 * width)];
+      const [airOf, dirtOf] = [softNoise(rng), softNoise(rng)];
+      /** How far the current buzz of the voice is, from 0 to 1. No two are equally long and loud. */
+      let buzz = 0;
+      let [speed, strength, second] = [1, 1, false];
+      const voiceAt = (t: number) => {
+        buzz += (pitchAt(t) * speed) / SAMPLE_RATE;
+        if (buzz >= 1) {
+          buzz -= 1;
+          second = !second;
+          speed = 1 + 0.35 * rough * noise(rng);
+          strength = (1 - 0.8 * rough * rng()) * (second ? 1 - torn : 1);
+        }
+        const breathing = breath * airOf(air) * (0.4 + Math.exp(-4 * buzz));
+        const source = strength * (Math.exp(-9 * buzz) - 0.11) + breathing;
+        const sound = inThroat(source, throatAt(t)) + 0.7 * inMouth(source, mouthAt(t));
+        return loudAt(t) * (strain > 0 ? Math.tanh(strain * sound) / Math.sqrt(strain) : sound);
+      };
+      const fallAt = (t: number) =>
+        t < 0 ? 0 : 0.55 * thud(t) + 0.8 * dirtOf(900) * Math.exp(-16 * t);
+      return (t) => volume * (voiceAt(t) + (falls === undefined ? 0 : fallAt(t - falls)));
+    },
+  });
+
+const caw = callOf({ volume: 0.25, width: 130, air: 6000 });
 /** Caws like those of an angry crow. High, clear tones would be cute. */
 export const compyCalls = [
   // One long caw.
-  cawOf({
+  caw({
     pitch: '0:360 0.05:430 0.3:330',
     loud: '0:0 0.02:1 0.2:0.8 0.32:0',
     throat: '0:900 0.08:1300 0.3:900',
@@ -99,7 +92,7 @@ export const compyCalls = [
     breath: 0.5,
   }),
   // Two, the second one longer.
-  cawOf({
+  caw({
     pitch: '0:420 0.1:400 0.13:380 0.17:430 0.36:300',
     loud: '0:0 0.01:1 0.1:0.8 0.13:0 0.16:0 0.18:1 0.38:0',
     throat: '0:1200 0.36:900',
@@ -108,7 +101,7 @@ export const compyCalls = [
     breath: 0.4,
   }),
   // Sinks and gives out.
-  cawOf({
+  caw({
     pitch: '0:460 0.08:400 0.42:260',
     loud: '0:0 0.015:1 0.25:0.7 0.44:0',
     throat: '0:1400 0.42:800',
@@ -117,7 +110,7 @@ export const compyCalls = [
     breath: 0.6,
   }),
   // Cut short.
-  cawOf({
+  caw({
     pitch: '0:390 0.04:480 0.18:350',
     loud: '0:0 0.01:1 0.1:0.9 0.2:0',
     throat: '0:1000 0.05:1500 0.18:1000',
@@ -127,81 +120,89 @@ export const compyCalls = [
   }),
 ];
 
-const middle = callOf(0.17);
-/** Hoarse shrieks and barks. */
+const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
+/** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [
-  // A shriek that falls.
-  middle({
-    pitch: '0:700 0.05:1150 0.18:1000 0.45:330',
-    loud: '0:0 0.02:1 0.2:0.9 0.48:0',
-    bright: 0.65,
-    growl: [67, 0.6],
-    breath: 0.25,
+  // One long screech.
+  screech({
+    pitch: '0:310 0.05:460 0.45:250',
+    loud: '0:0 0.015:1 0.3:0.8 0.5:0',
+    throat: '0:1000 0.06:1500 0.45:900',
+    mouth: '0:2250 0.45:1800',
+    rough: 0.9,
+    breath: 0.9,
   }),
-  // A bark, and a howl after it.
-  middle({
-    pitch: '0:620 0.04:780 0.12:420 0.15:560 0.22:820 0.52:300',
-    loud: '0:0 0.01:1 0.09:0.7 0.13:0 0.16:0 0.2:1 0.54:0',
-    bright: 0.6,
-    growl: [48, 0.4],
-    breath: 0.15,
+  // Two, the second one longer.
+  screech({
+    pitch: '0:360 0.1:310 0.13:300 0.18:430 0.45:220',
+    loud: '0:0 0.01:1 0.09:0.7 0.12:0 0.16:0 0.18:1 0.48:0',
+    throat: '0:1300 0.18:1500 0.45:850',
+    mouth: '0:2300 0.45:1700',
+    rough: 0.8,
+    breath: 0.9,
   }),
-  // Rises, cracks and is cut off.
-  middle({
-    pitch: '0:480 0.2:1250 0.21:860 0.36:520',
-    loud: '0:0 0.03:0.6 0.18:1 0.22:0.8 0.38:0',
-    bright: 0.6,
-    growl: [80, 0.5],
-    breath: 0.2,
+  // Sinks and gives out.
+  screech({
+    pitch: '0:410 0.2:330 0.55:150',
+    loud: '0:0 0.015:1 0.3:0.8 0.58:0',
+    throat: '0:1500 0.55:650',
+    mouth: '0:2350 0.55:1400',
+    rough: 1,
+    breath: 1.1,
   }),
-  // A rattle deep in the throat.
-  middle({
-    pitch: '0:560 0.1:480 0.55:210',
-    loud: '0:0 0.02:1 0.3:0.7 0.58:0',
-    bright: 0.7,
-    growl: [21, 0.95],
-    breath: 0.45,
+  // Cut short.
+  screech({
+    pitch: '0:270 0.05:480 0.26:350',
+    loud: '0:0 0.01:1 0.18:0.9 0.28:0',
+    throat: '0:1000 0.05:1600 0.26:1100',
+    mouth: '0:2200 0.26:2000',
+    rough: 0.9,
+    breath: 1,
   }),
 ];
 
-const big = callOf(0.18);
-/** Bellows and groans, and the weight of the body. */
+const grunt = callOf({ volume: 0.27, width: 130, air: 2500, strain: 2 });
+/** Short grunts, and then the weight of the body. */
 export const triceratopsCalls = [
-  // A long bellow.
-  big({
-    pitch: '0:150 0.12:215 0.4:190 0.95:80',
-    loud: '0:0 0.06:1 0.45:0.9 1.05:0',
-    bright: 0.75,
-    growl: [27, 0.35],
-    breath: 0.2,
-    falls: 0.6,
-  }),
-  // Moans twice, the second time weaker.
-  big({
-    pitch: '0:170 0.1:200 0.32:140 0.4:130 0.5:160 1:75',
-    loud: '0:0 0.05:1 0.28:0.7 0.38:0.05 0.48:0.8 1.05:0',
-    bright: 0.72,
-    growl: [23, 0.25],
-    breath: 0.15,
-    falls: 0.7,
-  }),
-  // Snorts, and lets out a low groan.
-  big({
-    pitch: '0:260 0.14:180 0.2:125 0.9:70',
-    loud: '0:0 0.01:0.9 0.12:0.5 0.17:0.1 0.26:1 0.95:0',
-    bright: 0.8,
-    growl: [33, 0.6],
+  // One grunt.
+  grunt({
+    pitch: '0:115 0.24:62',
+    loud: '0:0 0.01:1 0.14:0.8 0.28:0',
+    throat: '0:500 0.24:320',
+    mouth: '0:1100 0.24:800',
+    rough: 0.8,
     breath: 0.6,
-    falls: 0.5,
+    falls: 0.24,
   }),
-  // A cry that breaks.
-  big({
-    pitch: '0:190 0.18:310 0.3:290 0.33:190 0.8:95',
-    loud: '0:0 0.08:0.8 0.25:1 0.34:0.7 0.85:0',
-    bright: 0.68,
-    growl: [41, 0.4],
-    breath: 0.2,
-    falls: 0.55,
+  // Longer, and swells.
+  grunt({
+    pitch: '0:90 0.06:125 0.34:58',
+    loud: '0:0 0.02:1 0.2:0.8 0.38:0',
+    throat: '0:380 0.07:600 0.34:320',
+    mouth: '0:950 0.07:1250 0.34:800',
+    rough: 0.8,
+    breath: 0.5,
+    falls: 0.32,
+  }),
+  // Two in a row.
+  grunt({
+    pitch: '0:130 0.1:95 0.14:90 0.18:110 0.38:55',
+    loud: '0:0 0.01:1 0.09:0.6 0.12:0 0.16:0 0.18:1 0.42:0',
+    throat: '0:580 0.12:400 0.18:500 0.38:300',
+    mouth: '0:1200 0.38:750',
+    rough: 0.8,
+    breath: 0.6,
+    falls: 0.36,
+  }),
+  // Cut short by the fall.
+  grunt({
+    pitch: '0:145 0.18:75',
+    loud: '0:0 0.008:1 0.1:0.9 0.21:0',
+    throat: '0:640 0.18:380',
+    mouth: '0:1300 0.18:850',
+    rough: 0.9,
+    breath: 0.7,
+    falls: 0.2,
   }),
 ];
 

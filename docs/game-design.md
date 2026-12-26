@@ -221,8 +221,8 @@ better.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
 - Spears, stones, hits and lost lives make sounds, and so do building, upgrading and selling. The more
   happens at once, the rarer and quieter the sounds of fighting get, but some of each kind are always heard.
-- Every kind of dino has four last calls of its own, picked at random: compys caw like crows, raptors shriek, and
-  triceratops bellow and fall with a thud.
+- Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
+  triceratops grunt and fall with a thud.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.
