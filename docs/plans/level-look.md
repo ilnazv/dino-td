@@ -3,7 +3,7 @@
 **Status:** agreed from pictures on 2026-12-23, and built. The code is the truth now. This stays as a record
 of what was chosen and why. Stampede and Waterhole were added later in the same way.
 
-The pictures came from throwaway code on the local branch `prototype/level-look`, which shows one way to draw
+The pictures came from throwaway code on the branch `prototype/level-look`, which shows one way to draw
 all this.
 
 ## What was chosen

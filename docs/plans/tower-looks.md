@@ -2,7 +2,7 @@
 
 **Status:** chosen from a prototype on 2026-12-24. All three towers are built.
 
-The prototype is throwaway code in the local worktree `tower-looks`. Its page, `/towers.html`, shows every option
+The prototype is throwaway code on the branch `prototype/tower-looks`. Its page, `/towers.html`, shows every option
 side by side, moving. Each tower has one look, one animation and one projectile.
 
 | Tower         | Look                                                                         | Animation                                 | Projectile                                              |

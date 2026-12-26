@@ -3,7 +3,7 @@
 **Status:** looks and voices were chosen from a prototype on 2026-12-26. The split into pull requests is in
 [../roadmap.md](../roadmap.md). Bosses are planned separately.
 
-The prototype was throwaway code on the local branch `prototype/new-dinos`. Its page, `/new-dinos.html`, showed every look, walk,
+The prototype was throwaway code on the branch `prototype/new-dinos`. Its page, `/new-dinos.html`, showed every look, walk,
 special move and defeat side by side, and played every voice.
 
 ## What was chosen
@@ -15,7 +15,7 @@ special move and defeat side by side, and played every voice.
 | Stegosaurus, "Shield wall"       | Ember   | Low amble    | Iron hide |
 
 The other looks, Ivory, Bullseye, Sailback, Herald, Shieldbearer and Crystal, wait for later themes, as those of the
-first three dinos do. The other voices are dropped.
+first three dinos do. The other voices are kept too, in [variants.md](../variants.md).
 
 ## What they do
 
