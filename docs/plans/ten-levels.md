@@ -1,0 +1,112 @@
+# Plan: ten levels that teach the upgrades
+
+**Status:** agreed on 2026-12-26, not built. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+is in [decision 8](../decisions/0008-unlocking-upgrades.md).
+
+The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
+of upgrades, and the next level is built around the problem that this branch solves.
+
+## The levels
+
+| #   | Level      | Map     | Road | Teaches        | The problem it sets                                                  |
+| --- | ---------- | ------- | ---- | -------------- | -------------------------------------------------------------------- |
+| 1   | Valley     | 14 × 9  | 20   | Basic towers   | A few compys, raptors and triceratops                                |
+| 2   | Horseshoe  | 12 × 11 | 28   | Stone rain     | Huge swarms of compys                                                |
+| 3   | Switchback | 18 × 11 | 39   | Deep tar       | Fast packs of raptors                                                |
+| 4   | Stampede   | 18 × 7  | 19   | Harpoons       | Triceratops one at a time, on a road so straight that a line is hit  |
+| 5   | Waterhole  | 14 × 10 | 23   | Poison frogs   | Pachycephalosaurus, which charge. Ponds cover the best tiles         |
+| 6   | Narrows    | 9 × 9   | 22   | Hunting party  | Stegosaurus, whose plates need many hits, and little room for towers |
+| 7   | Serpent    | 14 × 9  | 41   | Hornets        | Parasaurolophus that hurry a long stream of dinos                    |
+| 8   | Loop       | 13 × 11 | 27   | Lava           | Compys between stegosaurus that soak up the hits. One crossing       |
+| 9   | Crossing   | 15 × 13 | 46   | Giant boulders | Dense herds of triceratops                                           |
+| 10  | Spiral     | 13 × 11 | 50   | Witch's brew   | Everything at once, and the Brood Mother                             |
+
+Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
+what beats them, so they leave the levels before it.
+
+The new roads, by their corners. They are drafts: they are valid, but no wave has been played on them.
+
+| Level     | Corners                                                             |
+| --------- | ------------------------------------------------------------------- |
+| Stampede  | (0,2) (8,2) (8,4) (17,4)                                            |
+| Waterhole | (0,2) (4,2) (4,7) (9,7) (9,2) (13,2)                                |
+| Narrows   | (0,1) (6,1) (6,4) (2,4) (2,7) (8,7)                                 |
+| Serpent   | (0,1) (12,1) (12,4) (1,4) (1,7) (13,7)                              |
+| Loop      | (0,7) (9,7) (9,2) (4,2) (4,10)                                      |
+| Braid     | (0,5) (13,5) (13,2) (10,2) (10,8) (6,8) (6,2) (2,2) (2,10), a spare |
+
+## How unlocking works
+
+- Winning a level unlocks the branch that the next level teaches, with both its upgrades.
+- What is unlocked can also be used when an earlier level is played again.
+- Players keep the branches for the levels they have already won.
+- While the new levels are being built, a branch that no level teaches yet can be used from the start, as today.
+
+## One job for each branch
+
+Today spending the same money on basic towers is nearly always at least as good as an upgrade, so there is nothing to
+teach. Each branch gets one job at which it clearly beats basic towers, and no branch is good against everything. Basic
+towers stay the best for general use.
+
+These are first trials of the first upgrade of each branch: the money needed to stop a group of dinos, compared with the
+best basic towers. Lower is better, and 100% is no better than basic towers. Two sets of numbers were tried where there
+is a range.
+
+| Branch         | Its job                             | Money needed | Still to solve                                              |
+| -------------- | ----------------------------------- | ------------ | ----------------------------------------------------------- |
+| Stone rain     | Swarms of compys                    | 71%          |                                                             |
+| Deep tar       | Packs of raptors                    | 80%          | Helps a little against everything                           |
+| Harpoons       | Triceratops one at a time           | 50%          |                                                             |
+| Poison frogs   | Pachycephalosaurus                  | 40%          | Too good against single triceratops                         |
+| Hunting party  | Stegosaurus                         | 60–67%       | As good against dinos led by a Parasaurolophus              |
+| Hornets        | Streams led by a Parasaurolophus    | 95–100%      | Too weak, or good against nearly everything                 |
+| Lava           | Compys between Stegosaurus          | Not tried    | Good against too much                                       |
+| Giant boulders | Herds of triceratops                | 51–64%       | Too good against Pachycephalosaurus with one set of numbers |
+| Witch's brew   | Making all towers hit a boss harder | 85–95%       | Too weak against the Brood Mother                           |
+
+The numbers that came closest:
+
+| Upgrade       | Cost  | Numbers                                                                    |
+| ------------- | ----- | -------------------------------------------------------------------------- |
+| Harpooner     | 60    | Damage 90, 0.7 shots per second                                            |
+| Hunting pair  | 40    | Damage 9, 6 shots per second each                                          |
+| Poison spears | 50    | Damage 3, poison 32 per second for 4 s                                     |
+| Big boulder   | 90    | Damage 110 within 1.4 tiles, 0.35 shots per second, 1.1 s in the air       |
+| Net of stones | 60    | Damage 12 within 2 tiles, 1.1 shots per second                             |
+| Hornet nest   | 80    | Damage 5, stings of 36 per second within 1.2 tiles for 4 s                 |
+| Tar pool      | 50    | Slows by 72% within 2.4 tiles                                              |
+| Boiling lava  | 80    | Burns 12 per second                                                        |
+| Bitter brew   | 60    | Takes all armor, all harm grows by 40%                                     |
+
+Two things that numbers alone may not solve:
+
+- **Hornets:** a Parasaurolophus that is being stung cannot honk. This gives them a job without making them stronger.
+- **Witch's brew:** it already helps against single triceratops (63–71%), but Harpoons (57%), Hunting party (60%) and
+  Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
+  Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
+
+The second upgrades were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
+
+## A level teaches its branch when
+
+- `npm run balance` shows that an expert with this branch does clearly better than one without it,
+- no other branch unlocked by then does better there, and
+- the level can be won without it, so that nobody is stuck, but it is much harder.
+
+## Targets
+
+The share of games that players should win. The jump from 55% to 5% for casual players, between Switchback and Crossing,
+becomes a slope. Those of the new levels are first guesses. Spiral has the targets with its boss.
+
+| Level         | Beginner | Casual | Experienced | Expert |
+| ------------- | -------- | ------ | ----------- | ------ |
+| 1. Valley     | 60%      | 85%    | 100%        | 100%   |
+| 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
+| 3. Switchback | 25%      | 55%    | 90%         | 100%   |
+| 4. Stampede   | 20%      | 48%    | 90%         | 100%   |
+| 5. Waterhole  | 15%      | 40%    | 88%         | 100%   |
+| 6. Narrows    | 10%      | 32%    | 86%         | 100%   |
+| 7. Serpent    | 5%       | 24%    | 84%         | 98%    |
+| 8. Loop       | 0%       | 15%    | 82%         | 97%    |
+| 9. Crossing   | 0%       | 5%     | 80%         | 95%    |
+| 10. Spiral    | 0%       | 0%     | 55%         | 80%    |

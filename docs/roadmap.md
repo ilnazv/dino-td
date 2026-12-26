@@ -131,11 +131,116 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 ### N7. Balance with the new dinos
 
 - [x] All four players are as close to their targets on all five levels as before the new dinos, or closer.
-- [ ] A person has played Horseshoe, Switchback and Crossing and agreed that each new dino is a problem of its own.
+- [ ] A person has played the levels where they come and agreed that each new dino is a problem of its own. With the ten
+      levels below, these are Waterhole, Narrows and Serpent.
+
+## Next: ten levels that teach the upgrades
+
+Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
+roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
+the game works after every step. T1 to T4 replace the rule in [game-design.md](game-design.md#levels) that many basic
+towers beat a few upgraded ones.
+
+"Has one job" means here: for the same money, both upgrades of the branch clearly beat basic towers against the dinos of
+the plan, and are no better than them against at least two other kinds. A test proves both.
+
+### T1. One job for each spear branch
+
+- [ ] Harpoons, Hunting party and Poison frogs each have the one job that the plan gives them.
+- [ ] The descriptions and the dinos they are "good against" match what the tests prove.
+- [ ] All five levels still pass their balance tests.
+
+### T2. One job for each catapult branch
+
+- [ ] Stone rain, Giant boulders and Hornets each have the one job that the plan gives them.
+- [ ] A Parasaurolophus that is being stung by hornets does not honk, and the description says so.
+- [ ] All five levels still pass their balance tests.
+
+### T3. One job for each tar branch
+
+- [ ] Deep tar and Lava each have the one job that the plan gives them.
+- [ ] With Witch's brew next to them, other towers clearly beat the same money in basic towers against armored dinos.
+- [ ] All five levels still pass their balance tests.
+
+### T4. Unlock upgrades by winning levels
+
+- [ ] In a new game Horseshoe teaches Stone rain, Switchback Deep tar, Crossing Giant boulders and Spiral Witch's brew. Each
+      of these branches can be bought once the level before is won, also when playing an earlier level again.
+- [ ] A locked branch is shown in the upgrade tree with the level that unlocks it, and cannot be bought.
+- [ ] A branch that no level teaches yet can be bought from the start.
+- [ ] Players who have already won levels have the branches for them.
+- [ ] The simulated players buy only what is unlocked by then.
+
+### T5. Show what was unlocked
+
+- [ ] The win message shows the new branch, with pictures of both upgrades and the dinos it is good against.
+- [ ] It comes only with the first win of a level.
+- [ ] Before the first wave of a level, a hint names the branch it teaches.
+
+### T6. Room for ten levels on the map
+
+- [ ] The map of levels has places for ten levels along one road, and can be seen whole on a laptop screen.
+- [ ] With five levels it looks finished, and the names do not overlap.
+
+### T7. Stampede teaches Harpoons
+
+Each new level, T7 to T11, also meets these:
+
+- It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
+- An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
+  better. The report of `npm run balance -- branches` shows it.
+- It can be won without that branch.
+- All four players are within 15 points of the targets in the plan.
+- No kind of basic tower wins alone.
+- Players who had won later levels can still play them.
+
+<!-- -->
+
+- [ ] Triceratops come one at a time along a nearly straight road, between Switchback and Crossing.
+
+### T8. Waterhole teaches Poison frogs
+
+- [ ] Pachycephalosaurus come in numbers. They no longer come to Horseshoe, Switchback or Stampede.
+- [ ] Ponds cover some of the best tiles, so it matters what the villagers clear first.
+
+### T9. Narrows teaches the Hunting party
+
+- [ ] Stegosaurus come here first, on the smallest map of all.
+
+### T10. Serpent teaches Hornets
+
+- [ ] Parasaurolophus hurry a long stream of dinos. They no longer come to Switchback or any other level before.
+
+### T11. Loop teaches Lava
+
+- [ ] Compys run between stegosaurus, and the road crosses itself once.
+
+### T12. Horseshoe and Switchback teach their branches
+
+- [ ] Horseshoe has swarms of compys for Stone rain, and Switchback packs of raptors for Deep tar.
+- [ ] Both meet the points for each new level under T7.
+- [ ] Valley is won with basic towers only, and all four players are within 15 points of its targets.
+
+### T13. Crossing teaches Giant boulders
+
+- [ ] Dense herds of triceratops come, and the level meets the points under T7.
+
+### T14. Spiral teaches Witch's brew
+
+After B2 to B5, as the Brood Mother has to be there.
+
+- [ ] Every kind of dino comes, and the Brood Mother in the last wave.
+- [ ] No other branch helps more against the Brood Mother and her brood than Witch's brew.
+- [ ] The level meets the points under T7, with the targets of B5.
+
+### T15. A person plays all ten
+
+- [ ] A person has played all ten levels in order and agreed that each one teaches its branch and is harder than the one
+      before.
 
 ## Next: the Brood Mother
 
-The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
+Built before T14. The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
 [plans/bosses.md](plans/bosses.md).
 
 ### B3. She lays eggs
@@ -208,7 +313,7 @@ and it always uses the game's own rules.
 
 - [ ] A chart shows, for each wave, the money earned and the money needed, as in `npm run balance`.
 - [ ] It follows a change of a slider within a few seconds, while the page stays usable.
-- [ ] It shows the game's own numbers next to the changed ones, and all five levels next to each other.
+- [ ] It shows the game's own numbers next to the changed ones, and all levels next to each other.
 - [ ] It warns when one kind of tower wins alone or a level is easier than the one before.
 
 ### 16. Keep the result
