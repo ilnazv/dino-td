@@ -125,6 +125,8 @@ and other numbers are in [game-design.md](game-design.md).
   and nothing holds her or throws her back
 - She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
   catapults, hornets or lava smash them first
+- Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
+  the big dinos huge
 
 ## Next: three new dinos
 

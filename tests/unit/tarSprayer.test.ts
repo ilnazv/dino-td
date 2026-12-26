@@ -18,7 +18,7 @@ function sprayed(tower: TowerModel): Vector3[] {
     return matrix;
   })
     .filter((matrix) => matrix.getMaxScaleOnAxis() > 0)
-    .map((matrix) => new Vector3().setFromMatrixPosition(matrix));
+    .map((matrix) => new Vector3().setFromMatrixPosition(matrix).multiply(tower.model.scale));
 }
 
 function run(tower: TowerModel, seconds: number, inRange: boolean): void {

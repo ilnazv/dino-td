@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Object3D } from 'three';
+import { PEOPLE_SIZE } from '../../../sizes';
 import { createAimingArm, createBody, createHead } from '../../../towers/hunter';
 
 /** A place on the ground. */
@@ -21,7 +22,7 @@ export interface Pose {
   readonly tip?: number;
 }
 
-const SIZE = 1.1;
+const SIZE = 1.1 * PEOPLE_SIZE;
 const SHOULDER = 0.4;
 /** Tiles per second. */
 const WALK = 2.1;
@@ -65,7 +66,7 @@ export class Worker {
     if (this.hanging) this.hanging.rotation.z = lean - lift + tip;
     this.head.rotation.y = look;
     this.model.rotation.set(0, -this.facing, -lean);
-    this.model.position.set(this.at.x, up, this.at.z);
+    this.model.position.set(this.at.x, up * PEOPLE_SIZE, this.at.z);
   }
 
   /** Lifts one arm on its own, such as to wipe its forehead. */

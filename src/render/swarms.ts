@@ -10,10 +10,10 @@ import {
 import type { WorldView } from '../sim/worldView';
 import { Hornets } from './hornets';
 
-const HORNET_SIZE = 1.25;
+const HORNET_SIZE = 0.95;
 /** Hornets for each point of damage that a swarm does in a second. */
 const CROWD = 0.75;
-const HEIGHT = 1;
+const HEIGHT = 0.8;
 /** Seconds in which they come out of the nest, and in which they leave. */
 const COME = 0.25;
 const LEAVE = 0.5;

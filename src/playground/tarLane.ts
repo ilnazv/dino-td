@@ -5,8 +5,7 @@ import { Dripper } from '../render/drip';
 import { Effects } from '../render/effects';
 import { Fumes } from '../render/fumes';
 import { TarHands } from '../render/tarHands';
-import { createTower } from '../render/tower';
-import { towerLook } from '../render/towers';
+import { createTower, Shots } from '../render/tower';
 import type { SlowAttack, TowerDef } from '../sim/types';
 import type { Figure } from './modelView';
 
@@ -23,9 +22,10 @@ export function createTarLane(
   const model = new Group();
   const tower = createTower(def.id, def);
   const effects = new Effects();
+  const shots = new Shots();
   const dino = new DinoModel(raptor.id);
   let dripper = new Dripper();
-  model.add(tower.model, effects.model);
+  model.add(tower.model, effects.model, shots.model);
 
   const fumes = new Fumes();
   const coat = burns ? 'hot' : brew ? 'brewed' : 'tar';
@@ -50,7 +50,7 @@ export function createTarLane(
     if (holds && inRange && sinceStamp >= holds.everySeconds) {
       sinceStamp = 0;
       tower.fire(0);
-      towerLook(def.id).launch(effects, {
+      shots.launch(def.id, {
         thrower: 0,
         from: center,
         to: center,
@@ -83,6 +83,7 @@ export function createTarLane(
     dripper.update(dino.model, distance, slowed && coat === 'tar', effects);
     tower.update(null, seconds, inRange);
     effects.update(seconds);
+    shots.update(seconds);
   };
   return { model, animate };
 }

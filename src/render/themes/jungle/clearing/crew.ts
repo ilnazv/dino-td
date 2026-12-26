@@ -2,6 +2,7 @@ import { Group, type Object3D, Vector3 } from 'three';
 import type { MapDef } from '../../../../sim/types';
 import type { ObstacleView, WorldView } from '../../../../sim/worldView';
 import type { Effects } from '../../../effects';
+import { OBSTACLE_SIZE, PEOPLE_SIZE } from '../../../sizes';
 import type { ClearingCrew, DrawnObstacle } from '../../look';
 import { createJungleObstacle } from '../obstacles';
 import { Footing } from './footing';
@@ -22,14 +23,14 @@ const tools: Readonly<Record<Way, (() => Object3D) | null>> = {
 
 /** Tiles between a worker and the surface of what it hits. */
 const REACH: Readonly<Record<Way, number>> = {
-  chop: 0.5,
-  mine: 0.5,
-  scoop: 0.5,
-  pull: 0.25,
-  carry: 0.3,
+  chop: 0.5 * PEOPLE_SIZE,
+  mine: 0.5 * PEOPLE_SIZE,
+  scoop: 0.5 * PEOPLE_SIZE,
+  pull: 0.25 * PEOPLE_SIZE,
+  carry: 0.3 * PEOPLE_SIZE,
 };
 /** Tiles between two who pull, one behind the other. */
-const BEHIND = 0.38;
+const BEHIND = 0.38 * PEOPLE_SIZE;
 /** Tiles that its place can move without it taking a step. */
 const SLACK = 0.12;
 /** Seconds of joy once an object is gone. */
@@ -256,7 +257,9 @@ export class Crew implements ClearingCrew {
       worker.hold(pieceOf(task));
     } else if (job.way === 'scoop') {
       const out = Math.atan2(target.z - at.z, target.x - at.x) + (index === 0 ? TURN : -TURN);
-      const hands = new Vector3(at.x + Math.cos(out) * 0.4, 0.5, at.z + Math.sin(out) * 0.4);
+      const hands = new Vector3(Math.cos(out) * 0.4, 0.5, Math.sin(out) * 0.4)
+        .multiplyScalar(PEOPLE_SIZE)
+        .add(new Vector3(at.x, 0, at.z));
       const flight = { speed: 1.3, rise: 1.5, towards: out, spread: 0.35 };
       this.effects.add(
         new Spray(hands, this.hits, { colors: job.bits, count: 12, size: 0.05, ...flight }),
@@ -275,7 +278,7 @@ export class Crew implements ClearingCrew {
   }
 
   private uproot({ object, job, target, places, share }: Task): void {
-    const plant = createJungleObstacle(object.def.id, share);
+    const plant = createJungleObstacle(object.def.id, share, OBSTACLE_SIZE);
     if (!plant) return;
     this.effects.add(new Uprooted(plant, target, directionTo(target, places[0])));
     this.scatter(target, job.bits, 16, 1);

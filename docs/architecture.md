@@ -268,6 +268,12 @@ goes down if it has no health left: `DefeatShow` in `src/render/defeat.ts` plays
 its `DinoLook`, chosen by the dino's id. Defeats are in `src/render/dinos/defeats.ts`. Dinos that escaped just
 leave.
 
+How big things are drawn is in `src/render/sizes.ts`: towers and people, objects that block building, and the village
+are all smaller than their shapes are built, while big dinos are not, which makes those look huge. A dino's own size is
+the `scale` of its look. Tower looks and their shots are built as if towers had full size. `createTower` makes the model
+smaller, and `Shots` in `tower.ts` plays shots in a space that is just as much smaller, so they leave from the right spot
+and still land where the simulation says.
+
 `src/render/stage.ts` makes the sky, sun and shadows. The game and the Playground both use it, and give it
 the ground of a theme.
 

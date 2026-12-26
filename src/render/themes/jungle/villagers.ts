@@ -1,5 +1,6 @@
 import { Group, type Mesh } from 'three';
 import type { PathPoint } from '../../../sim/path';
+import { PEOPLE_SIZE, VILLAGE_SIZE } from '../../sizes';
 import { createAimingArm, createBody, createHead } from '../../towers/hunter';
 import { once } from '../../towers/kit';
 import { besideRoad } from './jungleLayout';
@@ -202,7 +203,8 @@ class Villager {
     this.head.position.set(0.01, NECK, 0);
     for (const [i, arm] of this.arms.entries()) arm.position.set(0, 0.4, i === 0 ? -0.14 : 0.14);
     this.model.add(createBody(), this.head, ...this.arms);
-    this.model.scale.setScalar(life.size);
+    this.model.scale.setScalar(life.size * PEOPLE_SIZE);
+    this.load?.scale.setScalar(VILLAGE_SIZE);
     this.reset();
   }
 
@@ -309,7 +311,7 @@ class Villager {
       return;
     }
     this.facing = this.angleTo(towards);
-    if (does === 'sit') this.model.position.y = 0.1;
+    if (does === 'sit') this.model.position.y = 0.1 * VILLAGE_SIZE;
     if (does === 'cook') this.wave(-0.2 + beat * 0.25, 0.1 - beat * 0.25);
     else if (does === 'guard') this.wave(-1.2, -1.2);
     else this.wave(-0.7 + Math.max(0, Math.sin(this.time * 1.3)) * (1 + beat * 0.3), -1);
@@ -368,6 +370,6 @@ class Villager {
     if (!this.load) return;
     // It stays where it was dropped.
     if (this.reached > 0 || (this.scared ?? -1) >= 0) this.load.position.y = 0;
-    else this.load.position.set(x, this.model.position.y + 0.82 * this.life.size, y);
+    else this.load.position.set(x, this.model.position.y + 0.82 * this.life.size * PEOPLE_SIZE, y);
   }
 }

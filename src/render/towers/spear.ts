@@ -2,6 +2,7 @@ import { type BufferGeometry, Group, MathUtils, Matrix4, type Object3D, Vector3 
 import type { Vec2 } from '../../sim/types';
 import type { Effect, Effects } from '../effects';
 import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
+import { PEOPLE_SIZE } from '../sizes';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { Crew } from './crew';
@@ -148,8 +149,8 @@ export function releasePoint(tile: Vec2, heading: number): Vector3 {
     .add(new Vector3(tile.x, 0, tile.y));
 }
 
-/** Roughly the middle of a dino. */
-export const END_HEIGHT = 0.42;
+/** Roughly the middle of a dino, which does not get smaller with the towers and their shots. */
+export const END_HEIGHT = 0.42 / PEOPLE_SIZE;
 /** How far a spear rises above a straight line. */
 const ARC_HEIGHT = 0.16;
 

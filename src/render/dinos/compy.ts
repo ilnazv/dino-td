@@ -330,16 +330,16 @@ const bandit = () =>
   );
 
 const compy = {
-  scale: 0.74,
+  scale: 0.52,
   defeats: [backflip(0.42, 0.5), dizzyFaint(0.25), poof],
   halfWidth: 0.17,
-  healthBar: { width: 0.5, above: 0.95 },
+  healthBar: { width: 0.4, above: 0.7 },
   raid: { favorite: 'food', carriesOff: true },
 } as const;
 
 export const compyLooks: DinoLooks = [
   { ...compy, name: 'Sunny', build: sunny, walk: scurry },
-  { ...compy, name: 'Jungle chick', scale: 0.76, build: jungleChick, walk: hop },
+  { ...compy, name: 'Jungle chick', scale: 0.54, build: jungleChick, walk: hop },
   { ...compy, name: 'Gecko', build: gecko, walk: nosyWaddle },
   { ...compy, name: 'Bandit', build: bandit, walk: scurry },
 ];
