@@ -4,6 +4,7 @@ import {
   pachycephalosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
+  stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
 import { charge, honk } from './dinoMoves';
@@ -70,6 +71,7 @@ export const effects = {
   triceratopsDefeat: triceratopsCalls,
   pachycephalosaurusDefeat: pachycephalosaurusCalls,
   parasaurolophusDefeat: parasaurolophusCalls,
+  stegosaurusDefeat: stegosaurusCalls,
   /** A dino that was hit runs. */
   charge,
   /** A dino drives the others on. */

@@ -1,28 +1,8 @@
-import type { Rng } from '../sim/rng';
 import type { Effect } from './effects';
-import type { Wave } from './instruments';
 import { voiceOf } from './throat';
-import { rise, softNoise, TURN, thud } from './waves';
+import { crackOf, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
-
-const { exp, sin } = Math;
-
-/** Bone or stone that breaks: a sharp crack, and what it rings with. */
-function crackOf(rng: Rng, rings: readonly number[], fade: number, grit: number): Wave {
-  const dust = softNoise(rng);
-  const start = rings.map(() => rng());
-  return (t) => {
-    if (t < 0) return 0;
-    let sum = 0;
-    rings.forEach((hertz, i) => {
-      sum +=
-        (sin(TURN * (hertz * t + (start[i] ?? 0))) * exp(-fade * (1 + 0.5 * i) * t)) /
-        (1 + 0.4 * i);
-    });
-    return rise(t, 0.001) * (0.5 * sum + 1.6 * dust(5200 * exp(-14 * t) + 300) * exp(-grit * t));
-  };
-}
 
 /** Feet that hit the ground faster and faster. */
 const gallop = (t: number) => {

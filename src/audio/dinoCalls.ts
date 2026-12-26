@@ -1,7 +1,7 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
 import { type Throat, voiceOf } from './throat';
-import { curve, noise, resonance, softNoise, thud } from './waves';
+import { crackOf, curve, noise, resonance, softNoise, thud } from './waves';
 
 /**
  * The last call of a dino: a buzz of its vocal cords and some breath, which ring in its throat and mouth.
@@ -280,5 +280,59 @@ export const parasaurolophusCalls = [
     under: 0.4,
     drive: 3.3,
     breath: 0.9,
+  }),
+];
+
+/** A voice like grinding metal, a clang and the weight of the body as it falls. */
+const iron = (
+  { fallsAt, clangsAt }: { readonly fallsAt: number; readonly clangsAt: number },
+  rings: readonly number[],
+  throat: Throat,
+): Effect => ({
+  seconds: endOf(throat.loud) + 0.1,
+  play: (rng) => {
+    const voice = voiceOf(rng, throat);
+    const clang = crackOf(rng, rings, 5, 40);
+    return (t) => 0.12 * (voice(t) + 0.8 * clang(t - clangsAt) + 1.5 * thud(t - fallsAt));
+  },
+});
+
+/** Growls that grind like metal, as if its hide were made of iron. */
+export const stegosaurusCalls = [
+  // Swells, and falls with a clang.
+  iron({ fallsAt: 0.75, clangsAt: 0.75 }, [91, 152, 255, 398], {
+    pitch: '0:62 0.3:74 0.7:56 1.35:30',
+    loud: '0:0 0.1:1 0.7:0.9 1.4:0',
+    throat: '0:420 0.3:560 1.3:260',
+    mouth: '0:1500 0.3:1900 1.3:1000',
+    rough: 0.45,
+    under: 0.7,
+    drive: 6,
+    breath: 0.5,
+    flutter: [22, 0.7],
+  }),
+  // Is struck, and growls twice.
+  iron({ fallsAt: 0.6, clangsAt: 0 }, [103, 171, 288, 440], {
+    pitch: '0:88 0.2:70 0.35:80 1.15:34',
+    loud: '0:0 0.04:0.9 0.2:0.4 0.35:1 1.2:0',
+    throat: '0:500 0.35:560 1.1:260',
+    mouth: '0:1700 1.1:950',
+    rough: 0.6,
+    under: 0.7,
+    drive: 6,
+    breath: 0.6,
+    flutter: [27, 0.65],
+  }),
+  // Rises against the weight, and gives in.
+  iron({ fallsAt: 0.65, clangsAt: 0.7 }, [97, 163, 271, 419], {
+    pitch: '0:54 0.4:92 0.55:78 1.25:32',
+    loud: '0:0 0.12:0.7 0.4:1 0.7:0.8 1.3:0',
+    throat: '0:380 0.4:620 1.2:250',
+    mouth: '0:1400 0.4:1950 1.2:950',
+    rough: 0.55,
+    under: 0.7,
+    drive: 6,
+    breath: 0.6,
+    flutter: [18, 0.7],
   }),
 ];

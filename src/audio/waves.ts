@@ -76,3 +76,24 @@ export function curve(text: string): (t: number) => number {
     return valueBefore;
   };
 }
+
+/** Bone, stone or metal that is struck: a sharp crack, and what it rings with. */
+export function crackOf(
+  rng: Rng,
+  rings: readonly number[],
+  fade: number,
+  grit: number,
+): (t: number) => number {
+  const dust = softNoise(rng);
+  const start = rings.map(() => rng());
+  return (t) => {
+    if (t < 0) return 0;
+    let sum = 0;
+    rings.forEach((hertz, i) => {
+      sum +=
+        (sin(TURN * (hertz * t + (start[i] ?? 0))) * exp(-fade * (1 + 0.5 * i) * t)) /
+        (1 + 0.4 * i);
+    });
+    return rise(t, 0.001) * (0.5 * sum + 1.6 * dust(5200 * exp(-14 * t) + 300) * exp(-grit * t));
+  };
+}

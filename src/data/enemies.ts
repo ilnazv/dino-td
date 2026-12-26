@@ -59,6 +59,17 @@ export const parasaurolophus = {
   honk: { everySeconds: 5, standsSeconds: 1.2, radius: 2, fasterPercent: 40, seconds: 2 },
 } satisfies EnemyDef;
 
+/** Slow and sturdy. */
+export const stegosaurus = {
+  id: 'stegosaurus',
+  name: 'Stegosaurus',
+  speed: 1.1,
+  health: 350,
+  armor: 0,
+  reward: 1,
+  livesLost: 2,
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -66,4 +77,5 @@ export const enemies: readonly EnemyDef[] = [
   triceratops,
   pachycephalosaurus,
   parasaurolophus,
+  stegosaurus,
 ];

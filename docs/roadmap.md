@@ -118,15 +118,12 @@ and other numbers are in [game-design.md](game-design.md).
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
+- A Stegosaurus that no level has yet: Ember, dark with plates that glow like coals, two more looks and three last calls
+  like grinding metal
 
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
-
-### N5. Shield wall: look and voice
-
-- [ ] The Playground shows a Stegosaurus as Ember, with Shieldbearer and Crystal as its other looks, and with last calls of
-      its own.
 
 ### N6. Shield wall: plates
 
