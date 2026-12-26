@@ -13,6 +13,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     const stats = towerStats(world, { def });
     return { stats, covered: coverage(world, stats.range, tile) };
   });
+  const brews = brewsAlong(placed);
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
@@ -33,7 +34,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
         const time = SAMPLE_GAP / speed;
         seconds += time;
         hits += time * dinosHit(attack, group, speed);
-        const { armorPercent, harmPercent } = brewAt(placed, i);
+        const { armorPercent, harmPercent } = brews[i] ?? noBrew;
         const left = dino.armor * (1 - armorPercent / 100);
         const factor = 1 + harmPercent / 100;
         armor += time * left;
@@ -71,19 +72,25 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   return total;
 }
 
-/** How much weaker towers make a dino at a point of the path. */
-function brewAt(
+const noBrew: Brew = { armorPercent: 0, harmPercent: 0 };
+
+/** How much weaker towers make a dino at each point of the path. Empty if no tower has brew. */
+function brewsAlong(
   placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
-  i: number,
-): Brew {
-  let [armorPercent, harmPercent] = [0, 0];
-  for (const { stats, covered } of placed) {
-    const { attack } = stats;
-    if (attack.kind !== 'slow' || !attack.brew || !covered[i]) continue;
-    armorPercent = Math.max(armorPercent, attack.brew.armorPercent);
-    harmPercent = Math.max(harmPercent, attack.brew.harmPercent);
-  }
-  return { armorPercent, harmPercent };
+): readonly Brew[] {
+  const brewing = placed.flatMap(({ stats: { attack }, covered }) =>
+    attack.kind === 'slow' && attack.brew ? [{ brew: attack.brew, covered }] : [],
+  );
+  if (brewing.length === 0) return [];
+  return (placed[0]?.covered ?? []).map((_, i) => {
+    let { armorPercent, harmPercent } = noBrew;
+    for (const { brew, covered } of brewing) {
+      if (!covered[i]) continue;
+      armorPercent = Math.max(armorPercent, brew.armorPercent);
+      harmPercent = Math.max(harmPercent, brew.harmPercent);
+    }
+    return { armorPercent, harmPercent };
+  });
 }
 
 /** How much slower a dino walks at each point of the path, in percent. */
@@ -116,12 +123,14 @@ function burnsAlong(
   slowed: readonly number[],
   speed: number,
 ): number {
+  const burning = placed.flatMap(({ stats: { attack }, covered }) =>
+    attack.kind === 'slow' && attack.burns ? [{ burns: attack.burns, covered }] : [],
+  );
+  if (burning.length === 0) return 0;
   let harm = 0;
   slowed.forEach((slow, i) => {
-    const burns = placed.map(({ stats: { attack }, covered }) =>
-      attack.kind === 'slow' && covered[i] ? (attack.burns ?? 0) : 0,
-    );
-    harm += (Math.max(0, ...burns) * SAMPLE_GAP) / (speed * (1 - slow / 100));
+    const most = Math.max(0, ...burning.map(({ burns, covered }) => (covered[i] ? burns : 0)));
+    harm += (most * SAMPLE_GAP) / (speed * (1 - slow / 100));
   });
   return harm;
 }

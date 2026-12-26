@@ -31,6 +31,8 @@ const NOT_RULES = [
   'suggest.ts',
   'targets.ts',
   'trials.ts',
+  'worker.js',
+  'workers.ts',
 ];
 
 /** The files with the rules of the game and with how the simulated players play. */

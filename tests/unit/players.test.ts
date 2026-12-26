@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Result } from '../../scripts/balance/play';
 import { type PlayerName, playAs, playerNames } from '../../scripts/balance/players';
 import { judge, targets } from '../../scripts/balance/targets';
+import { startWorkers } from '../../scripts/balance/workers';
 import { levels, spiralLevel, valleyLevel } from '../../src/data/levels';
 
 /** Only the first waves, as the expert takes long to think. */
@@ -28,16 +30,27 @@ describe('simulated players', { timeout: 30_000 }, () => {
     expect(casual).toBeLessThan(experienced);
   });
 
-  // The expert plays whole games here, which takes long even on a computer with nothing else to do.
+  // The expert plays whole games here. That takes long, so workers play them side by side.
   it('expert keeps more lives than the experienced player on Spiral, where that one loses some', {
     timeout: 120_000,
-  }, () => {
-    const lives = (name: PlayerName) =>
-      // One game alone can go either way by luck.
-      [1, 2, 3, 4, 5]
-        .map((seed) => playAs(name, spiralLevel, seed).lives)
-        .reduce((sum, left) => sum + left, 0);
-    expect(lives('expert')).toBeGreaterThan(lives('experienced'));
+  }, async () => {
+    const level = levels.indexOf(spiralLevel);
+    // One game alone can go either way by luck.
+    const jobs = (['expert', 'experienced'] as const).flatMap((player) =>
+      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes: [] })),
+    );
+    const lives: number[] = [];
+    const pool = await startWorkers();
+    try {
+      await pool.workAll(jobs, (index, result) => {
+        lives[index] = (result as Result).lives;
+      });
+    } finally {
+      await pool.stop();
+    }
+    const total = (player: PlayerName) =>
+      jobs.reduce((sum, job, i) => sum + (job.player === player ? (lives[i] ?? Number.NaN) : 0), 0);
+    expect(total('expert')).toBeGreaterThan(total('experienced'));
   });
 });
 
