@@ -241,10 +241,13 @@ export const lays = sound(
   wet(0.8, 0.6),
 );
 
-export const hatch = sound(
+/** Shells break all over a pile. */
+export const hatch = sound(0.7, 0.17, cracks([0, 0.07, 0.19, 0.26, 0.31, 0.42], 0.9));
+
+/** She screams, as her eggs hatch. */
+export const screams = sound(
   2.3,
-  0.065,
-  cracks([0, 0.07, 0.19, 0.26], 0.9),
+  0.058,
   voice({
     ...torn,
     at: 0.32,

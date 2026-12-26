@@ -63,6 +63,8 @@ interface Dino {
   charge: number;
   /** How much it honks, from 0 to 1. */
   honk: number;
+  /** How much it crouches to lay eggs, from 0 to 1. */
+  crouch: number;
   /** Whether brew has broken its armor before. */
   cracked: boolean;
 }
@@ -195,6 +197,7 @@ export class Herd {
       magic: 0,
       charge: 0,
       honk: 0,
+      crouch: 0,
       cracked: false,
     };
     this.dinos.set(enemy.id, dino);
@@ -223,9 +226,10 @@ export class Herd {
     const { enemy, body } = dino;
     const until = enemy.honking > 0 ? 1 : 0;
     if (dino.honk === until || seconds === 0) return;
-    const { honk } = dinoStats(world, enemy);
-    if (dino.honk === 0 && honk) {
-      this.effects.add(new HonkRings(body.model.position, honk.radius));
+    const { honk, lays } = dinoStats(world, enemy);
+    const call = honk ?? lays?.scream;
+    if (dino.honk === 0 && call) {
+      this.effects.add(new HonkRings(body.model.position, call.radius));
     }
     const change = seconds / GAIT_CHANGE;
     dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);
@@ -233,11 +237,16 @@ export class Herd {
   }
 
   /** Lets it crouch while it lays eggs. */
-  private lay(world: WorldView, { enemy, body }: Dino): void {
+  private lay(world: WorldView, dino: Dino): void {
+    const { enemy, body } = dino;
     const { lays } = dinoStats(world, enemy);
     if (!lays) return;
     const since = enemy.laying > 0 ? lays.standsSeconds - enemy.laying * STEP_SECONDS : 0;
-    body.lay(crouchAt(since));
+    const crouch = crouchAt(since);
+    // Setting it again would undo how it screams.
+    if (crouch === dino.crouch) return;
+    dino.crouch = crouch;
+    body.lay(crouch);
   }
 
   /** Lets the plates fly off that hits have knocked off, and tells whether there were any. */

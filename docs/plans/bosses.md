@@ -1,7 +1,7 @@
 # Plan: bosses
 
 **Status:** the Brood Mother was chosen for the jungle on 2026-12-26. She walks in
-the last wave of Spiral and lays eggs, but does not speed up yet. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
+the last wave of Spiral with both skills. Spiral still has to get harder. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
 
 ## Brood Mother, the boss of the jungle
 
@@ -26,8 +26,8 @@ These and all numbers below are starting guesses, to tune with simulated games.
    | 4               | 10     | 5       |
    | 5 and all after | 20     | 10      |
 
-2. **She speeds up when they hatch.** She walks 60% faster for 4 seconds. Piles do not add up: another one
-   starts the time again.
+2. **She screams when they hatch.** She stops for 1.5 seconds, and other dinos within 4 tiles of her walk 60% faster for
+   4 seconds. Screams do not add up: another one starts the time again. She does not get faster herself.
 
 Without tar she needs about 100 seconds for Spiral, so she lays the fifth pile about 65 seconds in, two thirds of the
 way. Tar gives towers more time, but also gives her time for more of the worst piles.

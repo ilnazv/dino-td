@@ -126,7 +126,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Each branch of the spear thrower has one job at which it beats basic towers: Harpoons against triceratops, the Hunting
   party against Stegosaurus and Poison frogs against Pachycephalosaurus. A test proves it
 - She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
-  catapults, hornets or lava smash them first
+  catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
+  the dinos near her walk faster for a moment
 - Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
   the big dinos huge
 
@@ -227,7 +228,7 @@ Each new level, T7 to T11, also meets these:
 
 ### T14. Spiral teaches Witch's brew
 
-After B2 to B5, as the Brood Mother has to be there.
+After B5, as the Brood Mother has to be there.
 
 - [ ] Every kind of dino comes, and the Brood Mother in the last wave.
 - [ ] No other branch helps more against the Brood Mother and her brood than Witch's brew.
@@ -242,12 +243,6 @@ After B2 to B5, as the Brood Mother has to be there.
 
 Built before T14. The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
 [plans/bosses.md](plans/bosses.md).
-
-### B4. She speeds up when eggs hatch
-
-- [ ] When a pile hatches, she walks faster for a moment, which can be seen and heard.
-- [ ] She does not when the whole pile was smashed, and two piles do not add up.
-- [ ] The announcement of wave 10 explains the skill.
 
 ### B5. Make Spiral harder
 

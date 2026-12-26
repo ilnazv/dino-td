@@ -331,6 +331,16 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
 }));
 
+/** Plants its feet, throws its head up and screams with its beak wide open, its wings spread and its tail raised. */
+export const screaming = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
+  pitch: 0.22,
+  neck: 0.35,
+  head: 0.25,
+  jaw: 0.8,
+  arms: [-1.1, -1.1],
+  tail: () => [0, 0.3],
+}));
+
 /** Crouches with its tail up and its beak open, to lay eggs. */
 export const laying = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   y: -0.15,

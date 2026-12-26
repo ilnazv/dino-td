@@ -37,6 +37,8 @@ type Happening =
   | { type: 'layingStarted'; enemy: EnemySource }
   /** The pile as it hatched. */
   | { type: 'eggsHatched'; pile: EggPile }
+  /** One of its piles has hatched. It stands still and makes the dinos near it hurry. */
+  | { type: 'motherScreamed'; enemy: EnemySource }
   /** Nothing is left of the pile, so nobody hatches. */
   | { type: 'eggsSmashed'; pile: EggPile; tower: TowerSource }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
