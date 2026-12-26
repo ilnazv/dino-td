@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="jungle">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Map options</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/maps/maps.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Map"></canvas>
+    <h1>Dino TD</h1>
+    <div id="places"></div>
+    <nav class="panel" id="choices" aria-label="Map options"></nav>
+    <div class="panel" id="tools">
+      <button type="button" id="win">Win the next level</button>
+      <button type="button" id="again">Start over</button>
+      <span id="hint">Click the glowing place</span>
+    </div>
+    <script type="module" src="/src/maps/main.ts"></script>
+  </body>
+</html>
