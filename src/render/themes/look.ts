@@ -11,11 +11,19 @@ export interface Ground {
   cover(tiles: readonly Vec2[]): void;
 }
 
+/** Where a dino is that reaches the end of the path. */
+export interface Arrival {
+  /** Tiles walked along the path. */
+  readonly distance: number;
+  /** Tiles to the side of the middle of the road. */
+  readonly aside: number;
+}
+
 /** What stands where the road leaves the map, and deals with the dinos that get through. */
 export interface RoadEnd {
   readonly model: Object3D;
-  /** Takes over a dino that got through, after walking `distance` along the path. */
-  enter(dino: DinoModel, enemy: EnemyView, distance: number, world: WorldView): void;
+  /** Takes over a dino that got through. */
+  enter(dino: DinoModel, enemy: EnemyView, arrival: Arrival, world: WorldView): void;
   /** `nearest` is how many tiles the closest dino is from the end of the path, or Infinity. */
   update(seconds: number, nearest: number): void;
   /** Puts it back as it was when the game began. */
