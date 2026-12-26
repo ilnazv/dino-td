@@ -64,7 +64,7 @@ const horseshoeWaves: readonly WaveDef[] = [
   [tanks(1), pack(5, 6), brawlers(2, 9)],
   [compys(24), compys(18, 5), pack(14, 8), tanks(1, 10)],
   [herd(5), pack(12, 6), brawlers(5, 9)],
-  [herd(8), compys(30, 3), compys(28, 9), raptors(22, 12), brawlers(7, 14)],
+  [herd(8), compys(30, 3), compys(28, 9), raptors(29, 12), brawlers(7, 14)],
 ];
 
 const switchbackWaves: readonly WaveDef[] = [
@@ -99,7 +99,7 @@ const crossingWaves: readonly WaveDef[] = [
   [herd(4), compys(30, 6)],
   [compys(30), compys(30, 4), pack(11, 8), brawlers(4, 12), herd(14, 6)],
   [herd(56), densePack(26, 6)],
-  [herd(95), compys(35, 3), compys(35, 9), densePack(65, 12), brawlers(12, 16)],
+  [herd(95), compys(35, 3), compys(35, 9), densePack(74, 12), brawlers(14, 16)],
 ];
 
 /** The longest path of all, so the most triceratops and raptors. */
@@ -110,7 +110,7 @@ const spiralWaves: readonly WaveDef[] = [
   [herd(6), compys(28, 6)],
   [compys(45), compys(45, 4), pack(18, 8), brawlers(5, 12), herd(21, 6)],
   [herd(104), densePack(60, 6)],
-  [herd(113), compys(45, 3), compys(45, 9), densePack(100, 14), brawlers(16, 18)],
+  [herd(113), compys(45, 3), compys(45, 9), densePack(112, 14), brawlers(20, 18)],
 ];
 
 /** What the levels have in common. */
