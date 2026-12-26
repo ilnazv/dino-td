@@ -1,7 +1,7 @@
 import type { EffectName } from '../audio/effects';
 import type { GameEvent } from '../sim/events';
 
-/** The last calls of each dino: small ones squeak and big ones groan. */
+/** The last calls of each dino: compys caw, raptors screech and triceratops grunt. */
 const defeats: Readonly<Record<string, EffectName>> = {
   compy: 'compyDefeat',
   raptor: 'raptorDefeat',
