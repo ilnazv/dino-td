@@ -55,7 +55,7 @@ Do not reverse one without asking. Add new ones here, with the reason.
 [8]: ../../../docs/decisions/0008-unlocking-upgrades.md
 
 "Clearly better" means at most 80% of the money that the best basic towers need. An upgrade also has to be no better than
-them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both, for the spear thrower so far.
+them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both, for the spear thrower and the catapult so far.
 
 ## Steps
 
@@ -82,6 +82,8 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - When a level is too hard, first see in which wave players lose their lives, and compare the money and dinos up to there
   with the level before. Smaller last waves do not help players who fall in wave 8, and a bit of money does not either.
 - When a level gets easier, catapults alone may win. Raptors in a line, ahead of a herd, stop them. Dense packs do not.
+- When only the experienced player gets worse after a change to a tower, look at `scripts/balance/forecast.ts` first. That
+  player buys what it says, and buys the wrong thing again and again if it overrates a tower.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.
 - When a level suddenly becomes easy, look at which upgrades the experienced player buys. Fix the upgrade, not the level.

@@ -19,11 +19,12 @@ const crowd = (enemy: EnemyDef, count: number, interval: number): EnemyGroup => 
   start: 0,
 });
 
-/** The crowd of each kind of dino that upgrades are tried on. Triceratops come one at a time. */
+/** The crowd of each kind of dino that upgrades are tried on. Triceratops come one at a time, and close together in a herd. */
 export const crowds = {
   compy: crowd(compy, 300, 0.06),
   raptor: crowd(raptor, 100, 0.3),
   triceratops: crowd(triceratops, 14, 2.5),
+  herd: crowd(triceratops, 24, 0.7),
   pachycephalosaurus: crowd(pachycephalosaurus, 70, 0.5),
   parasaurolophus: crowd(parasaurolophus, 60, 0.6),
   stegosaurus: crowd(stegosaurus, 35, 0.8),
@@ -44,6 +45,14 @@ export const spearPlan = (first: string, second?: string): Plan => ({
   buy: second
     ? ['tar', 'spear', first, 'catapult', second]
     : ['tar', 'spear', first, 'catapult', 'spear', first],
+});
+
+/** The same for the catapult. */
+export const catapultPlan = (first: string, second?: string): Plan => ({
+  name: second ?? first,
+  buy: second
+    ? ['tar', 'catapult', first, 'spear', second]
+    : ['tar', 'catapult', first, 'spear', 'catapult', first],
 });
 
 /** Without objects, so that nothing but the road matters. */

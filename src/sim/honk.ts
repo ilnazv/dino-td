@@ -1,4 +1,4 @@
-import { isOnMap } from './combat';
+import { isOnMap, isStung } from './combat';
 import type { GameEvent } from './events';
 import { lengthOf, pointAt } from './path';
 import { dinoStats } from './stats';
@@ -6,11 +6,11 @@ import { toSteps } from './time';
 import type { Call } from './types';
 import type { Enemy, World } from './world';
 
-/** Lets every dino honk that has waited long enough. One that is held neither honks nor waits. */
+/** Lets every dino honk that has waited long enough. One that is held or stung neither honks nor waits. */
 export function honkEnemies(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const { honk } = dinoStats(world, enemy);
-    if (!honk || enemy.held > 0 || !isOnMap(enemy)) continue;
+    if (!honk || enemy.held > 0 || !isOnMap(enemy) || isStung(world, enemy)) continue;
     enemy.honkIn--;
     if (enemy.honkIn > 0) continue;
     enemy.honkIn = toSteps(honk.everySeconds);

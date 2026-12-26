@@ -432,6 +432,13 @@ export function moveSwarms(world: World, events: GameEvent[]): void {
   world.swarms = world.swarms.filter(({ stepsLeft }) => stepsLeft > 0);
 }
 
+/** Whether hornets are at a dino. */
+export function isStung(world: World, enemy: Enemy): boolean {
+  if (world.swarms.length === 0) return false;
+  const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  return world.swarms.some(({ at, swarm }) => lengthOf(x - at.x, y - at.y) <= swarm.radius);
+}
+
 /** Health per second that a swarm takes from a dino with this armor. */
 export function stingHarm({ sting, harmPerSecond }: Swarm, armor: number): number {
   return harmPerSecond * Math.max(0, 1 - armor / sting);

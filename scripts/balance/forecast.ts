@@ -14,6 +14,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     return { stats, covered: coverage(world, stats.range, tile) };
   });
   const brews = brewsAlong(placed);
+  const alone = swarmsAlone(placed);
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
@@ -21,7 +22,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     let harm = group.count * burnsAlong(placed, slowed, dino.speed);
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
-    for (const { stats, covered } of placed) {
+    for (const [index, { stats, covered }] of placed.entries()) {
       const { attack } = stats;
       if (attack.kind === 'slow') continue;
       let seconds = 0;
@@ -59,8 +60,8 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       strikes += struck;
       if (attack.kind === 'lobbed' && attack.swarm) {
         const { swarm } = attack;
-        // Swarms do not add up, so more than one at a time is no better.
-        const together = Math.min(1, attack.shotsPerSecond * swarm.seconds);
+        // Swarms do not add up, so more than one at a time is no better, also from several towers.
+        const together = Math.min(1, attack.shotsPerSecond * swarm.seconds) * (alone[index] ?? 1);
         const stung = swarmStings(attack, group, dino.speed, hits / seconds);
         harm += stingHarm(swarm, armor / seconds) * (more / seconds) * busy * together * stung;
       }
@@ -76,6 +77,26 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }
   return total;
+}
+
+/** For each tower, the share of the path in its range that no swarm of a stronger tower, or an equal one before it, reaches. */
+function swarmsAlone(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+): readonly number[] {
+  const strengths = placed.map(({ stats: { attack } }) =>
+    attack.kind === 'lobbed' ? (attack.swarm?.harmPerSecond ?? 0) : 0,
+  );
+  return placed.map(({ covered }, own) => {
+    const strength = strengths[own] ?? 0;
+    if (strength === 0) return 1;
+    const stronger = placed.filter((_, i) => {
+      const other = strengths[i] ?? 0;
+      return other > strength || (other === strength && i < own);
+    });
+    const reached = covered.flatMap((isIn, i) => (isIn ? [i] : []));
+    const free = reached.filter((i) => !stronger.some((tower) => tower.covered[i]));
+    return reached.length > 0 ? free.length / reached.length : 0;
+  });
 }
 
 const noBrew: Brew = { armorPercent: 0, harmPercent: 0 };

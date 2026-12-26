@@ -80,12 +80,12 @@ The numbers that came closest:
 
 Two things that numbers alone may not solve:
 
-- **Hornets:** a Parasaurolophus that is being stung cannot honk. This gives them a job without making them stronger.
+- **Hornets:** a Parasaurolophus that is being stung cannot honk. This is built, and helps to give them a job.
 - **Witch's brew:** it already helps against single triceratops (63–71%), but Harpoons (57%), Hunting party (60%) and
   Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
   Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
 
-The spear branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers). The second
+The spear and catapult branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers). The second
 upgrades of the others were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
 
 ## A level teaches its branch when

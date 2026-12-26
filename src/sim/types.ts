@@ -51,7 +51,7 @@ export interface Call {
 
 /** Calls again and again. */
 export interface Honk extends Call {
-  /** From the start of one to the start of the next, while it is on the map and nothing holds it. */
+  /** From the start of one to the start of the next, while it is on the map and nothing holds or stings it. */
   readonly everySeconds: number;
 }
 

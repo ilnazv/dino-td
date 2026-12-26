@@ -31,6 +31,8 @@ export interface CatapultParts {
   readonly bucks?: boolean;
   /** Narrow, on the right (1) or left (-1) half of its tile, so that two fit side by side. */
   readonly half?: 1 | -1;
+  /** How many times longer than usual it takes to wind back and load. It throws as fast as all others. */
+  readonly pace?: number;
 }
 
 /** A log catapult that turns as a whole, and whose arm slams against the crossbar. */
@@ -41,10 +43,14 @@ export class Catapult implements TowerModel {
   private readonly arm = new Group();
   private readonly stone = new Group();
   private readonly bucks: boolean;
+  private readonly pace: number;
   private sinceShot = Number.POSITIVE_INFINITY;
 
-  constructor({ load, extras, bucks = false, half }: CatapultParts = { load: createBoulder }) {
+  constructor(
+    { load, extras, bucks = false, half, pace = 1 }: CatapultParts = { load: createBoulder },
+  ) {
     this.bucks = bucks;
+    this.pace = pace;
     this.stone.name = 'stone';
     this.stone.add(load());
     this.stone.position.set(0.16, ARM - 0.02, 0);
@@ -82,7 +88,8 @@ export class Catapult implements TowerModel {
   }
 
   private pose(): void {
-    const time = this.sinceShot;
+    const after = Math.max(0, this.sinceShot - RELEASE_SECONDS);
+    const time = Math.min(this.sinceShot, RELEASE_SECONDS) + after / this.pace;
     this.arm.rotation.z = armAngle(time);
     // The whole frame shudders when the arm hits the crossbar.
     if (this.bucks) buck(this.body, time - RELEASE_SECONDS);
@@ -167,8 +174,9 @@ export function releasePoint(tile: Vec2, heading: number, half?: 1 | -1): Vector
 
 /** The height of its middle when it lies on the ground. */
 const STONE_RADIUS = 0.17;
-/** How far a boulder rises above a straight line. */
+/** How far a boulder rises above a straight line. One that is in the air for longer rises higher. */
 const ARC_HEIGHT = 1.25;
+const USUAL_SECONDS = 0.4;
 /** Radians per second. */
 const TUMBLE_SPEED = 11;
 const up = new Vector3(0, 1, 0);
@@ -195,11 +203,13 @@ export class StoneFlight implements Effect {
   private readonly plan: StoneThrow;
   private readonly end: Vector3;
   private readonly axis: Vector3;
+  private readonly height: number;
   private age = 0;
 
   constructor(plan: StoneThrow) {
     this.plan = plan;
     this.model = plan.model ?? createBoulder();
+    this.height = ARC_HEIGHT * Math.max(1, plan.duration / USUAL_SECONDS);
     this.end = new Vector3(plan.to.x, STONE_RADIUS, plan.to.y);
     // Across the direction of flight, so that it rolls forwards.
     this.axis = up.clone().cross(this.end.clone().sub(plan.start)).normalize();
@@ -213,7 +223,7 @@ export class StoneFlight implements Effect {
     this.model.visible = flying >= 0;
     const progress = clamp(flying / duration, 0, 1);
     this.model.position.lerpVectors(start, this.end, progress);
-    this.model.position.y += ARC_HEIGHT * 4 * progress * (1 - progress);
+    this.model.position.y += this.height * 4 * progress * (1 - progress);
     if (!this.plan.model)
       this.model.quaternion.setFromAxisAngle(this.axis, Math.max(0, flying) * TUMBLE_SPEED);
     if (flying >= 0) onFly?.(this.model.position, progress);
