@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
+import { levelsAtFirst } from '../../scripts/balance/levels';
 import {
   fewTowersPlans,
   mixedPlans,
@@ -9,13 +10,12 @@ import {
 import { play } from '../../scripts/balance/play';
 import { playAs } from '../../scripts/balance/players';
 import { crowdLimitOf, isForSkilled, tooLittle } from '../../scripts/balance/targets';
-import { levels } from '../../src/data/levels';
 
 // If a change to the numbers fails here, `npm run balance` shows how every plan does.
 const seeds = [1, 2, 3, 4, 5];
 
 // Each test plays several whole games, which can take a while on a busy computer.
-describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
+describe.each(levelsAtFirst)('balance of $name', { timeout: 30_000 }, (level) => {
   const isHard = isForSkilled(level.id);
 
   it('never has more dinos on the map at once than its limit', () => {

@@ -26,6 +26,8 @@ The other limits:
 - Each player's share of wins is in the range in `targets` in `scripts/balance/targets.ts`. Anywhere in it is as good.
   `npm run balance` shows it, but no test fails.
 - One kind of tower never wins alone, and at least one mix always wins.
+- Everything is measured with the branches that a player has who comes to the level for the first time
+  (`scripts/balance/levels.ts`).
 - The first four waves can be won without upgrades and without losing a life.
 - No plan always wins with only the share of the money in `tooLittle`.
 - On a level for skilled players, four upgraded towers are not enough and it needs upgrades. There is none now. A new one goes

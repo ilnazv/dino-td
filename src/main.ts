@@ -10,6 +10,7 @@ import { GameView } from './render/view';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
+import { withLocks } from './sim/unlocks';
 import { towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { moodOf } from './sound/mood';
@@ -82,6 +83,10 @@ function letGo(): void {
   picked = null;
 }
 
+/** The level with the branches of upgrades locked that the player has not won yet. */
+const withPlayersLocks = (level: LevelDef) =>
+  withLocks(levels, level, (one) => progress.isUnlocked(levels, one));
+
 /** Leaves the map of levels for a new game. Building the level takes a moment, which a cover hides. */
 async function play(level: LevelDef): Promise<void> {
   if (opening) return;
@@ -89,7 +94,7 @@ async function play(level: LevelDef): Promise<void> {
   music.play(levelTune);
   await loading.show(level.name);
   menu.close();
-  const session = new GameSession(level, Date.now());
+  const session = new GameSession(withPlayersLocks(level), Date.now());
   game = { level, session, view: new View(host, level) };
   document.documentElement.dataset.theme = level.theme;
   hud.showLevel(level, album.picturesOf(session.world));
@@ -108,7 +113,8 @@ function restart(): void {
   if (!game) return;
   waveWait = 0;
   letGo();
-  game.session.restart(Date.now());
+  // Winning may have unlocked something.
+  game.session.restart(Date.now(), withPlayersLocks(game.level));
   music.play(levelTune);
   game.view.reset();
 }

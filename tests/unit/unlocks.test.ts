@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { levelsAtFirst } from '../../scripts/balance/levels';
+import { playAs } from '../../scripts/balance/players';
+import { levels, valleyLevel } from '../../src/data/levels';
+import { catapult } from '../../src/data/towers';
+import { Progress } from '../../src/progress';
+import { GameSession } from '../../src/sim/session';
+import type { LevelDef } from '../../src/sim/types';
+import { withLocks } from '../../src/sim/unlocks';
+import { applyCommand, canUpgrade, createWorld } from '../../src/sim/world';
+
+const [boulder, net] = catapult.upgrades;
+const tile = { x: 6, y: 5 };
+/** Two levels of which the second teaches the net of stones. */
+const first = { ...valleyLevel, id: 'first', name: 'First', startingMoney: 1000 };
+const second = { ...first, id: 'second', name: 'Second', teaches: net.id };
+const both = [first, second];
+
+function withCatapult(level: LevelDef) {
+  const world = createWorld(level, 1);
+  applyCommand(world, { type: 'buildTower', tower: catapult.id, tile });
+  return world;
+}
+
+describe('a branch that a level teaches', () => {
+  it('cannot be bought before the level is open, and takes no money', () => {
+    const world = withCatapult(withLocks(both, first, (level) => level === first));
+    const { money } = world;
+    applyCommand(world, { type: 'upgradeTower', id: 1, to: net.id });
+    expect(world).toMatchObject({ money, towers: [{ def: { id: catapult.id } }] });
+    expect(world.level.locks).toEqual([{ upgrade: net.id, opensWith: 'First' }]);
+  });
+
+  it('can be bought once the level is open, also on an earlier level', () => {
+    const world = withCatapult(withLocks(both, first, () => true));
+    applyCommand(world, { type: 'upgradeTower', id: 1, to: net.id });
+    expect(world.towers).toMatchObject([{ def: { id: net.id } }]);
+  });
+
+  it('leaves the branches that no level teaches unlocked', () => {
+    const world = withCatapult(withLocks(both, first, () => false));
+    const [tower] = world.towers;
+    expect(tower && canUpgrade(world, tower, boulder.id)).toBe(true);
+  });
+
+  it('is unlocked when a game starts over after the win that opened its level', () => {
+    const session = new GameSession(
+      withLocks(both, first, () => false),
+      1,
+    );
+    expect(session.world.level.locks).toHaveLength(1);
+    session.restart(
+      2,
+      withLocks(both, first, () => true),
+    );
+    expect(session.world.level.locks).toEqual([]);
+    session.restart(3);
+    expect(session.world.level.locks).toEqual([]);
+  });
+});
+
+describe('the levels of the game', () => {
+  const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
+
+  it('unlock Stone rain, Deep tar, Giant boulders and then Witch’s brew', () => {
+    expect(levelsAtFirst.map(lockedOn)).toEqual([
+      ['stoneNet', 'tarPool', 'bigBoulder', 'bitterBrew'],
+      ['tarPool', 'bigBoulder', 'bitterBrew'],
+      ['bigBoulder', 'bitterBrew'],
+      ['bitterBrew'],
+      [],
+    ]);
+    expect(levelsAtFirst[0].locks?.map(({ opensWith }) => opensWith)).toEqual([
+      'Valley',
+      'Horseshoe',
+      'Switchback',
+      'Crossing',
+    ]);
+  });
+
+  it('have their branches unlocked for players who won levels before there were locks', () => {
+    const items = new Map([['dino-td.finished-levels', '["valley","horseshoe"]']]);
+    const progress = new Progress(() => ({
+      getItem: (key) => items.get(key) ?? null,
+      setItem: () => {},
+    }));
+    const level = withLocks(levels, valleyLevel, (one) => progress.isUnlocked(levels, one));
+    expect(lockedOn(level)).toEqual(['bigBoulder', 'bitterBrew']);
+  });
+
+  it('are played by the simulated players with what is unlocked', { timeout: 60_000 }, () => {
+    for (const level of levelsAtFirst) {
+      const locked = ['stoneNet', 'tarPool', 'bigBoulder', 'bitterBrew'].filter((id) =>
+        lockedOn(level)?.includes(id),
+      );
+      const seeds = [1, 2, 3];
+      const bought = seeds.flatMap((seed) =>
+        (['beginner', 'casual'] as const).flatMap((name) => playAs(name, level, seed).upgrades),
+      );
+      expect(bought.length).toBeGreaterThan(0);
+      for (const id of locked) expect(bought).not.toContain(id);
+    }
+  });
+});

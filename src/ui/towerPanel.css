@@ -170,6 +170,30 @@
   filter: grayscale(0.8) brightness(0.8);
 }
 
+.branch.locked .steps {
+  position: relative;
+}
+
+.branch.locked .picture {
+  filter: grayscale(1) brightness(0.55);
+}
+
+/* Says how to unlock the branch, in place of the prices. */
+.lock {
+  position: absolute;
+  inset: auto 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  /* The upgrades behind it can still be pointed at. */
+  pointer-events: none;
+}
+
 #tree-now {
   display: flex;
   flex-direction: column;
