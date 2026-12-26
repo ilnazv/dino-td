@@ -15,7 +15,7 @@ import type { Favorite } from '../../dinos/look';
 import { Burst, DustCloud, type Effects, woodChips } from '../../effects';
 import { VILLAGE_SIZE } from '../../sizes';
 import { Kit } from '../../towers/kit';
-import type { RoadEnd } from '../look';
+import type { Arrival, RoadEnd } from '../look';
 import { TO_FRONT } from './foliage';
 import { besideRoad, exitOf } from './jungleLayout';
 import { Raid } from './raid';
@@ -62,11 +62,11 @@ export class Village implements RoadEnd {
     this.model.add(buildings, this.villagers.model);
   }
 
-  /** Lets in a dino that got through, after walking `distance` along the path. */
+  /** Lets in a dino that got through. */
   enter(
     dino: DinoModel,
     { def, speed }: EnemyView,
-    distance: number,
+    arrival: Arrival,
     { lives, level }: WorldView,
   ): void {
     const { favorite, carriesOff } = dino.look.raid;
@@ -83,7 +83,7 @@ export class Village implements RoadEnd {
       hit: () => this.break(thing, times, carriesOff ? dino : null),
     }));
     const pace = def.boss ? Math.max(speed, SLOWEST) : speed;
-    const raid = new Raid(dino, pace, this.exit, distance, visits);
+    const raid = new Raid(dino, pace, this.exit, arrival, visits);
     this.raids.push(raid);
     this.effects.add(raid);
   }

@@ -140,6 +140,7 @@ and other numbers are in [game-design.md](game-design.md).
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
+- Dinos walk as a loose herd, spread over the road, and turn smoothly in its corners. The rules did not change
 
 ## Next: three new dinos
 

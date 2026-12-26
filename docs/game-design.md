@@ -8,6 +8,8 @@
   Models are built in code, not loaded from files.
 - Mouse and keyboard controls.
 - Dinos follow a fixed path across a grid map. The player stops them from reaching the end.
+- They walk as a loose herd: each keeps its own place across the road, small ones closer to its edges than big ones.
+  This is only for show, and changes neither how far they walk nor what hits them.
 
 ## First playable version
 
