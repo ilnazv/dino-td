@@ -66,17 +66,17 @@ is a range.
 
 The numbers that came closest:
 
-| Upgrade       | Cost  | Numbers                                                                    |
-| ------------- | ----- | -------------------------------------------------------------------------- |
-| Harpooner     | 60    | Damage 90, 0.7 shots per second                                            |
-| Hunting pair  | 40    | Damage 9, 6 shots per second each                                          |
-| Poison spears | 50    | Damage 3, poison 32 per second for 4 s                                     |
-| Big boulder   | 90    | Damage 110 within 1.4 tiles, 0.35 shots per second, 1.1 s in the air       |
-| Net of stones | 60    | Damage 12 within 2 tiles, 1.1 shots per second                             |
-| Hornet nest   | 80    | Damage 5, stings of 36 per second within 1.2 tiles for 4 s                 |
-| Tar pool      | 50    | Slows by 72% within 2.4 tiles                                              |
-| Boiling lava  | 80    | Burns 12 per second                                                        |
-| Bitter brew   | 60    | Takes all armor, all harm grows by 40%                                     |
+| Upgrade       | Cost | Numbers                                                              |
+| ------------- | ---- | -------------------------------------------------------------------- |
+| Harpooner     | 60   | Damage 90, 0.7 shots per second                                      |
+| Hunting pair  | 40   | Damage 9, 6 shots per second each                                    |
+| Poison spears | 50   | Damage 3, poison 32 per second for 4 s                               |
+| Big boulder   | 90   | Damage 110 within 1.4 tiles, 0.35 shots per second, 1.1 s in the air |
+| Net of stones | 60   | Damage 12 within 2 tiles, 1.1 shots per second                       |
+| Hornet nest   | 80   | Damage 5, stings of 36 per second within 1.2 tiles for 4 s           |
+| Tar pool      | 50   | Slows by 72% within 2.4 tiles                                        |
+| Boiling lava  | 80   | Burns 12 per second                                                  |
+| Bitter brew   | 60   | Takes all armor, all harm grows by 40%                               |
 
 Two things that numbers alone may not solve:
 
