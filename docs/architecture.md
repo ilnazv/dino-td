@@ -121,7 +121,8 @@ tower has one attack with its own numbers.
 An upgrade is a `TowerDef` like any other, with its own id, look and numbers. It stands in the `upgrades` of the tower
 it comes from, and can have upgrades itself, so the branches of a tower are a tree. Its `cost` is the price of the
 upgrade alone. The `upgradeTower` command puts it in the place of the tower's `def`, so nothing else in the rules has
-to know about upgrades. A `Tower` counts what was `spent` on it, for the refund. `formsOf` in `src/sim/forms.ts` lists a
+to know about upgrades. A `Tower` counts what was `spent` on it, for the refund, and the steps left
+of its `fullRefund`. `formsOf` in `src/sim/forms.ts` lists a
 tower with everything it can become, which saved games need to find definitions by id. The view makes a new model
 when the id of a tower's definition changes.
 

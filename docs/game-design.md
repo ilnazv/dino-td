@@ -64,7 +64,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   also while paused. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
-- Selling a tower refunds 70% of everything spent on it, upgrades included.
+- Selling a tower refunds 70% of everything spent on it, upgrades included. For 5 seconds after building it, all of it
+  comes back, so that a tower placed by mistake costs nothing. These are seconds of game time: they do not run between
+  waves or while paused, and run faster at double or triple speed. An upgrade does not start them again.
 
 ### Levels
 
