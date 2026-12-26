@@ -1,0 +1,23 @@
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises';
+import { chromium } from '@playwright/test';
+const types = { html: 'text/html', js: 'text/javascript', jpg: 'image/jpeg' };
+const s = createServer(async (q, r) => { const f = q.url === '/' ? '/index.html' : q.url.split('?')[0]; try { const b = await readFile('gallery' + f); r.setHeader('content-type', types[f.split('.').pop()]); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0);
+const url = `http://localhost:${s.address().port}/`;
+const b = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const bad = (n) => (p) => { p.on('pageerror', (e) => console.log(n, 'ERR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(n, m.text())); p.on('response', (r) => r.status() > 399 && console.log(n, r.status(), r.url())); return p; };
+const wide = async () => {
+  const p = bad('wide')(await b.newPage({ viewport: { width: 1280, height: 800 } })); await p.goto(url); await p.waitForTimeout(1500);
+  await p.screenshot({ path: 'shots/g1.jpg', type: 'jpeg' });
+  await p.locator('#live').scrollIntoViewIfNeeded(); await p.waitForTimeout(3500); await p.locator('#stage').screenshot({ path: 'shots/g2.jpg', type: 'jpeg' });
+  await p.selectOption('#pick', 'level:frost'); await p.waitForTimeout(9000); await p.locator('#stage').screenshot({ path: 'shots/g3.jpg', type: 'jpeg' }); console.log('msg:', await p.textContent('#msg'));
+  await p.selectOption('#pick', 'dino:hollow:ankylosaurus:Glowcap'); await p.waitForTimeout(1500); await p.locator('#stage').screenshot({ path: 'shots/g4.jpg', type: 'jpeg' });
+  await p.locator('.vote button').first().click(); await p.locator('[data-src=x-river]').click(); console.log(await p.textContent('#count'), (await p.inputValue('#out')).slice(0, 60));
+  await p.evaluate(() => document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })); await p.waitForTimeout(1500);
+  await p.locator('#frost').screenshot({ path: 'shots/g5.jpg', type: 'jpeg', quality: 70 }); await p.locator('#herds').screenshot({ path: 'shots/g6.jpg', type: 'jpeg' }); };
+const phone = async () => { const p = bad('phone')(await b.newPage({ viewport: { width: 390, height: 800 } })); await p.goto(url); await p.evaluate(() => document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })); await p.waitForTimeout(3000); console.log('phone width', await p.evaluate(() => document.documentElement.scrollWidth)); await p.locator('#river').screenshot({ path: 'shots/g7.jpg', type: 'jpeg', quality: 60 }); };
+const story = async () => { const p = bad('story')(await b.newPage({ viewport: { width: 1280, height: 900 } })); await p.goto(url);
+  await p.evaluate(() => document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })); await p.waitForTimeout(1500); await p.locator('#story').screenshot({ path: 'shots/g8.jpg', type: 'jpeg', quality: 75 });
+  await p.locator('#start').click(); await p.waitForFunction(() => document.querySelector('#wait').hidden, null, { timeout: 25000 }); const a = Number(await p.inputValue('#time')); await p.waitForTimeout(3000); await p.locator('.film').screenshot({ path: 'shots/g9.jpg', type: 'jpeg' }); await p.locator('#time').fill('560'); await p.waitForTimeout(300); await p.locator('.film').screenshot({ path: 'shots/g12.jpg', type: 'jpeg' }); await p.locator('#hold').click(); console.log('jungle moved', a, await p.inputValue('#time'), await p.textContent('#hold'));
+  await p.locator('[data-film=ending]').click(); await p.waitForFunction(() => document.querySelector('#wait').hidden, null, { timeout: 25000 }); await p.locator('#time').fill('960'); await p.waitForTimeout(400); await p.locator('.film').screenshot({ path: 'shots/g10.jpg', type: 'jpeg' }); console.log('ending', await p.textContent('#line'), await p.textContent('#hold')); };
+const small = async () => { const p = bad('small')(await b.newPage({ viewport: { width: 390, height: 800 } })); await p.goto(url); await p.locator('#start').click(); await p.waitForFunction(() => document.querySelector('#wait').hidden, null, { timeout: 25000 }); await p.waitForTimeout(1500); await p.locator('#story').screenshot({ path: 'shots/g11.jpg', type: 'jpeg', quality: 60 }); console.log('small', await p.evaluate(() => document.documentElement.scrollWidth)); };
+await Promise.all([wide(), phone(), story(), small()]); await b.close(); s.close();

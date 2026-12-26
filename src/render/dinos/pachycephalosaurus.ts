@@ -1,3 +1,5 @@
+import { Color } from 'three';
+import { rand } from '../noise';
 import { dizzyFaint, skid, topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Sculpt, v } from './sculpt';
@@ -6,7 +8,7 @@ import { headlong, hop, pickAFight, ramMarch } from './walks';
 
 const { PI, cos, sin } = Math;
 
-/** Stocky and on two legs, with a short face under a high dome of bone. */
+/** Stocky and on two legs, with a short face under a high bald scalp. */
 const shape: Shape = {
   headScale: 1.34,
   body: [
@@ -51,71 +53,96 @@ const shape: Shape = {
   teeth: 0,
 };
 
-interface Dome {
-  /** The colour of the head around it. */
-  readonly skin: number;
+interface Scalp {
+  /** The colours of the head around it: on top and at the sides. */
+  readonly back: number;
+  readonly side: number;
   readonly high: number;
-  readonly color: number;
-  readonly knob: number;
-  readonly knobTip: number;
-  /** How long the spikes around it are, where 1 is a knob. */
-  readonly spikes?: number;
+  /** The bare skin half way up, and at the very top. */
+  readonly bare: number;
+  readonly top: number;
+  readonly bump: number;
 }
 
-const DOME = v(0.41, 1.015, 0);
-/** A place on the dome: how far down from its top, and around it, where 0 is ahead. */
-const onDome = (high: number, down: number, turn: number, raise = 0) =>
-  DOME.clone().add(
+const DOME = v(0.41, 1.0, 0);
+/** A place on the scalp: how far down from its top, and around it, where 0 is ahead. */
+const onDome = (high: number, down: number, turn: number, raise = 0) => {
+  // Its foot runs out into the brow and the neck, so that no edge shows.
+  const foot = 1 + 0.1 * Math.max(0, down - 1.1);
+  return DOME.clone().add(
     v(
-      (0.168 + raise) * sin(down) * cos(turn),
+      (0.163 * foot + raise) * sin(down) * cos(turn),
       (high + raise) * cos(down),
-      (0.137 + raise) * sin(down) * sin(turn),
+      (0.133 * foot + raise) * sin(down) * sin(turn),
     ),
   );
+};
+const mix = (a: number, b: number, share: number) =>
+  new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, share))).getHex();
+const soft = (from: number, until: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (until - from)));
+  return t * t * (3 - 2 * t);
+};
 
-/** The dome, with a crown of knobs around its foot and more on the snout. */
-function dome(head: Sculpt, { skin, high, color, knob, knobTip, spikes = 1 }: Dome): void {
-  // The skin reaches up to where the bone begins.
-  const edges = [0, 0.26, 0.52, 0.78, 1.04, 1.24, 1.5, 1.75];
-  edges.slice(1).forEach((until, i) => {
-    ring(head, high, edges[i] ?? 0, until, i > 4 ? skin : color, 0);
-  });
-  for (let i = 0; i < 11; i++) {
-    const turn = PI + (i - 5) * 0.42;
-    const from = onDome(high, 1.38, turn, -0.012);
-    const long = 0.05 * (1 + (spikes - 1) * cos((i - 5) / 3.6) ** 2);
-    const out = v(cos(turn), 0.25 * spikes, sin(turn)).setLength(long);
-    head.spike(from, from.clone().add(out), 0.056, knob, knobTip, 5);
+/** A high bald scalp that grows out of the head: its skin gets barer towards the top. */
+function scalp(head: Sculpt, { back, side, high, bare, top, bump }: Scalp): void {
+  const [rings, around] = [11, 18];
+  const color = (down: number, turn: number) => {
+    const skin = mix(back, side, soft(0.9, 1.7, down) * sin(turn) ** 2);
+    // The line where the bare skin begins is lower in front, and never quite even.
+    const line = down - 0.1 * cos(turn) + 0.06 * sin(turn * 3 + 1);
+    return mix(mix(top, bare, soft(0.05, 0.62, line)), skin, soft(0.5, 1.22, line));
+  };
+  // Every other ring is turned half a step, so that no even bands show.
+  const at = (r: number, i: number) => {
+    const turn = ((i + (r % 2) / 2) / around) * 2 * PI;
+    return { p: onDome(high, (r / rings) * 1.85, turn), down: (r / rings) * 1.85, turn };
+  };
+  type Corner = ReturnType<typeof at>;
+  const face = (a: Corner, b: Corner, c: Corner, seed: number) => {
+    const middle = a.p.clone().add(b.p).add(c.p).divideScalar(3);
+    const down = (a.down + b.down + c.down) / 3 + (rand(seed, 1, 5) - 0.5) * 0.13;
+    head.tri(a.p, b.p, c.p, color(down, (a.turn + b.turn + c.turn) / 3), middle.sub(DOME));
+  };
+  for (let r = 0; r < rings; r++) {
+    for (let i = 0; i < around; i++) {
+      const o = r % 2;
+      face(at(r, i), at(r, i + 1), at(r + 1, i + o), r * 99 + i);
+      face(at(r + 1, i), at(r + 1, i + 1), at(r, i + 1 - o), r * 99 + i + 50);
+    }
   }
-  for (const side of both) {
+  // Small bumps, scattered low at the back and coloured like the skin they grow from.
+  for (let i = 0; i < 9; i++) {
+    const turn = PI + (i - 4) * 0.36;
+    const down = i % 2 ? 1.62 : 1.4;
+    const from = onDome(high, down, turn, -0.012);
+    const long = i % 2 ? 0.05 : 0.038;
+    const to = from.clone().add(v(cos(turn), 0.35, sin(turn)).setLength(long));
+    head.spike(from, to, 0.05, mix(back, bump, 0.25), mix(back, bump, 0.8), 5);
+  }
+  for (const s of both) {
     for (const [x, y, z] of [
       [0.6, 0.995, 0.05],
       [0.655, 0.955, 0.03],
     ] as const) {
-      const from = v(x, y, side * z);
-      head.spike(from, from.clone().add(v(0.012, 0.045, side * 0.012)), 0.04, knob, knobTip, 4);
+      const from = v(x, y, s * z);
+      const to = from.clone().add(v(0.012, 0.035, s * 0.012));
+      head.spike(from, to, 0.04, mix(back, bump, 0.3), mix(back, bump, 0.8), 4);
     }
   }
 }
 
-/** A ring painted around the dome. */
-function ring(
+/** A thin mark on the scalp, from one place to another. */
+function mark(
   head: Sculpt,
   high: number,
-  from: number,
-  until: number,
   color: number,
-  raise = 0.007,
+  [down, turn]: readonly [number, number],
+  [down2, turn2]: readonly [number, number],
 ): void {
-  const at = (down: number, i: number) => {
-    const turn = (i / 14) * 2 * PI;
-    return onDome(high, down, turn, raise);
-  };
-  for (let i = 0; i < 14; i++) {
-    const [a, b, c, d] = [at(from, i), at(from, i + 1), at(until, i), at(until, i + 1)];
-    const out = a.clone().add(d).multiplyScalar(0.5).sub(DOME);
-    head.tri(a, b, c, color, out).tri(b, c, d, color, out);
-  }
+  const [a, b] = [onDome(high, down, turn, 0.004), onDome(high, down2, turn2, 0.004)];
+  const out = a.clone().add(b).multiplyScalar(0.5).sub(DOME);
+  head.leaf(a, b, out.cross(b.clone().sub(a)), 0.016, color);
 }
 
 function stripes({ body, tailAt, tubes }: Parts, color: number, reach: number): void {
@@ -126,7 +153,7 @@ function stripes({ body, tailAt, tubes }: Parts, color: number, reach: number): 
     tubes.tail.stripe(tailAt(t), t, 0.06 - t * 0.02, 2, color);
 }
 
-/** Ivory: plum, with a polished dome of ivory in a crown of knobs. */
+/** Ivory: plum, with a bald scalp as pale as ivory. */
 const ivory = () =>
   theropod(
     shape,
@@ -141,12 +168,13 @@ const ivory = () =>
     { iris: 0xffc93f, lid: 0x5a2f63, angry: 0.35 },
     (parts) => {
       const { body, head, thighs, tubes } = parts;
-      dome(head, {
-        skin: 0x5a2f63,
-        high: 0.185,
-        color: 0xf6e7c1,
-        knob: 0xe3b562,
-        knobTip: 0xfff4d6,
+      scalp(head, {
+        back: 0x5a2f63,
+        side: 0x8d4f8f,
+        high: 0.19,
+        bare: 0xcf9fb4,
+        top: 0xf6dfcf,
+        bump: 0xe3b562,
       });
       stripes(parts, 0x452250, 1.4);
       for (const side of both) {
@@ -161,7 +189,7 @@ const ivory = () =>
     },
   );
 
-/** Brawler: brick red, with a cracked dome in war paint and spikes at the back of its head. */
+/** Brawler: brick red, with a scarred bald scalp and war paint on its face. */
 const brawler = () =>
   theropod(
     {
@@ -181,31 +209,19 @@ const brawler = () =>
     (parts) => {
       const { body, neck, head, thighs, tubes } = parts;
       const [dark, white] = [0x3b1c1c, 0xfff1d6];
-      const high = 0.172;
-      dome(head, {
-        skin: 0x7c241f,
+      const high = 0.18;
+      scalp(head, {
+        back: 0x7c241f,
+        side: 0xb93d2b,
         high,
-        color: 0xcfc3ae,
-        knob: dark,
-        knobTip: 0xf6e6c4,
-        spikes: 2.7,
+        bare: 0xd9835f,
+        top: 0xf2c6a0,
+        bump: 0xf6e6c4,
       });
-      // War paint: a blue band over the dome.
-      ring(head, high, 0.8, 1.06, 0x2f8fb0);
-      // Cracks from many fights.
-      for (const [turn, bend] of [
-        [0.3, 0.5],
-        [2.3, -0.6],
-        [-1.6, 0.5],
-      ] as const) {
-        const points = [0.08, 0.3, 0.5, 0.74].map((down, i) =>
-          onDome(high, down, turn + (i % 2 ? bend : 0) * 0.8, 0.004),
-        );
-        for (let i = 0; i < 3; i++) {
-          const [a, b] = [points[i], points[i + 1]];
-          if (a && b) head.leaf(a, b, v(-sin(turn), 0, cos(turn)), 0.02, 0x54443c);
-        }
-      }
+      // Old scars from many fights.
+      mark(head, high, 0xa8503c, [0.25, 0.9], [0.72, 0.65]);
+      mark(head, high, 0xa8503c, [0.4, 1.25], [0.8, 0.95]);
+      mark(head, high, 0xa8503c, [0.35, -2.2], [0.8, -1.8]);
       tubes.body.line(body, 0.04, 0.98, 0, 0.16, dark);
       for (const side of both) {
         // Three scars on its side.
@@ -234,7 +250,7 @@ const brawler = () =>
     },
   );
 
-/** Bullseye: teal and bouncy, with a dome painted like a target. */
+/** Bullseye: teal and bouncy, with a bald scalp that glows orange, as a target does. */
 const bullseye = () =>
   theropod(
     { ...shape, headScale: 1.42, eye: { at: [0.5, 0.985, 0.096], radius: 0.056 } },
@@ -249,12 +265,14 @@ const bullseye = () =>
     { iris: 0xffa63d, lid: 0x15727c, angry: 0.1 },
     (parts) => {
       const { body, head, thighs, tailAt, tubes } = parts;
-      const high = 0.2;
-      dome(head, { skin: 0x15727c, high, color: 0xff7a2e, knob: 0xffd05a, knobTip: 0xfff3d6 });
-      // Rings around the point that it hits with.
-      ring(head, high, 0, 0.26, 0xfff3d6);
-      ring(head, high, 0.5, 0.78, 0xfff3d6);
-      ring(head, high, 1.0, 1.2, 0xfff3d6);
+      scalp(head, {
+        back: 0x15727c,
+        side: 0x27a8a4,
+        high: 0.2,
+        bare: 0xf0a05a,
+        top: 0xffe2b0,
+        bump: 0xffd05a,
+      });
       for (const side of both) {
         for (const [t, a, r] of [
           [0.18, 0.6, 0.036],

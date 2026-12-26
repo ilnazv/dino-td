@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dino TD new worlds</title>
+<meta name="claude:search" content="Design gallery for five new worlds of a dinosaur tower defense game: river, red highlands, frozen pass, ashlands and a glowing night hollow. A chart shows which dinos travel from each world to the next. Also level and map pictures, fourteen new dinos, five bosses with their skills, new mechanics and a live 3D viewer, and the story: seven short intro films drawn live, one per world and an ending, and the last boss. A person marks each design keep, change or drop and copies the result. Also: concept art, biome pitch, boss designs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:#12352a;color:#f3fff0;font:17px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,b.n{font-family:Grandstander,'Trebuchet MS',sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(34px,4.6vw,50px)}h3{font-size:27px}h4{font-size:20px}
+p{margin:0;max-width:68ch}img{display:block;max-width:100%;height:auto}
+.band{background:var(--bg);color:var(--ink);padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto;display:grid;gap:clamp(22px,3vw,38px)}
+.lead{font-size:20px;line-height:1.45}
+#trip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;background:#000}
+#trip a{flex:0 0 min(82vw,900px);scroll-snap-align:start;position:relative;color:#fff}
+#trip b{position:absolute;left:16px;bottom:14px;font:800 24px/1 Grandstander,sans-serif;background:#0b1512d9;padding:9px 13px 7px;border-radius:8px}
+nav{position:sticky;top:0;z-index:5;background:#0b1512;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:9px 12px;border-radius:8px}nav a:hover{background:#ffffff22}
+button,select{font:700 16px 'Nunito Sans',system-ui,sans-serif;min-height:44px;border-radius:9px;border:0;padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
+.two>div{display:grid;gap:8px}
+figure{margin:0;display:grid;gap:12px;align-content:start}figure img,.pic{border-radius:12px;width:100%}
+.pic{position:relative;overflow:hidden}.pic img{width:100%;border-radius:0}
+.flip{position:absolute;left:12px;bottom:12px;display:flex;background:#0b1512d9;border-radius:10px;padding:3px}
+.flip button{background:none;color:#fff}.flip [aria-pressed=true]{background:#fff;color:#10201a}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(20px,2.6vw,32px);aspect-ratio:1;border-radius:50%;background:#fff;color:#10201a;font:800 clamp(13px,1.4vw,17px)/1 Grandstander,sans-serif;display:grid;place-items:center;padding-top:2px;box-shadow:0 2px 0 #0007}
+.pin.boss{background:#d92b2b;color:#fff;width:clamp(26px,3.4vw,42px)}
+ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 20px}
+ol li{display:flex;gap:9px}ol b{color:var(--hot);min-width:1.4em;text-align:right}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 18px}
+.new{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px}
+.duo{display:grid;grid-template-columns:2fr 3fr;border-radius:12px;overflow:hidden}.duo img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.kind{opacity:.82}.skill{color:var(--hot);font-weight:700}
+.boss{display:grid;gap:26px}
+.king{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--soft);border-radius:16px;overflow:hidden}
+.king>div:last-child{padding:clamp(20px,3vw,38px);display:grid;gap:14px;align-content:center}
+.king .faces{display:grid}.king img{width:100%;height:100%;object-fit:cover}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{font-weight:700;color:var(--hot)}dd{margin:0}
+.vote{display:flex;gap:6px;flex-wrap:wrap}.vote button,.see{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor;padding:0 12px}
+.vote [aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#live{--bg:#0b1512;--ink:#fff}#stage{width:100%;aspect-ratio:16/9;min-height:300px;max-height:78vh;display:block;border-radius:12px;background:#1b2b25;touch-action:pan-y;cursor:grab}
+#live select,#live button{background:#fff;color:#10201a;max-width:100%}
+#out{width:100%;min-height:210px;font:16px/1.5 'Nunito Sans',sans-serif;background:#fff;color:#10201a;border:0;border-radius:12px;padding:16px}
+#end{--bg:#12352a;--ink:#f3fff0;--hot:#ffd35c}#copy{background:#ffd35c;color:#10201a}
+.scroll{overflow-x:auto}#route{border-collapse:separate;border-spacing:0 6px;width:100%;min-width:860px;table-layout:fixed}
+#route th{text-align:left;font-weight:700;padding:4px 8px;font-size:16px}#route thead th{font-family:Grandstander,sans-serif;text-align:center}
+#route th.name{width:176px;position:sticky;left:0;background:var(--bg);z-index:1}#route td{padding:0;height:76px;position:relative}
+#route td img{width:92px;height:76px;object-fit:cover;border-radius:12px;margin:auto;position:relative}
+#route td.go::after{content:'';position:absolute;left:calc(50% + 46px);width:calc(100% - 92px);top:50%;height:12px;margin-top:-6px;background:var(--hot)}
+.herd{display:grid;gap:14px}.tag{display:inline-block;background:var(--hot);color:var(--bg);font-weight:700;border-radius:6px;padding:1px 8px}
+@media(max-width:760px){#route{min-width:640px}#route th.name{width:124px;font-size:14px;overflow-wrap:anywhere}#route td{height:58px}#route td img{width:70px;height:58px}#route td.go::after{left:calc(50% + 35px);width:calc(100% - 70px)}}
+.film{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:80vh;width:100%}.film canvas,.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#line{position:absolute;left:0;right:0;bottom:7%;margin:auto;text-align:center;max-width:none;padding:0 16px;font:700 clamp(19px,2.7vw,34px)/1.2 Grandstander,sans-serif;color:#fff;text-shadow:0 2px 0 #0009,0 0 18px #000c;pointer-events:none}#line.big{bottom:38%;font-size:clamp(40px,8vw,104px)}
+#start{position:absolute;inset:0;margin:auto;width:max-content;height:58px;padding:0 26px;font-size:20px;background:#ffc65a;color:#1a1230}#wait{position:absolute;inset:0;margin:auto;height:2em;text-align:center;max-width:none;font-weight:700;text-shadow:0 0 12px #000,0 0 4px #000}
+#hold{background:#ffc65a;color:#1a1230}#hold:disabled{opacity:.5;cursor:default}.time{flex:1}.time input{width:100%;height:44px;accent-color:#ffc65a}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px 18px}.reel .shot{padding:0;height:auto;border-radius:12px;overflow:hidden;background:none;display:block;width:100%}.reel .shot[aria-current=true]{outline:4px solid #ffc65a}.reel dl{font-size:16px}
+ul{margin:0;padding-left:20px;display:grid;gap:10px;max-width:80ch}
+@media(max-width:760px){.king{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}.duo img:first-child{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div id="trip" tabindex="0" aria-label="The five maps, side by side"></div>
+<div class="band" style="--bg:#12352a;--ink:#f3fff0"><div class="in"><h1>Five new worlds, one road out of the jungle</h1>
+<p class="lead">Each map begins in the world before it and ends in the one after. One stream joins them all: a river, a creek, ice, lava, and at last glowing water.</p>
+<p>The five worlds and their bosses are chosen. The herds are new: the hardest dinos of each world now move on to the next. Mark what to keep, change or drop, and copy your choices at the end of the page. No numbers are balanced, and none of it is in the game yet.</p></div></div></header>
+<nav id="nav" aria-label="Worlds"></nav>
+<section class="band" id="story" style="--bg:#1a1230;--ink:#f4ecff;--hot:#ffc65a;--soft:#2a1e48"><div class="in">
+<div style="display:grid;gap:10px"><h2>The story, told slowly</h2><p class="lead">First the dinos are the enemy. Then it turns out that something calls them. Only at the end do players learn who he is, and that he was never the bad one.</p><p>Seven films, drawn live by the game and seen through somebody’s eyes. They have no sound yet.</p></div>
+<div class="film"><canvas id="screen" aria-label="The film"></canvas><img id="poster" src="img/s-jungle.jpg" alt=""><p id="line" aria-live="polite"></p><button id="start">Play The Jungle</button><p id="wait" hidden>Building the scene…</p></div>
+<div class="row"><button id="hold" disabled>Pause</button><label class="time"><span class="sr">Time</span><input id="time" type="range" min="0" max="1000" value="0" disabled></label></div>
+<div class="reel" id="reel"></div>
+<h3>The last boss</h3><div class="cast" id="him">
+<figure><img src="img/s-man.jpg" alt="A kind man in a blue-green robe, with a crown of twigs and golden light in his hand" loading="lazy" width="900" height="700"><div><h4>Who he was</h4></div><p>A villager who could speak with dinos. The others grew afraid of him, and he became an outsider. Gold is the colour of his gift.</p></figure>
+<figure><img src="img/s-shell.jpg" alt="A giant of bones and roots with a dino skull as a mask, and a man asleep between its ribs" loading="lazy" width="900" height="700"><div><h4>The shell</h4></div><p>A bad spirit that grew around him. <span class="skill">The call.</span> It raises its arms, and a dino of an earlier world joins it. <span class="skill">The old fear.</span> It whispers, and people on the nearest towers stop, unless a fire is close.</p></figure>
+<figure><img src="img/s-broken.jpg" alt="The shell breaking apart, with the man floating free" loading="lazy" width="900" height="700"><div><h4>How it ends</h4></div><p>You break the shell, not him. Piece by piece it falls off, the mask last. He wakes up and remembers, and the dinos walk home.</p></figure></div>
+<p>He waits in one extra level below the Hollow, so Nightwing keeps its place. The word “shaman” is never used in the game.</p><div class="row" id="hisvote"></div></div></section>
+<section class="band" id="herds" style="--bg:#f6e3b4;--ink:#2c2413;--hot:#a33a12"><div class="in"><div style="display:grid;gap:10px"><h2>The hardest move on</h2><p class="lead" id="rule"></p></div><div class="scroll" tabindex="0" aria-label="Which dino lives in which world"><table id="route"></table></div></div></section>
+<section class="band" id="live"><div class="in"><div><h2>See it move</h2><p>Pick a dino and drag to turn it, or watch a whole level.</p></div>
+<canvas id="stage" aria-label="Live 3D view"></canvas>
+<div class="row"><label>Show <select id="pick"></select></label><button id="play" aria-pressed="false">Pause</button></div><p id="msg" role="status"></p></div></section>
+<main id="main"></main>
+<section class="band" id="end"><div class="in"><h2>Ideas that fit every world</h2><div class="cast" id="ideas"></div>
+<h2>What this changes in earlier plans</h2><ul id="settled"></ul>
+<h2>Your choices</h2><p id="count"></p><textarea id="out" aria-label="Your choices as text" readonly></textarea><div><button id="copy">Copy my choices</button></div><p>Paste them into the chat, with any notes.</p></div></section>
+<script type="module">
+import { worlds, ideas, settled, jungle, rule, films } from './data.js';
+const $ = (s, at = document) => at.querySelector(s);
+const TRAIL = [[-10.9,4.4],[-10.4,-3.4],[-7.4,-6.4],[-5.2,.4],[-2.6,6],[.9,2.2],[1.6,-5.2],[5,-5.8],[6.4,1.8],[10.4,4.6]];
+const pins = TRAIL.map(([u,v],i)=>`<span class="pin ${i===9?'boss':''}" style="left:${50+u/27.733*100}%;top:${50+v*.577/15.6*100}%">${i+1}</span>`).join('');
+const img = (n, alt, w, h) => `<img src="img/${n}.jpg" alt="${alt}" width="${w}" height="${h}" loading="lazy">`;
+const vote = (key) => `<div class="vote" data-key="${key}">${['Keep','Change','Drop'].map(v=>`<button aria-pressed="false">${v}</button>`).join('')}</div>`;
+const see = (v) => `<button class="see" data-see="${v}">See it move</button>`;
+const pic = (w, d) => img(`p-${w.id}-${w.dinos.indexOf(d)}`, d.look, 480, 400);
+const scene = (a, title, text) => `<figure>${img('a-'+a,title,1000,700)}<div><h4>${title}</h4><p>${text}</p></div></figure>`;
+$('#trip').innerHTML = worlds.map(w=>`<a href="#${w.id}"><img src="img/m-${w.id}.jpg" alt="Map of ${w.name}" width="1600" height="900"><b>${w.name}</b></a>`).join('');
+$('#nav').innerHTML = `<a href="#story">Story</a><a href="#herds">Who moves on</a><a href="#live">See it move</a>` + worlds.map(w=>`<a href="#${w.id}">${w.name.replace('The ','')}</a>`).join('') + `<a href="#end">Your choices</a>`;
+$('#main').innerHTML = worlds.map((w,n)=>{ const b=w.boss; return `<section class="band" id="${w.id}" style="--bg:${w.bg};--ink:${w.ink};--soft:${w.soft};--hot:${w.hot}"><div class="in">
+<div style="display:grid;gap:12px"><h2>${w.name}</h2><p class="lead">${w.line}</p></div>
+<div class="pic">${img('w-'+w.id,`A level in ${w.name}`,1600,900)}<div class="flip"><button aria-pressed="true" data-src="w-${w.id}">Deep inside</button><button aria-pressed="false" data-src="x-${w.id}">At the border</button></div></div>
+<div class="row"><span class="tag">Chosen</span>${see('level:'+w.id)}</div>
+<div class="two"><div><h4>From the world before</h4><p>${w.from}</p></div><div><h4>Towards the next</h4><p>${w.next}</p></div><div><h4>On the ground</h4><p>${w.ground}</p></div></div>
+<div class="${w.act?'two':''}">${w.act?img('a-'+w.act,w.mechanic[0],1000,700).replace('<img','<img class="pic"'):''}<div style="display:grid;gap:12px"><h3>New rule: ${w.mechanic[0].toLowerCase()}</h3><p>${w.mechanic[1]}</p>${vote(w.name+' rule: '+w.mechanic[0])}</div></div>
+<div style="display:grid;gap:18px"><h3>Ten levels</h3><div class="pic">${img('m-'+w.id,`Map of the levels in ${w.name}`,1600,900)}${pins}</div><ol>${w.levels.map((l,i)=>`<li><b>${i+1}</b>${l}${i===9?' (boss)':''}</li>`).join('')}</ol></div>
+<div class="herd"><h3>Moved on from ${n?worlds[n-1].name.replace('The ','the '):'the jungle'}</h3><div class="cast">${w.dinos.filter(d=>d.from).map(d=>`<figure>${pic(w,d)}<div><h4>${d.look}</h4><p class="kind">${d.kind}</p></div><p>${d.skill?`<span class="skill">${d.skill}.</span> `:''}${d.text}</p><div class="row">${vote(d.look+' ('+d.kind+')')}</div></figure>`).join('')}</div></div>
+<div class="herd"><h3>New here</h3><div class="new">${w.dinos.filter(d=>!d.from).map(d=>`<figure><div class="duo">${pic(w,d)}${img('a-'+d.act,`${d.kind} using its skill`,1000,700)}</div><div><h4>${d.look}</h4><p class="kind">${d.kind}</p></div><p><span class="skill">${d.skill}.</span> ${d.text}</p><div class="row">${vote(d.look+' ('+d.kind+')')}${see(`dino:${w.id}:${d.id}:${d.model??''}`)}</div></figure>`).join('')}</div></div>
+<p><b>Who moves on.</b> ${n<4?worlds[n+1].dinos.filter(d=>d.from).map(d=>d.kind).join(', ')+'. ':''}${w.stay}</p>
+<div class="boss"><div class="king"><div class="faces">${img('k-'+w.id,b.name,900,760)}${b.second?img('k-molten',b.second[0],900,760):''}</div><div><p class="kind">Boss of level 10, ${b.kind}</p><h2>${b.name}</h2><p>${b.look}</p>${b.second?`<p>${b.second[1]}</p>`:''}<dl><dt>How to win</dt><dd>${b.beat}</dd><dt>Sound</dt><dd>${b.sound}</dd><dt>Pace</dt><dd>${b.pace}</dd></dl><div class="row"><span class="tag">Chosen</span>${see(`dino:${w.id}:${b.id}:`)}</div></div></div>
+<div class="new">${b.skills.map(([a,t,x])=>`<div style="display:grid;gap:12px;align-content:start">${scene(a,t,x)}</div>`).join('')}</div></div>
+</div></section>`;}).join('');
+$('#rule').textContent = rule;
+$('#reel').innerHTML = films.map(f=>`<figure><button class="shot" data-film="${f.id}" aria-label="Play ${f.name}">${img('s-'+f.id,'',1280,720)}</button><div><h4>${f.name}</h4><p class="kind">${f.eyes}</p></div><p>${f.text}</p><dl><dt>Believed</dt><dd>${f.know}</dd>${f.hint?`<dt>Hint</dt><dd>${f.hint}</dd>`:''}</dl><div class="row">${vote(f.name+' film')}</div></figure>`).join('');
+$('#hisvote').innerHTML = vote('The last boss');
+let screen, now;
+const holding = () => { $('#hold').textContent = screen?.playing ? 'Pause' : 'Play'; };
+async function roll(id) {
+  const f = films.find(x=>x.id===id); now = id; $('#start').hidden = true; $('#wait').hidden = false; $('#poster').src = `img/s-${id}.jpg`; $('#poster').hidden = false; $('#line').textContent = '';
+  document.querySelectorAll('.shot').forEach(b=>b.setAttribute('aria-current', b.dataset.film===id));
+  const { cinema } = await import('./viewer.js');
+  await new Promise(r=>setTimeout(r, 60));
+  if (now !== id) return;
+  try {
+    screen ??= cinema($('#screen'), (text, big) => { $('#line').textContent = text; $('#line').className = big?'big':''; }, s => { $('#time').value = s*1000; }, holding);
+    screen.load(id); $('#poster').hidden = true; $('#wait').hidden = true; $('#hold').disabled = $('#time').disabled = false; $('#time').setAttribute('aria-valuetext', f.name); holding();
+  } catch (e) { $('#wait').textContent = 'This browser could not draw the scene.'; console.error(e); }
+}
+$('#start').onclick = () => roll('jungle');
+$('#reel').addEventListener('click', e => { const b = e.target.closest('.shot'); if (!b) return; $('.film').scrollIntoView({ block: 'center' }); roll(b.dataset.film); });
+$('#hold').onclick = () => { screen.play(!screen.playing); holding(); };
+$('#time').oninput = e => { screen.play(false); screen.seek(e.target.value/1000); holding(); };
+const lands = [{ id: 'jungle', name: 'The Jungle', dinos: jungle }, ...worlds];
+const kinds = [...new Map(lands.flatMap(l=>l.dinos).map(d=>[d.id,d.kind]))];
+$('#route').innerHTML = `<thead><tr><th class="name"></th>${lands.map(l=>`<th>${l.name.replace('The ','')}</th>`).join('')}</tr></thead><tbody>${kinds.map(([id,kind])=>`<tr><th class="name">${kind}</th>${lands.map((l,i)=>{ const k=l.dinos.findIndex(d=>d.id===id); if(k<0) return '<td></td>'; return `<td class="${lands[i+1]?.dinos.some(d=>d.id===id)?'go':''}">${img(`p-${l.id}-${k}`,l.dinos[k].look,480,400)}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+$('#ideas').innerHTML = ideas.map(([t,x])=>`<div style="display:grid;gap:8px;align-content:start"><h4>${t}</h4><p>${x}</p>${vote('Idea: '+t)}</div>`).join('');
+$('#settled').innerHTML = settled.map(s=>`<li>${s}</li>`).join('');
+
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('dino-worlds')) ?? {}; } catch {}
+const boxes = [...document.querySelectorAll('.vote')];
+const show = () => {
+  for (const v of boxes) for (const b of v.children) b.setAttribute('aria-pressed', saved[v.dataset.key] === b.textContent);
+  const by = (k) => boxes.map(v=>v.dataset.key).filter(x=>saved[x]===k);
+  const done = ['Keep','Change','Drop'].map(k=>[k,by(k)]);
+  const n = done.reduce((s,[,l])=>s+l.length,0);
+  $('#count').textContent = `${n} of ${boxes.length} marked. What you leave unmarked is listed as open.`;
+  $('#out').value = [...done, ['Open', boxes.map(v=>v.dataset.key).filter(x=>!saved[x])]].filter(([,l])=>l.length).map(([k,l])=>`${k}:\n${l.map(x=>'- '+x).join('\n')}`).join('\n\n');
+};
+show();
+$('#copy').onclick = async (e) => { try { await navigator.clipboard.writeText($('#out').value); e.target.textContent = 'Copied'; } catch { $('#out').select(); e.target.textContent = 'Selected, press Ctrl+C'; } setTimeout(()=>{e.target.textContent='Copy my choices';},2500); };
+
+const pick = $('#pick');
+pick.innerHTML = `<optgroup label="The jungle, today">${jungle.map(d=>`<option value="dino:jungle:${d.id}:${d.look}">${d.look}, ${d.kind}</option>`).join('')}</optgroup>` + worlds.map(w=>`<optgroup label="${w.name}"><option value="dino:${w.id}:${w.boss.id}:">${w.boss.name}, boss</option>${w.boss.second?`<option value="dino:${w.id}:${w.boss.id}:Molten">The Tyrant King, molten</option>`:''}${w.dinos.map(d=>`<option value="dino:${w.id}:${d.id}:${d.model??''}">${d.look}, ${d.kind}</option>`).join('')}<option value="level:${w.id}">A level</option><option value="border:${w.id}">A level at the border</option><option value="boss:${w.id}">A level with the boss</option></optgroup>`).join('');
+let view;
+const run = async () => {
+  const [what, world, id, look] = pick.value.split(':'); const msg = $('#msg');
+  try {
+    if (!view) { msg.textContent = 'Loading the 3D view'; view = (await import('./viewer.js')).mount($('#stage')); }
+    msg.textContent = what === 'dino' ? '' : 'Growing the level, this takes a few seconds';
+    await new Promise(r=>setTimeout(r,60));
+    if (what === 'dino') view.dino(world, id, look || undefined); else view.level(world, what === 'border' ? .45 : 1, what === 'boss');
+    msg.textContent = '';
+  } catch (e) { msg.textContent = 'The 3D view cannot start in this browser. The pictures below show the same models.'; console.error(e); }
+};
+pick.onchange = run;
+let playing = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sync = () => { view?.play(playing); $('#play').textContent = playing ? 'Pause' : 'Play'; };
+$('#play').onclick = () => { playing = !playing; sync(); };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const v = b.closest('.vote'); if (v) { const k=v.dataset.key; if (saved[k]===b.textContent) delete saved[k]; else saved[k]=b.textContent; try { localStorage.setItem('dino-worlds', JSON.stringify(saved)); } catch {} show(); }
+  if (b.dataset.src) { for (const o of b.parentElement.children) o.setAttribute('aria-pressed', o===b); $('img', b.closest('.pic')).src = `img/${b.dataset.src}.jpg`; }
+  if (b.dataset.see) { pick.value = b.dataset.see; $('#live').scrollIntoView(); run().then(sync); }
+});
+pick.value = 'dino:river:pachycephalosaurus:Bullseye';
+new IntersectionObserver((s, o) => { if (s.some(x=>x.isIntersecting)) { o.disconnect(); run().then(sync); } }, { rootMargin: '200px' }).observe($('#stage'));
+</script></body></html>

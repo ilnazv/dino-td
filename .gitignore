@@ -8,3 +8,6 @@ playwright-report/
 .env.*
 .claude/settings.local.json
 .claude/worktrees/
+
+# Pictures from shoot.mjs and trypage.mjs
+shots/

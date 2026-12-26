@@ -1,0 +1,162 @@
+// The specs of the new worlds. The page and docs/plans/new-worlds.md are both made from this.
+export const worlds = [
+  {
+    id: 'river', name: 'The Great River', bg: '#0f5a55', ink: '#f3fff4', soft: '#1b716a', hot: '#ffd35c',
+    line: 'The jungle opens up. Trees stand apart, the light is warmer, and one wide river crosses every road.',
+    from: 'Same grass, palms and huts as the jungle. The first levels still have blossom trees and thick forest on one side, and only the river is new.',
+    next: 'Red rock and dry grass show upstream, on the last levels.',
+    ground: 'Sunny meadow, pale sand along the water, reeds, lilies, cattails, single broad trees.',
+    mechanic: ['Fords and tides', 'Where the road crosses the river, water washes tar, poison and brew off every dino. So those towers belong after a ford, not before it. On later levels the river rises between waves, and tiles near the bank cannot be built on until it falls.'],
+    levels: ['Last of the Jungle', 'Reed Bank', 'The First Ford', 'Lily Pools', 'Twin Fords', 'Heron Bend', 'High Water', 'Driftwood Island', 'The Narrows', 'Sailjaw’s Deep'],
+    dinos: [
+      {"id": "triceratops", "look": "Mossback", "model": "Mossback", "kind": "Triceratops", "from": "jungle", "text": "Still the wall that the others hide behind. River moss, bushes and toadstools grow on it."},
+      {"id": "stegosaurus", "look": "Lilyplate", "model": "Lilyplate", "kind": "Stegosaurus", "from": "jungle", "text": "Six plates still block six hits. They turned lotus pink, and lily pads lie on its back."},
+      {"id": "parasaurolophus", "look": "Sailback", "model": "Sailback", "kind": "Parasaurolophus", "from": "jungle", "text": "Still honks and drives the herd on. Pink, with a striped crest and a small sail."},
+      {"id": "pachycephalosaurus", "look": "Bullseye", "model": "Bullseye", "kind": "Pachycephalosaurus", "from": "jungle", "text": "Still charges when first hit. Teal, with the new bald scalp glowing orange."},
+      {"id": "baryonyx", "look": "Tidefin", "model": "Tidefin", "kind": "Baryonyx", "act": "tidefin", "skill": "Dives", "text": "Goes under at every ford. Under water nothing can aim at it, and it comes up clean of tar and poison. Shoot it on dry road."},
+      {"id": "dilophosaurus", "look": "Mudcrest", "model": "Mudcrest", "kind": "Dilophosaurus", "act": "mudcrest", "skill": "Spits mud", "text": "Spits at the nearest tower. Covered in mud, the tower sees only half as far for some seconds. Its red crest is the warning."},
+      {"id": "halszkaraptor", "look": "Paddlefoot", "model": "Paddlefoot", "kind": "Halszkaraptor", "act": "paddle", "skill": "Takes the water", "text": "The river’s swarm. Half duck, half raptor: a flock leaves the road, swims along the river and comes ashore at a ford further on."},
+    ],
+    stay: "Parasaurolophus and Pachycephalosaurus stay on the river. So do Paddlefoots.",
+
+    boss: { id: 'spinosaurus', name: 'Old Sailjaw', kind: 'Spinosaurus', look: 'A river giant with a torn sail like a sunset, old scars on its side and weed hanging off it. A crocodile’s smile.',
+      skills: [['flood', 'Flood', 'It roars, and the river climbs over its banks for some seconds. Towers standing in the water stop until it falls. The bank tiles are the best places early on and the worst ones now.'], ['dive', 'Dive', 'At each ford it sinks until only the sail shows. Nothing can aim at it, everything on it is washed off, and it comes up at the next ford.']],
+      beat: 'Keep some towers away from the river, and put the strongest ones on the long dry stretch between two fords.',
+      sound: 'Deep gurgle, then a rush of water. The sail creaks like a boat.', pace: 'Slow on land, a little faster in water' },
+  },
+  {
+    id: 'highlands', name: 'The Red Highlands', bg: '#8f3a1e', ink: '#fff5e2', soft: '#a84c2b', hot: '#ffd35c',
+    line: 'Follow the river up to where it comes from. It shrinks to a creek between striped cliffs.',
+    from: 'The river goes on as a creek with the same reeds. Green meadow dries to gold, and the grey river cliffs turn red.',
+    next: 'Conifers, hot springs and the first snow on high ledges.',
+    ground: 'Golden grass on red earth, layered cliffs, umbrella trees, hot springs, a giant’s bones.',
+    mechanic: ['High ground', 'A few tiles are rock ledges. A tower there reaches further, but building on it costs more. A geyser on some levels blows on a steady count and throws back what walks past it.'],
+    act: 'ledge',
+    levels: ['Where the Grass Dries', 'Creek Bed', 'Red Steps', 'Geyser Road', 'Painted Cliffs', 'The Long Ledge', 'Bone Valley', 'Echo Canyon', 'First Frost', 'Thunder Mesa'],
+    dinos: [
+      {"id": "triceratops", "look": "Sunset", "model": "Sunset", "kind": "Triceratops", "from": "river", "text": "Lost its moss in the dry air. Brick red with a turquoise shield."},
+      {"id": "stegosaurus", "look": "Shieldbearer", "model": "Shieldbearer", "kind": "Stegosaurus", "from": "river", "text": "The same six plates, now painted like round shields."},
+      {"id": "baryonyx", "look": "Redfin", "model": "Redfin", "kind": "Baryonyx", "from": "river", "skill": "Dives", "text": "Followed the river up. The creek has fewer fords, so it hides less often, but it is still clean after each one."},
+      {"id": "dilophosaurus", "look": "Dustcrest", "model": "Dustcrest", "kind": "Dilophosaurus", "from": "river", "skill": "Spits mud", "text": "Sand-coloured with a turquoise crest. It spits red clay, and on high ground a blinded tower loses the most."},
+      {"id": "ankylosaurus", "look": "Redrock", "model": "Redrock", "kind": "Ankylosaurus", "act": "redrock", "skill": "Club", "text": "Stops beside a tower and hits it with its tail. The tower stops for some seconds. It goes for the nearest one, so a cheap tower can be the bait."},
+      {"id": "pteranodon", "look": "Sky porter", "kind": "Pteranodon", "act": "pteranodon", "skill": "Flies and carries", "text": "Cuts across a bend in the road, over tar and lava, and drops a small dino behind your first towers. Bring it down early and its load falls with it."},
+      {"id": "oryctodromeus", "look": "Digger", "model": "Digger", "kind": "Oryctodromeus", "act": "dig", "skill": "Tunnels", "text": "The highlands’ swarm. A family digs in before your strongest towers and comes up behind them. A ridge of loose earth shows where they are, and a heavy stone brings the tunnel down."},
+    ],
+    stay: "Baryonyx and Dilophosaurus stay, because the last ford freezes over. So do Diggers: the ground above is too hard.",
+
+    boss: { id: 'titan', name: 'Thunderfoot', kind: 'Long-neck', look: 'As old as the cliffs, with their stripes in its hide, and five slabs of cliff with trees on its back.',
+      skills: [['stomp', 'Stomp', 'It lifts a foot, waits a moment, and stamps. Every tower close by stops for about 2 seconds. A shadow under the foot shows how far it will reach.'], ['slabs', 'Walking cliff', 'Each time it has lost a fifth of its health, a slab falls off and lands on a grass tile. That tile is blocked by rubble, and can be cleared like a boulder.']],
+      beat: 'Spread out, so that one stomp never stops everything, and keep some money to clear rubble. Its back shows how much health is left.',
+      sound: 'Steps you hear before you see it. A low horn that echoes.', pace: 'The slowest of all' },
+  },
+  {
+    id: 'frost', name: 'The Frozen Pass', bg: '#d5e6f4', ink: '#14304a', soft: '#c0d7ea', hot: '#0b5fa5',
+    line: 'Higher still, the same red cliffs stand under snow, and the creek has frozen over.',
+    from: 'The same striped cliffs, conifers and hot springs. Red earth still shows through the snow, and more of it is covered with each level.',
+    next: 'The snow turns grey. It is not snow any more, it is ash.',
+    ground: 'Blue-white snow with bare red patches, ice on the stream, icicles along the banks, snowed-in huts.',
+    mechanic: ['Cold and campfires', 'Towers out in the cold throw slower. A campfire on a tile warms the towers next to it, and so do hot springs and lava. The road over ice makes dinos slide: they cannot stop, so what holds them works worse there.'],
+    levels: ['Snow Line', 'White Creek', 'Warm Springs', 'The Ice Bridge', 'Whistling Pines', 'Lost Camp', 'Avalanche Gap', 'Blue Cave', 'Grey Snow', 'Winterclaw’s Peak'],
+    dinos: [
+      {"id": "ankylosaurus", "look": "Icebreaker", "model": "Icebreaker", "kind": "Ankylosaurus", "from": "highlands", "skill": "Club", "text": "Snow on its armour and icicles between. A tower locked in ice that it hits goes free again, so sometimes it helps you."},
+      {"id": "triceratops", "look": "Woolly", "model": "Woolly", "kind": "Triceratops", "from": "highlands", "text": "Grew a brown winter coat, with snow lying on it."},
+      {"id": "stegosaurus", "look": "Icicle", "model": "Icicle", "kind": "Stegosaurus", "from": "highlands", "text": "Its plates froze into blades of ice. Still six hits."},
+      {"id": "pteranodon", "look": "Snowsail", "model": "Snowsail", "kind": "Pteranodon", "from": "highlands", "skill": "Flies and carries", "text": "Pale blue against the snow, and hard to see in a blizzard. It carries Puffballs now."},
+      {"id": "pachyrhinosaurus", "look": "Iceshield", "model": "Iceshield", "kind": "Pachyrhinosaurus", "act": "iceshield", "skill": "Bodyguard", "text": "Spears and harpoons meant for dinos beside it hit its shield instead. Stones, hornets and lava reach everyone anyway."},
+      {"id": "cryolophosaurus", "look": "Frostcrest", "model": "Frostcrest", "kind": "Cryolophosaurus", "act": "frostcrest", "skill": "Freezes", "text": "Breathes ice over a tower. The tower stands still until the ice melts. A fire next to it, or a few taps from you, breaks it sooner."},
+      {"id": "sinosauropteryx", "look": "Puffball", "model": "Puffball", "kind": "Sinosauropteryx", "act": "huddle", "skill": "Huddles", "text": "The pass’s swarm. When three or more are close, they press into one ball of feathers and each takes less harm. A stone scatters them."},
+    ],
+    stay: "Stegosaurus, Pteranodon and Frostcrest stay. Ice does not cross the volcano. Puffballs would burn.",
+
+    boss: { id: 'therizinosaurus', name: 'Winterclaw', kind: 'Therizinosaurus', look: 'A tall, shaggy bird-giant with a crown of icicles, a pale mask and three scythes of ice on each hand.',
+      skills: [['blizzard', 'Blizzard', 'It spreads its arms and snow blots out the pass. Every tower sees less than half as far, except those beside a fire.'], ['encase', 'Ice claws', 'It drags its claws through the ground, and spikes of ice run to the two nearest towers and lock them in.']],
+      beat: 'Build around fires. Two warm groups of towers are worth more than many cold ones.',
+      sound: 'Wind that rises, and claws on ice. No roar at all, which is worse.', pace: 'Slow, with long still moments' },
+  },
+  {
+    id: 'ash', name: 'The Ashlands', bg: '#2b1c1d', ink: '#ffeede', soft: '#402a29', hot: '#ff9440',
+    line: 'The far side of the pass is a volcano. Snow becomes falling ash, and the stream runs with lava.',
+    from: 'The pass’s own conifers, burnt black. The last snow lies next to the first lava, and the frozen stream melts into fire halfway across a level.',
+    next: 'Blue light, moss and mushrooms come up through cracks in the ground.',
+    ground: 'Grey-brown ash, black cliffs, columns of basalt, glowing cracks, burnt trunks, obsidian.',
+    mechanic: ['Eruptions', 'You are warned a wave ahead: the ground glows where lava will come. It covers part of the road, and dinos take another way until it cools. What cools is black rock, new ground to build on.'],
+    act: 'eruption',
+    levels: ['Black Snow', 'Burnt Pines', 'First Lava', 'Basalt Steps', 'Smoking Field', 'The Glass Road', 'Two Eruptions', 'Ember Night', 'The Crater’s Edge', 'Throne of the Tyrant'],
+    dinos: [
+      {"id": "ankylosaurus", "look": "Slagback", "model": "Slagback", "kind": "Ankylosaurus", "from": "frost", "skill": "Club", "text": "The ice melted and lava cooled on its back. Fire does not trouble it."},
+      {"id": "pachyrhinosaurus", "look": "Ashguard", "model": "Ashguard", "kind": "Pachyrhinosaurus", "from": "frost", "skill": "Bodyguard", "text": "Its ice shield is now glowing rock. It stands in front of Emberfans, which makes both of them worse."},
+      {"id": "triceratops", "look": "Bone tank", "model": "Bone tank", "kind": "Triceratops", "from": "frost", "text": "Purple hide under plates of bone. Its last world: from here others are tougher."},
+      {"id": "kentrosaurus", "look": "Powderback", "model": "Powderback", "kind": "Kentrosaurus", "act": "powderback", "skill": "Bursts", "text": "Blows up where it falls. Towers next to it stop for some seconds, and dinos next to it are hurt. So it matters where you bring it down."},
+      {"id": "dimetrodon", "look": "Emberfan", "model": "Emberfan", "kind": "Dimetrodon", "act": "emberfan", "skill": "Warms and heals", "text": "Heat from its sail heals dinos near it all the time. Lava heals it too. Pick it out first, with spears."},
+      {"id": "coelophysis", "look": "Ashpicker", "model": "Ashpicker", "kind": "Coelophysis", "act": "scavenge", "skill": "Scavenges", "text": "The ashlands’ swarm. It eats from dinos that fell on the road and grows bigger and tougher with each one. Defeat the small ones first, or keep the front of the herd clean."},
+    ],
+    stay: "Triceratops stays behind at last, and Ashpickers keep to the ash.",
+
+    boss: { id: 'tyrannosaurus', name: 'The Tyrant King', kind: 'Tyrannosaurus', look: 'Old and scarred, in a crust of cooled lava, with a crown of horns. One of them is broken.',
+      second: ['Molten', 'Below half health the crust falls off. Underneath it glows: less armor, and every step leaves fire on the road.'],
+      skills: [['roar', 'Terror roar', 'It turns and roars at one side of the road. Throwers in front of it duck and stop. Catapults and lava have nobody to scare.'], ['devour', 'Devours', 'Snaps up a dino of its own herd and gets health back. Fewer small dinos around it means less to eat.'], ['molten', 'Molten', 'Second half of the fight. Its burning tracks heal Emberfans and warn you how close it is.']],
+      beat: 'Clear the herd before it arrives, and mix towers with throwers and towers without.',
+      sound: 'Stone cracking, then a roar that shakes the picture.', pace: 'Steady. Stops to roar and to eat' },
+  },
+  {
+    id: 'hollow', name: 'The Hollow', bg: '#171b47', ink: '#eef2ff', soft: '#262b66', hot: '#7ff5e6',
+    line: 'Down in the crater it is always night. A forest grows there that makes its own light.',
+    from: 'Black basalt, burnt trunks and the last lava at the rim. Then the stream turns from fire to glowing water.',
+    next: 'Jungle palms and broad leaves grow here again. The journey ends where it began, only in the dark.',
+    ground: 'Violet road through blue moss, mushrooms as tall as trees, crystals, glowing ferns, fireflies.',
+    mechanic: ['Light', 'Towers see only what is lit. Each one has a small lamp of its own, and glowing mushrooms, crystals and fireflies light up more. Tap a sleeping mushroom to wake it for a wave.'],
+    levels: ['The Way Down', 'Last Embers', 'Glow Moss', 'Mushroom Hall', 'Firefly Bridge', 'Crystal Steps', 'The Quiet Road', 'Roots of the Jungle', 'No Moon', 'Nightwing’s Roost'],
+    dinos: [
+      {"id": "pachyrhinosaurus", "look": "Moonshield", "model": "Moonshield", "kind": "Pachyrhinosaurus", "from": "ash", "skill": "Bodyguard", "text": "Its shield gives off a soft light, so it is easy to see. What it guards is not."},
+      {"id": "ankylosaurus", "look": "Glowcap", "model": "Glowcap", "kind": "Ankylosaurus", "from": "ash", "skill": "Club", "text": "Mushrooms took root on its back. It brings a little light to your towers, and then it hits them."},
+      {"id": "kentrosaurus", "look": "Sporeback", "model": "Sporeback", "kind": "Kentrosaurus", "from": "ash", "skill": "Bursts", "text": "Full of glowing spores in place of powder. After the burst the place stays lit for a while."},
+      {"id": "dimetrodon", "look": "Moonfan", "model": "Moonfan", "kind": "Dimetrodon", "from": "ash", "skill": "Warms and heals", "text": "Its sail went from fire to violet. In the dark its glow shows you whom it is healing."},
+      {"id": "troodon", "look": "Magpie", "model": "Magpie", "kind": "Troodon", "act": "magpie", "skill": "Steals", "text": "Takes a little of your money each time it gets past a tower, and carries it in its bag. Defeat it and it all falls out again."},
+      {"id": "leaellynasaura", "look": "Will-o-wisp", "model": "Will-o-wisp", "kind": "Leaellynasaura", "act": "wisp", "skill": "Unseen", "text": "The Hollow’s swarm. You see only a faint shimmer until it walks into light, or something sticks to it. Tar and poison give it away."},
+    ],
+    stay: "The end of the road, for now.",
+
+    boss: { id: 'quetzalcoatlus', name: 'Nightwing', kind: 'Quetzalcoatlus', look: 'Wings wider than the road is long between two bends, spotted with stars, and a beak like a red spear.',
+      skills: [['wings', 'Takes wing', 'It leaps up and glides over a whole loop of the road. In the air only spears and harpoons reach it. A ring shows where it will land.'], ['dark', 'Puts out the lights', 'One beat of its wings and mushrooms, fireflies and lamps go dark. They come back one by one. Fire never goes out.']],
+      beat: 'Keep strong towers at both ends of the long loop, and something that burns near each group.',
+      sound: 'Silence, one wingbeat, and then a cry like a crane’s, much too low.', pace: 'Slow on foot, quick in the air' },
+  },
+];
+
+export const jungle = [
+  { id: 'triceratops', look: 'Classic', kind: 'Triceratops', on: true }, { id: 'stegosaurus', look: 'Ember', kind: 'Stegosaurus', on: true },
+  { id: 'parasaurolophus', look: 'Bugle', kind: 'Parasaurolophus', on: true }, { id: 'pachycephalosaurus', look: 'Brawler', kind: 'Pachycephalosaurus', on: true },
+  { id: 'raptor', look: 'Tiger', kind: 'Raptor' }, { id: 'compy', look: 'Sunny', kind: 'Compy' },
+];
+export const rule = 'The 3 or 4 hardest kinds of dino in a world move on to the next one. They keep their stats and their skill, and change their look to fit. All others stay behind, and new kinds take their place.';
+
+export const ideas = [
+  ['Taps that matter', 'You can break ice off a tower, wake a mushroom or grab dropped coins. It gives your hands something to do during a wave. Small helps, never needed to win.'],
+  ['The herd talks', 'Skills that answer each other: Ashguard protects an Emberfan, a Tyrant eats a Powderback and gets a stomach ache. Two or three such pairs, found by players, not explained.'],
+  ['Bait', 'Dinos that attack towers go for the nearest one. A cheap decoy totem could be a building of its own.'],
+  ['A look back', 'Each world’s last level shows the next world on the horizon, and each first level the one before. No loading screen could say it better.'],
+['A traveller’s welcome', 'The first level of a world has only the travellers in their new looks, so a player meets one change at a time. The new kinds come from level 2 or 3 on.'],
+];
+export const settled = [
+  'The plan for the river had Thunderfoot as its boss. It moves to the highlands, because its cliff back belongs there, and the river gets Old Sailjaw.',
+  'The plan for the highlands had the Tyrant King and Shieldback. The Tyrant King moves to the Ashlands. Shieldback is dropped, and its place is taken by the ordinary Redrock.',
+  'The Tyrant King’s old skill made other dinos faster. The Brood Mother does that already, so his roar scares your throwers instead.',
+  'The Tyrant King has a third skill, Molten. Decision 7 says two per boss, so either devouring or Molten may have to go.',
+  'Compys and raptors stay in the jungle, as the easiest there. Their looks drawn for the new worlds, such as Snow ghost and Cinder, are not used. Each world has its own small dino in their place.',
+  'Which dinos are hardest is a judgement until there are numbers: health and armor in the jungle, and how much trouble the skill makes after that. Simulated games may change who moves on.',
+  'Dino stats stay the same everywhere, as decision 6 says. A new look on a traveller changes nothing about how it fights.',
+  'The Pachycephalosaurus has a bald scalp in place of the painted dome. The jungle’s own one changes too, in a pull request of its own.',
+  'Parasaurolophus and Pachycephalosaurus are the only two outside the jungle whose skill is about speed, and only on the river. None of the 14 new kinds has a speed skill.',
+  'Rules kept: a boss comes only in the last wave of the last level, costs 10 lives, is slowed half as much by tar, and cannot be held or thrown back.',
+];
+
+/** The films, and what each may give away. The story itself is in docs/plans/story.md. */
+export const films = [
+  { id: 'jungle', name: 'The Jungle', eyes: 'A villager, then a raptor', know: 'The dinos are the enemy.', hint: 'For a blink, all their eyes shine violet.', text: 'You ride a friend home. Everything stops, and it does not know you any more. This one also greets visitors of the website.' },
+  { id: 'river', name: 'The Great River', eyes: 'A Baryonyx, then a child', know: 'They are hunting us.', hint: 'All of them look up the stream at once. Next to them hangs an old mask.', text: 'The village has packed its huts and wades through the water. The dinos came too.' },
+  { id: 'highlands', name: 'The Red Highlands', eyes: 'A Pteranodon, then a villager', know: 'They are up to something.', hint: 'Something stands on the far rock, until a bird flies past.', text: 'With the flock over the walking village, and then down in the dust with them.' },
+  { id: 'frost', name: 'The Frozen Pass', eyes: 'A villager with a torch', know: 'It is not the dinos.', hint: 'A tall shape in the snow, with its arms raised.', text: 'The tracks lead to small dinos at a fire, who only want to be warm. Then something calls them.' },
+  { id: 'ash', name: 'The Ashlands', eyes: 'The one in the mask', know: 'Someone makes them do it.', hint: 'The mask cracks, and behind it is a golden memory.', text: 'The first morning again, from the other side.' },
+  { id: 'hollow', name: 'The Hollow', eyes: 'A villager, then him', know: 'He was one of us.', hint: 'A man is asleep inside the shell.', text: 'Our village, built again out of bones. Who he was, and why he left.' },
+  { id: 'ending', name: 'The end', eyes: 'Him', know: 'It was never him.', hint: '', text: 'The mask breaks around you and the colours come back. An old friend is waiting.' },
+];

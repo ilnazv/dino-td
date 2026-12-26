@@ -9,7 +9,7 @@ import { triceratopsLooks } from './triceratops';
 
 export { placeholderDino };
 
-const looks: ReadonlyMap<string, DinoLooks> = new Map([
+export const looks: Map<string, DinoLooks> = new Map<string, DinoLooks>([
   ['compy', compyLooks],
   ['raptor', raptorLooks],
   ['triceratops', triceratopsLooks],

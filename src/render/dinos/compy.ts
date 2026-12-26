@@ -4,7 +4,7 @@ import { v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
 import { hop, nosyWaddle, scurry } from './walks';
 
-const shape: Shape = {
+export const compyShape: Shape = {
   headScale: 1.1,
   body: [
     [-0.25, 0.49, 0.07, 0.07],
@@ -51,7 +51,7 @@ const shape: Shape = {
 /** Sunny: yellow, with tiger stripes. */
 const sunny = () =>
   theropod(
-    shape,
+    compyShape,
     {
       back: 0xe39b24,
       side: 0xf4c93c,
@@ -90,7 +90,7 @@ const sunny = () =>
 /** Jungle chick: fluffy white and teal feathers, little wings and an orange beak. */
 const jungleChick = () =>
   theropod(
-    { ...shape, teeth: 0, arm: { ...shape.arm, size: 0.7 } },
+    { ...compyShape, teeth: 0, arm: { ...compyShape.arm, size: 0.7 } },
     {
       back: 0xf6e7c4,
       side: 0xfff4d8,
@@ -188,9 +188,9 @@ const jungleChick = () =>
 const gecko = () =>
   theropod(
     {
-      ...shape,
+      ...compyShape,
       eye: { at: [0.36, 1.03, 0.092], radius: 0.066 },
-      neck: shape.neck.map(([x, y, h, w]) => [x, y, h * 0.92, w * 0.92] as const),
+      neck: compyShape.neck.map(([x, y, h, w]) => [x, y, h * 0.92, w * 0.92] as const),
     },
     {
       back: 0x1f8fa0,
@@ -263,8 +263,8 @@ const gecko = () =>
 const bandit = () =>
   theropod(
     {
-      ...shape,
-      skull: shape.skull.map(
+      ...compyShape,
+      skull: compyShape.skull.map(
         ([x, y, h, w], i) => [x, y, h * (i < 3 ? 1.05 : 1), w * 1.06] as const,
       ),
       tail: [
