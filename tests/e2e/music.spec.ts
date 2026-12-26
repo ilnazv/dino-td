@@ -69,6 +69,7 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
   await startGame(page);
   const played = () => page.evaluate(() => window.effects.splice(0).map((s) => s.toFixed(2)));
   await expect.poll(() => page.evaluate(() => window.heard[0]?.context.state)).toBe('running');
+  await page.waitForFunction(() => window.effectsReady);
 
   await page.keyboard.press('1');
   await page.locator('#game').click({ position: GRASS });

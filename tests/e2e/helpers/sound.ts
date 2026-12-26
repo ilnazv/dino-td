@@ -4,6 +4,8 @@ declare global {
   interface Window {
     /** What goes to the speakers: first the music, then the effects, each with a meter. */
     heard: { context: AudioContext; meter: AnalyserNode }[];
+    /** Whether the effects have been made, all at once. What happens before that is not heard. */
+    effectsReady: boolean;
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
     /** The loops of towers started so far. */
@@ -19,6 +21,7 @@ export async function listen(page: Page): Promise<void> {
     window.heard = [];
     window.layers = [];
     window.effects = [];
+    window.effectsReady = false;
     window.loops = [];
     const connect = AudioNode.prototype.connect as (to: AudioNode) => AudioNode;
     const volumes = new Map<AudioNode, AudioParam>();
@@ -32,6 +35,11 @@ export async function listen(page: Page): Promise<void> {
       if (to instanceof GainNode) volumes.set(this, to.gain);
       return connect.call(this, to);
     } as typeof AudioNode.prototype.connect;
+    const { copyToChannel } = AudioBuffer.prototype;
+    AudioBuffer.prototype.copyToChannel = function (...sound) {
+      if (this.duration < 2) window.effectsReady = true;
+      copyToChannel.apply(this, sound);
+    };
     const { start } = AudioBufferSourceNode.prototype;
     AudioBufferSourceNode.prototype.start = function (when = 0) {
       const volume = volumes.get(this);
