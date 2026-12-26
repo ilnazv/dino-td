@@ -22,17 +22,15 @@ These can be seen in the Playground. No level uses them yet.
 
 ## On prototype branches
 
-"Not committed" means that the files are only in that worktree, so do not delete it.
-
-| For                           | Variants                                                          | Where                                                                            |
-| ----------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Brood Mother, looks           | Matriarch, Scythe, Marsh hag                                      | `prototype/boss-looks`, `src/render/dinos/broodMother.ts`, `/boss.html`          |
-| Brood Mother, sounds          | Tyrant, Crocodile, Crypt                                          | `prototype/boss-looks`, `src/audio/broodMotherCalls.ts`, `/boss.html`            |
-| Pachycephalosaurus, voices    | Bull, Gravel                                                      | `prototype/new-dinos`, `src/audio/newDinoCalls.ts`, `/new-dinos.html`            |
-| Parasaurolophus, voices       | Abyss, Torn brass                                                 | The same                                                                         |
-| Stegosaurus, voices           | Stone slab, Bone clash                                            | The same                                                                         |
-| World around the map          | River valley, Red highlands                                       | `prototype/outside-looks`, `/?look=b` and `/?look=c`                             |
-| Ground, road and edges        | See "Turned down" in [level-look.md](plans/level-look.md)         | `prototype/level-look`, `prototype/`                                             |
-| Map of levels                 | Volcano island, Painted hide, Small levels                        | Worktree `map-looks`, `src/maps/`, `/maps.html`, not committed                   |
-| Towers, moves and projectiles | The options not in bold in [tower-looks.md](plans/tower-looks.md) | Worktree `tower-looks`, `src/prototype/`, `/towers.html`, not committed          |
-| Upgrade picker                | A panel at the side, a ring around the tower                      | Worktree `upgrade-looks`, `src/prototype/picker/`, `/picker.html`, not committed |
+| For                           | Variants                                                          | Where                                                                   |
+| ----------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Brood Mother, looks           | Matriarch, Scythe, Marsh hag                                      | `prototype/boss-looks`, `src/render/dinos/broodMother.ts`, `/boss.html` |
+| Brood Mother, sounds          | Tyrant, Crocodile, Crypt                                          | `prototype/boss-looks`, `src/audio/broodMotherCalls.ts`, `/boss.html`   |
+| Pachycephalosaurus, voices    | Bull, Gravel                                                      | `prototype/new-dinos`, `src/audio/newDinoCalls.ts`, `/new-dinos.html`   |
+| Parasaurolophus, voices       | Abyss, Torn brass                                                 | The same                                                                |
+| Stegosaurus, voices           | Stone slab, Bone clash                                            | The same                                                                |
+| World around the map          | River valley, Red highlands                                       | `prototype/outside-looks`, `/?look=b` and `/?look=c`                    |
+| Ground, road and edges        | See "Turned down" in [level-look.md](plans/level-look.md)         | `prototype/level-look`, `prototype/`                                    |
+| Map of levels                 | Volcano island, Painted hide, Small levels                        | `prototype/map-looks`, `src/maps/`, `/maps.html`                        |
+| Towers, moves and projectiles | The options not in bold in [tower-looks.md](plans/tower-looks.md) | `prototype/tower-looks`, `src/prototype/`, `/towers.html`               |
+| Upgrade picker                | A panel at the side, a ring around the tower                      | `prototype/tower-upgrades`, `src/prototype/picker/`, `/picker.html`     |
