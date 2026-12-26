@@ -273,7 +273,7 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 | Horseshoe  | 12.8             | Stone rain: 12.8           | Lava: 12.8        |
 | Switchback | 11.5             | Deep tar: 11.8             | Hornets: 11.7     |
 | Stampede   | 6.9              | Harpoons: 8.6              | Lava: 7.1         |
-| Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.8     |
+| Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.7     |
 | Crossing   | 6.2              | Giant boulders: 7.7        | Poison frogs: 8.7 |
 | Spiral     | 6.7              | Witch's brew: 13.1         | Poison frogs: 8.4 |
 

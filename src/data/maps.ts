@@ -153,8 +153,6 @@ export const waterhole: MapDef = {
     at(pond, 7, 3),
     at(pond, 2, 3),
     at(pond, 10, 3),
-    at(rocks, 11, 6),
-    at(log, 0, 6),
     at(boulder, 3, 6),
     at(stump, 10, 6),
     at(plant, 6, 1),
@@ -162,7 +160,6 @@ export const waterhole: MapDef = {
     at(snapper, 5, 3),
     at(bush, 1, 0),
     at(nest, 12, 0),
-    at(mound, 1, 8),
   ],
 };
 

@@ -50,9 +50,8 @@ Where they stand:
   (12,4), giant leaf plant (13,5), old nest (6,8), snapping plant (12,1)
 - **Stampede** (19 of 106): mossy rocks (11,0), standing stones (5,5), dino skeleton (2,4), fallen log (11,6), boulders
   (5,3) and (15,5), termite mounds (1,0) and (14,2), tree stump (10,3), berry bush (8,0), old nest (16,2)
-- **Waterhole** (30 of 116): ponds (5,5), (7,3), (2,3) and (10,3), mossy rocks (11,6), fallen log (0,6), boulder (3,6),
-  tree stump (10,6), giant leaf plants (6,1) and (6,8), snapping plant (5,3), berry bush (1,0), old nest (12,0), termite
-  mound (1,8)
+- **Waterhole** (23 of 116): ponds (5,5), (7,3), (2,3) and (10,3), boulder (3,6), tree stump (10,6), giant leaf plants
+  (6,1) and (6,8), snapping plant (5,3), berry bush (1,0), old nest (12,0)
 - **Crossing** (27 of 150): pond (10,6), standing stones (1,8), mossy rocks (11,0), fallen logs (5,9) and
   (10,12), dino skeleton (1,1), snapping plants (6,2) and (13,8), giant leaf plant (7,6), boulder (5,5), tree
   stump (9,9), termite mound (13,3), old nest (6,12), berry bushes (10,3) and (2,6)
