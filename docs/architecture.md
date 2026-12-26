@@ -175,7 +175,8 @@ leaving it shuts them down, so nothing of the old game is kept.
 
 `levels` in `src/data/levels.ts` lists every level in playing order. `src/data/regions.ts` puts them on a map: a
 `RegionDef` has a theme and a place for each level, with the bends of the road that leads to it, in tiles from the
-middle of the screen. A new level needs a place there, or a test fails.
+middle of the screen. The jungle's road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
+its place by itself and the others move along. An eleventh would need another spot, or a test fails.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
 place. The view tells where the places are on the page whenever the window changes. Both get a `PlaceState` for each

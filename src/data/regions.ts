@@ -1,27 +1,45 @@
-import type { RegionDef, Vec2 } from '../sim/types';
+import type { LevelDef, PlaceDef, RegionDef, Vec2 } from '../sim/types';
 import { levels } from './levels';
 
 const spot = (x: number, y: number): Vec2 => ({ x, y });
 
-/** Where the levels are, in playing order, and the bends of the road that leads to each of them. */
-const places: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = [
-  {
-    at: spot(-5.4, -2.9),
-    via: [spot(-7.8, -2.3)],
-  },
-  { at: spot(-3.6, 1.7), via: [spot(-3.2, -2.7), spot(-2.9, -0.9), spot(-5.2, 0.2)] },
-  { at: spot(0.5, -1.9), via: [spot(-1.4, 1.8), spot(-0.9, 0.4), spot(-1.6, -1.1)] },
-  { at: spot(3.6, 1.9), via: [spot(2.5, -2.4), spot(3.4, -1.1), spot(2, 0.3)] },
-  { at: spot(7.2, -1.5), via: [spot(5.8, 1.8), spot(6.3, 0.6), spot(5.2, -0.6)] },
+/** The spots for levels along the road, and the bends of the road that leads to each of them. */
+const spots: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = [
+  // From the village to the right,
+  { at: spot(-4.5, -5.6), via: [spot(-7.6, -5.9)] },
+  { at: spot(0.6, -5.2), via: [spot(-2, -5.8)] },
+  { at: spot(5.7, -5.6), via: [spot(3.2, -5.1)] },
+  // back to the left,
+  { at: spot(7.9, -1.4), via: [spot(8.7, -5.5), spot(10.9, -4.2), spot(10.6, -2.2)] },
+  { at: spot(2.8, -1.8), via: [spot(5.4, -1.2)] },
+  { at: spot(-2.4, -1.4), via: [spot(0.2, -1.9)] },
+  { at: spot(-7.6, -1.6), via: [spot(-5, -1.1)] },
+  // and to the right again.
+  { at: spot(-6.6, 2.6), via: [spot(-10.3, -1.2), spot(-11.2, 0.6), spot(-9.6, 2.4)] },
+  { at: spot(-0.6, 2.2), via: [spot(-3.6, 2.8)] },
+  { at: spot(5.6, 2.5), via: [spot(2.4, 1.9)] },
 ];
+/** How many levels fit on the road. */
+export const MOST_PLACES = spots.length;
+
+/** Spreads levels over the whole road, from the first spot to the last. The road goes past the spots between them. */
+export function placesFor(all: readonly LevelDef[]): readonly PlaceDef[] {
+  let reached = 0;
+  return all.flatMap((level, i) => {
+    const end = all.length > 1 ? Math.round((i * (spots.length - 1)) / (all.length - 1)) : 0;
+    const passed = spots.slice(reached, end + 1);
+    reached = end + 1;
+    const last = passed.at(-1);
+    if (!last) return [];
+    const via = passed.flatMap((each) => (each === last ? each.via : [...each.via, each.at]));
+    return [{ level, at: last.at, via }];
+  });
+}
 
 /** The jungle, whose road leads through every level there is. */
 export const jungle: RegionDef = {
   id: 'jungle',
   theme: 'jungle',
-  home: spot(-8.7, -0.5),
-  places: levels.flatMap((level, i) => {
-    const place = places[i];
-    return place ? [{ level, ...place }] : [];
-  }),
+  home: spot(-9.6, -4.6),
+  places: placesFor(levels),
 };
