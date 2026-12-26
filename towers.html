@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="jungle">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose the towers</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/prototype/page.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <header>
+      <fieldset class="row" id="towers" aria-label="Tower"></fieldset>
+      <fieldset class="row" id="view" aria-label="View"></fieldset>
+    </header>
+    <main id="options"></main>
+    <footer>
+      <p id="summary" role="status"></p>
+      <a id="play" href="/">Play with these</a>
+    </footer>
+    <script type="module" src="/src/prototype/page.ts"></script>
+  </body>
+</html>

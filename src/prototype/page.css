@@ -1,0 +1,129 @@
+html,
+body {
+  height: auto;
+  overflow: visible;
+  background: #1c2620;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+header,
+footer {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #26332b;
+}
+
+header {
+  top: 0;
+}
+
+footer {
+  bottom: 0;
+}
+
+footer p {
+  margin: 0;
+}
+
+footer b {
+  color: var(--title);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[aria-pressed="true"] {
+  outline: 3px solid var(--title);
+}
+
+main {
+  position: relative;
+  padding: 4px 20px 24px;
+}
+
+h2 {
+  margin: 18px 0 8px;
+  font-size: 20px;
+  color: var(--title);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  /* The window shows the drawing behind it, so the frame is drawn around it. */
+  overflow: hidden;
+}
+
+.card[aria-pressed="true"] {
+  outline: 4px solid var(--title);
+}
+
+.window {
+  height: 290px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.shot .window {
+  height: 330px;
+}
+
+.about {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 14px;
+  background: #26332b;
+}
+
+.about p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  color: #cfd6c8;
+}
+
+#play {
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--button-face);
+  box-shadow: 0 3px 0 var(--button-edge);
+  color: var(--button-text);
+  text-decoration: none;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+h2 small {
+  font-size: 14px;
+  font-weight: normal;
+  color: #cfd6c8;
+}
