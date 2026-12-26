@@ -7,7 +7,9 @@ import type { Leg } from '../../src/render/dinos/look';
 
 const STEP = 0.005;
 /** Every look of those in the data, and of one that has none. */
-const all = [...enemies.map(({ id }) => id), 'unicorn'].flatMap((id) =>
+/** Not in the game yet. */
+const coming = ['pachycephalosaurus', 'parasaurolophus', 'stegosaurus'];
+const all = [...enemies.map(({ id }) => id), ...coming, 'unicorn'].flatMap((id) =>
   dinoLooks(id).map(({ name }) => ({ id, name })),
 );
 

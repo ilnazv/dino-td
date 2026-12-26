@@ -14,7 +14,7 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   render2d: ['render2d', 'sim', 'render'],
   input: ['input'],
   ui: ['ui', 'sim'],
-  playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
+  playground: ['playground', 'audio', 'sim', 'data', 'render', 'input', 'ui', 'three'],
   'progress.ts': ['sim'],
   'main.ts': ['progress', 'sim', 'data', 'render', 'render2d', 'input', 'ui', 'sound'],
 };

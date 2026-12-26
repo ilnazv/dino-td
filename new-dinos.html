@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="jungle">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose the new dinos</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/playground/newDinos.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="New dinos"></canvas>
+    <div id="labels"></div>
+    <header class="panel">
+      <fieldset class="row" id="kinds" aria-label="Dino"></fieldset>
+      <fieldset class="row" id="actions" aria-label="Action"></fieldset>
+      <span>Drag: rotate · Wheel: zoom</span>
+      <button type="button" id="game-camera">Game camera</button>
+    </header>
+    <footer class="panel" id="sounds" hidden></footer>
+    <script type="module" src="/src/playground/newDinos.ts"></script>
+  </body>
+</html>

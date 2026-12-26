@@ -95,9 +95,9 @@ export class DinoModel {
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
 
-  /** `look` is the name of one of its looks. */
-  constructor(id: string, look?: string) {
-    this.look = dinoLook(id, look);
+  /** `look` is one of its looks, or the name of one. */
+  constructor(id: string, look?: string | DinoLook) {
+    this.look = typeof look === 'object' ? look : dinoLook(id, look);
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
     this.size = { halfWidth: this.look.halfWidth, middle: build.middle };

@@ -117,6 +117,52 @@ and other numbers are in [game-design.md](game-design.md).
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 
+## Next: three new dinos
+
+What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
+
+### N1. Headbanger: look and voice
+
+- [ ] The Playground shows a Pachycephalosaurus as Brawler, with Ivory and Bullseye as its other looks. It walks, is hit
+      and goes down in three ways.
+- [ ] It has two last calls of its own, rough and hoarse. No level has it yet.
+
+### N2. Headbanger: charge
+
+- [ ] The first hit that harms it makes it lower its head and run twice as fast for 2 seconds, once in its life.
+- [ ] Tar slows a charge, and poison, lava and hornets do not start one.
+- [ ] A charge is heard. The announcement of a wave says what this dino does.
+- [ ] It comes from Horseshoe on, and every level can still be won with a mix and not with one kind of tower.
+
+### N3. Trumpeter: look and voice
+
+- [ ] The Playground shows a Parasaurolophus as Bugle, with Sailback and Herald as its other looks, and with last calls of
+      its own.
+
+### N4. Trumpeter: honk
+
+- [ ] Every 5 seconds it stops and honks, and rings of sound spread from it. Dinos within 2 tiles walk 40% faster for 2
+      seconds.
+- [ ] Several honks do not add up, and one that is held does not honk.
+- [ ] It comes from Switchback on, and every level can still be won with a mix and not with one kind of tower.
+
+### N5. Shield wall: look and voice
+
+- [ ] The Playground shows a Stegosaurus as Ember, with Shieldbearer and Crystal as its other looks, and with last calls of
+      its own.
+
+### N6. Shield wall: plates
+
+- [ ] Each of its first six hits does no harm and knocks off one plate, which flies away with the sound of iron.
+- [ ] Lava, hornets and poison that spreads harm it through its plates.
+- [ ] Towers do not leave it alone because of spears that its plates will block.
+- [ ] It comes from Crossing on, and every level can still be won with a mix and not with one kind of tower.
+
+### N7. Balance with the new dinos
+
+- [ ] All four players are as close to their targets on all five levels as before the new dinos, or closer.
+- [ ] A person has played Horseshoe, Switchback and Crossing and agreed that each new dino is a problem of its own.
+
 ## Next: first playable version
 
 ### 7. Balance the ten waves

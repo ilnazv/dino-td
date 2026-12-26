@@ -236,3 +236,115 @@ export const angryStomp: Walk = {
     };
   },
 };
+
+/** Marches with its dome held out in front, nodding at every step as if to knock on a door. */
+export const ramMarch = twoLegs({ reach: 0.2, planted: 0.46, lift: 0.13 }, (m) => ({
+  y: -0.02 - 0.022 * wave(2 * m),
+  pitch: -0.1 + 0.03 * late(2 * m),
+  roll: 0.08 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.24 + 0.1 * wave(2 * m - 0.1),
+  head: 0.06 - 0.16 * wave(2 * m - 0.2),
+  jaw: 0.25 * burst(m / 4 - 0.5),
+  arms: [-0.3 + 0.35 * wave(m), -0.3 - 0.35 * wave(m)],
+  tail: (i) => [0.14 * late(m - i * 0.12), 0.1 + 0.05 * wave(2 * m - i * 0.1)],
+}));
+
+/** Struts with a rolling chest, and throws its head at whoever looks at it. */
+export const pickAFight = twoLegs({ reach: 0.19, planted: 0.5, lift: 0.19 }, (m) => {
+  const butt = burst(m / 3 - 0.2, 10);
+  return {
+    x: 0.05 * butt,
+    y: -0.01 - 0.026 * wave(2 * m),
+    pitch: 0.1 - 0.2 * butt,
+    roll: 0.16 * wave(m),
+    yaw: 0.16 * late(m),
+    neck: 0.02 - 0.45 * butt,
+    neckYaw: 0.25 * glance(m / 6) * (1 - butt),
+    head: -0.08 - 0.45 * butt,
+    headRoll: 0.12 * wave(m),
+    jaw: 0.35 * burst(m / 3 - 0.5, 6),
+    arms: [0.5 * wave(m) - 0.3, -0.5 * wave(m) - 0.3],
+    tail: (i) => [0.22 * late(m - i * 0.15), 0.08],
+  };
+});
+
+/** Head down and tail out: nothing will stop it now. */
+export const headlong = twoLegs({ reach: 0.27, planted: 0.32, lift: 0.18 }, (m) => ({
+  y: -0.05 - 0.03 * wave(2 * m),
+  pitch: -0.24 + 0.04 * late(2 * m),
+  roll: 0.05 * wave(m),
+  neck: -0.42 + 0.05 * wave(2 * m),
+  head: -0.38 + 0.05 * late(2 * m),
+  arms: [-1 + 0.2 * wave(m), -1 - 0.2 * wave(m)],
+  tail: (i) => [0.06 * late(m - i * 0.1), 0.16 + 0.05 * wave(2 * m - i * 0.1)],
+}));
+
+/** Long calm steps, with a head that glides along and a heavy tail that swings behind. */
+export const stately = twoLegs({ reach: 0.25, planted: 0.52, lift: 0.13 }, (m) => ({
+  y: -0.02 - 0.02 * wave(2 * m),
+  pitch: 0.02 * late(2 * m),
+  roll: 0.06 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.04 + 0.1 * wave(2 * m + 0.1),
+  neckYaw: 0.14 * late(m / 5) - 0.05 * late(m),
+  head: 0.02 - 0.09 * wave(2 * m + 0.1),
+  headYaw: 0.16 * late(m / 5 - 0.04),
+  jaw: 0.25 * burst(m / 5 - 0.5, 12),
+  arms: [0.35 * wave(m), -0.35 * wave(m)],
+  tail: (i) => [0.17 * late(m - i * 0.13), 0.04 * wave(2 * m - i * 0.1)],
+}));
+
+/** Prances like a horse in a parade: high knees, a high head and a proud bounce. */
+export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) => ({
+  y: 0.01 - 0.035 * wave(2 * m),
+  pitch: 0.1 + 0.04 * late(2 * m),
+  roll: 0.07 * wave(m),
+  neck: 0.1 - 0.1 * wave(2 * m - 0.1),
+  head: -0.14 + 0.14 * wave(2 * m - 0.15),
+  headRoll: 0.1 * late(m),
+  jaw: 0.35 * burst(m / 2 - 0.5, 6),
+  arms: [-0.7 + 0.4 * wave(m), -0.7 - 0.4 * wave(m)],
+  tail: (i) => [0.14 * late(m - i * 0.14), 0.12 + 0.09 * wave(2 * m - 0.1 - i * 0.12)],
+}));
+
+/** Ambles with its nose near the ground, swinging the spikes on its tail from side to side. */
+export const lowAmble: Walk = {
+  reach: 0.13,
+  planted: 0.64,
+  lift: 0.09,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.016 * wave(2 * c - 0.3),
+    roll: 0.085 * wave(c - 0.3),
+    yaw: 0.05 * late(c),
+    pitch: 0.018 * wave(2 * c),
+    neck: -0.02 + 0.07 * late(c / 3),
+    neckYaw: 0.22 * late(c / 2 - 0.1),
+    head: 0.04 * wave(2 * c),
+    headYaw: 0.12 * late(c / 2 - 0.15),
+    jaw: 0.25 * burst(c / 3 - 0.5, 6) * (0.6 + 0.4 * wave(4 * c)),
+    tail: (i) => [0.36 * late(c - i * 0.16), 0.08 + 0.03 * wave(2 * c)],
+  }),
+};
+
+/** Stamps along with its tail raised, and whips it around every other step. */
+export const tailWhip: Walk = {
+  reach: 0.13,
+  planted: 0.56,
+  lift: 0.15,
+  lands: [0, 0.2, 0.5, 0.7],
+  pose: (c) => {
+    const whip = tanh(3 * late(c / 2));
+    return {
+      y: 0.035 * Math.abs(late(c - 0.02)) ** 0.6 - 0.035,
+      roll: 0.1 * late(c - 0.05),
+      yaw: -0.09 * whip,
+      pitch: -0.02 + 0.03 * late(2 * c),
+      neck: 0.06 + 0.06 * wave(2 * c),
+      neckYaw: 0.24 * whip,
+      jaw: 0.4 * burst(c / 2 - 0.6, 4),
+      tail: (i) => [0.42 * tanh(3 * late(c / 2 - i * 0.05)), 0.2 + 0.05 * wave(2 * c)],
+    };
+  },
+};
