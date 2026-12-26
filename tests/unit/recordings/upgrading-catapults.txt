@@ -6,45 +6,44 @@ step 6: build tar at 3,3: done
 step 7: build spear at 8,5: done
 step 8: build spear at 7,5: done
 step 10: upgrade to stoneNet at 6,4: done
-step 331: wave 1 ended, lives 20, money 55
-step 600: fingerprint cd59b3fc
+step 331: wave 1 ended, lives 20, money 60
+step 600: fingerprint 18de3492
 step 980: upgrade to stoneNet at 6,4: ignored
 step 990: upgrade to stoneNet at 3,4: ignored
-step 1004: wave 2 ended, lives 20, money 113
-step 1200: fingerprint 02b82a77
-step 1408: wave 3 ended, lives 20, money 176
+step 1004: wave 2 ended, lives 20, money 123
+step 1200: fingerprint 846a06e4
+step 1408: wave 3 ended, lives 20, money 191
 step 1700: build catapult at 7,4: done
-step 1800: fingerprint ec82a53a
-step 2097: wave 4 ended, lives 20, money 210
-step 2400: fingerprint 6aaac020
-step 2750: wave 5 ended, lives 20, money 292
+step 1800: fingerprint 6ddc4d35
+step 2097: wave 4 ended, lives 20, money 230
+step 2400: fingerprint e2c26865
+step 2750: wave 5 ended, lives 20, money 317
 step 2800: upgrade to bigBoulder at 6,4: ignored
 step 2800: build spear at 8,4: done
-step 3000: fingerprint 3a1c7df8
-step 3600: fingerprint e8291daa
-step 4200: fingerprint 13ea785c
-step 4413: wave 6 ended, lives 17, money 352
-step 4800: fingerprint 2177fbe9
+step 3000: fingerprint 34009055
+step 3600: fingerprint 52b441a0
+step 4200: fingerprint c7f4e680
+step 4413: wave 6 ended, lives 17, money 382
+step 4800: fingerprint e2548c09
 step 4900: upgrade to bigBoulder at 7,4: done
 step 4950: build spear at 10,4: done
-step 5400: fingerprint 41916e99
+step 5400: fingerprint 4585ecf1
 step 5500: sell at 6,4: done
 step 5550: build catapult at 6,4: done
 step 5600: build catapult at 6,5: done
-step 5610: wave 7 ended, lives 17, money 319
-step 6000: fingerprint ebe3e945
-step 6600: fingerprint 71003611
+step 5610: wave 7 ended, lives 17, money 354
+step 6000: fingerprint 1e8abc95
+step 6600: fingerprint c313f331
+step 6768: wave 8 ended, lives 17, money 485
 step 6800: upgrade to stoneNet at 6,4: done
-step 6905: wave 8 ended, lives 17, money 392
 step 7000: build tar at 10,5: done
-step 7200: fingerprint 56b7b294
-step 7800: fingerprint ebc0061b
-step 8400: fingerprint 43177b4b
-step 8541: wave 9 ended, lives 17, money 474
-step 9000: fingerprint b05953b6
-step 9600: fingerprint 75fefa50
-step 10200: fingerprint 690d5ff6
-step 10499: wave 10 ended, lives 17, money 539
-result: won, wave 10, lives 17, money 539
-steps: 10499
-fingerprint: 5c4e9d55
+step 7200: fingerprint 7a74f25d
+step 7800: fingerprint 130102b2
+step 8118: wave 9 ended, lives 17, money 508
+step 8400: fingerprint d8a3446c
+step 9000: fingerprint fc402e7b
+step 9600: fingerprint ba60106e
+step 9784: wave 10 ended, lives 17, money 566
+result: won, wave 10, lives 17, money 566
+steps: 9784
+fingerprint: 67c1be9f

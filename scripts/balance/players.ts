@@ -1,7 +1,9 @@
+import { formsOf } from '../../src/sim/forms';
 import { createRng, type Rng } from '../../src/sim/rng';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { towerStats } from '../../src/sim/stats';
 import type { EnemyDef, LevelDef, TowerDef, WaveDef } from '../../src/sim/types';
+import { taughtUpgrade } from '../../src/sim/unlocks';
 import {
   applyCommand,
   createWorld,
@@ -84,9 +86,7 @@ const experienced: Habits = {
   stopsEarly: 0,
   clears: 1,
   objectShare: 0.85,
-  choose: (world, { rng }) =>
-    bestFor(world, [...world.level.towers, ...nextUpgrades(world)], waveAtHand(world)) ??
-    pick(rng, world.level.towers),
+  choose: (world, mind) => towerToLearnWith(world) ?? bestAtHand(world, mind),
 };
 
 const habits: Record<PlayerName, Habits> = {
@@ -94,8 +94,24 @@ const habits: Record<PlayerName, Habits> = {
   casual,
   experienced,
   // Between waves the expert tries things out instead, see `planAhead`.
-  expert: { ...experienced, tileShare: 1, objectShare: 1 },
+  expert: { ...experienced, tileShare: 1, objectShare: 1, choose: bestAtHand },
 };
+
+/** Whatever helps most in the coming wave. */
+function bestAtHand(world: World, { rng }: Mind): TowerDef {
+  const { towers } = world.level;
+  const all = [...towers, ...nextUpgrades(world)];
+  return bestFor(world, all, waveAtHand(world)) ?? pick(rng, towers);
+}
+
+/** Follows the hint of a level: the tower whose branch it teaches, unless there is one that can get it or has it. */
+function towerToLearnWith({ level, towers }: World): TowerDef | undefined {
+  const taught = taughtUpgrade(level);
+  if (!taught || towers.length < 2) return undefined;
+  const learns = (def: TowerDef) => def.upgrades?.includes(taught) ?? false;
+  const canLearn = towers.some(({ def }) => learns(def) || formsOf(taught).includes(def));
+  return canLearn ? undefined : level.towers.find(learns);
+}
 
 /** Plays a whole level the way this player would. The same seed gives the same game. */
 export function playAs(

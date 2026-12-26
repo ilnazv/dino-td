@@ -19,7 +19,8 @@ first three dinos do. The other voices are kept too, in [variants.md](../variant
 
 ## What they do
 
-The numbers are first guesses, to be tuned with `npm run balance`.
+The numbers are first guesses, to be tuned with `npm run balance`. Those of today are in [game-design.md](../game-design.md#dinos),
+where the Pachycephalosaurus has more armor and nothing slows its charge.
 
 | Dino               | Health | Speed | Armor | Lives lost | First seen in |
 | ------------------ | ------ | ----- | ----- | ---------- | ------------- |

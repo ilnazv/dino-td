@@ -1,6 +1,7 @@
 import { Color, Group, Matrix4, type Mesh, Vector3 } from 'three';
 import { Blocks } from '../../blocks';
 import { colors, Kit, once } from '../../towers/kit';
+import { frogKit } from '../../towers/poisonFrogs';
 import { hut } from './huts';
 import { growthOf, type PlantKind } from './jungleLayout';
 import { createJungleObstacle } from './obstacles';
@@ -81,6 +82,19 @@ const landmarks: Readonly<Record<string, Landmark>> = {
       ['shrub', -1.35, -0.1, 0.5, 0.4],
     ],
     extra: once(stakesAndSkull),
+  },
+  waterhole: {
+    things: [
+      ['pond', 0.05, 0, 1.05],
+      ['boulder', -1.25, 0.35, 0.6],
+    ],
+    plants: [
+      ['palm', -0.95, -0.95, 1.9, 0.1],
+      ['bigLeaf', 0.35, -1.35, 0.8, 0.5],
+      ['flowers', 1.35, 0.1, 0.4, 0.3],
+      ['fern', -0.85, 1.05, 0.4, 0.8],
+    ],
+    extra: once(frogAndReeds),
   },
   crossing: {
     things: [
@@ -189,6 +203,27 @@ function skull(): Kit {
     );
   }
   return kit;
+}
+
+/** Reeds at the water, and a big poison frog on a stone in front of it. */
+function frogAndReeds(): Kit {
+  const kit = new Kit();
+  const reeds = [
+    [-0.75, -0.75, 0.95],
+    [-0.6, -0.9, 1.15],
+    [-0.9, -0.55, 0.8],
+    [0.95, -0.7, 1],
+    [1.1, -0.5, 0.8],
+  ] as const;
+  for (const [x, z, height] of reeds) {
+    const top = [x + 0.06, height, z + 0.03] as const;
+    kit
+      .log([x, 0, z], [...top], 0.022, colors.moss)
+      .ball([...top], 0.065, colors.darkWood, [1, 2.4, 1]);
+  }
+  return kit
+    .rock([0.65, 0, 0.85], 0.42, colors.stone, { flat: 0.55 })
+    .join(frogKit(), placed(0.65, 0.85, 1.7, -TO_FRONT).setPosition(0.65, 0.2, 0.85));
 }
 
 /** The village that the player protects, where the road begins. */

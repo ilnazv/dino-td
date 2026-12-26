@@ -7,6 +7,7 @@ import {
   spiralLevel,
   stampedeLevel,
   valleyLevel,
+  waterholeLevel,
 } from '../../src/data/levels';
 import { catapult } from '../../src/data/towers';
 import { Progress } from '../../src/progress';
@@ -82,11 +83,12 @@ describe('what a win unlocked', () => {
 describe('the levels of the game', () => {
   const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
 
-  it('unlock Stone rain, Deep tar, Harpoons, Giant boulders and then Witch’s brew', () => {
+  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Giant boulders and then Witch’s brew', () => {
     expect(levelsAtFirst.map(lockedOn)).toEqual([
-      ['stoneNet', 'tarPool', 'harpooner', 'bigBoulder', 'bitterBrew'],
-      ['tarPool', 'harpooner', 'bigBoulder', 'bitterBrew'],
-      ['harpooner', 'bigBoulder', 'bitterBrew'],
+      ['stoneNet', 'tarPool', 'harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
+      ['tarPool', 'harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
+      ['harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
+      ['poisonSpears', 'bigBoulder', 'bitterBrew'],
       ['bigBoulder', 'bitterBrew'],
       ['bitterBrew'],
       [],
@@ -96,6 +98,7 @@ describe('the levels of the game', () => {
       'Horseshoe',
       'Switchback',
       'Stampede',
+      'Waterhole',
       'Crossing',
     ]);
   });
@@ -107,7 +110,7 @@ describe('the levels of the game', () => {
       setItem: () => {},
     }));
     const level = withLocks(levels, valleyLevel, (one) => progress.isUnlocked(levels, one));
-    expect(lockedOn(level)).toEqual(['harpooner', 'bigBoulder', 'bitterBrew']);
+    expect(lockedOn(level)).toEqual(['harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew']);
   });
 
   it('stay open for players who won them before a level was added in front', () => {
@@ -119,15 +122,14 @@ describe('the levels of the game', () => {
       setItem: () => {},
     }));
     expect(progress.stateOf(levels, stampedeLevel)).toBe('next');
+    expect(progress.stateOf(levels, waterholeLevel)).toBe('locked');
     expect(progress.stateOf(levels, crossingLevel)).toBe('won');
     expect(progress.stateOf(levels, spiralLevel)).toBe('open');
   });
 
   it('are played by the simulated players with what is unlocked', { timeout: 60_000 }, () => {
     for (const level of levelsAtFirst) {
-      const locked = ['stoneNet', 'tarPool', 'harpooner', 'bigBoulder', 'bitterBrew'].filter((id) =>
-        lockedOn(level)?.includes(id),
-      );
+      const locked = lockedOn(level) ?? [];
       const seeds = [1, 2, 3];
       const bought = seeds.flatMap((seed) =>
         (['beginner', 'casual'] as const).flatMap((name) => playAs(name, level, seed).upgrades),

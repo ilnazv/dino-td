@@ -117,7 +117,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Getting through a wave pays money, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
-- A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
+- A Pachycephalosaurus, brick red with a cracked dome, that charges when it is first hit
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
 - The Brood Mother, boss of the jungle: a giant bird in blood-red and black feathers with a nest of eggs on her back, who
@@ -142,6 +142,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The map of levels has one road with room for ten levels, over which the levels there are spread evenly
 - Stampede, a level between Switchback and Crossing with a nearly straight road, on which triceratops come one at a time. It
   teaches Harpoons
+- Waterhole, a level after Stampede where ponds cover some of the best tiles and Pachycephalosaurus come in long streams. It
+  teaches Poison frogs. Their thick skulls stop spears, and nothing slows them while they charge
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -161,14 +163,14 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T7 are done: one job for each branch, unlocking them and
-showing it, room for ten levels on the map, and Stampede.
+the game works after every step. T1 to T8 are done: one job for each branch, unlocking them and
+showing it, room for ten levels on the map, Stampede and Waterhole.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
 
-Each new level, T8 to T11, also meets these:
+Each new level, T9 to T11, also meets these:
 
 - It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
@@ -177,11 +179,6 @@ Each new level, T8 to T11, also meets these:
 - All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
-
-### T8. Waterhole teaches Poison frogs
-
-- [ ] Pachycephalosaurus come in numbers. They no longer come to Horseshoe, Switchback or Stampede.
-- [ ] Ponds cover some of the best tiles, so it matters what the villagers clear first.
 
 ### T9. Narrows teaches the Hunting party
 
