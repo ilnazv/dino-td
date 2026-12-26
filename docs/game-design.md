@@ -85,7 +85,7 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                       |
 | 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                                 |
 | 4. Stampede   | 18 × 7  | A short road that is nearly straight. Hardly anything but triceratops comes, one at a time              |
-| 5. Waterhole  | 14 × 10 | Ponds cover some of the best tiles inside the bends. Long streams of Pachycephalosaurus come             |
+| 5. Waterhole  | 14 × 10 | Ponds cover some of the best tiles inside the bends. Long streams of Pachycephalosaurus come            |
 | 6. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
 | 7. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
 
@@ -178,26 +178,26 @@ make it charge.
 | 2   | Catapult      | 40   | 3.5           | 25     | 0.5              | Hits all within 1 tile of the landing |
 | 3   | Tar sprayer   | 35   | 2             | 0      | Constant         | Slows dinos in range by 40%           |
 
-| Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                                               |
-| --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ----------------------------------------------------------------------------------------------------- |
-| Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                                         |
-| Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                                                 |
-| Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                                            |
-| Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                                            |
-| Poison spears   | Spear thrower | 60   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                        |
-| Frog rider      | Poison spears | 90   | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                     |
-| Big boulder     | Catapult      | 90   | 3.5           | 110    | 0.35             | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                            |
-| Quake trebuchet | Big boulder   | 170  | 4.5           | 180    | 0.35             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                     |
-| Net of stones   | Catapult      | 60   | 3.5           | 12     | 1.1              | Hits all within 2 tiles of the landing                                                                |
-| Twin rockslide  | Net of stones | 110  | 3.5           | 14     | 1.1 each         | 2 throwers, each hits all within 2.2 tiles                                                            |
-| Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 43 per second within 1.3 tiles for 4 s                          |
-| Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 62 per second within 1.4 tiles for 4 s                          |
-| Tar pool        | Tar sprayer   | 50   | 2.2           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.9 tiles/s, also for 1 s after                              |
+| Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                                                 |
+| --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                                           |
+| Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                                                   |
+| Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                                              |
+| Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                                              |
+| Poison spears   | Spear thrower | 60   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                          |
+| Frog rider      | Poison spears | 90   | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                       |
+| Big boulder     | Catapult      | 90   | 3.5           | 110    | 0.35             | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                              |
+| Quake trebuchet | Big boulder   | 170  | 4.5           | 180    | 0.35             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                       |
+| Net of stones   | Catapult      | 60   | 3.5           | 12     | 1.1              | Hits all within 2 tiles of the landing                                                                  |
+| Twin rockslide  | Net of stones | 110  | 3.5           | 14     | 1.1 each         | 2 throwers, each hits all within 2.2 tiles                                                              |
+| Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 43 per second within 1.3 tiles for 4 s                            |
+| Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 62 per second within 1.4 tiles for 4 s                            |
+| Tar pool        | Tar sprayer   | 50   | 2.2           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.9 tiles/s, also for 1 s after                                |
 | Tar idol        | Tar pool      | 70   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.6 tiles/s, also for 1 s after; holds all for 0.7 s every 4 s |
-| Boiling lava    | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                                                       |
-| Volcano         | Boiling lava  | 80   | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                                                      |
-| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                                                  |
-| Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 120%                                                 |
+| Boiling lava    | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                                                         |
+| Volcano         | Boiling lava  | 80   | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                                                        |
+| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                                                    |
+| Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 120%                                                   |
 
 Nobody can run through deep tar, except a dino that charges: raptors, compys and dinos that hurry are all held to its top speed. Those that
 are slower anyway, such as triceratops, only feel the 40% of every tar tower. Tar that sticks to dinos goes on slowing
@@ -268,14 +268,14 @@ The light spears of the Hunting pair do nothing to a triceratops, as its armor t
 Every level should reward the branch it teaches the most. This is how `npm run balance -- branches` sees it, which lets an
 expert play with one branch at a time against ever tougher dinos. The numbers are the steps beaten:
 
-| Level      | Without upgrades | With the branch it teaches | Best other branch   |
-| ---------- | ---------------- | -------------------------- | ------------------- |
-| Horseshoe  | 12.8             | Stone rain: 12.8           | Lava: 12.8          |
-| Switchback | 11.5             | Deep tar: 11.8             | Hornets: 11.7       |
-| Stampede   | 6.9              | Harpoons: 8.6              | Lava: 7.1           |
-| Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.8       |
-| Crossing   | 6.2              | Giant boulders: 7.7        | Poison frogs: 8.7   |
-| Spiral     | 6.7              | Witch's brew: 13.1         | Poison frogs: 8.4   |
+| Level      | Without upgrades | With the branch it teaches | Best other branch |
+| ---------- | ---------------- | -------------------------- | ----------------- |
+| Horseshoe  | 12.8             | Stone rain: 12.8           | Lava: 12.8        |
+| Switchback | 11.5             | Deep tar: 11.8             | Hornets: 11.7     |
+| Stampede   | 6.9              | Harpoons: 8.6              | Lava: 7.1         |
+| Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.8     |
+| Crossing   | 6.2              | Giant boulders: 7.7        | Poison frogs: 8.7 |
+| Spiral     | 6.7              | Witch's brew: 13.1         | Poison frogs: 8.4 |
 
 Horseshoe does not teach Stone rain yet, Switchback hardly teaches Deep tar, and on Crossing Poison frogs are better than
 Giant boulders.
