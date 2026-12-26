@@ -84,7 +84,7 @@ describe('a Pachycephalosaurus', () => {
 
     const nest = catapult.upgrades.find(({ attack }) => 'swarm' in attack);
     // Its armor stops the nest itself but not the hornets.
-    const stung = start(nest ?? catapult);
+    const stung = start(nest ?? catapult, { ...strong, armor: 5 });
     const swarm = nest && 'swarm' in nest.attack ? nest.attack.swarm : null;
     applyCommand(stung, { type: 'sellTower', id: 1 });
     if (!nest || !swarm) throw new Error('No hornets');
@@ -95,10 +95,14 @@ describe('a Pachycephalosaurus', () => {
     expect(first(stung).health).toBeLessThan(strong.health);
   });
 
-  it('is slowed by tar, and stopped when it is held', () => {
+  it('is not slowed by tar while it charges, but is stopped when it is held', () => {
     const world = start(tarSprayer);
+    const slowed = SLOW * (1 - tarSprayer.attack.slowPercent / 100);
+    expect(speedNow(world)).toBeCloseTo(slowed);
     first(world).charging = 60;
-    expect(speedNow(world)).toBeCloseTo(FAST * (1 - tarSprayer.attack.slowPercent / 100));
+    for (let i = 0; i < 60; i++) expect(speedNow(world)).toBeCloseTo(FAST);
+    expect(speedNow(world)).toBeCloseTo(slowed);
+    first(world).charging = 60;
     first(world).held = 60;
     expect(speedNow(world)).toBe(0);
   });

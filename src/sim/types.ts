@@ -31,7 +31,7 @@ export interface PlacedObstacle {
   readonly tile: Vec2;
 }
 
-/** Runs for a moment after the first hit that harms it, once in its life. */
+/** Runs for a moment after the first hit that harms it, once in its life. Meanwhile nothing slows it, but it can be held. */
 export interface Charge {
   /** How much faster it is than when it walks, in percent. */
   readonly fasterPercent: number;

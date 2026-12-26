@@ -33,14 +33,14 @@ export const triceratops: EnemyDef = {
   livesLost: 3,
 };
 
-/** Hot-headed: runs when it is hit, so the first hit should be a strong one. */
+/** Hot-headed: runs when it is hit, even through tar. Its thick skull stops light hits, but not poison. */
 export const pachycephalosaurus = {
   id: 'pachycephalosaurus',
   name: 'Pachycephalosaurus',
-  description: 'Charges when it is first hit',
+  description: 'Charges when it is first hit, and tar does not slow that',
   speed: 1.6,
-  health: 120,
-  armor: 2,
+  health: 110,
+  armor: 10,
   reward: 1,
   livesLost: 1,
   charge: { fasterPercent: 100, seconds: 2 },

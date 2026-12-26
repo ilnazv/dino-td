@@ -61,7 +61,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 130,
+  cost: 90,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -76,7 +76,7 @@ const poisonSpears = {
   id: 'poisonSpears',
   name: 'Poison spears',
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
-  cost: 80,
+  cost: 60,
   range: 2.5,
   branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'parasaurolophus'] },
   attack: {
@@ -204,14 +204,14 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 60,
+  cost: 70,
   range: 2.4,
   attack: {
     kind: 'slow',
     slowPercent: 40,
-    fastest: 0.5,
+    fastest: 0.6,
     lingers: 1,
-    holds: { seconds: 1, everySeconds: 4, delay: 0.8 },
+    holds: { seconds: 0.7, everySeconds: 4, delay: 0.8 },
   },
 } as const satisfies TowerDef;
 
@@ -219,7 +219,7 @@ const tarPool = {
   id: 'tarPool',
   name: 'Tar pool',
   description:
-    'Deep puddles in which nobody can run, not even a dino that charges. Slow ones do not mind.',
+    'Deep puddles in which nobody can run, except a dino that charges. Slow ones do not mind.',
   cost: 50,
   range: 2.2,
   branch: { name: 'Deep tar', goodAgainst: ['compy', 'raptor'] },
