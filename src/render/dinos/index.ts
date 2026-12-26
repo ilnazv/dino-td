@@ -1,3 +1,4 @@
+import { broodMotherLooks } from './broodMother';
 import { compyLooks } from './compy';
 import { type DinoLook, type DinoLooks, placeholderDino } from './look';
 import { raptorLooks } from './raptor';
@@ -9,6 +10,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['compy', compyLooks],
   ['raptor', raptorLooks],
   ['triceratops', triceratopsLooks],
+  ['broodMother', broodMotherLooks],
 ]);
 
 /** Every look of a kind of dino. */

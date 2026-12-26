@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="jungle">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose the Brood Mother</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/playground/boss.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Brood Mother"></canvas>
+    <div id="labels"></div>
+    <header class="panel">
+      <fieldset class="row" id="looks" aria-label="Look"></fieldset>
+      <fieldset class="row" id="actions" aria-label="Action"></fieldset>
+      <button type="button" id="game-camera">Game camera</button>
+      <span>Drag: rotate · Wheel: zoom</span>
+    </header>
+    <footer class="panel">
+      <table id="sounds"></table>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
+      <span id="note">Click a set's name to use it for the moves above.</span>
+    </footer>
+    <script type="module" src="/src/playground/boss.ts"></script>
+  </body>
+</html>

@@ -183,6 +183,11 @@ export class DinoModel {
     for (const leg of this.legs) this.placeFoot(leg, 0, 0, 0);
   }
 
+  /** Bends its legs again after `pose`, and leaves its feet where they are. */
+  settle(): void {
+    for (const leg of this.legs) this.bendLeg(leg);
+  }
+
   /** Lets its legs hang from the body. Angles are of the thigh, the knee and the foot. */
   dangle(angles: (leg: number) => readonly [number, number, number]): void {
     this.legs.forEach(({ leg, hip, thigh, shin, foot }, i) => {

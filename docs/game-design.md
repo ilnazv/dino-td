@@ -115,6 +115,9 @@ A dino is the same in every wave of every level: its health, speed, armor, rewar
 Levels differ in how many dinos come, how close together, and in money. Something tougher is a new kind of dino. Why is in
 [decisions/0006-constant-dino-stats.md](decisions/0006-constant-dino-stats.md).
 
+Each map of levels will end with a boss, in the last wave of its last level. None is built yet. The first is the Brood
+Mother of the jungle, in [plans/bosses.md](plans/bosses.md).
+
 | Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
 | Compy       | Swarm, in tight groups of 4 to 45 | 20     | 2.6             | 0     | 1      | 1          |
