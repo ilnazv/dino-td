@@ -1,5 +1,5 @@
 import { CylinderGeometry, IcosahedronGeometry, type Vector3 } from 'three';
-import type { Build, Joint, Leg } from './look';
+import type { Build, Joint, Leg, Triple } from './look';
 import { Sculpt, Tube, v } from './sculpt';
 import { both, type Eyes, eye, MOUTH, type Skin, shaded } from './theropod';
 
@@ -36,6 +36,45 @@ export interface Parts {
   readonly onFrill: (angle: number, out: number, raise?: number) => Vector3;
 }
 
+/** The upper half of a sturdy leg that is 0.2 long. */
+export const sturdyThigh = new Tube([
+  [0, 0.07, 0.08, 0.06],
+  [0, -0.05, 0.115, 0.085],
+  [0, -0.22, 0.075, 0.07],
+]);
+
+/** A thick leg with a round foot and three nails. Add details to its parts, and then finish it. */
+export function sturdyLeg(skin: Skin, hip: Triple, long = 1) {
+  const [thigh, shin, foot] = [new Sculpt(), new Sculpt(), new Sculpt()];
+  const rear = hip[0] < 0;
+  sturdyThigh.skin(thigh, (_, a) => (a > 2.5 ? skin.belly : skin.side), { steps: 4, sides: 8 });
+  new Tube([
+    [0, 0.02, 0.07, 0.067],
+    [rear ? -0.01 : 0.008, -0.08, 0.066, 0.062],
+    [0, -0.2, 0.058, 0.058],
+  ]).skin(shin, (t) => (t > 0.75 ? skin.foot : skin.leg), { steps: 4, sides: 8 });
+  foot.add(new CylinderGeometry(0.062, 0.084, 0.09, 8).translate(0.015, -0.045, 0), skin.foot);
+  for (const dz of [0, 0.045, -0.045]) {
+    const nail = new IcosahedronGeometry(0.03, 0).scale(1, 0.8, 0.8);
+    foot.add(nail.translate(0.085 - abs(dz) * 0.35, -0.066, dz), skin.claw);
+  }
+  const finish = (): Leg => ({
+    hip,
+    thigh: 0.2 * long,
+    shin: 0.19 * long,
+    // Hind knees bend forwards, and front ones backwards.
+    knee: rear ? 1 : -1,
+    ankle: [-0.115, 0.09],
+    stand: 0.115,
+    shapes: {
+      thigh: thigh.build().scale(1, long, 1),
+      shin: shin.build().scale(1, long, 1),
+      foot: foot.build(),
+    },
+  });
+  return { thigh, shin, finish };
+}
+
 /** Builds a dino on four legs with horns and a frill. `dress` adds the details of one look. */
 export function horned(
   skin: Skin,
@@ -44,10 +83,14 @@ export function horned(
   eyes: Eyes,
   dress: (parts: Parts) => void,
 ): Build {
-  const four = () => [new Sculpt(), new Sculpt(), new Sculpt(), new Sculpt()];
+  const legs = [
+    sturdyLeg(skin, [-0.3, 0.42, 0.18]),
+    sturdyLeg(skin, [0.22, 0.42, 0.18]),
+    sturdyLeg(skin, [-0.3, 0.42, -0.18]),
+    sturdyLeg(skin, [0.22, 0.42, -0.18]),
+  ];
   const tails = [new Sculpt(), new Sculpt()] as const;
   const [body, neck, head, jaw] = [new Sculpt(), new Sculpt(), new Sculpt(), new Sculpt()];
-  const [thighs, shins, feet] = [four(), four(), four()];
   const tailAt = (t: number) => (t < 0.48 ? tails[0] : tails[1]);
 
   const trunk = new Tube([
@@ -85,11 +128,6 @@ export function horned(
     ],
     { boxy: 0.85 },
   );
-  const leg = new Tube([
-    [0, 0.07, 0.08, 0.06],
-    [0, -0.05, 0.115, 0.085],
-    [0, -0.22, 0.075, 0.07],
-  ]);
   const paint = shaded(skin);
   trunk.skin(body, paint, { steps: 10, sides: 12 });
   tail.skin(tails[0], paint, { steps: 3, sides: 8, until: 0.52 });
@@ -175,50 +213,21 @@ export function horned(
     6,
   );
 
-  thighs.forEach((thigh, i) => {
-    const rear = i % 2 === 0;
-    leg.skin(thigh, (_, a) => (a > 2.5 ? skin.belly : skin.side), { steps: 4, sides: 8 });
-    new Tube([
-      [0, 0.02, 0.07, 0.067],
-      [rear ? -0.01 : 0.008, -0.08, 0.066, 0.062],
-      [0, -0.2, 0.058, 0.058],
-    ]).skin(shins[i] as Sculpt, (t) => (t > 0.75 ? skin.foot : skin.leg), { steps: 4, sides: 8 });
-    const foot = feet[i] as Sculpt;
-    foot.add(new CylinderGeometry(0.062, 0.084, 0.09, 8).translate(0.015, -0.045, 0), skin.foot);
-    for (const dz of both.flatMap((s) => (s === 1 ? [0, 0.045] : [-0.045]))) {
-      const nail = new IcosahedronGeometry(0.03, 0).scale(1, 0.8, 0.8);
-      foot.add(nail.translate(0.085 - abs(dz) * 0.35, -0.066, dz), skin.claw);
-    }
-  });
   dress({
     body,
     head,
     jaw,
     neck,
-    thighs,
-    shins,
+    thighs: legs.map(({ thigh }) => thigh),
+    shins: legs.map(({ shin }) => shin),
     tailAt,
-    tubes: { body: trunk, tail, skull, leg },
+    tubes: { body: trunk, tail, skull, leg: sturdyThigh },
     onFrill,
   });
 
   const joint = (x: number, y: number, sculpt: Sculpt): Joint => ({
     pivot: [x, y, 0],
     shape: sculpt.build([x, y, 0]),
-  });
-  // Hind knees bend forwards, and front ones backwards.
-  const legAt = (x: number, side: 1 | -1, i: number): Leg => ({
-    hip: [x, 0.42, side * 0.18],
-    thigh: 0.2,
-    shin: 0.19,
-    knee: x < 0 ? 1 : -1,
-    ankle: [-0.115, 0.09],
-    stand: 0.115,
-    shapes: {
-      thigh: (thighs[i] as Sculpt).build(),
-      shin: (shins[i] as Sculpt).build(),
-      foot: (feet[i] as Sculpt).build(),
-    },
   });
   return {
     body: body.build(),
@@ -227,7 +236,7 @@ export function horned(
     head: joint(0.44, 0.56, head),
     jaw: joint(0.54, 0.45, jaw),
     tail: [joint(-0.42, 0.52, tails[0]), joint(-0.67, 0.45, tails[1])],
-    legs: [legAt(-0.3, 1, 0), legAt(0.22, 1, 1), legAt(-0.3, -1, 2), legAt(0.22, -1, 3)],
+    legs: legs.map(({ finish }) => finish()),
   };
 }
 

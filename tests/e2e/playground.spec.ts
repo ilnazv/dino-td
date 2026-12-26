@@ -17,6 +17,7 @@ test('every model can be shown', async ({ page }) => {
     'Triceratops',
     'Pachycephalosaurus',
     'Parasaurolophus',
+    'Stegosaurus',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',

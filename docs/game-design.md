@@ -232,6 +232,7 @@ better.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks.
+  A Stegosaurus growls like grinding metal.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

@@ -318,6 +318,47 @@ export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, -0.1],
 }));
 
+/** Ambles with its nose near the ground, swinging the spikes on its tail from side to side. */
+export const lowAmble: Walk = {
+  reach: 0.13,
+  planted: 0.64,
+  lift: 0.09,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.016 * wave(2 * c - 0.3),
+    roll: 0.085 * wave(c - 0.3),
+    yaw: 0.05 * late(c),
+    pitch: 0.018 * wave(2 * c),
+    neck: -0.02 + 0.07 * late(c / 3),
+    neckYaw: 0.22 * late(c / 2 - 0.1),
+    head: 0.04 * wave(2 * c),
+    headYaw: 0.12 * late(c / 2 - 0.15),
+    jaw: 0.25 * burst(c / 3 - 0.5, 6) * (0.6 + 0.4 * wave(4 * c)),
+    tail: (i) => [0.36 * late(c - i * 0.16), 0.08 + 0.03 * wave(2 * c)],
+  }),
+};
+
+/** Stamps along with its tail raised, and whips it around every other step. */
+export const tailWhip: Walk = {
+  reach: 0.13,
+  planted: 0.56,
+  lift: 0.15,
+  lands: [0, 0.2, 0.5, 0.7],
+  pose: (c) => {
+    const whip = tanh(3 * late(c / 2));
+    return {
+      y: 0.035 * Math.abs(late(c - 0.02)) ** 0.6 - 0.035,
+      roll: 0.1 * late(c - 0.05),
+      yaw: -0.09 * whip,
+      pitch: -0.02 + 0.03 * late(2 * c),
+      neck: 0.06 + 0.06 * wave(2 * c),
+      neckYaw: 0.24 * whip,
+      jaw: 0.4 * burst(c / 2 - 0.6, 4),
+      tail: (i) => [0.42 * tanh(3 * late(c / 2 - i * 0.05)), 0.2 + 0.05 * wave(2 * c)],
+    };
+  },
+};
+
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
 export function between(from: Walk, to: Walk, share: number): Walk {
   if (share <= 0) return from;
