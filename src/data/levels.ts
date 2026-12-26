@@ -179,6 +179,7 @@ const common = {
   approach: 3.5,
   startingLives: 20,
   refundPercent: 70,
+  fullRefundSeconds: 5,
   earlyStartBonus: 2,
 } satisfies Partial<LevelDef>;
 

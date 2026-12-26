@@ -18,6 +18,7 @@ const valleyLevel = {
   ...valley,
   startingMoney: 250,
   waveRewards: [],
+  fullRefundSeconds: 0,
   towers: [spearThrower, catapult, tarSprayer],
 };
 const grass = { x: 6, y: 5 };
@@ -123,7 +124,8 @@ describe('selling a tower', () => {
   const sell = (world: World, id: number) => applyCommand(world, { type: 'sellTower', id });
 
   it('pays 70% of the cost, rounded down to whole money', () => {
-    const price = (spent: number, level = valleyLevel) => salePrice(level, { spent });
+    const price = (spent: number, level = valleyLevel) =>
+      salePrice(level, { spent, fullRefund: 0 });
     expect([50, 75, 100, 1].map((cost) => price(cost))).toEqual([35, 52, 70, 0]);
     // In floating point, 0.57 * 100 is slightly less than 57.
     expect(price(100, { ...valleyLevel, refundPercent: 57 })).toBe(57);
@@ -160,6 +162,48 @@ describe('selling a tower', () => {
     applyCommand(world, { type: 'togglePause' });
     sell(world, 2);
     expect(world).toMatchObject({ money: 220, towers: [], paused: true });
+  });
+
+  describe('that was just built', () => {
+    const level = { ...valleyLevel, fullRefundSeconds: 2 };
+    /** A game in its first wave, with a tower that has stood for this many steps of it. */
+    const afterSteps = (steps: number) => {
+      const world = createWorld(level, 1);
+      build(world, grass);
+      applyCommand(world, { type: 'startWave' });
+      for (let i = 0; i < steps; i++) stepWorld(world);
+      return world;
+    };
+
+    it('pays back everything for the first seconds, and 70% from then on', () => {
+      const early = afterSteps(119);
+      sell(early, 1);
+      expect(early).toMatchObject({ money: 250, towers: [] });
+
+      const late = afterSteps(120);
+      sell(late, 1);
+      expect(late).toMatchObject({ money: 235, towers: [] });
+    });
+
+    it('does not lose time before a wave or while paused', () => {
+      const world = createWorld(level, 1);
+      build(world, grass);
+      for (let i = 0; i < 200; i++) stepWorld(world);
+      applyCommand(world, { type: 'startWave' });
+      applyCommand(world, { type: 'togglePause' });
+      for (let i = 0; i < 200; i++) stepWorld(world);
+      sell(world, 1);
+      expect(world).toMatchObject({ money: 250, towers: [] });
+    });
+
+    it('does not make an older tower pay back everything', () => {
+      const world = afterSteps(120);
+      build(world, { x: 7, y: 5 });
+      sell(world, 1);
+      expect(world).toMatchObject({ money: 185, towers: [{ id: 2 }] });
+      sell(world, 2);
+      expect(world).toMatchObject({ money: 235, towers: [] });
+    });
   });
 
   it('stops its attacks', () => {
