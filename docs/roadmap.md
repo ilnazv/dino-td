@@ -140,6 +140,8 @@ and other numbers are in [game-design.md](game-design.md).
   level to win, and a branch that no level teaches yet is there from the start
 - The first win of a level shows the branch it unlocked, and each level names the branch it teaches until its first wave
 - The map of levels has one road with room for ten levels, over which the levels there are spread evenly
+- Stampede, a level between Switchback and Crossing with a nearly straight road, on which triceratops come one at a time. It
+  teaches Harpoons
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -159,15 +161,14 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T6 are done: one job for each branch, unlocking them and showing it, and room for ten levels on the map.
+the game works after every step. T1 to T7 are done: one job for each branch, unlocking them and
+showing it, room for ten levels on the map, and Stampede.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
 
-### T7. Stampede teaches Harpoons
-
-Each new level, T7 to T11, also meets these:
+Each new level, T8 to T11, also meets these:
 
 - It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
@@ -176,10 +177,6 @@ Each new level, T7 to T11, also meets these:
 - All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
-
-<!-- -->
-
-- [ ] Triceratops come one at a time along a nearly straight road, between Switchback and Crossing.
 
 ### T8. Waterhole teaches Poison frogs
 
@@ -201,12 +198,12 @@ Each new level, T7 to T11, also meets these:
 ### T12. Horseshoe and Switchback teach their branches
 
 - [ ] Horseshoe has swarms of compys for Stone rain, and Switchback packs of raptors for Deep tar.
-- [ ] Both meet the points for each new level under T7.
+- [ ] Both meet the points for each new level above.
 - [ ] Valley is won with basic towers only, and all four players win as often as the plan says.
 
 ### T13. Crossing teaches Giant boulders
 
-- [ ] Dense herds of triceratops come, and the level meets the points under T7.
+- [ ] Dense herds of triceratops come, and the level meets the points for each new level above.
 
 ### T14. Spiral teaches Witch's brew
 
@@ -214,7 +211,7 @@ After B5, as the Brood Mother has to be there.
 
 - [ ] Every kind of dino comes, and the Brood Mother in the last wave.
 - [ ] No other branch helps more against the Brood Mother and her brood than Witch's brew.
-- [ ] The level meets the points under T7, with the targets of B5.
+- [ ] The level meets the points for each new level above, with the targets of B5.
 
 ### T15. A person plays all ten
 

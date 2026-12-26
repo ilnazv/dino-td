@@ -53,9 +53,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Pointing at the button shows the bonus and how many dinos of each kind the next wave brings, but not their numbers.
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
   map, and nothing else reacts.
-- In every level compys come first, raptors join from
-  wave 3 and triceratops from wave 6, or from wave 5 on the last two levels. Pachycephalosaurus come from Horseshoe on,
-  Parasaurolophus from Switchback on, and Stegosaurus from Crossing on.
+- In every level compys come first, raptors join from wave 3 and triceratops from wave 6, or from wave 5 on Stampede and the
+  levels after it. Pachycephalosaurus come from Horseshoe on and Parasaurolophus from Switchback on, but neither on
+  Stampede. Stegosaurus come from Crossing on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
@@ -84,14 +84,15 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | 1. Valley     | 14 × 9  | A short path with two bends                                                                             |
 | 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                       |
 | 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                                 |
-| 4. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
-| 5. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
+| 4. Stampede   | 18 × 7  | A short road that is nearly straight. Hardly anything but triceratops comes, one at a time              |
+| 5. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
+| 6. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
 
 At most 60 dinos are on the map at once if nobody stops them, not counting the boss and those that hatch from her eggs.
 More are hard to tell apart. A level may have more if its map or its idea needs them, but not to make it harder. The limit
 and what else counts when balancing is in [.claude/skills/balance-game](../.claude/skills/balance-game/SKILL.md).
 
-Triceratops walk close together, and on the last two levels in herds that take over a minute to come. Spear
+Triceratops walk close together, except on Stampede, and on the last two levels in herds that take over a minute to come. Spear
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
@@ -104,15 +105,19 @@ the first waves are small, and only the last ones are big:
 | 1. Valley     | 240                | 45              | 95              | 635           | 121                            | 996                               |
 | 2. Horseshoe  | 240                | 40              | 75              | 520           | 145                            | 905                               |
 | 3. Switchback | 230                | 35              | 55              | 415           | 143                            | 788                               |
-| 4. Crossing   | 200                | 30              | 50              | 350           | 262                            | 812                               |
-| 5. Spiral     | 180                | 30              | 65              | 420           | 276                            | 876                               |
+| 4. Stampede   | 250                | 45              | 85              | 645           | 118                            | 1013                              |
+| 5. Crossing   | 200                | 30              | 50              | 350           | 262                            | 812                               |
+| 6. Spiral     | 180                | 30              | 65              | 420           | 276                            | 876                               |
+
+Stampede pays more than the levels around it. A Harpooner costs 80, and with less money nobody could buy one between two
+waves. Its many triceratops make up for that.
 
 Basic towers are the best for general use. Each branch of an upgrade clearly beats them against some dinos for the same
 money ([decision 8](decisions/0008-unlocking-upgrades.md)). On every level a few towers can be enough if every one of
 them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 45% on Crossing and
+is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback and Stampede, 45% on Crossing and
 50% on Spiral.
 
 All levels are for everyone, and can be won without upgrades. Casual players win about every third game on Crossing and
@@ -127,8 +132,9 @@ balance towards, and `npm run balance` shows how far simulated players are from 
 | 1. Valley     | 45–75%   | 70–100% | 95–100%     | 95–100% |
 | 2. Horseshoe  | 25–60%   | 55–85%  | 95–100%     | 95–100% |
 | 3. Switchback | 10–40%   | 40–70%  | 95–100%     | 95–100% |
-| 4. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
-| 5. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
+| 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
+| 5. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
+| 6. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
 
 ### Dinos
 
@@ -221,7 +227,8 @@ levels again:
 | ---------- | -------------- | ---------- |
 | Valley     | Stone rain     | Horseshoe  |
 | Horseshoe  | Deep tar       | Switchback |
-| Switchback | Giant boulders | Crossing   |
+| Switchback | Harpoons       | Stampede   |
+| Stampede   | Giant boulders | Crossing   |
 | Crossing   | Witch's brew   | Spiral     |
 
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
@@ -259,6 +266,7 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 | ---------- | ---------------- | -------------------------- | ------------------- |
 | Horseshoe  | 12.0             | Stone rain: 12.0           | Poison frogs: 12.3  |
 | Switchback | 9.8              | Deep tar: 11.9             | Hornets: 10.5       |
+| Stampede   | 6.7              | Harpoons: 8.7              | Deep tar: 8.0       |
 | Crossing   | 6.4              | Giant boulders: 8.0        | Deep tar: 8.6       |
 | Spiral     | 6.5              | Witch's brew: 13.3         | Giant boulders: 8.6 |
 

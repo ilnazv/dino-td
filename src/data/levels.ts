@@ -8,7 +8,7 @@ import {
   stegosaurus,
   triceratops,
 } from './enemies';
-import { crossing, horseshoe, spiral, switchback, valley } from './maps';
+import { crossing, horseshoe, spiral, stampede, switchback, valley } from './maps';
 import { catapult, spearThrower, tarSprayer } from './towers';
 
 const compys = (count: number, start = 0): EnemyGroup => ({
@@ -102,6 +102,27 @@ const switchbackWaves: readonly WaveDef[] = [
   [compys(22), compys(17, 4), pack(11, 8), tanks(1, 10), trumpeters(2, 8)],
   [herd(6), pack(12, 5), trumpeters(1, 2), brawlers(3, 9)],
   [herd(9), compys(20, 3), compys(20, 11), raptors(25, 13), trumpeters(2, 5), brawlers(5, 16)],
+];
+
+/** So far apart that a stone never hits two, and single heavy throws are worth the most. */
+const stragglers = (count: number, start = 0, interval = 3): EnemyGroup =>
+  tanks(count, start, interval);
+
+/**
+ * Hardly anything but triceratops, as fast dinos would reward deep tar. The raptors keep catapults from winning alone. It
+ * pays more than its neighbours, as a harpooner costs more than a wave pays there.
+ */
+const stampedeWaves: readonly WaveDef[] = [
+  [compys(5)],
+  [compys(5), compys(5, 6)],
+  [raptors(3)],
+  [compys(6), raptors(2, 6)],
+  [stragglers(1), compys(6, 6)],
+  [stragglers(2, 0, 7), raptors(2, 5)],
+  [stragglers(4, 0, 5.5), compys(5, 6)],
+  [stragglers(9, 0, 4), compys(5, 5)],
+  [stragglers(18), raptors(6, 3)],
+  [stragglers(42, 0, 2.6), raptors(18, 2)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -215,6 +236,17 @@ export const switchbackLevel: LevelDef = {
   waves: switchbackWaves,
 };
 
+export const stampedeLevel: LevelDef = {
+  ...common,
+  id: 'stampede',
+  name: 'Stampede',
+  map: stampede,
+  teaches: 'harpooner',
+  startingMoney: 250,
+  waveRewards: [45, 50, 65, 80, 80, 80, 80, 80, 85],
+  waves: stampedeWaves,
+};
+
 export const crossingLevel: LevelDef = {
   ...common,
   id: 'crossing',
@@ -242,6 +274,7 @@ export const levels: readonly [LevelDef, ...LevelDef[]] = [
   valleyLevel,
   horseshoeLevel,
   switchbackLevel,
+  stampedeLevel,
   crossingLevel,
   spiralLevel,
 ];

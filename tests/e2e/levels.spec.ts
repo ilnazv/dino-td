@@ -174,11 +174,11 @@ async function fillMap(page: Page): Promise<void> {
   await page.route('**/src/data/levels.ts', async (route) => {
     const response = await route.fetch();
     const source = await response.text();
-    const names = ['Stampede', 'Waterhole', 'Narrows', 'Serpent', 'Loop'];
+    const names = ['Waterhole', 'Narrows', 'Serpent', 'Loop'];
     const added = names.map((name) => `{ ...valleyLevel, id: '${name}', name: '${name}' }`);
     const body = source.replace(
       /export const levels\b[^;]*;/,
-      `export const levels = [valleyLevel, horseshoeLevel, switchbackLevel, ${added.join()},
+      `export const levels = [valleyLevel, horseshoeLevel, switchbackLevel, stampedeLevel, ${added.join()},
         crossingLevel, spiralLevel];`,
     );
     expect(body).not.toBe(source);

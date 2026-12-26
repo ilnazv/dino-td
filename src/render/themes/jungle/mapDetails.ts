@@ -17,6 +17,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   valley: { tuft: 3, pebble: 1.3, daisy: 0.7, clover: 0.5 },
   horseshoe: { tuft: 6, pebble: 1.2, daisy: 2.6, bloom: 3, clover: 1.5 },
   switchback: { tuft: 4, pebble: 1.3, daisy: 1.5, bloom: 1.3, clover: 1 },
+  // Dry and trampled.
+  stampede: { tuft: 2.2, pebble: 3, daisy: 0.4, clover: 0.3, twig: 0.35, bone: 0.12 },
   crossing: {
     tuft: 3,
     pebble: 1.4,
