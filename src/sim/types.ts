@@ -68,6 +68,8 @@ export interface EnemyDef {
   readonly livesLost: number;
   readonly charge?: Charge;
   readonly honk?: Honk;
+  /** Each one blocks a whole hit, however strong, and falls off. */
+  readonly plates?: number;
 }
 
 /** What towers that shoot have in common. */

@@ -55,6 +55,7 @@ function start(map = valley) {
       slowPercent: 0,
       suffered: 0,
       charging: null,
+      plates: 0,
       honkIn: 0,
       honking: 0,
       hurry: null,

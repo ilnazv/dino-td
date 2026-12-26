@@ -118,19 +118,11 @@ and other numbers are in [game-design.md](game-design.md).
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
-- A Stegosaurus that no level has yet: Ember, dark with plates that glow like coals, two more looks and three last calls
-  like grinding metal
+- A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
 
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
-
-### N6. Shield wall: plates
-
-- [ ] Each of its first six hits does no harm and knocks off one plate, which flies away with the sound of iron.
-- [ ] Lava, hornets and poison that spreads harm it through its plates.
-- [ ] Towers do not leave it alone because of spears that its plates will block.
-- [ ] It comes from Crossing on, and every level can still be won with a mix and not with one kind of tower.
 
 ### N7. Balance with the new dinos
 

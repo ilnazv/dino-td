@@ -30,6 +30,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'charge';
     case 'dinoHonked':
       return 'honk';
+    case 'plateLost':
+      return 'plate';
     case 'dinoEscaped':
       return 'lifeLost';
     case 'towerBuilt':

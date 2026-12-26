@@ -54,3 +54,22 @@ export const honk: Effect = {
     return (t) => 0.06 * ((one?.(t) ?? 0) + (other?.(t) ?? 0));
   },
 };
+
+/** A blow on a dented gong, and a short growl under it. */
+export const plate: Effect = {
+  seconds: 1.1,
+  play: (rng) => {
+    const clang = crackOf(rng, [97, 163, 271, 419, 688], 5, 40);
+    const growl = voiceOf(rng, {
+      pitch: '0:60 0.08:75 0.4:42',
+      loud: '0:0 0.04:1 0.2:0.7 0.42:0',
+      throat: '0:380 0.08:480 0.4:300',
+      mouth: '0:950 0.4:700',
+      rough: 0.6,
+      under: 0.5,
+      drive: 3.2,
+      breath: 0.7,
+    });
+    return (t) => 0.15 * (1.1 * clang(t) + 1.1 * thud(t) + (t < 0.08 ? 0 : 0.7 * growl(t - 0.08)));
+  },
+};

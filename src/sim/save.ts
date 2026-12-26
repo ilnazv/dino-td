@@ -32,6 +32,7 @@ type SavedEnemy = Saved<
     readonly health: number;
     readonly suffered: number;
     readonly charging: number | null;
+    readonly plates: number;
     readonly honkIn: number;
     readonly honking: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;

@@ -10,6 +10,7 @@ import type { Effects } from './effects';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
+import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
@@ -48,6 +49,8 @@ interface Dino {
   health: number;
   /** Seconds since that last happened. */
   sinceHit: number;
+  /** Seconds since one of its plates was knocked off. */
+  sincePlate: number;
   /** Whether tar held it in the previous frame. */
   held: boolean;
   /** The part of the next bit of fumes that is due, and the same for flames. */
@@ -118,12 +121,14 @@ export class Herd {
       const health = enemy.health + enemy.suffered;
       dino.sinceHit = health < dino.health - ROUNDING ? 0 : dino.sinceHit + seconds;
       dino.health = health;
+      dino.sincePlate = this.losePlates(dino) ? 0 : dino.sincePlate + seconds;
       const defeated = enemy.health <= 0;
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
       body.paint(coatOf(enemy), sinceHit);
-      body.flinch(sinceHit);
+      // Only what harms it makes it flash.
+      body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       const at = body.model.position;
@@ -180,6 +185,7 @@ export class Herd {
       distance: 0,
       health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
+      sincePlate: Number.POSITIVE_INFINITY,
       held: false,
       fumes: 0,
       flames: 0,
@@ -221,6 +227,16 @@ export class Herd {
     const change = seconds / GAIT_CHANGE;
     dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);
     body.honk(dino.honk);
+  }
+
+  /** Lets the plates fly off that hits have knocked off, and tells whether there were any. */
+  private losePlates({ enemy, body }: Dino): boolean {
+    const lost = body.keepPlates(enemy.plates);
+    lost.forEach((plate, i) => {
+      const side = (enemy.plates + i) % 2 === 0 ? 1 : -1;
+      this.effects.add(new LoosePlate(plate, body.model.quaternion, side));
+    });
+    return lost.length > 0;
   }
 
   /** Lets pieces of its armor fly off, if it has any. More of them if it loses all of it. */

@@ -47,6 +47,8 @@ export interface Build {
   /** Left and right. */
   readonly arms?: readonly Joint[];
   readonly legs: readonly Leg[];
+  /** On its body, those that fall off first come first. Each one stands for a hit that it blocks. */
+  readonly plates?: readonly Joint[];
 }
 
 /** A kind of thing in the village. */

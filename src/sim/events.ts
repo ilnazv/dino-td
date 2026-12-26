@@ -25,6 +25,8 @@ type Happening =
   | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
   /** By the hit, the poison, the lava or the hornets that took its last health. `reward` is the money paid for it. */
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
+  /** A plate blocked the whole hit and fell off, so there is no `dinoHit`. */
+  | { type: 'plateLost'; enemy: EnemySource; tower: TowerSource }
   /** It was hit for the first time, and runs. */
   | { type: 'dinoCharged'; enemy: EnemySource }
   /** It stands still and makes the dinos near it hurry. */

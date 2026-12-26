@@ -59,15 +59,17 @@ export const parasaurolophus = {
   honk: { everySeconds: 5, standsSeconds: 1.2, radius: 2, fasterPercent: 40, seconds: 2 },
 } satisfies EnemyDef;
 
-/** Slow and sturdy. */
+/** Wastes strong hits on its plates. Many quick ones or lava get through. */
 export const stegosaurus = {
   id: 'stegosaurus',
   name: 'Stegosaurus',
+  description: 'Each of its 6 plates blocks one hit',
   speed: 1.1,
   health: 350,
   armor: 0,
   reward: 1,
   livesLost: 2,
+  plates: 6,
 } satisfies EnemyDef;
 
 /** Every kind of dino. */
