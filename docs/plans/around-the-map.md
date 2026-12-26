@@ -3,6 +3,8 @@
 **Status:** Rainforest was chosen from a prototype on 2026-12-24 for the five levels of today. The other two worlds
 are kept for new maps. The rainforest and the village are built, and the code is the truth now.
 
+The river and the highlands have since grown into two of the five worlds in [new-worlds.md](new-worlds.md).
+
 The prototype is throwaway code on the branch `prototype/outside-looks`. Do
 not delete it. `npm run dev` there shows each world in the real game.
 
