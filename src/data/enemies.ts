@@ -46,5 +46,22 @@ export const pachycephalosaurus = {
   charge: { fasterPercent: 100, seconds: 2 },
 } satisfies EnemyDef;
 
+/** Tall, calm and easy to hurt. */
+export const parasaurolophus = {
+  id: 'parasaurolophus',
+  name: 'Parasaurolophus',
+  speed: 1.6,
+  health: 160,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
-export const enemies: readonly EnemyDef[] = [compy, raptor, triceratops, pachycephalosaurus];
+export const enemies: readonly EnemyDef[] = [
+  compy,
+  raptor,
+  triceratops,
+  pachycephalosaurus,
+  parasaurolophus,
+];

@@ -1,5 +1,11 @@
 import { createRng, type Rng } from '../sim/rng';
-import { compyCalls, pachycephalosaurusCalls, raptorCalls, triceratopsCalls } from './dinoCalls';
+import {
+  compyCalls,
+  pachycephalosaurusCalls,
+  parasaurolophusCalls,
+  raptorCalls,
+  triceratopsCalls,
+} from './dinoCalls';
 import { charge } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
@@ -63,6 +69,7 @@ export const effects = {
   raptorDefeat: raptorCalls,
   triceratopsDefeat: triceratopsCalls,
   pachycephalosaurusDefeat: pachycephalosaurusCalls,
+  parasaurolophusDefeat: parasaurolophusCalls,
   /** A dino that was hit runs. */
   charge,
   /** A dino got through to the village: two low warnings of a horn. */

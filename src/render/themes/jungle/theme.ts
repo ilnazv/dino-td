@@ -24,6 +24,7 @@ export const jungleTheme: Theme = {
     raptor: 'Tiger',
     triceratops: 'Classic',
     pachycephalosaurus: 'Brawler',
+    parasaurolophus: 'Bugle',
   },
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),
