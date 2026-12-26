@@ -3,8 +3,8 @@
 **Status:** the five worlds and their bosses were chosen on 2026-12-26. The regular dinos, the new rules and the ideas are still to choose.
 Nothing is built or balanced. The work is then split into pull requests in [roadmap.md](../roadmap.md).
 
-The pictures and models are throwaway code on the branch `prototype/new-worlds`, in the worktree `new-worlds`. It is not pushed
-yet, so do not delete either. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
+The pictures and models are throwaway code on the branch `prototype/new-worlds`, in the worktree `new-worlds`. Do not delete
+the branch. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
 the border, `boss=1` or `act=flood` for a skill, and `/lineup.html?world=river` for the dinos.
 
 ## One journey
