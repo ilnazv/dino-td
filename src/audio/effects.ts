@@ -79,8 +79,8 @@ export const effects = {
   broodMotherStep: broodMother.step,
   layEggs: broodMother.lays,
   hatch: broodMother.hatch,
-  /** Her eggs have hatched, and she walks faster. */
-  broodMotherHurries: broodMother.hurries,
+  /** Her eggs have hatched, and she drives the others on. */
+  broodMotherScreams: broodMother.screams,
   /** A dino that was hit runs. */
   charge,
   /** A dino drives the others on. */

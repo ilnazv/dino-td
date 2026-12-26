@@ -133,8 +133,9 @@ the jungle is the Brood Mother, in wave 10 of Spiral.
 Every 15 seconds she crouches and leaves a pile of eggs on the road, which shakes and hatches 5 seconds later. The first brings 10 compys, the
 second 20, the third 5 raptors, the fourth 5 raptors and 10 compys, and each one after that 10 raptors and 20 compys.
 Stones, hornets and lava smash a pile. Towers do not aim at it. The less is left of it, the fewer hatch, and none if it is
-gone. The wave goes on until no pile is left. Whenever a pile
-hatches she screams and walks 60% faster for 4 seconds, which starts again with another pile instead of adding up.
+gone. The wave goes on until no pile is left. Whenever a pile hatches
+she stops for 1.5 seconds to scream, and other dinos within 4 tiles of her walk 60% faster for 4 seconds. Several screams do
+not add up, nor with a honk or a charge. She does not get faster herself.
 
 | Dino               | Role                                | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ------------------ | ----------------------------------- | ------ | --------------- | ----- | ------ | ---------- |

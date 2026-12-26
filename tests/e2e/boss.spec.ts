@@ -39,8 +39,8 @@ test('a boss is announced, and its health is shown while it is on the map', asyn
   await expect(boss).toContainText('Brood Mother');
   await expect(health).toHaveAttribute('value', '100');
 
-  // Nothing stops her or the young from her eggs, so all get through.
-  await page.clock.runFor(120_000);
+  // Nothing stops her or the young from her eggs, so all get through, in under a minute.
+  await page.clock.runFor(60_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
   await expect(boss).toBeHidden();
   const lives = Number(await page.locator('#lives').textContent());

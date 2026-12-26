@@ -1,6 +1,6 @@
 import { isOnMap } from './combat';
 import type { GameEvent } from './events';
-import { makeHurry } from './honk';
+import { call } from './honk';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
 import type { EnemyDef, LevelDef } from './types';
@@ -35,7 +35,7 @@ export function layEggs(world: World, events: GameEvent[]): void {
   }
 }
 
-/** Lets the piles hatch whose time has come, which makes their mother hurry. The young come out one after the other. */
+/** Lets the piles hatch whose time has come, at which their mother screams. The young come out one after the other. */
 export function hatchEggs(world: World, events: GameEvent[]): void {
   if (world.piles.length === 0) return;
   for (const pile of world.piles) {
@@ -51,9 +51,9 @@ export function hatchEggs(world: World, events: GameEvent[]): void {
     world.spawns = [...world.spawns, ...young].sort((a, b) => a.step - b.step);
     events.push({ type: 'eggsHatched', pile: { ...pile } });
     const mother = world.enemies.find(({ id }) => id === pile.mother);
-    if (!mother || !lays) continue;
-    makeHurry(mother, lays.fasterPercent, lays.fasterSeconds);
-    events.push({ type: 'motherHurried', enemy: { id: mother.id, def: mother.def } });
+    if (!mother || !lays || !isOnMap(mother)) continue;
+    call(world, mother, lays.scream);
+    events.push({ type: 'motherScreamed', enemy: { id: mother.id, def: mother.def } });
   }
   world.piles = world.piles.filter(({ hatchIn }) => hatchIn > 0);
 }
