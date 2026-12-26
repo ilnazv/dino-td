@@ -53,6 +53,29 @@
   object-fit: contain;
 }
 
+/* A low window has no room for another line, so the pictures go next to the name. */
+@media (max-height: 640px) {
+  #built-tower {
+    position: relative;
+  }
+
+  .good-against {
+    position: absolute;
+    top: -3px;
+    right: 0;
+    margin: 0;
+  }
+
+  .good-against span:first-child {
+    display: none;
+  }
+
+  .good-against .picture {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 .tower-card .better {
   color: #8fe08a;
 }
