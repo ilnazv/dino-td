@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { crossingLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
-import { compareTowers, towerFacts } from '../../src/ui/towerCard';
+import { compareTowers, goodAgainst, towerFacts } from '../../src/ui/towerCard';
 
 describe('the description of a tower', () => {
   it('names the numbers that its kind of attack has', () => {
@@ -56,5 +57,25 @@ describe('the description of a tower', () => {
   it.each(towers.flatMap(formsOf))('is short for $name', ({ description }) => {
     expect(description.length).toBeGreaterThan(10);
     expect(description.length).toBeLessThan(100);
+  });
+});
+
+describe('the dinos a tower is good against', () => {
+  const [, huntingPair] = spearThrower.upgrades;
+  const names = (level: typeof valleyLevel, def: Parameters<typeof goodAgainst>[1]) =>
+    goodAgainst(level, def).map(({ name }) => name);
+
+  it('are the same for both upgrades of a branch', () => {
+    const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
+    expect(names(crossingLevel, huntingPair)).toEqual(expected);
+    expect(names(crossingLevel, huntingPair.upgrades[0])).toEqual(expected);
+  });
+
+  it('are only those that come in the level', () => {
+    expect(names(valleyLevel, huntingPair)).toEqual(['Raptor']);
+  });
+
+  it('are none before a branch is picked', () => {
+    expect(names(crossingLevel, spearThrower)).toEqual([]);
   });
 });

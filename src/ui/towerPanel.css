@@ -40,6 +40,19 @@
   font-weight: 700;
 }
 
+.good-against {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.good-against .picture {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
 .tower-card .better {
   color: #8fe08a;
 }
@@ -72,18 +85,10 @@
 }
 
 .branch-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
   height: 26px;
+  line-height: 26px;
   font-size: 13px;
   font-weight: 700;
-}
-
-.branch-name .picture {
-  width: 30px;
-  height: 24px;
 }
 
 .steps {

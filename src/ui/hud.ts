@@ -130,7 +130,7 @@ export class Hud {
   /** Offers the towers of this level instead of any before. */
   showLevel({ towers }: LevelDef, pictures: Pictures): void {
     this.announcement.dinoPictures = pictures.dinos;
-    this.towerPanel.pictures = pictures;
+    this.towerPanel.showPictures(pictures);
     this.towerBar.replaceChildren();
     this.towerButtons.clear();
     towers.forEach((tower, index) => {
