@@ -209,7 +209,9 @@ The first level is always unlocked, and each other level once the one before it 
 A level names the branch of upgrades that it `teaches`, which is locked until that level is open. `withLocks` in
 `src/sim/unlocks.ts` adds the `locks` to the level of a game, so the rules need to know nothing about the player's
 progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. A branch that
-no level teaches is never locked.
+no level teaches is never locked. After a win, `newlyTaught` compares the
+locks from before and after it, and `BranchCard` in `src/ui/branchCard.ts` shows the branch, as it does before the first
+wave of the level that teaches it.
 
 Building a level keeps the page busy for about a second, most of it for painting the ground. `Loading` in
 `src/ui/loading.ts` covers that. Its animation changes only opacity, which browsers keep moving while a script is busy, but

@@ -59,18 +59,18 @@
     position: relative;
   }
 
-  .good-against {
+  #built-tower .good-against {
     position: absolute;
     top: -3px;
     right: 0;
     margin: 0;
   }
 
-  .good-against span:first-child {
+  #built-tower .good-against span:first-child {
     display: none;
   }
 
-  .good-against .picture {
+  #built-tower .good-against .picture {
     width: 28px;
     height: 28px;
   }

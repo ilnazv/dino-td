@@ -137,6 +137,7 @@ and other numbers are in [game-design.md](game-design.md).
   also between Stegosaurus, and Witch's brew for triceratops and the Brood Mother, next to towers that do the harm
 - Winning a level unlocks the branch of upgrades that the next one teaches. A locked branch says in the upgrade tree which
   level to win, and a branch that no level teaches yet is there from the start
+- The first win of a level shows the branch it unlocked, and each level names the branch it teaches until its first wave
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -156,17 +157,11 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T4, one job for each branch and unlocking them, are done.
+the game works after every step. T1 to T5, one job for each branch, unlocking them and showing it, are done.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
-
-### T5. Show what was unlocked
-
-- [ ] The win message shows the new branch, with pictures of both upgrades and the dinos it is good against.
-- [ ] It comes only with the first win of a level.
-- [ ] Before the first wave of a level, a hint names the branch it teaches.
 
 ### T6. Room for ten levels on the map
 

@@ -32,3 +32,23 @@ export function atFirstVisit(
 export function lockOf({ locks }: LevelDef, { id }: Pick<TowerDef, 'id'>): LockDef | undefined {
   return locks?.find(({ upgrade }) => upgrade === id);
 }
+
+/** The first upgrade of the branch that a level teaches, if it teaches one. */
+export function taughtUpgrade({ towers, teaches }: LevelDef): TowerDef | undefined {
+  return towers.flatMap(({ upgrades = [] }) => upgrades).find(({ id }) => id === teaches);
+}
+
+/** The level whose branch is locked in one version of a level and not in the other, as after a win. */
+export function newlyTaught(
+  levels: readonly LevelDef[],
+  before: LevelDef,
+  after: LevelDef,
+): LevelDef | null {
+  const isLocked = ({ locks }: LevelDef, upgrade: string) =>
+    locks?.some((lock) => lock.upgrade === upgrade) ?? false;
+  return (
+    levels.find(
+      ({ teaches }) => teaches && isLocked(before, teaches) && !isLocked(after, teaches),
+    ) ?? null
+  );
+}
