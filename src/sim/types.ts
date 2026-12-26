@@ -74,6 +74,9 @@ export interface Laying {
   readonly hatchSeconds: number;
   /** From one of the young to the next. */
   readonly youngEverySeconds: number;
+  /** How much faster it walks once a pile has hatched, in percent, and for how long. */
+  readonly fasterPercent: number;
+  readonly fasterSeconds: number;
   /** Who hatches from each pile, in order. All after the last one are like that. */
   readonly broods: readonly Brood[];
 }

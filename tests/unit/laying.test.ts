@@ -5,6 +5,7 @@ import { spiralLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import { broodOf, dinosOf } from '../../src/sim/eggs';
 import type { GameEvent } from '../../src/sim/events';
+import { makeHurry } from '../../src/sim/honk';
 import { loadWorld, type SavedWorld, saveWorld } from '../../src/sim/save';
 import { toSteps } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
@@ -115,6 +116,59 @@ describe('the Brood Mother', () => {
     stepWorld(world);
     expect(world.piles).toEqual([]);
     expect(world.status).toBe('won');
+  });
+});
+
+describe('the Brood Mother, when her eggs hatch,', () => {
+  /** Tiles per second that she walks in the next step. */
+  const speedOf = (world: World) => {
+    const mother = first(world.enemies);
+    const before = mother.distance;
+    stepWorld(world);
+    return (mother.distance - before) * toSteps(1);
+  };
+
+  it('walks faster for a while, and only then', () => {
+    const world = walk();
+    until(world, 'layingStarted');
+    play(world, lays.standsSeconds + 1);
+    const usual = speedOf(world);
+    const events = until(world, 'motherHurried');
+    expect(events.filter(({ type }) => type === 'eggsHatched')).toHaveLength(1);
+    expect(speedOf(world) / usual).toBeCloseTo(1 + lays.fasterPercent / 100);
+    play(world, lays.fasterSeconds - 0.1);
+    expect(speedOf(world) / usual).toBeCloseTo(1 + lays.fasterPercent / 100);
+    play(world, 0.1);
+    expect(speedOf(world)).toBeCloseTo(usual);
+  });
+
+  it('starts again instead of adding up, and a honk does not make it weaker', () => {
+    const world = walk();
+    until(world, 'motherHurried');
+    play(world, 2);
+    const mother = first(world.enemies);
+    const pile = { mother: mother.id, def: broodMother, number: 0, distance: 1, health: 10 };
+    world.piles = [1, 1].map((hatchIn, i) => ({ ...pile, number: i, hatchIn }));
+    stepWorld(world);
+    const hurry = { fasterPercent: lays.fasterPercent, stepsLeft: toSteps(lays.fasterSeconds) - 1 };
+    expect(mother.hurry).toEqual(hurry);
+    makeHurry(mother, 40, 100);
+    expect(mother.hurry).toEqual(hurry);
+  });
+
+  it('does not if the whole pile was smashed, or if she is gone', () => {
+    const [smashed, gone] = [walk(), walk()];
+    for (const world of [smashed, gone]) {
+      until(world, 'layingStarted');
+      play(world, lays.standsSeconds + 1);
+      expect(world.piles).toHaveLength(1);
+    }
+    smashed.piles = [];
+    gone.enemies = [];
+    for (const world of [smashed, gone]) {
+      const types = play(world, lays.hatchSeconds).map(({ type }) => type);
+      expect(types).not.toContain('motherHurried');
+    }
   });
 });
 

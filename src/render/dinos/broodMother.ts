@@ -4,7 +4,7 @@ import { topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Ring, type Sculpt, Tube, v } from './sculpt';
 import { both, type Parts, type Shape, theropod } from './theropod';
-import { laying, stalk } from './walks';
+import { furious, laying, stalk } from './walks';
 
 const { PI, cos, sin } = Math;
 const [BLACK, BONE] = [0x17131a, 0xd9c79c];
@@ -230,6 +230,7 @@ export const broodMotherLooks: DinoLooks = [
     scale: 2,
     build: bonebeak,
     walk: stalk,
+    charge: furious,
     lay: laying,
     defeats: [topple(0.55)],
     halfWidth: 0.34,

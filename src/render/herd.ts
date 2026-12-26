@@ -23,6 +23,7 @@ const ROUNDING = 1e-6;
 /** Seconds in which a dino changes from walking to charging or honking, and back. */
 const GAIT_CHANGE = 0.18;
 const DUST = 9;
+const DUST_EVERY = 0.4;
 const dust: PuffKind = {
   shape: roundPuff,
   colors: [0xd9c7a2, 0xb9a783],
@@ -61,6 +62,8 @@ interface Dino {
   magic: number;
   /** How much it charges, from 0 to 1. */
   charge: number;
+  /** Seconds since a hurrying mother last kicked up dust. */
+  dust: number;
   /** How much it honks, from 0 to 1. */
   honk: number;
   /** Whether brew has broken its armor before. */
@@ -113,7 +116,7 @@ export class Herd {
     const alive = new Set(world.enemies);
     for (const enemy of world.enemies) {
       const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
-      this.charge(dino, seconds);
+      this.charge(world, dino, seconds);
       this.honk(world, dino, seconds);
       this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
@@ -194,6 +197,7 @@ export class Herd {
       flames: 0,
       magic: 0,
       charge: 0,
+      dust: 0,
       honk: 0,
       cracked: false,
     };
@@ -202,12 +206,16 @@ export class Herd {
     return dino;
   }
 
-  /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */
-  private charge(dino: Dino, seconds: number): void {
+  /** Lets it start and stop charging smoothly, with dust when it starts. A mother does the same when her eggs hatch. */
+  private charge(world: WorldView, dino: Dino, seconds: number): void {
     const { enemy, body } = dino;
-    const until = enemy.charging ? 1 : 0;
-    if (dino.charge === until || seconds === 0) return;
-    if (dino.charge === 0) {
+    const isMother = dinoStats(world, enemy).lays !== undefined;
+    const until = enemy.charging || (isMother && enemy.hurry) ? 1 : 0;
+    // A mother goes on kicking up dust, as a hurry changes little about how fast something so slow walks.
+    dino.dust += isMother && until ? seconds : 0;
+    if ((dino.charge === until && dino.dust < DUST_EVERY) || seconds === 0) return;
+    if (dino.charge === 0 || dino.dust >= DUST_EVERY) {
+      dino.dust = 0;
       const flying = new Puffs(dust, DUST);
       flying.burst(body.model.position.clone().setY(0.12), DUST, 0.9, 0.5);
       flying.finish();

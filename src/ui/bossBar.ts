@@ -18,6 +18,7 @@ export class BossBar {
     if (this.root.hidden === Boolean(boss)) this.root.hidden = !boss;
     if (!boss) return;
     setText(this.name, boss.def.name);
+    this.root.classList.toggle('hurries', boss.hurry !== null);
     // Rounded up, so that it is never empty while the boss lives.
     const percent = Math.ceil((100 * boss.health) / dinoStats(world, boss).health);
     if (this.health.value === percent) return;

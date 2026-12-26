@@ -99,7 +99,7 @@ tower has one attack with its own numbers.
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
-  with the distance where they come `from`. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every
+  with the distance where they come `from`, and their mother gets a `hurry`, like that of a honk. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every
   kind that a level can bring, also those that only hatch.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.

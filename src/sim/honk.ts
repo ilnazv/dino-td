@@ -3,7 +3,7 @@ import type { GameEvent } from './events';
 import { lengthOf, pointAt } from './path';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
-import type { World } from './world';
+import type { Enemy, World } from './world';
 
 /** Lets every dino honk that has waited long enough. One that is held neither honks nor waits. */
 export function honkEnemies(world: World, events: GameEvent[]): void {
@@ -21,8 +21,13 @@ export function honkEnemies(world: World, events: GameEvent[]): void {
       if (other === enemy || !isOnMap(other)) continue;
       const at = pointAt(path, other.distance);
       if (lengthOf(at.x - from.x, at.y - from.y) > honk.radius) continue;
-      // Starts again instead of adding up.
-      other.hurry = { fasterPercent: honk.fasterPercent, stepsLeft: toSteps(honk.seconds) };
+      makeHurry(other, honk.fasterPercent, honk.seconds);
     }
   }
+}
+
+/** Makes a dino walk faster for a while, which starts again instead of adding up. What is stronger stays. */
+export function makeHurry(enemy: Enemy, fasterPercent: number, seconds: number): void {
+  if (enemy.hurry && enemy.hurry.fasterPercent > fasterPercent) return;
+  enemy.hurry = { fasterPercent, stepsLeft: toSteps(seconds) };
 }

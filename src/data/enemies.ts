@@ -77,7 +77,7 @@ export const broodMother = {
   id: 'broodMother',
   name: 'Brood Mother',
   description:
-    'Lays piles of eggs. Smash them with stones, hornets or lava before they hatch. Tar slows her half as much, and nothing holds her or throws her back',
+    'Lays piles of eggs, and speeds up when one hatches. Smash them with stones, hornets or lava. Tar slows her half as much, and nothing holds her or throws her back',
   speed: 0.5,
   health: 5000,
   armor: 4,
@@ -93,6 +93,8 @@ export const broodMother = {
     pileHealth: 300,
     hatchSeconds: 5,
     youngEverySeconds: 0.07,
+    fasterPercent: 60,
+    fasterSeconds: 4,
     broods: [
       [{ enemy: compy, count: 10 }],
       [{ enemy: compy, count: 20 }],
