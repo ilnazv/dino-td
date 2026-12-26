@@ -3,8 +3,8 @@
 **Status:** Rainforest was chosen from a prototype on 2026-12-24 for the five levels of today. The other two worlds
 are kept for new maps. The rainforest and the village are built, and the code is the truth now.
 
-The prototype is throwaway code on the local branch `prototype/outside-looks`, in the worktree `outside-looks`. Do
-not delete either. `npm run dev` there shows each world in the real game.
+The prototype is throwaway code on the branch `prototype/outside-looks`. Do
+not delete it. `npm run dev` there shows each world in the real game.
 
 | World          | Address    | What stands around the map                                                               | Use                 |
 | -------------- | ---------- | ---------------------------------------------------------------------------------------- | ------------------- |

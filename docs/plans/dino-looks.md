@@ -3,7 +3,7 @@
 **Status:** the looks were chosen from a prototype on 2026-12-23, and are built. The code is the truth now. This
 stays as a record of what was chosen and why.
 
-The prototype was throwaway code on the local branch `prototype/dino-looks`. Its page showed every look, walk and
+The prototype was throwaway code on the branch `prototype/dino-looks`. Its page showed every look, walk and
 defeat side by side, as the Playground does now.
 
 ## What was chosen
