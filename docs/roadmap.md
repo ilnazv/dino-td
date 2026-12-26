@@ -123,17 +123,17 @@ and other numbers are in [game-design.md](game-design.md).
   lays eggs, with booms and hoarse screams
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
+- She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
+  catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
+  the dinos near her walk faster for a moment
+- Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
+  the big dinos huge
 - Each branch of the spear thrower beats basic towers against some dinos and not against others, which a test proves.
   Harpoons are for triceratops, Poison frogs for Pachycephalosaurus and Parasaurolophus, and the Hunting party for
   Stegosaurus, raptors and Parasaurolophus
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which pay more and have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
-- She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
-  catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
-  the dinos near her walk faster for a moment
-- Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
-  the big dinos huge
 
 ## Next: three new dinos
 
