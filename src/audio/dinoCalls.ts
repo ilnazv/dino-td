@@ -1,16 +1,7 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
-
-<<<<<<< HEAD
-
 import { type Throat, voiceOf } from './throat';
-import { curve, noise, resonance, softNoise, TURN, thud } from './waves';
-
-=======
-
 import { curve, noise, resonance, softNoise, thud } from './waves';
-
->>>>>>> origin/main
 
 /**
  * The last call of a dino: a buzz of its vocal cords and some breath, which ring in its throat and mouth.
