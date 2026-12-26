@@ -2,6 +2,7 @@ import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
 import { towerStats } from '../../src/sim/stats';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
+import { lockOf } from '../../src/sim/unlocks';
 import { applyCommand, canBuild, canUpgrade, type World } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
 
@@ -25,9 +26,10 @@ export function place(world: World, { def, tile }: Placed): boolean {
   return true;
 }
 
-/** Each upgrade that some tower on the map could get next. */
+/** Each unlocked upgrade that some tower on the map could get next. */
 export function nextUpgrades(world: WorldView): readonly TowerDef[] {
-  return [...new Set(world.towers.flatMap(({ def }) => def.upgrades ?? []))];
+  const next = new Set(world.towers.flatMap(({ def }) => def.upgrades ?? []));
+  return [...next].filter((upgrade) => !lockOf(world.level, upgrade));
 }
 
 export interface RankedTile {

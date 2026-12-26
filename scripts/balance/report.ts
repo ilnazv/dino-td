@@ -1,4 +1,3 @@
-import { levels } from '../../src/data/levels';
 import { formsOf } from '../../src/sim/forms';
 import type { Strength } from './branches';
 import { type Change, parseChanges } from './changes';
@@ -15,6 +14,7 @@ import {
   type Tried,
   work as workJob,
 } from './jobs';
+import { levelsAtFirst } from './levels';
 import { Memory, type Workers } from './memory';
 import { singleKindPlans } from './plans';
 import type { Result } from './play';
@@ -46,7 +46,7 @@ interface WorkAll {
 }
 type Versions = readonly (readonly Change[])[];
 /** The levels to report on, with their places in the list of all levels. */
-type Shown = readonly { readonly def: (typeof levels)[number]; readonly level: number }[];
+type Shown = readonly { readonly def: (typeof levelsAtFirst)[number]; readonly level: number }[];
 
 /** Takes all `kind=id` out of the arguments. Returns the ids, or all known ones if there are none. */
 function pick(args: string[], kind: string, known: readonly string[]): readonly string[] {
@@ -88,21 +88,23 @@ export async function report(texts: readonly string[], workers: Workers): Promis
   const ids = pick(
     args,
     'level',
-    levels.map(({ id }) => id),
+    levelsAtFirst.map(({ id }) => id),
   );
-  const shown = levels.flatMap((def, level) => (ids.includes(def.id) ? [{ def, level }] : []));
+  const shown = levelsAtFirst.flatMap((def, level) =>
+    ids.includes(def.id) ? [{ def, level }] : [],
+  );
   const compares = take(args, BRANCHES);
   const towers = compares
     ? pick(
         args,
         'tower',
-        levels[0].towers.map(({ id }) => id),
+        levelsAtFirst[0].towers.map(({ id }) => id),
       )
     : [];
   const suggests = take(args, SUGGEST);
   const minutes = suggests ? takeNumber(args, 'minutes') : undefined;
   // The last level has every kind of dino.
-  const changes = parseChanges(args, levels.at(-1) ?? levels[0]);
+  const changes = parseChanges(args, levelsAtFirst.at(-1) ?? levelsAtFirst[0]);
   if (suggests) {
     for (const { level } of shown) await suggest(level, changes, workers, minutes);
     return;
@@ -136,13 +138,15 @@ async function reportBranches(
   const compared = branches.flatMap((def, branch) =>
     def.tower !== null && towers.includes(def.tower) ? [branch] : [],
   );
+  const isLocked = (branch: number, level: number) => {
+    const { first = null } = branches[branch] ?? {};
+    return levelsAtFirst[level]?.locks?.some(({ upgrade }) => upgrade === first) ?? false;
+  };
   const upgraded = compared.flatMap((branch) =>
-    without.map(
-      (job, k): BranchJob => ({
-        ...job,
-        branch,
-        skipped: Math.max(0, (base[k]?.sureWins ?? 0) - 1),
-      }),
+    without.flatMap((job, k): BranchJob[] =>
+      isLocked(branch, job.level)
+        ? []
+        : [{ ...job, branch, skipped: Math.max(0, (base[k]?.sureWins ?? 0) - 1) }],
     ),
   );
   const jobs = [...without, ...upgraded];
@@ -164,16 +168,19 @@ async function reportBranches(
   console.table(
     [0, ...compared].map((branch) => {
       const { tower = null, name = '' } = branches[branch] ?? {};
-      const cell = (level: number) =>
-        versions
+      const cell = (level: number) => {
+        if (isLocked(branch, level)) return 'locked';
+        return versions
           .map((changes) => {
             const strength = strengthOf(branch, level, changes);
-            const beats = (i: number) => strengthOf(i, level, changes) <= strength;
+            const beats = (i: number) =>
+              isLocked(i, level) || strengthOf(i, level, changes) <= strength;
             const isBest =
               tower !== null && branches.every((rival, i) => rival.tower !== tower || beats(i));
             return `${strength.toFixed(1)}${isBest ? ' *' : ''}`;
           })
           .join(' → ');
+      };
       return {
         tower: tower ?? '',
         branch: name,
@@ -241,7 +248,7 @@ async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll)
   );
 
   console.log('\nUpgrades bought per game on average, over these levels.');
-  const upgrades = levels[0].towers.flatMap((tower) => formsOf(tower).slice(1));
+  const upgrades = levelsAtFirst[0].towers.flatMap((tower) => formsOf(tower).slice(1));
   console.table(
     upgrades.map(({ id, name }) => {
       const cell = (player: PlayerName) =>

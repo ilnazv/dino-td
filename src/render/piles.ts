@@ -1,11 +1,11 @@
 import { Group, MeshStandardMaterial, Vector3 } from 'three';
-import { pointAt } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS, toSteps } from '../sim/time';
 import type { Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { Burst, type Effects } from './effects';
 import { EggPile, LAY_SECONDS } from './eggs';
+import { roadSpot } from './lanes';
 
 /** Seconds before it hatches in which a pile shakes, more and more. */
 const SHAKES = 1.8;
@@ -70,7 +70,7 @@ export class Piles {
     const old = this.shown.get(key);
     if (old) return old;
     const pile = new EggPile();
-    const { x, y, heading } = pointAt(this.path, distance);
+    const { x, y, heading } = roadSpot(this.path, distance, 0);
     pile.model.position.set(x, 0, y);
     pile.model.rotation.y = -heading;
     this.model.add(pile.model);

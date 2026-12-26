@@ -1,7 +1,7 @@
-import { levels } from '../../src/data/levels';
 import type { LevelDef } from '../../src/sim/types';
 import { type Change, withChanges } from './changes';
 import { mostAtOnce } from './crowd';
+import { levelsAtFirst } from './levels';
 import { fewTowersPlans, mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { type Plan, play, type Start } from './play';
 import { type PlayerName, playAs } from './players';
@@ -95,7 +95,7 @@ export interface TrialResult {
 
 /** This runs in the workers. */
 export function workTrial({ level: index, changes, tweak, test, seed }: Trial): TrialResult {
-  const def = levels[index];
+  const def = levelsAtFirst[index];
   if (!def) throw new Error(`No level ${index}`);
   const level = withTweak(withChanges(def, changes), tweak);
   if ('player' in test) {
@@ -131,7 +131,7 @@ export interface Problem {
 
 /** What is wrong with a level, from the results of `checksOf`. */
 export function problemsOf(level: number, results: readonly boolean[]): Problem[] {
-  const id = levels[level]?.id ?? '';
+  const id = levelsAtFirst[level]?.id ?? '';
   const of = (kind: Check['kind']) => {
     const all = checks.flatMap((check, i) => (check.kind === kind ? [{ ...check, i }] : []));
     const did = all.filter(({ i }) => results[i]);

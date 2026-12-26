@@ -198,3 +198,34 @@ test('the upgrades stay where they are while they are compared', async ({ page }
   await expect(page.locator('#buy-upgrade')).toBeVisible();
   expect(await places()).toEqual(before);
 });
+
+test('a branch is locked until the level before the one that teaches it is won', async ({
+  page,
+}) => {
+  await startGame(page);
+  await buildAndSelect(page, '2');
+  const details = page.locator('#tower-details');
+  const panel = page.locator('#tower-panel');
+  const money = page.locator('#money');
+  const before = await money.textContent();
+  await expect(panel).toContainText('Win Valley');
+  await expect(panel).toContainText('Win Switchback');
+  const net = page.getByRole('button', { name: 'Net of stones, locked, win Valley first' });
+  await net.click();
+  await net.click();
+  await expect(details).toContainText('Net of stones');
+  await expect(details).toContainText('Win Valley to unlock this branch.');
+  await expect(page.locator('#buy-upgrade')).toBeHidden();
+  await expect(money).toHaveText(before ?? '');
+  // No level teaches this one yet.
+  await expect(page.getByRole('button', { name: /^Upgrade to Hornet nest/ })).toBeVisible();
+
+  await page.evaluate(() =>
+    localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley'])),
+  );
+  await startGame(page);
+  await buildAndSelect(page, '2');
+  await expect(page.getByRole('button', { name: /^Upgrade to Net of stones/ })).toBeVisible();
+  await expect(panel).not.toContainText('Win Valley');
+  await expect(panel).toContainText('Win Switchback');
+});

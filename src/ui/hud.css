@@ -157,6 +157,48 @@ button:enabled:active {
   margin-left: auto;
 }
 
+/* A branch of upgrades, in the win message and before the first wave. */
+.branch-card {
+  font-size: 14px;
+  text-align: center;
+}
+
+.branch-card strong {
+  color: var(--title);
+  font-size: var(--name-size, 16px);
+}
+
+.branch-card p {
+  margin: 0 0 4px;
+}
+
+.branch-card .branch-upgrades {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.branch-card figure {
+  margin: 0;
+}
+
+.branch-card figure .picture {
+  width: var(--picture-size, 56px);
+  height: var(--picture-size, 56px);
+  margin: 0 auto;
+}
+
+.branch-card .good-against {
+  justify-content: center;
+  margin: 4px 0 0;
+}
+
+#unlocked:not([hidden]) {
+  --name-size: 20px;
+  --picture-size: 84px;
+  margin-bottom: 20px;
+}
+
 #game-actions {
   position: relative;
   display: flex;

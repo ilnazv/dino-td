@@ -8,6 +8,8 @@
   Models are built in code, not loaded from files.
 - Mouse and keyboard controls.
 - Dinos follow a fixed path across a grid map. The player stops them from reaching the end.
+- They walk as a loose herd: each keeps its own place across the road, small ones closer to its edges than big ones.
+  This is only for show, and changes neither how far they walk nor what hits them.
 
 ## First playable version
 
@@ -100,8 +102,8 @@ the first waves are small, and only the last ones are big:
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
 | 1. Valley     | 240                | 45              | 95              | 635           | 121                            | 996                               |
-| 2. Horseshoe  | 240                | 35              | 70              | 475           | 145                            | 860                               |
-| 3. Switchback | 230                | 30              | 50              | 370           | 143                            | 743                               |
+| 2. Horseshoe  | 240                | 40              | 75              | 520           | 145                            | 905                               |
+| 3. Switchback | 230                | 35              | 55              | 415           | 143                            | 788                               |
 | 4. Crossing   | 200                | 30              | 50              | 350           | 262                            | 812                               |
 | 5. Spiral     | 180                | 30              | 65              | 420           | 276                            | 876                               |
 
@@ -212,6 +214,23 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 A Parasaurolophus that is being stung does not honk, and waits as long as before once it is out. They leave when the wave is over.
 
+Some branches are locked at first. Winning a level unlocks the one that the next level teaches, also for playing earlier
+levels again:
+
+| Level won  | Unlocks        | Taught by  |
+| ---------- | -------------- | ---------- |
+| Valley     | Stone rain     | Horseshoe  |
+| Horseshoe  | Deep tar       | Switchback |
+| Switchback | Giant boulders | Crossing   |
+| Crossing   | Witch's brew   | Spiral     |
+
+The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
+level names the branch again in the top right corner until its first wave starts.
+
+The others have no level yet and can be bought from the start. The upgrade tree shows a locked branch in grey with the
+level to win, and it can be looked at but not bought. Whoever had won levels before there were locks has the branches for
+them.
+
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
 compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
 counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
@@ -233,17 +252,17 @@ A huge boulder is in the air for over a second, so everything faster than a tric
 
 The light spears of the Hunting pair do nothing to a triceratops, as its armor takes all of their damage.
 
-Every branch should be the best one for its tower on some level, and none on all five. This is how `npm run balance --
-branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money,
-upgrades got dearer and the branches changed, and not since:
+Every level should reward the branch it teaches the most. This is how `npm run balance -- branches` sees it, which lets an
+expert play with one branch at a time against ever tougher dinos. The numbers are the steps beaten:
 
-| Tower         | Valley        | Horseshoe      | Switchback | Crossing     | Spiral                    |
-| ------------- | ------------- | -------------- | ---------- | ------------ | ------------------------- |
-| Spear thrower | Hunting party | Poison frogs   | Harpoons   | Poison frogs | Poison frogs              |
-| Catapult      | Stone rain    | Giant boulders | Stone rain | Stone rain   | Hornets or giant boulders |
-| Tar sprayer   | Deep tar      | Deep tar       | Deep tar   | Lava         | Witch's brew              |
+| Level      | Without upgrades | With the branch it teaches | Best other branch   |
+| ---------- | ---------------- | -------------------------- | ------------------- |
+| Horseshoe  | 12.0             | Stone rain: 12.0           | Poison frogs: 12.3  |
+| Switchback | 9.8              | Deep tar: 11.9             | Hornets: 10.5       |
+| Crossing   | 6.4              | Giant boulders: 8.0        | Deep tar: 8.6       |
+| Spiral     | 6.5              | Witch's brew: 13.3         | Giant boulders: 8.6 |
 
-Many are close, above all the spear branches on the first three levels, and all tar and catapult branches on Crossing.
+Horseshoe does not teach Stone rain yet, and on Crossing Deep tar and Poison frogs are a little better than Giant boulders.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
@@ -251,7 +270,8 @@ better.
 
 ## Map of levels
 
-- The game opens on a map in 2.5D: a road through the rainforest, with a clearing for each level. Why it looks like
+- The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
+  and room for ten. Why it looks like
   this is in [plans/world-map.md](plans/world-map.md).
 - A won level has a flag, and a locked one lies under clouds. Each place shows what its level is like, such as the pond of
   Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the
@@ -259,7 +279,8 @@ better.
 - The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
   is focused, as the next one is from the start. A locked place says which level to win first.
 - While a level is built, a cover shows its name and the tracks of a dino that walks by.
-- The first level is always open. Winning a level unlocks the next one. Won levels can be played again.
+- The first level is always open. Winning a level unlocks the next one, and the branch of upgrades that it teaches
+  ([Towers](#towers)). Won levels can be played again.
 - The win message leads back to the map with Continue, or plays the level again.
 - After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the
   clouds there part. Then that level can be played. A click or a key skips this. It plays once for each level, and not

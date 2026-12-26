@@ -1,0 +1,26 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Expects this many names on the map of levels, all inside the window and none on another. */
+export async function expectRoomForPlaces(page: Page, count: number): Promise<void> {
+  const places = page.locator('.place');
+  await expect(places).toHaveCount(count);
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const boxes = await Promise.all((await places.all()).map((each) => each.boundingBox()));
+  for (const [i, box] of boxes.entries()) {
+    if (!box) throw new Error('A place is not on the page');
+    expect(box.x).toBeGreaterThan(0);
+    // Below the title.
+    expect(box.y).toBeGreaterThan(60);
+    expect(box.x + box.width).toBeLessThan(width);
+    expect(box.y + box.height).toBeLessThan(height);
+    for (const other of boxes.slice(i + 1)) {
+      if (!other) continue;
+      const apart =
+        box.x + box.width < other.x ||
+        other.x + other.width < box.x ||
+        box.y + box.height < other.y ||
+        other.y + other.height < box.y;
+      expect(apart).toBe(true);
+    }
+  }
+}

@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from '../../src/data/levels';
-import { jungle } from '../../src/data/regions';
+import { levels, valleyLevel } from '../../src/data/levels';
+import { jungle, MOST_PLACES, placesFor } from '../../src/data/regions';
 import { groundAt, onScreen, RISE } from '../../src/render/screen';
 import { createLandmark } from '../../src/render/themes/jungle/landmarks';
-import { layTrail } from '../../src/render/themes/jungle/trailLayout';
+import { layTrail, type TrailLayout } from '../../src/render/themes/jungle/trailLayout';
 
 const layout = layTrail(jungle);
-const roadPoints = layout.roads.flatMap((road) =>
-  Array.from({ length: 61 }, (_, i) => road.point(i / 60)),
-);
+const pointsOf = ({ roads }: TrailLayout) =>
+  roads.flatMap((road) => Array.from({ length: 121 }, (_, i) => road.point(i / 120)));
+const roadPoints = pointsOf(layout);
+/** This many levels, which are all the same one. */
+const some = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ ...valleyLevel, id: `level${i}` }));
 
 describe('the map of levels', () => {
   it('has a place for every level, in playing order', () => {
@@ -41,9 +44,13 @@ describe('the map of levels', () => {
     }
   });
 
-  it('has plants that hide neither the road nor the middle of a clearing', () => {
+  it.each([
+    ['its levels', jungle.places],
+    ['as many levels as fit', placesFor(some(MOST_PLACES))],
+  ])('has plants that hide neither the road nor a clearing, with %s', (_, places) => {
+    const layout = layTrail({ ...jungle, places });
     expect(layout.plants.length).toBeGreaterThan(500);
-    const spots = [...roadPoints, ...layout.clearings].map(({ x, z }) => onScreen(x, z));
+    const spots = [...pointsOf(layout), ...layout.clearings].map(({ x, z }) => onScreen(x, z));
     const hiding = layout.plants.filter(({ x, z, height, radius }) => {
       const foot = onScreen(x, z);
       return spots.some(
@@ -52,6 +59,22 @@ describe('the map of levels', () => {
       );
     });
     expect(hiding).toEqual([]);
+  });
+
+  it('has room for ten levels', () => {
+    expect(MOST_PLACES).toBe(10);
+  });
+
+  it('spreads any number of levels along the same road, each on a spot of its own', () => {
+    const all = placesFor(some(MOST_PLACES));
+    const bends = all.flatMap(({ at, via }) => [...via, at]);
+    for (let count = 2; count <= MOST_PLACES; count++) {
+      const places = placesFor(some(count));
+      expect(places).toHaveLength(count);
+      expect(places.flatMap(({ at, via }) => [...via, at])).toEqual(bends);
+      expect(places[0]?.at).toEqual(all[0]?.at);
+      expect(places.at(-1)?.at).toEqual(all.at(-1)?.at);
+    }
   });
 
   it('is the same every time', () => {

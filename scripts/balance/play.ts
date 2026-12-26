@@ -4,11 +4,11 @@ import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
 import { canStartWave, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { rankObjects, rankTiles } from './tiles';
+import { nextUpgrades, rankObjects, rankTiles } from './tiles';
 
 /**
  * A way to play: which towers and upgrades to buy, by id and in order. When the list runs out, it starts again. An
- * upgrade that no tower could get, or a tower too many, is left out until the list comes to it again.
+ * upgrade that is locked or that no tower could get, or a tower too many, is left out until the list comes to it again.
  */
 export interface Plan {
   readonly name: string;
@@ -83,7 +83,7 @@ export function play(
       if (!tower) return;
       const isUpgrade = !level.towers.includes(tower);
       const isNoUse = isUpgrade
-        ? !world.towers.some(({ def }) => def.upgrades?.includes(tower))
+        ? !nextUpgrades(world).includes(tower)
         : world.towers.length >= (plan.most ?? Number.POSITIVE_INFINITY);
       if (isNoUse) {
         queue = rest;

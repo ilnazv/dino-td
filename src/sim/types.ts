@@ -247,6 +247,14 @@ export interface EnemyGroup {
 
 export type WaveDef = readonly EnemyGroup[];
 
+/** A branch of upgrades that cannot be bought yet. */
+export interface LockDef {
+  /** The id of the branch's first upgrade. */
+  readonly upgrade: string;
+  /** The name of the level to win for it. */
+  readonly opensWith: string;
+}
+
 /** Everything the rules need to know to play one game. */
 export interface LevelDef {
   readonly id: string;
@@ -256,6 +264,10 @@ export interface LevelDef {
   readonly theme: string;
   /** The towers that can be built, in the order of their number keys. */
   readonly towers: readonly TowerDef[];
+  /** The id of the first upgrade of the branch that the level teaches. It is locked until the level opens. */
+  readonly teaches?: string;
+  /** The branches that are locked in this game. That depends on the player, so `withLocks` adds them. */
+  readonly locks?: readonly LockDef[];
   readonly waves: readonly WaveDef[];
   /** Money paid for getting through each wave, in order. Nothing for a wave without a number. */
   readonly waveRewards: readonly number[];

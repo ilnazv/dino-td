@@ -1,6 +1,6 @@
 # Plan: the map of levels
 
-**Status:** Jungle trail was chosen from a prototype on 2026-12-25. It is built. More maps are
+**Status:** Jungle trail was chosen from a prototype on 2026-12-25. It is built, and has had room for ten levels since 2026-12-26. More maps are
 under Later in the [roadmap](../roadmap.md).
 
 The prototype is throwaway code in the local worktree `map-looks`. Its page, `/maps.html`, shows every option with its

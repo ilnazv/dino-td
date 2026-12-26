@@ -136,9 +136,14 @@ and other numbers are in [game-design.md](game-design.md).
   raptors, compys and Parasaurolophus, which do not honk while they are stung
 - The branches of the tar sprayer do too. Deep tar is for raptors and compys, as nobody can run through it, Lava for compys,
   also between Stegosaurus, and Witch's brew for triceratops and the Brood Mother, next to towers that do the harm
+- Winning a level unlocks the branch of upgrades that the next one teaches. A locked branch says in the upgrade tree which
+  level to win, and a branch that no level teaches yet is there from the start
+- The first win of a level shows the branch it unlocked, and each level names the branch it teaches until its first wave
+- The map of levels has one road with room for ten levels, over which the levels there are spread evenly
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
+- Dinos walk as a loose herd, spread over the road, and turn smoothly in its corners. The rules did not change
 
 ## Next: three new dinos
 
@@ -154,31 +159,11 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T3, one job for each branch, are done.
+the game works after every step. T1 to T6 are done: one job for each branch, unlocking them and showing it, and room for ten levels on the map.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
-
-### T4. Unlock upgrades by winning levels
-
-- [ ] In a new game Horseshoe teaches Stone rain, Switchback Deep tar, Crossing Giant boulders and Spiral Witch's brew. Each
-      of these branches can be bought once the level before is won, also when playing an earlier level again.
-- [ ] A locked branch is shown in the upgrade tree with the level that unlocks it, and cannot be bought.
-- [ ] A branch that no level teaches yet can be bought from the start.
-- [ ] Players who have already won levels have the branches for them.
-- [ ] The simulated players buy only what is unlocked by then.
-
-### T5. Show what was unlocked
-
-- [ ] The win message shows the new branch, with pictures of both upgrades and the dinos it is good against.
-- [ ] It comes only with the first win of a level.
-- [ ] Before the first wave of a level, a hint names the branch it teaches.
-
-### T6. Room for ten levels on the map
-
-- [ ] The map of levels has places for ten levels along one road, and can be seen whole on a laptop screen.
-- [ ] With five levels it looks finished, and the names do not overlap.
 
 ### T7. Stampede teaches Harpoons
 

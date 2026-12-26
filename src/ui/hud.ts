@@ -4,6 +4,7 @@ import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isOver, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { BossBar } from './bossBar';
+import { BranchCard } from './branchCard';
 import {
   blurAfterMouse,
   getElement,
@@ -70,6 +71,10 @@ export class Hud {
   private readonly leaveQuestion = getElement('leave-question', HTMLDivElement);
   /** Where the player asked for the level map: that is where staying leads back to. */
   private leavingFrom: 'game' | 'menu' | null = null;
+  /** What the player got for a first win. */
+  private readonly unlocked = new BranchCard('unlocked', 'Unlocked:');
+  /** What the level is about, until its first wave. */
+  private readonly lesson = new BranchCard('lesson', 'Try');
   private readonly boss = new BossBar();
   private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
   private readonly offeredTower = new TowerCard(this.offeredPanel);
@@ -182,7 +187,9 @@ export class Hud {
   }
 
   /** Offers the towers of this level instead of any before. */
-  showLevel({ towers }: LevelDef, pictures: Pictures): void {
+  showLevel(level: LevelDef, pictures: Pictures): void {
+    const { towers } = level;
+    this.lesson.show(level, pictures);
     this.waveButton.dinoPictures = pictures.dinos;
     this.towerPanel.showPictures(pictures);
     this.towerBar.replaceChildren();
@@ -203,6 +210,12 @@ export class Hud {
       this.towerBar.append(button);
       this.towerButtons.set(tower, { button, price, label: `${index + 1}: ${tower.name}` });
     });
+  }
+
+  /** Adds the branch that this level teaches to the win message, or nothing without a level. */
+  showUnlocked(level: LevelDef | null, pictures?: Pictures): void {
+    this.unlocked.show(level, pictures);
+    this.unlocked.visible = true;
   }
 
   update(world: WorldView, { selected, picked, speed, entrance }: HudState): void {
@@ -230,6 +243,7 @@ export class Hud {
       setEnabled(button, !over);
       setPressed(button, tower === picked);
     }
+    this.lesson.visible = world.wave === 0;
     this.boss.update(world);
     this.updateOfferedTower(world, picked);
     const tower = (selected && towerAt(world, selected)) ?? null;

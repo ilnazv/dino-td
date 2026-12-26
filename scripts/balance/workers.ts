@@ -16,7 +16,8 @@ export interface WorkerPool {
 }
 
 // Node runs this file as it is, so it may import other TypeScript files only for their types.
-export async function startWorkers(): Promise<WorkerPool> {
+/** Starts at most this many workers, for when other things keep the processor busy too. */
+export async function startWorkers(most = Number.POSITIVE_INFINITY): Promise<WorkerPool> {
   // A folder for each process, so that two of them can run at once.
   const folder = resolve('node_modules/.cache/balance', String(process.pid));
   const removeFolder = () => rmSync(folder, { recursive: true, force: true });
@@ -36,7 +37,7 @@ export async function startWorkers(): Promise<WorkerPool> {
           onResult(index, result);
         }
       };
-      const count = Math.min(jobs.length, Math.max(1, availableParallelism() - 2));
+      const count = Math.min(jobs.length, most, Math.max(1, availableParallelism() - 2));
       // They stay for the next jobs, as starting them takes a while.
       while (workers.length < count)
         workers.push(new Worker(new URL('./worker.js', import.meta.url), { workerData: file }));

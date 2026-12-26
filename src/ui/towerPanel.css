@@ -59,18 +59,18 @@
     position: relative;
   }
 
-  .good-against {
+  #built-tower .good-against {
     position: absolute;
     top: -3px;
     right: 0;
     margin: 0;
   }
 
-  .good-against span:first-child {
+  #built-tower .good-against span:first-child {
     display: none;
   }
 
-  .good-against .picture {
+  #built-tower .good-against .picture {
     width: 28px;
     height: 28px;
   }
@@ -168,6 +168,30 @@
 
 .steps .poor .picture {
   filter: grayscale(0.8) brightness(0.8);
+}
+
+.branch.locked .steps {
+  position: relative;
+}
+
+.branch.locked .picture {
+  filter: grayscale(1) brightness(0.55);
+}
+
+/* Says how to unlock the branch, in place of the prices. */
+.lock {
+  position: absolute;
+  inset: auto 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--title);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  /* The upgrades behind it can still be pointed at. */
+  pointer-events: none;
 }
 
 #tree-now {

@@ -181,7 +181,8 @@ leaving it shuts them down, so nothing of the old game is kept.
 
 `levels` in `src/data/levels.ts` lists every level in playing order. `src/data/regions.ts` puts them on a map: a
 `RegionDef` has a theme and a place for each level, with the bends of the road that leads to it, in tiles from the
-middle of the screen. A new level needs a place there, or a test fails.
+middle of the screen. The jungle's road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
+its place by itself and the others move along. An eleventh would need another spot, or a test fails.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
 place. The view tells where the places are on the page whenever the window changes. Both get a `PlaceState` for each
@@ -211,6 +212,13 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 `src/progress.ts` remembers the ids of the levels won in the browser's local storage, so do not change the id
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
+
+A level names the branch of upgrades that it `teaches`, which is locked until that level is open. `withLocks` in
+`src/sim/unlocks.ts` adds the `locks` to the level of a game, so the rules need to know nothing about the player's
+progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. A branch that
+no level teaches is never locked. After a win, `newlyTaught` compares the
+locks from before and after it, and `BranchCard` in `src/ui/branchCard.ts` shows the branch, as it does before the first
+wave of the level that teaches it.
 
 Building a level keeps the page busy for about a second, most of it for painting the ground. `Loading` in
 `src/ui/loading.ts` covers that. Its animation changes only opacity, which browsers keep moving while a script is busy, but
@@ -351,8 +359,8 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
   and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
   its parts stand, so change it together with the shape in `obstacles.ts`.
-- `dirtRoad.ts` works out the road's shape from the path, with round corners that dinos still stay on, though
-  they turn sharply. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
+- `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
+  too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.
 - The camera looks along (-1, -1, -1), so something 1 high covers the ground up to one tile further back in
   both directions. `clearHeight` gives the greatest height that covers no playable tile. Anything added
@@ -364,6 +372,12 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   On those computers the smoothing of edges and of the painted map is left out.
 - Dinos start under the trees that lean over the road, `approach` tiles before the path. That number is in
   `src/data/levels.ts`, and `entranceTrees` in the layout must keep the spot covered.
+
+Dinos are drawn spread over the road, although the rules keep all of them on the middle of the path and turn them
+sharply at its corners. `src/render/lanes.ts` picks a place across the road for each dino from its number, so that it
+keeps it, and rounds the corners. This is only for show: a dino can be drawn up to 0.35 tiles from where the rules
+have it, and up to 0.6 in corners. Use `Herd.positionOf` for what should follow a dino on screen. The flat
+2D view shows where the rules have it.
 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants off
@@ -440,6 +454,9 @@ Then it shows fixed building plans, which build in the same order on the best ti
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
 spending only a share of the money earned, from 50% up until it always wins. The report gives the smallest share that still wins, and,
 for each wave, the smallest that gets through it with some mix. A low share means that players have too much money.
+
+The simulated players and the plans come to each level as if for the first time (`scripts/balance/levels.ts`), so a branch
+that is still locked there cannot be bought. A plan leaves it out.
 
 `npm run balance -- branches` compares the branches of each tower instead, which takes a few minutes. An expert plays
 every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health

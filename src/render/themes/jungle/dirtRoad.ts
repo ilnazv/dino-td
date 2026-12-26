@@ -1,10 +1,9 @@
 import type { PathPoint } from '../../../sim/path';
 import type { MapDef, Vec2 } from '../../../sim/types';
+import { CORNER } from '../../lanes';
 import { patches } from '../../noise';
 import { ENTRY_ROAD, EXIT_WALK, exitOf } from './jungleLayout';
 
-/** How far the corners are rounded, in tiles. */
-const CORNER = 0.6;
 /** The yard in the middle of the village: tiles from the end of the path, and half its size. */
 const YARD = { ahead: 5.4, long: 2.7, wide: 2.3 } as const;
 /** How uneven its edges are, in tiles. */

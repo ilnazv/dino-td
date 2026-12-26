@@ -17,8 +17,8 @@ const POINTS_PER_BEND = 16;
 const FAR = 9;
 
 /** How far the forest goes from the middle of the screen, so that it fills windows of most shapes. */
-const FOREST = { side: 16, up: 12, down: 13.5 } as const;
-const TRIES = 4800;
+const FOREST = { side: 19, up: 13.5, down: 15 } as const;
+const TRIES = 6400;
 /** Plants here are smaller than around a level, as the map shows more ground. */
 const TREE_SCALE = 0.45;
 const LOW_SCALE = 0.7;

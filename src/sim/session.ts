@@ -16,7 +16,7 @@ export class GameSession {
   private events: GameEvent[] = [];
 
   constructor(
-    private readonly level: LevelDef,
+    private level: LevelDef,
     seed: number,
   ) {
     this.current = createWorld(level, seed);
@@ -55,7 +55,9 @@ export class GameSession {
     return this.handOut();
   }
 
-  restart(seed: number): void {
+  /** Starts over, on the same level or on a version of it, such as one where more is unlocked. */
+  restart(seed: number, level = this.level): void {
+    this.level = level;
     this.current = createWorld(this.level, seed);
     this.unsimulated = 0;
     this.events = [];

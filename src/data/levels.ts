@@ -198,8 +198,9 @@ export const horseshoeLevel: LevelDef = {
   id: 'horseshoe',
   name: 'Horseshoe',
   map: horseshoe,
+  teaches: 'stoneNet',
   startingMoney: 240,
-  waveRewards: [35, 40, 45, 50, 55, 55, 60, 65, 70],
+  waveRewards: [40, 45, 50, 55, 60, 60, 65, 70, 75],
   waves: horseshoeWaves,
 };
 
@@ -208,8 +209,9 @@ export const switchbackLevel: LevelDef = {
   id: 'switchback',
   name: 'Switchback',
   map: switchback,
+  teaches: 'tarPool',
   startingMoney: 230,
-  waveRewards: [30, 35, 35, 40, 40, 45, 45, 50, 50],
+  waveRewards: [35, 40, 40, 45, 45, 50, 50, 55, 55],
   waves: switchbackWaves,
 };
 
@@ -218,6 +220,7 @@ export const crossingLevel: LevelDef = {
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
+  teaches: 'bigBoulder',
   startingMoney: 200,
   waveRewards: [30, 30, 35, 35, 40, 40, 45, 45, 50],
   waves: crossingWaves,
@@ -228,6 +231,7 @@ export const spiralLevel: LevelDef = {
   id: 'spiral',
   name: 'Spiral',
   map: spiral,
+  teaches: 'bitterBrew',
   startingMoney: 180,
   waveRewards: [30, 35, 40, 40, 45, 50, 55, 60, 65],
   waves: spiralWaves,
