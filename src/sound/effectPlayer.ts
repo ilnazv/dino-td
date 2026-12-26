@@ -1,10 +1,12 @@
 import type { EffectName } from '../audio/effects';
 import type { LoopName } from '../audio/loops';
 import type { GameEvent } from '../sim/events';
+import type { WorldView } from '../sim/worldView';
 import { createBuffer } from './buffer';
 import { Crowd } from './crowd';
 import { cueOf, nextVersion, vary } from './cues';
 import type { EffectSounds } from './effectWorker';
+import { Footsteps } from './footsteps';
 import type { Output } from './output';
 import { FADE_IN, FADE_OUT, type LoopGains } from './spraying';
 
@@ -17,6 +19,7 @@ export class EffectPlayer {
   /** The loops heard so far. They go on silently, and `gain` is what each was last set to. */
   private readonly loops = new Map<LoopName, { node: GainNode; gain: number }>();
   private readonly crowd = new Crowd();
+  private readonly footsteps = new Footsteps();
 
   constructor(private readonly output: Output) {
     const worker = new Worker(new URL('./effectWorker.ts', import.meta.url), { type: 'module' });
@@ -27,24 +30,29 @@ export class EffectPlayer {
     };
   }
 
-  play(events: readonly GameEvent[]): void {
-    const { speakers } = this.output;
-    if (speakers?.context.state !== 'running') return;
-    const { context, channels } = speakers;
+  /** Lets what has just happened in the world be heard, and the steps of a boss. */
+  play(events: readonly GameEvent[], world: WorldView): void {
     for (const event of events) {
       const effect = cueOf(event);
-      const versions = effect && this.buffers.get(effect);
-      if (!effect || !versions) continue;
-      const gain = this.crowd.admit(effect, context.currentTime);
-      if (gain === 0) continue;
-      const version = nextVersion(versions.length, this.versions.get(effect), Math.random());
-      this.versions.set(effect, version);
-      const buffer = versions[version] ?? null;
-      const playbackRate = vary(Math.random());
-      const source = new AudioBufferSourceNode(context, { buffer, playbackRate });
-      source.connect(new GainNode(context, { gain })).connect(channels.effects);
-      source.start();
+      if (effect) this.start(effect);
     }
+    if (this.footsteps.heard(world)) this.start('broodMotherStep');
+  }
+
+  private start(effect: EffectName): void {
+    const { speakers } = this.output;
+    const versions = this.buffers.get(effect);
+    if (speakers?.context.state !== 'running' || !versions) return;
+    const { context, channels } = speakers;
+    const gain = this.crowd.admit(effect, context.currentTime);
+    if (gain === 0) return;
+    const version = nextVersion(versions.length, this.versions.get(effect), Math.random());
+    this.versions.set(effect, version);
+    const buffer = versions[version] ?? null;
+    const playbackRate = vary(Math.random());
+    const source = new AudioBufferSourceNode(context, { buffer, playbackRate });
+    source.connect(new GainNode(context, { gain })).connect(channels.effects);
+    source.start();
   }
 
   /** Fades the loops to these volumes, and all others out. Can be called all the time. */

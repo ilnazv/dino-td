@@ -1,6 +1,6 @@
 import { BufferAttribute, type BufferGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
-import { compy, raptor, triceratops } from '../../src/data/enemies';
+import { broodMother, compy, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { valley } from '../../src/data/maps';
 import { DinoModel } from '../../src/render/dino';
@@ -150,6 +150,19 @@ describe('village', () => {
     expect(broken.filter((thing) => wall.includes(thing)).length).toBeLessThan(broken.length / 2);
     expect(broken.some(({ x }) => x > 6)).toBe(true);
     expect(broken.some(({ z }) => z > 1) && broken.some(({ z }) => z < -1)).toBe(true);
+  });
+
+  it('is half wrecked within a minute by a boss, which walks slowly before', () => {
+    const { lose, shapes, run } = start();
+    const whole = shapes();
+    lose(broodMother.livesLost, broodMother);
+    run(RAID);
+    const half = shapes();
+    const broken = half.filter((shape, i) => shape !== whole[i]).length;
+    expect(broken).toBeGreaterThan(breakables.length / 4);
+    // It has left, so nothing more breaks.
+    run(RAID);
+    expect(shapes()).toEqual(half);
   });
 
   it('breaks things only when the dino reaches them', () => {

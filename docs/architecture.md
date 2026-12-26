@@ -61,8 +61,8 @@ all the way down and has no random numbers. Changing the world through it is a t
 
 What happened is reported as `GameEvent`s (`src/sim/events.ts`), told apart by their `type`, so that nothing
 has to guess it by comparing worlds: a shot was fired or landed, a dino was hit, defeated or escaped, and a
-wave started or ended. They come in the order they happened. The world does not store them, and there are no
-listeners: whoever calls `applyCommand` or `stepWorld` gets them.
+wave started or ended, or a boss arrived. They come in the order they happened. The world does not store them,
+and there are no listeners: whoever calls `applyCommand` or `stepWorld` gets them.
 
 - Hits and defeats name the tower by its id and definition, also if it was sold while its shot was in the air.
 - Health and lives in events are what was really lost, never more than there was. A hit that armor absorbs is
@@ -94,6 +94,8 @@ tower has one attack with its own numbers.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
+- A dino can be a `boss`. Then `moveEnemies` slows it less, `hold` and `hit` do not hold it or throw it back, and
+  `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
@@ -488,6 +490,9 @@ get rarer and quieter the more of them were heard in the last second. Without th
 hundred sounds a second. The pitch differs a little each time. An effect can have several versions, and
 `nextVersion` picks one at random, but never the last one again. `dinoCalls.ts` describes the calls of dinos as curves of
 pitch and loudness. A new dino needs calls there and an entry in `cues.ts`.
+
+The steps of a boss are no events either, since only the sound needs them: `Footsteps` in `footsteps.ts` compares how far it
+has walked in each frame with its stride, which a test keeps equal to how its look walks.
 
 Towers that slow dinos work all the time and cause no events, so they have loops instead, from `src/audio/loops.ts`.
 `loopsOf` in `spraying.ts` looks at the world in every frame and says how loud each loop is, by how many towers with that

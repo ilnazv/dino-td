@@ -124,8 +124,10 @@ A dino is the same in every wave of every level: its health, speed, armor, rewar
 Levels differ in how many dinos come, how close together, and in money. Something tougher is a new kind of dino. Why is in
 [decisions/0006-constant-dino-stats.md](decisions/0006-constant-dino-stats.md).
 
-Each map of levels will end with a boss, in the last wave of its last level. The first is the Brood Mother of the jungle,
-who comes to no level yet and has no skills. What she will do is in [plans/bosses.md](plans/bosses.md).
+Each map of levels ends with a boss, in the last wave of its last level. Its name and health are shown at the top while
+it is on the map. Tar and its upgrades slow it half as much as others, and it cannot be held or thrown back. The boss of
+the jungle is the Brood Mother, in wave 10 of Spiral. She has no skills yet. What she will do is in
+[plans/bosses.md](plans/bosses.md).
 
 | Dino               | Role                                | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ------------------ | ----------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
@@ -241,7 +243,7 @@ better.
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. The Brood Mother booms from her chest and screams hoarsely,
-  like a carrion bird. So far no level has her, so none of her sounds are heard in the game.
+  like a carrion bird, when she comes onto the map and when she falls, and each of her steps is a thud.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

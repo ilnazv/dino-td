@@ -31,6 +31,8 @@ type Happening =
   | { type: 'dinoCharged'; enemy: EnemySource }
   /** It stands still and makes the dinos near it hurry. */
   | { type: 'dinoHonked'; enemy: EnemySource }
+  /** A boss has come onto the map. */
+  | { type: 'bossArrived'; enemy: EnemySource }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
   | { type: 'waveStarted'; wave: number }
   /**

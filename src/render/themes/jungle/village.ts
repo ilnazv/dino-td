@@ -26,6 +26,8 @@ const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0)
 
 /** Tiles between a dino and the end of the path when the villagers notice it. */
 const ALARM = 6;
+/** Tiles per second. A boss is slower than this, but hurries once it is in the village, or it would wreck it for minutes. */
+const SLOWEST = 1.5;
 
 /**
  * The village that the dinos are after, where the road leaves the map. Its damage follows the lives
@@ -62,7 +64,7 @@ export class Village implements RoadEnd {
   /** Lets in a dino that got through, after walking `distance` along the path. */
   enter(
     dino: DinoModel,
-    { speed }: EnemyView,
+    { def, speed }: EnemyView,
     distance: number,
     { lives, level }: WorldView,
   ): void {
@@ -79,7 +81,8 @@ export class Village implements RoadEnd {
       ...thing.from,
       hit: () => this.break(thing, times, carriesOff ? dino : null),
     }));
-    const raid = new Raid(dino, speed, this.exit, distance, visits);
+    const pace = def.boss ? Math.max(speed, SLOWEST) : speed;
+    const raid = new Raid(dino, pace, this.exit, distance, visits);
     this.raids.push(raid);
     this.effects.add(raid);
   }

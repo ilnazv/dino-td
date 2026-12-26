@@ -101,7 +101,8 @@ export async function report(texts: readonly string[], workers: Workers): Promis
     : [];
   const suggests = take(args, SUGGEST);
   const minutes = suggests ? takeNumber(args, 'minutes') : undefined;
-  const changes = parseChanges(args, levels[0]);
+  // The last level has every kind of dino.
+  const changes = parseChanges(args, levels.at(-1) ?? levels[0]);
   if (suggests) {
     for (const { level } of shown) await suggest(level, changes, workers, minutes);
     return;
