@@ -120,9 +120,11 @@ and other numbers are in [game-design.md](game-design.md).
 - A Parasaurolophus from Switchback on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
 - The Brood Mother, boss of the jungle: a giant bird in blood-red and black feathers with a nest of eggs on her back, who
-  lays piles of eggs in the Playground, with booms and hoarse screams
+  lays eggs, with booms and hoarse screams
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
+- She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
+  catapults, hornets or lava smash them first
 - Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
   the big dinos huge
 
@@ -244,16 +246,6 @@ After B2 to B5, as the Brood Mother has to be there.
 
 Built before T14. The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
 [plans/bosses.md](plans/bosses.md).
-
-### B3. She lays eggs
-
-- [ ] She stops and lays a pile of eggs on the road, and can be seen getting ready for it.
-- [ ] The pile shakes before it hatches. The first brings 10 compys, the second 20, the third 5 raptors, the fourth 5
-      raptors and 10 compys, and every one after that 10 raptors and 20 compys, until she is defeated.
-- [ ] Catapults, hornets and lava can smash the pile. It shrinks, fewer dinos come out, and none if it is gone.
-- [ ] The wave ends only when no pile is left, and a saved game with a pile plays on exactly as before.
-- [ ] The game stays smooth while the biggest pile hatches in the middle of wave 10.
-- [ ] The announcement of wave 10 explains the skill.
 
 ### B4. She speeds up when eggs hatch
 

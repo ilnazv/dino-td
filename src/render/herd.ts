@@ -1,12 +1,14 @@
 import { Group, MathUtils, type Quaternion } from 'three';
 import { pathLength, pointAt } from '../sim/path';
 import { dinoStats } from '../sim/stats';
+import { STEP_SECONDS } from '../sim/time';
 import type { Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
+import { crouchAt } from './eggs';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
@@ -113,6 +115,7 @@ export class Herd {
       const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
       this.charge(dino, seconds);
       this.honk(world, dino, seconds);
+      this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
@@ -227,6 +230,14 @@ export class Herd {
     const change = seconds / GAIT_CHANGE;
     dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);
     body.honk(dino.honk);
+  }
+
+  /** Lets it crouch while it lays eggs. */
+  private lay(world: WorldView, { enemy, body }: Dino): void {
+    const { lays } = dinoStats(world, enemy);
+    if (!lays) return;
+    const since = enemy.laying > 0 ? lays.standsSeconds - enemy.laying * STEP_SECONDS : 0;
+    body.lay(crouchAt(since));
   }
 
   /** Lets the plates fly off that hits have knocked off, and tells whether there were any. */

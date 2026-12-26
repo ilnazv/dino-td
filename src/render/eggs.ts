@@ -100,4 +100,15 @@ export class EggPile {
       egg.rotation.z = 5 * age + i;
     });
   }
+
+  /**
+   * Shows what is left of it, once it is laid. `share` is how much, `shaking` how strongly the young push from
+   * inside, both from 0 to 1, and `time` makes it move.
+   */
+  shrink(share: number, shaking: number, time: number): void {
+    const wide = 0.45 + 0.55 * share;
+    const push = shaking * sin(time * 31);
+    this.heap.scale.set(wide, (0.3 + 0.7 * share) * (1 + 0.12 * push), wide);
+    this.heap.rotation.set(0.09 * shaking * sin(time * 43), 0, 0.09 * push);
+  }
 }

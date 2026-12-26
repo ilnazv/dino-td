@@ -1,3 +1,4 @@
+import { dinosOf } from '../../src/sim/eggs';
 import { formsOf } from '../../src/sim/forms';
 import type { EnemyDef, LevelDef, TowerDef } from '../../src/sim/types';
 
@@ -42,7 +43,13 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
   const dino = (def: EnemyDef): EnemyDef => {
     const values = valuesFor(changes, def.id);
     const own = Object.entries(values).filter(([field]) => field in def);
-    return withParts({ ...def, ...Object.fromEntries(own) }, values);
+    const changed = withParts({ ...def, ...Object.fromEntries(own) }, values);
+    if (!changed.lays) return changed;
+    // The same dino hatches as comes in the waves.
+    const broods = changed.lays.broods.map((brood) =>
+      brood.map((group) => ({ ...group, enemy: dino(group.enemy) })),
+    );
+    return { ...changed, lays: { ...changed.lays, broods } };
   };
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);
@@ -89,8 +96,6 @@ function valuesFor(changes: readonly Change[], target: string): Record<string, n
   const own = changes.filter((change) => change.target === target);
   return Object.fromEntries(own.map(({ field, value }) => [field, value]));
 }
-
-const dinosOf = (level: LevelDef) => level.waves.flat().map(({ enemy }) => enemy);
 
 const formsIn = (level: LevelDef) => level.towers.flatMap(formsOf);
 

@@ -1,7 +1,7 @@
 # Plan: bosses
 
 **Status:** the Brood Mother was chosen for the jungle on 2026-12-26. She walks in
-the last wave of Spiral, but has no skills yet. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
+the last wave of Spiral and lays eggs, but does not speed up yet. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
 
 ## Brood Mother, the boss of the jungle
 
@@ -16,7 +16,7 @@ on a prototype page. Her sounds are booms from the chest under hoarse screams, a
 These and all numbers below are starting guesses, to tune with simulated games.
 
 1. **She lays piles of eggs.** Every 15 seconds she stops for a moment and leaves a pile on the road, the first one 5
-   seconds after she has come onto the map. It hatches after 5 seconds, and each pile is worse than the one before:
+   seconds after she has come onto the map. It hatches 5 seconds after it is laid, and each pile is worse than the one before:
 
    | Pile            | Compys | Raptors |
    | --------------- | ------ | ------- |

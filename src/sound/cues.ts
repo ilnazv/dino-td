@@ -35,6 +35,12 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'plate';
     case 'bossArrived':
       return 'broodMotherArrives';
+    case 'layingStarted':
+      return 'layEggs';
+    case 'eggsHatched':
+      return 'hatch';
+    case 'eggsSmashed':
+      return 'crash';
     case 'dinoEscaped':
       return 'lifeLost';
     case 'towerBuilt':

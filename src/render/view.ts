@@ -27,6 +27,7 @@ import type { ObstacleView, WorldView } from '../sim/worldView';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { Piles } from './piles';
 import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { Swarms } from './swarms';
@@ -84,6 +85,7 @@ export class GameView implements Renderer {
   private readonly shots = new Shots();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
+  private readonly piles: Piles;
   private readonly roadEnd: RoadEnd;
   private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
@@ -121,7 +123,8 @@ export class GameView implements Renderer {
     this.crew = look.createCrew(map, this.effects);
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
-    this.scene.add(this.herd.model, this.herd.fumes.model);
+    this.piles = new Piles(map.path, this.effects);
+    this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -167,6 +170,7 @@ export class GameView implements Renderer {
 
   reset(): void {
     this.herd.clear();
+    this.piles.clear();
     this.swarms.clear();
     this.roadEnd.reset();
     this.crew.reset();
@@ -208,6 +212,7 @@ export class GameView implements Renderer {
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
+    this.piles.update(world);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.shots.update(seconds);

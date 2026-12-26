@@ -1,3 +1,4 @@
+import { dinosOf } from './eggs';
 import { formsOf } from './forms';
 import type { RngState } from './rng';
 import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
@@ -5,6 +6,7 @@ import {
   type ActiveSwarm,
   type Crew,
   createWorld,
+  type EggPile,
   type Enemy,
   type Obstacle,
   type Shot,
@@ -20,7 +22,10 @@ import {
 type Saved<Running, Shape extends Record<keyof Running, unknown>> = Shape;
 
 /** Definitions are saved by their ids. */
-type SavedSpawn = Saved<Spawn, { readonly def: string; readonly step: number }>;
+type SavedSpawn = Saved<
+  Spawn,
+  { readonly def: string; readonly step: number; readonly from: number | null }
+>;
 
 type SavedEnemy = Saved<
   Enemy,
@@ -35,6 +40,9 @@ type SavedEnemy = Saved<
     readonly plates: number;
     readonly honkIn: number;
     readonly honking: number;
+    readonly layIn: number;
+    readonly laying: number;
+    readonly laid: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
@@ -99,6 +107,18 @@ type SavedSwarm = Saved<
   }
 >;
 
+type SavedPile = Saved<
+  EggPile,
+  {
+    readonly mother: number;
+    readonly def: string;
+    readonly number: number;
+    readonly distance: number;
+    readonly health: number;
+    readonly hatchIn: number;
+  }
+>;
+
 type SavedObstacle = Saved<
   Obstacle,
   {
@@ -134,6 +154,7 @@ export type SavedWorld = Saved<
     readonly nextShotId: number;
     readonly swarms: readonly SavedSwarm[];
     readonly nextSwarmId: number;
+    readonly piles: readonly SavedPile[];
     readonly obstacles: readonly SavedObstacle[];
     readonly crew: SavedCrew | null;
   }
@@ -147,6 +168,7 @@ export function saveWorld(world: World): SavedWorld {
     rng: { ...state.rng },
     crew: state.crew && { ...state.crew },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
+    piles: state.piles.map((pile) => ({ ...pile, def: pile.def.id })),
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
@@ -181,10 +203,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
   if (saved.level !== level.id) {
     throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
   }
-  const enemyDef = finder(
-    'dino',
-    level.waves.flat().map(({ enemy }) => enemy),
-  );
+  const enemyDef = finder('dino', dinosOf(level));
   const obstacleDef = finder(
     'object',
     (level.map.obstacles ?? []).map(({ def }) => def),
@@ -198,6 +217,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     rng: { ...saved.rng },
     crew: saved.crew && { ...saved.crew },
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
+    piles: saved.piles.map((pile) => ({ ...pile, def: enemyDef(pile.def) })),
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
