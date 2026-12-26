@@ -1,7 +1,8 @@
 # The story
 
 **Status:** the main story and its slow reveal were decided on 2026-12-26. The scenes, the lines and the last boss's skills are proposals, with
-live prototypes on the branch `prototype/new-worlds`. Nothing is in the game yet.
+live prototypes on the branch `prototype/new-worlds`. Nothing is in the game yet. `npm run dev`
+there shows the films at `/gallery/index.html`.
 
 > This file gives everything away. Players must not learn it early: see [What players may know](#what-players-may-know).
 
