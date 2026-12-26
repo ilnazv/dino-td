@@ -1,6 +1,8 @@
+import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
-import type { TowerDef } from '../sim/types';
+import type { EnemyDef, LevelDef, TowerDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
+import { createPicture, type Pictures } from './icons';
 
 interface Fact {
   readonly name: string;
@@ -111,10 +113,19 @@ export function compareTowers(before: TowerStats, after: TowerStats): readonly C
     });
 }
 
+/** The dinos of a level that the branch of this upgrade is good against. None for a tower without upgrades. */
+export function goodAgainst({ towers, waves }: LevelDef, def: TowerDef): readonly EnemyDef[] {
+  const ids = pathTo(towers, def)[1]?.branch?.goodAgainst ?? [];
+  const dinos = waves.flat().map(({ enemy }) => enemy);
+  return ids.flatMap((id) => dinos.find((dino) => dino.id === id) ?? []);
+}
+
 /** Describes a tower in an element of the page: its name, what it is good at, and its numbers in this game. */
 export class TowerCard {
   /** What is on the page, to change it only when it would look different. */
   private shown = '';
+
+  dinoPictures: Pictures['dinos'] = new Map();
 
   constructor(private readonly root: HTMLElement) {}
 
@@ -137,7 +148,8 @@ export class TowerCard {
           after,
           effect: 'same',
         }));
-    const content = JSON.stringify([name, description, facts]);
+    const dinos = goodAgainst(world.level, tower.def);
+    const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id)]);
     if (content === this.shown) return;
     this.shown = content;
 
@@ -156,6 +168,20 @@ export class TowerCard {
         return item;
       }),
     );
-    this.root.replaceChildren(title, text, list);
+    this.root.replaceChildren(title, text);
+    if (dinos.length > 0) {
+      const against = document.createElement('div');
+      against.className = 'good-against';
+      against.append(
+        'Good against',
+        ...dinos.map((dino) => {
+          const picture = createPicture(this.dinoPictures.get(dino.id), dino.name);
+          picture.title = dino.name;
+          return picture;
+        }),
+      );
+      this.root.append(against);
+    }
+    this.root.append(list);
   }
 }
