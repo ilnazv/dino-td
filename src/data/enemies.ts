@@ -33,5 +33,16 @@ export const triceratops: EnemyDef = {
   livesLost: 3,
 };
 
+/** Steady, and stubborn enough for a few hits. */
+export const pachycephalosaurus: EnemyDef = {
+  id: 'pachycephalosaurus',
+  name: 'Pachycephalosaurus',
+  speed: 1.6,
+  health: 120,
+  armor: 2,
+  reward: 1,
+  livesLost: 1,
+};
+
 /** Every kind of dino. */
-export const enemies: readonly EnemyDef[] = [compy, raptor, triceratops];
+export const enemies: readonly EnemyDef[] = [compy, raptor, triceratops, pachycephalosaurus];

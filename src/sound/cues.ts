@@ -6,6 +6,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   compy: 'compyDefeat',
   raptor: 'raptorDefeat',
   triceratops: 'triceratopsDefeat',
+  pachycephalosaurus: 'pachycephalosaurusDefeat',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
