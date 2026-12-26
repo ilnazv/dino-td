@@ -11,7 +11,7 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
-import { towerAt } from './sim/world';
+import { offersWave, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { moodOf } from './sound/mood';
 import { Music } from './sound/music';
@@ -28,8 +28,6 @@ import { SoundControl } from './ui/soundControl';
 const PAN_SPEED = 9;
 /** Longest frame to catch up on, so returning to a hidden tab does not fast-forward the game. */
 const MAX_FRAME_SECONDS = 0.25;
-/** Real seconds after starting a wave before the next can be started, so that a double click starts only one. */
-const WAVE_WAIT_SECONDS = 3;
 
 const host = getElement('game', HTMLElement);
 // Developers can ask for a flat drawing of the rules. The built game leaves it out.
@@ -75,8 +73,6 @@ let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
 let speed = 1;
-/** Real seconds left until the player can start another wave. */
-let waveWait = 0;
 
 function letGo(): void {
   selected = null;
@@ -111,7 +107,6 @@ async function preparePictures(): Promise<void> {
 
 function restart(): void {
   if (!game) return;
-  waveWait = 0;
   letGo();
   // Winning may have unlocked something.
   game.session.restart(Date.now(), withPlayersLocks(game.level));
@@ -128,7 +123,6 @@ function showUnlocked({ level, session }: Game): void {
 }
 
 function leaveGame(): void {
-  waveWait = 0;
   letGo();
   effects.setLoops(new Map());
   game?.view.dispose();
@@ -161,17 +155,18 @@ function openMenu(): void {
 
 // The keyboard also reaches these while the map of levels is open.
 const onStartWave = () => {
-  if (!game || waveWait > 0) return;
-  const { session } = game;
-  const { wave } = session.world;
-  session.apply({ type: 'startWave' });
-  if (session.world.wave !== wave) waveWait = WAVE_WAIT_SECONDS;
+  if (!game) return;
+  const { world } = game.session;
+  if (offersWave(world) && world.startWait === 0) game.session.apply({ type: 'startWave' });
 };
 const onTogglePause = () => {
   game?.session.apply({ type: 'togglePause' });
 };
+/** Nothing but the pause menu reacts while the game is paused. */
+const isPaused = () => game?.session.world.paused ?? false;
 /** Picks a tower to place, or puts it back if it was already picked. */
 const onPickTower = (index: number) => {
+  if (isPaused()) return;
   const tower = game?.level.towers[index];
   const status = game?.session.world.status;
   if (!tower || status === 'won' || status === 'lost') return;
@@ -219,6 +214,7 @@ const controls = new Controls(host, {
     else if (tile) game.session.apply({ type: 'buildTower', tower: picked.id, tile });
   },
   onCancel: () => {
+    if (isPaused()) return;
     // The first press lets go of an upgrade, the next one of the tower.
     if (!hud.towerPanel.letGo()) letGo();
   },
@@ -227,6 +223,7 @@ const controls = new Controls(host, {
   },
   onZoom: (factor) => game?.view.zoomBy(factor),
   onPickTower: (index) => {
+    if (isPaused()) return;
     // While a tower is selected, the numbers choose its upgrades.
     if (selectedTower()) hud.towerPanel.choose(index);
     else onPickTower(index);
@@ -264,7 +261,6 @@ function frame(time: number): void {
 
 function advance(playing: Game, elapsed: number): void {
   const { level, session, view } = playing;
-  waveWait = Math.max(0, waveWait - elapsed);
   const gameSeconds = elapsed * speed;
   const { status } = session.world;
   const events = session.advance(gameSeconds);
@@ -279,7 +275,8 @@ function advance(playing: Game, elapsed: number): void {
   }
 
   const { right, up } = controls.panDirection();
-  if (right !== 0 || up !== 0) view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);
+  if (!isPaused() && (right !== 0 || up !== 0))
+    view.pan(right * PAN_SPEED * elapsed, up * PAN_SPEED * elapsed);
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(view, pointer.clientX, pointer.clientY) : null;
@@ -294,8 +291,11 @@ function advance(playing: Game, elapsed: number): void {
     selected,
     picked,
     speed,
-    waveWait: waveWait / WAVE_WAIT_SECONDS,
+    entrance: view.pageAt(level.map.path[0] ?? { x: 0, y: 0 }),
   });
+  for (const event of events) {
+    if (event.type === 'waveStarted' && event.bonus > 0) hud.waveButton.showBonus(event.bonus);
+  }
 }
 
 requestAnimationFrame(frame);

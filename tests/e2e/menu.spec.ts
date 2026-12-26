@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame, waitForGame } from './helpers/game';
+import { GRASS, leaveGame, startGame, waitForGame } from './helpers/game';
 import { expectRoomForPlaces } from './helpers/map';
 
 const place = (page: Page, name: string) =>
@@ -124,7 +124,7 @@ test('a running game can be restarted or left for the map', async ({ page }) => 
 
   // Clicking Restart left the keyboard to the game.
   await playAWhile();
-  await page.getByRole('button', { name: 'Level map' }).click();
+  await leaveGame(page);
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#hud')).toBeHidden();
   await expect(page.locator('#game canvas')).toHaveCount(0);

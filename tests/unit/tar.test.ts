@@ -103,18 +103,14 @@ describe('tar sprayers', () => {
     expect(world.enemies[0]?.health).toBe(compy.health);
   });
 
-  it('take effect from the next step when built or sold, even while paused', () => {
+  it('take effect from the next step when built or sold', () => {
     const world = start(triceratops, []);
     expect(stepSpeed(world)).toBeCloseTo(1);
 
-    applyCommand(world, { type: 'togglePause' });
     applyCommand(world, { type: 'buildTower', tower: tarSprayer.id, tile: { x: 0, y: 1 } });
-    applyCommand(world, { type: 'togglePause' });
     expect(stepSpeed(world)).toBeCloseTo(0.6);
 
-    applyCommand(world, { type: 'togglePause' });
     applyCommand(world, { type: 'sellTower', id: 1 });
-    applyCommand(world, { type: 'togglePause' });
     expect(stepSpeed(world)).toBeCloseTo(1);
     expect(world.enemies[0]?.slowPercent).toBe(0);
   });

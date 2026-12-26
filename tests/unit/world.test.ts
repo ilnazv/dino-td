@@ -7,6 +7,7 @@ import {
   applyCommand,
   createWorld,
   earlyStartBonus,
+  offersWave,
   stepWorld,
   type World,
 } from '../../src/sim/world';
@@ -18,6 +19,15 @@ const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
 function level(waves: readonly WaveDef[], startingLives = 20): LevelDef {
   return { ...valleyLevel, approach: 0, waves, waveRewards: [], startingLives };
 }
+
+const noBonus = { earlyStartBonus: 0, lateStartBonus: 0 };
+/** Two waves with a short break, and numbers that do not follow the game's. */
+const withBreak: LevelDef = {
+  ...level([wave(raptor), wave(raptor)]),
+  waveBreakSeconds: 5,
+  earlyStartBonus: 20,
+  lateStartBonus: 1,
+};
 
 function run(world: World, seconds: number): void {
   const steps = Math.round(seconds / STEP_SECONDS);
@@ -84,40 +94,120 @@ describe('waves', () => {
     expect(world.shots).toEqual(shots);
   });
 
-  it('pay a bonus when started while dinos are left, and only then', () => {
-    const waves = [wave(raptor), wave(raptor), wave(raptor)];
-    const world = createWorld({ ...level(waves), earlyStartBonus: 7 }, 1);
+  it('start by themselves after a break, without a bonus', () => {
+    const world = createWorld(withBreak, 1);
+    playWave(world);
     const { money } = world;
-    expect(earlyStartBonus(world)).toBe(0);
-    applyCommand(world, { type: 'startWave' });
-    expect(world.money).toBe(money);
-    expect(earlyStartBonus(world)).toBe(7);
-    applyCommand(world, { type: 'startWave' });
-    expect(world.money).toBe(money + 7);
+    expect(world).toMatchObject({ status: 'ready', wave: 1 });
+    run(world, 4.9);
+    expect(world).toMatchObject({ status: 'ready', wave: 1 });
+    run(world, 0.1);
+    expect(world).toMatchObject({ status: 'wave', wave: 2, money, waveStep: 0 });
+    // Nothing follows the last wave.
+    while (world.status === 'wave') stepWorld(world);
+    run(world, 20);
+    expect(world).toMatchObject({ status: 'won', wave: 2, breakLeft: null });
+  });
 
-    // Between waves it is not early any more.
-    for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
+  it('pay a bonus when started early, which falls from the most to the least', () => {
+    const world = createWorld(withBreak, 1);
     expect(earlyStartBonus(world)).toBe(0);
+    applyCommand(world, { type: 'startWave' });
+    expect(world.money).toBe(withBreak.startingMoney);
+
+    const bonuses = [earlyStartBonus(world)];
+    for (;;) {
+      stepWorld(world);
+      if (world.status !== 'wave') break;
+      bonuses.push(earlyStartBonus(world));
+    }
+    expect(bonuses[0]).toBe(20);
+    expect(bonuses.at(-1)).toBe(1);
+    expect(bonuses).toEqual([...bonuses].sort((a, b) => b - a));
+    expect(new Set(bonuses).size).toBe(20);
+    // Once the map is clear it is too late for a bonus.
+    expect(earlyStartBonus(world)).toBe(0);
+  });
+
+  it('pay the bonus that was shown, and then offer the most again', () => {
+    const world = createWorld(level([wave(raptor), wave(raptor), wave(raptor)]), 1);
+    applyCommand(world, { type: 'startWave' });
+    run(world, 4);
+    const { money } = world;
+    const bonus = earlyStartBonus(world);
+    expect(bonus).toBeGreaterThan(1);
+    expect(bonus).toBeLessThan(valleyLevel.earlyStartBonus);
+    expect(applyCommand(world, { type: 'startWave' })).toEqual([
+      { type: 'waveStarted', wave: 2, bonus },
+    ]);
+    expect(world.money).toBe(money + bonus);
+    expect(earlyStartBonus(world)).toBe(valleyLevel.earlyStartBonus);
     applyCommand(world, { type: 'startWave' });
     // There is no wave left to start.
     expect(earlyStartBonus(world)).toBe(0);
+  });
+
+  it('pay the least once the bonus has run out, part of the way through', () => {
+    const world = createWorld({ ...withBreak, startWaitSeconds: 0, bonusFadeShare: 0.5 }, 1);
     applyCommand(world, { type: 'startWave' });
-    expect(world.money).toBe(money + 7);
+    const seconds = world.waveSeconds;
+    run(world, seconds * 0.25);
+    expect(Math.abs(earlyStartBonus(world) - 10.5)).toBeLessThan(1);
+    run(world, seconds * 0.26);
+    expect(world.status).toBe('wave');
+    expect(earlyStartBonus(world)).toBe(1);
+  });
+
+  it('keep the whole bonus until the next one is offered', () => {
+    const world = createWorld({ ...withBreak, startWaitSeconds: 1.5 }, 1);
+    applyCommand(world, { type: 'startWave' });
+    while (world.startWait > 0) {
+      expect(earlyStartBonus(world)).toBe(20);
+      stepWorld(world);
+    }
+    expect(world.waveStep).toBe(90);
+    expect(earlyStartBonus(world)).toBe(20);
+    run(world, 1);
+    expect(earlyStartBonus(world)).toBeLessThan(20);
+  });
+
+  it('are offered before the first one and while dinos are left, but not during the break', () => {
+    const world = createWorld(withBreak, 1);
+    expect(offersWave(world)).toBe(true);
+    applyCommand(world, { type: 'startWave' });
+    expect(offersWave(world)).toBe(true);
+    while (world.status === 'wave') stepWorld(world);
+    expect(offersWave(world)).toBe(false);
+    run(world, 5);
+    // The last one is running.
+    expect(world.status).toBe('wave');
+    expect(offersWave(world)).toBe(false);
+  });
+
+  it('do not come closer while the break is paused', () => {
+    const world = createWorld(withBreak, 1);
+    playWave(world);
+    applyCommand(world, { type: 'togglePause' });
+    run(world, 20);
+    expect(world).toMatchObject({ status: 'ready', paused: true });
+    applyCommand(world, { type: 'togglePause' });
+    run(world, 5);
+    expect(world).toMatchObject({ status: 'wave', wave: 2 });
   });
 
   it('pay their reward once no dino is left', () => {
     const waves = [wave(raptor), wave(raptor), wave(raptor)];
-    const world = createWorld({ ...level(waves), earlyStartBonus: 7, waveRewards: [40, 50] }, 1);
+    const world = createWorld({ ...level(waves), ...noBonus, waveRewards: [40, 50] }, 1);
     const { money } = world;
     applyCommand(world, { type: 'startWave' });
     run(world, 1);
     expect(world.money).toBe(money);
     // Both run together from here, so both are paid when the second one ends.
     playWave(world);
-    expect(world).toMatchObject({ status: 'ready', wave: 2, money: money + 7 + 40 + 50 });
+    expect(world).toMatchObject({ status: 'ready', wave: 2, money: money + 40 + 50 });
     // The last wave has no reward here.
     playWave(world);
-    expect(world).toMatchObject({ status: 'won', money: money + 7 + 40 + 50 });
+    expect(world).toMatchObject({ status: 'won', money: money + 40 + 50 });
   });
 
   it('pay nothing when the game is lost', () => {
@@ -127,24 +217,14 @@ describe('waves', () => {
     expect(world).toMatchObject({ status: 'lost', money });
   });
 
-  it('can be started while paused, and wait with the others', () => {
-    const world = createWorld(level([wave(raptor), wave(raptor)]), 1);
-    applyCommand(world, { type: 'startWave' });
-    applyCommand(world, { type: 'togglePause' });
-    applyCommand(world, { type: 'startWave' });
-    run(world, 1);
-    expect(world).toMatchObject({ wave: 2, paused: true, enemies: [] });
-  });
-
   it('are only won once all have started and no dino is left', () => {
-    const world = createWorld(level([wave(raptor), wave(raptor), wave(compy)]), 1);
-    applyCommand(world, { type: 'startWave' });
+    const world = createWorld(level([wave(raptor), wave(compy)]), 1);
     playWave(world);
-    expect(world).toMatchObject({ status: 'ready', wave: 2, lives: 18 });
+    expect(world).toMatchObject({ status: 'ready', wave: 1, lives: 19 });
     playWave(world);
-    expect(world).toMatchObject({ status: 'won', wave: 3, lives: 17 });
+    expect(world).toMatchObject({ status: 'won', wave: 2, lives: 18 });
     applyCommand(world, { type: 'startWave' });
-    expect(world).toMatchObject({ status: 'won', wave: 3 });
+    expect(world).toMatchObject({ status: 'won', wave: 2 });
   });
 
   it('move enemies at close to their listed speed', () => {
@@ -195,6 +275,30 @@ describe('lives, winning and losing', () => {
     applyCommand(world, { type: 'togglePause' });
     run(world, 5);
     expect(snapshot(world)).toEqual(before);
+  });
+});
+
+describe('a paused game', () => {
+  it('ignores everything but carrying on', () => {
+    const world = createWorld(valleyLevel, 1);
+    const tile = { x: 3, y: 3 };
+    applyCommand(world, { type: 'buildTower', tower: 'spear', tile });
+    applyCommand(world, { type: 'togglePause' });
+    const before = snapshot(world);
+    expect(before.paused).toBe(true);
+    for (const command of [
+      { type: 'startWave' },
+      { type: 'buildTower', tower: 'spear', tile: { x: 3, y: 1 } },
+      { type: 'upgradeTower', id: 1, to: 'huntingParty' },
+      { type: 'sellTower', id: 1 },
+      { type: 'sendCrew', obstacle: 1 },
+      { type: 'callCrewBack' },
+    ] as const)
+      expect(applyCommand(world, command)).toEqual([]);
+    expect(snapshot(world)).toEqual(before);
+    applyCommand(world, { type: 'togglePause' });
+    applyCommand(world, { type: 'sellTower', id: 1 });
+    expect(world.towers).toEqual([]);
   });
 });
 

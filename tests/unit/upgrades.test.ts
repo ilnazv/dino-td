@@ -73,15 +73,13 @@ describe('upgrading a tower', () => {
     expect(world).toMatchObject({ money: 900, towers: [{ def: { id: 'catapult' } }] });
   });
 
-  it('works while paused, but not once the game is over', () => {
+  it('works during a wave, but not once the game is over', () => {
     const waves = [[{ enemy: raptor, count: 1, start: 0, interval: 1 }]];
     // Out of range of the path, so the raptor escapes.
     const world = withCatapult(1000, { x: 0, y: 8 }, waves);
     applyCommand(world, { type: 'startWave' });
-    applyCommand(world, { type: 'togglePause' });
     upgrade(world, 'stoneNet');
     expect(world.towers).toMatchObject([{ def: { id: 'stoneNet' } }]);
-    applyCommand(world, { type: 'togglePause' });
     for (let i = 0; i < 10_000 && world.status === 'wave'; i++) stepWorld(world);
     expect(world.status).toBe('won');
     upgrade(world, 'last');

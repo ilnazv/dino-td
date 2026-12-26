@@ -42,7 +42,6 @@ and other numbers are in [game-design.md](game-design.md).
 - Spears do their damage when they arrive, and towers leave alone the dinos that spears in the air will defeat
 - A main menu with Start and a list of levels, where winning one unlocks the next, and buttons to restart a game or leave it for the menu
 - A Next level button in the win message, which starts the following level without the menu
-- Each wave is announced before it starts: how many dinos of each kind, and their stats
 - A second level, Horseshoe, with its own map and waves; tests check the path and balance of every level
 - Three more levels: Switchback, Crossing and Spiral, where paths cross themselves and shadows fit any map
 - Painted grass and a dirt road instead of chequered tiles, with a grid of the tiles while a tower is picked
@@ -76,8 +75,10 @@ and other numbers are in [game-design.md](game-design.md).
 - Buttons run the game at normal, double or triple speed
 - Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
-- The next wave can be started while others are still running, three seconds after the last one at the earliest
-- Starting a wave while dinos are left pays a small bonus, which the start button shows
+- After the first wave, each next one starts by itself 10 seconds after the map is clear, or earlier when the player wants
+- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running. The bonus
+  falls from 10 to 1 money as its ring runs out, and pointing at it shows how many dinos of each kind come
+- Pausing stops the game completely and opens a menu, and leaving a level asks first
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
 - Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them
@@ -113,7 +114,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The balance reports remember their results and play only what a change touches, and can show one level or tower
 - `npm run balance -- suggest` looks for small changes to the money and waves of a level that bring every player to the targets
 - Players start with about half the money, and build up from what the dinos pay, which is more than before
-- Getting through a wave pays money, which its announcement shows, and dinos pay less. Basic towers are cheaper and
+- Getting through a wave pays money, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit

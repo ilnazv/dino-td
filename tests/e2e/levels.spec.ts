@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { waitForGame } from './helpers/game';
+import { leaveGame, waitForGame } from './helpers/game';
 import { expectRoomForPlaces } from './helpers/map';
 
 /** Opens a game with two short levels, in which time only runs when the test says so. */
@@ -86,7 +86,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(lesson).toContainText('Try Stone rain');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Level map' }).click();
+  await leaveGame(page);
 
   await first.click();
   await waitForGame(page);

@@ -205,7 +205,7 @@ export class GameView implements Renderer {
     pointing: Pointing,
     events: readonly GameEvent[],
   ): void {
-    // Steps stop between waves, but towers and effects finish what they were doing.
+    // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.updateObstacles(world);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
@@ -219,6 +219,15 @@ export class GameView implements Renderer {
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  pageAt({ x, y }: Vec2): PagePoint {
+    const bounds = this.canvas.getBoundingClientRect();
+    const shown = new Vector3(x, 0, y).project(this.camera);
+    return {
+      clientX: bounds.left + ((shown.x + 1) / 2) * bounds.width,
+      clientY: bounds.top + ((1 - shown.y) / 2) * bounds.height,
+    };
   }
 
   /** The point on the ground under a point of the page, also off the map. */

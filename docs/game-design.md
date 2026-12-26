@@ -41,17 +41,23 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Stegosaurus has six plates. Each one blocks a whole hit, however strong, with its poison and its push, and falls off.
   Lava, hornets and poison that spreads from another dino harm it through them.
 - Defeated dinos pay a little too. Escaped dinos cost lives.
-- Before each wave, a panel announces how many dinos of each kind come, with their health, speed, armor, lives
-  lost if they get through, and reward, and what the whole wave pays. It shows pictures and icons, and pointing at one says what it means and what only that dino does. When
-  a wave starts, the panel turns to the one after it.
-- The player starts each wave when ready, also while dinos of earlier waves are still walking. All of them then
-  play on together. After starting one, the player has to wait three seconds, so that a double click starts only
-  one. Starting a wave while dinos are left pays 2 money. It stays this small because money is tight. In every level compys come first, raptors join from
+- The player starts the first wave when ready. While its dinos are left, the player can already start the next one, and
+  all of them play on together. Once the map is clear, there is a break of 10 seconds of game time, and then the next
+  wave starts by itself.
+- Starting a wave early pays 10 money as soon as the button can be used again, and less the longer the player waits.
+  Halfway through the wave it is down to 1, and stays there until the map is clear. The measure is the time that the
+  last dino would still need if nothing held it up.
+- The button for it is a wooden medallion on the map, where the road comes in. Its gold ring runs out with the bonus. It
+  is not there during the break. After a wave starts it is blocked for 2 seconds of game
+  time, so that a double click starts only one, and the bonus stays at 10 for that long.
+- Pointing at the button shows the bonus and how many dinos of each kind the next wave brings, but not their numbers.
+- Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
+  map, and nothing else reacts.
+- In every level compys come first, raptors join from
   wave 3 and triceratops from wave 6, or from wave 5 on the last two levels. Pachycephalosaurus come from Horseshoe on,
   Parasaurolophus from Switchback on, and Stegosaurus from Crossing on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
-- Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked. Building while
-  paused is allowed.
+- Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name.
@@ -62,8 +68,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
 - A selected tower shows the tree of its upgrades in place of the tower bar. Pointing at one compares its numbers
   and shows its range on the map. The first click holds on to it, and only the second one spends money.
-- An upgrade costs money and changes the tower's look and numbers at once,
-  also while paused. The first one picks a branch, which cannot be changed later. The branches and those still to be
+- An upgrade costs money and changes the tower's look and numbers at once. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
 - Selling a tower refunds 70% of everything spent on it, upgrades included. For 5 seconds after building it, all of it
@@ -220,7 +225,7 @@ levels again:
 | Crossing   | Witch's brew   | Spiral     |
 
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
-level names the branch again below the announcement of its first wave, until that wave starts.
+level names the branch again in the top right corner until its first wave starts.
 
 The others have no level yet and can be bought from the start. The upgrade tree shows a locked branch in grey with the
 level to win, and it can be looked at but not bought. Whoever had won levels before there were locks has the branches for
@@ -282,7 +287,8 @@ better.
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
   that every level is won.
 - The browser remembers which levels are won. A game that is being played is not saved.
-- During a game, Restart begins the level again and Level map leaves it. Both give up the game being played.
+- During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, and
+  Level map asks first, as progress in a level is not saved. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
 
 ## Sound
@@ -319,7 +325,7 @@ better.
 | Left or middle drag | Move the camera                                      | Yes   |
 | Mouse wheel         | Zoom                                                 | Yes   |
 | Enter               | Start the next wave                                  | Yes   |
-| Space               | Pause or resume                                      | Yes   |
+| Space               | Pause, or resume                                     | Yes   |
 | 1 to 3              | Choose an upgrade of the selected tower, then buy it | Yes   |
 | 1                   | Pick the spear thrower                               | Yes   |
 | 2                   | Pick the catapult                                    | Yes   |

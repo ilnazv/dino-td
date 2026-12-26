@@ -48,6 +48,16 @@ export class FlatView implements Renderer {
     return this.tileAt(clientX, clientY);
   }
 
+  pageAt(spot: Vec2): PagePoint {
+    const bounds = this.canvas.getBoundingClientRect();
+    const origin = this.camera.origin(bounds);
+    const scale = this.camera.scale(bounds);
+    return {
+      clientX: bounds.left + origin.x + spot.x * scale,
+      clientY: bounds.top + origin.y + spot.y * scale,
+    };
+  }
+
   /** Nothing is kept from one frame to the next. */
   reset(): void {}
 

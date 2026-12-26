@@ -199,65 +199,6 @@ button:enabled:active {
   margin-bottom: 20px;
 }
 
-#announcement h2 {
-  margin: 0 0 4px;
-  color: var(--title);
-  font-size: 16px;
-}
-
-#announcement table {
-  border-spacing: 0;
-  font-size: 14px;
-}
-
-#announcement :is(th, td) {
-  padding: 1px 0 1px 12px;
-  text-align: right;
-  white-space: nowrap;
-}
-
-#announcement .icon {
-  width: 16px;
-  height: 16px;
-  margin-left: auto;
-}
-
-#announcement .picture {
-  display: inline-block;
-  width: 34px;
-  height: 34px;
-  vertical-align: middle;
-}
-
-#announcement :is(td, th):first-child {
-  padding-left: 0;
-  text-align: left;
-}
-
-#announcement .boss td {
-  max-width: 0;
-  padding-bottom: 4px;
-  text-align: left;
-  white-space: normal;
-}
-
-#announcement .boss-title {
-  display: block;
-  color: #ff9d86;
-}
-
-#announcement-reward:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 6px 0 0;
-  font-size: 14px;
-}
-
-#announcement-reward .icon {
-  margin-left: 0;
-}
-
 #game-actions {
   position: relative;
   display: flex;
@@ -371,36 +312,6 @@ button:enabled:active {
 .divided {
   padding-left: 16px;
   border-left: 2px solid rgb(255 255 255 / 30%);
-}
-
-/* A cover that shrinks as the wait runs out. */
-#start-wave::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(255 255 255 / 55%);
-  transform: scaleX(var(--wait, 0));
-  transform-origin: left;
-}
-
-/* On the corner of its button, which stays as wide as it is. */
-.badge {
-  position: absolute;
-  right: -8px;
-  bottom: -8px;
-  padding: 0 5px;
-  border-radius: 8px;
-  background: #ffd84a;
-  color: #3a281c;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  text-shadow: none;
-}
-
-.badge:empty {
-  display: none;
 }
 
 #sell {
@@ -548,4 +459,34 @@ button:enabled:active {
 
 #hud button[aria-pressed="true"] {
   outline: 3px solid #fff;
+}
+
+#pause-menu {
+  /* The browser places it in the middle of the page. */
+  margin: auto;
+  padding: 24px 40px;
+  border: 0;
+  outline: none;
+  color: inherit;
+}
+
+#pause-menu > div:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  min-width: 180px;
+}
+
+#leave-question p {
+  margin: 0;
+}
+
+#pause-menu::backdrop {
+  background: rgb(10 16 12 / 55%);
+}
+
+#pause-menu h2 {
+  margin: 0 0 14px;
+  color: var(--title);
+  font-size: 24px;
+  text-align: center;
 }

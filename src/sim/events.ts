@@ -42,7 +42,8 @@ type Happening =
   /** Nothing is left of the pile, so nobody hatches. */
   | { type: 'eggsSmashed'; pile: EggPile; tower: TowerSource }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
-  | { type: 'waveStarted'; wave: number }
+  /** By the player or by itself. `bonus` is the money paid for starting it early. */
+  | { type: 'waveStarted'; wave: number; bonus: number }
   /**
    * No dino is left, or the game is lost. `wave` is the latest one started. One that was still running when
    * the next was started ends together with it. `reward` is the money paid for all that ended.
