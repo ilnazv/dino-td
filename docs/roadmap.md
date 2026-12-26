@@ -126,7 +126,7 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 ### N7. Balance with the new dinos
 
-- [ ] All four players are as close to their targets on all five levels as before the new dinos, or closer.
+- [x] All four players are as close to their targets on all five levels as before the new dinos, or closer.
 - [ ] A person has played Horseshoe, Switchback and Crossing and agreed that each new dino is a problem of its own.
 
 ## Next: first playable version
