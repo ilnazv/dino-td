@@ -2,7 +2,7 @@ import { dizzyFaint, skid, topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Sculpt, v } from './sculpt';
 import { both, type Parts, type Shape, theropod } from './theropod';
-import { hop, pickAFight, ramMarch } from './walks';
+import { headlong, hop, pickAFight, ramMarch } from './walks';
 
 const { PI, cos, sin } = Math;
 
@@ -276,6 +276,7 @@ const bullseye = () =>
 
 const pachycephalosaurus = {
   scale: 1.02,
+  charge: headlong,
   defeats: [dizzyFaint(0.3), skid(0.31), topple(0.42)],
   halfWidth: 0.22,
   healthBar: { width: 0.8, above: 1.6 },

@@ -7,7 +7,10 @@ import type { WorldView } from './worldView';
  */
 
 export type TowerStats = Pick<TowerDef, 'cost' | 'range' | 'attack'>;
-export type DinoStats = Pick<EnemyDef, 'speed' | 'health' | 'armor' | 'reward' | 'livesLost'>;
+export type DinoStats = Pick<
+  EnemyDef,
+  'speed' | 'health' | 'armor' | 'reward' | 'livesLost' | 'charge'
+>;
 
 /** For a tower that is built, or one that is only picked. */
 export function towerStats(_world: WorldView, { def }: { readonly def: TowerDef }): TowerStats {

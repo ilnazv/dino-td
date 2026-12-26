@@ -87,6 +87,8 @@ tower has one attack with its own numbers.
 - A `direct` attack can give `poison`, which an `Enemy` keeps with the tower it is from. `sufferPoison` takes a little
   health in every step. Such harm is not reported as hits but summed up in `suffered`, so the renderer can tell a hit,
   which makes a dino flinch, from poison, which does not.
+- A dino can have a `charge`. `hit` in `src/sim/combat.ts` starts it, the `Enemy` counts it down as `charging`, and
+  `moveEnemies` makes it faster meanwhile. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A `lobbed` attack can throw dinos back along the path. An `Enemy` with some `thrownBack` left moves backwards in
   every step instead of walking.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
@@ -418,7 +420,7 @@ with changed numbers, and `tower=tar` compares the branches of one tower.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
-`frogRider.poison.seconds=5` for a part of an attack, and `level.startingMoney`,
+`frogRider.poison.seconds=5` for a part of an attack, `pachycephalosaurus.charge.seconds=3` for a part of a dino, and `level.startingMoney`,
 `level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
 the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, as a dino is the
 same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).

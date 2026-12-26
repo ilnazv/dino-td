@@ -31,10 +31,19 @@ export interface PlacedObstacle {
   readonly tile: Vec2;
 }
 
+/** Runs for a moment after the first hit that harms it, once in its life. */
+export interface Charge {
+  /** How much faster it is than when it walks, in percent. */
+  readonly fasterPercent: number;
+  readonly seconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
   readonly name: string;
+  /** What only it does, for the player. The rules do not use it. */
+  readonly description?: string;
   /** Tiles per second. */
   readonly speed: number;
   readonly health: number;
@@ -44,6 +53,7 @@ export interface EnemyDef {
   readonly reward: number;
   /** Lives the player loses if it escapes. */
   readonly livesLost: number;
+  readonly charge?: Charge;
 }
 
 /** What towers that shoot have in common. */

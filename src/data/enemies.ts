@@ -33,16 +33,18 @@ export const triceratops: EnemyDef = {
   livesLost: 3,
 };
 
-/** Steady, and stubborn enough for a few hits. */
-export const pachycephalosaurus: EnemyDef = {
+/** Hot-headed: runs when it is hit, so the first hit should be a strong one. */
+export const pachycephalosaurus = {
   id: 'pachycephalosaurus',
   name: 'Pachycephalosaurus',
+  description: 'Charges when it is first hit',
   speed: 1.6,
   health: 120,
   armor: 2,
   reward: 1,
   livesLost: 1,
-};
+  charge: { fasterPercent: 100, seconds: 2 },
+} satisfies EnemyDef;
 
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [compy, raptor, triceratops, pachycephalosaurus];

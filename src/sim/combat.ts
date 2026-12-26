@@ -288,6 +288,15 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   // Two at once throw it no further than one.
   enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
+  else if (harm > 0) startCharge(world, enemy, events);
+}
+
+/** Only the first hit that harms it makes a dino charge, if it is one that does. */
+function startCharge(world: World, enemy: Enemy, events: GameEvent[]): void {
+  const { charge } = dinoStats(world, enemy);
+  if (!charge || enemy.charging !== null) return;
+  enemy.charging = toSteps(charge.seconds);
+  events.push({ type: 'dinoCharged', enemy: { id: enemy.id, def: enemy.def } });
 }
 
 /** Does nothing if a stronger poison is at work already. */

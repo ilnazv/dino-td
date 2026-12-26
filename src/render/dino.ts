@@ -11,7 +11,7 @@ import {
 import { dinoLook } from './dinos';
 import type { Size } from './dinos/defeats';
 import type { Build, DinoLook, Joint, Leg } from './dinos/look';
-import type { Pose } from './dinos/walks';
+import { between, type Pose, type Walk } from './dinos/walks';
 
 /** How long a hit dino flashes, in seconds. */
 const FLASH_SECONDS = 0.1;
@@ -92,12 +92,16 @@ export class DinoModel {
   private readonly legs: readonly LegModel[];
   private readonly meshes: Mesh[] = [];
   private distance = 0;
+  /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
+  private ahead = 0;
+  private gait: Walk;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
 
   /** `look` is the name of one of its looks. */
   constructor(id: string, look?: string) {
     this.look = dinoLook(id, look);
+    this.gait = this.look.walk;
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
     this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
@@ -125,13 +129,29 @@ export class DinoModel {
    * planted feet do not slide, and a slowed or paused dino steps slower or stops.
    */
   walk(distance: number): void {
+    const { gait } = this;
     this.distance = distance;
-    const { scale, walk } = this.look;
-    const cycles = (distance * walk.planted) / (2 * walk.reach * scale);
-    this.pose(walk.pose(cycles));
+    const cycles = this.cyclesAt(distance);
+    this.pose(gait.pose(cycles));
     this.legs.forEach((leg, i) => {
-      this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (walk.lands[i] ?? 0), 1));
+      this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
+  }
+
+  /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
+  charge(share: number): void {
+    const { walk, charge } = this.look;
+    if (!charge) return;
+    const cycles = this.cyclesAt(this.distance);
+    this.gait = between(walk, charge, share);
+    // Its legs go on from where they are.
+    this.ahead += cycles - this.cyclesAt(this.distance);
+  }
+
+  /** How many times its legs have gone round after this distance. */
+  private cyclesAt(distance: number): number {
+    const { planted, reach } = this.gait;
+    return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
   }
 
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
@@ -200,7 +220,7 @@ export class DinoModel {
 
   /** `phase` is 0 when the foot lands, and grows to 1 until it lands again. */
   private moveLeg(model: LegModel, phase: number): void {
-    const { planted, reach, lift } = this.look.walk;
+    const { planted, reach, lift } = this.gait;
     let forward: number;
     let up = 0;
     let toes: number;

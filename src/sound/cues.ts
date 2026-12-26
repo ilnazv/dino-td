@@ -24,6 +24,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return event.tower.def.attack.kind === 'direct' ? 'hit' : null;
     case 'dinoDefeated':
       return defeats[event.enemy.def.id] ?? null;
+    case 'dinoCharged':
+      return 'charge';
     case 'dinoEscaped':
       return 'lifeLost';
     case 'towerBuilt':

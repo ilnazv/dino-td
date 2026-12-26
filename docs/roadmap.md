@@ -116,19 +116,11 @@ and other numbers are in [game-design.md](game-design.md).
 - Getting through a wave pays money, which its announcement shows, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
-- A Pachycephalosaurus that no level has yet: Brawler, brick red with a cracked dome, with two more looks and three
-  hoarse last calls
+- A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
 
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
-
-### N2. Headbanger: charge
-
-- [ ] The first hit that harms it makes it lower its head and run twice as fast for 2 seconds, once in its life.
-- [ ] Tar slows a charge, and poison, lava and hornets do not start one.
-- [ ] A charge is heard. The announcement of a wave says what this dino does.
-- [ ] It comes from Horseshoe on, and every level can still be won with a mix and not with one kind of tower.
 
 ### N3. Trumpeter: look and voice
 
