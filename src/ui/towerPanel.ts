@@ -93,7 +93,7 @@ export class TowerPanel {
     if (!tower) return;
     const price = salePrice(world.level, tower);
     setText(this.salePrice, `+${price}`);
-    setName(this.sell, `Sell for ${price}`);
+    setName(this.sell, `Sell for ${price}${tower.fullRefund > 0 ? ', all you paid' : ''}`);
     for (const { def, button } of this.nodes) {
       const next = tower.def.upgrades?.includes(def) ?? false;
       button.classList.toggle('poor', next && missing(world, def) > 0);

@@ -233,6 +233,8 @@ export interface LevelDef {
   readonly startingLives: number;
   /** Share of a tower's cost paid back when it is sold, in whole percent. */
   readonly refundPercent: number;
+  /** Seconds of game time after building a tower in which selling it pays back everything, in case it was a mistake. */
+  readonly fullRefundSeconds: number;
   /** Money paid for starting a wave while dinos of earlier ones are left. */
   readonly earlyStartBonus: number;
 }

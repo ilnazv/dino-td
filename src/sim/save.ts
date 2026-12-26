@@ -59,6 +59,7 @@ type SavedTower = Saved<
     readonly def: string;
     readonly tile: Vec2;
     readonly spent: number;
+    readonly fullRefund: number;
     readonly cooldown: number;
     readonly thrower: number;
   }

@@ -104,6 +104,8 @@ export interface Tower {
   readonly tile: Vec2;
   /** Money paid for building and upgrading it. */
   spent: number;
+  /** Steps in which selling it still pays back everything. */
+  fullRefund: number;
   /** Steps until it can attack again. */
   cooldown: number;
   /** Which of its throwers is next, counted from 0. */
@@ -268,8 +270,12 @@ export function towerAt(world: WorldView, tile: Vec2): TowerView | undefined {
   return world.towers.find((tower) => tower.tile.x === tile.x && tower.tile.y === tile.y);
 }
 
-/** Money paid back for selling this tower with its upgrades, rounded down. */
-export function salePrice(level: LevelDef, { spent }: Pick<Tower, 'spent'>): number {
+/** Money paid back for selling this tower with its upgrades: all of it just after building, later a share, rounded down. */
+export function salePrice(
+  level: LevelDef,
+  { spent, fullRefund }: Pick<Tower, 'spent' | 'fullRefund'>,
+): number {
+  if (fullRefund > 0) return spent;
   // Multiplying whole numbers before dividing avoids floating point error.
   return Math.floor((spent * level.refundPercent) / 100);
 }
@@ -345,6 +351,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
 
   spawnDueEnemies(world);
   world.waveStep++;
+  for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
   honkEnemies(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
@@ -405,7 +412,8 @@ function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent
   const { cost } = towerStats(world, { def });
   world.money -= cost;
   const id = world.nextTowerId++;
-  world.towers.push({ id, def, tile, spent: cost, cooldown: 0, thrower: 0 });
+  const fullRefund = toSteps(world.level.fullRefundSeconds);
+  world.towers.push({ id, def, tile, spent: cost, fullRefund, cooldown: 0, thrower: 0 });
   events.push({ type: 'towerBuilt', tower: { id, def } });
 }
 

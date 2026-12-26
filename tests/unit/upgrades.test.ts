@@ -23,7 +23,7 @@ const tower: TowerDef = {
   ...catapult,
   upgrades: [bigBoulder, { ...stoneNet, cost: 70, upgrades: [last] }],
 };
-const level = { ...valleyLevel, startingMoney: 1000, towers: [tower] };
+const level = { ...valleyLevel, startingMoney: 1000, fullRefundSeconds: 0, towers: [tower] };
 const grass = { x: 6, y: 5 };
 
 const upgrade = (world: World, to: string, id = 1) =>
