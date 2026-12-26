@@ -3,8 +3,8 @@ import { waitForGame } from './helpers/game';
 import { expectSound, listen, tunesStarted, volumesOf } from './helpers/sound';
 
 /**
- * Starts a level with these lives and numbers of compys in its waves. Nothing stops them. Returns the position of
- * its tune among those started.
+ * Starts a level with these lives and numbers of compys in its waves. Nothing stops them. The break between
+ * two waves is long, as a slow computer would miss a short one. Returns the position of its tune among those started.
  */
 async function startShortLevel(page: Page, lives: number, compys: number[]): Promise<number> {
   await listen(page);
@@ -14,7 +14,8 @@ async function startShortLevel(page: Page, lives: number, compys: number[]): Pro
     const waves = compys.map((count) => `[{ ...compys(${count}) }]`).join();
     const body = source.replace(
       /export const levels\b[^;]*;/,
-      `export const levels = [{ ...valleyLevel, startingLives: ${lives}, waves: [${waves}] }];`,
+      `export const levels = [{ ...valleyLevel, startingLives: ${lives}, waveBreakSeconds: 45,
+        waves: [${waves}] }];`,
     );
     expect(body).not.toBe(source);
     await route.fulfill({ response, body });
@@ -49,7 +50,7 @@ test('drums join for a wave and the horn when few lives are left, until the game
   // The wave took three lives and is over.
   await expectLayers(1, 0, 0);
   await expect(page.locator('#lives')).toHaveText('1');
-  await page.keyboard.press('Enter');
+  // The next wave starts by itself.
   await expectLayers(1, 1, 1);
 
   await expect(page.locator('#result')).toContainText('The dinos got through.');
