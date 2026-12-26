@@ -99,8 +99,8 @@ const switchbackWaves: readonly WaveDef[] = [
   [tanks(1), compys(10, 6), trumpeters(1, 7)],
   [tanks(1), pack(5, 6), brawlers(2, 9)],
   [compys(22), compys(17, 4), pack(11, 8), tanks(1, 10), trumpeters(2, 8)],
-  [herd(6), pack(12, 5), trumpeters(2, 2), brawlers(5, 9)],
-  [herd(10), compys(29, 3), compys(26, 9), raptors(25, 12), trumpeters(3, 5), brawlers(7, 14)],
+  [herd(6), pack(12, 5), trumpeters(1, 2), brawlers(3, 9)],
+  [herd(9), compys(29, 3), compys(26, 9), raptors(25, 12), trumpeters(2, 5), brawlers(5, 14)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -129,9 +129,9 @@ const crossingWaves: readonly WaveDef[] = [
     shields(3, 9),
     trumpeters(2, 8),
   ],
-  [herd(50), shields(8, 3), densePack(23, 6), trumpeters(4, 5)],
+  [herd(56), shields(8, 3), densePack(23, 6), trumpeters(4, 5)],
   [
-    herd(86),
+    herd(105),
     shields(14, 4),
     compys(35, 3),
     compys(35, 9),
@@ -156,9 +156,9 @@ const spiralWaves: readonly WaveDef[] = [
     shields(4, 9),
     trumpeters(3, 8),
   ],
-  [herd(95), shields(11, 3), densePack(55, 6), trumpeters(5, 5)],
+  [herd(104), shields(11, 3), densePack(55, 6), trumpeters(5, 5)],
   [
-    herd(102),
+    herd(125),
     shields(18, 4),
     compys(45, 3),
     compys(45, 9),
