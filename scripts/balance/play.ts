@@ -17,7 +17,7 @@ export interface Plan {
   readonly most?: number;
 }
 
-/** When a player starts the next wave: once no dino is left, or for the bonus when only one is. */
+/** When a player starts the next wave: never but the first, or for the bonus when only one dino is left. */
 export type Start = 'when ready' | 'early';
 
 /** Whether now is the safest moment to still get the bonus for starting early. */
@@ -115,7 +115,9 @@ export function play(
     if (object) session.apply({ type: 'sendCrew', obstacle: object.id });
     buy();
     const before = { earned: earned(), lives: world.lives };
-    session.apply({ type: 'startWave' });
+    // During the break the next wave starts by itself.
+    if (world.breakLeft === null) session.apply({ type: 'startWave' });
+    else while (is('ready')) session.step();
     do {
       buy();
       session.step();

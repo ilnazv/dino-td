@@ -143,7 +143,10 @@ export type SavedWorld = Saved<
     readonly money: number;
     readonly lives: number;
     readonly wave: number;
+    readonly breakLeft: number | null;
     readonly wavesEnded: number;
+    readonly startWait: number;
+    readonly waveSeconds: number;
     readonly waveStep: number;
     readonly spawns: readonly SavedSpawn[];
     readonly enemies: readonly SavedEnemy[];

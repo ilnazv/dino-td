@@ -9,6 +9,12 @@ export async function waitForGame(page: Page): Promise<void> {
   await expect(page.locator('#loading')).toBeHidden();
 }
 
+/** Goes back to the map of levels, which gives up the game. */
+export async function leaveGame(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Level map' }).click();
+  await page.getByRole('button', { name: 'Leave' }).click();
+}
+
 /** Opens the page and starts the first level from the map. */
 export async function startGame(page: Page, url = '/'): Promise<void> {
   await page.goto(url);

@@ -132,20 +132,17 @@ describe('game sessions', () => {
     expect(session.blend).toBeCloseTo(0.25);
   });
 
-  it('do not count the time between waves', () => {
+  it('do not count the time before the first wave, but that of the breaks after it', () => {
     const session = new GameSession(valleyLevel, 1);
     session.advance(10.5 * STEP_SECONDS);
     expect(session.world.waveStep).toBe(0);
     expect(session.blend).toBe(0);
     session.apply(startWave);
-    // Far longer than the wave, which nothing defends against.
-    session.advance(600);
+    while (session.world.status === 'wave') session.advance(STEP_SECONDS);
     expect(session.world).toMatchObject({ status: 'ready', wave: 1 });
-    const { blend } = session;
-    expect(blend).toBeGreaterThanOrEqual(0);
-    expect(blend).toBeLessThan(1);
-    session.advance(10);
-    expect(session.blend).toBe(blend);
+    session.advance(valleyLevel.waveBreakSeconds + 0.5);
+    expect(session.world).toMatchObject({ status: 'wave', wave: 2 });
+    expect(session.world.waveStep).toBeGreaterThan(20);
   });
 
   it('restart with a new seed and no time left over', () => {
@@ -170,7 +167,7 @@ describe('game sessions', () => {
 });
 
 describe('what a session reports', () => {
-  const waveStarted = { type: 'waveStarted', wave: 1 };
+  const waveStarted = { type: 'waveStarted', wave: 1, bonus: 0 };
 
   it('includes what commands caused, and is handed out once', () => {
     const advanced = started(1);

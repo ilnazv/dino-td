@@ -1,5 +1,5 @@
 import type { EnemyDef } from './types';
-import { canStartWave } from './world';
+import { isOver } from './world';
 import type { WorldView } from './worldView';
 
 export interface WavePart {
@@ -13,7 +13,7 @@ export interface WavePart {
  */
 export function comingWave(world: WorldView): readonly WavePart[] | null {
   const wave = world.level.waves[world.wave];
-  if (!wave || !canStartWave(world)) return null;
+  if (!wave || isOver(world)) return null;
   const counts = new Map<EnemyDef, number>();
   for (const { enemy, count } of [...wave].sort((a, b) => a.start - b.start))
     counts.set(enemy, (counts.get(enemy) ?? 0) + count);

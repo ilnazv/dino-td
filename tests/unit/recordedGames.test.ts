@@ -134,14 +134,13 @@ const games: readonly Game[] = [
     seed: 5,
     waveGap: 60,
     actions: [
-      // Nothing to pause before the first wave.
-      pause(10),
       build(20, 'catapult', 6, 4),
       build(30, 'spear', 3, 4),
       // Paused with a stone in the air.
       pause(260),
       pause(560),
       pause(1500),
+      // Ignored while paused.
       build(1550, 'spear', 5, 4),
       sell(1600, 3, 4),
       pause(1800),

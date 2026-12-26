@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame, waitForGame } from './helpers/game';
+import { GRASS, leaveGame, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted } from './helpers/sound';
 
 const state = (page: Page) => page.evaluate(() => window.heard[0]?.context.state);
@@ -21,7 +21,7 @@ test('music starts with the first click, and changes between the map and a level
   await expect.poll(() => tunesStarted(page)).toHaveLength(2);
   // Starting the level again does not start its music again.
   await page.getByRole('button', { name: 'Restart' }).click();
-  await page.getByRole('button', { name: 'Level map' }).click();
+  await leaveGame(page);
   await expect.poll(() => tunesStarted(page)).toHaveLength(3);
   const [map, level, mapAgain] = await tunesStarted(page);
   expect(mapAgain).toEqual(map);
@@ -118,8 +118,8 @@ test('a tar sprayer is heard while dinos are near it', async ({ page }) => {
   await expect.poll(pauseOnceHeard, { timeout: 60_000 }).toBe(true);
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
   await expect.poll(volumes).toEqual([0]);
+  await page.getByRole('button', { name: 'Resume' }).click();
   await page.getByRole('button', { name: 'x3' }).click();
-  await page.locator('#pause').click();
   // Nobody is left at the end of the wave.
   await expect.poll(volumes, { timeout: 40_000 }).toEqual([0]);
 });

@@ -44,6 +44,12 @@ command names a tower by its id, and a tower the level does not offer cannot be 
 moves from `ready` to `wave` and back until the game is `won` or `lost`. `waveRewards` are paid on the way back, for
 all waves that ended together, and `waveEnded` says how much that was. Playing again makes a new world.
 
+After each wave, `breakLeft` counts the steps of the break down, and then `stepWorld` starts the next wave. It is null
+before the first wave, which waits for the `startWave` command. The same command starts a wave while others are running
+and pays `earlyStartBonus`, which `waveStarted` reports. `offersWave` says when the player gets to use it, which is not
+during a break. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
+each frame `Renderer.pageAt` says where the road starts on the page, and the button stays inside the window.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
@@ -452,8 +458,10 @@ which its upgrades stop a crowd of one kind of dino on two roads, and compares i
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
 `frogRider.poison.seconds=5` for a part of an attack, `pachycephalosaurus.charge.seconds=3` for a part of a dino, and `level.startingMoney`,
-`level.startingLives` and `level.earlyStartBonus`. Simulated players start a wave only when no dino is left, so
-the bonus does not show in the report. `play` and `playAs` can also start `early`, which a test uses. A dino's number is changed on every level, as a dino is the
+`level.startingLives`, `level.waveBreakSeconds`, `level.startWaitSeconds`, `level.earlyStartBonus`, `level.lateStartBonus` and
+`level.bonusFadeShare`. Simulated players
+let every wave after the first start by itself, so the bonus does not show in the report. `play` and `playAs` can also
+start `early`, when one dino is left, which a test uses. A dino's number is changed on every level, as a dino is the
 same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the

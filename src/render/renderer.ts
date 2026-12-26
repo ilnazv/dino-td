@@ -44,6 +44,8 @@ export interface Renderer {
   tileAt(clientX: number, clientY: number): Vec2 | null;
   /** Like `tileAt`, but a tower or object counts as its own tile, even where it covers the ground behind. */
   towerOrTileAt(clientX: number, clientY: number): Vec2 | null;
+  /** Where a spot on the ground shows now, which can be outside the drawing. The opposite of `tileAt`. */
+  pageAt(spot: Vec2): PagePoint;
   /** Forgets the current world. Call before drawing a new world on the same map, which reuses ids. */
   reset(): void;
   /** Removes what it put on the page and frees what it holds. It cannot be used afterwards. */

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { startGame } from './helpers/game';
 
-test('each wave is announced until it starts, also while another runs', async ({ page }) => {
+test('pointing at the button for the next wave shows which dinos come', async ({ page }) => {
   // Run time forward instead of watching the wave, drawing only five times per game second.
   await page.clock.install();
   await page.addInitScript(() => {
@@ -9,27 +9,21 @@ test('each wave is announced until it starts, also while another runs', async ({
       window.setTimeout(() => callback(performance.now()), 200);
   });
   await startGame(page);
-  const announcement = page.locator('#announcement');
-  const row = announcement.locator('tbody tr');
+  const start = page.locator('#start-wave');
+  const tip = page.locator('#start-tip');
+  const dinos = tip.getByRole('listitem');
 
-  await expect(announcement).toContainText('Next: wave 1');
-  await expect(row).toHaveCount(1);
-  await expect(row.locator('th, td')).toHaveText(['× 5', '20', '2.6', '0', '1', '1']);
-  await expect(row.getByRole('img', { name: 'Compy' })).toBeVisible();
-
-  const reward = announcement.locator('#announcement-reward');
-  await expect(reward).toHaveText('Reward for the wave: 45');
-
-  // Pointing at an icon says what it means.
-  const armor = announcement.getByRole('columnheader', { name: /Armor/ });
-  await expect(armor).toBeVisible();
-  await armor.hover();
-  const tip = await armor.evaluate((cell) => getComputedStyle(cell, '::after').content);
-  expect(tip).toContain('Armor: taken off every hit');
+  // Only pointing at the button shows it.
+  await expect(tip).toBeHidden();
+  await start.hover();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('Next: wave 1');
+  await expect(dinos).toHaveText(['5 × Compy']);
+  await expect(dinos.locator('img')).toBeVisible();
+  await expect(tip).toBeInViewport({ ratio: 1 });
 
   await page.keyboard.press('Enter');
-  await expect(announcement).toContainText('Next: wave 2');
-  await expect(row).toHaveCount(1);
-  await expect(row).toContainText('× 8');
-  await expect(reward).toHaveText('Reward for the wave: 50');
+  await expect(tip).toContainText('Next: wave 2');
+  await expect(tip).toContainText(/Start now for \+\d+ money/);
+  await expect(dinos).toHaveText(['8 × Compy']);
 });

@@ -14,7 +14,15 @@ export interface Change {
   readonly value: number;
 }
 
-const LEVEL_FIELDS = ['startingMoney', 'startingLives', 'earlyStartBonus'];
+const LEVEL_FIELDS = [
+  'startingMoney',
+  'startingLives',
+  'waveBreakSeconds',
+  'startWaitSeconds',
+  'earlyStartBonus',
+  'lateStartBonus',
+  'bonusFadeShare',
+];
 
 /** Reads changes as typed on the command line. Throws a message for the reader if one makes no sense. */
 export function parseChanges(texts: readonly string[], level: LevelDef): Change[] {

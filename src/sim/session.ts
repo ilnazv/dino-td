@@ -37,7 +37,7 @@ export class GameSession {
   }
 
   /**
-   * Lets this much time pass. Time does not count while the game is paused or between waves. Returns
+   * Lets this much time pass. Time does not count while the game is paused or before the first wave. Returns
    * everything that has happened since this or `step` last did, also because of commands.
    */
   advance(seconds: number): readonly GameEvent[] {
