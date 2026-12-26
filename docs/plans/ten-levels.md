@@ -85,8 +85,9 @@ Two things that numbers alone may not solve:
   Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
   Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
 
-The spear and catapult branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers). The second
-upgrades of the others were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
+All branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers), and differ from
+those above. Deep tar got a top speed that no dino gets past, so that it helps against fast dinos and not against
+everything. Whether Witch's brew is the best help against the Brood Mother is to be settled when Spiral teaches it.
 
 ## A level teaches its branch when
 

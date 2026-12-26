@@ -1,6 +1,6 @@
 import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
-import { raptor } from '../../src/data/enemies';
+import { pachycephalosaurus, raptor } from '../../src/data/enemies';
 import { tarSprayer } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
@@ -51,6 +51,22 @@ describe('a tar pool', () => {
     expect(slow(world)).toBe(0);
   });
 
+  it('lets no dino past its top speed, not even one that charges, and slows others as usual', () => {
+    const world = fight(tarPool, AT, [5], pachycephalosaurus);
+    const [enemy] = world.enemies;
+    if (!enemy) throw new Error('There is no dino');
+    /** Tiles per second in the next step, from the same place each time. */
+    const speedOf = (speed: number, charging = 0) => {
+      Object.assign(enemy, { speed, charging, distance: 5, tar: null });
+      step(world, 1);
+      return (enemy.distance - 5) / STEP_SECONDS;
+    };
+    const { fastest, slowPercent } = tarPool.attack;
+    expect(speedOf(3)).toBeCloseTo(fastest);
+    expect(speedOf(3, 10)).toBeCloseTo(fastest);
+    expect(speedOf(1)).toBeCloseTo(1 - slowPercent / 100);
+  });
+
   it('sticks no longer with the plain tar sprayer', () => {
     const world = fight(tarSprayer, AT, [5.5]);
     step(world, 1);
@@ -91,7 +107,9 @@ describe('a tar idol', () => {
     expect(heldSteps(world, 240)).toEqual(Array.from({ length: 60 }, (_, i) => 181 + i));
     stepWorld(world);
     const walked = (first?.distance ?? 0) - (first?.previousDistance ?? 0);
-    expect(walked).toBeCloseTo((first?.speed ?? 0) * 0.45 * STEP_SECONDS);
+    expect(walked).toBeCloseTo(
+      (first?.speed ?? 0) * (1 - tarIdol.attack.slowPercent / 100) * STEP_SECONDS,
+    );
   });
 
   it('cannot hold a dino that another one held a short while ago', () => {

@@ -33,12 +33,12 @@ function hitInBrew(brewer: TowerDef, attacker: TowerDef): World {
 const lost = (world: World) => tough.health - (world.enemies[0]?.health ?? 0);
 
 describe('brew', () => {
-  it('halves armor', () => {
+  it('takes armor', () => {
     expect(lost(hitInBrew(tarSprayer, spearThrower))).toBeCloseTo(11 - 8);
-    expect(lost(hitInBrew(bitterBrew, spearThrower))).toBeCloseTo((11 - 4) * LITTLE_MORE);
+    expect(lost(hitInBrew(bitterBrew, spearThrower))).toBeCloseTo(11 * LITTLE_MORE);
   });
 
-  it('of a witch doctor takes all of it, and lets everything do more', () => {
+  it('of a witch doctor lets everything do even more', () => {
     expect(lost(hitInBrew(witchDoctor, spearThrower))).toBeCloseTo(11 * MORE);
     expect(lost(hitInBrew(witchDoctor, harpooner))).toBeCloseTo(harpooner.attack.damage * MORE);
   });

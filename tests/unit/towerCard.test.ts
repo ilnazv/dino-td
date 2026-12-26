@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { crossingLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
+import type { TowerDef } from '../../src/sim/types';
 import { compareTowers, goodAgainst, towerFacts } from '../../src/ui/towerCard';
 
 describe('the description of a tower', () => {
@@ -30,6 +31,19 @@ describe('the description of a tower', () => {
     ]);
     const worse = compareTowers(bigBoulder, catapult).filter(({ effect }) => effect === 'worse');
     expect(worse.map(({ name }) => name)).toEqual(['Damage', 'Hits within']);
+  });
+
+  it('calls a lower top speed for dinos better', () => {
+    const [tarPool] = tarSprayer.upgrades;
+    const limit = (before: TowerDef, after: TowerDef) =>
+      compareTowers(before, after).find(({ name }) => name === 'Dino top speed');
+    expect(limit(tarSprayer, tarPool)).toMatchObject({
+      before: 'no limit',
+      after: '0.9 tiles/s',
+      effect: 'better',
+    });
+    expect(limit(tarPool, tarPool.upgrades[0])).toMatchObject({ before: '0.9', effect: 'better' });
+    expect(limit(tarPool, tarSprayer)).toMatchObject({ after: 'no limit', effect: 'worse' });
   });
 
   it('says how many throwers there are only where it matters', () => {

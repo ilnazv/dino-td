@@ -1,36 +1,36 @@
 seed 3
 step 0: build catapult at 6,4: done
 step 0: build spear at 3,4: done
-step 274: wave 1 ended, lives 20, money 265
+step 274: wave 1 ended, lives 20, money 225
 step 590: sell at 6,4: done
 step 591: build tar at 3,3: done
-step 600: fingerprint 279e6e4d
-step 1031: wave 2 ended, lives 20, money 326
-step 1200: fingerprint bfbc90f7
+step 600: fingerprint d59e139b
+step 1031: wave 2 ended, lives 20, money 276
+step 1200: fingerprint 71aedc7d
 step 1500: build spear at 5,4: done
-step 1676: wave 3 ended, lives 19, money 373
-step 1800: fingerprint 4d0a5483
+step 1676: wave 3 ended, lives 19, money 313
+step 1800: fingerprint 2867f739
 step 1900: sell at 3,3: done
 step 1900: sell at 3,4: done
 step 1901: build catapult at 6,4: done
-step 2400: fingerprint e91770ce
-step 2411: wave 4 ended, lives 19, money 458
-step 3000: fingerprint c9bbc736
+step 2400: fingerprint 4e9ec49f
+step 2411: wave 4 ended, lives 19, money 388
+step 3000: fingerprint 683380af
 step 3000: build spear at 8,4: done
-step 3262: wave 5 ended, lives 17, money 523
-step 3600: fingerprint 36f3dce3
+step 3262: wave 5 ended, lives 17, money 443
+step 3600: fingerprint 4f664be1
 step 4000: sell at 5,4: done
-step 4200: fingerprint c135023a
+step 4200: fingerprint 9aae36e8
 step 4300: build catapult at 7,4: done
-step 4704: wave 6 ended, lives 14, money 595
-step 4800: fingerprint 5f387ac2
-step 5400: fingerprint 8bef65e6
-step 6000: fingerprint 9287579e
+step 4704: wave 6 ended, lives 14, money 505
+step 4800: fingerprint 7671cc96
+step 5400: fingerprint 186446c0
+step 6000: fingerprint b6abeae8
 step 6000: sell at 6,4: done
-step 6175: wave 7 ended, lives 8, money 720
-step 6600: fingerprint 2080fd97
-step 7200: fingerprint 112e7b4a
-step 7310: wave 8 ended, lives 0, money 746
-result: lost, wave 8, lives 0, money 746
+step 6175: wave 7 ended, lives 8, money 620
+step 6600: fingerprint 76114969
+step 7200: fingerprint 6e87ecfe
+step 7310: wave 8 ended, lives 0, money 646
+result: lost, wave 8, lives 0, money 646
 steps: 7310
-fingerprint: 29f14536
+fingerprint: 32b2deb4

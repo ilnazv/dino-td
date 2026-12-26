@@ -133,6 +133,8 @@ and other numbers are in [game-design.md](game-design.md).
   Stegosaurus, raptors and Parasaurolophus
 - Each branch of the catapult does the same. Giant boulders are for triceratops, Stone rain for compys, and Hornets for
   raptors, compys and Parasaurolophus, which do not honk while they are stung
+- The branches of the tar sprayer do too. Deep tar is for raptors and compys, as nobody can run through it, Lava for compys,
+  also between Stegosaurus, and Witch's brew for triceratops and the Brood Mother, next to towers that do the harm
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -151,18 +153,11 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 and T2, one job for each spear and catapult branch, are done. T1 to T4 replace the rule in
-[game-design.md](game-design.md#levels) that many basic towers beat a few upgraded ones.
+the game works after every step. T1 to T3, one job for each branch, are done.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
-
-### T3. One job for each tar branch
-
-- [ ] Deep tar and Lava each have the one job that the plan gives them.
-- [ ] With Witch's brew next to them, other towers clearly beat the same money in basic towers against armored dinos.
-- [ ] All five levels still pass their balance tests.
 
 ### T4. Unlock upgrades by winning levels
 

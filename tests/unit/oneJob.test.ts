@@ -5,18 +5,24 @@ import {
   crowds,
   shareOfBasics,
   spearPlan,
+  tarPlans,
 } from '../../scripts/balance/oneJob';
-import { catapult, spearThrower } from '../../src/data/towers';
+import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 
 /** An upgrade clearly beats basic towers if it needs at most this share of their money. */
 const CLEARLY_BETTER = 0.8;
 
 const [harpooner, huntingPair, poisonSpears] = spearThrower.upgrades;
 const [bigBoulder, stoneNet, hornetNest] = catapult.upgrades;
+const [tarPool, boilingLava, bitterBrew] = tarSprayer.upgrades;
 /** The crowd that each branch is for, and some that basic towers are at least as good against. */
 const jobs: readonly {
-  readonly first: (typeof spearThrower.upgrades | typeof catapult.upgrades)[number];
-  readonly plan: typeof spearPlan;
+  readonly first: (
+    | typeof spearThrower.upgrades
+    | typeof catapult.upgrades
+    | typeof tarSprayer.upgrades
+  )[number];
+  readonly plan: typeof spearPlan | typeof tarPlans;
   readonly job: Crowd;
   readonly others: readonly Crowd[];
 }[] = [
@@ -41,6 +47,14 @@ const jobs: readonly {
     job: 'parasaurolophus',
     others: ['herd', 'broodMother'],
   },
+  { first: tarPool, plan: tarPlans, job: 'raptor', others: ['stegosaurus', 'broodMother'] },
+  {
+    first: boilingLava,
+    plan: tarPlans,
+    job: 'compysAndStegosaurus',
+    others: ['stegosaurus', 'broodMother'],
+  },
+  { first: bitterBrew, plan: tarPlans, job: 'herd', others: ['compy', 'raptor'] },
 ];
 
 const upgrades = jobs.flatMap(({ first, plan, ...rest }) => [
@@ -60,7 +74,7 @@ describe.each(upgrades)('for the same money, $name', { timeout: 60_000 }, (upgra
   const { plan, branch, job, others } = upgrade;
 
   it('clearly beats basic towers against the dinos it is said to be good against', () => {
-    expect(branch.goodAgainst).toContain(crowds[job].enemy.id);
+    expect(branch.goodAgainst).toContain(crowds[job][0].enemy.id);
     for (const id of new Set([job, ...branch.goodAgainst])) {
       if (!isCrowd(id)) throw new Error(`There is no crowd of ${id}`);
       expect(shareOfBasics(plan, id), id).toBeLessThanOrEqual(CLEARLY_BETTER);
