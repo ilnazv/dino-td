@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, leaveGame, startGame, waitForGame } from './helpers/game';
+import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted } from './helpers/sound';
 
 const state = (page: Page) => page.evaluate(() => window.heard[0]?.context.state);
@@ -20,7 +20,7 @@ test('music starts with the first click, and changes between the map and a level
   await waitForGame(page);
   await expect.poll(() => tunesStarted(page)).toHaveLength(2);
   // Starting the level again does not start its music again.
-  await page.getByRole('button', { name: 'Restart' }).click();
+  await restartGame(page);
   await leaveGame(page);
   await expect.poll(() => tunesStarted(page)).toHaveLength(3);
   const [map, level, mapAgain] = await tunesStarted(page);

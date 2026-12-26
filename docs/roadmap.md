@@ -78,7 +78,7 @@ and other numbers are in [game-design.md](game-design.md).
 - After the first wave, each next one starts by itself 10 seconds after the map is clear, or earlier when the player wants
 - A wooden medallion on the map, where the road comes in, starts the next wave while others are still running. The bonus
   falls from 10 to 1 money as its ring runs out, and pointing at it shows how many dinos of each kind come
-- Pausing stops the game completely and opens a menu, and leaving a level asks first
+- Pausing stops the game completely and opens a menu, and restarting or leaving a level asks first
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
 - Catapults can be upgraded to a Big boulder or a Net of stones, and sell for 70% of everything spent on them

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame } from './helpers/game';
+import { GRASS, restartGame, startGame } from './helpers/game';
 
 test('the map loads and responds to mouse and keyboard', async ({ page }) => {
   const errors: string[] = [];
@@ -408,8 +408,7 @@ test('villagers clear an object in a wave, and a tower can stand there', async (
   await expect(page.locator('#money')).toHaveText('260');
 
   // The next game has it again.
-  await page.locator('#restart-level').click();
-  await pass(1);
+  await restartGame(page, () => pass(1));
   await page.keyboard.press('Escape');
   await canvas.click({ position: boulder });
   await pass(1);
@@ -456,8 +455,7 @@ test('the game runs two or three times as fast when asked', async ({ page }) => 
   expect(await passUntilBreak(page)).toBeLessThanOrEqual(6.5);
 
   // A new game keeps the speed.
-  await page.getByRole('button', { name: 'Restart' }).click();
-  await page.clock.runFor(400);
+  await restartGame(page, () => page.clock.runFor(400));
   await expect(speed('x3')).toHaveAttribute('aria-pressed', 'true');
 
   await speed('x1').click();
@@ -548,14 +546,32 @@ test('a paused game shows a menu, and nothing else reacts', async ({ page }) => 
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.keyboard.press('Space');
   await pass();
+  // Restarting and leaving give up the game, so both ways to do either ask first.
+  const again = page.getByRole('dialog', { name: 'Restart the level?' });
   await menu.getByRole('button', { name: 'Restart' }).click();
+  await expect(again).toContainText('not saved');
+  await again.getByRole('button', { name: 'Cancel' }).click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: 'Resume' }).click();
   await pass();
+  await page.locator('#restart-level').click();
+  await pass();
+  await expect(again).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pass();
+  await expect(again).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText('1 / 10');
+  await page.keyboard.press('Space');
+  await pass();
+  await menu.getByRole('button', { name: 'Restart' }).click();
+  await again.getByRole('button', { name: 'Restart' }).click();
+  await pass();
+  await expect(again).toBeHidden();
   await expect(menu).toBeHidden();
   await expect(page.locator('#wave')).toHaveText('0 / 10');
 
   await page.keyboard.press('Space');
   await pass();
-  // Leaving gives up the game, so both ways ask first.
   const question = page.getByRole('dialog', { name: 'Leave the level?' });
   await menu.getByRole('button', { name: 'Level map' }).click();
   await expect(question).toContainText('not saved');
