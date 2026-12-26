@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossingLevel, valleyLevel } from '../../src/data/levels';
+import { crossingLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
 import { compareTowers, goodAgainst, towerFacts } from '../../src/ui/towerCard';
@@ -34,8 +34,12 @@ describe('the description of a tower', () => {
 
   it('says how many throwers there are only where it matters', () => {
     const [, { upgrades, ...before }] = spearThrower.upgrades;
-    // With the damage of a spear thrower, so that only the throwers change.
-    const pair = { ...before, cost: 50, attack: { ...before.attack, damage: 11 } };
+    // With the damage and rate of a spear thrower, so that only the throwers change.
+    const pair = {
+      ...before,
+      cost: 50,
+      attack: { ...before.attack, damage: 11, shotsPerSecond: 2 },
+    };
     const [party] = upgrades;
     expect(towerFacts(pair)).toEqual([
       ['Cost', '50'],
@@ -49,7 +53,7 @@ describe('the description of a tower', () => {
     expect(compareTowers(pair, party)).toContainEqual({
       name: 'Shots per second',
       before: '2',
-      after: '2.2 each',
+      after: '6.6 each',
       effect: 'better',
     });
   });
@@ -66,13 +70,14 @@ describe('the dinos a tower is good against', () => {
     goodAgainst(level, def).map(({ name }) => name);
 
   it('are the same for both upgrades of a branch', () => {
-    const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
+    const expected = ['Stegosaurus'];
     expect(names(crossingLevel, huntingPair)).toEqual(expected);
     expect(names(crossingLevel, huntingPair.upgrades[0])).toEqual(expected);
   });
 
   it('are only those that come in the level', () => {
-    expect(names(valleyLevel, huntingPair)).toEqual(['Raptor']);
+    expect(names(valleyLevel, huntingPair)).toEqual([]);
+    expect(names(spiralLevel, huntingPair)).toEqual(['Stegosaurus', 'Brood Mother']);
   });
 
   it('are none before a branch is picked', () => {

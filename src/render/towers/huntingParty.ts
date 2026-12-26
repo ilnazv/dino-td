@@ -8,6 +8,9 @@ import { Hunter, launchSpear, type Place } from './spear';
 
 const sides = [1, -1] as const;
 
+/** They throw far more often than others, so a throw takes a third of the time. */
+export const PACE = 0.34;
+
 /** Small hunters are lifted, to stand on the floor and not in it. */
 const PAIR: readonly Place[] = [
   { at: new Vector3(0.17, 0.09, -0.17), scale: 0.88 },
@@ -61,7 +64,7 @@ const createBasket = once(() => {
 
 const createHunters = (places: readonly Place[]) =>
   places.map(({ at, scale }) => {
-    const hunter = new Hunter();
+    const hunter = new Hunter(undefined, PACE);
     hunter.model.position.copy(at);
     hunter.model.scale.setScalar(scale);
     return hunter;
@@ -69,7 +72,7 @@ const createHunters = (places: readonly Place[]) =>
 
 function launchFrom(places: readonly Place[], effects: Effects, shot: Launch): void {
   const place = places[shot.thrower];
-  launchSpear(effects, shot, place && { place });
+  launchSpear(effects, shot, { place, pace: PACE });
 }
 
 /** Two hunters on a lookout with shields. */

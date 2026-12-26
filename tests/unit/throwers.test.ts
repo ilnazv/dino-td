@@ -6,11 +6,13 @@ import { catapult, spearThrower } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { towerLook } from '../../src/render/towers';
 import { RELEASE_SECONDS as THROWN } from '../../src/render/towers/catapult';
-import { RELEASE_SECONDS as SPEARED } from '../../src/render/towers/spear';
+import { PACE } from '../../src/render/towers/huntingParty';
+import { RELEASE_SECONDS } from '../../src/render/towers/spear';
 import { Turntable } from '../../src/render/turntable';
 import type { TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
+const SPEARED = RELEASE_SECONDS * PACE;
 const [, pair] = spearThrower.upgrades;
 const [party] = pair.upgrades;
 const [, stoneNet] = catapult.upgrades;
@@ -44,7 +46,7 @@ function shotsOf(world: World, seconds: number): (readonly [thrower: number, tar
 
 describe('a tower with several throwers', () => {
   it('lets them throw in turn, each at another dino', () => {
-    const shots = shotsOf(fight(party, 5, 0.1), 0.9);
+    const shots = shotsOf(fight(party, 5, 0.1), 0.3);
     expect(shots).toEqual([
       [0, 1],
       [1, 2],
@@ -56,7 +58,7 @@ describe('a tower with several throwers', () => {
   });
 
   it('lets them share a dino when there are fewer', () => {
-    const shots = shotsOf(fight(party, 2, 0.1), 0.4);
+    const shots = shotsOf(fight(party, 2, 0.1), 0.15);
     expect(shots).toEqual([
       [0, 1],
       [1, 2],
@@ -66,8 +68,9 @@ describe('a tower with several throwers', () => {
 
   it('throws as often as that many single ones', () => {
     expect(shotsOf(fight(spearThrower, 1, 0), 10)).toHaveLength(20);
-    expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(40);
-    expect(Math.abs(shotsOf(fight(party, 1, 0), 10).length - 66)).toBeLessThan(2);
+    expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(120);
+    // Every third step of the game, which is as close to 3 times 6.6 as it gets.
+    expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(200);
     expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(12);
   });
 

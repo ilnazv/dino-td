@@ -85,7 +85,8 @@ Two things that numbers alone may not solve:
   Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
   Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
 
-The second upgrades were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
+The spear branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers). The second
+upgrades of the others were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
 
 ## A level teaches its branch when
 

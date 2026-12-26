@@ -428,6 +428,10 @@ there (`branches.ts`). Steps that are won without any upgrades and without losin
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
 
+`scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
+which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
+`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
 `frogRider.poison.seconds=5` for a part of an attack, `pachycephalosaurus.charge.seconds=3` for a part of a dino, and `level.startingMoney`,

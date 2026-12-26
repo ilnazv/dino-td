@@ -89,14 +89,16 @@ small, and only the last ones are big. The last two levels pay less for each wav
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
 | 1. Valley     | 330                | 70              | 120             | 860           | 121                            | 1311                              |
-| 2. Horseshoe  | 300                | 80              | 115             | 880           | 146                            | 1326                              |
-| 3. Switchback | 280                | 70              | 90              | 730           | 146                            | 1156                              |
-| 4. Crossing   | 180                | 30              | 50              | 350           | 347                            | 877                               |
-| 5. Spiral     | 160                | 30              | 65              | 420           | 539                            | 1119                              |
+| 2. Horseshoe  | 300                | 75              | 110             | 835           | 146                            | 1281                              |
+| 3. Switchback | 280                | 67              | 87              | 703           | 146                            | 1129                              |
+| 4. Crossing   | 190                | 30              | 50              | 350           | 347                            | 887                               |
+| 5. Spiral     | 160                | 25              | 60              | 375           | 539                            | 1074                              |
 
-Many basic towers should beat a few upgraded ones. A basic tower is cheap, and an upgrade costs several times as much, so
-it is for tiles that are too good for a basic tower. Four towers on the best tiles are never enough on the last two
-levels, however far they are upgraded. On the first three they can be, if every one of them is placed and upgraded well.
+Basic towers are the best for general use. Each branch of the spear thrower has one job at which it clearly beats them for
+the same money ([decision 8](decisions/0008-unlocking-upgrades.md)). The branches of the other two towers are still as they
+were: their upgrades cost several times as much as a basic tower, and many basic towers beat a few of them. Four towers
+on the best tiles are never enough on the last two levels, however far they are upgraded. On the first three they can be,
+if every one of them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
 is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 70% on Crossing and
@@ -151,12 +153,12 @@ Armor is subtracted from every hit.
 
 | Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                      |
 | --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ---------------------------------------------------------------------------- |
-| Harpooner       | Spear thrower | 100  | 3             | 36     | 1                | Ignores armor                                                                |
-| Bone ballista   | Harpooner     | 225  | 3.5           | 85     | 0.6              | Ignores armor, hits up to 3 in a line                                        |
-| Hunting pair    | Spear thrower | 90   | 2.5           | 13     | 2 each           | 2 throwers                                                                   |
-| Hunting party   | Hunting pair  | 225  | 2.5           | 16     | 2.2 each         | 3 throwers                                                                   |
-| Poison spears   | Spear thrower | 110  | 2.5           | 8      | 2                | Poison: 10 per second for 3 s                                                |
-| Frog rider      | Poison spears | 250  | 2.5           | 10     | 2                | Poison: 15 per second for 4 s, spreads 1.2 tiles                             |
+| Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                |
+| Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                        |
+| Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                   |
+| Hunting party   | Hunting pair  | 60   | 2.5           | 8      | 6.6 each         | 3 throwers                                                                   |
+| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 15 per second for 8 s                                                |
+| Frog rider      | Poison spears | 170  | 2.5           | 4      | 2                | Poison: 18 per second for 8 s, spreads 1.2 tiles                             |
 | Big boulder     | Catapult      | 170  | 3.5           | 42     | 0.5              | Hits all within 1.2 tiles of the landing                                     |
 | Quake trebuchet | Big boulder   | 330  | 4.5           | 80     | 0.42             | Hits all within 1.6 tiles of the landing, throws back 0.6 tiles              |
 | Net of stones   | Catapult      | 160  | 3.5           | 28     | 0.55             | Hits all within 1.4 tiles of the landing                                     |
@@ -194,9 +196,22 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 10, so a triceratops hardly feels them. A dino in several swarms is stung by the worst one only.
 They leave when the wave is over.
 
+Each branch of the spear thrower has one job. The table shows the money that its two upgrades need to stop a crowd of
+one kind of dino, compared with the best basic towers. Below 100% they are better, and `tests/unit/oneJob.test.ts` proves
+that they are at their job and are not against at least two other kinds:
+
+| Branch        | Its job            | Money needed for the job | No better than basic towers against |
+| ------------- | ------------------ | ------------------------ | ----------------------------------- |
+| Harpoons      | Triceratops        | 63% and 71%              | All others but the Brood Mother     |
+| Hunting party | Stegosaurus        | 75% and 75%              | Compy, triceratops                  |
+| Poison frogs  | Pachycephalosaurus | 40% and 40%              | All others                          |
+
+Harpoons and the Hunting party are good against the Brood Mother too. The light spears of the Hunting party do nothing to
+a triceratops, as its armor takes all of their damage.
+
 Every branch should be the best one for its tower on some level, and none on all five. This is how `npm run balance --
-branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money and
-upgrades got dearer, and not since:
+branches` saw it, which lets an expert play with one branch at a time. It was measured before waves paid money,
+upgrades got dearer and the spear branches got their jobs, and not since:
 
 | Tower         | Valley        | Horseshoe      | Switchback | Crossing     | Spiral                    |
 | ------------- | ------------- | -------------- | ---------- | ------------ | ------------------------- |

@@ -123,6 +123,8 @@ and other numbers are in [game-design.md](game-design.md).
   lays piles of eggs in the Playground, with booms and hoarse screams
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
+- Each branch of the spear thrower has one job at which it beats basic towers: Harpoons against triceratops, the Hunting
+  party against Stegosaurus and Poison frogs against Pachycephalosaurus. A test proves it
 
 ## Next: three new dinos
 
@@ -138,17 +140,11 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T4 replace the rule in [game-design.md](game-design.md#levels) that many basic
+the game works after every step. T1, one job for each spear branch, is done. T1 to T4 replace the rule in [game-design.md](game-design.md#levels) that many basic
 towers beat a few upgraded ones.
 
 "Has one job" means here: for the same money, both upgrades of the branch clearly beat basic towers against the dinos of
 the plan, and are no better than them against at least two other kinds. A test proves both.
-
-### T1. One job for each spear branch
-
-- [ ] Harpoons, Hunting party and Poison frogs each have the one job that the plan gives them.
-- [ ] The descriptions and the dinos they are "good against" match what the tests prove.
-- [ ] All five levels still pass their balance tests.
 
 ### T2. One job for each catapult branch
 

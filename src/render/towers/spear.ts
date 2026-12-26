@@ -276,13 +276,17 @@ const CHIPS = 9;
 export function launchSpear(
   effects: Effects,
   shot: Launch,
-  { place = ALONE, ammo = flint }: { readonly place?: Place; readonly ammo?: Ammo } = {},
+  {
+    place = ALONE,
+    ammo = flint,
+    pace = 1,
+  }: { readonly place?: Place; readonly ammo?: Ammo; readonly pace?: number } = {},
 ): void {
   const { from, to, duration, follow } = shot;
   const { kind, spacing, stray } = ammo.streak;
   const trail = new Trail(kind, spacing, 90, stray);
   // A frame that comes late leaves less time than the arm takes to swing.
-  const delay = Math.min(RELEASE_SECONDS, duration / 2);
+  const delay = Math.min(RELEASE_SECONDS * pace, duration / 2);
   const hand = releasePoint({ x: 0, y: 0 }, headingTo(from, to)).multiplyScalar(place.scale);
   effects.add(
     new SpearFlight({

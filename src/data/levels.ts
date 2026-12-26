@@ -198,7 +198,7 @@ export const horseshoeLevel: LevelDef = {
   name: 'Horseshoe',
   map: horseshoe,
   startingMoney: 300,
-  waveRewards: [80, 85, 90, 95, 100, 100, 105, 110, 115],
+  waveRewards: [75, 80, 85, 90, 95, 95, 100, 105, 110],
   waves: horseshoeWaves,
 };
 
@@ -208,7 +208,7 @@ export const switchbackLevel: LevelDef = {
   name: 'Switchback',
   map: switchback,
   startingMoney: 280,
-  waveRewards: [70, 75, 75, 80, 80, 85, 85, 90, 90],
+  waveRewards: [67, 72, 72, 77, 77, 82, 82, 87, 87],
   waves: switchbackWaves,
 };
 
@@ -217,7 +217,7 @@ export const crossingLevel: LevelDef = {
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
-  startingMoney: 180,
+  startingMoney: 190,
   waveRewards: [30, 30, 35, 35, 40, 40, 45, 45, 50],
   waves: crossingWaves,
 };
@@ -228,7 +228,7 @@ export const spiralLevel: LevelDef = {
   name: 'Spiral',
   map: spiral,
   startingMoney: 160,
-  waveRewards: [30, 35, 40, 40, 45, 50, 55, 60, 65],
+  waveRewards: [25, 30, 35, 35, 40, 45, 50, 55, 60],
   waves: spiralWaves,
 };
 

@@ -1,0 +1,93 @@
+import {
+  broodMother,
+  compy,
+  pachycephalosaurus,
+  parasaurolophus,
+  raptor,
+  stegosaurus,
+  triceratops,
+} from '../../src/data/enemies';
+import { horseshoeLevel, valleyLevel } from '../../src/data/levels';
+import type { EnemyDef, EnemyGroup, LevelDef, TowerDef } from '../../src/sim/types';
+import { type Plan, play } from './play';
+
+/** Many dinos of one kind, which pay nothing and all count the same. */
+const crowd = (enemy: EnemyDef, count: number, interval: number): EnemyGroup => ({
+  enemy: { ...enemy, reward: 0, livesLost: 1 },
+  count,
+  interval,
+  start: 0,
+});
+
+/** The crowd of each kind of dino that upgrades are tried on. Triceratops come one at a time. */
+export const crowds = {
+  compy: crowd(compy, 300, 0.06),
+  raptor: crowd(raptor, 100, 0.3),
+  triceratops: crowd(triceratops, 14, 2.5),
+  pachycephalosaurus: crowd(pachycephalosaurus, 70, 0.5),
+  parasaurolophus: crowd(parasaurolophus, 60, 0.6),
+  stegosaurus: crowd(stegosaurus, 35, 0.8),
+  broodMother: crowd(broodMother, 1, 0),
+} as const satisfies Record<string, EnemyGroup>;
+export type Crowd = keyof typeof crowds;
+
+/** Basic towers only. The best of them is what an upgrade is compared with. */
+const basicPlans: readonly Plan[] = [
+  { name: 'spears', buy: ['tar', 'spear', 'spear', 'spear', 'spear'] },
+  { name: 'catapults', buy: ['tar', 'catapult', 'catapult', 'catapult', 'catapult'] },
+  { name: 'both', buy: ['tar', 'spear', 'catapult', 'spear', 'catapult'] },
+];
+
+/** Buys the first upgrade of a branch of the spear thrower again and again, or both of them. */
+export const spearPlan = (first: string, second?: string): Plan => ({
+  name: second ?? first,
+  buy: second
+    ? ['tar', 'spear', first, 'catapult', second]
+    : ['tar', 'spear', first, 'catapult', 'spear', first],
+});
+
+/** Without objects, so that nothing but the road matters. */
+const roads: readonly LevelDef[] = [valleyLevel, horseshoeLevel].map((level) => ({
+  ...level,
+  map: { ...level.map, obstacles: [] },
+  waveRewards: [],
+}));
+const LEAST = 150;
+const MOST = 4000;
+const STEP = 1.12;
+/** The share of a crowd that may get through. */
+const LEAK = 0.1;
+
+/** The least money with which a plan stops a crowd, on average over two roads. */
+function moneyNeeded(plan: Plan, kind: Crowd, towers: readonly TowerDef[]): number {
+  const group = crowds[kind];
+  const lives = group.count * 2;
+  const needed = roads.map((road) => {
+    for (let money = LEAST; money < MOST; money = Math.round(money * STEP)) {
+      const level = {
+        ...road,
+        towers,
+        startingMoney: money,
+        startingLives: lives,
+        waves: [[group]],
+      };
+      if (lives - play(level, plan, 1).lives <= group.count * LEAK) return money;
+    }
+    return MOST;
+  });
+  return needed.reduce((sum, money) => sum + money, 0) / needed.length;
+}
+
+const basics = new Map<Crowd, number>();
+
+/**
+ * The money that a plan needs to stop a crowd, as a share of what the best basic towers need. Below 1, the plan is
+ * better than them for the same money.
+ */
+export function shareOfBasics(plan: Plan, kind: Crowd, towers = valleyLevel.towers): number {
+  const basic =
+    basics.get(kind) ??
+    Math.min(...basicPlans.map((each) => moneyNeeded(each, kind, valleyLevel.towers)));
+  basics.set(kind, basic);
+  return moneyNeeded(plan, kind, towers) / basic;
+}
