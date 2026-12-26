@@ -27,6 +27,8 @@ type Happening =
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
   /** It was hit for the first time, and runs. */
   | { type: 'dinoCharged'; enemy: EnemySource }
+  /** It stands still and makes the dinos near it hurry. */
+  | { type: 'dinoHonked'; enemy: EnemySource }
   | { type: 'dinoEscaped'; enemy: EnemySource; livesLost: number }
   | { type: 'waveStarted'; wave: number }
   /**

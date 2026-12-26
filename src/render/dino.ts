@@ -140,10 +140,18 @@ export class DinoModel {
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
   charge(share: number): void {
-    const { walk, charge } = this.look;
-    if (!charge) return;
+    this.changeGait(this.look.charge, share);
+  }
+
+  /** How much it stands and honks from now on, in the same way. */
+  honk(share: number): void {
+    this.changeGait(this.look.honk, share);
+  }
+
+  private changeGait(to: Walk | undefined, share: number): void {
+    if (!to) return;
     const cycles = this.cyclesAt(this.distance);
-    this.gait = between(walk, charge, share);
+    this.gait = between(this.look.walk, to, share);
     // Its legs go on from where they are.
     this.ahead += cycles - this.cyclesAt(this.distance);
   }

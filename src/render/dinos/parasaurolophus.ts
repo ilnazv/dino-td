@@ -2,7 +2,7 @@ import { dizzyFaint, skid, topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Ring, type Sculpt, Tube, v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
-import { parade, stately, swagger } from './walks';
+import { honking, parade, stately, swagger } from './walks';
 
 const { PI, cos, sin } = Math;
 
@@ -269,6 +269,7 @@ const herald = () =>
 
 const parasaurolophus = {
   scale: 1.18,
+  honk: honking,
   defeats: [topple(0.5), dizzyFaint(0.36), skid(0.38)],
   halfWidth: 0.2,
   healthBar: { width: 0.9, above: 2 },

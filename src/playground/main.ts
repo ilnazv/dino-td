@@ -11,6 +11,7 @@ import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
+import { createHonkLoop } from './honkLoop';
 import { type Figure, ModelView } from './modelView';
 import { createTarLane } from './tarLane';
 
@@ -36,13 +37,14 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats }: DinoLook): Look {
-  const { charge } = def;
+  const { charge, honk } = def;
   return {
     name,
     actions: [
       { name: 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
+      ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
         create: () => createDefeatLoop(def, name, defeat),

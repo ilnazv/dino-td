@@ -20,6 +20,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   pachycephalosaurusDefeat: { gap: 0.14, most: 2 },
   parasaurolophusDefeat: { gap: 0.2, most: 2 },
   charge: { gap: 0.3, most: 2 },
+  honk: { gap: 0.6, most: 2 },
   lifeLost: { gap: 0.35, most: 1 },
   build: { gap: 0.05, most: 2 },
   upgrade: { gap: 0.05, most: 2 },
@@ -38,6 +39,7 @@ const fighting: ReadonlySet<EffectName> = new Set<EffectName>([
     'pachycephalosaurusDefeat',
     'parasaurolophusDefeat',
     'charge',
+    'honk',
   ] as const),
 ]);
 /** So many a second change nothing yet. */

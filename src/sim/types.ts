@@ -38,6 +38,19 @@ export interface Charge {
   readonly seconds: number;
 }
 
+/** Stands still now and then to honk, which makes others hurry. */
+export interface Honk {
+  /** From the start of one to the start of the next, while it is on the map and nothing holds it. */
+  readonly everySeconds: number;
+  /** How long it stands still. */
+  readonly standsSeconds: number;
+  /** Tiles around it in which other dinos hear it. */
+  readonly radius: number;
+  /** How much faster they walk, in percent, and for how long. */
+  readonly fasterPercent: number;
+  readonly seconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -54,6 +67,7 @@ export interface EnemyDef {
   /** Lives the player loses if it escapes. */
   readonly livesLost: number;
   readonly charge?: Charge;
+  readonly honk?: Honk;
 }
 
 /** What towers that shoot have in common. */

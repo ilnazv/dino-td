@@ -9,6 +9,7 @@ import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
+import { HonkRings } from './honkRings';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
@@ -16,8 +17,8 @@ import type { DinoChoice, RoadEnd } from './themes/look';
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
 
-/** Seconds in which a dino changes from walking to charging, and back. */
-const CHARGE_CHANGE = 0.18;
+/** Seconds in which a dino changes from walking to charging or honking, and back. */
+const GAIT_CHANGE = 0.18;
 const DUST = 9;
 const dust: PuffKind = {
   shape: roundPuff,
@@ -55,6 +56,8 @@ interface Dino {
   magic: number;
   /** How much it charges, from 0 to 1. */
   charge: number;
+  /** How much it honks, from 0 to 1. */
+  honk: number;
   /** Whether brew has broken its armor before. */
   cracked: boolean;
 }
@@ -106,6 +109,7 @@ export class Herd {
     for (const enemy of world.enemies) {
       const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
       this.charge(dino, seconds);
+      this.honk(world, dino, seconds);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
@@ -140,6 +144,7 @@ export class Herd {
         this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
       } else {
         body.charge(0);
+        body.honk(0);
         this.roadEnd.enter(body, enemy, distance, world);
       }
     }
@@ -180,6 +185,7 @@ export class Herd {
       flames: 0,
       magic: 0,
       charge: 0,
+      honk: 0,
       cracked: false,
     };
     this.dinos.set(enemy.id, dino);
@@ -198,9 +204,23 @@ export class Herd {
       flying.finish();
       this.effects.add(flying);
     }
-    const change = seconds / CHARGE_CHANGE;
+    const change = seconds / GAIT_CHANGE;
     dino.charge = MathUtils.clamp(dino.charge + (until ? change : -change), 0, 1);
     body.charge(dino.charge);
+  }
+
+  /** Lets it raise its head to honk, with rings of sound, and lower it again. */
+  private honk(world: WorldView, dino: Dino, seconds: number): void {
+    const { enemy, body } = dino;
+    const until = enemy.honking > 0 ? 1 : 0;
+    if (dino.honk === until || seconds === 0) return;
+    const { honk } = dinoStats(world, enemy);
+    if (dino.honk === 0 && honk) {
+      this.effects.add(new HonkRings(body.model.position, honk.radius));
+    }
+    const change = seconds / GAIT_CHANGE;
+    dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);
+    body.honk(dino.honk);
   }
 
   /** Lets pieces of its armor fly off, if it has any. More of them if it loses all of it. */

@@ -53,3 +53,24 @@ export const charge: Effect = {
     return (t) => 0.15 * (voice(t) + gallop(t) + 0.7 * crack(t - 0.9));
   },
 };
+
+/** Two blasts of a huge horn, with an edge of brass. Two voices that are slightly apart make it wide. */
+export const honk: Effect = {
+  seconds: 1.7,
+  play: (rng) => {
+    const [one, other] = [1, 1.007].map((apart) => {
+      const [low, first, second, end] = [88, 98, 131, 112].map((hertz) => hertz * apart);
+      return voiceOf(rng, {
+        pitch: `0:${low} 0.08:${first} 0.42:${first} 0.5:${second} 1.3:${second} 1.6:${end}`,
+        loud: '0:0 0.06:0.9 0.38:0.9 0.45:0.25 0.54:1 1.25:1 1.65:0',
+        throat: '0:330 0.3:480 0.5:420 0.8:620 1.6:400',
+        mouth: '0:850 0.8:1250 1.6:900',
+        rough: 0.12,
+        under: 0.18,
+        drive: 3.2,
+        breath: 0.35,
+      });
+    });
+    return (t) => 0.06 * ((one?.(t) ?? 0) + (other?.(t) ?? 0));
+  },
+};
