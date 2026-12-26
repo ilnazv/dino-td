@@ -22,13 +22,13 @@ import { plantShape } from './plants';
 import { layTrail, type RoadPiece, type TrailLayout } from './trailLayout';
 
 /** The painted ground. Plants hide nearly everything further out. */
-const AREA: Area = { left: -18, right: 18, top: -18, bottom: 18 };
-const PIXELS_PER_TILE = 44;
+const AREA: Area = { left: -22, right: 22, top: -22, bottom: 22 };
+const PIXELS_PER_TILE = 36;
 /** Grass changes slowly, so fewer of its colours are worked out than of the road's. */
-const SPOTS_PER_TILE = { grass: 12, road: 22 } as const;
+const SPOTS_PER_TILE = { grass: 10, road: 18 } as const;
 /** From the middle of the road to the edge of the strip it is drawn on. */
 const HALF_STRIP = 0.75;
-const STRIP_PIECES = 80;
+const STRIP_PIECES = 160;
 const FLAG_AT = new Vector3(1.55, 0, -0.55);
 /** Landmarks stand a little back, so that the road passes in front of them. */
 const LANDMARK_AT = new Vector3(-0.15, 0, -0.15);

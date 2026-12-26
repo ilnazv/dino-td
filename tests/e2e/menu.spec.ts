@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { GRASS, startGame, waitForGame } from './helpers/game';
+import { expectRoomForPlaces } from './helpers/map';
 
 const place = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`\\d\\. ${name}`) });
@@ -100,27 +101,7 @@ for (const [width, height] of [
   test(`every place fits in a window of ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openMap(page);
-    const boxes = await Promise.all(
-      (await page.locator('.place').all()).map((each) => each.boundingBox()),
-    );
-    expect(boxes).toHaveLength(5);
-    for (const [i, box] of boxes.entries()) {
-      if (!box) throw new Error('A place is not on the page');
-      expect(box.x).toBeGreaterThan(0);
-      expect(box.y).toBeGreaterThan(60);
-      expect(box.x + box.width).toBeLessThan(width);
-      expect(box.y + box.height).toBeLessThan(height);
-      // No two names lie on each other.
-      for (const other of boxes.slice(i + 1)) {
-        if (!other) continue;
-        const apart =
-          box.x + box.width < other.x ||
-          other.x + other.width < box.x ||
-          box.y + box.height < other.y ||
-          other.y + other.height < box.y;
-        expect(apart).toBe(true);
-      }
-    }
+    await expectRoomForPlaces(page, 5);
   });
 }
 

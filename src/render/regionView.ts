@@ -8,9 +8,9 @@ import { createTrail, type Trail } from './themes/jungle/trail';
 import { FLAG_SECONDS, OPEN_SECONDS, UNLOCK_SECONDS, unlockStage } from './unlock';
 
 /** Tiles on the screen that always fit in the window. */
-const VIEW = { width: 21.5, height: 11.6 } as const;
+const VIEW = { width: 25, height: 14 } as const;
 /** The part of the ground where flags cast shadows, as a map for the stage. */
-const SHADOWS = { id: 'region', width: 19, height: 19, path: [] } as const;
+const SHADOWS = { id: 'region', width: 24, height: 24, path: [] } as const;
 
 /** Where the places are on the page, and how many pixels a tile is wide. */
 export type OnLayout = (places: readonly PagePoint[], tile: number) => void;

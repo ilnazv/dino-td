@@ -265,7 +265,8 @@ better.
 
 ## Map of levels
 
-- The game opens on a map in 2.5D: a road through the rainforest, with a clearing for each level. Why it looks like
+- The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
+  and room for ten. Why it looks like
   this is in [plans/world-map.md](plans/world-map.md).
 - A won level has a flag, and a locked one lies under clouds. Each place shows what its level is like, such as the pond of
   Valley or the standing stones of Horseshoe, and the village stands where the road begins. The road goes as far as the

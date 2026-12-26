@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { waitForGame } from './helpers/game';
+import { expectRoomForPlaces } from './helpers/map';
 
 /** Opens a game with two short levels, in which time only runs when the test says so. */
 async function openTwoLevels(page: Page): Promise<void> {
@@ -153,3 +154,32 @@ test('the hint before the first wave shows all of the branch in a low window', a
   expect(dino.y).toBeGreaterThan(card.y);
   expect(dino.y + dino.height).toBeLessThan(card.y + card.height);
 });
+
+/** Adds levels to the game until the map is full. */
+async function fillMap(page: Page): Promise<void> {
+  await page.route('**/src/data/levels.ts', async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const names = ['Stampede', 'Waterhole', 'Narrows', 'Serpent', 'Loop'];
+    const added = names.map((name) => `{ ...valleyLevel, id: '${name}', name: '${name}' }`);
+    const body = source.replace(
+      /export const levels\b[^;]*;/,
+      `export const levels = [valleyLevel, horseshoeLevel, switchbackLevel, ${added.join()},
+        crossingLevel, spiralLevel];`,
+    );
+    expect(body).not.toBe(source);
+    await route.fulfill({ response, body });
+  });
+}
+
+for (const [width, height] of [
+  [1280, 720],
+  [800, 600],
+] as const) {
+  test(`ten places fit in a window of ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await fillMap(page);
+    await page.goto('/');
+    await expectRoomForPlaces(page, 10);
+  });
+}
