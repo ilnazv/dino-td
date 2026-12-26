@@ -371,7 +371,8 @@ the game links to it. Its code is in `src/playground/`, and the game never impor
 
 `scripts/balance/` plays whole games on the simulation alone, as fast as it can, so most games take
 milliseconds. `npm run balance` shares them out over most of the processor's cores and reports on every level.
-`run.js` bundles the code first, as it runs much slower when Vite loads the modules one by one.
+`run.js` bundles the code first (`workers.ts`), as it runs much slower when Vite loads the modules one by one. The test
+of the expert does the same, as its games take the longest.
 
 Results are remembered in `node_modules/.cache/balance/results`, so only what changed is played again (`memory.ts`).
 There is a file for each version of the rules and the players' code, and in it each result is found by a text with
