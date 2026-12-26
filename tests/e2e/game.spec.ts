@@ -313,7 +313,8 @@ test('the buttons of the top bar stay where they are while its numbers change', 
   expect(await places()).toEqual(before);
 
   await page.locator('.stat').first().hover();
-  await expect(page.getByLabel('Lives', { exact: true })).toHaveText('20');
+  // On a slow computer the first dinos have got through by now.
+  await expect(page.getByLabel('Lives', { exact: true })).toHaveText(/^\d+$/);
   await expect(page.locator('.stat').first()).toHaveAttribute('data-tip', 'Lives');
 });
 
