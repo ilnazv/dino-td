@@ -123,6 +123,8 @@ and other numbers are in [game-design.md](game-design.md).
   lays piles of eggs in the Playground, with booms and hoarse screams
 - She walks in the last wave of Spiral, with a wide health bar at the top. She costs 10 lives, tar slows her half as much,
   and nothing holds her or throws her back
+- Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
+  the big dinos huge
 
 ## Next: three new dinos
 

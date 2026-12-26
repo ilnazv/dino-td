@@ -275,11 +275,11 @@ const bullseye = () =>
   );
 
 const pachycephalosaurus = {
-  scale: 1.02,
+  scale: 0.86,
   charge: headlong,
   defeats: [dizzyFaint(0.3), skid(0.31), topple(0.42)],
   halfWidth: 0.22,
-  healthBar: { width: 0.8, above: 1.6 },
+  healthBar: { width: 0.7, above: 1.35 },
   raid: { favorite: 'posts', carriesOff: false },
 } as const;
 

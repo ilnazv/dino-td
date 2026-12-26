@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { catapult } from '../../src/data/towers';
 import { DustCloud, Effects } from '../../src/render/effects';
+import { PEOPLE_SIZE } from '../../src/render/sizes';
 import { createTower, type TowerModel } from '../../src/render/tower';
 import {
   catapultLook,
@@ -32,8 +33,9 @@ describe('a catapult', () => {
     tower.update(heading, RELEASE_SECONDS - 1e-6);
     const { at, ready } = heldStone(tower);
     expect(ready).toBe(true);
-    expect(at.y).toBeGreaterThan(low + 0.3);
-    expect(at.distanceTo(releasePoint({ x: 0, y: 0 }, heading))).toBeLessThan(0.01);
+    expect(at.y).toBeGreaterThan(low + 0.2);
+    const start = releasePoint({ x: 0, y: 0 }, heading).multiplyScalar(PEOPLE_SIZE);
+    expect(at.distanceTo(start)).toBeLessThan(0.01);
     tower.update(heading, FRAME);
     expect(heldStone(tower).ready).toBe(false);
   });

@@ -32,8 +32,7 @@ import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
 import type { ClearingCrew, DrawnObstacle, Ground, RoadEnd, Theme } from './themes/look';
-import { createTower, type TowerModel } from './tower';
-import { towerLook } from './towers';
+import { createTower, Shots, type TowerModel } from './tower';
 import { headingTo } from './towers/look';
 
 /** World units visible from top to bottom at zoom 1, unless the window is narrow. */
@@ -45,10 +44,10 @@ const MAX_ZOOM = 3;
 const LOOK_AHEAD = 1.5;
 
 /** How far the dust flies in which a tower changes into its upgrade, in tiles. */
-const UPGRADE_DUST = 0.7;
+const UPGRADE_DUST = 0.5;
 
 /** The same where an object was cleared. */
-const CLEARED_DUST = 1;
+const CLEARED_DUST = 0.8;
 
 /** How many times an object gets smaller in each wave of work. */
 const STEPS_PER_WAVE = 4;
@@ -82,6 +81,7 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  private readonly shots = new Shots();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
   private readonly roadEnd: RoadEnd;
@@ -120,6 +120,7 @@ export class GameView implements Renderer {
     this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
     this.crew = look.createCrew(map, this.effects);
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
+    this.scene.add(this.shots.model);
     this.scene.add(this.herd.model, this.herd.fumes.model);
     this.resize();
     this.resizing.observe(this.canvas);
@@ -179,6 +180,7 @@ export class GameView implements Renderer {
     this.obstacles.clear();
     this.drawnShares.clear();
     this.effects.clear();
+    this.shots.clear();
   }
 
   dispose(): void {
@@ -208,6 +210,7 @@ export class GameView implements Renderer {
     this.herd.update(world, blend, seconds);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
+    this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
     this.renderer.render(this.scene, this.camera);
@@ -357,7 +360,7 @@ export class GameView implements Renderer {
       const { def, towerId, thrower, from, to, targetId, splashRadius, line } = event.shot;
       // A tower sold since it fired has no model any more.
       this.towers.get(towerId)?.fire(headingTo(from, to), thrower);
-      towerLook(def.id).launch(this.effects, {
+      this.shots.launch(def.id, {
         thrower,
         from,
         to,

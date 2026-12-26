@@ -381,10 +381,10 @@ const frilled = () =>
   );
 
 const raptor = {
-  scale: 1,
+  scale: 0.72,
   defeats: [skid(0.33), dizzyFaint(0.31), topple(0.4)],
   halfWidth: 0.2,
-  healthBar: { width: 0.75, above: 1.4 },
+  healthBar: { width: 0.55, above: 1.05 },
   raid: { favorite: 'posts', carriesOff: false },
 } as const;
 

@@ -1,4 +1,5 @@
 import { MathUtils } from 'three';
+import { OBSTACLE_SIZE } from '../../../sizes';
 import { shareOf, worn } from '../obstacles';
 import type { Round } from './footing';
 import type { Spot } from './worker';
@@ -23,10 +24,10 @@ export interface Job {
 const LEFT: Spot = { x: -Math.SQRT1_2, z: Math.SQRT1_2 };
 
 const part = (x: number, z: number, radius: number, height: number): Part => ({
-  x,
-  z,
-  radius,
-  height,
+  x: x * OBSTACLE_SIZE,
+  z: z * OBSTACLE_SIZE,
+  radius: radius * OBSTACLE_SIZE,
+  height: height * OBSTACLE_SIZE,
 });
 
 /** For an object of several parts, which are broken up one by one from the last to the first. */
