@@ -4,6 +4,8 @@ declare global {
   interface Window {
     /** What goes to the speakers: first the music, then the effects, each with a meter. */
     heard: { context: AudioContext; meter: AnalyserNode }[];
+    /** Whether the effects have been calculated. Until then, none is played. */
+    effectsReady: boolean;
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
     /** The loops of towers started so far. */
@@ -20,6 +22,16 @@ export async function listen(page: Page): Promise<void> {
     window.layers = [];
     window.effects = [];
     window.loops = [];
+    window.effectsReady = false;
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (!String(url).includes('effectWorker')) return;
+        this.addEventListener('message', () => {
+          window.effectsReady = true;
+        });
+      }
+    };
     const connect = AudioNode.prototype.connect as (to: AudioNode) => AudioNode;
     const volumes = new Map<AudioNode, AudioParam>();
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
