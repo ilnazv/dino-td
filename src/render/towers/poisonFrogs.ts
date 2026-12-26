@@ -17,7 +17,7 @@ const LEAF = 0x4f8f3e;
 const PALE_LEAF = 0x6bad4f;
 
 /** Sits on y = 0 and faces +x. */
-const createFrogBody = once(() => {
+export function frogKit(): Kit {
   const kit = new Kit()
     .ball([-0.02, 0.17, 0], 0.2, BLUE, [1.25, 0.82, 1.05])
     .ball([0.17, 0.22, 0], 0.155, BLUE, [1, 0.8, 1.15]);
@@ -41,7 +41,8 @@ const createFrogBody = once(() => {
     kit.ball([0.22, 0.02, z * 0.2], 0.045, LIME, [1.5, 0.5, 1.2], 0);
   }
   return kit.box([0.02, 0.014, 0.24], [0.315, 0.2, 0], colors.dark);
-});
+}
+const createFrogBody = once(frogKit);
 const createThroat = once(() => new Kit().ball([0, 0, 0], 0.1, 0xeaf7a8, [1, 0.8, 1.1]));
 
 class Frog extends Group {

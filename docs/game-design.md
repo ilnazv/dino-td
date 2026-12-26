@@ -34,8 +34,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Getting through a wave pays money once none of its dinos is left, more with each wave, so that the player can build
   before the next one. Waves that end together are all paid then. The last wave pays nothing, and neither does a lost game.
 - A Pachycephalosaurus charges when the first hit harms it but does not defeat it: it lowers its head and runs twice as
-  fast for 2 seconds, once in its life. Tar slows a charge too, and a dino that is held stands still. Poison, lava and
-  hornets do not start one.
+  fast for 2 seconds, once in its life. Nothing slows a charge, not even tar, but a dino that is held stands still. Poison,
+  lava and hornets do not start one.
 - A Parasaurolophus stops every 5 seconds to honk, for 1.2 seconds. Other dinos within 2 tiles of it walk 40% faster for
   2 seconds. Several honks do not add up, nor with a charge. One that is held does not honk.
 - A Stegosaurus has six plates. Each one blocks a whole hit, however strong, with its poison and its push, and falls off.
@@ -54,8 +54,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
   map, and nothing else reacts.
 - In every level compys come first, raptors join from wave 3 and triceratops from wave 6, or from wave 5 on Stampede and the
-  levels after it. Pachycephalosaurus come from Horseshoe on and Parasaurolophus from Switchback on, but neither on
-  Stampede. Stegosaurus come from Crossing on.
+  levels after it. Pachycephalosaurus come from Waterhole on, where they are nearly the only ones, and there are no
+  triceratops. Parasaurolophus come on Switchback and from Crossing on, and Stegosaurus from Crossing on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
@@ -85,14 +85,15 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | 2. Horseshoe  | 12 × 11 | A longer path around a big field, and money that must last longer                                       |
 | 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                                 |
 | 4. Stampede   | 18 × 7  | A short road that is nearly straight. Hardly anything but triceratops comes, one at a time              |
-| 5. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
-| 6. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
+| 5. Waterhole  | 14 × 10 | Ponds cover some of the best tiles inside the bends. Long streams of Pachycephalosaurus come             |
+| 6. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
+| 7. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
 
 At most 60 dinos are on the map at once if nobody stops them, not counting the boss and those that hatch from her eggs.
 More are hard to tell apart. A level may have more if its map or its idea needs them, but not to make it harder. The limit
 and what else counts when balancing is in [.claude/skills/balance-game](../.claude/skills/balance-game/SKILL.md).
 
-Triceratops walk close together, except on Stampede, and on the last two levels in herds that take over a minute to come. Spear
+Triceratops walk close together, in a clump at the end of Valley and one by one on Stampede, and on the last two levels in herds that take over a minute to come. Spear
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
@@ -102,23 +103,25 @@ the first waves are small, and only the last ones are big:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
-| 1. Valley     | 240                | 45              | 95              | 635           | 121                            | 996                               |
-| 2. Horseshoe  | 240                | 40              | 75              | 520           | 145                            | 905                               |
-| 3. Switchback | 230                | 35              | 55              | 415           | 143                            | 788                               |
-| 4. Stampede   | 250                | 45              | 85              | 645           | 118                            | 1013                              |
-| 5. Crossing   | 200                | 30              | 50              | 350           | 262                            | 812                               |
-| 6. Spiral     | 180                | 30              | 65              | 420           | 276                            | 876                               |
+| 1. Valley     | 240                | 50              | 100             | 680           | 110                            | 1030                              |
+| 2. Horseshoe  | 240                | 45              | 80              | 565           | 126                            | 931                               |
+| 3. Switchback | 230                | 40              | 60              | 460           | 125                            | 815                               |
+| 4. Stampede   | 260                | 45              | 85              | 645           | 114                            | 1019                              |
+| 5. Waterhole  | 230                | 40              | 40              | 425           | 208                            | 863                               |
+| 6. Crossing   | 180                | 30              | 50              | 350           | 262                            | 792                               |
+| 7. Spiral     | 170                | 30              | 60              | 400           | 276                            | 846                               |
 
 Stampede pays more than the levels around it. A Harpooner costs 80, and with less money nobody could buy one between two
-waves. Its many triceratops make up for that.
+waves. Its many triceratops make up for that. Waterhole pays the most in the middle, 60 for waves 4 and 5, when players
+buy their first Poison spears.
 
 Basic towers are the best for general use. Each branch of an upgrade clearly beats them against some dinos for the same
 money ([decision 8](decisions/0008-unlocking-upgrades.md)). On every level a few towers can be enough if every one of
 them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback and Stampede, 45% on Crossing and
-50% on Spiral.
+is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, Stampede and Waterhole, 45% on
+Crossing and 50% on Spiral.
 
 All levels are for everyone, and can be won without upgrades. Casual players win about every third game on Crossing and
 Spiral. What makes these two harder is how long their waves go on and how many tough dinos come, and never the number of
@@ -133,8 +136,9 @@ balance towards, and `npm run balance` shows how far simulated players are from 
 | 2. Horseshoe  | 25–60%   | 55–85%  | 95–100%     | 95–100% |
 | 3. Switchback | 10–40%   | 40–70%  | 95–100%     | 95–100% |
 | 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
-| 5. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
-| 6. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
+| 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     | 95–100% |
+| 6. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
+| 7. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
 
 ### Dinos
 
@@ -158,12 +162,13 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Compy              | Swarm, in tight groups of 4 to 45   | 20     | 2.6             | 0     | 1      | 1          |
 | Raptor             | Fast, slips past slow weapons       | 50     | 3               | 2     | 1      | 1          |
 | Triceratops        | Tank, shrugs off small hits         | 600    | 1               | 8     | 2      | 3          |
-| Pachycephalosaurus | Hot-headed, charges when it is hit  | 120    | 1.6             | 2     | 1      | 1          |
+| Pachycephalosaurus | Hot-headed, charges when it is hit  | 110    | 1.6             | 10    | 1      | 1          |
 | Parasaurolophus    | Leader, its honk makes others hurry | 160    | 1.6             | 0     | 1      | 1          |
 | Stegosaurus        | Shield, its plates block six hits   | 350    | 1.1             | 0     | 1      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 4     | 0      | 10         |
 
-Armor is subtracted from every hit.
+Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
+make it charge.
 
 ### Towers
 
@@ -179,8 +184,8 @@ Armor is subtracted from every hit.
 | Bone ballista   | Harpooner     | 170  | 3.5           | 220    | 0.5              | Ignores armor, hits up to 3 in a line                                                                 |
 | Hunting pair    | Spear thrower | 35   | 2.5           | 8      | 6 each           | 2 throwers                                                                                            |
 | Hunting party   | Hunting pair  | 60   | 2.5           | 10     | 6.6 each         | 3 throwers                                                                                            |
-| Poison spears   | Spear thrower | 80   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                        |
-| Frog rider      | Poison spears | 130  | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                     |
+| Poison spears   | Spear thrower | 60   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                        |
+| Frog rider      | Poison spears | 90   | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                     |
 | Big boulder     | Catapult      | 90   | 3.5           | 110    | 0.35             | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                            |
 | Quake trebuchet | Big boulder   | 170  | 4.5           | 180    | 0.35             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                     |
 | Net of stones   | Catapult      | 60   | 3.5           | 12     | 1.1              | Hits all within 2 tiles of the landing                                                                |
@@ -188,16 +193,16 @@ Armor is subtracted from every hit.
 | Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 43 per second within 1.3 tiles for 4 s                          |
 | Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 62 per second within 1.4 tiles for 4 s                          |
 | Tar pool        | Tar sprayer   | 50   | 2.2           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.9 tiles/s, also for 1 s after                              |
-| Tar idol        | Tar pool      | 60   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.5 tiles/s, also for 1 s after; holds all for 1 s every 4 s |
+| Tar idol        | Tar pool      | 70   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.6 tiles/s, also for 1 s after; holds all for 0.7 s every 4 s |
 | Boiling lava    | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, burns 9 per second, ignores armor                                                       |
 | Volcano         | Boiling lava  | 80   | 2.4           | 0      | Constant         | Slows by 40%, burns 14 per second, ignores armor                                                      |
 | Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                                                  |
 | Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 120%                                                 |
 
-Nobody can run through deep tar: raptors, compys and dinos that charge or hurry are all held to its top speed. Those that
+Nobody can run through deep tar, except a dino that charges: raptors, compys and dinos that hurry are all held to its top speed. Those that
 are slower anyway, such as triceratops, only feel the 40% of every tar tower. Tar that sticks to dinos goes on slowing
 them for a second after they have left. The Tar idol stamps every 4 seconds
-while a dino is near, and holds all in range for a second. A dino that was held cannot be held again for 4 seconds,
+while a dino is near, and holds all in range for 0.7 seconds. A dino that was held cannot be held again for 4 seconds,
 also not by another idol, or a few of them would stop every dino for good.
 
 Lava burns all dinos in range at the same time, so it is worth most against swarms. Several do not add up: the
@@ -228,7 +233,8 @@ levels again:
 | Valley     | Stone rain     | Horseshoe  |
 | Horseshoe  | Deep tar       | Switchback |
 | Switchback | Harpoons       | Stampede   |
-| Stampede   | Giant boulders | Crossing   |
+| Stampede   | Poison frogs   | Waterhole  |
+| Waterhole  | Giant boulders | Crossing   |
 | Crossing   | Witch's brew   | Spiral     |
 
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
@@ -247,11 +253,11 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Harpoons       | Triceratops (63%, 71%), Brood Mother (75%, 80%)                                                | All others                                                  |
 | Hunting party  | Stegosaurus (75%, 68%), raptor (71%, 71%), Parasaurolophus (71%, 67%), Brood Mother (67%, 64%) | Compy, triceratops                                          |
-| Poison frogs   | Pachycephalosaurus (40%, 40%), Parasaurolophus (43%, 43%)                                      | All others                                                  |
+| Poison frogs   | Pachycephalosaurus (28%, 28%), Parasaurolophus (43%, 43%)                                      | All others                                                  |
 | Giant boulders | Triceratops, one at a time (71%, 56%) and in herds (71%, 50%)                                  | Compy, raptor, Pachycephalosaurus, Stegosaurus              |
 | Stone rain     | Compy (71%, 71%)                                                                               | All others for the first upgrade, and nearly for the second |
 | Hornets        | Raptor (57%, 57%), compy (71%, 71%), Parasaurolophus (80%, 75%)                                | Triceratops, Brood Mother                                   |
-| Deep tar       | Raptor (71%, 71%), compy (71%, 71%)                                                            | Triceratops, Stegosaurus, Brood Mother                      |
+| Deep tar       | Raptor (71%, 80%), compy (71%, 71%)                                                            | Triceratops, Pachycephalosaurus, Stegosaurus, Brood Mother  |
 | Lava           | Compy (71%, 71%), also between Stegosaurus (51%, 51%)                                          | Stegosaurus, Brood Mother                                   |
 | Witch's brew   | Triceratops, one at a time (50%, 54%) and in herds (71%, 71%), Brood Mother (75%, 75%)         | Compy, raptor, Stegosaurus                                  |
 
@@ -264,13 +270,15 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 
 | Level      | Without upgrades | With the branch it teaches | Best other branch   |
 | ---------- | ---------------- | -------------------------- | ------------------- |
-| Horseshoe  | 12.0             | Stone rain: 12.0           | Poison frogs: 12.3  |
-| Switchback | 9.8              | Deep tar: 11.9             | Hornets: 10.5       |
-| Stampede   | 6.7              | Harpoons: 8.7              | Deep tar: 8.0       |
-| Crossing   | 6.4              | Giant boulders: 8.0        | Deep tar: 8.6       |
-| Spiral     | 6.5              | Witch's brew: 13.3         | Giant boulders: 8.6 |
+| Horseshoe  | 12.8             | Stone rain: 12.8           | Lava: 12.8          |
+| Switchback | 11.5             | Deep tar: 11.8             | Hornets: 11.7       |
+| Stampede   | 6.9              | Harpoons: 8.6              | Lava: 7.1           |
+| Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.8       |
+| Crossing   | 6.2              | Giant boulders: 7.7        | Poison frogs: 8.7   |
+| Spiral     | 6.7              | Witch's brew: 13.1         | Poison frogs: 8.4   |
 
-Horseshoe does not teach Stone rain yet, and on Crossing Deep tar and Poison frogs are a little better than Giant boulders.
+Horseshoe does not teach Stone rain yet, Switchback hardly teaches Deep tar, and on Crossing Poison frogs are better than
+Giant boulders.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

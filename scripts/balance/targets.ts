@@ -12,6 +12,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   horseshoe: { beginner: [25, 60], casual: [55, 85], experienced: [95, 100], expert: [95, 100] },
   switchback: { beginner: [10, 40], casual: [40, 70], experienced: [95, 100], expert: [95, 100] },
   stampede: { beginner: [10, 35], casual: [38, 68], experienced: [95, 100], expert: [95, 100] },
+  waterhole: { beginner: [5, 30], casual: [36, 64], experienced: [95, 100], expert: [95, 100] },
   crossing: { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
   spiral: { beginner: [0, 15], casual: [20, 40], experienced: [95, 100], expert: [95, 100] },
 };
@@ -46,6 +47,7 @@ export const tooLittle: Readonly<Record<string, number>> = {
   horseshoe: 0.3,
   switchback: 0.4,
   stampede: 0.4,
+  waterhole: 0.4,
   crossing: 0.45,
   spiral: 0.5,
 };

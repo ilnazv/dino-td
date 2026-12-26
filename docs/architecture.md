@@ -95,7 +95,7 @@ tower has one attack with its own numbers.
   health in every step. Such harm is not reported as hits but summed up in `suffered`, so the renderer can tell a hit,
   which makes a dino flinch, from poison, which does not.
 - A dino can have a `charge`. `hit` in `src/sim/combat.ts` starts it, the `Enemy` counts it down as `charging`, and
-  `moveEnemies` makes it faster meanwhile. The renderer blends its walk into the `charge` of its `DinoLook`.
+  `moveEnemies` makes it faster meanwhile and lets nothing slow it. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A dino can have a `honk`. `src/sim/honk.ts` counts down to it, unless the dino is held or stung, and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
@@ -112,7 +112,7 @@ tower has one attack with its own numbers.
 - A `lobbed` attack can leave a `swarm`, which is kept in the world's `swarms` until its time or the wave is over.
   `moveSwarms` lets it chase and sting, which is harm over time too, and `src/render/swarms.ts` draws it.
 - A `slow` attack can have a `fastest` speed that no dino gets past. `slowOf` turns it into the percentage for a dino's
-  speed at the moment, which includes a charge or hurry.
+  speed at the moment, which includes a hurry.
 - A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as

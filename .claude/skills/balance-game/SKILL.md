@@ -89,7 +89,11 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
   player buys what it says, and buys the wrong thing again and again if it overrates a tower.
 - A level rewards an upgrade only if a wave pays about as much as it costs. Players buy what they can afford between two
   waves, and hardly ever save. Stampede pays more than its neighbours for this reason.
-- A few packs of raptors or swarms are enough to make Deep tar the best branch of a level.
+- A few packs of raptors or swarms are enough to make Deep tar the best branch of a level. Raptors one after the other, more
+  than a second apart, are not, and still keep catapults from winning alone.
+- A dino that basic towers stop easily teaches nothing, however many come. Look at its armor before adding more.
+- Compare branches with 6 games. With one, two branches a step apart can come out the wrong way round.
+- Locking one more branch makes all levels before it harder. Measure them all again.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.
 - When a level suddenly becomes easy, look at which upgrades the experienced player buys. Fix the upgrade, not the level.

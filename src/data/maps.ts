@@ -135,6 +135,37 @@ export const stampede: MapDef = {
   ],
 };
 
+/** Animals come to drink inside the bend, and their ponds lie where towers would reach the most road. */
+export const waterhole: MapDef = {
+  id: 'waterhole',
+  width: 14,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 4, y: 2 },
+    { x: 4, y: 7 },
+    { x: 9, y: 7 },
+    { x: 9, y: 2 },
+    { x: 13, y: 2 },
+  ],
+  obstacles: [
+    at(pond, 5, 5),
+    at(pond, 7, 3),
+    at(pond, 2, 3),
+    at(pond, 10, 3),
+    at(rocks, 11, 6),
+    at(log, 0, 6),
+    at(boulder, 3, 6),
+    at(stump, 10, 6),
+    at(plant, 6, 1),
+    at(plant, 6, 8),
+    at(snapper, 5, 3),
+    at(bush, 1, 0),
+    at(nest, 12, 0),
+    at(mound, 1, 8),
+  ],
+};
+
 /** The path crosses itself twice, so one tower can attack the same dinos again. */
 export const crossing: MapDef = {
   id: 'crossing',
