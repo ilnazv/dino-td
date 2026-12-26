@@ -117,15 +117,11 @@ and other numbers are in [game-design.md](game-design.md).
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 - A Pachycephalosaurus from Horseshoe on, brick red with a cracked dome, that charges when it is first hit
+- A Parasaurolophus that no level has yet: Bugle, with a long hollow crest, two more looks and three last calls like a horn
 
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
-
-### N3. Trumpeter: look and voice
-
-- [ ] The Playground shows a Parasaurolophus as Bugle, with Sailback and Herald as its other looks, and with last calls of
-      its own.
 
 ### N4. Trumpeter: honk
 

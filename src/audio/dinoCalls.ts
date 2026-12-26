@@ -245,3 +245,40 @@ export const pachycephalosaurusCalls = [
     flutter: [31, 0.5],
   }),
 ];
+
+/** Blasts of a huge horn that sink and break. */
+export const parasaurolophusCalls = [
+  // Sinks until it gives out.
+  torn(0.12, 0.7, {
+    pitch: '0:131 0.25:140 0.5:104 1.2:49',
+    loud: '0:0 0.05:1 0.5:0.9 1.25:0',
+    throat: '0:560 0.4:520 1.2:260',
+    mouth: '0:1200 1.2:700',
+    rough: 0.35,
+    under: 0.35,
+    drive: 3.2,
+    breath: 0.5,
+  }),
+  // Rises, breaks and falls.
+  torn(0.12, 0.6, {
+    pitch: '0:110 0.2:147 0.32:145 0.35:92 1.05:46',
+    loud: '0:0 0.04:1 0.3:1 0.35:0.4 0.45:0.9 1.1:0',
+    throat: '0:420 0.25:640 1.05:270',
+    mouth: '0:1000 0.25:1300 1.05:700',
+    rough: 0.45,
+    under: 0.4,
+    drive: 3.4,
+    breath: 0.6,
+  }),
+  // Two blasts, the second one out of breath.
+  torn(0.12, 0.65, {
+    pitch: '0:98 0.06:123 0.24:118 0.34:104 0.42:110 1.1:44',
+    loud: '0:0 0.04:1 0.22:0.9 0.3:0.1 0.4:0.85 0.7:0.6 1.15:0',
+    throat: '0:380 0.1:600 0.42:500 1.1:250',
+    mouth: '0:950 0.1:1250 1.1:680',
+    rough: 0.5,
+    under: 0.4,
+    drive: 3.3,
+    breath: 0.9,
+  }),
+];

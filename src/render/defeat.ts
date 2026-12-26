@@ -6,8 +6,8 @@ import { type Effect, puffMaterial } from './effects';
 /** Seconds it lies still, and then takes to sink into the ground. */
 const LIE = 0.3;
 const SINK = 0.35;
-/** How much deeper it sinks than it is thick, for what sticks out, such as horns. */
-const SPARE = 0.5;
+/** How much deeper it sinks than it is thick, for what sticks out, such as horns and crests. */
+const SPARE = 0.8;
 
 const PUFFS = 8;
 const PUFF_SECONDS = 0.5;

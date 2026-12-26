@@ -280,6 +280,34 @@ export const headlong = twoLegs({ reach: 0.27, planted: 0.32, lift: 0.18 }, (m) 
   tail: (i) => [0.06 * late(m - i * 0.1), 0.16 + 0.05 * wave(2 * m - i * 0.1)],
 }));
 
+/** Long calm steps, with a head that glides along and a heavy tail that swings behind. */
+export const stately = twoLegs({ reach: 0.25, planted: 0.52, lift: 0.13 }, (m) => ({
+  y: -0.02 - 0.02 * wave(2 * m),
+  pitch: 0.02 * late(2 * m),
+  roll: 0.06 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.04 + 0.1 * wave(2 * m + 0.1),
+  neckYaw: 0.14 * late(m / 5) - 0.05 * late(m),
+  head: 0.02 - 0.09 * wave(2 * m + 0.1),
+  headYaw: 0.16 * late(m / 5 - 0.04),
+  jaw: 0.25 * burst(m / 5 - 0.5, 12),
+  arms: [0.35 * wave(m), -0.35 * wave(m)],
+  tail: (i) => [0.17 * late(m - i * 0.13), 0.04 * wave(2 * m - i * 0.1)],
+}));
+
+/** Prances like a horse in a parade: high knees, a high head and a proud bounce. */
+export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) => ({
+  y: 0.01 - 0.035 * wave(2 * m),
+  pitch: 0.1 + 0.04 * late(2 * m),
+  roll: 0.07 * wave(m),
+  neck: 0.1 - 0.1 * wave(2 * m - 0.1),
+  head: -0.14 + 0.14 * wave(2 * m - 0.15),
+  headRoll: 0.1 * late(m),
+  jaw: 0.35 * burst(m / 2 - 0.5, 6),
+  arms: [-0.7 + 0.4 * wave(m), -0.7 - 0.4 * wave(m)],
+  tail: (i) => [0.14 * late(m - i * 0.14), 0.12 + 0.09 * wave(2 * m - 0.1 - i * 0.12)],
+}));
+
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
 export function between(from: Walk, to: Walk, share: number): Walk {
   if (share <= 0) return from;
