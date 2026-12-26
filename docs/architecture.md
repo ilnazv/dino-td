@@ -408,7 +408,7 @@ are deleted. `npm run balance -- fresh` plays everything again.
 `npm run balance -- level=spiral` reports on one level. It goes together with changed numbers and `branches`, and can be
 given several times.
 
-First it shows how many games four simulated players win, next to the target in `scripts/balance/targets.ts`,
+First it shows how many games four simulated players win, next to the range in `scripts/balance/targets.ts` that is fine,
 and says whether the level is too hard or too easy for them:
 
 | Player      | How it plays, in `scripts/balance/players.ts`                                                                     |
@@ -440,6 +440,13 @@ there (`branches.ts`). Steps that are won without any upgrades and without losin
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
 
+`scripts/balance/crowd.ts` counts the most dinos of a wave that are on the map at once if nobody stops them, which the
+balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it too.
+
+`scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
+which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
+`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
 `frogRider.poison.seconds=5` for a part of an attack, `pachycephalosaurus.charge.seconds=3` for a part of a dino, and `level.startingMoney`,
@@ -457,9 +464,9 @@ clear difference, and shows how the players do in many games that the search has
 for a level, or longer with `minutes=5`.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
-experienced player loses most games, or a casual one cannot win a level that is meant for them. It fails too if the
-first four waves need upgrades, or if on a level for skilled players four upgraded towers win (`fewTowersPlans`) or more
-than one plan wins without any upgrade. The targets are not tested.
+experienced player loses most games, or a casual one cannot win a level. It fails too if the
+first four waves need upgrades, or if on a level for skilled players (`isForSkilled`, none at the moment) four upgraded towers win
+(`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
 

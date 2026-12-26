@@ -128,6 +128,12 @@ and other numbers are in [game-design.md](game-design.md).
   the dinos near her walk faster for a moment
 - Towers, people, huts, objects and small dinos are drawn smaller and big dinos are not, so that the map looks wide and
   the big dinos huge
+- Each branch of the spear thrower beats basic towers against some dinos and not against others, which a test proves.
+  Harpoons are for triceratops, Poison frogs for Pachycephalosaurus and Parasaurolophus, and the Hunting party for
+  Stegosaurus, raptors and Parasaurolophus
+- At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
+- Casual players win about 30% of their games on the last two levels, which pay more and have a gentler wave 8. The targets
+  are ranges now. How to balance the game is a skill, with the decisions so far
 
 ## Next: three new dinos
 
@@ -143,17 +149,12 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T4 replace the rule in [game-design.md](game-design.md#levels) that many basic
-towers beat a few upgraded ones.
+the game works after every step. T1, one job for each spear branch, is done. T1 to T4 replace the rule in
+[game-design.md](game-design.md#levels) that many basic towers beat a few upgraded ones.
 
-"Has one job" means here: for the same money, both upgrades of the branch clearly beat basic towers against the dinos of
-the plan, and are no better than them against at least two other kinds. A test proves both.
-
-### T1. One job for each spear branch
-
-- [ ] Harpoons, Hunting party and Poison frogs each have the one job that the plan gives them.
-- [ ] The descriptions and the dinos they are "good against" match what the tests prove.
-- [ ] All five levels still pass their balance tests.
+"Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
+clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
+test proves both.
 
 ### T2. One job for each catapult branch
 
@@ -195,7 +196,7 @@ Each new level, T7 to T11, also meets these:
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
   better. The report of `npm run balance -- branches` shows it.
 - It can be won without that branch.
-- All four players are within 15 points of the targets in the plan.
+- All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
 
@@ -224,7 +225,7 @@ Each new level, T7 to T11, also meets these:
 
 - [ ] Horseshoe has swarms of compys for Stone rain, and Switchback packs of raptors for Deep tar.
 - [ ] Both meet the points for each new level under T7.
-- [ ] Valley is won with basic towers only, and all four players are within 15 points of its targets.
+- [ ] Valley is won with basic towers only, and all four players win as often as the plan says.
 
 ### T13. Crossing teaches Giant boulders
 
@@ -250,8 +251,7 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 
 ### B5. Make Spiral harder
 
-- [ ] The targets for Spiral go down to 0% for beginners and casual players, 55% for experienced ones and 80% for
-      experts, and all four players are within 15 points of them.
+- [ ] All four players win as often as the ranges in `targets.ts` say, with about 30% for casual ones.
 - [ ] Waves 1 to 9 of Spiral are not easier than before.
 - [ ] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.

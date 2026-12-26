@@ -66,19 +66,23 @@ describe('a tweak', () => {
 });
 
 describe('the distance from a target', () => {
-  it('is nothing when it is close, and grows further away', () => {
-    expect(missOf(games(52, 48), 50)).toBe(0);
-    expect(missOf(games(70, 30), 50)).toBeGreaterThan(0);
-    expect(missOf(games(90, 10), 50)).toBeGreaterThan(missOf(games(70, 30), 50));
+  it('is nothing when it is well inside the range, and grows further away', () => {
+    expect(missOf(games(52, 48), [40, 60])).toBe(0);
+    expect(missOf(games(70, 30), [40, 60])).toBeGreaterThan(0);
+    expect(missOf(games(90, 10), [40, 60])).toBeGreaterThan(missOf(games(70, 30), [40, 60]));
   });
 
   it('grows without jumps', () => {
-    expect(missOf(games(56, 44), 50)).toBeLessThan(0.03);
+    expect(missOf(games(56, 44), [40, 60])).toBeLessThan(0.03);
   });
 
   it('counts how clearly games are won or lost', () => {
-    expect(missOf(games(10, 0, 0.9), 50)).toBeGreaterThan(missOf(games(10, 0, 0.6), 50));
-    expect(missOf(games(0, 10, 0.1), 50)).toBeGreaterThan(missOf(games(0, 10, 0.4), 50));
+    expect(missOf(games(10, 0, 0.9), [40, 60])).toBeGreaterThan(
+      missOf(games(10, 0, 0.6), [40, 60]),
+    );
+    expect(missOf(games(0, 10, 0.1), [40, 60])).toBeGreaterThan(
+      missOf(games(0, 10, 0.4), [40, 60]),
+    );
   });
 });
 

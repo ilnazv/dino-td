@@ -45,8 +45,8 @@ The new roads, by their corners. They are drafts: they are valid, but no wave ha
 ## One job for each branch
 
 Today spending the same money on basic towers is nearly always at least as good as an upgrade, so there is nothing to
-teach. Each branch gets one job at which it clearly beats basic towers, and no branch is good against everything. Basic
-towers stay the best for general use.
+teach. Each branch gets a job, which may be several kinds of dino, at which it clearly beats basic towers, and no branch
+is good against everything. Basic towers stay the best for general use.
 
 These are first trials of the first upgrade of each branch: the money needed to stop a group of dinos, compared with the
 best basic towers. Lower is better, and 100% is no better than basic towers. Two sets of numbers were tried where there
@@ -85,7 +85,8 @@ Two things that numbers alone may not solve:
   Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
   Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
 
-The second upgrades were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
+The spear branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers). The second
+upgrades of the others were not tried with new numbers. The Brood Mother was tried without her skills, which are not built.
 
 ## A level teaches its branch when
 
@@ -95,18 +96,18 @@ The second upgrades were not tried with new numbers. The Brood Mother was tried 
 
 ## Targets
 
-The share of games that players should win. The jump from 55% to 5% for casual players, between Switchback and Crossing,
-becomes a slope. Those of the new levels are first guesses. Spiral has the targets with its boss.
+The share of games that players should win. Anywhere in a range is as good. Casual players go down from level to level to
+about 30% on the last two, without a big step anywhere. Those of the new levels are first guesses.
 
-| Level         | Beginner | Casual | Experienced | Expert |
-| ------------- | -------- | ------ | ----------- | ------ |
-| 1. Valley     | 60%      | 85%    | 100%        | 100%   |
-| 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
-| 3. Switchback | 25%      | 55%    | 90%         | 100%   |
-| 4. Stampede   | 20%      | 48%    | 90%         | 100%   |
-| 5. Waterhole  | 15%      | 40%    | 88%         | 100%   |
-| 6. Narrows    | 10%      | 32%    | 86%         | 100%   |
-| 7. Serpent    | 5%       | 24%    | 84%         | 98%    |
-| 8. Loop       | 0%       | 15%    | 82%         | 97%    |
-| 9. Crossing   | 0%       | 5%     | 80%         | 95%    |
-| 10. Spiral    | 0%       | 0%     | 55%         | 80%    |
+| Level         | Beginner | Casual  | Experienced | Expert  |
+| ------------- | -------- | ------- | ----------- | ------- |
+| 1. Valley     | 45–75%   | 70–100% | 95–100%     | 95–100% |
+| 2. Horseshoe  | 25–60%   | 55–85%  | 95–100%     | 95–100% |
+| 3. Switchback | 10–40%   | 40–70%  | 95–100%     | 95–100% |
+| 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
+| 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     | 95–100% |
+| 6. Narrows    | 5–30%    | 34–60%  | 95–100%     | 95–100% |
+| 7. Serpent    | 0–25%    | 32–56%  | 95–100%     | 95–100% |
+| 8. Loop       | 0–25%    | 30–50%  | 95–100%     | 95–100% |
+| 9. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
+| 10. Spiral    | 0–15%    | 20–40%  | 95–100%     | 95–100% |

@@ -17,27 +17,29 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   it('get further the more skilled they are', () => {
-    const reached = (name: (typeof playerNames)[number]) =>
+    /** How far they get on average. The weaker two are close, so they need many games, and are quick. */
+    const reached = (name: (typeof playerNames)[number], games: number) =>
       levels
-        .flatMap((level) => [1, 2, 3, 4, 5, 6].map((seed) => playAs(name, level, seed)))
-        .reduce((sum, { wave, won }) => sum + wave + (won ? 1 : 0), 0);
+        .flatMap((level) => Array.from({ length: games }, (_, seed) => playAs(name, level, seed)))
+        .reduce((sum, { wave, won }) => sum + wave + (won ? 1 : 0), 0) / games;
     const [beginner, casual, experienced] = [
-      reached('beginner'),
-      reached('casual'),
-      reached('experienced'),
+      reached('beginner', 20),
+      reached('casual', 20),
+      reached('experienced', 5),
     ];
     expect(beginner).toBeLessThan(casual);
     expect(casual).toBeLessThan(experienced);
   });
 
   // The expert plays whole games here. That takes long, so workers play them side by side.
-  it('expert keeps more lives than the experienced player on Spiral, where that one loses some', {
+  it('expert keeps more lives than the experienced player on Spiral with so little money that that one loses some', {
     timeout: 120_000,
   }, async () => {
     const level = levels.indexOf(spiralLevel);
+    const changes = [{ target: 'level', field: 'startingMoney', value: 80 }];
     // One game alone can go either way by luck.
     const jobs = (['expert', 'experienced'] as const).flatMap((player) =>
-      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes: [] })),
+      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes })),
     );
     const lives: number[] = [];
     const pool = await startWorkers();
@@ -61,16 +63,20 @@ describe('targets', () => {
       if (!row) throw new Error(`No targets for ${id}`);
       return playerNames.map((name) => row[name]);
     });
+    for (const [least, most] of rows.flat()) expect(least).toBeLessThan(most);
     const sorted = (numbers: readonly number[]) => [...numbers].sort((a, b) => a - b);
-    for (const row of rows) expect(row).toEqual(sorted(row));
-    playerNames.forEach((_, player) => {
-      const falling = rows.map((row) => row[player] ?? 0);
-      expect(falling).toEqual(sorted(falling).reverse());
-    });
+    for (const end of [0, 1]) {
+      const ends = rows.map((row) => row.map((range) => range[end] ?? 0));
+      for (const row of ends) expect(row).toEqual(sorted(row));
+      playerNames.forEach((_, player) => {
+        const falling = ends.map((row) => row[player] ?? 0);
+        expect(falling).toEqual(sorted(falling).reverse());
+      });
+    }
   });
 
-  it('allow for some luck', () => {
-    expect([44, 45, 75, 76].map((won) => judge(won, 60))).toEqual([
+  it('are met anywhere in their range', () => {
+    expect([44, 45, 75, 76].map((won) => judge(won, [45, 75]))).toEqual([
       'too hard',
       'on target',
       'on target',

@@ -151,14 +151,14 @@ test('a tower at the end of its branch has nothing left to buy', async ({ page }
   await buildAndSelect(page, '1');
   await page.keyboard.press('2');
   await page.keyboard.press('2');
-  await expect(money).toHaveText('485');
+  await expect(money).toHaveText('540');
   await page.keyboard.press('1');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('260');
+  await expect(money).toHaveText('480');
   await expect(page.locator('#tower-details')).toContainText('Fully upgraded.');
   await page.keyboard.press('1');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('260');
+  await expect(money).toHaveText('480');
 });
 
 test('the upgrades stay where they are while they are compared', async ({ page }) => {

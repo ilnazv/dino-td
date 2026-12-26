@@ -4,7 +4,7 @@ import type { LevelDef } from '../../src/sim/types';
 import { type Change, withChanges } from './changes';
 import type { Workers } from './memory';
 import { type PlayerName, playerNames } from './players';
-import { judge, targets } from './targets';
+import { describeRange, judge, type Range, targets } from './targets';
 import {
   checksOf,
   type Problem,
@@ -31,7 +31,7 @@ const FIRST_GAMES: Counts = { beginner: 20, casual: 20, experienced: 10 };
 const CLOSER_GAMES: Counts = { beginner: 60, casual: 60, experienced: 40 };
 const EXPERT_GAMES: Counts = { expert: 10 };
 const FINAL_GAMES: Counts = { expert: 20, experienced: 100, casual: 100, beginner: 100 };
-/** Percentage points around the target that are as good as the target itself. */
+/** Percentage points from either end of a range that it should keep away, as other games may go worse. */
 const CLOSE = 5;
 /** The checks use the seeds of `balance.test.ts`, which the suggested numbers have to pass. */
 const TEST_SEED = 1;
@@ -111,12 +111,16 @@ const percentOf = (games: Games) =>
   Math.round((100 * games.filter(({ won }) => won).length) / games.length);
 
 /**
- * How far a player is from the target, as a share of all games. Close enough counts as 0. Further away it also counts
+ * How far a player is from the target, as a share of all games. Well inside the range counts as 0. Further away it also counts
  * how clearly the games were won or lost, which shows the way when all of them are.
  */
-export function missOf(games: Games, target: number): number {
-  const away = percentOf(games) - target;
-  const miss = (Math.abs(away) - CLOSE) / 100;
+export function missOf(games: Games, [least, most]: Range): number {
+  const won = percentOf(games);
+  // Nobody can win less than nothing or more than everything, so there is no need to keep away from that.
+  const low = least === 0 ? 0 : least + CLOSE;
+  const high = most === 100 ? 100 : most - CLOSE;
+  const away = won < low ? won - low : Math.max(0, won - high);
+  const miss = Math.abs(away) / 100;
   if (miss <= 0) return 0;
   const ease = games.reduce((sum, game) => sum + game.ease, 0) / games.length;
   // Grows with the distance, or a single game more could make a big difference.
@@ -315,7 +319,7 @@ function print(id: string, versions: readonly Candidate[]): void {
         player,
         'games won': shares.map((share) => `${share}%`).join(' → '),
         ...(target !== undefined && {
-          target: `${target}%`,
+          target: describeRange(target),
           result: judge(shares.at(-1) ?? 0, target),
         }),
       };

@@ -20,7 +20,7 @@ import { singleKindPlans } from './plans';
 import type { Result } from './play';
 import { type PlayerName, playerNames } from './players';
 import { suggest } from './suggest';
-import { judge, LEEWAY, targets } from './targets';
+import { describeRange, judge, targets } from './targets';
 import { type Trial, workTrial } from './trials';
 
 /** Works on what the main thread sends. This runs in the workers. */
@@ -198,7 +198,6 @@ async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll)
   const results = await workAll(jobs);
 
   console.log(`Players: share of ${SEEDS} games won, or ${EXPERT_SEEDS} for the expert.`);
-  console.log(`A result within ${LEEWAY} points of the target is on target.`);
   console.table(
     shown.map(({ def: { id, name }, level }) => {
       const cell = (player: PlayerName) => {
@@ -212,7 +211,7 @@ async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll)
         const target = targets[id]?.[player];
         const won = shares.map((share) => `${share}%`).join(' → ');
         if (target === undefined) return won;
-        return `${won} (target ${target}%): ${judge(shares.at(-1) ?? 0, target)}`;
+        return `${won} (target ${describeRange(target)}): ${judge(shares.at(-1) ?? 0, target)}`;
       };
       return {
         level: name,

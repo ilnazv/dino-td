@@ -37,9 +37,9 @@ describe('poison', () => {
   it('takes health for a while, whatever the armor', () => {
     const world = fight(poisonSpears, AT, [5]);
     hitOnce(world);
-    step(world, 5);
+    step(world, seconds + 1);
     // The spear itself does nothing to its armor.
-    expect(poisonSpears.attack.damage - triceratops.armor).toBe(0);
+    expect(poisonSpears.attack.damage).toBeLessThan(triceratops.armor);
     expect(healthOf(world)).toEqual([triceratops.health - harmPerSecond * seconds]);
     expect(world.enemies[0]).toMatchObject({ poison: null });
     expect(world.enemies[0]?.suffered).toBeCloseTo(harmPerSecond * seconds);
@@ -169,7 +169,7 @@ describe('a poisoned dino', () => {
     }
     expect([...seen]).toEqual([expect.not.stringMatching(clean)]);
     expect(fumes()).toBeGreaterThan(5);
-    for (let i = 0; i < 180; i++) stepWorld(world);
+    step(world, seconds);
     draw();
     expect(color()).toBe(clean);
   });
