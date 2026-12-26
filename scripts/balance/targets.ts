@@ -8,11 +8,11 @@ export type Range = readonly [least: number, most: number];
  * ranges are wide, as few games are partly luck and a level is hard to balance for four players at once.
  */
 export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>>>> = {
-  valley: { beginner: [45, 75], casual: [70, 100], experienced: [90, 100], expert: [90, 100] },
-  horseshoe: { beginner: [25, 60], casual: [55, 85], experienced: [85, 100], expert: [90, 100] },
-  switchback: { beginner: [10, 40], casual: [40, 70], experienced: [80, 100], expert: [90, 100] },
-  crossing: { beginner: [0, 20], casual: [25, 45], experienced: [75, 100], expert: [85, 100] },
-  spiral: { beginner: [0, 15], casual: [20, 40], experienced: [70, 100], expert: [80, 100] },
+  valley: { beginner: [45, 75], casual: [70, 100], experienced: [95, 100], expert: [95, 100] },
+  horseshoe: { beginner: [25, 60], casual: [55, 85], experienced: [95, 100], expert: [95, 100] },
+  switchback: { beginner: [10, 40], casual: [40, 70], experienced: [95, 100], expert: [95, 100] },
+  crossing: { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
+  spiral: { beginner: [0, 15], casual: [20, 40], experienced: [95, 100], expert: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */

@@ -35,19 +35,20 @@ The other limits:
 
 Do not reverse one without asking. Add new ones here, with the reason.
 
-| Decision                                                                                  | Why                                                                                 |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| At most 60 dinos at once, without the boss and her young                                  | A person played with up to 181 at once and found them too many                      |
-| Levels get harder by money, spacing and which dinos come                                  | The number of dinos has a limit, and their stats never change ([decision 6][6])     |
-| Money is tight from start to end. Waves pay, dinos pay little                             | Players should have to choose. More dinos must not mean much more money             |
-| All levels are for everyone. Casual players win about 30% on the last two                 | At 5% the step up from Switchback was very steep                                    |
-| Targets are ranges. For experienced players they reach up to 100%                         | A level is hard to balance for four players at once, and casual players matter more |
-| Each level is harder than the one before, but never by a big step                         | The road through the map should feel like progress                                  |
-| An upgrade is clearly better than basic towers against some dinos, and never against all  | Otherwise there is nothing to choose, or only one good choice ([decision 8][8])     |
-| An upgrade may be strong against several kinds of dino                                    | One kind each was too narrow                                                        |
-| Basic towers stay the best for general use                                                | They must stay worth building when upgrades are unlocked                            |
-| The tooltip names only dinos that a test proves an upgrade good against                   | Players trust it                                                                    |
-| A boss comes only in the last wave of a map. The waves before are not made easier for her | The last level should be a finale ([decision 7][7])                                 |
+| Decision                                                                                  | Why                                                                             |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| At most 60 dinos at once, without the boss and her young                                  | A person played with up to 181 at once and found them too many                  |
+| Levels get harder by money, spacing and which dinos come                                  | The number of dinos has a limit, and their stats never change ([decision 6][6]) |
+| Money is tight from start to end. Waves pay, dinos pay little                             | Players should have to choose. More dinos must not mean much more money         |
+| All levels are for everyone. Casual players win about 30% on the last two                 | At 5% the step up from Switchback was very steep                                |
+| Targets are ranges, as wide as 40 points for beginners and casual players                 | A level is hard to balance for several players at once                          |
+| Experienced players and experts always win. 95% counts, as a few games are luck           | Whoever plays well should not lose                                              |
+| Each level is harder than the one before, but never by a big step                         | The road through the map should feel like progress                              |
+| An upgrade is clearly better than basic towers against some dinos, and never against all  | Otherwise there is nothing to choose, or only one good choice ([decision 8][8]) |
+| An upgrade may be strong against several kinds of dino                                    | One kind each was too narrow                                                    |
+| Basic towers stay the best for general use                                                | They must stay worth building when upgrades are unlocked                        |
+| The tooltip names only dinos that a test proves an upgrade good against                   | Players trust it                                                                |
+| A boss comes only in the last wave of a map. The waves before are not made easier for her | The last level should be a finale ([decision 7][7])                             |
 
 [6]: ../../../docs/decisions/0006-constant-dino-stats.md
 [7]: ../../../docs/decisions/0007-bosses.md
