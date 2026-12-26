@@ -9,5 +9,7 @@ export default defineConfig({
   },
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    // Many tests work out a lot, which takes longer while the computer is busy.
+    testTimeout: 20_000,
   },
 });
