@@ -58,6 +58,17 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - A new game rule needs a unit test in `tests/unit/`.
 - Ask before adding a runtime dependency.
 
+## Variants
+
+When the user asks for several variants of anything (dinos, towers, maps, sounds, tunes, any other asset), keep
+the ones that are not chosen, so that they can be used later without paying to make them again.
+
+- Before making a new asset, look in `docs/variants.md` for one to use or adapt.
+- Make variants on a branch `prototype/<topic>`. Once the user has chosen, commit all of them there, in a state that
+  runs, and push the branch. Never delete it, and do not merge it.
+- Only what is chosen goes into the game's pull request. Looks that the Playground can show may go in as well.
+- In that same pull request, add the others to `docs/variants.md`: name, branch, file, and the page that shows them.
+
 ## Done means
 
 1. `npm run check` passes.
@@ -89,6 +100,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `docs/game-design.md`: what the game is. Read before adding or changing gameplay.
 - `docs/architecture.md`: how the code works now. Read before structural changes.
 - `docs/roadmap.md`: what is done, and the next PRs with their acceptance criteria.
+- `docs/variants.md`: looks, sounds and other assets that were made but not chosen. Read before making new ones.
 - `docs/decisions/`: why things are the way they are. Do not reverse a decision without asking; add
   a new record that replaces the old one.
 

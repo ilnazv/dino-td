@@ -15,7 +15,7 @@ special move and defeat side by side, and played every voice.
 | Stegosaurus, "Shield wall"       | Ember   | Low amble    | Iron hide |
 
 The other looks, Ivory, Bullseye, Sailback, Herald, Shieldbearer and Crystal, wait for later themes, as those of the
-first three dinos do. The other voices are dropped.
+first three dinos do. The other voices are kept too, in [variants.md](../variants.md).
 
 ## What they do
 
