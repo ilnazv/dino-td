@@ -88,43 +88,41 @@ Triceratops walk close together, and on the last two levels in herds that take o
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 
-Each level should be harder than the one before, and money should stay tight to the end. Players start with enough for
-a few towers, eight catapults on Valley and three on Spiral, and build up from what the waves pay. So the first waves are
-small, and only the last ones are big. The last two levels pay less for each wave, as their many dinos pay too:
+Each level should be harder than the one before, but never by a big step, and money should stay tight to the end. Players
+start with enough for a few towers, eight catapults on Valley and five on Spiral, and build up from what the waves pay. So
+the first waves are small, and only the last ones are big:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
 | 1. Valley     | 330                | 70              | 120             | 860           | 121                            | 1311                              |
 | 2. Horseshoe  | 300                | 70              | 105             | 790           | 145                            | 1235                              |
 | 3. Switchback | 280                | 57              | 77              | 613           | 143                            | 1036                              |
-| 4. Crossing   | 170                | 20              | 40              | 260           | 304                            | 734                               |
-| 5. Spiral     | 145                | 12              | 47              | 258           | 354                            | 757                               |
+| 4. Crossing   | 230                | 50              | 70              | 530           | 262                            | 1022                              |
+| 5. Spiral     | 220                | 50              | 85              | 600           | 276                            | 1096                              |
 
 Basic towers are the best for general use. Each branch of the spear thrower clearly beats them against some dinos for
-the same money ([decision 8](decisions/0008-unlocking-upgrades.md)). The branches of the other two towers are still as they
-were: their upgrades cost several times as much as a basic tower, and many basic towers beat a few of them. Four towers
-on the best tiles are never enough on the last two levels, however far they are upgraded. On the first three they can be,
-if every one of them is placed and upgraded well.
+the same money ([decision 8](decisions/0008-unlocking-upgrades.md)). The branches of the other two towers are still as
+they were: their upgrades cost several times as much as a basic tower, and many basic towers beat a few of them. On
+every level a few towers can be enough if every one of them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 70% on Crossing and
-75% on Spiral.
+is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 45% on Crossing and
+50% on Spiral.
 
-The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
-they need upgrades there, or about 30 catapults and tar sprayers on well chosen tiles, and casual players hardly ever
-win them. What makes them hard is how little money there is and how long their waves go on, with many tough dinos, and
-never the number of dinos at once or the dinos themselves. The first four waves of every level can be won without upgrades.
+All levels are for everyone, and can be won without upgrades. Casual players win about every third game on Crossing and
+Spiral. What makes these two harder is how long their waves go on and how many tough dinos come, and never the number of
+dinos at once or the dinos themselves. The first four waves of every level can be won without upgrades.
 
-This is the share of games that players of different skill should win. They are goals to balance towards, and
-`npm run balance` shows how far simulated players are from them:
+This is the share of games that players of different skill should win. Anywhere in a range is as good. They are goals to
+balance towards, and `npm run balance` shows how far simulated players are from them:
 
-| Level         | Beginner | Casual | Experienced | Expert |
-| ------------- | -------- | ------ | ----------- | ------ |
-| 1. Valley     | 60%      | 85%    | 100%        | 100%   |
-| 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
-| 3. Switchback | 25%      | 55%    | 90%         | 100%   |
-| 4. Crossing   | 0%       | 5%     | 80%         | 95%    |
-| 5. Spiral     | 0%       | 5%     | 70%         | 90%    |
+| Level         | Beginner | Casual  | Experienced | Expert  |
+| ------------- | -------- | ------- | ----------- | ------- |
+| 1. Valley     | 45–75%   | 70–100% | 90–100%     | 90–100% |
+| 2. Horseshoe  | 25–60%   | 55–85%  | 85–100%     | 90–100% |
+| 3. Switchback | 10–40%   | 40–70%  | 80–100%     | 90–100% |
+| 4. Crossing   | 0–20%    | 25–45%  | 75–100%     | 85–100% |
+| 5. Spiral     | 0–15%    | 20–40%  | 70–100%     | 80–100% |
 
 ### Dinos
 

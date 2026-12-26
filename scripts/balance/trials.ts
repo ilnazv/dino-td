@@ -5,7 +5,7 @@ import { mostAtOnce } from './crowd';
 import { fewTowersPlans, mixedPlans, singleKindPlans, upgradePlans } from './plans';
 import { type Plan, play, type Start } from './play';
 import { type PlayerName, playAs } from './players';
-import { crowdLimitOf, LEEWAY, targets, tooLittle } from './targets';
+import { crowdLimitOf, isForSkilled, tooLittle } from './targets';
 
 /** Changes to the money and the waves of a level. The lists have a number for each wave. */
 export interface Tweak {
@@ -145,17 +145,17 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
   ];
   const names = [...new Set(single.did.map(({ plan }) => plan.name))];
   const share = Math.round(100 * (tooLittle[id] ?? 0.5));
-  const isForCasual = (targets[id]?.casual ?? 0) > LEEWAY;
+  const isHard = isForSkilled(id);
   return [
     { text: `one kind of tower can win: ${names.join(', ')}`, size: single.size },
     {
       text: `${few.did.length} plans can win with only a few towers`,
-      size: isForCasual ? 0 : few.size,
+      size: isHard ? few.size : 0,
     },
     { text: `${rich.did.length} plans always win with ${share}% of the money`, size: rich.size },
     {
       text: 'it can be won without upgrades',
-      size: isForCasual || basic.did.length <= 1 ? 0 : basic.size,
+      size: isHard && basic.did.length > 1 ? basic.size : 0,
     },
     { text: 'too many dinos are on the map at once', size: of('crowd').size },
     { text: 'no mix of towers always wins', size: of('mix').did.length > 0 ? 0 : 1 },

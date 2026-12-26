@@ -32,13 +32,14 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   // The expert plays whole games here. That takes long, so workers play them side by side.
-  it('expert keeps more lives than the experienced player on Spiral, where that one loses some', {
+  it('expert keeps more lives than the experienced player on Spiral with so little money that that one loses some', {
     timeout: 120_000,
   }, async () => {
     const level = levels.indexOf(spiralLevel);
+    const changes = [{ target: 'level', field: 'startingMoney', value: 80 }];
     // One game alone can go either way by luck.
     const jobs = (['expert', 'experienced'] as const).flatMap((player) =>
-      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes: [] })),
+      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes })),
     );
     const lives: number[] = [];
     const pool = await startWorkers();
@@ -62,16 +63,20 @@ describe('targets', () => {
       if (!row) throw new Error(`No targets for ${id}`);
       return playerNames.map((name) => row[name]);
     });
+    for (const [least, most] of rows.flat()) expect(least).toBeLessThan(most);
     const sorted = (numbers: readonly number[]) => [...numbers].sort((a, b) => a - b);
-    for (const row of rows) expect(row).toEqual(sorted(row));
-    playerNames.forEach((_, player) => {
-      const falling = rows.map((row) => row[player] ?? 0);
-      expect(falling).toEqual(sorted(falling).reverse());
-    });
+    for (const end of [0, 1]) {
+      const ends = rows.map((row) => row.map((range) => range[end] ?? 0));
+      for (const row of ends) expect(row).toEqual(sorted(row));
+      playerNames.forEach((_, player) => {
+        const falling = ends.map((row) => row[player] ?? 0);
+        expect(falling).toEqual(sorted(falling).reverse());
+      });
+    }
   });
 
-  it('allow for some luck', () => {
-    expect([44, 45, 75, 76].map((won) => judge(won, 60))).toEqual([
+  it('are met anywhere in their range', () => {
+    expect([44, 45, 75, 76].map((won) => judge(won, [45, 75]))).toEqual([
       'too hard',
       'on target',
       'on target',

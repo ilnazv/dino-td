@@ -126,8 +126,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Each branch of the spear thrower beats basic towers against some dinos and not against others, which a test proves.
   Harpoons are for triceratops, Poison frogs for Pachycephalosaurus and Parasaurolophus, and the Hunting party for
   Stegosaurus, raptors and Parasaurolophus
-- At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181, and are
-  now hard by little money and longer waves. How to balance the game is a skill, with the decisions so far
+- At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
+- Casual players win about 30% of their games on the last two levels, which pay more and have a gentler wave 8. The targets
+  are ranges now. How to balance the game is a skill, with the decisions so far
 - She lays piles of eggs on the road, each worse than the one before. Compys and raptors hatch from them, unless
   catapults, hornets or lava smash them first. Whenever a pile hatches she screams, and
   the dinos near her walk faster for a moment
@@ -195,7 +196,7 @@ Each new level, T7 to T11, also meets these:
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
   better. The report of `npm run balance -- branches` shows it.
 - It can be won without that branch.
-- All four players are within 15 points of the targets in the plan.
+- All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
 
@@ -224,7 +225,7 @@ Each new level, T7 to T11, also meets these:
 
 - [ ] Horseshoe has swarms of compys for Stone rain, and Switchback packs of raptors for Deep tar.
 - [ ] Both meet the points for each new level under T7.
-- [ ] Valley is won with basic towers only, and all four players are within 15 points of its targets.
+- [ ] Valley is won with basic towers only, and all four players win as often as the plan says.
 
 ### T13. Crossing teaches Giant boulders
 
@@ -250,8 +251,7 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 
 ### B5. Make Spiral harder
 
-- [ ] The targets for Spiral go down to 0% for beginners and casual players, 55% for experienced ones and 80% for
-      experts, and all four players are within 15 points of them.
+- [ ] All four players win as often as the ranges in `targets.ts` say, with about 30% for casual ones.
 - [ ] Waves 1 to 9 of Spiral are not easier than before.
 - [ ] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.

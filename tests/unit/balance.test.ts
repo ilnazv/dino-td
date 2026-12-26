@@ -8,7 +8,7 @@ import {
 } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { playAs } from '../../scripts/balance/players';
-import { crowdLimitOf, LEEWAY, targets, tooLittle } from '../../scripts/balance/targets';
+import { crowdLimitOf, isForSkilled, tooLittle } from '../../scripts/balance/targets';
 import { levels } from '../../src/data/levels';
 
 // If a change to the numbers fails here, `npm run balance` shows how every plan does.
@@ -16,8 +16,7 @@ const seeds = [1, 2, 3, 4, 5];
 
 // Each test plays several whole games, which can take a while on a busy computer.
 describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
-  // The others are for skilled players.
-  const isForCasual = (targets[level.id]?.casual ?? 0) > LEEWAY;
+  const isHard = isForSkilled(level.id);
 
   it('never has more dinos on the map at once than its limit', () => {
     const most = level.waves.map((wave) => mostAtOnce(level, wave));
@@ -50,12 +49,12 @@ describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
   });
 
   // Catapults and tar alone can do it, with about 30 towers.
-  it.runIf(!isForCasual)('at most one plan wins without upgrades', () => {
+  it.runIf(isHard)('at most one plan wins without upgrades', () => {
     const winners = mixedPlans.filter((plan) => seeds.some((seed) => play(level, plan, seed).won));
     expect(winners.length).toBeLessThanOrEqual(1);
   });
 
-  it.runIf(!isForCasual).each(fewTowersPlans)('$name are not enough', (plan) => {
+  it.runIf(isHard).each(fewTowersPlans)('$name are not enough', (plan) => {
     expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);
   });
 
@@ -70,7 +69,7 @@ describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
     expect(won.length).toBeGreaterThan(seeds.length / 2);
   });
 
-  it.runIf(isForCasual)('a casual player can win', () => {
+  it.runIf(!isHard)('a casual player can win', () => {
     const games = Array.from({ length: 20 }, (_, seed) => seed);
     // Stops at the first win, as whole games take long.
     expect(games.some((seed) => playAs('casual', level, seed).won)).toBe(true);

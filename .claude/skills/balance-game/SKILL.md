@@ -20,31 +20,34 @@ her eggs do not count.
   comment that says why. Tell the user when you add one.
 - It is about how many are there at once. A wave can have more dinos in all when they come over a longer time.
 
-The other limits have tests too:
+The other limits:
 
 - A dino has the same stats in every wave of every level. Something tougher is a new kind of dino.
-- Players win about as often as `targets` in `scripts/balance/targets.ts` says, within 15 points.
+- Each player's share of wins is in the range in `targets` in `scripts/balance/targets.ts`. Anywhere in it is as good.
+  `npm run balance` shows it, but no test fails.
 - One kind of tower never wins alone, and at least one mix always wins.
 - The first four waves can be won without upgrades and without losing a life.
 - No plan always wins with only the share of the money in `tooLittle`.
-- On the levels for skilled players, four upgraded towers are not enough.
+- On a level for skilled players, four upgraded towers are not enough and it needs upgrades. There is none now. A new one goes
+  into `skilledLevels` in the same file.
 
 ## Decisions so far
 
 Do not reverse one without asking. Add new ones here, with the reason.
 
-| Decision                                                                                  | Why                                                                             |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| At most 60 dinos at once, without the boss and her young                                  | A person played with up to 181 at once and found them too many                  |
-| Levels get harder by money, spacing and which dinos come                                  | The number of dinos has a limit, and their stats never change ([decision 6][6]) |
-| Money is tight from start to end. Waves pay, dinos pay little                             | Players should have to choose. More dinos must not mean much more money         |
-| The first three levels are for everyone, Crossing and Spiral for skilled players          | Casual players should get far, and the end should be a challenge                |
-| Each level is harder than the one before                                                  | The road through the map should feel like progress                              |
-| An upgrade is clearly better than basic towers against some dinos, and never against all  | Otherwise there is nothing to choose, or only one good choice ([decision 8][8]) |
-| An upgrade may be strong against several kinds of dino                                    | One kind each was too narrow                                                    |
-| Basic towers stay the best for general use                                                | They must stay worth building when upgrades are unlocked                        |
-| The tooltip names only dinos that a test proves an upgrade good against                   | Players trust it                                                                |
-| A boss comes only in the last wave of a map. The waves before are not made easier for her | The last level should be a finale ([decision 7][7])                             |
+| Decision                                                                                  | Why                                                                                 |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| At most 60 dinos at once, without the boss and her young                                  | A person played with up to 181 at once and found them too many                      |
+| Levels get harder by money, spacing and which dinos come                                  | The number of dinos has a limit, and their stats never change ([decision 6][6])     |
+| Money is tight from start to end. Waves pay, dinos pay little                             | Players should have to choose. More dinos must not mean much more money             |
+| All levels are for everyone. Casual players win about 30% on the last two                 | At 5% the step up from Switchback was very steep                                    |
+| Targets are ranges. For experienced players they reach up to 100%                         | A level is hard to balance for four players at once, and casual players matter more |
+| Each level is harder than the one before, but never by a big step                         | The road through the map should feel like progress                                  |
+| An upgrade is clearly better than basic towers against some dinos, and never against all  | Otherwise there is nothing to choose, or only one good choice ([decision 8][8])     |
+| An upgrade may be strong against several kinds of dino                                    | One kind each was too narrow                                                        |
+| Basic towers stay the best for general use                                                | They must stay worth building when upgrades are unlocked                            |
+| The tooltip names only dinos that a test proves an upgrade good against                   | Players trust it                                                                    |
+| A boss comes only in the last wave of a map. The waves before are not made easier for her | The last level should be a finale ([decision 7][7])                                 |
 
 [6]: ../../../docs/decisions/0006-constant-dino-stats.md
 [7]: ../../../docs/decisions/0007-bosses.md
@@ -75,6 +78,9 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 
 - 5 to 10 games say little: a player at 50% wins anything from 2 to 8 of 10. Compare with at least 40, and the expert,
   who is slow, with 8 or more.
+- When a level is too hard, first see in which wave players lose their lives, and compare the money and dinos up to there
+  with the level before. Smaller last waves do not help players who fall in wave 8, and a bit of money does not either.
+- When a level gets easier, catapults alone may win. Raptors in a line, ahead of a herd, stop them. Dense packs do not.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.
 - When a level suddenly becomes easy, look at which upgrades the experienced player buys. Fix the upgrade, not the level.

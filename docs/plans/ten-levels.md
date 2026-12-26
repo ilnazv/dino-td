@@ -96,18 +96,18 @@ upgrades of the others were not tried with new numbers. The Brood Mother was tri
 
 ## Targets
 
-The share of games that players should win. The jump from 55% to 5% for casual players, between Switchback and Crossing,
-becomes a slope. Those of the new levels are first guesses. Spiral has the targets with its boss.
+The share of games that players should win. Anywhere in a range is as good. Casual players go down from level to level to
+about 30% on the last two, without a big step anywhere. Those of the new levels are first guesses.
 
-| Level         | Beginner | Casual | Experienced | Expert |
-| ------------- | -------- | ------ | ----------- | ------ |
-| 1. Valley     | 60%      | 85%    | 100%        | 100%   |
-| 2. Horseshoe  | 40%      | 70%    | 95%         | 100%   |
-| 3. Switchback | 25%      | 55%    | 90%         | 100%   |
-| 4. Stampede   | 20%      | 48%    | 90%         | 100%   |
-| 5. Waterhole  | 15%      | 40%    | 88%         | 100%   |
-| 6. Narrows    | 10%      | 32%    | 86%         | 100%   |
-| 7. Serpent    | 5%       | 24%    | 84%         | 98%    |
-| 8. Loop       | 0%       | 15%    | 82%         | 97%    |
-| 9. Crossing   | 0%       | 5%     | 80%         | 95%    |
-| 10. Spiral    | 0%       | 0%     | 55%         | 80%    |
+| Level         | Beginner | Casual  | Experienced | Expert  |
+| ------------- | -------- | ------- | ----------- | ------- |
+| 1. Valley     | 45–75%   | 70–100% | 90–100%     | 90–100% |
+| 2. Horseshoe  | 25–60%   | 55–85%  | 85–100%     | 90–100% |
+| 3. Switchback | 10–40%   | 40–70%  | 80–100%     | 90–100% |
+| 4. Stampede   | 10–35%   | 38–68%  | 80–100%     | 90–100% |
+| 5. Waterhole  | 5–30%    | 36–64%  | 80–100%     | 90–100% |
+| 6. Narrows    | 5–30%    | 34–60%  | 80–100%     | 90–100% |
+| 7. Serpent    | 0–25%    | 32–56%  | 75–100%     | 85–100% |
+| 8. Loop       | 0–25%    | 30–50%  | 75–100%     | 85–100% |
+| 9. Crossing   | 0–20%    | 25–45%  | 75–100%     | 85–100% |
+| 10. Spiral    | 0–15%    | 20–40%  | 70–100%     | 80–100% |
