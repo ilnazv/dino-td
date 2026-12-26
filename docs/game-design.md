@@ -16,7 +16,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 20 lives, and with 160 to 250 money, depending on the level.
+- The player starts with 20 lives, and with 160 to 330 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
@@ -74,32 +74,29 @@ throwers hit one dino at a time and are overrun, while a stone from a catapult h
 makes a mix of towers necessary.
 
 Each level should be harder than the one before, and money should stay tight to the end. Players start with enough for
-a few towers, six catapults on Valley and four on Spiral, and build up from what the waves pay. So the first waves are
-small, and only the last ones are big. Dinos pay 1 for a compy, 2 for a raptor and 3 for a triceratops, or 2 on the last
-two levels:
+a few towers, eight catapults on Valley and four on Spiral, and build up from what the waves pay. So the first waves are
+small, and only the last ones are big. The last two levels pay less for each wave, as their many dinos pay too:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
-| 1. Valley     | 250                | 55              | 105             | 725           | 286                            | 1261                              |
-| 2. Horseshoe  | 250                | 60              | 95              | 700           | 319                            | 1269                              |
-| 3. Switchback | 230                | 60              | 80              | 640           | 370                            | 1240                              |
-| 4. Crossing   | 180                | 50              | 90              | 630           | 271                            | 1081                              |
-| 5. Spiral     | 160                | 50              | 120             | 765           | 407                            | 1332                              |
+| 1. Valley     | 330                | 70              | 120             | 860           | 121                            | 1311                              |
+| 2. Horseshoe  | 300                | 80              | 115             | 880           | 146                            | 1326                              |
+| 3. Switchback | 280                | 70              | 90              | 730           | 146                            | 1156                              |
+| 4. Crossing   | 180                | 30              | 50              | 350           | 347                            | 877                               |
+| 5. Spiral     | 160                | 30              | 65              | 420           | 539                            | 1119                              |
 
 Many basic towers should beat a few upgraded ones. A basic tower is cheap, and an upgrade costs several times as much, so
 it is for tiles that are too good for a basic tower. Four towers on the best tiles are never enough on the last two
 levels, however far they are upgraded. On the first three they can be, if every one of them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 25% is too little on Valley, 30% on Horseshoe, 40% on Switchback, 70% on Crossing and
+is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, 70% on Crossing and
 75% on Spiral.
 
 The first three levels are for everyone and can be won without upgrades. Crossing and Spiral are for skilled players:
 they need upgrades there, or about 30 catapults and tar sprayers on well chosen tiles, and casual players hardly ever
-win them. From wave 5 on, all dinos there are tougher than usual, more so with each wave: at the end they have
-5 times their health on Crossing and 6 times on Spiral. On the first three levels, most waves are weaker than usual, so
-that beginners can catch up, and only the last ones are tougher, up to 1.7 times. The first four waves of every
-level can be won without upgrades.
+win them. What makes them hard is the number of dinos and how little money there is, up to 323 dinos in the last wave of
+Spiral, and never the dinos themselves. The first four waves of every level can be won without upgrades.
 
 This is the share of games that players of different skill should win. They are goals to balance towards, and
 `npm run balance` shows how far simulated players are from them:
@@ -114,13 +111,17 @@ This is the share of games that players of different skill should win. They are 
 
 ### Dinos
 
+A dino is the same in every wave of every level: its health, speed, armor, reward and the lives it costs never change.
+Levels differ in how many dinos come, how close together, and in money. Something tougher is a new kind of dino. Why is in
+[decisions/0006-constant-dino-stats.md](decisions/0006-constant-dino-stats.md).
+
 | Dino        | Role                              | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ----------- | --------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy       | Swarm, in tight groups of 4 to 36 | 20     | 2.6             | 0     | 1      | 1          |
-| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 2     | 2      | 1          |
-| Triceratops | Tank, shrugs off small hits       | 200    | 1               | 8     | 2–3    | 3          |
+| Compy       | Swarm, in tight groups of 4 to 45 | 20     | 2.6             | 0     | 1      | 1          |
+| Raptor      | Fast, slips past slow weapons     | 50     | 3               | 2     | 1      | 1          |
+| Triceratops | Tank, shrugs off small hits       | 600    | 1               | 8     | 2      | 3          |
 
-The health is the usual one: a wave can bring weaker or tougher dinos, which its announcement shows. Armor is subtracted from every hit.
+Armor is subtracted from every hit.
 
 ### Towers
 

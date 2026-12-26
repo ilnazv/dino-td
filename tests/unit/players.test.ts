@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type PlayerName, playAs, playerNames } from '../../scripts/balance/players';
 import { judge, targets } from '../../scripts/balance/targets';
-import { crossingLevel, levels, valleyLevel } from '../../src/data/levels';
+import { levels, spiralLevel, valleyLevel } from '../../src/data/levels';
 
 /** Only the first waves, as the expert takes long to think. */
 const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
@@ -29,13 +29,13 @@ describe('simulated players', { timeout: 30_000 }, () => {
   });
 
   // The expert plays whole games here, which takes long even on a computer with nothing else to do.
-  it('expert keeps more lives than the experienced player on Crossing, where both lose some', {
+  it('expert keeps more lives than the experienced player on Spiral, where that one loses some', {
     timeout: 120_000,
   }, () => {
     const lives = (name: PlayerName) =>
       // One game alone can go either way by luck.
       [1, 2, 3, 4, 5]
-        .map((seed) => playAs(name, crossingLevel, seed).lives)
+        .map((seed) => playAs(name, spiralLevel, seed).lives)
         .reduce((sum, left) => sum + left, 0);
     expect(lives('expert')).toBeGreaterThan(lives('experienced'));
   });

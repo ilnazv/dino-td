@@ -10,20 +10,13 @@ import { LEEWAY, targets, tooLittle } from './targets';
 export interface Tweak {
   /** Added to the money at the start. */
   readonly money: number;
-  /** Added to the reward for each kind of dino, by its id. */
-  readonly rewards: Readonly<Record<string, number>>;
   /** Added to the money paid for each wave. */
   readonly pay: number;
   /** How many times as many dinos come. */
   readonly sizes: readonly number[];
-  /** How many times as healthy they are. */
-  readonly health: readonly number[];
 }
 
-export function withTweak(
-  level: LevelDef,
-  { money, rewards, pay, sizes, health }: Tweak,
-): LevelDef {
+export function withTweak(level: LevelDef, { money, pay, sizes }: Tweak): LevelDef {
   return {
     ...level,
     startingMoney: level.startingMoney + money,
@@ -32,11 +25,6 @@ export function withTweak(
       wave.map((group) => ({
         ...group,
         count: Math.max(1, Math.round(group.count * (sizes[i] ?? 1))),
-        enemy: {
-          ...group.enemy,
-          reward: Math.max(1, group.enemy.reward + (rewards[group.enemy.id] ?? 0)),
-          health: Math.round(group.enemy.health * (health[i] ?? 1)),
-        },
       })),
     ),
   };

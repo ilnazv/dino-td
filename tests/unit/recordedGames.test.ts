@@ -120,6 +120,8 @@ const games: readonly Game[] = [
       build(16, 'catapult', 7, 5),
       build(17, 'catapult', 5, 5),
       build(18, 'catapult', 8, 4),
+      build(19, 'catapult', 10, 4),
+      build(20, 'spear', 8, 7),
       // Nothing more until dinos are already walking.
       build(1300, 'spear', 8, 4),
       build(2500, 'tar', 3, 3),
@@ -156,6 +158,8 @@ const games: readonly Game[] = [
       build(0, 'spear', 3, 4),
       build(5, 'spear', 5, 4),
       build(6, 'tar', 3, 3),
+      build(7, 'spear', 8, 5),
+      build(8, 'spear', 7, 5),
       // Not enough money yet.
       upgrade(10, 'stoneNet', 6, 4),
       upgrade(980, 'stoneNet', 6, 4),

@@ -60,21 +60,13 @@ type Level = {
 
 /** No change at all. */
 export function noTweak({ waves }: LevelDef): Tweak {
-  return { money: 0, rewards: {}, pay: 0, sizes: waves.map(() => 1), health: waves.map(() => 1) };
+  return { money: 0, pay: 0, sizes: waves.map(() => 1) };
 }
 
 /** How much a tweak changes, where 1 is about everything by 100%. */
 export function effortOf({ startingMoney }: LevelDef, tweak: Tweak): number {
-  const away = (times: readonly number[]) =>
-    times.reduce((sum, each) => sum + Math.abs(each - 1), 0);
-  const rewards = Object.values(tweak.rewards).reduce((sum, each) => sum + Math.abs(each), 0);
-  return (
-    Math.abs(tweak.money) / startingMoney +
-    rewards / 4 +
-    Math.abs(tweak.pay) / 50 +
-    away(tweak.sizes) +
-    away(tweak.health)
-  );
+  const sizes = tweak.sizes.reduce((sum, each) => sum + Math.abs(each - 1), 0);
+  return Math.abs(tweak.money) / startingMoney + Math.abs(tweak.pay) / 50 + sizes;
 }
 
 /** The tweak with a small random step, which now and then undoes a change. */
@@ -87,11 +79,6 @@ export function mutate(level: LevelDef, tweak: Tweak, rng: Rng): Tweak {
     return level.startingMoney + money >= 100 ? { ...tweak, money } : tweak;
   }
   if (chance < 0.3) {
-    const { id, reward } = pick(level.waves.flat().map(({ enemy }) => enemy));
-    const more = (tweak.rewards[id] ?? 0) + pick([-1, 1]);
-    return reward + more >= 1 ? { ...tweak, rewards: { ...tweak.rewards, [id]: more } } : tweak;
-  }
-  if (chance < 0.4) {
     const pay = tweak.pay + pick([-10, -5, 5, 10]);
     return Math.min(...level.waveRewards) + pay >= 0 ? { ...tweak, pay } : tweak;
   }
@@ -99,29 +86,22 @@ export function mutate(level: LevelDef, tweak: Tweak, rng: Rng): Tweak {
   const from = Math.floor(Math.sqrt(rng()) * level.waves.length);
   const onlyOne = rng() < 0.5;
   const times = pick([0.7, 0.8, 0.9, 0.95, 1.05, 1.1, 1.25, 1.4]);
-  const scaled = (list: readonly number[]) =>
-    list.map((each, i) =>
-      i === from || (i > from && !onlyOne)
-        ? Math.min(3, Math.max(0.3, Math.round(each * times * 20) / 20))
-        : each,
-    );
-  return chance < 0.7
-    ? { ...tweak, sizes: scaled(tweak.sizes) }
-    : { ...tweak, health: scaled(tweak.health) };
+  const sizes = tweak.sizes.map((each, i) =>
+    i === from || (i > from && !onlyOne)
+      ? Math.min(3, Math.max(0.3, Math.round(each * times * 20) / 20))
+      : each,
+  );
+  return { ...tweak, sizes };
 }
 
 /** The tweak with each of its changes undone, one at a time. */
 export function undone(tweak: Tweak): Tweak[] {
-  const without = (times: readonly number[]) =>
-    times.flatMap((each, i) => (each === 1 ? [] : [times.with(i, 1)]));
   return [
     ...(tweak.money === 0 ? [] : [{ ...tweak, money: 0 }]),
-    ...Object.entries(tweak.rewards)
-      .filter(([, more]) => more !== 0)
-      .map(([id]) => ({ ...tweak, rewards: { ...tweak.rewards, [id]: 0 } })),
     ...(tweak.pay === 0 ? [] : [{ ...tweak, pay: 0 }]),
-    ...without(tweak.sizes).map((sizes) => ({ ...tweak, sizes })),
-    ...without(tweak.health).map((health) => ({ ...tweak, health })),
+    ...tweak.sizes.flatMap((each, i) =>
+      each === 1 ? [] : [{ ...tweak, sizes: tweak.sizes.with(i, 1) }],
+    ),
   ];
 }
 
@@ -350,11 +330,6 @@ export function describeTweak(level: LevelDef, tweak: Tweak): string[] {
   const lines: string[] = [];
   if (after.startingMoney !== level.startingMoney)
     lines.push(`money at the start: ${level.startingMoney} → ${after.startingMoney}`);
-  const enemies = new Map(level.waves.flat().map(({ enemy }) => [enemy.id, enemy]));
-  for (const { id, name, reward } of enemies.values()) {
-    const more = tweak.rewards[id] ?? 0;
-    if (more !== 0) lines.push(`reward for a ${name}: ${reward} → ${reward + more}`);
-  }
   if (tweak.pay !== 0)
     lines.push(
       `money for the waves: ${level.waveRewards.join(', ')} → ${after.waveRewards.join(', ')}`,
@@ -365,8 +340,6 @@ export function describeTweak(level: LevelDef, tweak: Tweak): string[] {
       return now === count ? [] : [`${enemy.name} ${count} → ${now}`];
     });
     if (groups.length > 0) lines.push(`dinos in wave ${i + 1}: ${groups.join(', ')}`);
-    const health = tweak.health[i] ?? 1;
-    if (health !== 1) lines.push(`health of the dinos in wave ${i + 1}: ${health} times as much`);
   });
   return lines;
 }

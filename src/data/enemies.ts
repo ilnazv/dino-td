@@ -7,7 +7,7 @@ export const compy: EnemyDef = {
   speed: 2.6,
   health: 20,
   armor: 0,
-  reward: 2,
+  reward: 1,
   livesLost: 1,
 };
 
@@ -18,7 +18,7 @@ export const raptor: EnemyDef = {
   speed: 3,
   health: 50,
   armor: 2,
-  reward: 5,
+  reward: 1,
   livesLost: 1,
 };
 
@@ -27,9 +27,9 @@ export const triceratops: EnemyDef = {
   id: 'triceratops',
   name: 'Triceratops',
   speed: 1,
-  health: 200,
+  health: 600,
   armor: 8,
-  reward: 8,
+  reward: 2,
   livesLost: 3,
 };
 

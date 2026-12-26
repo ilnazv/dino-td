@@ -24,9 +24,9 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await page.keyboard.press('1');
   // The pond in the middle of the map blocks building.
   await page.locator('#game').click();
-  await expect(page.locator('#money')).toHaveText('250');
+  await expect(page.locator('#money')).toHaveText('330');
   await page.locator('#game').click({ position: GRASS });
-  await expect(page.locator('#money')).toHaveText('225');
+  await expect(page.locator('#money')).toHaveText('305');
   await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Spear thrower');
@@ -45,7 +45,7 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await page.keyboard.press('Enter');
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   // The tower earns money once the dinos reach it, so it is shooting.
-  await expect(page.locator('#money')).not.toHaveText('225');
+  await expect(page.locator('#money')).not.toHaveText('305');
 
   await expect.poll(() => drawing(page)).toEqual({ flat: true, pixels: 2560, width: 1280 });
   await page.setViewportSize({ width: 800, height: 600 });

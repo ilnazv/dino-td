@@ -101,8 +101,8 @@ and other numbers are in [game-design.md](game-design.md).
   is gone and go home
 - Wood is chopped, stone broken with picks, ponds emptied with buckets, plants pulled out, and bones and nests
   carried home
-- Levels and waves balanced for upgrades and clearing: the first three for everyone, the last two for skilled players,
-  where late dinos are tougher. What the upgrades are and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md)
+- Levels and waves balanced for upgrades and clearing: the first three for everyone, the last two for skilled players.
+  What the upgrades are and why is in [plans/tower-upgrades.md](plans/tower-upgrades.md)
 - `npm run tune` describes a tune in numbers, finds what is likely to sound wrong and writes it as sound files
 - Music on the map of levels and in the levels, with a mute button and a volume that the browser remembers
 - Drums join the music during waves and a horn when few lives are left, and winning and losing have their own tunes
@@ -115,6 +115,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Players start with about half the money, and build up from what the dinos pay, which is more than before
 - Getting through a wave pays money, which its announcement shows, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
+- A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
 
 ## Next: first playable version
 

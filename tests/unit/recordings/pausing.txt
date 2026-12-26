@@ -4,31 +4,37 @@ step 20: build catapult at 6,4: done
 step 30: build spear at 3,4: done
 step 260: pause: done
 step 560: pause: done
-step 600: fingerprint 067d353f
-step 661: wave 1 ended, lives 20, money 246
-step 1200: fingerprint 55ff0d98
-step 1321: wave 2 ended, lives 20, money 316
+step 600: fingerprint 9c4e6542
+step 601: wave 1 ended, lives 20, money 340
+step 1200: fingerprint 32674f3d
+step 1212: wave 2 ended, lives 20, money 423
 step 1500: pause: done
 step 1550: build spear at 5,4: done
 step 1600: sell at 3,4: done
-step 1800: fingerprint 042392ed
+step 1800: fingerprint 3c8b1616
 step 1800: pause: done
-step 2347: wave 3 ended, lives 18, money 382
-step 2400: fingerprint 05c098b3
-step 3000: fingerprint 9bdec211
+step 2206: wave 3 ended, lives 19, money 502
+step 2400: fingerprint 4a0e8f3a
+step 3000: fingerprint e21c59b9
 step 3000: build tar at 3,3: done
-step 3246: wave 4 ended, lives 15, money 436
-step 3600: fingerprint a3df2066
-step 4151: wave 5 ended, lives 15, money 545
-step 4200: fingerprint c732dc4e
-step 4800: fingerprint 52f5c680
+step 3191: wave 4 ended, lives 17, money 564
+step 3600: fingerprint ff6f6b77
+step 3931: wave 5 ended, lives 17, money 671
+step 4200: fingerprint f8fa718b
+step 4800: fingerprint 8a54a459
 step 5000: build spear at 8,4: done
-step 5400: fingerprint 8e26f484
-step 5960: wave 6 ended, lives 12, money 629
-step 6000: fingerprint 07741b9b
-step 6600: fingerprint ad53f1c9
-step 7200: fingerprint edfc7d58
-step 7771: wave 7 ended, lives 0, money 645
-result: lost, wave 7, lives 0, money 645
-steps: 7771
-fingerprint: 4c34e568
+step 5400: fingerprint 404f1f58
+step 5508: wave 6 ended, lives 14, money 756
+step 6000: fingerprint 9a9479c5
+step 6600: fingerprint d6bbdadb
+step 7162: wave 7 ended, lives 10, money 870
+step 7200: fingerprint b016be59
+step 7800: fingerprint 3a223bc7
+step 8400: fingerprint 6338f3dd
+step 8731: wave 8 ended, lives 2, money 1020
+step 9000: fingerprint 2fcaeeff
+step 9600: fingerprint df90dc12
+step 9919: wave 9 ended, lives 0, money 1025
+result: lost, wave 9, lives 0, money 1025
+steps: 9919
+fingerprint: e9c2da6b
