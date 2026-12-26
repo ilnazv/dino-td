@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { startGame } from './helpers/game';
 
 test('a boss is announced, and its health is shown while it is on the map', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   // Run time forward instead of watching the wave, drawing only five times per game second.
   await page.clock.install();
   await page.addInitScript(() => {
@@ -15,7 +17,7 @@ test('a boss is announced, and its health is shown while it is on the map', asyn
     const body = source.replace(
       /export const levels\b[^;]*;/,
       `export const levels = [
-        { ...valleyLevel, waves: [[{ enemy: broodMother, count: 1, start: 0, interval: 0 }]] },
+        { ...valleyLevel, startingLives: 200, waves: [[{ enemy: broodMother, count: 1, start: 0, interval: 0 }]] },
       ];`,
     );
     expect(body).not.toBe(source);
@@ -37,8 +39,11 @@ test('a boss is announced, and its health is shown while it is on the map', asyn
   await expect(boss).toContainText('Brood Mother');
   await expect(health).toHaveAttribute('value', '100');
 
-  // Nothing stops her, so she gets through.
+  // Nothing stops her or the young from her eggs, so all get through.
   await page.clock.runFor(120_000);
+  await expect(page.locator('#result')).toContainText('You held the valley!');
   await expect(boss).toBeHidden();
-  await expect(page.locator('#lives')).toHaveText('10');
+  const lives = Number(await page.locator('#lives').textContent());
+  expect(lives).toBeLessThanOrEqual(200 - 10 - 30);
+  expect(errors).toEqual([]);
 });
