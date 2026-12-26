@@ -20,8 +20,9 @@ Tunes are in `src/data/tunes.ts`, and `src/audio/tune.ts` explains the signs. Wh
 - A tune that is played `once`, such as for winning, needs an empty bar at the end in which it rings out.
 - The tempo makes the most difference: 76 is calm, 116 drives, 126 bounces.
 
-For a choice, write three that differ in tempo, scale and lead instrument, not in details. Keep them out of commits
-until one is picked, because every tune in the file gets into the game.
+For a choice, write three that differ in tempo, scale and lead instrument, not in details. Write them on a
+branch `prototype/<topic>`, because every tune in the file gets into the game. Once one is picked, keep the others as
+"Variants" in `CLAUDE.md` says.
 
 ## 2. Check
 
