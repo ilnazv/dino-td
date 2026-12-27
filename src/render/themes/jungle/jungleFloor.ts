@@ -15,7 +15,7 @@ import {
 import { jungleLand, landColor, noMeadow } from './land';
 import { addStrokes, DRY, groundColor } from './paintedGround';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
-import { bankOf, waterColor } from './water';
+import { bankOf, soaked, waterColor } from './water';
 
 /** Tiles around the map with a painted floor. Trees hide nearly everything further out. */
 const MARGIN = 14;
@@ -41,6 +41,7 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[], meadow 
   };
   const road = dirtRoad(map);
   const bank = bankOf(map);
+  const { floods = 0 } = map.river ?? {};
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
     fill(painting, area, SPOTS_PER_TILE, (x, y) => {
@@ -52,7 +53,11 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[], meadow 
       const color = groundColor(road, x, y, wildness(out, x, y), share);
       const edge = bank(x, y);
       const far = edge < 0 ? FAR_RIVER : plain;
-      return blend(waterColor(color, edge, road, x, y), far, smooth(MARGIN - 4, MARGIN - 0.5, out));
+      return blend(
+        waterColor(soaked(color, edge, floods, x, y), edge, road, x, y),
+        far,
+        smooth(MARGIN - 4, MARGIN - 0.5, out),
+      );
     });
     addShade(painting, area, map, plants);
     addStrokes(painting, area, road, {

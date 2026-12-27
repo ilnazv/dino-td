@@ -68,7 +68,7 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
     const walkTo = (x: number, z: number, distance: number) => {
       const before = effects.model.children.length;
       dino.position.set(x, 0, z);
-      wader.update(dino, map, distance, 0.2, effects);
+      wader.update(dino, (spot) => tilesFromRiver(map, spot), distance, 0.2, effects);
       return effects.model.children.length - before;
     };
     const middle = map.river?.line[4] ?? { x: 0, y: 0 };

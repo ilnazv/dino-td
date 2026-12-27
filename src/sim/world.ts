@@ -2,6 +2,7 @@ import {
   ageShots,
   brewEnemies,
   burnEnemies,
+  dryTowers,
   fireTowers,
   isOnMap,
   moveSwarms,
@@ -9,10 +10,10 @@ import {
 } from './combat';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
+import { inWater, moveWater } from './flood';
 import { honkEnemies } from './honk';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, tileKey } from './path';
-import { inRiver } from './river';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
@@ -238,6 +239,8 @@ export interface World {
   obstacles: Obstacle[];
   /** Null while they are in the village. */
   crew: Crew | null;
+  /** Tiles that the river covers beyond its banks right now. */
+  flood: number;
 }
 
 export type Command =
@@ -284,6 +287,7 @@ export function createWorld(level: LevelDef, seed: number): World {
       wavesLeft: wavesToClear(def),
     })),
     crew: null,
+    flood: 0,
   };
 }
 
@@ -368,7 +372,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
-    !inRiver(world.level.map, tile) &&
+    !inWater(world, tile) &&
     !towerAt(world, tile)
   );
 }
@@ -432,6 +436,7 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
 export function stepWorld(world: World): readonly GameEvent[] {
   if (!isRunning(world)) return [];
   const events: GameEvent[] = [];
+  moveWater(world);
   if (world.breakLeft !== null) {
     world.breakLeft--;
     if (world.breakLeft === 0) startWave(world, 0, events);
@@ -614,7 +619,7 @@ function spawnDueEnemies(world: World): void {
 }
 
 function moveEnemies(world: World, events: GameEvent[]): void {
-  const slowing = world.towers.flatMap(({ def, tile }): Slowing[] => {
+  const slowing = dryTowers(world).flatMap(({ def, tile }): Slowing[] => {
     const { attack, range } = towerStats(world, { def });
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
   });
@@ -683,7 +688,7 @@ function strongestSlow(
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
-  if (inRiver(world.level.map, { x, y })) {
+  if (inWater(world, { x, y })) {
     enemy.tar = null;
     return 0;
   }

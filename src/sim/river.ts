@@ -2,8 +2,8 @@ import { lengthOf } from './path';
 import type { MapDef, Vec2 } from './types';
 
 /**
- * Whether a spot is in a map's river. Where the road goes through it is a ford, which washes off dinos what sticks to
- * them. No tower stands on a tile whose middle is in the water.
+ * Whether a spot is in a map's river while it stays within its banks. Where the road goes through it is a ford. No tower
+ * stands on a tile whose middle is in the water. In a game ask `inWater`, as the river can rise.
  */
 export function inRiver(map: MapDef, spot: Vec2): boolean {
   return tilesFromRiver(map, spot) < 0;

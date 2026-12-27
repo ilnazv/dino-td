@@ -7,7 +7,7 @@ import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { type Area, besideRoad, playableArea } from './jungleLayout';
 import { type Land, landColor, type Meadow, noMeadow, withSand } from './land';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
-import { type Bank, bankOf, waterColor } from './water';
+import { type Bank, bankOf, soaked, waterColor } from './water';
 
 const BOARD_SIDE = 0x76a452;
 const BOARD_HEIGHT = 0.4;
@@ -30,9 +30,12 @@ export function createPaintedGround(map: MapDef, meadow = noMeadow): Group {
   const bank = bankOf(map);
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
-    fill(painting, area, SPOTS_PER_TILE, (x, y) =>
-      waterColor(groundColor(road, x, y, 0, meadow(x, y)), bank(x, y), road, x, y),
-    );
+    const { floods = 0 } = map.river ?? {};
+    fill(painting, area, SPOTS_PER_TILE, (x, y) => {
+      const edge = bank(x, y);
+      const ground = groundColor(road, x, y, 0, meadow(x, y));
+      return waterColor(soaked(ground, edge, floods, x, y), edge, road, x, y);
+    });
     addStrokes(painting, area, road, {
       perTile: 150,
       width: 0.022,

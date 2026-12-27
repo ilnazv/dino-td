@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Quaternion } from 'three';
+import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
@@ -17,7 +18,7 @@ import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
-import { Wader, type Wading } from './wade';
+import { type FromWater, Wader, type Wading } from './wade';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
@@ -100,6 +101,8 @@ export class Herd {
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
   private readonly water: Pick<MapDef, 'river'>;
+  /** As it is in the latest frame. */
+  private fromWater: FromWater = () => Number.POSITIVE_INFINITY;
 
   /** `facing` is the camera's rotation, for the health bars. `looks` is the theme's choice. */
   constructor(
@@ -124,6 +127,7 @@ export class Herd {
    */
   update(world: WorldView, blend: number, seconds: number): void {
     const alive = new Set(world.enemies);
+    this.fromWater = (spot) => tilesFromWater(world, spot);
     for (const enemy of world.enemies) {
       const dino = this.dinos.get(enemy.id) ?? this.add(world, enemy);
       this.charge(dino, seconds);
@@ -310,7 +314,7 @@ export class Herd {
     body.walk(distance);
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
-    const wet = wader.update(body.model, water, distance, halfWidth * scale, this.effects);
+    const wet = wader.update(body.model, this.fromWater, distance, halfWidth * scale, this.effects);
     if (wet === dino.wet) return;
     dino.wet = wet;
     body.swim(wet);

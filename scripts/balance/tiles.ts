@@ -1,5 +1,7 @@
+import { tideOf } from '../../src/sim/flood';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
+import { tilesFromRiver } from '../../src/sim/river';
 import { shortcutOf } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
@@ -66,7 +68,7 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
       if (isCovered) score += values[i] ?? 0;
     });
-    if (score > 0) ranked.push({ tile, score });
+    if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) });
   };
   if (!world.level.towers.includes(tower)) {
     world.towers.forEach(({ def, tile }, i) => {
@@ -84,6 +86,13 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** The share of the waves in which the river does not cover a tile. */
+function dryShare({ level }: WorldView, tile: Vec2): number {
+  if (!level.tides) return 1;
+  const edge = tilesFromRiver(level.map, tile);
+  return level.tides.filter((_, i) => tideOf(level, i + 1) <= edge).length / level.tides.length;
 }
 
 export interface RankedObject {

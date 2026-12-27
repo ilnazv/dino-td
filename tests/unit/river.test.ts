@@ -4,11 +4,13 @@ import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import { findTarget } from '../../src/sim/combat';
+import { inWater, isFlooded } from '../../src/sim/flood';
 import { formsOf } from '../../src/sim/forms';
 import { tilesOf } from '../../src/sim/obstacles';
 import { pathLength, pointAt } from '../../src/sim/path';
 import { inRiver } from '../../src/sim/river';
 import { placeOf, shortcutOf } from '../../src/sim/shortcut';
+import { STEP_SECONDS } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
 import {
   applyCommand,
@@ -254,6 +256,7 @@ describe('the levels of the Great River', () => {
     'lily-pools': 1,
     'twin-fords': 2,
     'heron-bend': 1,
+    'high-water': 1,
   };
 
   it.each(riverLevels)(
@@ -345,4 +348,84 @@ describe('a Halszkaraptor', () => {
       expect(wet / all).toBeGreaterThan(0.8);
     },
   );
+});
+
+describe('a river that rises', () => {
+  /** Dry in the first wave, and two tiles beyond its banks in the second one. */
+  const [dryTile, bankTile] = [
+    { x: 2, y: 2 },
+    { x: 12, y: 2 },
+  ];
+  const level: LevelDef = {
+    ...valleyLevel,
+    map: { ...map, river: { line: map.river?.line ?? [], width: 2, floods: 2 } },
+    tides: [0, 1, 0],
+    approach: 0,
+    startingMoney: 5000,
+    waves: Array.from({ length: 3 }, () => [
+      { enemy: { ...triceratops, health: 5000 }, count: 1, start: 0, interval: 1 },
+    ]),
+  };
+  /** Plays until the second wave has begun and the river stands still. */
+  const flooded = (tower: TowerDef = spearThrower) => {
+    const world = createWorld({ ...level, towers: [tower] }, 1);
+    for (const tile of [dryTile, bankTile])
+      applyCommand(world, { type: 'buildTower', tower: tower.id, tile });
+    applyCommand(world, { type: 'startWave' });
+    for (let i = 0; i < 200; i++) stepWorld(world);
+    expect(world.flood).toBe(0);
+    applyCommand(world, { type: 'startWave' });
+    const heights: number[] = [];
+    while (world.flood < 2) {
+      stepWorld(world);
+      heights.push(world.flood);
+    }
+    return { world, heights };
+  };
+
+  it('spreads slowly over its banks, and not over other ground', () => {
+    const { world, heights } = flooded();
+    expect(heights.length * STEP_SECONDS).toBeGreaterThan(4);
+    expect(inWater(world, bankTile)).toBe(true);
+    expect(inWater(world, dryTile)).toBe(false);
+  });
+
+  it('stops towers that stand in it, and lets no other be built there', () => {
+    const { world } = flooded();
+    const [dryOne, wetOne] = world.towers;
+    if (!dryOne || !wetOne) throw new Error('Two towers were built');
+    expect(isFlooded(world, dryOne)).toBe(false);
+    expect(isFlooded(world, wetOne)).toBe(true);
+    expect(canBuild(world, spearThrower.id, { x: 8, y: 4 })).toBe(false);
+    for (const enemy of world.enemies) enemy.distance = bankTile.x;
+    expect(findTarget(world, wetOne)).toBeNull();
+    const shots = world.nextShotId;
+    for (let i = 0; i < 60; i++) stepWorld(world);
+    expect(world.nextShotId).toBe(shots);
+  });
+
+  it('keeps tar in it from slowing dinos', () => {
+    const { world } = flooded(tarSprayer);
+    const [, wetOne] = world.towers;
+    for (const enemy of world.enemies) enemy.distance = 13.5;
+    expect(wetOne && isFlooded(world, wetOne)).toBe(true);
+    stepWorld(world);
+    expect(world.enemies.map(({ slowPercent }) => slowPercent)).toEqual([0, 0]);
+  });
+
+  it('falls again during the break before a calm wave, and its towers go on', () => {
+    const { world } = flooded();
+    for (const enemy of world.enemies) enemy.distance = world.pathLength;
+    stepWorld(world);
+    expect(world.breakLeft).not.toBeNull();
+    while (world.breakLeft !== null) stepWorld(world);
+    expect(world.flood).toBe(0);
+    const [, wetOne] = world.towers;
+    expect(wetOne && isFlooded(world, wetOne)).toBe(false);
+  });
+
+  it('does not rise on a level without tides', () => {
+    const world = start([], level.map);
+    follow(world, () => expect(world.flood).toBe(0));
+  });
 });

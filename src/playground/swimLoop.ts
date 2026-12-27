@@ -2,18 +2,12 @@ import { CircleGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { DinoModel } from '../render/dino';
 import { Effects } from '../render/effects';
 import { Wader, type Wading } from '../render/wade';
-import type { EnemyDef } from '../sim/types';
+import type { EnemyDef, Vec2 } from '../sim/types';
 import type { Figure } from './modelView';
 
 /** Tiles from the middle to where it starts and ends, and to the banks. */
 const [REACH, BANK] = [2, 0.9];
-const river = {
-  line: [
-    { x: 0, y: -9 },
-    { x: 0, y: 9 },
-  ],
-  width: 2 * BANK,
-};
+const fromWater = ({ x }: Vec2) => Math.abs(x) - BANK;
 
 /** A dino that walks into a pool and swims through it, on the water or under it, again and again. */
 export function createSwimLoop({ id, speed }: EnemyDef, look: string, does: Wading): Figure {
@@ -37,7 +31,7 @@ export function createSwimLoop({ id, speed }: EnemyDef, look: string, does: Wadi
     dino.model.position.set((walked % (2 * REACH)) - REACH, 0, 0);
     dino.model.rotation.set(0, 0, 0);
     dino.walk(walked);
-    dino.swim(wader.update(dino.model, { river }, walked, halfWidth * scale, effects));
+    dino.swim(wader.update(dino.model, fromWater, walked, halfWidth * scale, effects));
     effects.update(time - last);
     last = time;
   };

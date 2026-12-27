@@ -131,3 +131,8 @@
 .tower-card .worse {
   color: #ff9d8c;
 }
+
+/* What a tower in the water says. */
+p.wet {
+  color: #7fd6e2;
+}

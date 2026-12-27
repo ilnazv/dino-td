@@ -290,6 +290,45 @@ const heronBend: MapDef = {
   ],
 };
 
+/** The best spots are on both sides of the ford, and the river covers them when it is high. */
+const highWater: MapDef = {
+  id: 'high-water',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 8 },
+    { x: 4, y: 8 },
+    { x: 4, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  river: {
+    line: [
+      { x: 14, y: -34 },
+      { x: 11, y: -10 },
+      { x: 9.4, y: -1 },
+      { x: 8.6, y: 3 },
+      { x: 8.4, y: 6 },
+      { x: 9, y: 10 },
+      { x: 9.6, y: 17 },
+      { x: 13, y: 40 },
+    ],
+    width: 1.8,
+    floods: 1.8,
+  },
+  obstacles: [
+    at(boulder, 6, 5),
+    at(log, 10, 8),
+    at(rocks, 15, 3),
+    at(bush, 2, 6),
+    at(stump, 5, 0),
+    at(plant, 0, 1),
+    at(skeleton, 14, 0),
+    at(stones, 6, 9),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
@@ -431,6 +470,27 @@ const heronBendLevel: LevelDef = {
   ],
 };
 
+/** The river rises in some waves, and falls again. Not balanced yet. */
+const highWaterLevel: LevelDef = {
+  ...heronBendLevel,
+  id: 'high-water',
+  name: 'High Water',
+  map: highWater,
+  tides: [0, 0, 0.5, 0, 1, 0.5, 1, 0, 1, 1],
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [divers(2, 0, 4)],
+    [shields(1), swimmers(8, 3, 0.5)],
+    [tanks(1), divers(2, 2, 3)],
+    [mixed(3, 8), swimmers(12, 4, 0.5)].flat(),
+    [mixed(4, 7), divers(4, 1, 6)].flat(),
+    [mixed(5, 6.5), divers(4, 1, 6), swimmers(20, 10, 0.4)].flat(),
+    [mixed(7, 6), divers(7, 1, 5)].flat(),
+    [mixed(10, 5), divers(9, 1, 5), swimmers(24, 10, 0.35)].flat(),
+    [mixed(16, 4), divers(14, 1, 4), swimmers(30, 15, 0.35)].flat(),
+  ],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
@@ -438,6 +498,7 @@ export const riverLevels: readonly LevelDef[] = [
   lilyPoolsLevel,
   twinFordsLevel,
   heronBendLevel,
+  highWaterLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */

@@ -5,6 +5,8 @@ import type { DirtRoad } from './dirtRoad';
 import { blend, type Rgb } from './painting';
 
 const SAND: Rgb = [226, 205, 150];
+const MUD: Rgb = [128, 112, 74];
+const WRACK: Rgb = [92, 74, 46];
 const FOAM: Rgb = [232, 247, 240];
 const SHALLOW: Rgb = [84, 186, 196];
 const DEEP: Rgb = [38, 134, 160];
@@ -25,6 +27,15 @@ export function bankOf(map: Pick<MapDef, 'river'>): Bank {
     const edge = tilesFromRiver(map, { x, y });
     return edge > 1 ? edge : edge + (patches(x * 1.7, y * 1.7, 51) - 0.5) * UNEVEN;
   };
+}
+
+/** The colour of ground that the river floods now and then: darker, with what the highest water left behind along its edge. */
+export function soaked(ground: Rgb, edge: number, floods: number, x: number, y: number): Rgb {
+  if (edge < 0 || edge > floods + 0.1) return ground;
+  const wet = 0.3 + 0.35 * patches(x * 1.5, y * 1.5, 55);
+  const mud = blend(ground, MUD, wet * smooth(floods, floods - 0.25, edge));
+  const washedUp = smooth(0.12, 0.03, Math.abs(edge - floods + 0.05)) * noise(x * 6, y * 6, 56);
+  return blend(mud, WRACK, 0.75 * washedUp);
 }
 
 /** The colour of a spot this far from the water, with sand and water over the colour of the ground. */

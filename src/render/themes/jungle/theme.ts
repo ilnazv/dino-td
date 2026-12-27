@@ -5,6 +5,7 @@ import type { DinoChoice, Theme } from '../look';
 import { plainTheme } from '../plain';
 import { Crew } from './clearing/crew';
 import { dirtRoad } from './dirtRoad';
+import { Flood } from './flood';
 import { createJungle, floorColor } from './jungle';
 import {
   allMeadow,
@@ -53,10 +54,15 @@ const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow, dinos: DinoCho
       ground.add(createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), meadowOf(map)));
     const ripples = map.river && new Ripples(map.river);
     if (ripples) ground.add(ripples.model);
+    const flood = map.river?.floods ? new Flood(map, map.river.floods) : null;
+    if (flood) ground.add(flood.model);
     return {
       model: ground,
       cover: (tiles) => details.cover(tiles),
-      update: (seconds) => ripples?.update(seconds),
+      update: (seconds, height) => {
+        ripples?.update(seconds);
+        flood?.rise(height);
+      },
     };
   },
   createObstacle: (def, left) =>
