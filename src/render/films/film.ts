@@ -11,11 +11,14 @@ import { Thrown } from './thrown';
 export class Film {
   readonly seconds: number;
   private readonly cast: Cast;
+  private readonly ride: Ride;
   private readonly shots: readonly Shot[];
 
   constructor(private readonly set: FilmSet) {
     this.cast = new Cast(set.road);
-    this.shots = [Ride, Thrown, Run, Stand, Rise].map((Kind) => new Kind(set, this.cast));
+    this.ride = new Ride(set, this.cast);
+    const others = [Thrown, Run, Stand, Rise].map((Kind) => new Kind(set, this.cast));
+    this.shots = [this.ride, ...others];
     this.seconds = this.shots.reduce((sum, shot) => sum + shot.seconds, 0);
   }
 
@@ -26,6 +29,13 @@ export class Film {
       sum += seconds;
       return sum - seconds;
     });
+  }
+
+  /** Shows its first picture, in which people move, after waiting some seconds for its start. */
+  wait(seconds: number): void {
+    this.cast.hide();
+    this.set.veil(0, 0);
+    this.ride.wait(seconds);
   }
 
   /** Shows the film as it is after some seconds. Returns whether the people in the village stand still. */

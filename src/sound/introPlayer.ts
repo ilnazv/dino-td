@@ -14,21 +14,26 @@ interface Playing {
   readonly start: number;
 }
 
-/** Lets the intro be heard. The player may allow sound in the middle of it, or never. */
+/** Lets the intro be heard. It may be ready or allowed only in the middle of it, or never. */
 export class IntroPlayer {
   private buffers: Readonly<Record<Channel, AudioBuffer>> | null = null;
   private playing: Playing | null = null;
 
-  /** Works out the sound, which takes a moment. */
+  /** Resolves once the sound is worked out, which takes a moment. */
+  readonly ready: Promise<void>;
+
   constructor(
     tunes: IntroTunes,
     private readonly output: Output,
   ) {
     const worker = new Worker(new URL('./introWorker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }: MessageEvent<IntroSound>) => {
-      this.buffers = { music: createBuffer(data.music), effects: createBuffer(data.effects) };
-      worker.terminate();
-    };
+    this.ready = new Promise((resolve) => {
+      worker.onmessage = ({ data }: MessageEvent<IntroSound>) => {
+        this.buffers = { music: createBuffer(data.music), effects: createBuffer(data.effects) };
+        worker.terminate();
+        resolve();
+      };
+    });
     worker.postMessage(tunes);
   }
 

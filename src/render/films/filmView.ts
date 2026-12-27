@@ -15,6 +15,7 @@ export class FilmView {
   private readonly film: Film;
   private readonly resizing = new ResizeObserver(() => this.fit());
   private seconds = 0;
+  private waited = 0;
 
   /** Building it takes a moment, in which the page stands still. */
   constructor(
@@ -47,6 +48,14 @@ export class FilmView {
   /** What the film says right now. */
   get line(): Line | null {
     return lineAt(this.seconds);
+  }
+
+  /** Lets some time pass before the film starts, on its first picture. */
+  wait(seconds: number): void {
+    this.waited += seconds;
+    this.film.wait(this.waited);
+    this.set.village.update(seconds, Number.POSITIVE_INFINITY);
+    this.renderer.render(this.set.scene, this.set.camera);
   }
 
   /** Lets some time pass and draws the next picture. */

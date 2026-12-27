@@ -62,6 +62,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   its last wave. Parasaurolophus come from Serpent on, where they hurry all the others.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
+- A tower is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name.
@@ -319,9 +320,10 @@ better.
 - The browser remembers which levels are won. A game that is being played is not saved.
 - Players who come back with won levels after a big update are asked once whether to start over. Then all levels but
   the first are locked again and the intro plays, where it would for a new visitor. Escape keeps the progress.
-- A new visitor sees the intro before the map: a film of 24 seconds, live from the game. Skip or Escape ends it, Play at its end starts
-  the first level, and a button on the map plays it again. It does not start by itself with less motion chosen, without a graphics card or once
-  a level is won, and it ends by itself where it runs too slowly.
+- A new visitor first sees the opening picture of the intro, with Play and Level map. Play starts the intro, a film of 24 seconds, live from
+  the game, which then turns into the first level. Skip or Escape goes there at once. A button on the map plays it again and comes
+  back to the map. Without a graphics card, with less motion chosen or once a level is won, the page opens on the map. The film ends by itself where
+  it runs too slowly.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
@@ -330,8 +332,8 @@ better.
 
 - Music plays from the first click or key on: a slow, misty tune on the map of levels, and a driving one with a kalimba
   and a log drum in every level. The instruments fit the stone age: kalimba, log drum, bone flute, horn and rattle.
-- The intro starts silently, as browsers ask for, and the first click or key lets it be heard from there on. It has a tune and footsteps
-  for the ride, silence when everything stands still, drums from the run to the first hit, and a melody that rises with the camera.
+- The intro is heard from its first moment, as Play allows sound. It has a tune and footsteps for the ride, silence when everything stands
+  still, drums from the run to the first hit, and a melody that rises with the camera.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
