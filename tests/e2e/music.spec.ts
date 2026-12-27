@@ -65,6 +65,10 @@ test('the player can mute the sound and set two volumes, also for the next visit
 });
 
 test('building, upgrading, selling and fighting make sounds', async ({ page }) => {
+  // This unlocks the Hunting pair.
+  await page.addInitScript(() =>
+    localStorage.setItem('dino-td.finished-levels', JSON.stringify(['waterhole'])),
+  );
   await listen(page);
   await startGame(page);
   const played = () => page.evaluate(() => window.effects.splice(0).map((s) => s.toFixed(2)));

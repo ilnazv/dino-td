@@ -97,6 +97,7 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'switchback',
     'stampede',
     'waterhole',
+    'narrows',
     'crossing',
     'spiral',
   );
