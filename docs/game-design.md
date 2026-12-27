@@ -307,7 +307,7 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 | Horseshoe  | 8.6              | Stone rain: 11.1           | None is unlocked    |
 | Switchback | 9.2              | Deep tar: 12.0             | Stone rain: 7.8     |
 | Stampede   | 6.4              | Harpoons: 8.1              | Deep tar: 6.5       |
-| Waterhole  | 7.0              | Poison frogs: 9.0          | Deep tar: 8.3       |
+| Waterhole  | 7.0              | Poison frogs: 9.4          | Deep tar: 8.2       |
 | Narrows    | 4.8              | Hunting party: 6.1         | Stone rain: 5.4     |
 | Loop       | 4.3              | Lava: 7.7                  | Deep tar: 6.9       |
 | Serpent    | 4.9              | Hornets: 7.7               | Hunting party: 6.8  |

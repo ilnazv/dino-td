@@ -171,7 +171,7 @@ const waterholeWaves: readonly WaveDef[] = [
   [brawlers(9, 0, 1.3), line(3, 4, 1.2)],
   [brawlers(18, 0, 0.95), line(5, 3, 2.4)],
   [brawlers(48, 0, 0.5), line(16, 3, 1.4)],
-  [brawlers(110, 0, 0.4), line(36, 2, 1.3)],
+  [brawlers(110, 0, 0.5), line(36, 2, 1.3)],
   [brawlers(245, 0, 0.35), line(66, 1, 1.4)],
 ];
 
