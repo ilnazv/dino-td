@@ -348,14 +348,6 @@ button:enabled:active {
   border: 0;
 }
 
-#obstacle-panel:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin: 8px 0;
-}
-
 .tower-card {
   max-width: 280px;
   font-size: 14px;
@@ -377,10 +369,6 @@ button:enabled:active {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-#obstacle-name {
-  font-weight: 600;
 }
 
 #result {

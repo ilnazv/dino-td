@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="/src/ui/themes.css" />
     <link rel="stylesheet" href="/src/ui/hud.css" />
     <link rel="stylesheet" href="/src/ui/waveButton.css" />
+    <link rel="stylesheet" href="/src/ui/medallion.css" />
     <link rel="stylesheet" href="/src/ui/towerPanel.css" />
+    <link rel="stylesheet" href="/src/ui/obstaclePanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
     <link rel="stylesheet" href="/src/ui/caption.css" />
     <link rel="stylesheet" href="/src/ui/intro.css" />
@@ -58,11 +60,6 @@
             <div class="divided"><button type="button" id="pause"></button></div>
             <fieldset id="speeds" aria-label="Game speed"></fieldset>
           </div>
-          <div class="panel" id="obstacle-panel" hidden>
-            <output id="obstacle-name"></output>
-            <span id="obstacle-work"></span>
-            <button type="button" id="crew"></button>
-          </div>
         </div>
         <div class="panel" id="boss" hidden>
           <span id="boss-name"></span>
@@ -103,6 +100,14 @@
       <div id="tower-bar">
         <div class="panel tower-card" id="offered-tower" role="tooltip" hidden></div>
         <div class="panel" id="towers"></div>
+      </div>
+      <!-- Stands around the selected object on the map. -->
+      <div id="obstacle-panel" hidden>
+        <button type="button" class="medallion" id="crew"><span class="tag" id="crew-action"></span></button>
+        <div id="obstacle-sign">
+          <output id="obstacle-name"></output>
+          <span id="obstacle-work"></span>
+        </div>
       </div>
       <!-- Stands around the selected tower on the map, while the bar above is hidden. -->
       <div id="tower-panel" hidden>

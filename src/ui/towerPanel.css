@@ -47,40 +47,9 @@
   stroke-width: 5px;
 }
 
-/* Round pieces of wood, like the button that starts a wave. */
-#branches button {
-  position: absolute;
-  box-sizing: border-box;
-  width: 66px;
-  min-width: 0;
-  height: 66px;
-  padding: 0;
-  border: 6px solid var(--button-edge);
-  border-radius: 50%;
-  background: var(--button-face) padding-box;
-  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
-  translate: -50% -50%;
-}
-
 #branches .later {
   width: 54px;
   height: 54px;
-}
-
-#branches button:hover {
-  z-index: 1;
-}
-
-#branches button:active {
-  scale: 0.95;
-}
-
-#hud #branches button[aria-pressed="true"] {
-  border-color: #ffd84a;
-  outline: none;
-  box-shadow:
-    0 4px 8px rgb(0 0 0 / 45%),
-    0 0 14px 4px rgb(255 216 74 / 70%);
 }
 
 #branches .picture {
@@ -92,44 +61,22 @@
   opacity: 0.75;
 }
 
-#branches .price {
-  position: absolute;
-  bottom: -15px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: var(--button-edge);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  white-space: nowrap;
-  translate: -50%;
-}
-
 #sell .icon {
   width: 16px;
   height: 16px;
 }
 
-#branches .price .icon {
-  width: 13px;
-  height: 13px;
-}
-
-#branches .poor .price {
+#branches .poor .tag {
   color: #ff9d8c;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .price {
+#branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag {
   background: #ffd84a;
   color: #3a281c;
   text-shadow: none;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .price .icon {
+#branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag .icon {
   fill: currentColor;
 }
 
@@ -215,10 +162,6 @@
     animation: vine-grows 0.22s ease-out;
   }
 
-  #branches button {
-    animation: bud-opens 0.2s 0.06s ease-out backwards;
-  }
-
   #branches .later {
     animation-delay: 0.14s;
   }
@@ -227,12 +170,6 @@
 @keyframes vine-grows {
   from {
     stroke-dashoffset: 1;
-  }
-}
-
-@keyframes bud-opens {
-  from {
-    scale: 0;
   }
 }
 

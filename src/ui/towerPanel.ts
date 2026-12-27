@@ -229,9 +229,10 @@ export class TowerPanel {
     const { cost } = towerStats(world, { def });
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'medallion';
     button.classList.toggle('later', step > 0);
     const price = document.createElement('span');
-    price.className = 'price';
+    price.className = 'tag';
     button.append(createPicture(this.pictures.towers.get(def.id), def.name), price);
     const lock = lockFor(world, def);
     if (lock) {

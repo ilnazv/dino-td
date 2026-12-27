@@ -1,0 +1,70 @@
+/* A round piece of wood on the map, like the button that starts a wave, with a tag on its lower edge. */
+#hud .medallion {
+  position: absolute;
+  box-sizing: border-box;
+  width: 66px;
+  min-width: 0;
+  height: 66px;
+  padding: 0;
+  border: 6px solid var(--button-edge);
+  border-radius: 50%;
+  background: var(--button-face) padding-box;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  translate: -50% -50%;
+}
+
+#hud .medallion:hover {
+  z-index: 1;
+}
+
+#hud .medallion:active {
+  scale: 0.95;
+}
+
+#hud .medallion:is([aria-pressed="true"], .busy) {
+  border-color: #ffd84a;
+  outline: none;
+  box-shadow:
+    0 4px 8px rgb(0 0 0 / 45%),
+    0 0 14px 4px rgb(255 216 74 / 70%);
+}
+
+.medallion .tag .icon {
+  width: 13px;
+  height: 13px;
+}
+
+#hud .medallion > .icon {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto;
+}
+
+.medallion .tag {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--button-edge);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  translate: -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #hud .medallion {
+    animation: bud-opens 0.2s 0.06s ease-out backwards;
+  }
+}
+
+@keyframes bud-opens {
+  from {
+    scale: 0;
+  }
+}
