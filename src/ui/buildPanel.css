@@ -13,6 +13,44 @@
   border: 0;
 }
 
+/* A tip on the rim that points at the tile. */
+#towers .medallion::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 15px;
+  margin: -7.5px 0 0 -17px;
+  background: var(--button-edge);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  transform: rotate(var(--tip)) translateY(-34.5px);
+}
+
+#towers .lit::before {
+  background: #ffd84a;
+}
+
+#towers .above .tag {
+  top: -15px;
+  bottom: auto;
+}
+
+#towers .lit:not(.poor) .tag {
+  background: #ffd84a;
+  color: #3a281c;
+  text-shadow: none;
+}
+
+#towers .lit:not(.poor) .tag .icon {
+  fill: currentColor;
+}
+
+#towers .above kbd {
+  top: auto;
+  bottom: -5px;
+}
+
 #tile-sign {
   position: absolute;
   padding: 3px 10px;

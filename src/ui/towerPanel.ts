@@ -5,7 +5,7 @@ import { lockOf } from '../sim/unlocks';
 import { salePrice } from '../sim/world';
 import type { TowerView, WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
-import { angleOf, type Fan, layFan, placeBeside, placeInFan } from './fan';
+import { angleOf, type Fan, layFan, placeAt, placeBeside } from './fan';
 import { createIcon, createPicture, type Pictures } from './icons';
 import type { Place } from './place';
 import { TowerCard } from './towerCard';
@@ -137,7 +137,7 @@ export class TowerPanel {
     this.layout = layout;
     const side = down ? 1 : -1;
     for (const { button, branch, step } of this.nodes)
-      placeInFan(button, branch, count, inner + step * STEP, down);
+      placeAt(button, angleOf(branch, count), inner + step * STEP, down);
     this.sign.style.top = `${-signAt(inner) * side}px`;
     this.drawVines(
       this.nodes

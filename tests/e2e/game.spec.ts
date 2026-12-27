@@ -154,8 +154,18 @@ test('a click on free grass offers the towers around it, and another click build
     const box = await tower.boundingBox();
     if (!box) throw new Error('Not on the page');
     const [x, y] = [box.x + box.width / 2 - GRASS.x, box.y + box.height / 2 - GRASS.y];
-    expect(Math.hypot(x, y)).toBeLessThan(150);
+    expect(Math.hypot(x, y)).toBeLessThan(90);
   }
+  // One is above the tile and the others are on both sides below it.
+  const boxOf = async (index: number) => {
+    const box = await towers.nth(index).boundingBox();
+    if (!box) throw new Error('Not on the page');
+    return box;
+  };
+  const [left, top, right] = [await boxOf(0), await boxOf(1), await boxOf(2)];
+  expect(top.y).toBeLessThan(left.y - 50);
+  expect(right.y).toBeCloseTo(left.y);
+  expect(right.x).toBeGreaterThan(left.x + 80);
 
   // Pointing at one describes it and shows its range on the map.
   const picture = () =>

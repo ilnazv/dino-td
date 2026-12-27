@@ -51,15 +51,40 @@ export function angleOf(index: number, count: number): number {
   return (index - (count - 1) / 2) * SPREAD;
 }
 
-/** Puts a medallion in its place in the fan, `distance` pixels from the middle. */
-export function placeInFan(
+/** Least distance between a tile and the medallions around it, and between two of those, in pixels. */
+const RING_RADIUS = 64;
+const RING_STEP = 86;
+
+/** Lays out `count` medallions close around a tile, which `tile` is the width of, with the middle one above it. */
+export function layRing(middle: Place, tile: number, count: number): Fan {
+  const apart = count > 1 ? RING_STEP / 2 / Math.sin(Math.PI / count) : 0;
+  const inner = Math.max(RING_RADIUS, tile * 0.75, apart);
+  const reach = inner + ROOM;
+  // The outermost ones are on the other side of the tile.
+  const back = Math.max(0, -Math.cos(ringAngleOf(count - 1, count))) * inner + ROOM;
+  const top = barBottom();
+  const bottom = window.innerHeight;
+  const { clientX, clientY } = middle;
+  // Turned around where there is no room above.
+  const down = clientY - reach < top && clientY + reach < bottom;
+  const [above, below] = down ? [back, reach] : [reach, back];
+  const x = clamp(clientX, reach, window.innerWidth - reach);
+  const y = clamp(clientY, top + above, bottom - below);
+  return { x, y, inner, down, reach, top: y - above };
+}
+
+/** The direction of a medallion from the tile, when all of them stand evenly around it. */
+export function ringAngleOf(index: number, count: number): number {
+  return ((index - (count - 1) / 2) * 2 * Math.PI) / count;
+}
+
+/** Puts a medallion in its place, `distance` pixels from the middle and `angle` radians to the right of straight up. */
+export function placeAt(
   { style }: HTMLElement,
-  index: number,
-  count: number,
+  angle: number,
   distance: number,
   down: boolean,
 ): void {
-  const angle = angleOf(index, count);
   style.left = `${Math.sin(angle) * distance}px`;
   style.top = `${Math.cos(angle) * distance * (down ? 1 : -1)}px`;
 }

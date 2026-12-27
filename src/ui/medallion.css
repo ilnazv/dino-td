@@ -21,7 +21,7 @@
   scale: 0.95;
 }
 
-#hud .medallion:is([aria-pressed="true"], .busy) {
+#hud .medallion:is([aria-pressed="true"], .lit) {
   border-color: #ffd84a;
   outline: none;
   box-shadow:

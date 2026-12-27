@@ -59,7 +59,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   its last wave. Parasaurolophus come from Serpent on, where they hurry all the others.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. Clicking such a tile shows the towers
-  around it, as wooden medallions with their prices. Pointing at one describes it and shows its range on the map, and a
+  close around it, as wooden medallions with their prices that point at the tile. Pointing at one describes it and shows its range on the map, and a
   click builds it.
 - A number key builds on the selected tile. Without one, it picks a tower that the next click builds, and a sign at the mouse
   says so. It is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked. The

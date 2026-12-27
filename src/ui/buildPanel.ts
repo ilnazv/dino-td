@@ -3,13 +3,10 @@ import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isFree, isOver } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setText } from './dom';
-import { type Fan, layFan, placeBeside, placeInFan } from './fan';
+import { type Fan, layRing, placeAt, placeBeside, ringAngleOf } from './fan';
 import { createIcon, createPicture, type Pictures } from './icons';
 import type { Place } from './place';
 import { TowerCard } from './towerCard';
-
-/** Room that the tile takes on the side without towers, and the room between it and the sign below, in pixels. */
-const TILE_ROOM = 40;
 
 export interface BuildPanelHandlers {
   /** Builds the tower with this place in the level's list on the selected tile. */
@@ -23,7 +20,7 @@ interface Offer {
 }
 
 /**
- * The towers that can be built on the selected tile, as medallions around it on the map. Pointing at one describes it,
+ * The towers that can be built on the selected tile, as medallions around it on the map that point at it. Looking at one describes it,
  * and a click builds it. A sign at the tile under the mouse says what a click there builds, once a key picked a tower.
  */
 export class BuildPanel {
@@ -88,16 +85,22 @@ export class BuildPanel {
     const middle = pageAt(tile);
     const width = pageAt({ x: tile.x + 1, y: tile.y - 1 }).clientX - middle.clientX;
     const count = this.offers.length;
-    const fan = layFan(middle, width, { count, back: () => TILE_ROOM });
+    const fan = layRing(middle, width, count);
     this.root.style.left = `${fan.x}px`;
     this.root.style.top = `${fan.y}px`;
-    for (const [index, { button }] of this.offers.entries())
-      placeInFan(button, index, count, fan.inner, fan.down);
+    for (const [index, { button }] of this.offers.entries()) {
+      const angle = ringAngleOf(index, count);
+      placeAt(button, angle, fan.inner, fan.down);
+      button.style.setProperty('--tip', `${fan.down ? -angle : angle + Math.PI}rad`);
+      // Its price would hide the tip.
+      button.classList.toggle('above', !fan.down && Math.abs(angle) < Math.PI / 4);
+    }
     return fan;
   }
 
   private describe(world: WorldView, fan: Fan): void {
     const { shown } = this;
+    for (const { def, button } of this.offers) button.classList.toggle('lit', def === shown);
     if (this.details.hidden === Boolean(shown)) this.details.hidden = !shown;
     if (!shown) return;
     this.card.show(world, { def: shown });
