@@ -41,6 +41,12 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
   import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
     ? (await import('./render2d/view')).FlatView
     : GameView;
+/** A level that players cannot reach yet, which developers can ask for. The built game leaves it out. */
+const trial = import.meta.env.DEV
+  ? (await import('./data/river')).riverLevels.find(
+      ({ id }) => id === new URLSearchParams(location.search).get('level'),
+    )
+  : undefined;
 const progress = new Progress(() => localStorage);
 const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
@@ -87,7 +93,10 @@ function letGo(): void {
 
 /** The level with the branches of upgrades locked that the player has not won yet. */
 const withPlayersLocks = (level: LevelDef) =>
-  withLocks(levels, level, (one) => progress.isUnlocked(levels, one));
+  // Those who come to another world have won every level of this one.
+  levels.includes(level)
+    ? withLocks(levels, level, (one) => progress.isUnlocked(levels, one))
+    : level;
 
 /** Leaves the map of levels or the intro for a new game. Building the level takes a moment, which a cover hides. */
 async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
@@ -354,7 +363,8 @@ const newStart = new NewStart({
   },
   onKeep: () => progress.keep(),
 });
-if (progress.shouldOfferNewStart()) {
+if (trial) play(trial);
+else if (progress.shouldOfferNewStart()) {
   openMenu();
   newStart.ask();
 } else if (canGreet() && progress.shouldGreet()) openIntro(true);

@@ -1,5 +1,6 @@
 import type { GameEvent } from './events';
 import { lengthOf, pointAt } from './path';
+import { inRiver } from './river';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
@@ -275,7 +276,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
   return harm * (1 + (brew?.harmPercent ?? 0) / 100);
 }
 
-/** Weakens every enemy in range of a tower with brew, for this step. */
+/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
 export function brewEnemies(world: World): void {
   const brewing = world.towers.flatMap(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def });
@@ -285,6 +286,7 @@ export function brewEnemies(world: World): void {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    if (inRiver(world.level.map, { x, y })) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
@@ -340,11 +342,15 @@ function givePoison(enemy: Enemy, poison: Poison, tower: Source): void {
   enemy.poison = { poison, tower, stepsLeft: toSteps(poison.seconds) };
 }
 
-/** Lets poison harm every enemy that has some. */
+/** Lets poison harm every enemy that has some, unless water washes it off. */
 export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
+    if (inRiver(world.level.map, pointAt(world.level.map.path, enemy.distance))) {
+      enemy.poison = null;
+      continue;
+    }
     active.stepsLeft--;
     suffer(world, enemy, active.poison.harmPerSecond, active.tower, events);
     if (enemy.health > 0 && active.stepsLeft === 0) enemy.poison = null;

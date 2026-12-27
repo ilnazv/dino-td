@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { triceratops } from '../../src/data/enemies';
+import { levels, valleyLevel } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
+import { spearThrower, tarSprayer } from '../../src/data/towers';
+import { formsOf } from '../../src/sim/forms';
+import { tilesOf } from '../../src/sim/obstacles';
+import { pathLength, pointAt } from '../../src/sim/path';
+import { inRiver } from '../../src/sim/river';
+import type { LevelDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
+import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+
+/** A straight road, with a river across it that is wet from 9 to 11. */
+const map: MapDef = {
+  id: 'ford',
+  width: 21,
+  height: 7,
+  path: [
+    { x: 0, y: 3 },
+    { x: 20, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: 10, y: -5 },
+      { x: 10, y: 12 },
+    ],
+    width: 2,
+  },
+};
+const { river: _, ...dry } = map;
+
+const upgrade = (from: TowerDef, id: string): TowerDef => {
+  const found = formsOf(from).find((form) => form.id === id);
+  if (!found) throw new Error(`No upgrade ${id}`);
+  return found;
+};
+const tarPool = upgrade(tarSprayer, 'tarPool');
+const witchDoctor = upgrade(tarSprayer, 'witchDoctor');
+const poisonSpears = upgrade(spearThrower, 'poisonSpears');
+
+/** Sends one dino down the road, past these towers. */
+function start(builds: readonly (readonly [TowerDef, Vec2])[], on: MapDef = map): World {
+  const level: LevelDef = {
+    ...valleyLevel,
+    map: on,
+    approach: 0,
+    startingMoney: 5000,
+    towers: builds.length > 0 ? builds.map(([def]) => def) : [spearThrower],
+    waves: [[{ enemy: { ...triceratops, health: 5000 }, count: 1, start: 0, interval: 1 }]],
+  };
+  const world = createWorld(level, 1);
+  for (const [def, tile] of builds)
+    applyCommand(world, { type: 'buildTower', tower: def.id, tile });
+  expect(world.towers).toHaveLength(builds.length);
+  applyCommand(world, { type: 'startWave' });
+  return world;
+}
+
+/** Calls this after each step with the dino, until it is through. */
+function follow(world: World, look: (dino: World['enemies'][number], x: number) => void): void {
+  while (world.status === 'wave') {
+    stepWorld(world);
+    const [dino] = world.enemies;
+    if (dino) look(dino, pointAt(world.level.map.path, dino.distance).x);
+  }
+}
+/** Not the first bit, as the water works from the step after the one in which a dino walks into it. */
+const isWet = (x: number) => x > 9.1 && x < 11;
+const nextToFord = { x: 12, y: 2 };
+
+describe('a river', () => {
+  it('keeps towers off the tiles whose middle is in the water', () => {
+    const world = start([]);
+    const free = (x: number) => canBuild(world, spearThrower.id, { x, y: 1 });
+    expect([8, 9, 10, 11, 12].map(free)).toEqual([true, true, false, true, true]);
+  });
+
+  it('washes off tar that sticks, and nothing slows a dino in it', () => {
+    let [before, wet, after] = [0, 0, 0];
+    // Just before the ford and just behind it, so that both reach into the water.
+    const world = start([
+      [tarPool, { x: 8, y: 2 }],
+      [tarSprayer, nextToFord],
+    ]);
+    follow(world, (dino, x) => {
+      if (isWet(x)) {
+        wet++;
+        expect(dino.slowPercent).toBe(0);
+        expect(dino.tar).toBeNull();
+      } else if (x < 9 && dino.tar) before++;
+      else if (x > 11 && dino.slowPercent > 0) after++;
+    });
+    for (const steps of [before, wet, after]) expect(steps).toBeGreaterThan(10);
+  });
+
+  it('washes off poison, which would go on harming on a dry road', () => {
+    const play = (on: MapDef) => {
+      const seen = { suffered: 0, poisonedBehind: false };
+      follow(start([[poisonSpears, { x: 7, y: 2 }]], on), (dino, x) => {
+        seen.suffered = dino.suffered;
+        if (x > 13) seen.poisonedBehind ||= dino.poison !== null;
+      });
+      return seen;
+    };
+    const [wet, onDryRoad] = [play(map), play(dry)];
+    expect(wet.poisonedBehind).toBe(false);
+    expect(onDryRoad.poisonedBehind).toBe(true);
+    expect(wet.suffered).toBeGreaterThan(0);
+    expect(wet.suffered).toBeLessThan(onDryRoad.suffered);
+  });
+
+  it('washes off brew, and lets it work again behind the ford', () => {
+    let [wet, after] = [0, 0];
+    follow(start([[witchDoctor, nextToFord]]), (dino, x) => {
+      if (isWet(x)) {
+        wet++;
+        expect(dino.brew).toBeNull();
+      } else if (x > 11 && dino.brew) after++;
+    });
+    expect(wet).toBeGreaterThan(10);
+    expect(after).toBeGreaterThan(10);
+  });
+
+  it('does not stop spears', () => {
+    let [last, harm] = [0, 0];
+    follow(start([[spearThrower, nextToFord]]), (dino, x) => {
+      if (isWet(x)) harm += last - dino.health;
+      last = dino.health;
+    });
+    expect(harm).toBeGreaterThan(0);
+  });
+});
+
+describe('the levels of the Great River', () => {
+  it('are not among those that players can reach', () => {
+    const ids = levels.map(({ id }) => id);
+    for (const { id } of riverLevels) expect(ids).not.toContain(id);
+  });
+
+  it.each(riverLevels)(
+    '$name has its fords inside the map, and no object in the water',
+    (level) => {
+      const { path, obstacles = [] } = level.map;
+      const length = pathLength(path);
+      const wet = (distance: number) => inRiver(level.map, pointAt(path, distance));
+      let fords = 0;
+      for (let distance = 0.1; distance <= length; distance += 0.1)
+        if (wet(distance) && !wet(distance - 0.1)) fords++;
+      expect(fords).toBe(1);
+      expect(wet(1)).toBe(false);
+      expect(wet(length - 1)).toBe(false);
+      for (const tile of obstacles.flatMap(tilesOf)) expect(inRiver(level.map, tile)).toBe(false);
+    },
+  );
+});

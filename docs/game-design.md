@@ -63,6 +63,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name.
+- A river can flow through a map of the second world, which is not in the game yet. No tower stands in it. Where the road crosses it, dinos lose
+  tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once no dino is left, also waves that overlap. A wave that was already
