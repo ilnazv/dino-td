@@ -44,7 +44,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Stegosaurus has six plates. Each one blocks a whole hit, however strong, with its poison and its push, and falls off.
   Lava, hornets and poison that spreads from another dino harm it through them.
 - A Baryonyx dives at every ford. Under water no tower aims at it and nothing harms it, not even lava or a stone meant for another dino. It comes
-  up clean of tar, poison and brew, like every dino, so it has to go down on a dry road. No level has one yet.
+  up clean of tar, poison and brew, like every dino, so it has to go down on a dry road. It comes from Lily Pools on.
 - Defeated dinos pay a little too. Escaped dinos cost lives.
 - The player starts the first wave when ready. While its dinos are left, the player can already start the next one, and
   all of them play on together. Once the map is clear, there is a break of 10 seconds of game time, and then the next
@@ -326,16 +326,18 @@ better.
 ## The Great River
 
 The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
-four hardest dinos of the jungle came along, in new looks, and no compys or raptors. All branches are unlocked. No level brings a boss yet.
+four hardest dinos of the jungle came along, in new looks, and no compys or raptors. The Baryonyx joins them from Lily Pools on. All branches are unlocked. No level brings a boss yet.
 
-| Level                 | Map     | What is special                                                                           | Beginner | Casual | Experienced and expert |
-| --------------------- | ------- | ----------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- |
-| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                        | 0–25%    | 30–55% | 95–100%                |
-| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                | 0–25%    | 28–50% | 95–100%                |
-| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it | 0–20%    | 25–45% | 95–100%                |
+| Level                 | Map     | What is special                                                                                   | Beginner | Casual | Experienced and expert |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                                | 0–25%    | 30–55% | 95–100%                |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                        | 0–25%    | 28–50% | 95–100%                |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it         | 0–20%    | 25–45% | 95–100%                |
+| 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them          | 0–20%    | 25–45% | 95–100%                |
+| 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords | 0–20%    | 22–42% | 95–100%                |
 
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
-little on the first two, and 45% on the third.
+little on the first two, and 45% on the others.
 
 ## Map of levels
 

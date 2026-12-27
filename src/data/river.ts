@@ -152,18 +152,18 @@ const firstFord: MapDef = {
   ],
 };
 
-/** The road winds through the meadow for a long time before it crosses the river, which is where divers have to go down. */
+/** The road goes through the meadow for a long time before it crosses the river, which is where divers have to go down. */
 const lilyPools: MapDef = {
   id: 'lily-pools',
   width: 18,
   height: 10,
   path: [
-    { x: 0, y: 1 },
-    { x: 8, y: 1 },
-    { x: 8, y: 4 },
-    { x: 2, y: 4 },
-    { x: 2, y: 8 },
-    { x: 17, y: 8 },
+    { x: 0, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 1 },
+    { x: 9, y: 1 },
+    { x: 9, y: 7 },
+    { x: 17, y: 7 },
   ],
   river: {
     line: [
@@ -179,15 +179,15 @@ const lilyPools: MapDef = {
     width: 1.8,
   },
   obstacles: [
-    at(rocks, 4, 6),
-    at(log, 9, 6),
-    at(boulder, 10, 2),
-    at(bush, 0, 6),
-    at(stump, 5, 2),
-    at(boulder, 15, 5),
-    at(snapper, 16, 2),
+    at(rocks, 5, 4),
+    at(log, 6, 8),
+    at(boulder, 11, 3),
+    at(bush, 0, 4),
+    at(stump, 7, 6),
+    at(boulder, 15, 4),
+    at(snapper, 16, 1),
     at(plant, 15, 9),
-    at(nest, 6, 9),
+    at(nest, 1, 1),
   ],
 };
 
@@ -325,15 +325,15 @@ const lilyPoolsLevel: LevelDef = {
   name: 'Lily Pools',
   theme: 'river',
   map: lilyPools,
-  startingMoney: 230,
-  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
+  startingMoney: 260,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
   waves: [
     [trumpeters(3, 0, 2)],
     [divers(2, 0, 4)],
     [shields(1), divers(2, 3, 3)],
     [tanks(1), divers(3, 2, 3)],
-    [mixed(3, 8), divers(3, 1, 8)].flat(),
-    [mixed(4, 7), divers(5, 1, 6)].flat(),
+    [mixed(6, 8), divers(6, 1, 8)].flat(),
+    [mixed(7, 7), divers(9, 1, 6)].flat(),
     [mixed(5, 6.5), divers(8, 1, 4)].flat(),
     [mixed(7, 6), divers(11, 1, 4)].flat(),
     [mixed(12, 5), divers(18, 1, 3.4)].flat(),
@@ -347,6 +347,9 @@ const twinFordsLevel: LevelDef = {
   id: 'twin-fords',
   name: 'Twin Fords',
   map: twinFords,
+  startingMoney: 250,
+  // More, as nothing but the meadow between the fords is of full use.
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
 };
 
 export const riverLevels: readonly LevelDef[] = [
