@@ -112,9 +112,10 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'high-water',
     'driftwood-island',
     'the-rapids',
+    'sailjaws-deep',
   );
   // The map opens on the last world.
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(9);
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(10);
   await expect(place(page, 'Last of the Jungle')).toBeFocused();
 });
 

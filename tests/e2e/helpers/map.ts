@@ -2,6 +2,10 @@ import { expect, type Page } from '@playwright/test';
 
 /** Expects this many names on the map of levels, all inside the window and none on another. */
 export async function expectRoomForPlaces(page: Page, count: number): Promise<void> {
+  // Each system writes with a font of its own. These are the widest, so names that have room now have it everywhere.
+  await page.addStyleTag({
+    content: "body { font-family: Verdana, 'DejaVu Sans', sans-serif !important }",
+  });
   const places = page.locator('.place');
   await expect(places).toHaveCount(count);
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };

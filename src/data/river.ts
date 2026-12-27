@@ -12,6 +12,7 @@ import {
   baryonyx,
   dilophosaurus,
   halszkaraptor,
+  oldSailjaw,
   pachycephalosaurus,
   parasaurolophus,
   stegosaurus,
@@ -425,6 +426,54 @@ const theRapids: MapDef = {
   ],
 };
 
+/** The river bends around the far side, and a long dry road lies between its two fords. */
+const sailjawsDeep: MapDef = {
+  id: 'sailjaws-deep',
+  width: 19,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 6, y: 8 },
+    { x: 6, y: 3 },
+    { x: 9, y: 3 },
+    { x: 9, y: 8 },
+    { x: 12, y: 8 },
+    { x: 12, y: 3 },
+    { x: 18, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: -4, y: 46 },
+      { x: 0.4, y: 20 },
+      { x: 1.8, y: 13 },
+      { x: 2.4, y: 8 },
+      { x: 2.4, y: 4 },
+      { x: 3.6, y: 0.4 },
+      { x: 6.6, y: -1.9 },
+      { x: 10, y: -2.3 },
+      { x: 13.2, y: -1.2 },
+      { x: 15.2, y: 1.2 },
+      { x: 15.8, y: 5 },
+      { x: 15.6, y: 9 },
+      { x: 16.6, y: 14 },
+      { x: 18, y: 22 },
+      { x: 20, y: 46 },
+    ],
+    width: 2,
+    floods: 1.7,
+  },
+  obstacles: [
+    at(boulder, 10, 5),
+    at(log, 7, 10),
+    at(rocks, 13, 9),
+    at(bush, 0, 5),
+    at(stump, 7, 6),
+    at(plant, 0, 10),
+    at(skeleton, 10, 0),
+    at(stones, 18, 8),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
@@ -624,7 +673,7 @@ const theRapidsLevel: LevelDef = {
     [mixed(3, 7.5), spitters(3, 1, 6), swimmers(10, 8, 0.45)].flat(),
     [mixed(4, 6.6), divers(3, 2, 6), spitters(4, 1, 6)].flat(),
     [mixed(6, 5.8), divers(5, 2, 5.5), spitters(6, 1, 5), swimmers(16, 10, 0.4)].flat(),
-    [mixed(8, 5.2), divers(8, 2, 5), spitters(9, 1, 4.4), swimmers(24, 12, 0.35)].flat(),
+    [mixed(8, 5.2), divers(8, 2, 5), spitters(9, 1, 4.4), swimmers(28, 10, 0.3)].flat(),
     [mixed(14, 4.2), divers(13, 2, 4.4), spitters(16, 1, 3.4), swimmers(28, 12, 0.35)].flat(),
     [
       mixed(19, 4),
@@ -632,6 +681,39 @@ const theRapidsLevel: LevelDef = {
       spitters(20, 1, 3.6),
       swimmers(16, 12, 0.35),
       swimmers(20, 60, 0.4),
+    ].flat(),
+  ],
+};
+
+/** Where the boss of the river lives. Towers near the water are the first he stops. Not balanced yet. */
+const sailjawsDeepLevel: LevelDef = {
+  ...heronBendLevel,
+  id: 'sailjaws-deep',
+  name: "Sailjaw's Deep",
+  map: sailjawsDeep,
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [divers(3, 0, 3)],
+    [shields(2), spitters(3, 2, 2)],
+    [tanks(2), divers(2, 2, 3), swimmers(10, 6, 0.5)],
+    [mixed(4, 6.5), spitters(5, 1, 4.6), swimmers(14, 8, 0.45)].flat(),
+    [mixed(5, 6), divers(5, 2, 5), spitters(6, 1, 4.6)].flat(),
+    [mixed(7, 5.4), divers(7, 2, 4.8), spitters(8, 1, 4.4), swimmers(16, 10, 0.4)].flat(),
+    [mixed(9, 5), divers(9, 2, 4.6), spitters(11, 1, 3.8)].flat(),
+    [
+      mixed(14, 4),
+      divers(14, 2, 3.9),
+      spitters(16, 1, 3.3),
+      swimmers(20, 10, 0.3),
+      trumpeters(10, 20, 1.2),
+    ].flat(),
+    [
+      group(oldSailjaw)(1),
+      mixed(15, 4.8),
+      divers(12, 6, 5.4),
+      spitters(14, 4, 4.8),
+      swimmers(20, 10, 0.3),
+      trumpeters(14, 16, 1.2),
     ].flat(),
   ],
 };
@@ -646,12 +728,13 @@ export const riverLevels: readonly LevelDef[] = [
   highWaterLevel,
   driftwoodIslandLevel,
   theRapidsLevel,
+  sailjawsDeepLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */
 export const riverSpots: readonly Spot[] = [
   // Up the near bank,
-  { at: spot(-9.2, 1.1), via: [spot(-10.6, -1)] },
+  { at: spot(-8.9, 1.1), via: [spot(-10.6, -1)] },
   { at: spot(-7.2, 3.9), via: [spot(-9.2, 2.9)] },
   // across and down to the meadow,
   { at: spot(-3.7, -1.8), via: [spot(-5, 3.4), spot(-4.5, 1.6)] },
@@ -659,8 +742,8 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
   { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
   // over to the far bank,
-  { at: spot(2.4, 3.6), via: [spot(1, 0.8), spot(1.1, 2.6)] },
-  { at: spot(7.1, 3.3), via: [spot(4.8, 4)] },
+  { at: spot(2.1, 2.7), via: [spot(1, 0.8)] },
+  { at: spot(7.2, 4), via: [spot(4.6, 4)] },
   // and back.
   { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
   { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },

@@ -213,6 +213,14 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(heron),
   },
+  'sailjaws-deep': {
+    things: [],
+    plants: [
+      ['reeds', -1.25, -0.35, 0.95, 0.2],
+      ['reeds', 1.25, -0.2, 0.8, 0.7],
+    ],
+    extra: once(sailInPool),
+  },
   'the-rapids': {
     things: [],
     plants: [
@@ -465,6 +473,37 @@ function heron(): Kit {
     .ball([0.39, 1.385, 0.065], 0.016, colors.dark)
     .ball([0.39, 1.385, -0.065], 0.016, colors.dark);
   return kit.join(bird, placed(-0.05, 0, 1, TO_FRONT));
+}
+
+/** A dark pool, out of which only a torn sail shows. */
+function sailInPool(): Kit {
+  const { stone, teal, dark, cream } = colors;
+  const kit = new Kit()
+    .ball([0, 0, 0], 1.2, stone, [1.1, 0.05, 0.85])
+    .ball([0, 0.014, 0], 1.13, teal, [1.1, 0.05, 0.85])
+    .ball([0, 0.03, 0], 0.72, 0x1d5f74, [1.2, 0.05, 0.6])
+    .ball([0, 0.04, 0], 0.56, dark, [1, 0.12, 0.2]);
+  const sail = new Kit();
+  const high = (x: number) => 0.12 + 0.72 * Math.cos(x * 2.3) ** 0.8;
+  const bands = [0x7a2f2a, 0xc2502c, 0xe8923a, 0x7a2f2a];
+  for (let i = 0; i < 9; i++) {
+    const x = -0.52 + i * 0.13;
+    const top = high(x) * (i % 3 === 1 ? 0.88 : 1);
+    bands.forEach((color, k) => {
+      const each = top / bands.length;
+      sail.box([0.125, each, 0.035], [x, (k + 0.5) * each, 0], color);
+    });
+    sail.log([x - 0.065, 0, 0], [x - 0.065, top + 0.05, 0], 0.018, 0x3d2320);
+  }
+  kit.join(sail, placed(0, 0, 1, 0.35));
+  // His eyes, just above the water.
+  for (const z of [-0.09, 0.07]) kit.ball([0.86, 0.09, z - 0.3], 0.055, 0xff8a1f);
+  for (const [x, z] of [
+    [0.55, 0.45],
+    [-0.75, 0.35],
+  ] as const)
+    kit.ball([x, 0.05, z], 0.1, cream, [1.6, 0.05, 0.4]);
+  return kit;
 }
 
 /** Water that falls over rocks into a white pool. */
