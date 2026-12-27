@@ -53,6 +53,7 @@ export class FilmSet {
   readonly road = new Group();
   readonly camera = new PerspectiveCamera(60, 1, 0.05, SKY.size * 1.1);
   private readonly dust = new Dust();
+  private readonly curtain = createCurtain();
   private readonly sky: Object3D;
   private aspect = 1;
 
@@ -61,6 +62,7 @@ export class FilmSet {
     this.road.position.set(x, 0, y);
     this.road.rotation.y = -heading;
     this.road.add(this.camera, this.dust.model);
+    this.camera.add(this.curtain);
     this.village = new Village(map, new Effects(), true);
     this.scene.fog = new Fog(SKY.low, HAZE.from, HAZE.to);
     const sun = createSun(this.road.position, { ...map, width: SHADOWS, height: SHADOWS });
@@ -103,11 +105,32 @@ export class FilmSet {
     camera.getWorldPosition(this.sky.position);
   }
 
+  /** Covers the picture in a colour, from 0 for not at all to 1. */
+  veil(color: number, share: number): void {
+    this.curtain.visible = share > 0;
+    this.curtain.material.color.set(color);
+    this.curtain.material.opacity = share;
+  }
+
   /** Lets the dust around the camera be where it is after some seconds. */
   drift(seconds: number): void {
     const { x, y, z } = this.camera.position;
     this.dust.show(seconds, [x, y, z]);
   }
+}
+
+/** Hangs right in front of the camera, over everything else. */
+function createCurtain(): Mesh<PlaneGeometry, MeshBasicMaterial> {
+  const cloth = new MeshBasicMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+  });
+  const curtain = new Mesh(new PlaneGeometry(2, 2), cloth);
+  curtain.position.z = -0.1;
+  curtain.renderOrder = 1;
+  return curtain;
 }
 
 /** A sky that is pale near the ground, where the haze is, and golden around the sun. */

@@ -68,6 +68,9 @@ export interface Eyes {
   readonly angry?: number;
 }
 
+/** The colour of all pupils. */
+export const PUPIL = 0x17131c;
+
 /** A pair of eyes that shine, under brows. */
 export function eye(
   to: Sculpt,
@@ -80,7 +83,7 @@ export function eye(
       shape.translate(x + dx * radius, y + dy * radius, side * (z + dz * radius));
     to.add(place(new IcosahedronGeometry(radius, 1).scale(1, 1, 0.75), 0, 0, 0), iris);
     const pupil = new IcosahedronGeometry(radius * 0.6, 1).scale(cat ? 0.5 : 1, 1.15, 0.6);
-    to.add(place(pupil, 0.24, 0.2, 0.42), 0x17131c);
+    to.add(place(pupil, 0.24, 0.2, 0.42), PUPIL);
     const glint = new IcosahedronGeometry(radius * 0.24, 0);
     to.add(place(glint, 0.46, 0.62, 0.66), 0xffffff);
     if (lid === undefined) continue;

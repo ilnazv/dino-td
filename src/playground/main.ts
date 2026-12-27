@@ -91,7 +91,7 @@ const actionList = getElement('actions', HTMLFieldSetElement);
 const filmButton = getElement('show-film', HTMLButtonElement);
 const film = new FilmLoop(getElement('film', HTMLCanvasElement));
 /** Names the film in the page's address, like the id of a model. */
-const FILM = 'ride';
+const FILM = 'intro';
 
 /** A dino walking on the spot. */
 function createWalker({ id, speed }: EnemyDef, look: string): Figure {
@@ -110,8 +110,10 @@ function showFilm(on: boolean): void {
   view.stop();
   getElement('looks', HTMLElement).hidden = true;
   for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
-  history.replaceState(null, '', `?show=${FILM}`);
-  film.play();
+  // The address may also say at which second to start, so that a link can show one moment.
+  const asked = new URLSearchParams(location.search);
+  if (asked.get('show') !== FILM) history.replaceState(null, '', `?show=${FILM}`);
+  film.play(Math.max(0, Number(asked.get('show') === FILM && asked.get('at')) || 0));
 }
 
 function show(exhibit: Exhibit): void {

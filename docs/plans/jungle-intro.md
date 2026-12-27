@@ -1,6 +1,6 @@
 # Plan: the jungle's intro
 
-**Status:** approved on 2026-12-27. The first shot is built, with grass, morning light and dust, and the Playground plays it. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
+**Status:** approved on 2026-12-27. The first three shots are built, and the Playground plays them. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
 keep secret, is in [story.md](story.md#the-intros).
 
 A film of 23 seconds that the game draws live. It greets new visitors of the website and ends in the game's own camera, looking at Valley.

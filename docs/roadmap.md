@@ -151,6 +151,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos walk as a loose herd, spread over the road, and turn smoothly in its corners. The rules did not change
 - The Playground plays the ride home, the first shot of the jungle's intro, seen from the neck of a triceratops
 - The ride home has grass next to the road, morning light and dust that drifts past
+- The intro goes on: everything stops, eyes blink violet, the triceratops throws you off, and you run from the herd
 
 ## Next: three new dinos
 
@@ -230,11 +231,6 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 
 A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
 is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above. Until I5 only the Playground shows it.
-
-### I3. They do not know us
-
-- [ ] The second and third shot play: everything stops, the friend throws you off, and you run from the herd.
-- [ ] All eyes shine violet for one blink, and nothing else hints at anyone behind it.
 
 ### I4. We learned to stand
 
