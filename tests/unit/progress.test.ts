@@ -94,6 +94,53 @@ describe('progress', () => {
     expect(new Progress(() => forgetful).takeIntro()).toBe(false);
   });
 
+  it('offers a new start to a player with wins from before versions were stored', () => {
+    const store = memoryStore();
+    store.setItem('dino-td.finished-levels', '["first"]');
+    expect(new Progress(() => store).shouldOfferNewStart()).toBe(true);
+    // Leaving without an answer does not count as one.
+    expect(new Progress(() => store).shouldOfferNewStart()).toBe(true);
+  });
+
+  it('offers a new start once for each newer version, and keeps the wins if the player wants', () => {
+    const store = memoryStore();
+    const visit = (version: number) => new Progress(() => store, version);
+    const progress = visit(1);
+    expect(progress.shouldOfferNewStart()).toBe(false);
+    progress.finish(first);
+    expect(visit(1).shouldOfferNewStart()).toBe(false);
+
+    const later = visit(2);
+    expect(later.shouldOfferNewStart()).toBe(true);
+    later.keep();
+    expect(visit(2).shouldOfferNewStart()).toBe(false);
+    expect(visit(2).isFinished(first)).toBe(true);
+    // An older page, still in the browser's cache, does not ask.
+    expect(visit(1).shouldOfferNewStart()).toBe(false);
+    expect(visit(3).shouldOfferNewStart()).toBe(true);
+  });
+
+  it('forgets all wins when the player starts over', () => {
+    const store = memoryStore();
+    const progress = new Progress(() => store);
+    progress.finish(first);
+    progress.finish(second);
+    progress.startOver();
+    for (const visit of [progress, new Progress(() => store)]) {
+      expect(levels.map((level) => visit.stateOf(levels, level))).toEqual(['next', 'locked']);
+      expect(visit.shouldOfferNewStart()).toBe(false);
+      expect(visit.takeIntro()).toBe(false);
+    }
+  });
+
+  it('offers no new start to a player who has won nothing, also not after their first win', () => {
+    const store = memoryStore();
+    const progress = new Progress(() => store);
+    expect(progress.shouldOfferNewStart()).toBe(false);
+    progress.finish(first);
+    expect(new Progress(() => store).shouldOfferNewStart()).toBe(false);
+  });
+
   it.each(['not json', '{}', 'null', '[1, null]'])('starts afresh when %s was stored', (value) => {
     const progress = new Progress(() => ({ getItem: () => value, setItem: () => {} }));
     expect(progress.next(levels)).toBe(first);
