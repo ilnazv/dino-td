@@ -200,6 +200,42 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 - [ ] A person has played the levels where they come and agreed that each new dino is a problem of its own. With the ten
       levels below, these are Waterhole, Narrows and Serpent.
 
+## Next: each win unlocks two upgrades
+
+A win unlocks one upgrade for each of two different towers, in place of both upgrades of one branch, and the next level teaches
+the two. First upgrades come first. Which level teaches what, and what may be hard, is in
+[plans/unlock-pairs.md](plans/unlock-pairs.md). It is built before T15, so that a person plays the levels as they stay.
+
+The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
+
+### U1. Two upgrades for each win
+
+- [ ] Each win from Valley to Crossing unlocks the two upgrades of the plan, for two different towers. A test proves for all levels
+      that the towers differ, that no second upgrade comes before its first, and that all 18 are unlocked on Spiral.
+- [ ] A second upgrade that is still locked cannot be bought. The upgrade tree shows it darker, with the level to win.
+- [ ] The message of a first win and the hint before the first wave show both upgrades, and the dinos that each is good against.
+- [ ] Playing an earlier level again offers what has been unlocked since. Players with won levels get the upgrades of the
+      plan for them.
+- [ ] A new decision record replaces the part of decision 8 on what a win unlocks.
+
+### U2. Horseshoe to Waterhole teach two first upgrades
+
+- [ ] Horseshoe, Switchback, Stampede and Waterhole have dinos for both upgrades that they teach.
+- [ ] `npm run balance -- branches` can try single upgrades, also with everything that was unlocked before them.
+
+### U3. Narrows to Spiral teach the rest
+
+- [ ] Narrows, Loop, Serpent, Crossing and Spiral have dinos for both upgrades that they teach.
+- [ ] Where a level teaches a second upgrade, its last waves are easier with it than with more of its first one.
+
+### U4. Balance all ten levels
+
+- [ ] On each level that teaches, an expert does clearly better with either of its two upgrades than without upgrades. For a second
+      upgrade that means better than with its first one alone.
+- [ ] Both together do better than one of them alone, and no upgrade unlocked before does better than the two.
+- [ ] Each level can be won without the two, and no kind of basic tower wins alone.
+- [ ] All four players win as often as `targets.ts` says, and at most 60 dinos are on the map at once.
+
 ## Next: ten levels that teach the upgrades
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
@@ -223,6 +259,8 @@ Each level that teaches a branch also meets these:
 - Players who had won later levels can still play them.
 
 ### T15. A person plays all ten
+
+After U4.
 
 - [ ] A person has played all ten levels in order and agreed that each one teaches its branch and is harder than the one
       before.
