@@ -8,6 +8,7 @@ import {
   applyCommand,
   createWorld,
   earlyStartBonus,
+  isOver,
   stepWorld,
   type World,
 } from '../../src/sim/world';
@@ -127,7 +128,7 @@ export function playAs(
   const waves: WaveResult[] = [];
   let earned = world.money;
   const goesOn = () => start === 'early' && isAlmostOver(world);
-  while (isReady(world) || goesOn()) {
+  while (!isOver(world)) {
     if (name === 'expert') planAhead(world, mind);
     else spend(world, player, mind);
     const before = { earned, lives: world.lives };
@@ -157,23 +158,28 @@ function createMind(level: LevelDef, seed: number): Mind {
   };
 }
 
-/** Plays one wave until it ends or the player goes on or gives up, and returns the money it paid. */
+/**
+ * Plays one wave until the map is clear, the next wave starts by itself, or the player goes on or gives up. Returns the
+ * money paid meanwhile. If the wave has started by itself already, it plays the rest.
+ */
 function playWave(world: World, player: Habits, mind: Mind, stops = () => false): number {
   let paid = 0;
   mind.escaped = [];
   sendCrew(world, player, mind);
-  // They let the break run out, after which the next wave starts by itself.
-  if (world.breakLeft === null) {
+  if (world.wave === 0 || stops()) {
     paid += earlyStartBonus(world);
     applyCommand(world, { type: 'startWave' });
-  } else while (isReady(world)) stepWorld(world);
+  }
+  // They wait for the next wave to start by itself.
+  while (isReady(world)) stepWorld(world);
+  const { wave } = world;
   do {
     if (player.buildsInWaves) spend(world, player, mind);
     for (const event of stepWorld(world)) {
       if (event.type === 'dinoDefeated' || event.type === 'waveEnded') paid += event.reward;
       if (event.type === 'dinoEscaped') mind.escaped.push(event.enemy.def);
     }
-  } while (isInWave(world) && !stops());
+  } while (isInWave(world) && world.wave === wave && !stops());
   return paid;
 }
 
@@ -259,7 +265,7 @@ function planAhead(world: World, mind: Mind): void {
     const outcome = copy.towers.map(({ def, tile }) => `${def.id} ${tile.x},${tile.y}`).join();
     if (tried.has(outcome)) continue;
     tried.add(outcome);
-    for (let i = 0; i < LOOK_AHEAD && isReady(copy); i++) {
+    for (let i = 0; i < LOOK_AHEAD && !isOver(copy); i++) {
       if (i > 0) spend(copy, habits.expert, trying);
       // Lives never come back, and what the player owns only counts among equal lives.
       const isHopeless = () => best !== undefined && copy.lives < Math.floor(best.score);

@@ -8,6 +8,7 @@ import {
   applyCommand,
   type Command,
   createWorld,
+  earlyStartBonus,
   stepWorld,
   type World,
 } from '../../src/sim/world';
@@ -164,9 +165,9 @@ describe('events', () => {
   it('report each wave that starts and ends, and nothing for ignored commands', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const wave of [1, 2]) {
+      const bonus = earlyStartBonus(world);
       expect(applyCommand(world, { type: 'startWave' })).toEqual([
-        // The second one starts during the break.
-        { type: 'waveStarted', wave, bonus: wave === 1 ? 0 : valleyLevel.lateStartBonus },
+        { type: 'waveStarted', wave, bonus },
       ]);
       expect(applyCommand(world, { type: 'sellTower', id: 99 })).toEqual([]);
       expect(ofType(step(world, 60), 'waveEnded')).toEqual([
@@ -178,12 +179,14 @@ describe('events', () => {
     expect(stepWorld(world)).toEqual([]);
   });
 
-  it('report one end for waves that ran together', () => {
+  it('report one end for waves that end together', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const bonus of [0, valleyLevel.earlyStartBonus])
       expect(applyCommand(world, { type: 'startWave' })).toMatchObject([
         { type: 'waveStarted', bonus },
       ]);
+    step(world, 2);
+    for (const enemy of world.enemies) enemy.distance = world.pathLength;
     expect(ofType(step(world, 60), 'waveEnded')).toEqual([
       { type: 'waveEnded', wave: 2, reward: 50 },
     ]);

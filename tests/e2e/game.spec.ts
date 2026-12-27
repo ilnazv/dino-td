@@ -486,7 +486,7 @@ async function startFrozenGame(page: Page): Promise<void> {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
 }
 
-/** Runs time forward until no dino of a wave is left. Returns how many seconds that took. */
+/** Runs time forward until a wave ends. Returns how many seconds that took. */
 async function passUntilBreak(page: Page): Promise<number> {
   const money = async () => Number(await page.locator('#money').textContent());
   let before = await money();
@@ -561,24 +561,16 @@ test('the next wave starts by itself, or earlier for a bonus that gets less', as
   await expect(money).toHaveText(String(240 + second));
   await expect(page.locator('#start-bonus')).toHaveText(`+${second}`);
 
-  // Both waves pay once the map is clear: 50 and 55. Then the next one comes by itself.
+  // Each wave pays once its own dinos are gone: 50 and 55. Then the next one comes by itself.
+  await passUntilBreak(page);
+  await expect(money).toHaveText(String(240 + second + 50));
   await passUntilBreak(page);
   await expect(money).toHaveText(String(240 + second + 105));
-  await page.clock.runFor(5_000);
   await expect(wave).toHaveText('2 / 10');
-  await expect(start).toBeEnabled();
-  expect(await bonus()).toBe(1);
-  await page.clock.runFor(5_500);
+  expect(await bonus()).toBeLessThanOrEqual(2);
+  await page.clock.runFor(3_500);
   await expect(wave).toHaveText('3 / 10');
   await expect(money).toHaveText(String(240 + second + 105));
-
-  // Or earlier, when the player does not want to wait for the end of the break.
-  await passUntilBreak(page);
-  const paid = Number(await money.textContent());
-  await start.click();
-  await page.clock.runFor(400);
-  await expect(wave).toHaveText('4 / 10');
-  await expect(money).toHaveText(String(paid + 1));
 });
 
 test('a paused game shows a menu, and nothing else reacts', async ({ page }) => {

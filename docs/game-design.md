@@ -53,19 +53,18 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
-- From High Water on the river rises in some waves and falls again. It moves slowly, and already during the break before a wave. A tower
+- From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
 - Defeated dinos pay a little too. Escaped dinos cost lives.
-- The player starts the first wave when ready. While its dinos are left, the player can already start the next one, and
-  all of them play on together. Once the map is clear, there is a break of 10 seconds of game time, and then the next
-  wave starts by itself, unless the player starts it earlier.
-- Starting a wave early pays 10 money as soon as the button can be used again, and less the longer the player waits.
-  Halfway through the wave it is down to 1, and stays there, also during the break. The measure is the time that the
-  last dino would still need if nothing held it up.
-- The button for it is a wooden medallion on the map, where the road comes in. Its gold ring shows the time
-  until the next wave starts by itself. It runs out once, through the wave and the break after it. After a wave starts it is blocked for 2 seconds of game
-  time, so that a double click starts only one, and the bonus stays at 10 for that long.
+- The player starts the first wave when ready. Each next one starts by itself 10 seconds of game time after the last dino of
+  the wave before it came out, whether or not that wave is defeated by then. So waves often overlap, and defeating dinos early leaves
+  more time to build. A wave has ended, and pays, once none of its own dinos is left and all waves before it have ended.
+- The player can start the next wave earlier at any time, also while dinos are left. That pays 10 money at first, and evenly less
+  the longer the player waits, down to 1 just before it would start by itself.
+- The button for it is a wooden medallion on the map, where the road comes in. Its gold ring shows the time until the next
+  wave starts by itself. It runs out evenly, together with the bonus, and nothing that happens to the dinos changes it. After a
+  wave starts, the button is blocked for 2 seconds of game time, so that a double click starts only one, and the ring and the bonus stay full for that long.
 - Pointing at the button shows the bonus and how many dinos of each kind the next wave brings, but not their numbers.
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
   map, and nothing else reacts.
@@ -88,7 +87,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
-  wave started after the crew was sent counts once no dino is left, also waves that overlap. A wave that was already
+  wave started after the crew was sent counts once it has ended. A wave that was already
   running does not.
 - Pointing at a tower's medallion, or at a selected tower on the map, shows what it is good at and its numbers.
 - The upgrades of a selected tower grow out of it on the map as branches, with a wooden medallion for each upgrade and
@@ -124,7 +123,7 @@ At most 60 dinos are on the map at once if nobody stops them, not counting the b
 More are hard to tell apart. A level may have more if its map or its idea needs them, but not to make it harder. The limit
 and what else counts when balancing is in [.claude/skills/balance-game](../.claude/skills/balance-game/SKILL.md).
 
-Triceratops walk close together, in a clump at the end of Valley and one by one on Stampede, and on the last two levels in herds that take over a minute to come. Spear
+Triceratops walk close together, in a clump at the end of Valley behind a line of raptors that keeps the stones of catapults busy, and one by one on Stampede, and on the last two levels in herds that take over a minute to come. Spear
 throwers hit one dino at a time and are overrun, while a stone from a catapult hits several. This is what
 makes a mix of towers necessary.
 

@@ -55,6 +55,7 @@ function pileNear(tower: TowerDef, dino: EnemyDef = compy, at = 5): World {
   world.piles.push({
     mother: 99,
     def: broodMother,
+    wave: 1,
     number: 0,
     distance: at,
     health: lays.pileHealth,
@@ -138,7 +139,7 @@ describe('the Brood Mother, when her eggs hatch,', () => {
     applyCommand(world, { type: 'sellTower', id: 1 });
     const mother = first(world.enemies);
     Object.assign(mother, { def: broodMother, speed: broodMother.speed, layIn: 10_000 });
-    const pile = { mother: mother.id, def: broodMother, number: 0, distance: 0.5 };
+    const pile = { mother: mother.id, def: broodMother, wave: 1, number: 0, distance: 0.5 };
     world.piles.push({ ...pile, health: lays.pileHealth, hatchIn: 1 });
     return world;
   }
@@ -169,7 +170,7 @@ describe('the Brood Mother, when her eggs hatch,', () => {
     const { mother } = first(world.piles);
     stepWorld(world);
     play(world, 1);
-    const pile = { mother, def: broodMother, distance: 0.5, health: 10 };
+    const pile = { mother, def: broodMother, wave: 1, distance: 0.5, health: 10 };
     world.piles = [1, 1].map((hatchIn, i) => ({ ...pile, number: i, hatchIn }));
     stepWorld(world);
     const { fasterPercent, seconds } = scream;

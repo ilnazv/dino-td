@@ -20,6 +20,7 @@ export function layEggs(world: World, events: GameEvent[]): void {
       world.piles.push({
         mother: enemy.id,
         def: enemy.def,
+        wave: enemy.wave,
         number: enemy.laid++,
         distance,
         health: lays.pileHealth,
@@ -47,6 +48,7 @@ export function hatchEggs(world: World, events: GameEvent[]): void {
       def,
       step: world.waveStep + toSteps(i * every),
       from: pile.distance,
+      wave: pile.wave,
     }));
     world.spawns = [...world.spawns, ...young].sort((a, b) => a.step - b.step);
     events.push({ type: 'eggsHatched', pile: { ...pile } });

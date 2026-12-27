@@ -2,7 +2,7 @@ import { formsOf } from '../../src/sim/forms';
 import { GameSession } from '../../src/sim/session';
 import { towerStats } from '../../src/sim/stats';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
-import { canStartWave, towerAt } from '../../src/sim/world';
+import { canStartWave, isOver, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
 import { nextUpgrades, rankObjects, rankTiles } from './tiles';
 
@@ -110,18 +110,19 @@ export function play(
 
   const is = (status: WorldView['status']) => world.status === status;
   const goesOn = () => start === 'early' && isAlmostOver(world);
-  while (is('ready') || goesOn()) {
+  while (!isOver(world)) {
     const [object] = world.crew ? [] : rankObjects(world);
     if (object) session.apply({ type: 'sendCrew', obstacle: object.id });
     buy();
     const before = { earned: earned(), lives: world.lives };
-    // It lets the break run out, after which the next wave starts by itself.
-    if (world.breakLeft === null) session.apply({ type: 'startWave' });
-    else while (is('ready')) session.step();
+    if (world.wave === 0 || goesOn()) session.apply({ type: 'startWave' });
+    // It waits for the next wave to start by itself.
+    while (is('ready')) session.step();
+    const { wave } = world;
     do {
       buy();
       session.step();
-    } while (is('wave') && !goesOn());
+    } while (is('wave') && world.wave === wave && !goesOn());
     waves.push({ earned: before.earned, livesLost: before.lives - world.lives });
   }
   return {
