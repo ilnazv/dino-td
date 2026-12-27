@@ -734,7 +734,7 @@ export const riverLevels: readonly LevelDef[] = [
 /** The road crosses the river three times, as it does in the levels more and more often. */
 export const riverSpots: readonly Spot[] = [
   // Up the near bank,
-  { at: spot(-9.2, 1.1), via: [spot(-10.6, -1)] },
+  { at: spot(-8.9, 1.1), via: [spot(-10.6, -1)] },
   { at: spot(-7.2, 3.9), via: [spot(-9.2, 2.9)] },
   // across and down to the meadow,
   { at: spot(-3.7, -1.8), via: [spot(-5, 3.4), spot(-4.5, 1.6)] },
@@ -742,8 +742,8 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
   { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
   // over to the far bank,
-  { at: spot(2.1, 3.6), via: [spot(1, 0.8), spot(1.1, 2.6)] },
-  { at: spot(7.3, 3.3), via: [spot(4.8, 4)] },
+  { at: spot(2.1, 2.7), via: [spot(1, 0.8)] },
+  { at: spot(7.2, 4), via: [spot(4.6, 4)] },
   // and back.
   { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
   { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
