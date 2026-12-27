@@ -1,6 +1,6 @@
 import { Quaternion } from 'three';
 import { describe, expect, it } from 'vitest';
-import { triceratops } from '../../src/data/enemies';
+import { stegosaurus, triceratops } from '../../src/data/enemies';
 import { tarSprayer } from '../../src/data/towers';
 import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
@@ -23,7 +23,7 @@ describe('lava', () => {
   it.each([boilingLava, volcano])(
     'of $name burns all in range through their armor, and slows them',
     (def) => {
-      const harm = def.attack.burns;
+      const harm = def.attack.burns + def.attack.burnsMore;
       expect(triceratops.armor).toBeGreaterThan(0);
       const world = fight(def, AT, [5.5, 5.2, 2]);
       step(world, 60);
@@ -32,6 +32,20 @@ describe('lava', () => {
       expect(world.enemies.map(({ slowPercent }) => slowPercent)).toEqual([40, 40, 0]);
     },
   );
+
+  it('burns hotter for each other dino in it, of any kind and also behind plates', () => {
+    const { burns, burnsMore } = boilingLava.attack;
+    const world = fight(boilingLava, AT, [5.8, 5.5, 5.2, 2]);
+    const [, second] = world.enemies;
+    if (second) Object.assign(second, { def: stegosaurus, plates: 6 });
+    step(world, 1);
+    const hot = burns + 2 * burnsMore;
+    expect(world.enemies.map(({ burning }) => burning)).toEqual([hot, hot, hot, 0]);
+    if (second) second.distance = 1;
+    step(world, 1);
+    const cooler = burns + burnsMore;
+    expect(world.enemies.map(({ burning }) => burning)).toEqual([cooler, 0, cooler, 0]);
+  });
 
   it('stops as soon as a dino has left', () => {
     const world = fight(volcano, AT, [5.5]);
@@ -56,7 +70,7 @@ describe('lava', () => {
   });
 
   it('pays for the dinos it defeats', () => {
-    const world = fight(volcano, AT, [5.5], { ...triceratops, health: 2 });
+    const world = fight(volcano, AT, [5.5], { ...triceratops, health: 0.5 });
     const { money } = world;
     const events = Array.from({ length: 20 }, () => stepWorld(world)).flat();
     expect(events).toMatchObject([

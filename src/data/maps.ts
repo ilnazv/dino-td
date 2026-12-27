@@ -187,6 +187,36 @@ export const narrows: MapDef = {
   ],
 };
 
+/** The road crosses itself once, around a loop so small that a tower in it reaches all sides. */
+export const loop: MapDef = {
+  id: 'loop',
+  width: 13,
+  height: 11,
+  path: [
+    { x: 0, y: 3 },
+    { x: 2, y: 3 },
+    { x: 2, y: 7 },
+    { x: 9, y: 7 },
+    { x: 9, y: 4 },
+    { x: 6, y: 4 },
+    { x: 6, y: 10 },
+  ],
+  obstacles: [
+    at(pond, 3, 4),
+    at(stones, 10, 8),
+    at(rocks, 3, 0),
+    at(log, 8, 2),
+    at(skeleton, 11, 5),
+    at(boulder, 5, 6),
+    at(plant, 0, 5),
+    at(mound, 11, 2),
+    at(nest, 4, 9),
+    at(bush, 1, 9),
+    at(stump, 7, 8),
+    at(snapper, 6, 2),
+  ],
+};
+
 /** A wide map, over which the road winds up and down like a snake. */
 export const serpent: MapDef = {
   id: 'serpent',

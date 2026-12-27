@@ -52,7 +52,7 @@ const jobs: readonly {
     first: boilingLava,
     plan: tarPlans,
     job: 'compysAndStegosaurus',
-    others: ['stegosaurus', 'broodMother'],
+    others: ['triceratops', 'broodMother'],
   },
   { first: bitterBrew, plan: tarPlans, job: 'herd', others: ['compy', 'raptor'] },
 ];

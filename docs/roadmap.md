@@ -94,7 +94,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Big boulders grow into a Quake trebuchet, which cracks the ground and throws dinos back
 - Catapults can also throw a Hornet nest, whose hornets sting for a while, and as a Queen's palm chase dinos
 - Tar sprayers grow into a Tar pool, which sticks to dinos, and a Tar idol, which holds them for a moment
-- Or into Boiling lava and a Volcano, which burn all dinos in range through their armor
+- Or into Boiling lava and a Volcano, which burn all dinos in range through their armor, hotter the more there are
 - Or into a Bitter brew and a Witch doctor, which take armor away, so that all other towers do more
 - Villagers clear an object for free, in one wave for each of its tiles, and towers can then be built there
 - Objects get smaller while they are cleared, as the dinos of the wave go: logs get shorter, ponds dry up
@@ -134,7 +134,7 @@ and other numbers are in [game-design.md](game-design.md).
   Stegosaurus, raptors and Parasaurolophus
 - Each branch of the catapult does the same. Giant boulders are for triceratops, Stone rain for compys, and Hornets for
   raptors, compys, Stegosaurus and Parasaurolophus, which do not honk while they are stung
-- The branches of the tar sprayer do too. Deep tar is for raptors and compys, as nobody can run through it, Lava for compys,
+- The branches of the tar sprayer do too. Deep tar is for raptors and compys, as nobody can run through it, Lava for dense crowds,
   also between Stegosaurus, and Witch's brew for triceratops and the Brood Mother, next to towers that do the harm
 - Winning a level unlocks the branch of upgrades that the next one teaches. A locked branch says in the upgrade tree which
   level to win, and a branch that no level teaches yet is there from the start
@@ -147,6 +147,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Narrows, the smallest level, after Waterhole. Stegosaurus come here first, and it teaches the Hunting party
 - Serpent, after Narrows, with one long stream of dinos that Parasaurolophus hurry. A honk reaches further, and tar does not
   slow those that hurry. It teaches Hornets, whose swarms are bigger
+- Loop, between Narrows and Serpent, where the road crosses itself around a tight loop and compys run between Stegosaurus. It
+  teaches Lava. Valley has only basic towers now, as every branch is taught by a level
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -178,14 +180,14 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T10 are done: one job for each branch, unlocking them and
-showing it, room for ten levels on the map, Stampede, Waterhole, Narrows and Serpent.
+the game works after every step. T1 to T11 are done: one job for each branch, unlocking them and
+showing it, room for ten levels on the map, Stampede, Waterhole, Narrows, Loop and Serpent.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
 
-The new level T11 also meets these:
+Each level that teaches a branch also meets these:
 
 - It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
@@ -194,10 +196,6 @@ The new level T11 also meets these:
 - All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
-
-### T11. Loop teaches Lava
-
-- [ ] Compys run between stegosaurus, and the road crosses itself once.
 
 ### T12. Horseshoe and Switchback teach their branches
 
