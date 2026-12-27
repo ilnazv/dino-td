@@ -2,12 +2,14 @@ import { Caption } from './caption';
 import { getElement } from './dom';
 
 export interface IntroHandlers {
-  /** Ends the film before its end, or leaves it afterwards. */
-  onMap(): void;
   onPlay(): void;
+  /** Leaves the first picture without the film. */
+  onMap(): void;
+  /** Ends the film before its end. */
+  onSkip(): void;
 }
 
-/** The page while the intro plays: its lines, a way out, and what comes next. */
+/** The page while the intro is open: Play on its first picture, and then its lines and a way out. */
 export class IntroScreen {
   private readonly root = getElement('intro', HTMLElement);
   private readonly skip = getElement('skip-intro', HTMLButtonElement);
@@ -17,16 +19,14 @@ export class IntroScreen {
 
   constructor(handlers: IntroHandlers) {
     this.root.append(this.caption.element);
-    this.skip.addEventListener('click', handlers.onMap);
-    getElement('intro-map', HTMLButtonElement).addEventListener('click', handlers.onMap);
+    this.skip.addEventListener('click', handlers.onSkip);
     this.start.addEventListener('click', handlers.onPlay);
+    getElement('intro-map', HTMLButtonElement).addEventListener('click', handlers.onMap);
     window.addEventListener('keydown', ({ key }) => {
-      if (key === 'Escape' && this.isOpen) handlers.onMap();
+      if (key !== 'Escape' || this.root.hidden || this.root.inert) return;
+      if (this.choices.hidden) handlers.onSkip();
+      else handlers.onMap();
     });
-  }
-
-  private get isOpen(): boolean {
-    return !this.root.hidden && !this.root.inert;
   }
 
   /** Opens it with a new canvas to draw the film on. */
@@ -35,24 +35,33 @@ export class IntroScreen {
     this.root.prepend(canvas);
     this.root.hidden = false;
     this.root.inert = false;
-    this.skip.hidden = false;
-    this.choices.hidden = true;
+    this.roll();
     return canvas;
   }
 
-  /** Shows what the film says, and once it is over, what the player can do. */
-  update(line: Parameters<Caption['show']>[0], over: boolean): void {
-    this.caption.show(line);
-    if (!over || !this.choices.hidden) return;
+  /** Asks whether to play, under the name of the game. */
+  offer(): void {
+    this.caption.show({ text: 'Dino TD', title: true });
     this.skip.hidden = true;
     this.choices.hidden = false;
     this.start.focus();
   }
 
+  /** Makes way for the film. */
+  roll(): void {
+    this.caption.show(null);
+    this.skip.hidden = false;
+    this.choices.hidden = true;
+  }
+
+  /** Shows what the film says. */
+  say(line: Parameters<Caption['show']>[0]): void {
+    this.caption.show(line);
+  }
+
   /** Leaves only the picture, while the level is built behind it. */
   clear(): void {
     this.root.inert = true;
-    this.choices.hidden = true;
     this.caption.show(null);
   }
 

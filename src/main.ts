@@ -106,13 +106,21 @@ async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
   await cover.hide();
 }
 
-/** The film that greets new players, while it is open. */
-let intro: { readonly film: FilmView; readonly pace: Pace | null } | null = null;
+/** The intro, while it is open. */
+interface Intro {
+  readonly film: FilmView;
+  /** Whether it greets a new player. Then it waits for Play and leads to the first level, and otherwise back to the map. */
+  readonly greets: boolean;
+  /** Null until it plays. */
+  pace: Pace | null;
+}
+let intro: Intro | null = null;
 /** Made when the intro is first opened, as most players never hear it. */
 let introPlayer: IntroPlayer | null = null;
+/** Milliseconds that the film waits for its sound at most. */
+const LONGEST_WAIT = 4000;
 
-/** Plays the intro. When it starts by itself, a computer that is too slow for it goes on to the map. */
-async function playIntro(byItself: boolean): Promise<void> {
+async function openIntro(greets: boolean): Promise<void> {
   if (opening) return;
   opening = true;
   introPlayer ??= new IntroPlayer(introTunes, output);
@@ -121,11 +129,36 @@ async function playIntro(byItself: boolean): Promise<void> {
   await loading.show('Dino TD');
   menu.close();
   const film = new FilmView(introScreen.open(), levels[0]);
-  film.move(0);
+  film.wait(0);
   soundControl.placeIn(getElement('intro-actions', HTMLElement));
-  intro = { film, pace: byItself ? new Pace() : null };
+  intro = { film, greets, pace: null };
   opening = false;
+  if (greets) introScreen.offer();
+  else startIntro();
   await loading.hide();
+}
+
+/** Lets the film roll, with its sound from the start. */
+async function startIntro(): Promise<void> {
+  const started = intro;
+  if (!started) return;
+  introScreen.roll();
+  if (started.greets) progress.greeted();
+  await Promise.race([
+    introPlayer?.ready,
+    new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)),
+  ]);
+  started.pace ??= new Pace();
+}
+
+/** Goes on to what comes after the film, also when it is skipped or too slow. */
+function endIntro(): void {
+  if (!intro || opening) return;
+  if (!intro.greets) openMenu();
+  else {
+    introPlayer?.stop();
+    play(levels[0], intro.film.over ? lastPicture : curtain);
+  }
 }
 
 function leaveIntro(): void {
@@ -149,9 +182,22 @@ const lastPicture: Cover = {
   },
 };
 
+/** Any other picture of the film makes way for the usual cover. */
+const curtain: Cover = {
+  show: async (level) => {
+    await loading.show(level);
+    leaveIntro();
+  },
+  hide: () => loading.hide(),
+};
+
 const introScreen = new IntroScreen({
-  onMap: () => openMenu(),
-  onPlay: () => play(levels[0], lastPicture),
+  onPlay: startIntro,
+  onSkip: endIntro,
+  onMap: () => {
+    progress.greeted();
+    openMenu();
+  },
 });
 
 let prepared = false;
@@ -258,7 +304,7 @@ const hud = new Hud({
   onRestart: restart,
   onMap: openMenu,
 });
-const menu = new Menu(jungle, play, () => playIntro(false));
+const menu = new Menu(jungle, play, () => openIntro(false));
 const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
   menu.arrange(places, tile),
 );
@@ -298,14 +344,14 @@ const newStart = new NewStart({
     progress.startOver();
     // The map behind the question still shows the wins.
     openMenu();
-    if (canGreet()) playIntro(true);
+    if (canGreet()) openIntro(true);
   },
   onKeep: () => progress.keep(),
 });
 if (progress.shouldOfferNewStart()) {
   openMenu();
   newStart.ask();
-} else if (canGreet() && progress.takeIntro()) playIntro(true);
+} else if (canGreet() && progress.shouldGreet()) openIntro(true);
 else openMenu();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.
@@ -334,19 +380,19 @@ function frame(time: number): void {
   else if (!intro) regionView.move(elapsed);
 }
 
-function showIntro(
-  { film, pace }: NonNullable<typeof intro>,
-  elapsed: number,
-  waited: number,
-): void {
+function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: number): void {
+  if (!pace) {
+    film.wait(elapsed);
+    return;
+  }
   film.move(elapsed);
-  // The level's music starts softly after the end, and just goes on once Play is pressed.
-  if (film.over) music.play(levelTune);
-  else if (!opening) introPlayer?.follow(film.time);
-  // Not once Play was pressed, as only the picture stays.
-  if (!opening && !game) introScreen.update(film.line, film.over);
-  pace?.add(waited);
-  if (pace?.tooSlow && !film.over) openMenu();
+  // The level is being built, or already there. Only the picture stays.
+  if (opening || game) return;
+  introPlayer?.follow(film.time);
+  introScreen.say(film.line);
+  pace.add(waited);
+  // Players who asked for the film from the map see all of it, however slow it is.
+  if (film.over || (greets && pace.tooSlow)) endIntro();
 }
 
 function advance(playing: Game, elapsed: number): void {

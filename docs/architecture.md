@@ -420,8 +420,8 @@ game leaves it out. It takes only the interface from `src/render/`.
   level starts, so the game's height of the view, `viewHeight`, is shared.
 - The lines are in `lines.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
-- `main.ts` plays it before the map on a first visit, which `Progress.takeIntro` remembers, and `src/ui/introScreen.ts` holds its buttons.
-  `Pace` ends it on a computer that is too slow. After Play, the last picture stays on top until the level behind it is drawn.
+- `main.ts` offers it before the map on a first visit, which `Progress.shouldGreet` decides, and `src/ui/introScreen.ts` holds its buttons.
+  `Pace` ends it on a computer that is too slow. At the end, the last picture stays on top until the level behind it is drawn.
 - `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.
 
