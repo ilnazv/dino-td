@@ -132,10 +132,33 @@ describe('a river', () => {
 });
 
 describe('the levels of the Great River', () => {
-  it('are not among those that players can reach', () => {
-    const ids = levels.map(({ id }) => id);
-    for (const { id } of riverLevels) expect(ids).not.toContain(id);
+  it('hold dinos up clearly longer with tar behind the first ford than before it', () => {
+    const map = riverLevels.find(({ id }) => id === 'first-ford')?.map;
+    if (!map) throw new Error('There is no first ford');
+    const stepsWith = (builds: Parameters<typeof start>[0]) => {
+      let steps = 0;
+      follow(start(builds, map), () => steps++);
+      return steps;
+    };
+    const none = stepsWith([]);
+    // As far from the water on both sides.
+    const before = stepsWith([[tarPool, { x: 7, y: 6 }]]) - none;
+    const behind = stepsWith([[tarPool, { x: 10, y: 6 }]]) - none;
+    expect(before).toBeGreaterThan(0);
+    expect(before).toBeLessThan(0.8 * behind);
   });
+
+  it('have ids of their own, as the browser remembers wins by them', () => {
+    const ids = [...levels, ...riverLevels].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  /** How many times the road goes through the water. */
+  const fordsOf: Readonly<Record<string, number>> = {
+    'last-of-the-jungle': 0,
+    'reed-bank': 1,
+    'first-ford': 1,
+  };
 
   it.each(riverLevels)(
     '$name has its fords inside the map, and no object in the water',
@@ -146,7 +169,7 @@ describe('the levels of the Great River', () => {
       let fords = 0;
       for (let distance = 0.1; distance <= length; distance += 0.1)
         if (wet(distance) && !wet(distance - 0.1)) fords++;
-      expect(fords).toBe(1);
+      expect(fords).toBe(fordsOf[level.id]);
       expect(wet(1)).toBe(false);
       expect(wet(length - 1)).toBe(false);
       for (const tile of obstacles.flatMap(tilesOf)) expect(inRiver(level.map, tile)).toBe(false);

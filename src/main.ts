@@ -1,5 +1,6 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
+import { greatRiver, riverLevels } from './data/river';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
@@ -12,9 +13,9 @@ import { hasGraphicsCard } from './render/stage';
 import { GameView } from './render/view';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
-import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
+import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
-import { offersWave, towerAt } from './sim/world';
+import { isFree, offersWave, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { IntroPlayer } from './sound/introPlayer';
 import { moodOf } from './sound/mood';
@@ -41,12 +42,14 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
   import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
     ? (await import('./render2d/view')).FlatView
     : GameView;
-/** A level that players cannot reach yet, if a developer asks for one. The built game leaves it out. */
+/** A level of the river that a developer wants to open right away. The built game leaves this out. */
 const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
-const trial = asked
-  ? (await import('./data/river')).riverLevels.find(({ id }) => id === asked)
-  : undefined;
+const trial = asked ? riverLevels.find(({ id }) => id === asked) : undefined;
 const progress = new Progress(() => localStorage);
+/** In the order in which the road leads through them. */
+const worlds: readonly RegionDef[] = [jungle, greatRiver];
+/** The world on the map: at first the last one that the road leads to. */
+let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
 const music = new Music([mapTune, levelTune, winTune, loseTune], output);
@@ -78,8 +81,8 @@ const album = new Album();
 const loading = new Loading();
 /** Whether a level is being built. */
 let opening = false;
-/** What the map showed when it was last open in this visit. */
-let seen: readonly PlaceState[] | null = null;
+/** What the map of each world showed when it was last open in this visit. */
+const seen = new Map<RegionDef, readonly PlaceState[]>();
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
@@ -208,12 +211,12 @@ const introScreen = new IntroScreen({
   },
 });
 
-let prepared = false;
-/** Takes the pictures for all levels while the player looks at the map. */
-async function preparePictures(): Promise<void> {
-  if (prepared) return;
-  prepared = true;
-  for (const level of levels) await album.prepare(new GameSession(level, 0).world);
+const prepared = new Set<RegionDef>();
+/** Takes the pictures for all levels of a world while the player looks at its map. */
+async function preparePictures(region: RegionDef): Promise<void> {
+  if (prepared.has(region)) return;
+  prepared.add(region);
+  for (const { level } of region.places) await album.prepare(new GameSession(level, 0).world);
 }
 
 function restart(): void {
@@ -246,24 +249,40 @@ function openMenu(): void {
   hud.visible = false;
   music.play(mapTune);
   soundControl.placeIn(getElement('map-actions', HTMLElement));
-  document.documentElement.dataset.theme = jungle.theme;
-  const states = jungle.places.map(({ level }) => progress.stateOf(levels, level));
-  const news = seen && newsSince(seen, states);
-  preparePictures();
-  seen = states;
+  document.documentElement.dataset.theme = world.theme;
+  const states = progress.statesOf(worlds, world);
+  const before = seen.get(world);
+  const news = before && newsSince(before, states);
+  preparePictures(world);
+  seen.set(world, states);
+  const i = worlds.indexOf(world);
+  const around = { before: worlds[i - 1], after: worlds[i + 1] };
   if (!news) {
-    menu.open(states);
+    menu.open(world, states, around);
     menu.focusNext();
-    regionView.show(states);
+    regionView.show(world, states);
     return;
   }
   // The new place keeps its lock until its clouds part.
-  menu.open(states.map((state, i) => (i === news.opens ? 'locked' : state)));
-  regionView.unlock(states, news, () => {
+  const still = states.map((state, i) => (i === news.opens ? 'locked' : state));
+  menu.open(world, still, around);
+  regionView.unlock(world, states, news, () => {
     menu.show(states);
     menu.focusNext();
-    if (states.every((state) => state === 'won')) menu.say('You won every level on this map!');
+    if (states.slice(0, world.places.length).every((state) => state === 'won'))
+      menu.say('You won every level on this map!');
   });
+}
+
+/** Goes along the road to the map of another world. Painting it takes a moment the first time, which a cover hides. */
+async function travel(to: RegionDef): Promise<void> {
+  if (opening) return;
+  opening = true;
+  await loading.show(to.name);
+  world = to;
+  openMenu();
+  opening = false;
+  await loading.hide();
 }
 
 // The keyboard also reaches these while the map of levels is open.
@@ -288,8 +307,16 @@ const onPickTower = (index: number) => {
 };
 /** The tower that is selected, if one still stands there. */
 const selectedTower = () => game && selected && towerAt(game.session.world, selected);
+/** Builds the tower with this place in the level's list on the selected tile. */
+const onBuildTower = (index: number) => {
+  const tower = game?.level.towers[index];
+  if (game && tower && selected) build(game.session, tower, selected);
+};
+/** Whether the towers are shown around the selected tile. */
+const isChoosingTower = () =>
+  game !== null && selected !== null && isFree(game.session.world, selected);
 const hud = new Hud({
-  onPickTower,
+  onBuildTower,
   onStartWave,
   onTogglePause,
   onChooseSpeed: (chosen) => {
@@ -312,15 +339,15 @@ const hud = new Hud({
   onRestart: restart,
   onMap: openMenu,
 });
-const menu = new Menu(jungle, play, () => openIntro(false));
-const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
-  menu.arrange(places, tile),
+const menu = new Menu({ onPlay: play, onWatchIntro: () => openIntro(false), onTravel: travel });
+const regionView = new RegionView(getElement('menu', HTMLElement), world, (layout) =>
+  menu.arrange(layout),
 );
-/** Builds one tower and puts it back in the bar. Where it cannot be built, it stays picked to try another tile. */
+/** Builds one tower and lets go of it. Where it cannot be built, it stays picked to try another tile. */
 function build(session: GameSession, tower: TowerDef, tile: Vec2): void {
   const before = session.world.towers.length;
   session.apply({ type: 'buildTower', tower: tower.id, tile });
-  if (session.world.towers.length > before) picked = null;
+  if (session.world.towers.length > before) letGo();
 }
 /** Building aims at the ground; selecting also reacts to the towers standing on it. */
 const tileUnder = (view: Renderer, clientX: number, clientY: number) =>
@@ -343,8 +370,9 @@ const controls = new Controls(host, {
   onZoom: (factor) => game?.view.zoomBy(factor),
   onPickTower: (index) => {
     if (isPaused()) return;
-    // While a tower is selected, the numbers choose its upgrades.
+    // While a tower is selected, the numbers choose its upgrades, and while a free tile is, they build there.
     if (selectedTower()) hud.towerPanel.choose(index);
+    else if (isChoosingTower()) onBuildTower(index);
     else onPickTower(index);
   },
   onStartWave,
@@ -431,18 +459,23 @@ function advance(playing: Game, elapsed: number): void {
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(view, pointer.clientX, pointer.clientY) : null;
+  const offered = hud.buildPanel.shown;
   view.render(
     session.world,
     session.blend,
     gameSeconds,
-    { hovered, selected, picked, upgrade: hud.towerPanel.shown },
+    // A tower that is looked at shows on the selected tile as if it were about to be placed there.
+    offered
+      ? { hovered: selected, selected, picked: offered, upgrade: null }
+      : { hovered, selected, picked, upgrade: hud.towerPanel.shown },
     events,
   );
   hud.update(session.world, {
     selected,
     picked,
     speed,
-    entrance: view.pageAt(level.map.path[0] ?? { x: 0, y: 0 }),
+    hovered,
+    pageAt: (spot) => view.pageAt(spot),
   });
   for (const event of events) {
     if (event.type === 'waveStarted' && event.bonus > 0) hud.waveButton.showBonus(event.bonus);

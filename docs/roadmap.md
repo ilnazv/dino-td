@@ -117,7 +117,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Getting through a wave pays money, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
-- A Pachycephalosaurus, brick red with a cracked dome, that charges when it is first hit
+- A Pachycephalosaurus, brick red with a scarred bald scalp, that charges when it is first hit
 - A Parasaurolophus from Serpent on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
 - The Brood Mother, boss of the jungle: a giant bird in blood-red and black feathers with a nest of eggs on her back, who
@@ -164,9 +164,20 @@ and other numbers are in [game-design.md](game-design.md).
 - The intro waits for a Play button, so that it is heard from its start, and then turns into the first level
 - The intro sounds like a trailer: an orchestra, a choir, big drums, roars and a living jungle, in stereo and in one big hall
 - The browser remembers the version of the game played last, and players with won levels from an older one can start over
+- Upgrades grow out of the selected tower on the map as medallions on vines, in place of the panel at the bottom
+- Objects are cleared with a medallion that stands over them on the map, in place of the panel in the corner
+- Clicking free grass shows the towers around it, in place of the bar at the bottom left
 - Sessions on one computer take turns with tests, browser tests and balancing, instead of slowing each other down
-- Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew. Only
-  developers can open the level that has one
+- Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew
+- Rivers in the 3D scene: flowing water with sand and stones along it, fords where the road shows through, and dinos
+  that splash
+- The meadow along the Great River: sunny grass with sand, reeds, lilies and trees that stand apart, and a theme where
+  the jungle ends
+- Looks along the river for the four hardest dinos of the jungle, which came along: Mossback, Bullseye, Sailback and the
+  new Lilyplate, a Stegosaurus with plates like lotus petals
+- A map of its own for the Great River, with three fords and room for ten levels. Once every level of the jungle is won, the
+  road leads on to it and back
+- The first three levels of the Great River: Last of the Jungle, Reed Bank and The First Ford
 
 ## Next: three new dinos
 
@@ -242,36 +253,8 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1, the rule, is done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R2. The river is drawn
-
-- [ ] The level with a ford has a river with moving water and stony banks, which runs on past the map.
-- [ ] One sees where towers cannot stand and where the road goes through the water.
-- [ ] Dinos splash as they walk through it, and come out without their tar.
-- [ ] Levels without a river look the same as before.
-
-### R3. The meadow
-
-- [ ] The river has its own theme: warmer light, pale sand, reeds, lilies and trees that stand apart.
-- [ ] A level can stand between the jungle and the river, with forest on one side.
-
-### R4. The travellers
-
-- [ ] Triceratops, Stegosaurus, Parasaurolophus and Pachycephalosaurus have their looks of the river there, and the old ones in the jungle.
-
-### R5. A second page of the map
-
-- [ ] Once every level of the jungle is won, the road on the map leads on to the river, and back.
-- [ ] The river has its own map with room for ten levels.
-- [ ] Players who have won all levels before see it too.
-
-### R6. The first three levels
-
-- [ ] Last of the Jungle, Reed Bank and The First Ford can be won by all four players as often as the targets say.
-- [ ] On The First Ford, tar before the ford is clearly worse than after it.
-- [ ] Players can reach them.
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R6, up to its
+first three levels, are done. The later steps get their criteria once people have played the first three levels.
 
 ### Later steps
 

@@ -5,14 +5,21 @@ import type { MapDef, Vec2 } from './types';
  * Whether a spot is in a map's river. Where the road goes through it is a ford, which washes off dinos what sticks to
  * them. No tower stands on a tile whose middle is in the water.
  */
-export function inRiver({ river }: MapDef, { x, y }: Vec2): boolean {
-  if (!river) return false;
-  return river.line.some((to, i) => {
+export function inRiver(map: MapDef, spot: Vec2): boolean {
+  return tilesFromRiver(map, spot) < 0;
+}
+
+/** Tiles between a spot and the edge of the water. Negative in the river, and Infinity on a map without one. */
+export function tilesFromRiver({ river }: Pick<MapDef, 'river'>, { x, y }: Vec2): number {
+  if (!river) return Number.POSITIVE_INFINITY;
+  let least = Number.POSITIVE_INFINITY;
+  for (const [i, to] of river.line.entries()) {
     const from = river.line[i - 1];
-    if (!from) return false;
+    if (!from) continue;
     const [dx, dy] = [to.x - from.x, to.y - from.y];
     const along = ((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy);
     const share = Math.min(1, Math.max(0, along));
-    return lengthOf(x - from.x - share * dx, y - from.y - share * dy) < river.width / 2;
-  });
+    least = Math.min(least, lengthOf(x - from.x - share * dx, y - from.y - share * dy));
+  }
+  return least - river.width / 2;
 }

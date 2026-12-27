@@ -28,14 +28,23 @@ async function openTwoLevels(page: Page): Promise<void> {
   await page.goto('/');
 }
 
-/** Wins the first level and goes back to the map. */
+/**
+ * Goes back to the map while the clock stands still. It also runs by itself otherwise, and on a slow computer a level would
+ * open before the test has looked at it.
+ */
+async function goToStillMap(page: Page): Promise<void> {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+/** Wins the first level and goes back to the map, where time stands still. */
 async function winFirstOfTwo(page: Page): Promise<void> {
   await openTwoLevels(page);
   await page.keyboard.press('Enter');
   await waitForGame(page);
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await goToStillMap(page);
 }
 
 test('winning a level opens the next one on the map, once', async ({ page }) => {
@@ -63,13 +72,14 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(unlocked).toContainText('Net of stones');
   await expect(unlocked).toContainText('Twin rockslide');
   await expect(unlocked.getByRole('img', { name: 'Compy' })).toBeVisible();
-  await goOn.click();
+  await goToStillMap(page);
   // It stays locked until its clouds part.
   await expect(first).toHaveAccessibleName('1. Valley, won');
   await expect(second).toHaveAccessibleName('2. Second, locked');
   await page.clock.runFor(1_000);
   await expect(second).toHaveAccessibleName('2. Second, locked');
   await page.clock.runFor(10_000);
+  await page.clock.resume();
   await expect(second).toHaveAccessibleName('2. Second, play next');
   await expect(second).toBeFocused();
 
@@ -81,7 +91,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.keyboard.press('Enter');
   await waitForGame(page);
   await expect(towers).toHaveCount(1);
-  await expect(towers).toHaveAccessibleName('1: Catapult (40)');
+  await expect(towers).toHaveAttribute('aria-label', '1: Catapult (40)');
   await expect(lesson).toContainText('Try Stone rain');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
@@ -112,7 +122,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await expect(page.locator('#result')).toContainText('You held the second!');
   await expect(unlocked).toBeHidden();
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
-  await goOn.click();
+  await goToStillMap(page);
   const hint = page.locator('#place-hint');
   await expect(hint).toBeHidden();
   await page.keyboard.press('Enter');
@@ -148,6 +158,7 @@ test('a click on the opening level skips to its game', async ({ page }) => {
   await expect(second).toHaveAccessibleName('2. Second, locked');
   // It counts as disabled, so Playwright would wait for it.
   await second.click({ force: true });
+  await page.clock.resume();
   await expect(page.locator('#towers button')).toHaveCount(1);
 });
 

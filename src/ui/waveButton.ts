@@ -4,17 +4,12 @@ import { bonusShare, earlyStartBonus, offersWave } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement, setEnabled, setText } from './dom';
 import { createIcon, createPicture } from './icons';
+import { clamp, type Place } from './place';
 
 /** Room between the button's middle and what it must not touch, in pixels. A little more than its radius. */
 const ROOM = 42;
 /** Room between the tip and the edge of the window. */
 const TIP_ROOM = 8;
-
-/** A place on the page, in pixels. */
-export interface Place {
-  readonly clientX: number;
-  readonly clientY: number;
-}
 
 /**
  * Starts the next wave. It stands on the map where the road comes in, and its ring runs out with the wave that is
@@ -113,8 +108,4 @@ export class WaveButton {
       { duration: 1400, easing: 'ease-out' },
     );
   }
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
 }

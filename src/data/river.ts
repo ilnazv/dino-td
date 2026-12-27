@@ -1,56 +1,283 @@
-import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
+import type {
+  EnemyDef,
+  EnemyGroup,
+  LevelDef,
+  MapDef,
+  ObstacleDef,
+  PlacedObstacle,
+  RegionDef,
+  WaveDef,
+} from '../sim/types';
+import { pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
 import { valleyLevel } from './levels';
-import { boulder, bush, log, rocks, stump } from './obstacles';
+import {
+  boulder,
+  bush,
+  log,
+  mound,
+  nest,
+  plant,
+  rocks,
+  skeleton,
+  snapper,
+  stones,
+  stump,
+} from './obstacles';
+import { placesFor, type Spot, spot } from './regions';
 
 /**
- * Levels of the Great River, the second world. Players cannot reach them yet. Developers open one with
- * `/?level=first-ford`.
+ * Levels of the Great River, the second world. Developers can open one right away with `/?level=first-ford`.
  */
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
-/** The river crosses the road once, in the middle of its longest straight part. */
-const firstFord: MapDef = {
-  id: 'first-ford',
+/** The jungle ends here. The river comes into view behind the map, but the road does not reach it. */
+const lastOfTheJungle: MapDef = {
+  id: 'last-of-the-jungle',
   width: 16,
-  height: 9,
+  height: 10,
   path: [
-    { x: 0, y: 2 },
-    { x: 4, y: 2 },
-    { x: 4, y: 6 },
-    { x: 12, y: 6 },
-    { x: 12, y: 3 },
-    { x: 15, y: 3 },
+    { x: 0, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 4 },
+    { x: 7, y: 4 },
+    { x: 7, y: 8 },
+    { x: 11, y: 8 },
+    { x: 11, y: 4 },
+    { x: 15, y: 4 },
   ],
   river: {
     line: [
-      { x: 11.5, y: -31 },
-      { x: 10, y: -9 },
-      { x: 9.4, y: -1 },
-      { x: 8, y: 2.5 },
-      { x: 7.8, y: 6 },
-      { x: 6, y: 10 },
-      { x: 5, y: 18 },
-      { x: 3, y: 40 },
+      { x: 46, y: -14 },
+      { x: 25, y: -5 },
+      { x: 17, y: -0.4 },
+      { x: 13, y: 0.8 },
+      { x: 9, y: 0 },
+      { x: 6, y: -2.6 },
+      { x: 4, y: -8 },
+      { x: 3, y: -18 },
+      { x: 2, y: -34 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(boulder, 1, 5),
+    at(log, 5, 6),
+    at(rocks, 13, 6),
+    at(stump, 1, 9),
+    at(bush, 9, 6),
+    at(plant, 5, 2),
+    at(mound, 9, 2),
+    at(stones, 0, 1),
+  ],
+};
+
+/** The road follows the reeds and crosses the river only shortly before the village. */
+const reedBank: MapDef = {
+  id: 'reed-bank',
+  width: 17,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 5, y: 2 },
+    { x: 5, y: 7 },
+    { x: 9, y: 7 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 7 },
+    { x: 16, y: 7 },
+  ],
+  river: {
+    line: [
+      { x: 44, y: -4 },
+      { x: 30, y: 0 },
+      { x: 20, y: 3.6 },
+      { x: 16, y: 4.7 },
+      { x: 13, y: 5 },
+      { x: 11.4, y: 6.3 },
+      { x: 11, y: 9 },
+      { x: 11.5, y: 16 },
+      { x: 12, y: 38 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(rocks, 2, 4),
+    at(log, 6, 5),
+    at(boulder, 7, 1),
+    at(bush, 11, 1),
+    at(stump, 3, 8),
+    at(boulder, 15, 2),
+    at(snapper, 7, 9),
+    at(plant, 15, 9),
+  ],
+};
+
+/** The river crosses the road once, in the middle of its longest straight part. */
+const firstFord: MapDef = {
+  id: 'first-ford',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 4, y: 2 },
+    { x: 4, y: 7 },
+    { x: 13, y: 7 },
+    { x: 13, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  river: {
+    line: [
+      { x: 12.5, y: -31 },
+      { x: 11, y: -9 },
+      { x: 10, y: -1 },
+      { x: 8.8, y: 2.5 },
+      { x: 8.5, y: 7 },
+      { x: 7, y: 10.5 },
+      { x: 6, y: 18 },
+      { x: 4, y: 40 },
     ],
     width: 1.8,
   },
   obstacles: [
     at(rocks, 1, 4),
-    at(log, 13, 7),
+    at(log, 14, 8),
     at(boulder, 6, 1),
-    at(bush, 10, 4),
+    at(bush, 11, 4),
     at(stump, 2, 0),
-    at(boulder, 14, 1),
+    at(boulder, 15, 0),
+    at(skeleton, 15, 4),
+    at(nest, 2, 8),
+    at(plant, 6, 5),
   ],
 };
 
-/** Waves and money are still those of Valley. */
-const firstFordLevel: LevelDef = {
+const group =
+  (enemy: EnemyDef) =>
+  (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
+/** The four hardest dinos of the jungle came along. */
+const [tanks, shields, trumpeters, brawlers] = [
+  group(triceratops),
+  group(stegosaurus),
+  group(parasaurolophus),
+  group(pachycephalosaurus),
+];
+
+/** No compys or raptors come here, so each wave has few dinos, and each of them needs its own answer. */
+const calmStart: readonly WaveDef[] = [
+  [trumpeters(2, 0, 3)],
+  [trumpeters(3, 0, 2)],
+  [shields(1), trumpeters(2, 3)],
+  [tanks(1), trumpeters(3, 3)],
+];
+/** Dinos of all four kinds, one after the other in turns, for `seconds`. The closer, the harder. */
+const mixed = (rounds: number, gap: number): WaveDef => [
+  tanks(rounds, 0, gap),
+  trumpeters(rounds, gap * 0.25, gap),
+  shields(rounds, gap * 0.5, gap),
+  brawlers(rounds, gap * 0.75, gap),
+];
+const wavesOf = (
+  rounds: readonly (readonly [rounds: number, gap: number])[],
+): LevelDef['waves'] => [...calmStart, ...rounds.map(([count, gap]) => mixed(count, gap))];
+
+const lastOfTheJungleLevel: LevelDef = {
   ...valleyLevel,
-  id: 'first-ford',
-  name: 'The First Ford',
-  map: firstFord,
+  id: 'last-of-the-jungle',
+  name: 'Last of the Jungle',
+  theme: 'forest-edge',
+  map: lastOfTheJungle,
+  startingMoney: 230,
+  waveRewards: [40, 45, 50, 55, 60, 60, 60, 60, 60],
+  waves: wavesOf([
+    [2, 8],
+    [3, 7],
+    [5, 6.5],
+    [8, 6],
+    [14, 5],
+    [26, 4],
+  ]),
 };
 
-export const riverLevels: readonly LevelDef[] = [firstFordLevel];
+const reedBankLevel: LevelDef = {
+  ...lastOfTheJungleLevel,
+  id: 'reed-bank',
+  name: 'Reed Bank',
+  theme: 'river',
+  map: reedBank,
+  waves: wavesOf([
+    [2, 8],
+    [4, 7],
+    [7, 6.5],
+    [8, 6],
+    [14, 5],
+    [26, 4],
+  ]),
+};
+
+const firstFordLevel: LevelDef = {
+  ...lastOfTheJungleLevel,
+  id: 'first-ford',
+  name: 'The First Ford',
+  theme: 'river',
+  map: firstFord,
+  // A bit more, as half of the road is of less use to tar, poison and brew.
+  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
+};
+
+export const riverLevels: readonly LevelDef[] = [
+  lastOfTheJungleLevel,
+  reedBankLevel,
+  firstFordLevel,
+];
+
+/** The road crosses the river three times, as it does in the levels more and more often. */
+export const riverSpots: readonly Spot[] = [
+  // Up the near bank,
+  { at: spot(-9.2, 1.1), via: [spot(-10.6, -1)] },
+  { at: spot(-7.2, 3.9), via: [spot(-9.2, 2.9)] },
+  // across and down to the meadow,
+  { at: spot(-3.7, -1.8), via: [spot(-5, 3.4), spot(-4.5, 1.6)] },
+  { at: spot(-3.4, -5), via: [spot(-4.4, -3.2)] },
+  { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
+  { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
+  // over to the far bank,
+  { at: spot(3, 3.6), via: [spot(1, 0.8), spot(1.4, 2.8)] },
+  { at: spot(6.8, 3.4), via: [spot(5, 4)] },
+  // and back.
+  { at: spot(6.4, -2.5), via: [spot(7, 1.8), spot(6.2, 0)] },
+  { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
+];
+
+export const greatRiver: RegionDef = {
+  id: 'great-river',
+  name: 'The Great River',
+  theme: 'river',
+  comesFrom: [spot(-20, -3.4), spot(-16.5, -3.4), spot(-13, -3.3)],
+  home: spot(-10.6, -3),
+  places: placesFor(riverLevels, riverSpots),
+  river: {
+    line: [
+      spot(18, 17),
+      spot(12.8, 9),
+      spot(11.6, 5.6),
+      spot(10, 3),
+      spot(8.4, 1.1),
+      spot(6, 0.5),
+      spot(3.4, 0.9),
+      spot(1.2, 1),
+      spot(-0.8, 0.5),
+      spot(-2.2, 1.6),
+      spot(-3.6, 2.2),
+      spot(-5.4, 2),
+      spot(-6.8, 1),
+      spot(-7.2, -0.6),
+      spot(-6.6, -2.4),
+      spot(-6.8, -4),
+      spot(-8.6, -5.4),
+      spot(-13, -6.6),
+      spot(-26, -9),
+    ],
+    width: 1.7,
+  },
+};

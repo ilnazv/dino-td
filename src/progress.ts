@@ -1,4 +1,4 @@
-import type { LevelDef, PlaceState } from './sim/types';
+import type { LevelDef, PlaceDef, PlaceState, RegionDef } from './sim/types';
 
 /**
  * The version of the game. Raise it by one when so much is new that players with progress should be asked
@@ -93,6 +93,31 @@ export class Progress {
     if (this.isFinished(level)) return 'won';
     if (!this.isUnlocked(levels, level)) return 'locked';
     return level === this.next(levels) ? 'next' : 'open';
+  }
+
+  /**
+   * Whether the road leads to a world: to the first always, and to the others once every level of the one before is won.
+   * A world where the player has won something stays open, also when the one before gets a new level.
+   */
+  isOpen(worlds: readonly RegionDef[], world: RegionDef): boolean {
+    const before = worlds[worlds.indexOf(world) - 1];
+    if (!before) return true;
+    const won = ({ level }: PlaceDef) => this.isFinished(level);
+    return before.places.every(won) || world.places.some(won);
+  }
+
+  /** How far the player is with each place of a world, and after those with the road to the next world, if there is one. */
+  statesOf(worlds: readonly RegionDef[], world: RegionDef): readonly PlaceState[] {
+    const [first, ...others] = world.places.map(({ level }) => level);
+    if (!first) return [];
+    const levels = [first, ...others] as const;
+    const states = levels.map((level) => this.stateOf(levels, level));
+    const after = worlds[worlds.indexOf(world) + 1];
+    if (!after) return states;
+    if (!this.isOpen(worlds, after)) return [...states, 'locked'];
+    const goOn =
+      !states.includes('next') && after.places.some(({ level }) => !this.isFinished(level));
+    return [...states, goOn ? 'next' : 'open'];
   }
 
   /** The version played last, or 0 if that was before versions were stored. */

@@ -5,40 +5,18 @@ import { noise, patches, rand, smooth } from '../../noise';
 import { hasGraphicsCard } from '../../stage';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { type Area, besideRoad, playableArea } from './jungleLayout';
+import { type Land, landColor, type Meadow, noMeadow, withSand } from './land';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
+import { type Bank, bankOf, waterColor } from './water';
 
-/** From dark to light: grass in the open, and the floor of the jungle. */
-const GRASS: readonly [Rgb, Rgb, Rgb] = [
-  [95, 143, 67],
-  [127, 174, 90],
-  [169, 194, 106],
-];
-const JUNGLE_FLOOR: readonly [Rgb, Rgb, Rgb] = [
-  [53, 94, 51],
-  [71, 118, 61],
-  [95, 138, 69],
-];
-const BLADES: readonly [Rgb, Rgb, Rgb] = [
-  [70, 115, 48],
-  [140, 186, 92],
-  [196, 212, 122],
-];
-const JUNGLE_BLADES: readonly [Rgb, Rgb, Rgb] = [
-  [38, 72, 34],
-  [84, 130, 64],
-  [118, 152, 74],
-];
-const DIRT: readonly [Rgb, Rgb] = [
-  [220, 185, 131],
-  [185, 141, 88],
-];
-const ROAD_EDGE: Rgb = [141, 122, 69];
 const BOARD_SIDE = 0x76a452;
 const BOARD_HEIGHT = 0.4;
 
 const PIXELS_PER_TILE = 72;
 /** The colours below the strokes change slowly, so fewer are worked out. */
 const SPOTS_PER_TILE = 36;
+/** Tiles from the water where grass and tracks begin. */
+export const DRY = 0.22;
 /** Where every random choice in the painting starts from. */
 const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70, tracks: 90 } as const;
 
@@ -46,14 +24,23 @@ const SEED = { grass: 20, dirt: 60, ruts: 9, strokes: 70, tracks: 90 } as const;
  * The grass and the dirt road of a map, painted without regard to tiles. The same map always looks the
  * same. It is a board, whose sides show in the Playground.
  */
-export function createPaintedGround(map: MapDef): Group {
+export function createPaintedGround(map: MapDef, meadow = noMeadow): Group {
   const area = playableArea(map);
   const road = dirtRoad(map);
+  const bank = bankOf(map);
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
-    fill(painting, area, SPOTS_PER_TILE, (x, y) => groundColor(road, x, y));
-    addStrokes(painting, area, road, { perTile: 150, width: 0.022, seed: SEED.strokes });
-    addFootprints(painting, map, road);
+    fill(painting, area, SPOTS_PER_TILE, (x, y) =>
+      waterColor(groundColor(road, x, y, 0, meadow(x, y)), bank(x, y), road, x, y),
+    );
+    addStrokes(painting, area, road, {
+      perTile: 150,
+      width: 0.022,
+      seed: SEED.strokes,
+      wildAt: (x, y) => (bank(x, y) < DRY ? null : 0),
+      meadow,
+    });
+    addFootprints(painting, map, road, bank);
   }
   const board = new Mesh(
     new BoxGeometry(map.width, BOARD_HEIGHT, map.height),
@@ -68,22 +55,29 @@ export function createPaintedGround(map: MapDef): Group {
   return new Group().add(top, board);
 }
 
-/** The colour below the brush strokes. `wild` goes from 0 in the open to 1 deep in the jungle. */
-export function groundColor(road: DirtRoad, x: number, y: number, wild = 0): Rgb {
+/**
+ * The colour below the brush strokes. `wild` goes from 0 in the open to 1 deep in the jungle, and `meadow` from 0 in the
+ * jungle to 1 along the river.
+ */
+export function groundColor(road: DirtRoad, x: number, y: number, wild = 0, meadow = 0): Rgb {
   const edge = road.edge(x, y);
-  if (edge > 0.12) return grassColor(x, y, wild);
-  const grass = blend(ROAD_EDGE, grassColor(x, y, wild), smooth(0, 0.12, edge));
-  return blend(dirtColor(road, edge, x, y, wild), grass, smooth(-0.03, 0.03, edge));
+  if (edge > 0.12) return grassColor(x, y, wild, meadow);
+  const roadEdge = landColor(meadow, (land) => land.roadEdge);
+  const grass = blend(roadEdge, grassColor(x, y, wild, meadow), smooth(0, 0.12, edge));
+  return blend(dirtColor(road, edge, x, y, wild, meadow), grass, smooth(-0.03, 0.03, edge));
 }
 
-function grassColor(x: number, y: number, wild: number): Rgb {
+function grassColor(x: number, y: number, wild: number, meadow: number): Rgb {
   const light = grassLight(x, y);
-  const shade = ([dark, middle, pale]: readonly [Rgb, Rgb, Rgb]) =>
+  const shade = ([dark, middle, pale]: Land['grass']) =>
     light < 0.5
       ? blend(dark, middle, smooth(0.25, 0.5, light))
       : blend(middle, pale, smooth(0.5, 0.75, light));
-  if (wild === 0) return shade(GRASS);
-  return wild === 1 ? shade(JUNGLE_FLOOR) : blend(shade(GRASS), shade(JUNGLE_FLOOR), wild);
+  const grass = landColor(meadow, (land) => {
+    if (wild === 0) return shade(land.grass);
+    return wild === 1 ? shade(land.wild) : blend(shade(land.grass), shade(land.wild), wild);
+  });
+  return withSand(grass, meadow, wild, x, y);
 }
 
 /** Where the grass is dark and where light, around a half. */
@@ -91,11 +85,20 @@ export function grassLight(x: number, y: number): number {
   return patches(x * 0.45, y * 0.45, SEED.grass);
 }
 
-function dirtColor(road: DirtRoad, edge: number, x: number, y: number, wild: number): Rgb {
+function dirtColor(
+  road: DirtRoad,
+  edge: number,
+  x: number,
+  y: number,
+  wild: number,
+  meadow: number,
+): Rgb {
   const besideRut = Math.abs(road.middle(x, y) - 0.2);
   const rut = smooth(0.1, 0, besideRut) * 0.45 * noise(x * 3, y * 3, SEED.ruts);
   const worn = patches(x * 1.6, y * 1.6, SEED.dirt) * 0.7 + rut + 0.12 * wild;
-  return blend(blend(DIRT[0], DIRT[1], worn), ROAD_EDGE, smooth(-0.16, 0.02, edge) * 0.6);
+  return landColor(meadow, ({ dirt, roadEdge }) =>
+    blend(blend(dirt[0], dirt[1], worn), roadEdge, smooth(-0.16, 0.02, edge) * 0.6),
+  );
 }
 
 interface Strokes {
@@ -104,6 +107,7 @@ interface Strokes {
   readonly seed: number;
   /** How wild the ground is somewhere, as for its colour. Null where no strokes go. */
   readonly wildAt?: (x: number, y: number) => number | null;
+  readonly meadow?: Meadow;
 }
 
 /** Blades of grass, and gravel on the road. */
@@ -111,7 +115,7 @@ export function addStrokes(
   painting: CanvasRenderingContext2D,
   { left, right, top, bottom }: Area,
   road: DirtRoad,
-  { perTile, width, seed, wildAt = () => 0 }: Strokes,
+  { perTile, width, seed, wildAt = () => 0, meadow = noMeadow }: Strokes,
 ): void {
   painting.lineCap = 'round';
   painting.lineWidth = width;
@@ -132,7 +136,9 @@ export function addStrokes(
     }
     const light = grassLight(x, y) + (chance(3) - 0.5) * 0.35;
     const shade = light < 0.42 ? 0 : light < 0.58 ? 1 : 2;
-    const color = blend(BLADES[shade], JUNGLE_BLADES[shade], wild).map(Math.round);
+    const color = landColor(meadow(x, y), ({ blades, wildBlades }) =>
+      blend(blades[shade], wildBlades[shade], wild),
+    ).map(Math.round);
     painting.strokeStyle = `rgba(${color.join()}, 0.53)`;
     // Up on the screen is towards (-1, -1).
     const reach = (0.07 + chance(4) * 0.09) * Math.SQRT1_2;
@@ -144,12 +150,18 @@ export function addStrokes(
 }
 
 /** Three-toed tracks of earlier dinos, left and right of the middle of the road. */
-function addFootprints(painting: CanvasRenderingContext2D, { path }: MapDef, road: DirtRoad): void {
+function addFootprints(
+  painting: CanvasRenderingContext2D,
+  { path }: MapDef,
+  road: DirtRoad,
+  bank: Bank,
+): void {
   painting.fillStyle = 'rgba(140, 100, 54, 0.75)';
   for (let distance = 0, i = 0; distance < pathLength(path); distance += 0.34, i++) {
     const { x, y, heading } = pointAt(path, distance);
     // Some stretches have none. Bends have none either, as the road cuts the corner there.
     if (noise(distance * 0.35, 1, SEED.tracks) < 0.42 || road.middle(x, y) > 0.1) continue;
+    if (bank(x, y) < DRY) continue;
     const drift = (noise(distance * 0.5, 5, SEED.tracks + 1) - 0.5) * 0.25;
     const aside = (i % 2 === 0 ? -0.12 : 0.12) + drift;
     const spot = besideRoad({ x, y, heading }, 0, aside);

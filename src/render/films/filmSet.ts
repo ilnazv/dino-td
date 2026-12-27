@@ -19,7 +19,6 @@ import type { LevelDef, MapDef } from '../../sim/types';
 import { Effects } from '../effects';
 import { mix, rand, smooth } from '../noise';
 import { createAmbientLight, createSun, GAME_CAMERA_OFFSET, middleOf, viewHeight } from '../stage';
-import { floorColor } from '../themes/jungle/jungle';
 import { exitOf } from '../themes/jungle/jungleLayout';
 import { jungleTheme } from '../themes/jungle/theme';
 import { Village } from '../themes/jungle/village';
@@ -278,7 +277,7 @@ function createSky(sun: Vector3): Object3D {
 function createFarLand(middle: Vector3): Group {
   const floor = new Mesh(
     new PlaneGeometry(2 * SKY.size, 2 * SKY.size).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: floorColor }),
+    new MeshBasicMaterial({ color: jungleTheme.background }),
   );
   floor.position.y = -0.05;
   const land = new Group().add(floor);

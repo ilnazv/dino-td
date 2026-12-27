@@ -52,7 +52,7 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
-the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` opens one, and `renderer=2d` shows its rules.
+the levels of the second world. In development `/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -186,7 +186,7 @@ leaving it shuts them down, so nothing of the old game is kept.
 
 `levels` in `src/data/levels.ts` lists every level in playing order. `src/data/regions.ts` puts them on a map: a
 `RegionDef` has a theme and a place for each level, with the bends of the road that leads to it, in tiles from the
-middle of the screen. The jungle's road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
+middle of the screen. Each road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
 its place by itself and the others move along. An eleventh would need another spot, or a test fails.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
@@ -198,8 +198,13 @@ The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out t
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
 from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
 stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
-level has nothing there. There is
-only one map so far: `RegionView` always draws the jungle's, and a second one should become part of its `Theme`.
+level has nothing there. A world
+with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
+
+`main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
+`RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
+the others once they are painted.
 
 Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of
 towers and dinos are not files: `Album` in `src/render/pictures.ts` draws each model once, in the looks of the level's
@@ -209,8 +214,10 @@ gets its picture by itself. A button without words needs a name, which `setName`
 screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts` describes a tower, with the
 `description` from its data and its numbers from `src/sim/stats.ts`.
 
-`TowerPanel` in `src/ui/towerPanel.ts` shows a selected tower with the tree of its upgrades, made from its definitions, so
-a new upgrade appears by itself. Its first one names the branch and the dinos it is good against, as `branch` in the
+`TowerPanel` in `src/ui/towerPanel.ts` shows the upgrades of a selected tower around it on the map, made from its
+definitions, so a new upgrade appears by itself. It is HTML that finds its place in each frame through `pageAt`, like the
+button that starts a wave. `BuildPanel` does the same for the towers that can be built on a selected tile. `fan.ts` lays
+out the medallions of both. Its first one names the branch and the dinos it is good against, as `branch` in the
 data. The panel knows which upgrade is looked at (`shown`), and `main.ts` passes that on to the renderer, which draws its
 range. While a tower is selected, `main.ts` sends the number keys to the panel instead of picking a tower to build.
 
@@ -368,6 +375,13 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
   and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
   its parts stand, so change it together with the shape in `obstacles.ts`.
+- `water.ts` paints a river over the ground, with sand along it and the road showing through at a ford. Its banks are only a
+  little uneven, as they show where towers can stand. `riverStones.ts` lays stones along them, and plants keep out of
+  the water. The view tells the theme's `Ground` to `update`, which moves the ripples (`src/render/ripples.ts`). `Wader` in
+  `src/render/wade.ts` lets dinos sink in and splash.
+- `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
+  themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow
+  at its end. Colours blend, while each plant is of one or the other.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

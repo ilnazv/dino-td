@@ -237,7 +237,7 @@ export const angryStomp: Walk = {
   },
 };
 
-/** Marches with its dome held out in front, nodding at every step as if to knock on a door. */
+/** Marches with its bald head held out in front, nodding at every step as if to knock on a door. */
 export const ramMarch = twoLegs({ reach: 0.2, planted: 0.46, lift: 0.13 }, (m) => ({
   y: -0.02 - 0.022 * wave(2 * m),
   pitch: -0.1 + 0.03 * late(2 * m),

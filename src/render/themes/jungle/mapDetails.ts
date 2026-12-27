@@ -6,8 +6,9 @@ import { noise, rand } from '../../noise';
 import { OBSTACLE_SIZE } from '../../sizes';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { playableArea } from './jungleLayout';
-import { grassLight } from './paintedGround';
+import { DRY, grassLight } from './paintedGround';
 import { lit, looks, type SmallThing } from './smallThings';
+import { bankOf } from './water';
 
 /** How many of each small thing there are to a tile, on average. */
 type Mix = Partial<Record<SmallThing, number>>;
@@ -47,6 +48,10 @@ export const mixes: Readonly<Record<string, Mix>> = {
     bone: 0.12,
     daisy: 0.3,
   },
+  'last-of-the-jungle': { tuft: 4.5, pebble: 1.4, daisy: 1.4, clover: 1, fern: 0.4, leaf: 0.6 },
+  // The meadow is in flower.
+  'reed-bank': { tuft: 6, pebble: 1.5, daisy: 2.2, bloom: 1.6, clover: 1.6 },
+  'first-ford': { tuft: 5, pebble: 2, daisy: 2, bloom: 1.2, clover: 1 },
 };
 
 /** What grows in drifts: how close together those are, and the share of the ground they take. */
@@ -126,7 +131,8 @@ export function placeDetails(map: MapDef): Detail[] {
       });
     }
   }
-  return details.filter(({ x, z }) => !isUnderObstacle(map, x, z));
+  const bank = bankOf(map);
+  return details.filter(({ x, z }) => !isUnderObstacle(map, x, z) && bank(x, z) > DRY);
 }
 
 /** Things may stand close around an object, but not in it. */

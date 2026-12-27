@@ -61,20 +61,28 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   Stegosaurus from Narrows on, which is about them. On Loop compys run between them. Waterhole has no triceratops, and Narrows has only three, in
   its last wave. Parasaurolophus come from Serpent on, where they hurry all the others.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
-- Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
-- A tower is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked.
+- Towers go on free grass tiles, not on the path. Clicking such a tile shows the towers
+  close around it, as wooden medallions with their prices that point at the tile. Pointing at one describes it and shows its range on the map, and a
+  click builds it.
+- A number key builds on the selected tile. Without one, it picks a tower that the next click builds, and a sign at the mouse
+  says so. It is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked. The
+  tiles are outlined only then, while the player looks for one.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
-  building there. Clicking one shows its name.
-- A river can flow through a map of the second world, which is not in the game yet. No tower stands in it. Where the road crosses it, dinos lose
+  building there. Clicking one shows a sign on the map with its name and how long it takes to clear, and a
+  medallion over it that sends the villagers there or calls them back.
+- A river can flow through a map of the second world. No tower stands in it. Where the road crosses it, dinos lose
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once no dino is left, also waves that overlap. A wave that was already
   running does not.
-- Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
-- A selected tower shows the tree of its upgrades in place of the tower bar. Pointing at one compares its numbers
-  and shows its range on the map. The first click holds on to it, and only the second one spends money.
+- Pointing at a tower's medallion, or at a selected tower on the map, shows what it is good at and its numbers.
+- The upgrades of a selected tower grow out of it on the map as branches, with a wooden medallion for each upgrade and
+  a sign with the tower's name and the price for selling it. They move with the map. Branches that the tower did not
+  take are gone. The number keys choose upgrades then.
+- Pointing at an upgrade compares its numbers and shows its range on the map. The first click holds on to it, and only
+  the second one spends money. Pointing at the tower itself describes it.
 - An upgrade costs money and changes the tower's look and numbers at once. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
@@ -264,9 +272,8 @@ levels again:
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
 level names the branch again in the top right corner until its first wave starts.
 
-So Valley has basic towers only. The upgrade tree shows a locked branch in grey with the
-level to win, and it can be looked at but not bought. Whoever had won levels before there were locks has the branches for
-them.
+So Valley has basic towers only. A locked branch is not shown at the tower. Whoever had won levels before there were
+locks has the branches for them.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
 compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
@@ -310,6 +317,20 @@ The catapult aims at where a dino is when it fires, so fast dinos outrun the sho
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
 better.
 
+## The Great River
+
+The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
+four hardest dinos of the jungle came along, in new looks, and no compys or raptors. All branches are unlocked. No level brings a boss yet.
+
+| Level                 | Map     | What is special                                                                           | Beginner | Casual | Experienced and expert |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                        | 0–25%    | 30–55% | 95–100%                |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                | 0–25%    | 28–50% | 95–100%                |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it | 0–20%    | 25–45% | 95–100%                |
+
+The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
+little on the first two, and 45% on the third.
+
 ## Map of levels
 
 - The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
@@ -327,7 +348,8 @@ better.
 - After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the
   clouds there part. Then that level can be played. A click or a key skips this. It plays once for each level, and not
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
-  that every level is won.
+  that every level is won. If another world comes after it, the road grows on to the edge of the map, where a sign leads
+  there. A sign on the other map leads back.
 - The browser remembers which levels are won. A game that is being played is not saved.
 - Players who come back with won levels after a big update are asked once whether to start over. Then all levels but
   the first are locked again and the intro plays, where it would for a new visitor. Escape keeps the progress.
@@ -366,18 +388,18 @@ better.
 
 ## Controls
 
-| Input               | Action                                               | Built |
-| ------------------- | ---------------------------------------------------- | ----- |
-| Left-click          | Select a tile                                        | Yes   |
-| Left-click          | Build the picked tower                               | Yes   |
-| Left-click          | Select a tower                                       | Yes   |
-| Right-click or Esc  | Let go of an upgrade, or cancel                      | Yes   |
-| W A S D             | Move the camera                                      | Yes   |
-| Left or middle drag | Move the camera                                      | Yes   |
-| Mouse wheel         | Zoom                                                 | Yes   |
-| Enter               | Start the next wave                                  | Yes   |
-| Space               | Pause, or resume                                     | Yes   |
-| 1 to 3              | Choose an upgrade of the selected tower, then buy it | Yes   |
-| 1                   | Pick the spear thrower                               | Yes   |
-| 2                   | Pick the catapult                                    | Yes   |
-| 3                   | Pick the tar sprayer                                 | Yes   |
+| Input               | Action                                                   | Built |
+| ------------------- | -------------------------------------------------------- | ----- |
+| Left-click          | Select a tile, and see the towers for it                 | Yes   |
+| Left-click          | Build the picked tower                                   | Yes   |
+| Left-click          | Select a tower                                           | Yes   |
+| Right-click or Esc  | Let go of an upgrade, or cancel                          | Yes   |
+| W A S D             | Move the camera                                          | Yes   |
+| Left or middle drag | Move the camera                                          | Yes   |
+| Mouse wheel         | Zoom                                                     | Yes   |
+| Enter               | Start the next wave                                      | Yes   |
+| Space               | Pause, or resume                                         | Yes   |
+| 1 to 3              | Choose an upgrade of the selected tower, then buy it     | Yes   |
+| 1                   | Build the spear thrower on the selected tile, or pick it | Yes   |
+| 2                   | The same for the catapult                                | Yes   |
+| 3                   | The same for the tar sprayer                             | Yes   |

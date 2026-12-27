@@ -1,45 +1,3 @@
-/* The selected tower with the tree of its upgrades. */
-
-/* The tips of what is at the bottom go above it. */
-#tower-panel {
-  --tip-inset: auto auto calc(100% + 8px) 0;
-  position: relative;
-  align-items: flex-start;
-  max-width: 100%;
-}
-
-/* Takes no room, so that the buttons below stay under the pointer however long the text is. */
-#tower-details {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  box-sizing: border-box;
-  width: 270px;
-}
-
-#tower-details ul {
-  flex-direction: column;
-}
-
-/* Always two lines, as high as the button that takes its place. */
-#upgrade-hint {
-  min-height: 36px;
-  margin: 4px 0 0;
-  color: #c4ccbf;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-#upgrade-hint:empty {
-  display: none;
-}
-
-#buy-upgrade {
-  width: 100%;
-  height: 34px;
-  margin-top: 6px;
-  font-weight: 700;
-}
-
 .good-against {
   display: flex;
   align-items: center;
@@ -53,26 +11,116 @@
   object-fit: contain;
 }
 
-/* A low window has no room for another line, so the pictures go next to the name. */
-@media (max-height: 640px) {
-  #built-tower {
-    position: relative;
+/* The selected tower's upgrades, which grow out of it on the map. Its place is the middle of the tower. */
+#tower-panel {
+  position: absolute;
+  z-index: 1;
+  /* Only a point that the rest is placed around, but one that browser tests can see. */
+  width: 1px;
+  height: 1px;
+}
+
+#branches {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#vines {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 35%));
+}
+
+#vines path {
+  stroke: var(--button-edge);
+  stroke-width: 9px;
+  stroke-dasharray: 1;
+}
+
+#vines path:nth-child(even) {
+  stroke: var(--vine);
+  stroke-width: 5px;
+}
+
+#branches .later {
+  width: 54px;
+  height: 54px;
+}
+
+#branches .later .picture {
+  opacity: 0.75;
+}
+
+#sell .icon {
+  width: 16px;
+  height: 16px;
+}
+
+#branches [aria-pressed="true"]:not(.later, .poor) .tag {
+  background: #ffd84a;
+  color: #3a281c;
+  text-shadow: none;
+}
+
+#branches [aria-pressed="true"]:not(.later, .poor) .tag .icon {
+  fill: currentColor;
+}
+
+/* On the other side of the tower. */
+#tower-sign {
+  --tip-inset: calc(100% + 8px) auto auto 0;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 8px;
+  background: var(--button-edge);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  color: var(--title);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+#sell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 9px;
+}
+
+#upgrade-branch {
+  color: #c4ccbf;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+:is(#upgrade-branch, #upgrade-hint):empty {
+  display: none;
+}
+
+/* The vines grow out of the tower, and the upgrades open like buds. */
+@media (prefers-reduced-motion: no-preference) {
+  #vines path {
+    animation: vine-grows 0.22s ease-out;
   }
 
-  #built-tower .good-against {
-    position: absolute;
-    top: -3px;
-    right: 0;
-    margin: 0;
+  #branches .later {
+    animation-delay: 0.14s;
   }
+}
 
-  #built-tower .good-against span:first-child {
-    display: none;
-  }
-
-  #built-tower .good-against .picture {
-    width: 28px;
-    height: 28px;
+@keyframes vine-grows {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 
@@ -82,137 +130,4 @@
 
 .tower-card .worse {
   color: #ff9d8c;
-}
-
-#branches {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-#upgrade-tree,
-#branches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.branch {
-  padding: 5px 8px 8px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 8%);
-}
-
-.branch.closed {
-  opacity: 0.4;
-}
-
-.branch-name {
-  height: 26px;
-  line-height: 26px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.steps {
-  display: flex;
-  gap: 12px;
-}
-
-.steps button {
-  position: relative;
-  min-width: 0;
-  padding: 3px 8px 5px;
-}
-
-.steps .picture {
-  width: 54px;
-  height: 54px;
-}
-
-.steps .price {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.steps .icon {
-  width: 14px;
-  height: 14px;
-}
-
-.steps kbd {
-  position: absolute;
-  top: 2px;
-  left: 6px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.steps .later {
-  opacity: 0.6;
-}
-
-.steps .owned {
-  box-shadow: inset 0 0 0 2px var(--title);
-}
-
-.steps .poor .price {
-  color: #ff9d8c;
-}
-
-.steps .poor .picture {
-  filter: grayscale(0.8) brightness(0.8);
-}
-
-.branch.locked .steps {
-  position: relative;
-}
-
-.branch.locked .picture {
-  filter: grayscale(1) brightness(0.55);
-}
-
-/* Says how to unlock the branch, in place of the prices. */
-.lock {
-  position: absolute;
-  inset: auto 0 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: var(--title);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  /* The upgrades behind it can still be pointed at. */
-  pointer-events: none;
-}
-
-#tree-now {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 104px;
-}
-
-#tree-tower {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--title);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-#tree-tower .picture {
-  width: 48px;
-  height: 48px;
 }

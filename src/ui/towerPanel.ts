@@ -1,11 +1,13 @@
 import { formsOf, pathTo } from '../sim/forms';
 import { towerStats } from '../sim/stats';
-import type { LockDef, TowerDef } from '../sim/types';
+import type { TowerDef } from '../sim/types';
 import { lockOf } from '../sim/unlocks';
-import { canUpgrade, salePrice } from '../sim/world';
+import { salePrice } from '../sim/world';
 import type { TowerView, WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
+import { angleOf, type Fan, layFan, placeAt, placeBeside } from './fan';
 import { createIcon, createPicture, type Pictures } from './icons';
+import type { Place } from './place';
 import { TowerCard } from './towerCard';
 
 export interface TowerPanelHandlers {
@@ -18,36 +20,48 @@ export interface TowerPanelHandlers {
 interface Node {
   readonly def: TowerDef;
   readonly button: HTMLButtonElement;
+  /** Which branch it is on, counted from the left. */
+  readonly branch: number;
+  /** How many upgrades come before it on the way out from the tower. */
+  readonly step: number;
 }
 
+/** How far the next upgrade on a branch is from the one before, in pixels. */
+const STEP = 70;
+/** How far the sign is from the middle of the tower, on the other side of its upgrades, and the room it needs there. */
+const signAt = (inner: number) => inner - 16;
+const SIGN_ROOM = 40;
+
 /**
- * The selected tower with the tree of its upgrades. Pointing at an upgrade describes it, the first click holds on to
- * it, and the second one buys it, as a branch cannot be changed later.
+ * The upgrades of the selected tower, as branches that grow out of it on the map, and a sign with its name and price.
+ * Pointing at an upgrade describes it, the first click holds on to it, and the second one buys it, as a branch cannot
+ * be changed later.
  */
 export class TowerPanel {
   private readonly root = getElement('tower-panel', HTMLDivElement);
   private readonly details = getElement('tower-details', HTMLElement);
-  private readonly cardRoot = getElement('built-tower', HTMLDivElement);
-  private readonly card = new TowerCard(this.cardRoot);
+  private readonly branchName = getElement('upgrade-branch', HTMLDivElement);
+  private readonly card = new TowerCard(getElement('built-tower', HTMLDivElement));
   private readonly hint = getElement('upgrade-hint', HTMLParagraphElement);
-  private readonly buy = getElement('buy-upgrade', HTMLButtonElement);
-  private readonly now = getElement('tree-tower', HTMLDivElement);
   private readonly branches = getElement('branches', HTMLFieldSetElement);
+  private readonly vines = document.querySelector('#vines') as SVGSVGElement;
+  private readonly sign = getElement('tower-sign', HTMLDivElement);
+  private readonly name = getElement('tower-name', HTMLSpanElement);
   private readonly sell = getElement('sell', HTMLButtonElement);
   private readonly salePrice = document.createElement('span');
   private nodes: readonly Node[] = [];
-  /** The id and definition of the tower that the tree was made for. */
+  /** The id and definition of the tower that the branches were made for. */
   private tower: Pick<TowerView, 'id' | 'def'> | null = null;
   private held: TowerDef | null = null;
+  private fan: Fan | null = null;
+  /** What the branches were last laid out for. */
+  private layout = '';
 
   private pictures: Pictures = { towers: new Map(), dinos: new Map() };
 
   constructor(private readonly handlers: TowerPanelHandlers) {
     this.sell.append(createIcon('money'), this.salePrice);
     this.sell.addEventListener('click', handlers.onSellTower);
-    this.buy.addEventListener('click', () => {
-      if (this.held) this.handlers.onUpgradeTower(this.held.id);
-    });
   }
 
   showPictures(pictures: Pictures): void {
@@ -70,8 +84,8 @@ export class TowerPanel {
 
   /** Chooses one of the next upgrades, as a click on it does. */
   choose(index: number): void {
-    const def = this.tower?.def.upgrades?.[index];
-    if (def) this.click(def);
+    const node = this.nodes.find(({ branch, step }) => branch === index && step === 0);
+    if (node) this.click(node.def);
   }
 
   update(world: WorldView, tower: TowerView | null, over: boolean): void {
@@ -84,24 +98,76 @@ export class TowerPanel {
       this.tower = tower && { id: tower.id, def: tower.def };
       this.held = null;
       this.nodes = [];
-      if (tower) {
-        this.build(world, tower.def);
-        this.keepHeight(world, tower);
-      }
-      const next = this.nodes.find(({ def }) => tower?.def.upgrades?.includes(def));
-      if (tower && hadFocus) (next?.button ?? this.sell).focus();
+      this.layout = '';
+      this.branches.replaceChildren();
+      if (tower) this.build(world, tower.def);
+      if (tower && hadFocus) (this.nodes[0]?.button ?? this.sell).focus();
     }
     if (!tower) return;
     const price = salePrice(world.level, tower);
     setText(this.salePrice, `+${price}`);
     setName(this.sell, `Sell for ${price}${tower.fullRefund > 0 ? ', all you paid' : ''}`);
-    for (const { def, button } of this.nodes) {
-      const next = tower.def.upgrades?.includes(def) ?? false;
-      const isLocked = lockOf(world.level, def) !== undefined;
-      button.classList.toggle('poor', next && !isLocked && missing(world, def) > 0);
+    for (const { def, button, step } of this.nodes) {
+      button.classList.toggle('poor', step === 0 && missing(world, def) > 0);
       setPressed(button, def === this.held);
     }
-    this.describe(world, tower);
+  }
+
+  /**
+   * Puts the branches around the tower. `foot` is where it stands on the page, and `corner` the same for the tile to
+   * the right of it, which tells how large the map is drawn.
+   */
+  place(foot: Place, corner: Place): void {
+    const tile = corner.clientX - foot.clientX;
+    const steps = Math.max(0, ...this.nodes.map(({ step }) => step + 1));
+    const count = new Set(this.nodes.map(({ branch }) => branch)).size;
+    const middle = { clientX: foot.clientX, clientY: foot.clientY - tile * 0.3 };
+    this.fan = layFan(middle, tile, {
+      count,
+      beyond: Math.max(0, steps - 1) * STEP,
+      back: (inner) => signAt(inner) + SIGN_ROOM,
+    });
+    const { x, y, inner, down } = this.fan;
+    this.root.style.left = `${x}px`;
+    this.root.style.top = `${y}px`;
+
+    const layout = `${inner.toFixed(1)} ${down}`;
+    if (layout === this.layout) return;
+    this.layout = layout;
+    const side = down ? 1 : -1;
+    for (const { button, branch, step } of this.nodes)
+      placeAt(button, angleOf(branch, count), inner + step * STEP, down);
+    this.sign.style.top = `${-signAt(inner) * side}px`;
+    this.drawVines(
+      this.nodes
+        .filter(({ step, branch }) => !this.nodes.some((n) => n.branch === branch && n.step > step))
+        .map(({ branch, step }) => {
+          const distance = inner + step * STEP;
+          const at = (share: number, aside: number) => {
+            const angle = angleOf(branch, count);
+            const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+            const along = share * distance;
+            return `${along * sin + aside * cos} ${(along * cos - aside * sin) * side}`;
+          };
+          return `M${at(0.2, 0)}C${at(0.45, 16)} ${at(0.7, -16)} ${at(1, 0)}`;
+        }),
+    );
+  }
+
+  /** Describes the upgrade that is looked at compared with what comes before it, or else the tower if it is pointed at. */
+  describe(world: WorldView, tower: TowerView, pointedAt: boolean): void {
+    const { shown } = this;
+    const visible = shown !== null || pointedAt;
+    if (this.details.hidden === visible) this.details.hidden = !visible;
+    if (!visible) return;
+    const [, start] = pathTo(world.level.towers, shown ?? tower.def);
+    setText(this.branchName, start?.branch?.name ?? '');
+    if (shown) this.card.show(world, { def: shown }, comesBefore(world, shown));
+    else this.card.show(world, tower);
+    setText(this.hint, hintFor(world, tower, shown, shown !== null && shown === this.held));
+
+    const button = this.nodes.find(({ def }) => def === shown)?.button;
+    if (this.fan) placeBeside(this.details, this.fan, button);
   }
 
   private click(def: TowerDef): void {
@@ -110,111 +176,61 @@ export class TowerPanel {
     else this.held = def;
   }
 
+  /** Makes a branch for each upgrade that can come next. Branches that are locked or that the tower did not take are not shown. */
   private build(world: WorldView, def: TowerDef): void {
-    const path = pathTo(world.level.towers, def);
-    const [first = def] = path;
-    const name = document.createElement('strong');
-    name.textContent = def.name;
-    this.now.replaceChildren(createPicture(this.pictures.towers.get(def.id), ''), name);
-    this.branches.replaceChildren(
-      ...(first.upgrades ?? []).map((start) => {
-        const branch = document.createElement('div');
-        branch.className = 'branch';
-        const isOther = path.length > 1 && !path.includes(start);
-        branch.classList.toggle('closed', isOther);
-        const steps = document.createElement('div');
-        steps.className = 'steps';
-        steps.append(...formsOf(start).map((each) => this.createNode(world, each, path, isOther)));
-        const lock = lockOf(world.level, start);
-        if (lock) {
-          branch.classList.add('locked');
-          const note = document.createElement('div');
-          note.className = 'lock';
-          note.append(createIcon('locked'), `Win ${lock.opensWith}`);
-          steps.append(note);
-        }
-        const title = document.createElement('div');
-        title.className = 'branch-name';
-        title.textContent = start.branch?.name ?? start.name;
-        branch.append(title, steps);
-        return branch;
-      }),
+    setText(this.name, def.name);
+    this.nodes = openUpgrades(world, def).flatMap((next, branch) =>
+      formsOf(next).map((each, step) => ({
+        def: each,
+        button: this.createButton(world, each, branch, step),
+        branch,
+        step,
+      })),
     );
+    this.branches.replaceChildren(...this.nodes.map(({ button }) => button));
   }
 
-  private createNode(
+  private createButton(
     world: WorldView,
     def: TowerDef,
-    path: readonly TowerDef[],
-    isClosed: boolean,
+    branch: number,
+    step: number,
   ): HTMLButtonElement {
     const { cost } = towerStats(world, { def });
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'medallion';
+    button.classList.toggle('later', step > 0);
     const price = document.createElement('span');
-    price.className = 'price';
+    price.className = 'tag';
     button.append(createPicture(this.pictures.towers.get(def.id), def.name), price);
-    const key = path.at(-1)?.upgrades?.indexOf(def) ?? -1;
-    const lock = lockFor(world, def);
-    if (lock) {
-      // The note about the lock goes over this empty line.
-      price.textContent = '\u00a0';
-      button.ariaLabel = `${def.name}, locked, win ${lock.opensWith} first`;
-    } else if (path.includes(def)) {
-      button.classList.add('owned');
-      price.textContent = '✓';
-      button.ariaLabel = `${def.name}, bought`;
-    } else {
-      price.append(createIcon('money'), String(cost));
-      if (key >= 0) {
-        const label = document.createElement('kbd');
-        label.textContent = String(key + 1);
-        button.append(label);
-        button.ariaLabel = `Upgrade to ${def.name} for ${cost}`;
-      } else {
-        button.classList.add('later');
-        button.ariaLabel = `${def.name} for ${cost}, ${isClosed ? 'on a closed branch' : 'later'}`;
-      }
+    price.append(createIcon('money'), String(cost));
+    button.ariaLabel =
+      step === 0 ? `Upgrade to ${def.name} for ${cost}` : `${def.name} for ${cost}, later`;
+    if (step === 0) {
+      const key = document.createElement('kbd');
+      key.textContent = String(branch + 1);
+      button.append(key);
     }
     button.addEventListener('click', (event) => {
       this.click(def);
       blurAfterMouse(button, event);
     });
-    this.nodes = [...this.nodes, { def, button }];
     return button;
   }
 
-  /** Makes the card as high as its longest text, so that it does not jump while the player compares upgrades. */
-  private keepHeight(world: WorldView, tower: TowerView): void {
-    this.cardRoot.style.minHeight = '';
-    const heights = [null, ...this.nodes.map(({ def }) => def)].map((shown) => {
-      this.showCard(world, tower, shown);
-      return this.cardRoot.getBoundingClientRect().height;
-    });
-    this.cardRoot.style.minHeight = `${Math.max(...heights)}px`;
-  }
-
-  /** Compares an upgrade with what comes before it, or describes the tower if none is looked at. */
-  private showCard(world: WorldView, tower: TowerView, shown: TowerDef | null): void {
-    if (shown) this.card.show(world, { def: shown }, comesBefore(world, shown));
-    else this.card.show(world, tower);
-  }
-
-  private describe(world: WorldView, tower: TowerView): void {
-    const { shown } = this;
-    this.showCard(world, tower, shown);
-    const canBuy = shown !== null && shown === this.held && canUpgrade(world, tower, shown.id);
-    if (this.buy.hidden === canBuy) this.buy.hidden = !canBuy;
-    if (shown) setText(this.buy, `Upgrade for ${towerStats(world, { def: shown }).cost}`);
-    setText(this.hint, canBuy ? '' : hintFor(world, tower, shown));
-    // Over the upgrade it is about, but inside the window.
-    const button = this.nodes.find(({ def }) => def === shown)?.button;
-    const middle = button
-      ? button.getBoundingClientRect().left + button.offsetWidth / 2 - this.root.offsetLeft
-      : 0;
-    const most = this.root.offsetWidth - this.details.offsetWidth;
-    const left = `${Math.round(Math.max(0, Math.min(middle - this.details.offsetWidth / 2, most)))}px`;
-    if (this.details.style.marginLeft !== left) this.details.style.marginLeft = left;
+  /** Each vine is drawn twice, as a dark edge and the green on it. */
+  private drawVines(paths: readonly string[]): void {
+    this.vines.replaceChildren(
+      ...paths.flatMap((path) =>
+        [0, 1].map(() => {
+          const vine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          vine.setAttribute('d', path);
+          vine.setAttribute('pathLength', '1');
+          return vine;
+        }),
+      ),
+    );
   }
 }
 
@@ -222,34 +238,30 @@ function comesBefore(world: WorldView, def: TowerDef): TowerDef | undefined {
   return pathTo(world.level.towers, def).at(-2);
 }
 
-/** What keeps the branch of this upgrade locked, if anything does. */
-function lockFor(world: WorldView, def: TowerDef): LockDef | undefined {
-  const [, start] = pathTo(world.level.towers, def);
-  return start && lockOf(world.level, start);
+/** The upgrades that can come next, without those that a level still has to unlock. */
+function openUpgrades({ level }: WorldView, { upgrades = [] }: TowerDef): readonly TowerDef[] {
+  return upgrades.filter((upgrade) => !lockOf(level, upgrade));
 }
 
 function missing(world: WorldView, def: TowerDef): number {
   return Math.max(0, towerStats(world, { def }).cost - world.money);
 }
 
-/** What to know before buying `shown`, which can be an upgrade that is not for sale yet or no longer. */
-function hintFor(world: WorldView, { def }: TowerView, shown: TowerDef | null): string {
-  const path = pathTo(world.level.towers, def);
+/** What to know before buying `shown`, which can be an upgrade that is not for sale yet. */
+function hintFor(
+  world: WorldView,
+  { def }: TowerView,
+  shown: TowerDef | null,
+  isHeld: boolean,
+): string {
+  const next = openUpgrades(world, def);
   if (!shown) {
-    if (def.upgrades?.length) return 'Point at an upgrade to compare it.';
-    return path.length > 1 ? 'Fully upgraded.' : '';
+    if (next.length > 0) return 'Point at an upgrade to compare it.';
+    return def.upgrades?.length ? '' : 'Fully upgraded.';
   }
-  if (path.includes(shown)) return 'You have this.';
-  const lock = lockFor(world, shown);
-  if (lock) return `Win ${lock.opensWith} to unlock this branch.`;
-  if (!def.upgrades?.includes(shown)) {
-    const start = pathTo(world.level.towers, shown)[1];
-    return path.length > 1 && start !== path[1]
-      ? 'This tower took another branch.'
-      : `Needs ${comesBefore(world, shown)?.name} first.`;
-  }
+  if (!next.includes(shown)) return `Needs ${comesBefore(world, shown)?.name} first.`;
   const more = missing(world, shown);
   if (more > 0) return `Needs ${more} more money.`;
-  const closes = (def.upgrades?.length ?? 0) > 1 ? ' It closes the other branches.' : '';
-  return `Click to choose, click again to buy.${closes}`;
+  const closes = next.length > 1 ? ' It closes the other branches.' : '';
+  return `${isHeld ? 'Click again to buy.' : 'Click to choose, click again to buy.'}${closes}`;
 }

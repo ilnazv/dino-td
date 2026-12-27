@@ -303,8 +303,7 @@ button:enabled:active {
 #stats button,
 #map-actions button,
 #intro-actions button,
-#game-actions button,
-#sell {
+#game-actions button {
   min-width: 40px;
   padding: 7px 10px;
 }
@@ -315,52 +314,12 @@ button:enabled:active {
   border-left: 2px solid rgb(255 255 255 / 30%);
 }
 
-#sell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#towers button {
-  position: relative;
-  min-width: 0;
-  padding: 4px 8px;
-}
-
-#towers .picture {
-  width: 56px;
-  height: 56px;
-}
-
-#towers kbd {
-  position: absolute;
-  top: 3px;
-  left: 7px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-#towers .price {
-  display: block;
-  font-size: 14px;
-  line-height: 1.2;
-}
-
 #speeds {
   display: flex;
   gap: 6px;
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-#obstacle-panel:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin: 8px 0;
 }
 
 .tower-card {
@@ -386,12 +345,9 @@ button:enabled:active {
   list-style: none;
 }
 
-#obstacle-name {
-  font-weight: 600;
-}
-
 #result {
   align-self: center;
+  margin: auto;
   padding: 24px 40px;
   text-align: center;
   font-size: 24px;
@@ -403,21 +359,6 @@ button:enabled:active {
 
 #continue {
   margin-right: 12px;
-}
-
-#towers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: fit-content;
-}
-
-#tower-bar:not([hidden]),
-#tower-panel:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: auto 0 8px;
 }
 
 #show-help {

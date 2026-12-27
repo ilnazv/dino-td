@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { valleyLevel } from '../../src/data/levels';
 import { newsSince, Progress, type Store } from '../../src/progress';
+import type { LevelDef, RegionDef } from '../../src/sim/types';
 
 const first = { ...valleyLevel, id: 'first' };
 const second = { ...valleyLevel, id: 'second' };
@@ -14,6 +15,49 @@ function memoryStore(): Store {
     setItem: (key, value) => items.set(key, value),
   };
 }
+
+/** Two worlds: one with two levels, and then one with a single level. */
+const at = { x: 0, y: 0 };
+const worldOf = (id: string, inIt: readonly LevelDef[]): RegionDef => ({
+  id,
+  name: id,
+  theme: 'plain',
+  home: at,
+  places: inIt.map((level) => ({ level, at, via: [] })),
+});
+const [here, there] = [worldOf('here', [first, second]), worldOf('there', [third])];
+
+describe('the road to the next world', () => {
+  const worlds = [here, there];
+
+  it('opens when every level before it is won, and is then the way to go on', () => {
+    const progress = new Progress(memoryStore);
+    expect(progress.isOpen(worlds, here)).toBe(true);
+    expect(progress.statesOf(worlds, here)).toEqual(['next', 'locked', 'locked']);
+    progress.finish(first);
+    expect(progress.isOpen(worlds, there)).toBe(false);
+    const before = progress.statesOf(worlds, here);
+    progress.finish(second);
+    const now = progress.statesOf(worlds, here);
+    expect(now).toEqual(['won', 'won', 'next']);
+    expect(newsSince(before, now)).toEqual({ won: 1, opens: 2 });
+    expect(progress.statesOf(worlds, there)).toEqual(['next']);
+    progress.finish(third);
+    expect(progress.statesOf(worlds, here)).toEqual(['won', 'won', 'open']);
+  });
+
+  it('stays open for who has won something there, when a new level comes before it', () => {
+    const progress = new Progress(memoryStore);
+    progress.finish(first);
+    progress.finish(third);
+    expect(progress.isOpen(worlds, there)).toBe(true);
+    expect(progress.statesOf(worlds, here)).toEqual(['won', 'next', 'open']);
+  });
+
+  it('is not there without a next world', () => {
+    expect(new Progress(memoryStore).statesOf([here], here)).toEqual(['next', 'locked']);
+  });
+});
 
 describe('progress', () => {
   it('remembers finished levels on the next visit', () => {

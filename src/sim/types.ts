@@ -319,9 +319,16 @@ export type PlaceState = 'won' | 'next' | 'open' | 'locked';
 /** A map of levels in the same kind of world, in playing order. */
 export interface RegionDef {
   readonly id: string;
+  readonly name: string;
   /** The id of how it looks, as in its levels. */
   readonly theme: string;
   /** Where the road begins, at the player's village. In tiles, as the places. */
   readonly home: Vec2;
   readonly places: readonly PlaceDef[];
+  /** Bends of the road from the world before, which leads to the village. */
+  readonly comesFrom?: readonly Vec2[];
+  /** Bends of the road from the last place to the next world. */
+  readonly goesOn?: readonly Vec2[];
+  /** Water that the road crosses. Its line is in tiles from the middle of the screen too. */
+  readonly river?: RiverDef;
 }

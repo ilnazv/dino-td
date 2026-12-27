@@ -12,6 +12,7 @@ import {
   valleyLevel,
   waterholeLevel,
 } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
 import { catapult } from '../../src/data/towers';
 import { Progress } from '../../src/progress';
 import { GameSession } from '../../src/sim/session';
@@ -86,8 +87,14 @@ describe('what a win unlocked', () => {
 describe('the levels of the game', () => {
   const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
 
+  it('have nothing locked along the river, as players have won the whole jungle', () => {
+    const along = levelsAtFirst.slice(levels.length);
+    expect(along).toEqual(riverLevels);
+    expect(along.flatMap((level) => lockedOn(level) ?? [])).toEqual([]);
+  });
+
   it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Lava, Hornets, Giant boulders and then Witch’s brew', () => {
-    expect(levelsAtFirst.map(lockedOn)).toEqual([
+    expect(levelsAtFirst.slice(0, levels.length).map(lockedOn)).toEqual([
       [
         'stoneNet',
         'tarPool',

@@ -10,6 +10,7 @@ import {
   OctahedronGeometry,
   Vector3,
 } from 'three';
+import { tilesFromRiver } from '../../../sim/river';
 import type { MapDef } from '../../../sim/types';
 import type { Facets, Part } from '../../bake';
 import { Blocks } from '../../blocks';
@@ -17,6 +18,7 @@ import { rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import type { DirtRoad } from './dirtRoad';
 import { inHut, playableArea, tilesOutside } from './jungleLayout';
+import { noMeadow } from './land';
 
 export type SmallThing =
   'tuft' | 'pebble' | 'fern' | 'leaf' | 'daisy' | 'bloom' | 'clover' | 'twig' | 'mushroom' | 'bone';
@@ -81,7 +83,7 @@ const layers = [
 const BRIGHTNESS = 0.8;
 
 /** Small plants, stones and leaves on the ground around a map, but not on the road or in the village. */
-export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
+export function createUndergrowth(map: MapDef, road: DirtRoad, meadow = noMeadow): Group {
   const { left, right, top, bottom } = playableArea(map);
   const blocks = new Blocks();
   const names = ['tuft', 'pebble', 'fern', 'leaf'] as const;
@@ -97,6 +99,10 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
         const z = top - far + chance(2) * height;
         const out = tilesOutside(map, x, z);
         if (out < near || out > far || road.edge(x, z) < 0.15 || inHut(map, x, z)) continue;
+        if (tilesFromRiver(map, { x, y: z }) < 0.25) continue;
+        const open = meadow(x, z);
+        // Few trees, few leaves.
+        if (name === 'leaf' && chance(7) < open) continue;
         const size = (0.8 + chance(4) * 0.6) * scale;
         const color = colors[Math.floor(chance(6) * colors.length)];
         blocks.add(shape, {
@@ -105,7 +111,7 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
           width: size,
           height: size,
           turn: chance(5) * Math.PI * 2,
-          tint: new Color(color).multiplyScalar(BRIGHTNESS),
+          tint: new Color(color).multiplyScalar(BRIGHTNESS + (1 - BRIGHTNESS) * open),
         });
       }
     }

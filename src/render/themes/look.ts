@@ -9,6 +9,8 @@ export interface Ground {
   readonly model: Object3D;
   /** Clears small things off these tiles, where towers stand, and puts back all others. */
   cover(tiles: readonly Vec2[]): void;
+  /** Lets its water flow, if it has any. */
+  update(seconds: number): void;
 }
 
 /** Where a dino is that reaches the end of the path. */
