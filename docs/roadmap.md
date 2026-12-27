@@ -162,6 +162,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The intro waits for a Play button, so that it is heard from its start, and then turns into the first level
 - The intro sounds like a trailer: an orchestra, a choir, big drums, roars and a living jungle, in stereo and in one big hall
 - The browser remembers the version of the game played last, and players with won levels from an older one can start over
+- Upgrades grow out of the selected tower on the map as medallions on vines, in place of the panel at the bottom
 - Sessions on one computer take turns with tests, browser tests and balancing, instead of slowing each other down
 - Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew. Only
   developers can open the level that has one
