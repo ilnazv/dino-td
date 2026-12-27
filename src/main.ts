@@ -12,7 +12,7 @@ import { hasGraphicsCard } from './render/stage';
 import { GameView } from './render/view';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
-import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
+import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
 import { isFree, offersWave, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
@@ -47,6 +47,12 @@ const trial = asked
   ? (await import('./data/river')).riverLevels.find(({ id }) => id === asked)
   : undefined;
 const progress = new Progress(() => localStorage);
+/** Players cannot go to the river yet. Developers add it with `/?world=river`. The built game leaves it out. */
+const askedWorld = import.meta.env.DEV && new URLSearchParams(location.search).get('world');
+const worlds: readonly [RegionDef, ...RegionDef[]] =
+  askedWorld === 'river' ? [jungle, (await import('./data/river')).greatRiver] : [jungle];
+/** The world on the map: at first the last one that the road leads to. */
+let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
 const music = new Music([mapTune, levelTune, winTune, loseTune], output);
@@ -78,8 +84,8 @@ const album = new Album();
 const loading = new Loading();
 /** Whether a level is being built. */
 let opening = false;
-/** What the map showed when it was last open in this visit. */
-let seen: readonly PlaceState[] | null = null;
+/** What the map of each world showed when it was last open in this visit. */
+const seen = new Map<RegionDef, readonly PlaceState[]>();
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
@@ -208,12 +214,12 @@ const introScreen = new IntroScreen({
   },
 });
 
-let prepared = false;
-/** Takes the pictures for all levels while the player looks at the map. */
-async function preparePictures(): Promise<void> {
-  if (prepared) return;
-  prepared = true;
-  for (const level of levels) await album.prepare(new GameSession(level, 0).world);
+const prepared = new Set<RegionDef>();
+/** Takes the pictures for all levels of a world while the player looks at its map. */
+async function preparePictures(region: RegionDef): Promise<void> {
+  if (prepared.has(region)) return;
+  prepared.add(region);
+  for (const { level } of region.places) await album.prepare(new GameSession(level, 0).world);
 }
 
 function restart(): void {
@@ -246,24 +252,40 @@ function openMenu(): void {
   hud.visible = false;
   music.play(mapTune);
   soundControl.placeIn(getElement('map-actions', HTMLElement));
-  document.documentElement.dataset.theme = jungle.theme;
-  const states = jungle.places.map(({ level }) => progress.stateOf(levels, level));
-  const news = seen && newsSince(seen, states);
-  preparePictures();
-  seen = states;
+  document.documentElement.dataset.theme = world.theme;
+  const states = progress.statesOf(worlds, world);
+  const before = seen.get(world);
+  const news = before && newsSince(before, states);
+  preparePictures(world);
+  seen.set(world, states);
+  const i = worlds.indexOf(world);
+  const around = { before: worlds[i - 1], after: worlds[i + 1] };
   if (!news) {
-    menu.open(states);
+    menu.open(world, states, around);
     menu.focusNext();
-    regionView.show(states);
+    regionView.show(world, states);
     return;
   }
   // The new place keeps its lock until its clouds part.
-  menu.open(states.map((state, i) => (i === news.opens ? 'locked' : state)));
-  regionView.unlock(states, news, () => {
+  const still = states.map((state, i) => (i === news.opens ? 'locked' : state));
+  menu.open(world, still, around);
+  regionView.unlock(world, states, news, () => {
     menu.show(states);
     menu.focusNext();
-    if (states.every((state) => state === 'won')) menu.say('You won every level on this map!');
+    if (states.slice(0, world.places.length).every((state) => state === 'won'))
+      menu.say('You won every level on this map!');
   });
+}
+
+/** Goes along the road to the map of another world. Painting it takes a moment the first time, which a cover hides. */
+async function travel(to: RegionDef): Promise<void> {
+  if (opening) return;
+  opening = true;
+  await loading.show(to.name);
+  world = to;
+  openMenu();
+  opening = false;
+  await loading.hide();
 }
 
 // The keyboard also reaches these while the map of levels is open.
@@ -320,9 +342,9 @@ const hud = new Hud({
   onRestart: restart,
   onMap: openMenu,
 });
-const menu = new Menu(jungle, play, () => openIntro(false));
-const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
-  menu.arrange(places, tile),
+const menu = new Menu({ onPlay: play, onWatchIntro: () => openIntro(false), onTravel: travel });
+const regionView = new RegionView(getElement('menu', HTMLElement), world, (layout) =>
+  menu.arrange(layout),
 );
 /** Builds one tower and lets go of it. Where it cannot be built, it stays picked to try another tile. */
 function build(session: GameSession, tower: TowerDef, tile: Vec2): void {

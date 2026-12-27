@@ -185,7 +185,7 @@ leaving it shuts them down, so nothing of the old game is kept.
 
 `levels` in `src/data/levels.ts` lists every level in playing order. `src/data/regions.ts` puts them on a map: a
 `RegionDef` has a theme and a place for each level, with the bends of the road that leads to it, in tiles from the
-middle of the screen. The jungle's road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
+middle of the screen. Each road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
 its place by itself and the others move along. An eleventh would need another spot, or a test fails.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
@@ -197,8 +197,14 @@ The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out t
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
 from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
 stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
-level has nothing there. There is
-only one map so far: `RegionView` always draws the jungle's, and a second one should become part of its `Theme`.
+level has nothing there. A world
+with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
+
+`main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
+`RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
+the others once they are painted. The Great River in `src/data/river.ts` is not among the worlds yet: developers add it
+with `/?world=river`.
 
 Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of
 towers and dinos are not files: `Album` in `src/render/pictures.ts` draws each model once, in the looks of the level's

@@ -4,12 +4,12 @@ import type { Part } from '../../bake';
 import { Blocks } from '../../blocks';
 import { noise, rand } from '../../noise';
 import type { DirtRoad } from './dirtRoad';
-import { playableArea } from './jungleLayout';
+import { type Area, playableArea } from './jungleLayout';
 import { noMeadow } from './land';
 import { lit, looks } from './smallThings';
 import type { Bank } from './water';
 
-/** Tiles around the map with stones. */
+/** Tiles around a map with stones. */
 const MARGIN = 9;
 const TRIES_PER_TILE = 60;
 const LILIES_PER_TILE = 12;
@@ -18,24 +18,34 @@ const SEED = 54;
 const pad = lit({ parts: lily(false), colors: [], soft: true });
 const bloom = lit({ parts: lily(true), colors: [], soft: true });
 
+/** Where stones and lilies can be seen around a level. */
+export function stonyArea(map: MapDef): Area {
+  const { left, right, top, bottom } = playableArea(map);
+  return {
+    left: left - MARGIN,
+    right: right + MARGIN,
+    top: top - MARGIN,
+    bottom: bottom + MARGIN,
+  };
+}
+
 /** Stones along the banks of a river and in the water on both sides of a ford, and lilies where it is open. */
 export function createRiverStones(
-  map: MapDef,
+  area: Area,
   bank: Bank,
   road: DirtRoad,
   meadow = noMeadow,
 ): Group {
   const stones = new Group();
-  if (!map.river) return stones;
-  const { left, right, top, bottom } = playableArea(map);
-  const [width, height] = [right - left + 2 * MARGIN, bottom - top + 2 * MARGIN];
+  const { left, top } = area;
+  const [width, height] = [area.right - left, area.bottom - top];
   const shape = lit(looks.pebble);
   const { colors } = looks.pebble;
   const blocks = new Blocks();
   for (let i = 0; i < width * height * TRIES_PER_TILE; i++) {
     const chance = (choice: number) => rand(i, choice, SEED);
-    const x = left - MARGIN + chance(1) * width;
-    const z = top - MARGIN + chance(2) * height;
+    const x = left + chance(1) * width;
+    const z = top + chance(2) * height;
     const edge = bank(x, z);
     if (edge > 0.04) continue;
     const beside = road.edge(x, z);
@@ -55,8 +65,8 @@ export function createRiverStones(
   }
   for (let i = 0; i < width * height * LILIES_PER_TILE; i++) {
     const chance = (choice: number) => rand(i, choice, SEED + 1);
-    const x = left - MARGIN + chance(1) * width;
-    const z = top - MARGIN + chance(2) * height;
+    const x = left + chance(1) * width;
+    const z = top + chance(2) * height;
     if (bank(x, z) > -0.42 || road.edge(x, z) < 0.5 || chance(3) > meadow(x, z)) continue;
     // They grow in groups, and some are in bloom.
     if (noise(x * 0.9, z * 0.9, SEED + 2) < 0.6) continue;

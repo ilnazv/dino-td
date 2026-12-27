@@ -6,7 +6,7 @@ story may give away is in [story.md](story.md). The steps with their criteria ar
 ## How players get there
 
 The river opens when every level of the jungle is won. The map of levels then has a second page, and the road leads from one to the other. Until its first
-three levels are good, players see nothing of it. Developers open a level of it with `/?level=first-ford`, which the built game leaves out.
+three levels are good, players see nothing of it. Developers open a level of it with `/?level=first-ford` and the map with `/?world=river`, which the built game leaves out.
 
 ## The rule: fords
 

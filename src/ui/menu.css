@@ -108,10 +108,35 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .place[data-state="next"] {
+  .place[data-state="next"],
+  .signpost[data-state="next"] {
     outline: 4px solid rgb(255 216 74 / 70%);
     animation: none;
   }
+}
+
+/* It stands where the road leaves the map, at the edge of the window. */
+.signpost {
+  position: absolute;
+  left: 16px;
+  translate: 0 -50%;
+  padding: 6px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.signpost:enabled:active {
+  translate: 0 calc(-50% + 2px);
+}
+
+#world-after {
+  right: 16px;
+  left: auto;
+}
+
+.signpost[data-state="next"] {
+  animation: glow 1.4s ease-in-out infinite;
 }
 
 #place-hint {

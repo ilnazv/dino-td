@@ -1,11 +1,13 @@
 import { CatmullRomCurve3, type Vector3 } from 'three';
 import { tileKey } from '../../../sim/path';
+import { tilesFromRiver } from '../../../sim/river';
 import { createRng } from '../../../sim/rng';
-import type { RegionDef, Vec2 } from '../../../sim/types';
-import { patches, smooth } from '../../noise';
+import type { RegionDef, RiverDef, Vec2 } from '../../../sim/types';
+import { noise, patches, rand, smooth } from '../../noise';
 import { groundAt, onScreen, RISE } from '../../screen';
 import type { DirtRoad } from './dirtRoad';
 import { growthOf, type Plant, type PlantKind } from './jungleLayout';
+import { type Meadow, noMeadow } from './land';
 
 /** Tiles from the road up to the middle of the clearing beside it. */
 const CLEARING_BEHIND = 1.25;
@@ -24,6 +26,7 @@ const TREE_SCALE = 0.45;
 const LOW_SCALE = 0.7;
 /** What stays in view, in tiles on the screen to each side, below and above. */
 const ROAD_ROOM = { side: 0.4, below: 0.45, above: 0.2 } as const;
+const WATER_ROOM = { side: 0, below: 0, above: 0 } as const;
 const CLEARING_ROOM = { side: 1.55, below: 1.3, above: 0.9 } as const;
 
 const trees: readonly PlantKind[] = [
@@ -39,6 +42,19 @@ const trees: readonly PlantKind[] = [
   'blossom',
   'golden',
 ];
+/** Along the river there are fewer, so that it looks open. */
+const meadowTrees: readonly PlantKind[] = ['broad', 'broad', 'palm', 'treeFern'];
+const meadowPlants: readonly PlantKind[] = [
+  'bigLeaf',
+  'fern',
+  'shrub',
+  'flowers',
+  'cycad',
+  'horsetail',
+];
+const MEADOW_SHARE = { trees: 0.3, low: 0.4 } as const;
+const REED_TRIES = 9000;
+
 const lowPlants: readonly PlantKind[] = [
   'bigLeaf',
   'fern',
@@ -56,7 +72,7 @@ export interface RoadPiece {
 
 /** Where everything is on the jungle's map of levels. */
 export interface TrailLayout {
-  /** The road to each place, from the one before. */
+  /** The road to each place, from the one before, and then the one to the next world if there is any. */
   readonly roads: readonly RoadPiece[];
   /** All of them as one road, in the grid's coordinates. */
   readonly road: DirtRoad;
@@ -65,19 +81,26 @@ export interface TrailLayout {
   /** The middle of the clearing at each place. */
   readonly clearings: readonly Vector3[];
   readonly plants: readonly Plant[];
+  /** In the grid's coordinates. */
+  readonly river: RiverDef | undefined;
+  readonly meadow: Meadow;
   /** From 0 in the clearings to 1 deep in the jungle. */
   wildness(x: number, z: number): number;
 }
 
-export function layTrail({ home, places }: RegionDef): TrailLayout {
+export function layTrail(region: RegionDef): TrailLayout {
+  const { home, places, comesFrom = [], goesOn = [] } = region;
   const stops = places.map(({ at }) => groundAt(at));
   // One line through all places, so that the pieces of road fit together.
-  const bends = [home, ...places.flatMap(({ at, via }) => [...via, at])];
+  const bends = [...comesFrom, home, ...places.flatMap(({ at, via }) => [...via, at]), ...goesOn];
   const line = new CatmullRomCurve3(bends.map(groundAt), false, 'centripetal');
   let reached = 0;
-  const roads = places.map(({ via }): RoadPiece => {
+  // The first piece also leads to the village.
+  const lengths = places.map(({ via }, i) => via.length + 1 + (i === 0 ? comesFrom.length : 0));
+  if (goesOn.length > 0) lengths.push(goesOn.length);
+  const roads = lengths.map((length): RoadPiece => {
     const from = reached;
-    const to = from + via.length + 1;
+    const to = from + length;
     reached = to;
     const shareOfLine = (share: number) => (from + (to - from) * share) / (bends.length - 1);
     return {
@@ -94,12 +117,16 @@ export function layTrail({ home, places }: RegionDef): TrailLayout {
   const clearings = stops.map(behind);
   const homeClearing = behind(groundAt(home));
   const open = [...clearings, homeClearing];
+  const river = region.river && onGround(region.river);
+  const meadow = river ? westernForest : noMeadow;
   return {
     home: homeClearing,
     roads,
     road: roadThrough(points),
     clearings,
-    plants: plantForest(points, open),
+    river,
+    meadow,
+    plants: plantForest(points, open, river, meadow),
     wildness: (x, z) => {
       const out = Math.min(...open.map((middle) => Math.hypot(middle.x - x, middle.z - z)));
       if (out > 3.3) return 1;
@@ -107,6 +134,15 @@ export function layTrail({ home, places }: RegionDef): TrailLayout {
     },
   };
 }
+
+function onGround({ line, width }: RiverDef): RiverDef {
+  const spots = line.map(groundAt).map(({ x, z }) => ({ x, y: z }));
+  return { line: spots, width };
+}
+
+/** The jungle that the road comes from is still in sight on the left. */
+const westernForest: Meadow = (x, z) =>
+  smooth(-11.5, -7.5, onScreen(x, z).x + (patches(x * 0.5, z * 0.5, 34) - 0.5) * 4);
 
 function roadThrough(points: readonly Vector3[]): DirtRoad {
   const nearby = new Map<string, Vector3[]>();
@@ -131,19 +167,28 @@ function roadThrough(points: readonly Vector3[]): DirtRoad {
 }
 
 /** Plants wherever they hide neither the road nor a clearing. The same every time. */
-function plantForest(road: readonly Vector3[], clearings: readonly Vector3[]): Plant[] {
+function plantForest(
+  road: readonly Vector3[],
+  clearings: readonly Vector3[],
+  river: RiverDef | undefined,
+  meadow: Meadow,
+): Plant[] {
   const rng = createRng(9);
   const between = (low: number, high: number) => low + rng() * (high - low);
   const seen = ({ x, z }: Vector3) => onScreen(x, z);
   const [roadSeen, clearingsSeen] = [road.map(seen), clearings.map(seen)];
-  const plants: Plant[] = [];
+  const waterSeen = alongRiver(river);
+  const plants: Plant[] = river ? plantReeds(river, road, meadow) : [];
   for (let i = 0; i < TRIES; i++) {
     const at = {
       x: between(-FOREST.side, FOREST.side),
       y: between(-FOREST.down, FOREST.up),
     };
     const isTree = i % 5 < 2;
-    const kinds = isTree ? trees : lowPlants;
+    const { x, z } = groundAt(at);
+    const sunny = meadow(x, z) > 0.5;
+    const [treeKinds, lowKinds] = sunny ? [meadowTrees, meadowPlants] : [trees, lowPlants];
+    const kinds = isTree ? treeKinds : lowKinds;
     const kind = kinds[Math.floor(rng() * kinds.length)] as PlantKind;
     const { low, high, slim } = growthOf(kind);
     const height = between(low, high) * (isTree ? TREE_SCALE : LOW_SCALE);
@@ -155,8 +200,43 @@ function plantForest(road: readonly Vector3[], clearings: readonly Vector3[]): P
       spot.y < at.y + height * RISE + radius * 0.4 + room.above;
     if (roadSeen.some((spot) => hides(spot, ROAD_ROOM))) continue;
     if (clearingsSeen.some((spot) => hides(spot, CLEARING_ROOM))) continue;
-    const { x, z } = groundAt(at);
+    if (sunny && rand(i, 1, 35) > (isTree ? MEADOW_SHARE.trees : MEADOW_SHARE.low)) continue;
+    const toWater = tilesFromRiver({ river }, { x, y: z });
+    if (toWater < 0.3 || (isTree && waterSeen.some((spot) => hides(spot, WATER_ROOM)))) continue;
     plants.push({ kind, x, z, height, radius, shade, choice });
+  }
+  return plants;
+}
+
+/** Spots on the screen along the middle of a river, half a tile apart. */
+function alongRiver(river: RiverDef | undefined): Vec2[] {
+  const line = river?.line ?? [];
+  return line.flatMap((to, i) => {
+    const from = line[i - 1];
+    if (!from) return [];
+    const [dx, dy] = [to.x - from.x, to.y - from.y];
+    const steps = Math.ceil(Math.hypot(dx, dy) * 2);
+    return Array.from({ length: steps }, (_, k) =>
+      onScreen(from.x + (dx * k) / steps, from.y + (dy * k) / steps),
+    );
+  });
+}
+
+/** Reeds in groups along the banks, but not at the fords. */
+function plantReeds(river: RiverDef, road: readonly Vector3[], meadow: Meadow): Plant[] {
+  const { low, high, slim } = growthOf('reeds');
+  const plants: Plant[] = [];
+  for (let i = 0; i < REED_TRIES; i++) {
+    const chance = (choice: number) => rand(i, choice, 36);
+    const across = (2 * chance(1) - 1) * FOREST.side;
+    const { x, z } = groundAt({ x: across, y: -8 + chance(2) * 16 });
+    const edge = tilesFromRiver({ river }, { x, y: z });
+    if (edge < -0.2 || edge > 0.05 || noise(x * 0.8, z * 0.8, 37) < 0.5) continue;
+    if (chance(3) > meadow(x, z)) continue;
+    if (road.some((point) => Math.hypot(point.x - x, point.z - z) < 0.9)) continue;
+    const height = (low + chance(4) * (high - low)) * LOW_SCALE;
+    const [shade, choice] = [0.85 + chance(5) * 0.25, chance(6)];
+    plants.push({ kind: 'reeds', x, z, height, radius: height / slim, shade, choice });
   }
   return plants;
 }

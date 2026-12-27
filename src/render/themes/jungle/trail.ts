@@ -12,14 +12,17 @@ import type { PlaceState, RegionDef } from '../../../sim/types';
 import { Blocks } from '../../blocks';
 import { smooth } from '../../noise';
 import { Clouds, Flag, Smoke } from '../../placeMarks';
+import { Ripples } from '../../ripples';
 import type { UnlockStage } from '../../unlock';
 import type { DirtRoad } from './dirtRoad';
 import type { Area } from './jungleLayout';
 import { createHome, createLandmark } from './landmarks';
-import { addStrokes, groundColor } from './paintedGround';
+import { addStrokes, DRY, groundColor } from './paintedGround';
 import { createPainting, fill, layDown, toTexture } from './painting';
 import { plantShape } from './plants';
+import { createRiverStones } from './riverStones';
 import { layTrail, type RoadPiece, type TrailLayout } from './trailLayout';
+import { bankOf, waterColor } from './water';
 
 /** The painted ground. Plants hide nearly everything further out. */
 const AREA: Area = { left: -22, right: 22, top: -22, bottom: 22 };
@@ -35,7 +38,7 @@ const LANDMARK_AT = new Vector3(-0.15, 0, -0.15);
 /** Over the roof of a hut, from the middle of the village. */
 const SMOKE_AT = new Vector3(-0.8, 1.1, -0.6);
 
-/** The jungle's map of levels. */
+/** The map of a world's levels. */
 export interface Trail {
   readonly model: Group;
   /** Shows how far the player is, in the order of the places. */
@@ -46,7 +49,7 @@ export interface Trail {
   move(seconds: number): void;
 }
 
-/** A road through the rainforest, with a clearing for each level. */
+/** A road through the rainforest, or along the river if the world has one, with a clearing for each level. */
 export function createTrail(region: RegionDef): Trail {
   const layout = layTrail(region);
   const paintings = paint(layout);
@@ -62,6 +65,14 @@ export function createTrail(region: RegionDef): Trail {
   const strips = layout.roads.map((road) => createStrip(road, dirt));
   model.add(ground, ...strips, ...createForest(layout));
 
+  const { river } = layout;
+  const ripples = river && new Ripples(river);
+  if (ripples)
+    model.add(
+      ripples.model,
+      createRiverStones(AREA, bankOf({ river }), layout.road, layout.meadow),
+    );
+
   const marks = layout.clearings.map((clearing, i) => {
     const [flag, clouds] = [new Flag(), new Clouds(i + 1)];
     const landmark = createLandmark(region.places[i]?.level.id ?? '');
@@ -75,6 +86,8 @@ export function createTrail(region: RegionDef): Trail {
   home.position.copy(layout.home).add(LANDMARK_AT);
   smoke.model.position.copy(home.position).add(SMOKE_AT);
   model.add(home, smoke.model);
+  /** Seconds that the water has flowed. */
+  let flowed = 0;
   /** Six corners draw each piece of a strip. */
   const showRoad = (i: number, share: number) =>
     strips[i]?.geometry.setDrawRange(0, Math.round(share * STRIP_PIECES) * 6);
@@ -89,17 +102,23 @@ export function createTrail(region: RegionDef): Trail {
         clouds.part(share);
         showRoad(i, share);
       }
+      // The road to the next world comes after the places.
+      if (strips.length > marks.length)
+        showRoad(marks.length, (states[marks.length] ?? 'locked') === 'locked' ? 0 : 1);
     },
     unlock: (won, opens, stage) => {
       marks[won]?.flag.raise(stage.flag);
-      const next = opens === null ? undefined : marks[opens];
-      if (opens === null || !next) return;
+      if (opens === null) return;
       showRoad(opens, stage.road);
+      const next = marks[opens];
+      if (!next) return;
       next.landmark.visible = stage.clouds > 0;
       next.clouds.part(stage.clouds);
     },
     move: (seconds) => {
       smoke.move(seconds);
+      ripples?.update(seconds - flowed);
+      flowed = seconds;
       for (const { flag, clouds } of marks) {
         flag.wave(seconds);
         clouds.move(seconds);
@@ -109,19 +128,38 @@ export function createTrail(region: RegionDef): Trail {
 }
 
 /** The grass, and the road on its own, so that parts of it can be left out. */
-function paint({ road, wildness }: TrailLayout) {
+function paint({ road, wildness, river, meadow }: TrailLayout) {
+  const bank = bankOf({ river });
   const nowhere: DirtRoad = { middle: () => 9, edge: () => 9 };
   const grass = createPainting(AREA, PIXELS_PER_TILE);
   if (grass) {
-    fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) => groundColor(nowhere, x, y, wildness(x, y)));
-    const blades = { perTile: 60, width: 0.03, seed: 170, wildAt: wildness };
+    fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) =>
+      waterColor(
+        groundColor(nowhere, x, y, wildness(x, y), meadow(x, y)),
+        bank(x, y),
+        nowhere,
+        x,
+        y,
+      ),
+    );
+    const blades = {
+      perTile: 60,
+      width: 0.03,
+      seed: 170,
+      wildAt: (x: number, y: number) => (bank(x, y) < DRY ? null : wildness(x, y)),
+      meadow,
+    };
     addStrokes(grass, AREA, nowhere, blades);
   }
   const dirt = createPainting(AREA, PIXELS_PER_TILE);
   if (dirt) {
     fill(dirt, AREA, SPOTS_PER_TILE.road, (x, y) => {
       if (road.middle(x, y) > HALF_STRIP) return [0, 0, 0, 0];
-      return [...groundColor(road, x, y, 0.6), 255 * smooth(0.12, 0, road.edge(x, y))];
+      const ground = groundColor(road, x, y, 0.6, meadow(x, y));
+      return [
+        ...waterColor(ground, bank(x, y), road, x, y),
+        255 * smooth(0.12, 0, road.edge(x, y)),
+      ];
     });
   }
   return { grass: toTexture(grass), road: toTexture(dirt) };
