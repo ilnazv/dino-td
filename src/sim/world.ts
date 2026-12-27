@@ -12,6 +12,7 @@ import type { GameEvent } from './events';
 import { honkEnemies } from './honk';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from './path';
+import { inRiver } from './river';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
@@ -366,6 +367,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
+    !inRiver(world.level.map, tile) &&
     !towerAt(world, tile)
   );
 }
@@ -670,7 +672,7 @@ export function slowOf({ slowPercent, fastest }: SlowAttack, speed: number): num
     : Math.max(slowPercent, 100 * (1 - fastest / speed));
 }
 
-/** For an enemy that walks at this speed. Also covers it in tar that sticks to it, or lets that wear off. */
+/** For an enemy that walks at this speed. Also covers it in tar that sticks to it, or lets that wear or wash off. */
 function strongestSlow(
   world: World,
   enemy: Enemy,
@@ -679,6 +681,10 @@ function strongestSlow(
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  if (inRiver(world.level.map, { x, y })) {
+    enemy.tar = null;
+    return 0;
+  }
   let strongest = 0;
   let sticks: StickingTar | null = null;
   for (const { tile, range, attack } of slowing) {

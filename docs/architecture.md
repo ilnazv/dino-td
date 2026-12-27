@@ -50,6 +50,10 @@ and pays `earlyStartBonus`, which `waveStarted` reports. `offersWave` says when 
 during a break. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
 each frame `Renderer.pageAt` says where the road starts on the page, and the button stays inside the window.
 
+A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
+`canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
+the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` opens one, and `renderer=2d` shows its rules.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
@@ -116,7 +120,7 @@ tower has one attack with its own numbers.
 - A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as
-  `burning`, for the renderer.
+  `burning`, for the renderer. With `burnsMore` it burns hotter the more dinos and eggs are in range.
 - A `slow` attack with `brew` weakens dinos. `brewEnemies` works out once per step what an `Enemy` has as `brew`, and
   all harm goes through `armorOf` and `weakened` in `src/sim/combat.ts`.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in
@@ -388,11 +392,12 @@ have it, and up to 0.6 in corners. Use `Herd.positionOf` for what should follow 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants off
 it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
-hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
-with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first.
+hands its model to the theme's `RoadEnd`, here the `Village`, which picks the one thing it attacks and sends it there
+with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. A `Raid` takes one `Visit` at most, which keeps the rule that a
+dino attacks a single thing.
 `huts.ts` and `villageThings.ts` build them, whole and broken. Each thing is a mesh of its own, made with the
-towers' `Kit`, so only what breaks is built again. The number of things that can break and the lives lost decide
-how much each dino attacks, so any number of lives works.
+towers' `Kit`, so only what breaks is built again. How many lives a dino costs decides how far
+it breaks its thing.
 
 The view tells the `RoadEnd` how far the closest dino is from the end of the path, which alarms the villagers of
 `villagers.ts`. Each has a way of points from home past its hiding place into the jungle, and moves back and

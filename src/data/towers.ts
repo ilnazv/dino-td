@@ -230,21 +230,22 @@ const tarPool = {
 const volcano = {
   id: 'volcano',
   name: 'Volcano',
-  description: 'Lava wells up all around it, and burns every dino there even through armor.',
+  description:
+    'Lava wells up all around it, and burns through armor and plates. A crowd makes it far hotter.',
   cost: 80,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, burns: 14 },
+  attack: { kind: 'slow', slowPercent: 40, burns: 3, burnsMore: 3.6 },
 } as const satisfies TowerDef;
 
 const boilingLava = {
   id: 'boilingLava',
   name: 'Boiling lava',
   description:
-    'Burns every dino in range at once, through armor and plates. Best where swarms run through.',
+    'Burns all in range, through armor and plates. The more dinos are in it, the hotter it gets.',
   cost: 60,
   range: 2,
-  branch: { name: 'Lava', goodAgainst: ['compy'] },
-  attack: { kind: 'slow', slowPercent: 40, burns: 9 },
+  branch: { name: 'Lava', goodAgainst: ['compy', 'raptor', 'pachycephalosaurus', 'stegosaurus'] },
+  attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
   upgrades: [volcano],
 } as const satisfies TowerDef;
 

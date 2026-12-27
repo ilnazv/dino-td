@@ -12,6 +12,15 @@ export interface MapDef {
   readonly path: readonly Vec2[];
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
+  readonly river?: RiverDef;
+}
+
+/** A river that flows through a map. It does not follow the tiles. */
+export interface RiverDef {
+  /** The bends of its middle, which may lie outside the map. */
+  readonly line: readonly Vec2[];
+  /** Tiles from one bank to the other. */
+  readonly width: number;
 }
 
 /** An object that stands on some tiles of a map and blocks building there. */
@@ -185,6 +194,8 @@ export interface SlowAttack {
   readonly lingers?: number;
   /** Harm per second to all dinos in range, whatever their armor. It does not add up: the strongest one applies. */
   readonly burns?: number;
+  /** How much more it burns all of them for each other dino in range, and for each of the young in the eggs there. */
+  readonly burnsMore?: number;
   /** Does not add up either: the most of each applies. */
   readonly brew?: Brew;
   /** Also holds all dinos in range again and again. */

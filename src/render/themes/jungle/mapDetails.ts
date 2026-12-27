@@ -23,6 +23,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   waterhole: { tuft: 6, pebble: 1.6, daisy: 0.8, bloom: 1.2, clover: 2, fern: 0.5 },
   // Rocky, with little growing on it.
   narrows: { tuft: 2.6, pebble: 3.4, daisy: 0.6, clover: 0.6, fern: 0.3, twig: 0.2, bone: 0.08 },
+  // Scorched in places.
+  loop: { tuft: 2.8, pebble: 2.6, daisy: 0.4, clover: 0.5, fern: 0.4, leaf: 0.4, twig: 0.4 },
   // Damp, and overgrown between the bends.
   serpent: { tuft: 4.5, pebble: 1.8, daisy: 0.4, bloom: 0.8, clover: 1.2, fern: 0.6, leaf: 0.6 },
   crossing: {

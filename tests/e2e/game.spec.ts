@@ -281,10 +281,7 @@ test('the upgrades fit in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   // These unlock all branches of the catapult.
   await page.addInitScript(() =>
-    localStorage.setItem(
-      'dino-td.finished-levels',
-      JSON.stringify(['valley', 'narrows', 'serpent']),
-    ),
+    localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley', 'loop', 'serpent'])),
   );
   await startGame(page);
   const money = page.locator('#money');
