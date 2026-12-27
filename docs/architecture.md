@@ -367,6 +367,10 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
   and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
   its parts stand, so change it together with the shape in `obstacles.ts`.
+- `water.ts` paints a river over the ground, with sand along it and the road showing through at a ford. Its banks are only a
+  little uneven, as they show where towers can stand. `riverStones.ts` lays stones along them, and plants keep out of
+  the water. The view tells the theme's `Ground` to `update`, which moves the ripples (`src/render/ripples.ts`). `Wader` in
+  `src/render/wade.ts` lets dinos sink in and splash.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

@@ -2,7 +2,7 @@ import { Group, MathUtils, type Quaternion } from 'three';
 import { pathLength } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
-import type { Vec2 } from '../sim/types';
+import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
@@ -17,6 +17,7 @@ import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
+import { Wader } from './wade';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
@@ -46,6 +47,7 @@ interface Dino {
   readonly body: DinoModel;
   readonly bar: HealthBar;
   readonly dripper: Dripper;
+  readonly wader: Wader;
   /** How far to the side of the middle of the road it walks. Only for show. */
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
@@ -94,6 +96,7 @@ export class Herd {
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
+  private readonly water: Pick<MapDef, 'river'>;
 
   /** `facing` is the camera's rotation, for the health bars. `looks` is the theme's choice. */
   constructor(
@@ -102,12 +105,14 @@ export class Herd {
     facing: Quaternion,
     roadEnd: RoadEnd,
     looks: DinoChoice = {},
+    water: Pick<MapDef, 'river'> = {},
   ) {
     this.path = path;
     this.effects = effects;
     this.facing = facing;
     this.roadEnd = roadEnd;
     this.looks = looks;
+    this.water = water;
   }
 
   /**
@@ -190,6 +195,7 @@ export class Herd {
       body,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
+      wader: new Wader(),
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
       distance: 0,
       health: dinoStats(world, enemy).health,
@@ -282,12 +288,14 @@ export class Herd {
     this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
   }
 
-  private place({ enemy, body, dripper, aside, distance }: Dino): void {
+  private place({ enemy, body, dripper, wader, aside, distance }: Dino): void {
     const point = roadSpot(this.path, distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.y = -point.heading;
     body.walk(distance);
     dripper.update(body.model, distance, drips, this.effects);
+    const { halfWidth, scale } = body.look;
+    wader.update(body.model, this.water, distance, halfWidth * scale, this.effects);
   }
 }
