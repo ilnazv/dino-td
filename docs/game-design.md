@@ -160,7 +160,8 @@ Building on the best tiles with a mix should win every level, but on no level wi
 is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, Stampede, Waterhole, Narrows, Loop and Serpent, 45% on
 Crossing and 50% on Spiral.
 
-All levels are for everyone, and can be won without upgrades. Casual players win about every third game on Crossing and
+All levels are for everyone, and can be won without the two upgrades that they teach. Narrows, Crossing and Spiral need
+some upgrades, as an expert who buys none loses there. Casual players win about every third game on Crossing and
 Spiral. What makes these two harder is how long their waves go on and how many tough dinos come, and never the number of
 dinos at once or the dinos themselves. The first four waves of every level can be won without upgrades.
 

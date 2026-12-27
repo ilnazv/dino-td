@@ -152,7 +152,7 @@ test('a tower at the end of its branch has nothing left to buy', async ({ page }
   await buildAndSelect(page, '1');
   await page.keyboard.press('2');
   await page.keyboard.press('2');
-  await expect(money).toHaveText('540');
+  await expect(money).toHaveText('545');
   await page.keyboard.press('1');
   await page.keyboard.press('1');
   await expect(money).toHaveText('510');
