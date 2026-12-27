@@ -1,7 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
 **Status:** agreed on 2026-12-26. The branches, unlocking them, and all new
-levels are built. Spiral still has to teach its branch. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+levels are built. Each level teaches its branch. A person still has to play all ten. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -91,7 +91,7 @@ Two things that numbers alone may not solve:
 
 All branches are built, with both upgrades. Their numbers are in [game-design.md](../game-design.md#towers), and differ from
 those above. Deep tar got a top speed that no dino gets past, so that it helps against fast dinos and not against
-everything. Whether Witch's brew is the best help against the Brood Mother is to be settled when Spiral teaches it.
+everything. Witch's brew became the best help against the Brood Mother once she had more armor.
 
 ## A level teaches its branch when
 
@@ -160,6 +160,11 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
 - **Other dinos take the lead away.** Parasaurolophus and compys made Hornets the best branch, and Pachycephalosaurus Poison frogs. So
   only raptors and a few Stegosaurus come with the herds. The other dinos are back on Spiral.
 - **The price mattered.** With the old one, Hornets were still a little better.
+
+## What teaching Witch's brew showed
+
+- **Armor makes brew matter.** The Hunting party was better against the Brood Mother. A brew strong enough to beat it would have
+  changed every later level, but two more points of armor for her did it, and win shares on Spiral stayed the same.
 
 ## Targets
 

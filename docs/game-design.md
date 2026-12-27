@@ -190,7 +190,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Pachycephalosaurus | Hot-headed, charges when it is hit  | 110    | 1.6             | 10    | 1      | 1          |
 | Parasaurolophus    | Leader, its honk makes others hurry | 160    | 1.6             | 0     | 1      | 1          |
 | Stegosaurus        | Shield, its plates block six hits   | 500    | 1.1             | 0     | 1      | 2          |
-| Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 4     | 0      | 10         |
+| Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -221,8 +221,8 @@ make it charge.
 | Tar idol        | Tar pool      | 65   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.6 tiles/s, also for 1 s after; holds all for 0.7 s every 4 s |
 | Boiling lava    | Tar sprayer   | 60   | 2             | 0      | Constant         | Slows by 40%, burns 1 per second, and 2 more for each other dino in it                                  |
 | Volcano         | Boiling lava  | 80   | 2.4           | 0      | Constant         | Slows by 40%, burns 3 per second, and 3.6 more for each other dino in it                                |
-| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 50%                                                    |
-| Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 120%                                                   |
+| Bitter brew     | Tar sprayer   | 50   | 2             | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 60%                                                    |
+| Witch doctor    | Bitter brew   | 70   | 2.4           | 0      | Constant         | Slows by 40%, takes all armor, all harm grows by 130%                                                   |
 
 Stone rain does not aim at the first dino, as all other towers do, but where it hits the most. Otherwise a single
 triceratops in front would draw all its stones, which do next to nothing to armor, while the swarm behind it gets past.
@@ -280,17 +280,20 @@ compared with the best basic towers. Those of the tar sprayer are tried next to 
 counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
 proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
-| Branch         | Clearly better against (first and second upgrade)                                                                                                                | No better than basic towers against                              |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Harpoons       | Triceratops (63%, 71%), Brood Mother (75%, 80%)                                                                                                                  | All others                                                       |
-| Hunting party  | Stegosaurus (71%, 67%), raptor (71%, 71%), Parasaurolophus (63%, 63%), Brood Mother (67%, 64%)                                                                   | Compy, triceratops                                               |
-| Poison frogs   | Pachycephalosaurus (28%, 28%)                                                                                                                                    | All others                                                       |
-| Giant boulders | Triceratops, one at a time (63%, 50%) and in herds (57%, 45%)                                                                                                    | Compy, raptor, and nearly for Pachycephalosaurus and Stegosaurus |
-| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 57%), Stegosaurus (51%, 48%)                                     | Triceratops, Pachycephalosaurus, Brood Mother                    |
-| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 29%), raptor (51%, 51%), compy (71%, 71%)                                                                          | Triceratops, Pachycephalosaurus, Brood Mother                    |
-| Deep tar       | Raptor (71%, 80%), compy (71%, 71%)                                                                                                                              | Triceratops, Pachycephalosaurus, Stegosaurus, Brood Mother       |
-| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (40%, 40%), Stegosaurus (80%, 64%), triceratops in herds (75%, 53%) | Triceratops one at a time, Brood Mother                          |
-| Witch's brew   | Triceratops, one at a time (50%, 54%) and in herds (71%, 71%), Brood Mother (75%, 75%)                                                                           | Compy, raptor, Stegosaurus                                       |
+| Branch         | Clearly better against (first and second upgrade)                                                                                                                | No better than basic towers against                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Harpoons       | Triceratops (63%, 71%), Brood Mother (60%, 64%)                                                                                                                  | All others                                                                 |
+| Hunting party  | Stegosaurus (71%, 67%), raptor (71%, 71%), Parasaurolophus (63%, 63%)                                                                                            | Compy, triceratops, and nearly for the Brood Mother with the first upgrade |
+| Poison frogs   | Pachycephalosaurus (28%, 28%)                                                                                                                                    | All others                                                                 |
+| Giant boulders | Triceratops, one at a time (63%, 50%) and in herds (57%, 45%)                                                                                                    | Compy, raptor, and nearly for Pachycephalosaurus and Stegosaurus           |
+| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 57%), Stegosaurus (51%, 48%)                                     | Triceratops, Pachycephalosaurus, Brood Mother                              |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 29%), raptor (51%, 51%), compy (71%, 71%)                                                                          | Triceratops, Pachycephalosaurus, Brood Mother                              |
+| Deep tar       | Raptor (71%, 80%), compy (71%, 71%)                                                                                                                              | Triceratops, Pachycephalosaurus, Stegosaurus, Brood Mother                 |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (40%, 40%), Stegosaurus (80%, 64%), triceratops in herds (75%, 53%) | Triceratops one at a time, Brood Mother                                    |
+| Witch's brew   | Brood Mother (54%, 57%), triceratops, one at a time (45%, 54%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 80%)                      | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus                 |
+
+No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that the light
+spears of a Hunting pair hardly get through.
 
 A huge boulder is in the air for over a second, so everything faster than a triceratops has left by then.
 
@@ -309,7 +312,7 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 | Loop       | 4.3              | Lava: 7.7                  | Deep tar: 6.9       |
 | Serpent    | 4.9              | Hornets: 7.7               | Hunting party: 6.8  |
 | Crossing   | 5.5              | Giant boulders: 8.8        | Hornets: 7.6        |
-| Spiral     | 5.9              | Witch's brew: 10.5         | Giant boulders: 7.8 |
+| Spiral     | 5.7              | Witch's brew: 10.6         | Giant boulders: 7.8 |
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

@@ -152,6 +152,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Horseshoe has swarms of compys with raptors behind, for Stone rain, which aims at the biggest crowd now. Switchback has one
   long stream of raptors for Deep tar
 - Crossing has dense herds of triceratops one after the other, for Giant boulders, which cost less and come more often
+- Witch's brew is the best help against the Brood Mother on Spiral. Her armor is thicker, and brew takes it all
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -194,9 +195,9 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T13 are done: one job for each branch, unlocking them and
+the game works after every step. T1 to T14 are done, and only a person's test is left: one job for each branch, unlocking them and
 showing it, room for ten levels on the map, Stampede, Waterhole, Narrows, Loop and Serpent, and
-Horseshoe, Switchback and Crossing teach their branches.
+Horseshoe, Switchback, Crossing and Spiral teach their branches.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
@@ -212,14 +213,6 @@ Each level that teaches a branch also meets these:
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
 
-### T14. Spiral teaches Witch's brew
-
-After B5, as the Brood Mother has to be there.
-
-- [ ] Every kind of dino comes, and the Brood Mother in the last wave.
-- [ ] No other branch helps more against the Brood Mother and her brood than Witch's brew.
-- [ ] The level meets the points for each new level above, with the targets of B5.
-
 ### T15. A person plays all ten
 
 - [ ] A person has played all ten levels in order and agreed that each one teaches its branch and is harder than the one
@@ -227,14 +220,14 @@ After B5, as the Brood Mother has to be there.
 
 ## Next: the Brood Mother
 
-Built before T14. The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
+The boss of the jungle, in the last wave of Spiral. What she does and her first numbers are in
 [plans/bosses.md](plans/bosses.md).
 
 ### B5. Make Spiral harder
 
-- [ ] All four players win as often as the ranges in `targets.ts` say, with about 30% for casual ones.
+- [x] All four players win as often as the ranges in `targets.ts` say, with about 30% for casual ones.
 - [ ] Waves 1 to 9 of Spiral are not easier than before.
-- [ ] No kind of tower wins alone, and at least three building plans win.
+- [x] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.
 
 ## Next: the jungle's intro
