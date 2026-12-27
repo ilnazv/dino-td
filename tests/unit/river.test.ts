@@ -137,6 +137,9 @@ describe('the levels of the Great River', () => {
     for (const { id } of riverLevels) expect(ids).not.toContain(id);
   });
 
+  /** How many times the road goes through the water. */
+  const fordsOf: Readonly<Record<string, number>> = { 'last-of-the-jungle': 0, 'first-ford': 1 };
+
   it.each(riverLevels)(
     '$name has its fords inside the map, and no object in the water',
     (level) => {
@@ -146,7 +149,7 @@ describe('the levels of the Great River', () => {
       let fords = 0;
       for (let distance = 0.1; distance <= length; distance += 0.1)
         if (wet(distance) && !wet(distance - 0.1)) fords++;
-      expect(fords).toBe(1);
+      expect(fords).toBe(fordsOf[level.id]);
       expect(wet(1)).toBe(false);
       expect(wet(length - 1)).toBe(false);
       for (const tile of obstacles.flatMap(tilesOf)) expect(inRiver(level.map, tile)).toBe(false);

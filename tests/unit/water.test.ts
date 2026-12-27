@@ -5,6 +5,7 @@ import { riverLevels } from '../../src/data/river';
 import { Effects } from '../../src/render/effects';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { plantJungle } from '../../src/render/themes/jungle/jungleLayout';
+import { allMeadow } from '../../src/render/themes/jungle/land';
 import { createRiverStones } from '../../src/render/themes/jungle/riverStones';
 import { bankOf, waterColor } from '../../src/render/themes/jungle/water';
 import { Wader } from '../../src/render/wade';
@@ -33,15 +34,18 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
   it('runs on past the map on both sides', () => {
     const { line } = map.river ?? { line: [] };
     for (const end of [line[0], line.at(-1)]) {
-      const out = Math.max(-(end?.y ?? 0), (end?.y ?? 0) - map.height, -(end?.x ?? 0));
+      const { x, y } = end ?? { x: 0, y: 0 };
+      const out = Math.max(-y, y - map.height, -x, x - map.width);
       expect(out).toBeGreaterThan(25);
     }
   });
 
-  it('has no plants in it', () => {
-    const plants = plantJungle(map);
-    expect(plants.length).toBeGreaterThan(100);
-    expect(plants.filter(({ x, z }) => tilesFromRiver(map, { x, y: z }) < 0)).toEqual([]);
+  it('has no plants in it but reeds', () => {
+    for (const plants of [plantJungle(map), plantJungle(map, allMeadow)]) {
+      expect(plants.length).toBeGreaterThan(100);
+      const wet = plants.filter(({ x, z }) => tilesFromRiver(map, { x, y: z }) < 0);
+      expect(wet.filter(({ kind }) => kind !== 'reeds')).toEqual([]);
+    }
   });
 
   it('has stones along it, but not on the road', () => {
@@ -68,13 +72,14 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
       return effects.model.children.length - before;
     };
     const middle = map.river?.line[4] ?? { x: 0, y: 0 };
-    expect(walkTo(middle.x - 3, middle.y, 1)).toBe(0);
+    const [dry = middle] = map.path;
+    expect(walkTo(dry.x, dry.y, 1)).toBe(0);
     expect(dino.position.y).toBeCloseTo(0);
     expect(walkTo(middle.x, middle.y, 4)).toBeGreaterThan(0);
     expect(dino.position.y).toBeLessThan(-0.03);
     // It stands still.
     expect(walkTo(middle.x, middle.y, 4)).toBe(0);
-    expect(walkTo(middle.x + 3, middle.y, 7)).toBe(0);
+    expect(walkTo(dry.x, dry.y, 7)).toBe(0);
     expect(dino.position.y).toBeCloseTo(0);
   });
 });
