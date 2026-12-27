@@ -59,12 +59,12 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Defeated dinos pay a little too. Escaped dinos cost lives.
 - The player starts the first wave when ready. While its dinos are left, the player can already start the next one, and
   all of them play on together. Once the map is clear, there is a break of 10 seconds of game time, and then the next
-  wave starts by itself.
+  wave starts by itself, unless the player starts it earlier.
 - Starting a wave early pays 10 money as soon as the button can be used again, and less the longer the player waits.
-  Halfway through the wave it is down to 1, and stays there until the map is clear. The measure is the time that the
+  Halfway through the wave it is down to 1, and stays there, also during the break. The measure is the time that the
   last dino would still need if nothing held it up.
-- The button for it is a wooden medallion on the map, where the road comes in. Its gold ring runs out with the bonus. It
-  is not there during the break. After a wave starts it is blocked for 2 seconds of game
+- The button for it is a wooden medallion on the map, where the road comes in. Its gold ring shows the time
+  until the next wave starts by itself. It runs out once, through the wave and the break after it. After a wave starts it is blocked for 2 seconds of game
   time, so that a double click starts only one, and the bonus stays at 10 for that long.
 - Pointing at the button shows the bonus and how many dinos of each kind the next wave brings, but not their numbers.
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level

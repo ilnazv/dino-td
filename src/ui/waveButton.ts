@@ -1,7 +1,7 @@
 import { comingWave } from '../sim/comingWave';
 import { tideOf } from '../sim/flood';
 import { dinoStats } from '../sim/stats';
-import { bonusShare, earlyStartBonus, offersWave } from '../sim/world';
+import { canStartWave, earlyStartBonus, waitShare } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { getElement, setEnabled, setText } from './dom';
 import { createIcon, createPicture } from './icons';
@@ -13,8 +13,8 @@ const ROOM = 42;
 const TIP_ROOM = 8;
 
 /**
- * Starts the next wave. It stands on the map where the road comes in, and its ring runs out with the wave that is
- * running. Pointing at it shows the bonus and which kinds of dino come.
+ * Starts the next wave. It stands on the map where the road comes in, and its ring runs out
+ * with the time until the wave starts by itself. Pointing at it shows the bonus and which kinds of dino come.
  */
 export class WaveButton {
   private readonly button = getElement('start-wave', HTMLButtonElement);
@@ -39,7 +39,7 @@ export class WaveButton {
   /** `entrance` is where the road starts on the page. */
   update(world: WorldView, entrance: Place): void {
     const { button } = this;
-    const shown = offersWave(world);
+    const shown = canStartWave(world);
     if (button.hidden === shown) {
       // One that is gone must not keep the keyboard.
       if (!shown) button.blur();
@@ -49,7 +49,7 @@ export class WaveButton {
     setEnabled(button, world.startWait === 0);
     const isFirst = world.wave === 0;
     button.classList.toggle('waits', isFirst);
-    button.style.setProperty('--left', bonusShare(world).toFixed(4));
+    button.style.setProperty('--left', waitShare(world).toFixed(4));
     const bonus = earlyStartBonus(world);
     const name = isFirst ? 'Start wave' : `Start wave now for ${bonus} money`;
     if (button.ariaLabel !== name) button.ariaLabel = name;

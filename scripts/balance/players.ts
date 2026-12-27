@@ -130,7 +130,7 @@ export function playAs(
     if (name === 'expert') planAhead(world, mind);
     else spend(world, player, mind);
     const before = { earned, lives: world.lives };
-    earned += earlyStartBonus(world) + playWave(world, player, mind, goesOn);
+    earned += playWave(world, player, mind, goesOn);
     waves.push({ earned: before.earned, livesLost: before.lives - world.lives });
   }
   return {
@@ -161,9 +161,11 @@ function playWave(world: World, player: Habits, mind: Mind, stops = () => false)
   let paid = 0;
   mind.escaped = [];
   sendCrew(world, player, mind);
-  // During the break the next wave starts by itself.
-  if (world.breakLeft === null) applyCommand(world, { type: 'startWave' });
-  else while (isReady(world)) stepWorld(world);
+  // They let the break run out, after which the next wave starts by itself.
+  if (world.breakLeft === null) {
+    paid += earlyStartBonus(world);
+    applyCommand(world, { type: 'startWave' });
+  } else while (isReady(world)) stepWorld(world);
   do {
     if (player.buildsInWaves) spend(world, player, mind);
     for (const event of stepWorld(world)) {

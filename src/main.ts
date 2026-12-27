@@ -16,7 +16,7 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
-import { isFree, offersWave, towerAt } from './sim/world';
+import { canStartWave, isFree, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { IntroPlayer } from './sound/introPlayer';
 import { moodOf } from './sound/mood';
@@ -304,7 +304,7 @@ async function travel(to: RegionDef): Promise<void> {
 const onStartWave = () => {
   if (!game) return;
   const { world } = game.session;
-  if (offersWave(world) && world.startWait === 0) game.session.apply({ type: 'startWave' });
+  if (canStartWave(world) && world.startWait === 0) game.session.apply({ type: 'startWave' });
 };
 const onTogglePause = () => {
   game?.session.apply({ type: 'togglePause' });

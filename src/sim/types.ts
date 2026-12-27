@@ -336,7 +336,7 @@ export interface LevelDef {
   readonly startWaitSeconds: number;
   /** Money paid for starting a wave right after the one before it. It gets less as that one goes on. */
   readonly earlyStartBonus: number;
-  /** Money paid for starting a wave once the bonus has run out, while dinos are still left. */
+  /** Money paid for starting a wave once the bonus has run out, also during the break. */
   readonly lateStartBonus: number;
   /** The share of a wave's time in which the bonus runs out, above 0 and up to 1. */
   readonly bonusFadeShare: number;

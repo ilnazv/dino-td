@@ -5,11 +5,12 @@ import { STEP_SECONDS } from '../../src/sim/time';
 import type { EnemyDef, LevelDef, WaveDef } from '../../src/sim/types';
 import {
   applyCommand,
+  canStartWave,
   createWorld,
   earlyStartBonus,
-  offersWave,
   stepWorld,
   type World,
+  waitShare,
 } from '../../src/sim/world';
 
 const wave = (enemy: EnemyDef, count = 1, interval = 1): WaveDef => [
@@ -125,8 +126,8 @@ describe('waves', () => {
     expect(bonuses.at(-1)).toBe(1);
     expect(bonuses).toEqual([...bonuses].sort((a, b) => b - a));
     expect(new Set(bonuses).size).toBe(20);
-    // Once the map is clear it is too late for a bonus.
-    expect(earlyStartBonus(world)).toBe(0);
+    // It stays at the least during the break.
+    expect(earlyStartBonus(world)).toBe(1);
   });
 
   it('pay the bonus that was shown, and then offer the most again', () => {
@@ -171,17 +172,39 @@ describe('waves', () => {
     expect(earlyStartBonus(world)).toBeLessThan(20);
   });
 
-  it('are offered before the first one and while dinos are left, but not during the break', () => {
+  it('come closer evenly through the wave and the break after it', () => {
     const world = createWorld(withBreak, 1);
-    expect(offersWave(world)).toBe(true);
+    expect(waitShare(world)).toBe(1);
     applyCommand(world, { type: 'startWave' });
-    expect(offersWave(world)).toBe(true);
-    while (world.status === 'wave') stepWorld(world);
-    expect(offersWave(world)).toBe(false);
-    run(world, 5);
-    // The last one is running.
-    expect(world.status).toBe('wave');
-    expect(offersWave(world)).toBe(false);
+    while (world.startWait > 0) stepWorld(world);
+    const shares = [waitShare(world)];
+    expect(shares[0]).toBe(1);
+    while (world.wave === 1) {
+      stepWorld(world);
+      if (world.wave === 1) shares.push(waitShare(world));
+    }
+    expect(shares.at(-1)).toBeCloseTo(0, 2);
+    // Every step takes the same share, also the one from the wave to the break.
+    const steps = shares.slice(1).map((share, i) => (shares[i] ?? 0) - share);
+    expect(Math.min(...steps)).toBeGreaterThan(0);
+    expect(Math.max(...steps)).toBeLessThan(2 / shares.length);
+    // The next one begins with the whole time again.
+    expect(waitShare(world)).toBe(1);
+  });
+
+  it('can be started during the break, for the least bonus', () => {
+    const world = createWorld(withBreak, 1);
+    playWave(world);
+    run(world, 2.5);
+    const { money } = world;
+    expect(canStartWave(world)).toBe(true);
+    expect(world.startWait).toBe(0);
+    expect(applyCommand(world, { type: 'startWave' })).toEqual([
+      { type: 'waveStarted', wave: 2, bonus: 1 },
+    ]);
+    expect(world).toMatchObject({ status: 'wave', wave: 2, breakLeft: null, money: money + 1 });
+    // That was the last one.
+    expect(canStartWave(world)).toBe(false);
   });
 
   it('do not come closer while the break is paused', () => {
