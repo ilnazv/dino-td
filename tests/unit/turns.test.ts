@@ -14,17 +14,22 @@ afterEach(() => {
 function start(port: number) {
   const folder = mkdtempSync(join(tmpdir(), 'turns-test-'));
   const log = join(folder, 'log');
+  /** Lets a program end that waits. */
+  const go = join(folder, 'go');
+  const letGo = () => writeFileSync(go, '');
   writeFileSync(log, '');
   const script = join(folder, 'work.mjs');
   writeFileSync(
     script,
-    `import { appendFileSync } from 'node:fs';
-    const [name, time, code] = process.argv.slice(2);
+    `import { appendFileSync, existsSync } from 'node:fs';
+    const [name, code, waits] = process.argv.slice(2);
     appendFileSync(${JSON.stringify(log)}, name + ' starts\\n');
-    setTimeout(() => {
+    const looking = setInterval(() => {
+      if (waits && !existsSync(${JSON.stringify(go)})) return;
+      clearInterval(looking);
       appendFileSync(${JSON.stringify(log)}, name + ' ends\\n');
-      process.exit(Number(code));
-    }, Number(time));`,
+      process.exitCode = Number(code);
+    }, 20);`,
   );
   const { CI: _, HAS_TURN: __, ...env } = process.env;
   const session = (args: readonly string[]) => {
@@ -39,9 +44,10 @@ function start(port: number) {
     const done = new Promise<number | null>((resolve) => child.on('close', resolve));
     return { child, done, says: () => output };
   };
-  const work = (name: string, time: number, code = 0) => [script, name, String(time), String(code)];
+  const work = (name: string, code = 0) => [script, name, String(code)];
+  const longWork = (name: string) => [...work(name), 'waits'];
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean);
-  return { session, work, lines };
+  return { session, work, longWork, letGo, lines };
 }
 
 const TIMEOUT = 60_000;
@@ -49,12 +55,15 @@ const soon = { timeout: 20_000, interval: 50 };
 
 describe('sessions that take turns', () => {
   it('run one after the other, in the order in which they came', { timeout: TIMEOUT }, async () => {
-    const { session, work, lines } = start(47811);
-    const a = session(work('a', 1500));
+    const { session, work, longWork, letGo, lines } = start(47811);
+    const a = session(longWork('a'));
     await expect.poll(lines, soon).toEqual(['a starts']);
-    const b = session(work('b', 100));
+    const b = session(work('b'));
     await expect.poll(b.says, soon).toContain('Waiting for other sessions to finish: work.mjs a');
-    const c = session(work('c', 100));
+    const c = session(work('c'));
+    await expect.poll(c.says, soon).toContain('then work.mjs b');
+    expect(lines()).toEqual(['a starts']);
+    letGo();
     await Promise.all([a.done, b.done, c.done]);
     const inOrder = ['a starts', 'a ends', 'b starts', 'b ends', 'c starts', 'c ends'];
     expect(lines()).toEqual(inOrder);
@@ -62,22 +71,24 @@ describe('sessions that take turns', () => {
 
   it('pass on whether the program failed', { timeout: TIMEOUT }, async () => {
     const { session, work } = start(47812);
-    expect(await session(work('a', 0, 3)).done).toBe(3);
-    expect(await session(work('b', 0)).done).toBe(0);
+    expect(await session(work('a', 3)).done).toBe(3);
+    expect(await session(work('b')).done).toBe(0);
   });
 
   it('do not wait for one that was killed', { timeout: TIMEOUT }, async () => {
-    const { session, work, lines } = start(47813);
-    const a = session(work('a', 3000));
+    const { session, work, longWork, letGo, lines } = start(47813);
+    const a = session(longWork('a'));
     await expect.poll(lines, soon).toEqual(['a starts']);
     a.child.kill('SIGKILL');
-    expect(await session(work('b', 0)).done).toBe(0);
+    expect(await session(work('b')).done).toBe(0);
     expect(lines()).toContain('b ends');
+    // The program that lost its turn may still run.
+    letGo();
   });
 
   it('let a program that has the turn start another one', { timeout: TIMEOUT }, async () => {
     const { session, work, lines } = start(47814);
-    expect(await session([TURNS, ...work('a', 0)]).done).toBe(0);
+    expect(await session([TURNS, ...work('a')]).done).toBe(0);
     expect(lines()).toEqual(['a starts', 'a ends']);
   });
 });
