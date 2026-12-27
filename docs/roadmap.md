@@ -76,8 +76,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
 - After the first wave, each next one starts by itself 10 seconds after the map is clear, or earlier when the player wants
-- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running. The bonus
-  falls from 10 to 1 money as its ring runs out, and pointing at it shows how many dinos of each kind come
+- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running or during the break. Its
+  ring runs out through the wave and the break, the bonus falls from 10 to 1 money, and pointing at it shows how many dinos of each kind come
 - Pausing stops the game completely and opens a menu, and restarting or leaving a level asks first
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
@@ -266,6 +266,72 @@ The sound is built.
 
 - [ ] The simulated players come close to their targets on levels 4 to 10, as they do on the first three.
 
+## Next: better sounds
+
+Brings the sounds of the game to the level of the intros. What each step is for, what was measured and the rules for all of them are in
+[plans/better-sounds.md](plans/better-sounds.md). For every step, a person has compared the old and new sounds in one file and likes the new ones
+better, and the limits in `effects.test.ts` still hold.
+
+### S1. One studio for all sounds
+
+- [ ] All sounds are the same as before, sample by sample, which a test proves.
+- [ ] An effect can be in stereo and in a small room.
+- [ ] `npm run tune -- compare` writes one file with the old and the new version of each changed sound after another.
+
+### S2. Bosses
+
+- [ ] The Brood Mother and Old Sailjaw arrive, roar and fall with the throat and the hall of the intros.
+- [ ] Their steps can be felt, also on the speakers of a laptop, and stay below the music.
+
+### S3a. A background for each world
+
+- [ ] Birds, insects and leaves are heard quietly in the jungle, and water as well at the river, on the map and in all levels.
+- [ ] They repeat without a gap, follow the volume of the effects, and get quieter during a wave.
+- [ ] Every world has a background of its own, and a test fails for a new world without one.
+
+### S3b. Levels sound like their maps
+
+- [ ] Water is louder on maps with more of it: The Rapids sound wilder than Lily Pools, and Last of the Jungle has the river only far away.
+- [ ] In High Water the water gets louder as the river rises, and quieter as it falls.
+- [ ] Ponds have a sound of their own, such as frogs.
+- [ ] Birds fall silent when a boss arrives, and come back once it is gone.
+- [ ] All of it follows from what is on the map, so a new level needs no work of its own.
+
+### S4. Win and defeat
+
+- [ ] Both tunes are in stereo, with several players, big drums and the hall, and the same melodies.
+- [ ] The calm music comes back after them as before.
+
+### S5. Music of the levels and the map
+
+- [ ] All five instruments sound richer, and the tunes are the same notes.
+- [ ] Parts still join and leave on the beat, and the tunes repeat without a gap.
+- [ ] The first tune is ready no later than before, measured in the browser.
+
+### S6. Towers and hits
+
+- [ ] With closed eyes, a person can tell a spear, a boulder, a hit and a crash apart.
+- [ ] The battle with 30 towers is as clear as before.
+
+### S7. Calls and moves of the dinos
+
+- [ ] Each kind has a throat of its own size, and big ones fall with a thud.
+- [ ] A person can still name each kind by its call.
+
+### S8. Pots, volcano and dance
+
+- [ ] Tar, lava and brew sound as thick or thin as they look, and all five loops are in stereo.
+
+### S9. Building, upgrading, selling and a lost life
+
+- [ ] Hammer, wood and shells replace the plain tones, in the scale of the music.
+- [ ] A lost life is still heard in the middle of a battle.
+
+### S10. One loudness
+
+- [ ] No sound stands out by its loudness from others of its kind, which a test checks.
+- [ ] All sounds are ready no later than before this plan, and the old tools are gone.
+
 ## Next: first playable version
 
 ### 7. Balance the ten waves
@@ -359,6 +425,9 @@ Split these into pull requests with acceptance criteria before starting them.
   - Snapping plant: bites dinos that pass while it stands next to the road
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
+- Change how dinos appear on the map, so that the ring of the next wave no longer jumps when a wave is cleared. Today all
+  dinos of a wave come soon after its start, and the ring counts on the last one walking the whole road. When towers
+  defeat it sooner, the break begins at once and the ring skips the rest
 - Perks
 - Four more worlds after the Great River, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)

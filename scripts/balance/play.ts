@@ -115,7 +115,7 @@ export function play(
     if (object) session.apply({ type: 'sendCrew', obstacle: object.id });
     buy();
     const before = { earned: earned(), lives: world.lives };
-    // During the break the next wave starts by itself.
+    // It lets the break run out, after which the next wave starts by itself.
     if (world.breakLeft === null) session.apply({ type: 'startWave' });
     else while (is('ready')) session.step();
     do {

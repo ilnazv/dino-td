@@ -46,8 +46,7 @@ all waves that ended together, and `waveEnded` says how much that was. Playing a
 
 After each wave, `breakLeft` counts the steps of the break down, and then `stepWorld` starts the next wave. It is null
 before the first wave, which waits for the `startWave` command. The same command starts a wave while others are running
-and pays `earlyStartBonus`, which `waveStarted` reports. `offersWave` says when the player gets to use it, which is not
-during a break. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
+or during a break, and pays `earlyStartBonus`, which `waveStarted` reports. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
 each frame `Renderer.pageAt` says where the road starts on the page, and the button stays inside the window.
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.

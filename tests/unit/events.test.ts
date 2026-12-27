@@ -165,7 +165,8 @@ describe('events', () => {
     const world = createWorld(level([{ ...raptor, speed: 100 }], 2), 1);
     for (const wave of [1, 2]) {
       expect(applyCommand(world, { type: 'startWave' })).toEqual([
-        { type: 'waveStarted', wave, bonus: 0 },
+        // The second one starts during the break.
+        { type: 'waveStarted', wave, bonus: wave === 1 ? 0 : valleyLevel.lateStartBonus },
       ]);
       expect(applyCommand(world, { type: 'sellTower', id: 99 })).toEqual([]);
       expect(ofType(step(world, 60), 'waveEnded')).toEqual([

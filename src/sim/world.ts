@@ -318,11 +318,6 @@ export function canStartWave(world: WorldView): boolean {
   return !isOver(world) && world.wave < world.level.waves.length;
 }
 
-/** Whether the player is offered to start it. Once the map is clear, the next wave comes by itself after the break. */
-export function offersWave(world: WorldView): boolean {
-  return canStartWave(world) && world.breakLeft === null;
-}
-
 function breakSteps(level: LevelDef): number {
   // At least one, in which the next wave starts.
   return Math.max(1, toSteps(level.waveBreakSeconds));
@@ -341,8 +336,21 @@ function secondsLeft(world: WorldView): number {
   return Math.min(MOST_SECONDS, Math.max(0, ...coming, ...walking));
 }
 
+/**
+ * How much is left of the time until the next wave starts by itself, from 1 down to 0. The running waves and the break
+ * after them count as one, so it goes on evenly from one to the other. It stays at 1 before the first wave.
+ */
+export function waitShare(world: WorldView): number {
+  if (world.wave === 0 || world.startWait > 0) return 1;
+  const pause = breakSteps(world.level) * STEP_SECONDS;
+  const left =
+    world.breakLeft === null ? secondsLeft(world) + pause : world.breakLeft * STEP_SECONDS;
+  return Math.min(1, left / (world.waveSeconds + pause));
+}
+
 /** How much of the bonus for an early start is left, from 1 until the next wave is offered down to 0 part of the way through. */
-export function bonusShare(world: WorldView): number {
+function bonusShare(world: WorldView): number {
+  if (world.breakLeft !== null) return 0;
   if (world.status !== 'wave' || world.startWait > 0 || world.waveSeconds === 0) return 1;
   const gone = 1 - secondsLeft(world) / world.waveSeconds;
   return Math.min(1, Math.max(0, 1 - gone / world.level.bonusFadeShare));
@@ -350,7 +358,7 @@ export function bonusShare(world: WorldView): number {
 
 /** Money that starting the next wave right now would pay: less the longer the player waits, and none for the first one. */
 export function earlyStartBonus(world: WorldView): number {
-  if (world.status !== 'wave' || !canStartWave(world)) return 0;
+  if (world.wave === 0 || !canStartWave(world)) return 0;
   const { earlyStartBonus: most, lateStartBonus: least } = world.level;
   return Math.round(least + (most - least) * bonusShare(world));
 }
@@ -487,6 +495,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   }
   if (world.status === 'ready') {
     world.breakLeft = breakSteps(world.level);
+    world.startWait = 0;
     countCrewWork(world, events);
   }
   return events;
