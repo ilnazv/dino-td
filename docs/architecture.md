@@ -614,6 +614,16 @@ The runs of several commits overlap, so a commit is not published once a newer o
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.
 
+## Taking turns
+
+Several sessions work on one computer, each in its own worktree. Tests with time limits fail when others keep the
+processor busy, so `scripts/turns/run.js` lets one heavy command run at a time. The npm scripts for tests, browser
+tests and balancing go through it, and `npm run in-turn -- <script>` does the same for any other Node script.
+
+Whoever listens on port 47810 has the turn. The system frees the port when the program ends, also after a crash, so
+nothing has to be cleaned up. Files in the temporary folder say who came first and what each one runs. A
+command started by one that has the turn runs at once, and so does everything on GitHub.
+
 ## What belongs outside the simulation
 
 Camera position, hovered tile, selected tile and the tower picked for building do not affect the rules,
