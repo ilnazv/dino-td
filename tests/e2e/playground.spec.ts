@@ -170,6 +170,12 @@ test('the intro plays, stays after a reload, and makes way for a model', async (
   await page.goto('/playground.html?show=intro&at=11');
   await expect(film).toBeVisible();
   await expect(page).toHaveURL(/show=intro&at=11/);
+  // Its lines are text on the page, which screen readers read out, and fit on a small window.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/playground.html?show=intro&at=14.4');
+  const line = page.getByRole('status').filter({ hasText: 'So we learned to stand.' });
+  await expect(line).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByRole('button', { name: 'Raptor' }).click();
   await expect(film).toBeHidden();
   await expect(button).toHaveAttribute('aria-pressed', 'false');

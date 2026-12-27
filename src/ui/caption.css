@@ -1,0 +1,48 @@
+.caption {
+  position: fixed;
+  inset: auto 0 9vh;
+  margin: 0;
+  padding: 0 5vw;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff8e6;
+  font-size: clamp(22px, 3.6vw, 44px);
+  font-weight: 800;
+  line-height: 1.2;
+  /* Readable on grass, sky and the white flash. */
+  text-shadow:
+    0 0 3px #1c2620,
+    0 0 6px #1c2620,
+    0 2px 18px rgb(28 38 32 / 0.85);
+}
+
+.caption span {
+  display: inline-block;
+  animation: caption 0.5s ease-out;
+}
+
+.caption.title {
+  bottom: 38vh;
+  color: var(--title);
+  font-size: clamp(56px, 13vw, 170px);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 0.03em 0 var(--title-edge),
+    0 0.06em 0 var(--title-edge),
+    0 0.1em 0.3em rgb(28 38 32 / 0.7);
+}
+
+@keyframes caption {
+  from {
+    opacity: 0;
+    translate: 0 0.3em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caption span {
+    animation: none;
+  }
+}

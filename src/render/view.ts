@@ -29,15 +29,13 @@ import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import { Piles } from './piles';
 import type { PagePoint, Pointing, Renderer } from './renderer';
-import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer } from './stage';
+import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer, viewHeight } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
 import type { ClearingCrew, DrawnObstacle, Ground, RoadEnd, Theme } from './themes/look';
 import { createTower, Shots, type TowerModel } from './tower';
 import { headingTo } from './towers/look';
 
-/** World units visible from top to bottom at zoom 1, unless the window is narrow. */
-const VIEW_HEIGHT = 13;
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 3;
 
@@ -403,9 +401,7 @@ export class GameView implements Renderer {
   private resize(): void {
     const aspect = resizeRenderer(this.renderer, this.canvas);
     if (aspect === null) return;
-    // Tall, narrow windows show more height so that the map's full width still fits.
-    const mapWidth = (this.map.width + this.map.height) * Math.SQRT1_2 + 1;
-    const halfHeight = Math.max(VIEW_HEIGHT, mapWidth / aspect) / 2;
+    const halfHeight = viewHeight(this.map, aspect) / 2;
     const halfWidth = halfHeight * aspect;
     this.camera.left = -halfWidth;
     this.camera.right = halfWidth;

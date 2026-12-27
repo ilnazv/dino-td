@@ -3,6 +3,7 @@ import type { LevelDef } from '../../sim/types';
 import { hasGraphicsCard, resizeRenderer } from '../stage';
 import { Film } from './film';
 import { FilmSet } from './filmSet';
+import { type Line, lineAt } from './lines';
 
 /** Draws the jungle's intro live. It starts again when it is over. */
 export class FilmView {
@@ -26,6 +27,11 @@ export class FilmView {
   /** Goes to this many seconds from the start. */
   startAt(seconds: number): void {
     this.seconds = seconds % this.film.seconds;
+  }
+
+  /** What the film says right now. */
+  get line(): Line | null {
+    return lineAt(this.seconds);
   }
 
   /** Lets some time pass and draws the next picture. */

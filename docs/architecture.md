@@ -410,8 +410,12 @@ it. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
   lower than the game's, but the light worked into the scenery stays the same.
 - A shot, such as `Ride`, and `Dust` pose everything for a given second, so the film can start anywhere. A shot works with `RoadPoint`s, which count from
   the end of the path in the direction of the road.
-- `Film` plays the shots one after the other: `Ride`, `Thrown` and `Run`. They share one `Cast`, which leaves the road at the start of
+- `Film` plays the shots one after the other: `Ride`, `Thrown`, `Run`, `Stand` and `Rise`. They share one `Cast`, which leaves the road at the start of
   each picture, so a shot places everybody it needs.
+- `FilmSet.fly` goes from a camera near the ground to what the game shows. The camera backs off while it sees less and less, until
+  nothing looks smaller further back, and the morning turns into the game's light. Its last picture is the one with which the
+  level starts, so the game's height of the view, `viewHeight`, is shared.
+- The lines are in `lines.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
 - `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.

@@ -152,6 +152,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Playground plays the ride home, the first shot of the jungle's intro, seen from the neck of a triceratops
 - The ride home has grass next to the road, morning light and dust that drifts past
 - The intro goes on: everything stops, eyes blink violet, the triceratops throws you off, and you run from the herd
+- The intro ends: people stand up to the raptors, the camera flies up to the game's view of Valley, and lines tell the story
 
 ## Next: three new dinos
 
@@ -231,12 +232,6 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 
 A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
 is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above. Until I5 only the Playground shows it.
-
-### I4. We learned to stand
-
-- [ ] The fourth and fifth shot play: the raptor's run at the people, and the flight up to the game's camera.
-- [ ] The last picture shows Valley as the game does, with no jump when the level then starts.
-- [ ] The lines appear at their times, can be read on a small window, and are read out by screen readers.
 
 ### I5. It greets new visitors
 
