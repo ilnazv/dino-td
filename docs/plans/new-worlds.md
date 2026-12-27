@@ -244,6 +244,6 @@ From building Stampede, Waterhole, Narrows and Serpent, mostly in simulated game
 - Compys and raptors stay in the jungle, as the easiest there. Their looks drawn for the new worlds, such as Snow ghost and Cinder, are not used. Each world has its own small dino in their place.
 - Which dinos are hardest is a judgement until there are numbers: health and armor in the jungle, and how much trouble the skill makes after that. Simulated games may change who moves on.
 - Dino stats stay the same everywhere, as decision 6 says. A new look on a traveller changes nothing about how it fights.
-- The Pachycephalosaurus has a bald scalp in place of the painted dome. The jungle’s own one changes too, in a pull request of its own.
+- The Pachycephalosaurus has a bald scalp in place of the painted dome. The jungle’s own one has changed too.
 - Parasaurolophus and Pachycephalosaurus are the only two outside the jungle whose skill is about speed, and only on the river. None of the 14 new kinds has a speed skill.
 - Rules kept: a boss comes only in the last wave of the last level, costs 10 lives, is slowed half as much by tar, and cannot be held or thrown back.
