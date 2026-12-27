@@ -39,7 +39,7 @@ const huntingParty = {
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 60,
   range: 2.5,
-  attack: { kind: 'direct', damage: 10, shotsPerSecond: 6.6, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 10, shotsPerSecond: 7.2, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
@@ -53,7 +53,7 @@ const huntingPair = {
     name: 'Hunting party',
     goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
   },
-  attack: { kind: 'direct', damage: 8, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
@@ -242,7 +242,7 @@ const tarPool = {
   name: 'Tar pool',
   description:
     'Deep puddles in which nobody can run, except a dino that charges. Slow ones do not mind.',
-  cost: 45,
+  cost: 35,
   range: 2.2,
   branch: { name: 'Deep tar', goodAgainst: ['compy', 'raptor'] },
   attack: { kind: 'slow', slowPercent: 40, fastest: 0.9, lingers: 1 },
@@ -254,7 +254,7 @@ const volcano = {
   name: 'Volcano',
   description:
     'Lava wells up all around it, and burns through armor and plates. A crowd makes it far hotter.',
-  cost: 80,
+  cost: 95,
   range: 2.4,
   attack: { kind: 'slow', slowPercent: 40, burns: 3, burnsMore: 3.6 },
 } as const satisfies TowerDef;
@@ -264,7 +264,7 @@ const boilingLava = {
   name: 'Boiling lava',
   description:
     'Burns all in range, through armor and plates. The more dinos are in it, the hotter it gets.',
-  cost: 60,
+  cost: 45,
   range: 2,
   branch: {
     name: 'Lava',

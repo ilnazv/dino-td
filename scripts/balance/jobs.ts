@@ -1,6 +1,6 @@
 import { formsOf } from '../../src/sim/forms';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
-import { branchesOf, type Strength, strengthOn, withOnly } from './branches';
+import { type Choice, type Strength, strengthOn, withOnly } from './branches';
 import { type Change, withChanges } from './changes';
 import { levelsAtFirst } from './levels';
 import { mixedPlans, singleKindPlans, upgradePlans } from './plans';
@@ -12,7 +12,6 @@ export const SEEDS = 20;
 /** Shares of the money earned that a plan tries to get by with, over a few games each. Smallest first. */
 export const SHARES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
 const SHARE_SEEDS = 3;
-export const branches = branchesOf(levelsAtFirst[0].towers);
 export const plans = [...singleKindPlans, ...mixedPlans, ...upgradePlans];
 
 /** Some games to play. Sent to a worker as plain data. */
@@ -30,14 +29,14 @@ export interface PlanJob extends CommonJob {
   readonly plan: number;
   readonly search: boolean;
 }
-/** A branch to measure in some games. */
-export interface BranchJob extends CommonJob {
-  readonly branch: number;
+/** Some upgrades to measure in some games. */
+export interface ChoiceJob extends CommonJob {
+  readonly choice: Choice;
   readonly seed: number;
   /** How many of the first steps are sure wins. */
   readonly skipped: number;
 }
-export type Job = PlayerJob | PlanJob | BranchJob;
+export type Job = PlayerJob | PlanJob | ChoiceJob;
 
 /** Several games that spent a share of the money earned. */
 export interface Tried {
@@ -61,9 +60,7 @@ function inputOf(job: Job): Input {
     if (!plan) throw new Error(`No plan ${job.plan}`);
     return { level: withOnlyNeeded(level, plan), plan, search: job.search };
   }
-  const branch = branches[job.branch];
-  if (!branch) throw new Error(`No branch ${job.branch}`);
-  return { level: withOnly(level, branch), seed: job.seed, skipped: job.skipped };
+  return { level: withOnly(level, job.choice), seed: job.seed, skipped: job.skipped };
 }
 
 /** Jobs with the same text have the same result, as long as the code stays the same. */
