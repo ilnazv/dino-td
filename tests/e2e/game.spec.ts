@@ -237,6 +237,13 @@ test('a tower can be selected and sold', async ({ page }) => {
 
 test('the upgrades fit in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
+  // These unlock all branches of the catapult.
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'dino-td.finished-levels',
+      JSON.stringify(['valley', 'narrows', 'serpent']),
+    ),
+  );
   await startGame(page);
   const money = page.locator('#money');
   // Somewhere free, as the map lies differently at this size.
