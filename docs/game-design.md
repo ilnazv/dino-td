@@ -314,6 +314,20 @@ The catapult aims at where a dino is when it fires, so fast dinos outrun the sho
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
 better.
 
+## The Great River
+
+The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
+four hardest dinos of the jungle came along, in new looks, and no compys or raptors. All branches are unlocked. No level brings a boss yet.
+
+| Level                 | Map     | What is special                                                                            | Beginner | Casual | Experienced and expert |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------ | -------- | ------ | ---------------------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                         | 0–25%    | 30–55% | 95–100%                |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                 | 0–25%    | 28–50% | 95–100%                |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it  | 0–20%    | 25–45% | 95–100%                |
+
+The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
+little on the first two, and 45% on the third.
+
 ## Map of levels
 
 - The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
@@ -331,7 +345,8 @@ better.
 - After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the
   clouds there part. Then that level can be played. A click or a key skips this. It plays once for each level, and not
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
-  that every level is won.
+  that every level is won. If another world comes after it, the road grows on to the edge of the map, where a sign leads
+  there. A sign on the other map leads back.
 - The browser remembers which levels are won. A game that is being played is not saved.
 - Players who come back with won levels after a big update are asked once whether to start over. Then all levels but
   the first are locked again and the intro plays, where it would for a new visitor. Escape keeps the progress.
