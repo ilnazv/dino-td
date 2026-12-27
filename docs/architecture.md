@@ -384,8 +384,8 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `isDiving` in `combat.ts` keeps everything from reaching one that dives.
 - A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
   `src/sim/shortcut.ts` where a dino is, never the path alone.
-- `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, so in a
-  game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
+- `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
+  roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
 - `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
   themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow

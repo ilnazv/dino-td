@@ -10,7 +10,7 @@ import {
 } from './combat';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
-import { inWater, moveWater } from './flood';
+import { inWater, moveWater, roarFloods } from './flood';
 import { honkEnemies } from './honk';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -73,6 +73,8 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Steps until it may roar, if it is one that floods the banks. */
+  roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
   layIn: number;
   /** Steps that it still stands and lays. */
@@ -248,6 +250,8 @@ export interface World {
   crew: Crew | null;
   /** Tiles that the river covers beyond its banks right now. */
   flood: number;
+  /** Steps that a roar still keeps it as high as it gets. */
+  floodLeft: number;
 }
 
 export type Command =
@@ -295,6 +299,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     })),
     crew: null,
     flood: 0,
+    floodLeft: 0,
   };
 }
 
@@ -455,6 +460,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
   honkEnemies(world, events);
   spitMud(world, events);
+  roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
@@ -595,7 +601,7 @@ function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def, from } = world.spawns[0];
     const distance = from ?? -world.level.approach;
-    const { speed, health, honk, lays, plates = 0 } = dinoStats(world, world.spawns[0]);
+    const { speed, health, honk, lays, floods, plates = 0 } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -617,6 +623,7 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
       laid: 0,

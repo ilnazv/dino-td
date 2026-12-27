@@ -42,6 +42,7 @@ const riverDinos: DinoChoice = {
   baryonyx: 'Tidefin',
   halszkaraptor: 'Paddlefoot',
   dilophosaurus: 'Mudcrest',
+  oldSailjaw: 'Sailjaw',
 };
 
 /** Where the water is wild, and how much faster it flows there. */

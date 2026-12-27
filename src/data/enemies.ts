@@ -149,6 +149,22 @@ export const broodMother = {
   },
 } satisfies EnemyDef;
 
+/** The boss of the river: the banks are no place for towers while he is there. */
+export const oldSailjaw = {
+  id: 'oldSailjaw',
+  name: 'Old Sailjaw',
+  description:
+    'Roars, and the river comes over its banks. Towers in the water stop. Dives at every ford, where nothing reaches him. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 6000,
+  armor: 5,
+  reward: 0,
+  livesLost: 10,
+  dives: true,
+  boss: { slowedPercent: 50 },
+  floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -161,4 +177,5 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   broodMother,
+  oldSailjaw,
 ];

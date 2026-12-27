@@ -4,6 +4,7 @@ import {
   compy,
   dilophosaurus,
   halszkaraptor,
+  oldSailjaw,
   pachycephalosaurus,
   parasaurolophus,
   raptor,
@@ -36,6 +37,7 @@ export const crowds = {
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
   broodMother: [crowd(broodMother, 1, 0)],
+  oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
   compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],
 } as const satisfies Record<string, readonly EnemyGroup[]>;

@@ -1,7 +1,7 @@
 import { isOnMap } from '../sim/combat';
 import type { WorldView } from '../sim/worldView';
 
-/** Tiles from one step of the Brood Mother to the next, as she is drawn. */
+/** Tiles from one step of a boss to the next, as they are drawn. */
 export const STRIDE = 0.871;
 
 /** Notices when a foot of a boss lands. Other dinos are too light to be heard. */

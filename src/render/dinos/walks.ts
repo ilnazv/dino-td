@@ -375,6 +375,17 @@ export const screaming = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => (
   tail: () => [0, 0.3],
 }));
 
+/** Stands low and wide, with its long mouth open towards the sky. */
+export const roaring = twoLegs({ reach: 0.06, planted: 0.9, lift: 0 }, () => ({
+  y: -0.05,
+  pitch: 0.16,
+  neck: 0.2,
+  head: 0.5,
+  jaw: 0.85,
+  arms: [-0.8, -0.8],
+  tail: () => [0, 0.14],
+}));
+
 /** Crouches with its tail up and its beak open, to lay eggs. */
 export const laying = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   y: -0.15,

@@ -14,7 +14,7 @@ const CHANGE = 0.18;
 export function createHonkLoop(
   def: EnemyDef,
   look: string,
-  { standsSeconds, radius }: Call,
+  { standsSeconds, radius }: Pick<Call, 'standsSeconds' | 'radius'>,
 ): Figure {
   return createStopLoop(def, look, standsSeconds, {
     first: ({ position }) => new HonkRings(position, radius),

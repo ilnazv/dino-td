@@ -60,6 +60,7 @@ function start(map = valley) {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      roarIn: 0,
       layIn: 0,
       laying: 0,
       laid: 0,

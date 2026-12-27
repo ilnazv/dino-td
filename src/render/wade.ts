@@ -10,12 +10,12 @@ const SWIM_SPACING = 0.8;
 /** How deep it sinks in, in tiles, and how far from the bank the water is that deep. */
 const DEPTH = 0.09;
 const SLOPE = 0.35;
-/** The same for one that dives. Only the fin on its back still shows. */
-const DIVE_DEPTH = 0.7;
+/** The same for one that dives, for each time it is as big as it was made. Only the fin on its back still shows. */
+const DIVE_DEPTH = 0.71;
 const DIVE_SLOPE = 0.25;
 /** The same for one that swims, whose back stays dry. */
 const SWIM_DEPTH = 0.15;
-/** Tiles from its middle to where it goes in first, and to where it goes in last. */
+/** Tiles from its middle to where it goes in first, and to where it goes in last, in the same way. */
 const HALF_LENGTH = 0.4;
 const DROPS = 7;
 const DIVE_DROPS = 26;
@@ -36,11 +36,13 @@ export type Wading = 'wades' | 'dives' | 'swims';
 /** Lets one dino wade: it stands lower in the water, and splashes with its steps. Some go under or swim instead. */
 export class Wader {
   private readonly does: Wading;
+  private readonly scale: number;
   private last = Number.NEGATIVE_INFINITY;
   private wasUnder = false;
 
-  constructor(does: Wading = 'wades') {
+  constructor(does: Wading = 'wades', scale = 1) {
     this.does = does;
+    this.scale = scale;
   }
 
   /** Returns how much it dives or swims, from 0 to 1. */
@@ -59,7 +61,7 @@ export class Wader {
       this.ripple(edge, distance, size, new Vector3(x, 0.02, z), effects);
       return deep;
     }
-    const under = this.does === 'dives' ? dive(dino, fromWater) : 0;
+    const under = this.does === 'dives' ? dive(dino, fromWater, this.scale) : 0;
     if (this.does === 'wades') dino.position.y = -DEPTH * deep;
     const isUnder = under > 0.5;
     const plunges = isUnder !== this.wasUnder;
@@ -88,16 +90,17 @@ export class Wader {
 }
 
 /** Lowers a dino into the water, head first, and out of it again. Returns how far it is under, from 0 to 1. */
-function dive(dino: Group, fromWater: FromWater): number {
+function dive(dino: Group, fromWater: FromWater, scale: number): number {
+  const [depth, half] = [DIVE_DEPTH * scale, HALF_LENGTH * scale];
   const { position, rotation } = dino;
   const deepAt = (ahead: number) => {
     const x = position.x + ahead * Math.cos(rotation.y);
     const y = position.z - ahead * Math.sin(rotation.y);
     return smooth(0.05, -DIVE_SLOPE, fromWater({ x, y }));
   };
-  const [front, rear] = [deepAt(HALF_LENGTH), deepAt(-HALF_LENGTH)];
+  const [front, rear] = [deepAt(half), deepAt(-half)];
   const under = (front + rear) / 2;
-  position.y = -DIVE_DEPTH * under;
-  rotation.z = Math.atan((DIVE_DEPTH * (rear - front)) / (2 * HALF_LENGTH)) * 0.6;
+  position.y = -depth * under;
+  rotation.z = Math.atan((depth * (rear - front)) / (2 * half)) * 0.6;
   return under;
 }

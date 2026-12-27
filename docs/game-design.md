@@ -47,6 +47,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   up clean of tar, poison and brew, like every dino, so it has to go down on a dry road. It comes from Lily Pools on.
 - Halszkaraptors come in flocks. Where the road runs along the river they leave it, swim on as fast as they walk, and come ashore further on,
   past all towers that stand by the road they leave out. Towers can hit them in the water. They come from Heron Bend on.
+- Old Sailjaw, the boss of the river, roars 9 seconds after he has come and then every 20 seconds, unless he is in the water. He stands still
+  for 1.6 seconds, and the river comes over its banks quickly and stays there for 8 seconds. Towers in it stop, as when it rises by itself. He
+  dives at every ford like a Baryonyx, and the flood makes the fords wider. Tar slows him half as much, and nothing holds him or throws him back.
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
@@ -204,6 +207,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 6     | 0      | 10         |
+| Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -295,15 +299,15 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 
 | Branch         | Clearly better against (first and second upgrade)                                                                                                                                                               | No better than basic towers against                                        |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Harpoons       | Triceratops (63%, 71%), Brood Mother (60%, 64%)                                                                                                                                                                 | All others                                                                 |
-| Hunting party  | Stegosaurus (71%, 67%), raptor (71%, 71%), Parasaurolophus (63%, 63%)                                                                                                                                           | Compy, triceratops, and nearly for the Brood Mother with the first upgrade |
+| Harpoons       | Triceratops (63%, 71%), Brood Mother (60%, 64%), Old Sailjaw (60%, 64%)                                                                                                                                         | All others                                                                 |
+| Hunting party  | Stegosaurus (71%, 67%), raptor (71%, 71%), Parasaurolophus (63%, 63%), Old Sailjaw (71%, 51%)                                                                                                                   | Compy, triceratops, and nearly for the Brood Mother with the first upgrade |
 | Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                         | All others                                                                 |
-| Giant boulders | Triceratops, one at a time (63%, 50%) and in herds (57%, 45%), Baryonyx (67%, 60%)                                                                                                                              | Compy, raptor, and nearly for Pachycephalosaurus and Stegosaurus           |
+| Giant boulders | Triceratops, one at a time (63%, 50%) and in herds (57%, 45%), Baryonyx (67%, 60%), Old Sailjaw (67%, 67%)                                                                                                      | Compy, raptor, and nearly for Pachycephalosaurus and Stegosaurus           |
 | Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 57%), Stegosaurus (51%, 48%), Halszkaraptor (71%, 71%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                              |
 | Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 29%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 48%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%)                                                | Triceratops, Pachycephalosaurus, Brood Mother                              |
 | Deep tar       | Raptor (71%, 80%), compy (71%, 71%)                                                                                                                                                                             | Triceratops, Pachycephalosaurus, Stegosaurus, Brood Mother                 |
 | Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (40%, 40%), Stegosaurus (80%, 64%), triceratops in herds (75%, 53%), Baryonyx (80%, 63%), Halszkaraptor (71%, 71%) | Triceratops one at a time, Brood Mother                                    |
-| Witch's brew   | Brood Mother (54%, 57%), triceratops, one at a time (45%, 54%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 80%)                                                                     | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus                 |
+| Witch's brew   | Brood Mother (54%, 57%), triceratops, one at a time (45%, 54%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 80%), Old Sailjaw (53%, 48%)                                             | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus                 |
 
 The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 89%), and Deep tar would against
 a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 84%).
@@ -399,7 +403,7 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

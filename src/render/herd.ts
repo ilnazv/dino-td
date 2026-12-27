@@ -23,6 +23,8 @@ import { type FromWater, Wader, type Wading } from './wade';
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
 
+/** How far the rings of a roar that floods the banks spread, in tiles. */
+const ROAR_RINGS = 5;
 /** Seconds in which a dino changes from walking to charging or honking, and back. */
 const GAIT_CHANGE = 0.18;
 const DUST = 9;
@@ -214,7 +216,7 @@ export class Herd {
       body,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
-      wader: new Wader(wading),
+      wader: new Wader(wading, body.look.scale),
       wading,
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
       wet: 0,
@@ -257,10 +259,10 @@ export class Herd {
     const { enemy, body } = dino;
     const until = enemy.honking > 0 || enemy.aiming > 0 ? 1 : 0;
     if (dino.honk === until || seconds === 0) return;
-    const { honk, lays } = dinoStats(world, enemy);
-    const call = honk ?? lays?.scream;
-    if (dino.honk === 0 && call) {
-      this.effects.add(new HonkRings(body.model.position, call.radius));
+    const { honk, lays, floods } = dinoStats(world, enemy);
+    const radius = floods ? ROAR_RINGS : (honk ?? lays?.scream)?.radius;
+    if (dino.honk === 0 && radius) {
+      this.effects.add(new HonkRings(body.model.position, radius));
     }
     const change = seconds / GAIT_CHANGE;
     dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);

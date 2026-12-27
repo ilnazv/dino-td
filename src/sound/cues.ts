@@ -13,6 +13,13 @@ const defeats: Readonly<Record<string, EffectName>> = {
   halszkaraptor: 'halszkaraptorDefeat',
   dilophosaurus: 'dilophosaurusDefeat',
   broodMother: 'broodMotherDefeat',
+  oldSailjaw: 'sailjawDefeat',
+};
+
+/** What bosses sound like as they come onto the map. */
+const arrivals: Readonly<Record<string, EffectName>> = {
+  broodMother: 'broodMotherArrives',
+  oldSailjaw: 'sailjawArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -39,7 +46,9 @@ export function cueOf(event: GameEvent): EffectName | null {
     case 'plateLost':
       return 'plate';
     case 'bossArrived':
-      return 'broodMotherArrives';
+      return arrivals[event.enemy.def.id] ?? null;
+    case 'floodRoared':
+      return 'sailjawRoars';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':
