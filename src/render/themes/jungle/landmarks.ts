@@ -213,6 +213,15 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(heron),
   },
+  'high-water': {
+    things: [],
+    plants: [
+      ['palm', -1.05, -0.75, 1.9, 0.6],
+      ['reeds', 1.15, -0.55, 0.9, 0.2],
+      ['reeds', -0.3, -1.2, 0.8, 0.9],
+    ],
+    extra: once(floodedHut),
+  },
   'twin-fords': {
     things: [],
     plants: [
@@ -439,6 +448,35 @@ function heron(): Kit {
     .ball([0.39, 1.385, 0.065], 0.016, colors.dark)
     .ball([0.39, 1.385, -0.065], 0.016, colors.dark);
   return kit.join(bird, placed(-0.05, 0, 1, TO_FRONT));
+}
+
+/** A hut on stilts in the flood, with marks for how high the water came on a pole next to it. */
+function floodedHut(): Kit {
+  const kit = new Kit()
+    .ball([0, 0, 0], 1.12, colors.stone, [1.1, 0.05, 0.95])
+    .ball([0, 0.012, 0], 1.04, colors.teal, [1.1, 0.05, 0.95]);
+  const home = new Kit();
+  for (const x of [-0.36, 0.36])
+    for (const z of [-0.3, 0.3])
+      home.log([x, 0, z], [x * 0.95, 0.62, z * 0.95], 0.045, colors.darkWood);
+  home.box([0.95, 0.07, 0.82], [0, 0.6, 0], colors.wood);
+  home.box([0.62, 0.42, 0.5], [0, 0.84, 0], colors.paleWood);
+  home.box([0.2, 0.3, 0.03], [0, 0.79, 0.26], colors.dark);
+  home.cone([0, 1.02, 0], 0.66, 0.5, colors.straw, [0, Math.PI / 4, 0], 4);
+  // The ladder.
+  for (const x of [-0.09, 0.09]) home.log([x, 0.02, 0.72], [x, 0.62, 0.42], 0.02, colors.wood);
+  for (const t of [0.25, 0.5, 0.75])
+    home.log(
+      [-0.11, 0.02 + 0.6 * t, 0.72 - 0.3 * t],
+      [0.11, 0.02 + 0.6 * t, 0.72 - 0.3 * t],
+      0.017,
+      colors.cut,
+    );
+  kit.join(home, placed(-0.15, -0.1, 1, TO_FRONT));
+  kit.log([0.85, 0, 0.25], [0.85, 1, 0.25], 0.045, colors.cream);
+  for (const [i, y] of [0.25, 0.45, 0.65, 0.85].entries())
+    kit.log([0.85, y, 0.25], [0.85, y + 0.08, 0.25], 0.052, i % 2 ? colors.teal : colors.red);
+  return kit;
 }
 
 /** A bend of water around dry ground, with a row of flat stones through it on either side. */

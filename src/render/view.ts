@@ -17,17 +17,19 @@ import {
 } from 'three';
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
+import { isFlooded } from '../sim/flood';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
 import { placeOf } from '../sim/shortcut';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
-import type { ObstacleView, WorldView } from '../sim/worldView';
+import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import { Piles } from './piles';
+import { Ring } from './puffs';
 import type { PagePoint, Pointing, Renderer } from './renderer';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer, viewHeight } from './stage';
 import { Swarms } from './swarms';
@@ -41,6 +43,8 @@ const MAX_ZOOM = 3;
 
 /** Towers turn towards dinos this many tiles outside their range, to face them in time. */
 const LOOK_AHEAD = 1.5;
+/** How far towers in the water sink in, in tiles. */
+const SOAKED_DEPTH = 0.14;
 
 /** How far the dust flies in which a tower changes into its upgrade, in tiles. */
 const UPGRADE_DUST = 0.5;
@@ -80,6 +84,10 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  /** How far the river was over its banks when the grid was made. */
+  private gridFlood = 0;
+  /** Seconds since the last rings around a tower in the water. */
+  private sinceRings = 0;
   private readonly shots = new Shots();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
@@ -212,7 +220,7 @@ export class GameView implements Renderer {
   ): void {
     // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
-    this.mapGround.update(seconds);
+    this.mapGround.update(seconds, world.flood);
     this.updateObstacles(world);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
@@ -329,13 +337,14 @@ export class GameView implements Renderer {
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
-    if (!changed) return;
+    if (!changed && world.flood === this.gridFlood) return;
+    this.gridFlood = world.flood;
     // The outlined tiles are those that a tower can stand on.
     this.scene.remove(this.grid);
     this.grid.geometry.dispose();
     this.grid.material.dispose();
     this.grid.dispose();
-    this.grid = createGrid(this.map, obstacles);
+    this.grid = createGrid(this.map, obstacles, world.flood);
     this.scene.add(this.grid);
   }
 
@@ -363,6 +372,7 @@ export class GameView implements Renderer {
       const next = target ?? findTarget(world, tower, towerStats(world, tower).range + LOOK_AHEAD);
       const heading = next && headingTo(tile, placeOf(world, next));
       drawn.update(heading, seconds, target !== null);
+      this.soak(world, tower, drawn.model, seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
@@ -372,6 +382,21 @@ export class GameView implements Renderer {
       changed = true;
     }
     if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));
+  }
+
+  /** Lets a tower that stands in the water sink in a little, with rings around it, and rise again once it is dry. */
+  private soak(world: WorldView, tower: TowerView, model: Object3D, seconds: number): void {
+    const wet = isFlooded(world, tower);
+    if (!wet && model.position.y === 0) return;
+    const goal = wet ? -SOAKED_DEPTH : 0;
+    const before = model.position.y;
+    const step = seconds * SOAKED_DEPTH;
+    model.position.y = wet ? Math.max(goal, before - step) : Math.min(goal, before + step);
+    this.sinceRings += seconds;
+    if (!wet || this.sinceRings < 1.1 / world.towers.length) return;
+    this.sinceRings = 0;
+    const { x, z } = model.position;
+    this.effects.add(new Ring(new Vector3(x, 0.02, z), 0.62, 1.1, 0xe6faf6));
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */

@@ -47,6 +47,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   up clean of tar, poison and brew, like every dino, so it has to go down on a dry road. It comes from Lily Pools on.
 - Halszkaraptors come in flocks. Where the road runs along the river they leave it, swim on as fast as they walk, and come ashore further on,
   past all towers that stand by the road they leave out. Towers can hit them in the water. They come from Heron Bend on.
+- From High Water on the river rises in some waves and falls again. It moves slowly, and already during the break before a wave. A tower
+  that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
+  comes, and the button for the next wave says when it rises or falls.
 - Defeated dinos pay a little too. Escaped dinos cost lives.
 - The player starts the first wave when ready. While its dinos are left, the player can already start the next one, and
   all of them play on together. Once the map is clear, there is a break of 10 seconds of game time, and then the next
@@ -340,6 +343,7 @@ four hardest dinos of the jungle came along, in new looks, and no compys or rapt
 | 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them          | 0–20%    | 25–45% | 95–100%                |
 | 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords | 0–20%    | 22–42% | 95–100%                |
 | 6. Heron Bend         | 18 × 11 | Flocks swim along the river and cut off half of the road. Not balanced yet                        | 0–20%    | 22–42% | 95–100%                |
+| 7. High Water         | 18 × 10 | The river rises over the best places, on both sides of the ford. Not balanced yet                 | 0–20%    | 20–40% | 95–100%                |
 
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
 little on the first two, and 45% on the others.

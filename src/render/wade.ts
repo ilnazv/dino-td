@@ -1,6 +1,5 @@
 import { type Group, Vector3 } from 'three';
-import { tilesFromRiver } from '../sim/river';
-import type { MapDef } from '../sim/types';
+import type { Vec2 } from '../sim/types';
 import type { Effects } from './effects';
 import { smooth } from './noise';
 import { type PuffKind, Puffs, Ring, roundPuff } from './puffs';
@@ -28,6 +27,9 @@ const drops: PuffKind = {
   gravity: 7,
 };
 
+/** Tiles from a spot to the water, negative in it. */
+export type FromWater = (spot: Vec2) => number;
+
 /** What a dino does in the water. */
 export type Wading = 'wades' | 'dives' | 'swims';
 
@@ -44,21 +46,20 @@ export class Wader {
   /** Returns how much it dives or swims, from 0 to 1. */
   update(
     dino: Group,
-    map: Pick<MapDef, 'river'>,
+    fromWater: FromWater,
     distance: number,
     size: number,
     effects: Effects,
   ): number {
-    if (!map.river) return 0;
     const { x, z } = dino.position;
-    const edge = tilesFromRiver(map, { x, y: z });
+    const edge = fromWater({ x, y: z });
     const deep = smooth(0, -SLOPE, edge);
     if (this.does === 'swims') {
       dino.position.y = -SWIM_DEPTH * deep;
       this.ripple(edge, distance, size, new Vector3(x, 0.02, z), effects);
       return deep;
     }
-    const under = this.does === 'dives' ? dive(dino, map) : 0;
+    const under = this.does === 'dives' ? dive(dino, fromWater) : 0;
     if (this.does === 'wades') dino.position.y = -DEPTH * deep;
     const isUnder = under > 0.5;
     const plunges = isUnder !== this.wasUnder;
@@ -87,12 +88,12 @@ export class Wader {
 }
 
 /** Lowers a dino into the water, head first, and out of it again. Returns how far it is under, from 0 to 1. */
-function dive(dino: Group, map: Pick<MapDef, 'river'>): number {
+function dive(dino: Group, fromWater: FromWater): number {
   const { position, rotation } = dino;
   const deepAt = (ahead: number) => {
     const x = position.x + ahead * Math.cos(rotation.y);
     const y = position.z - ahead * Math.sin(rotation.y);
-    return smooth(0.05, -DIVE_SLOPE, tilesFromRiver(map, { x, y }));
+    return smooth(0.05, -DIVE_SLOPE, fromWater({ x, y }));
   };
   const [front, rear] = [deepAt(HALF_LENGTH), deepAt(-HALF_LENGTH)];
   const under = (front + rear) / 2;

@@ -16,6 +16,7 @@ open a level of it right away with `/?level=first-ford`, which the built game le
   it is out again. Shots, stones, hornets and burning lava still do their harm, and a Tar idol still holds.
 - A Baryonyx goes under at a ford. There nothing aims at it or harms it at all, not even what is meant for others, so that what players see is
   what counts.
+- In some waves the river **rises** over its banks. Towers in it stop until it falls, and the ford is wider.
 - Nothing about it is random, and a dino gives no sign of it but a splash and its clean skin.
 
 So a ford splits the road. What sticks to dinos belongs after the last ford or on a stretch that is long enough, and what hits belongs anywhere.

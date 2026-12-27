@@ -1,4 +1,5 @@
 import { comingWave } from '../sim/comingWave';
+import { tideOf } from '../sim/flood';
 import { dinoStats } from '../sim/stats';
 import { bonusShare, earlyStartBonus, offersWave } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
@@ -21,6 +22,7 @@ export class WaveButton {
   private readonly tip = getElement('start-tip', HTMLDivElement);
   private readonly tipTitle = getElement('tip-title', HTMLElement);
   private readonly tipBonus = getElement('tip-bonus', HTMLSpanElement);
+  private readonly tipWater = getElement('tip-water', HTMLSpanElement);
   private readonly tipDinos = getElement('tip-dinos', HTMLUListElement);
   /** Addresses of pictures of the level's dinos, by id. */
   dinoPictures: ReadonlyMap<string, string> = new Map();
@@ -53,6 +55,7 @@ export class WaveButton {
     if (button.ariaLabel !== name) button.ariaLabel = name;
     setText(this.tipTitle, `Next: wave ${world.wave + 1}`);
     setText(this.tipBonus, isFirst ? 'Start (Enter)' : `Start now for +${bonus} money (Enter)`);
+    this.showWater(world);
     this.showDinos(world);
 
     // Stays in reach when the entrance is out of sight or behind the top bar.
@@ -70,6 +73,13 @@ export class WaveButton {
     const fits = below + offsetHeight + TIP_ROOM <= window.innerHeight;
     this.tip.style.left = `${left}px`;
     this.tip.style.top = `${fits ? below : y - ROOM - offsetHeight}px`;
+  }
+
+  /** Says so if the river will rise or fall. */
+  private showWater({ level, wave }: WorldView): void {
+    const [now, next] = [tideOf(level, wave), tideOf(level, wave + 1)];
+    this.tipWater.hidden = now === next;
+    setText(this.tipWater, next > now ? 'The river rises' : 'The river falls');
   }
 
   /** Only the kinds and how many, so that a look is enough. */

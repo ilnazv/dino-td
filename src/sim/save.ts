@@ -160,6 +160,7 @@ export type SavedWorld = Saved<
     readonly piles: readonly SavedPile[];
     readonly obstacles: readonly SavedObstacle[];
     readonly crew: SavedCrew | null;
+    readonly flood: number;
   }
 >;
 

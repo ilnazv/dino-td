@@ -1,6 +1,7 @@
+import { isFlooded } from '../sim/flood';
 import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
-import type { EnemyDef, LevelDef, TowerDef } from '../sim/types';
+import type { EnemyDef, LevelDef, TowerDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { createPicture, type Pictures } from './icons';
 
@@ -157,7 +158,7 @@ export class TowerCard {
    */
   show(
     world: WorldView,
-    tower: { readonly def: TowerDef; readonly spent?: number },
+    tower: { readonly def: TowerDef; readonly spent?: number; readonly tile?: Vec2 },
     before?: TowerDef | null,
   ): void {
     const { name, description } = tower.def;
@@ -171,14 +172,19 @@ export class TowerCard {
           effect: 'same',
         }));
     const dinos = goodAgainst(world.level, tower.def);
-    const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id)]);
+    const { tile } = tower;
+    const wet = tile !== undefined && isFlooded(world, { tile });
+    const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), wet]);
     if (content === this.shown) return;
     this.shown = content;
 
     const title = document.createElement('strong');
     title.textContent = name;
     const text = document.createElement('p');
-    text.textContent = description;
+    text.textContent = wet
+      ? 'It stands in the water and does nothing until the river falls.'
+      : description;
+    text.classList.toggle('wet', wet);
     const list = document.createElement('ul');
     list.append(
       ...facts.map((fact) => {

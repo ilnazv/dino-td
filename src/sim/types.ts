@@ -23,6 +23,8 @@ export interface RiverDef {
   readonly width: number;
   /** The way of dinos that swim along it. It starts and ends in the middle of the road, and keeps off all tiles for towers. */
   readonly shortcut?: readonly Vec2[];
+  /** Tiles that it covers beyond each bank when it is highest. */
+  readonly floods?: number;
 }
 
 /** An object that stands on some tiles of a map and blocks building there. */
@@ -287,6 +289,8 @@ export interface LevelDef {
   readonly teaches?: string;
   /** The branches that are locked in this game. That depends on the player, so `withLocks` adds them. */
   readonly locks?: readonly LockDef[];
+  /** How high the river stands in each wave, from 0 for within its banks to 1 for all that it floods. */
+  readonly tides?: readonly number[];
   readonly waves: readonly WaveDef[];
   /** Money paid for getting through each wave, in order. Nothing for a wave without a number. */
   readonly waveRewards: readonly number[];
