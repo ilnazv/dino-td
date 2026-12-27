@@ -79,7 +79,6 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
   await page.keyboard.press('1');
   await page.locator('#game').click({ position: GRASS });
   await expect.poll(played).toEqual(['0.45']);
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
   // The keys choose an upgrade only once the panel shows the tower.
   await expect(page.locator('#tower-panel')).toBeVisible();
@@ -110,7 +109,6 @@ test('a tar sprayer is heard while dinos are near it', async ({ page }) => {
     page.evaluate(() => window.loops.map(({ volume }) => Math.round(volume.value * 10) / 10));
   await page.keyboard.press('3');
   await page.locator('#game').click({ position: GRASS });
-  await page.keyboard.press('Escape');
   await page.keyboard.press('Enter');
   // Pauses in the same moment as it is heard: on a slow computer the wave can be over before a click arrives.
   const pauseOnceHeard = () =>

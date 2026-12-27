@@ -308,6 +308,12 @@ const menu = new Menu(jungle, play, () => openIntro(false));
 const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
   menu.arrange(places, tile),
 );
+/** Builds one tower and puts it back in the bar. Where it cannot be built, it stays picked to try another tile. */
+function build(session: GameSession, tower: TowerDef, tile: Vec2): void {
+  const before = session.world.towers.length;
+  session.apply({ type: 'buildTower', tower: tower.id, tile });
+  if (session.world.towers.length > before) picked = null;
+}
 /** Building aims at the ground; selecting also reacts to the towers standing on it. */
 const tileUnder = (view: Renderer, clientX: number, clientY: number) =>
   picked ? view.tileAt(clientX, clientY) : view.towerOrTileAt(clientX, clientY);
@@ -316,7 +322,7 @@ const controls = new Controls(host, {
     if (!game) return;
     const tile = tileUnder(game.view, clientX, clientY);
     if (!picked) selected = tile;
-    else if (tile) game.session.apply({ type: 'buildTower', tower: picked.id, tile });
+    else if (tile) build(game.session, picked, tile);
   },
   onCancel: () => {
     if (isPaused()) return;
