@@ -13,12 +13,13 @@
     "typecheck": "tsc && tsc -p tsconfig.sim.json",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "vitest run",
+    "test": "node scripts/turns/run.js node_modules/vitest/vitest.mjs run",
     "test:watch": "vitest",
-    "record-games": "vitest run tests/unit/recordedGames.test.ts --update",
-    "test:e2e": "playwright test",
-    "balance": "node scripts/balance/run.js",
+    "record-games": "node scripts/turns/run.js node_modules/vitest/vitest.mjs run tests/unit/recordedGames.test.ts --update",
+    "test:e2e": "node scripts/turns/run.js node_modules/@playwright/test/cli.js test",
+    "balance": "node scripts/turns/run.js scripts/balance/run.js",
     "tune": "node scripts/tune/run.js",
+    "in-turn": "node scripts/turns/run.js",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
