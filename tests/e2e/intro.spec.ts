@@ -62,16 +62,18 @@ async function visit(page: Page, wait: number): Promise<void> {
 /** The film waits for its sound for eight seconds, and then starts without it. */
 const startFilm = (page: Page) => page.clock.runFor(9000);
 
-test('the intro waits for Play, and leads to Valley, also when skipped', async ({ page }) => {
+test('the intro waits for Play as long as it takes, on a reload too', async ({ page }) => {
   await visit(page, 50);
   await expect(page.locator('#menu')).toBeHidden();
-  // It waits as long as it takes, on a reload too.
   await page.clock.runFor(8000);
   await expect(intro(page).getByRole('status')).toHaveText('Dino TD');
   await page.reload();
   await runToPlay(page);
   await expect(button(page, 'Skip')).toBeHidden();
+});
 
+test('the intro leads to Valley, also when skipped', async ({ page }) => {
+  await visit(page, 50);
   await page.keyboard.press('Enter');
   await startFilm(page);
   await expect(intro(page).getByRole('status')).toHaveText('We used to ride them.');
