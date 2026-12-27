@@ -191,13 +191,14 @@ and other numbers are in [game-design.md](game-design.md).
 - Driftwood Island, where Dilophosaurus spit mud at towers, which then see half as far
 - High Water, where the river rises over its banks in some waves and stops the towers there
 - Each win unlocks an upgrade for each of two different towers, and the next level teaches both. A locked second upgrade is
-  shown with the level to win. The levels are not balanced for it yet
+  shown with the level to win
 - Horseshoe to Waterhole have dinos for both upgrades that they teach: raptors between the swarms for the Tar pool, raptors
   further apart for the Hunting pair, herds for the Big boulder, and clumps for Boiling lava. Hunting pair and Hunting party
-  are stronger, Tar pool and Boiling lava cheaper, and the Volcano dearer. These numbers are rough and not balanced
+  are stronger, Tar pool and Boiling lava cheaper, and the Volcano dearer
 - Narrows to Spiral have dinos for both upgrades too: crowds of compys between Stegosaurus on Loop, bursts of raptors after
   the hurried stream on Serpent, and clumps of Pachycephalosaurus on Spiral. Most second upgrades were worth less than one more
-  tower with the first, so they are cheaper or stronger, and the Brood Mother has a little more armor. Rough numbers too
+  tower with the first, so they are cheaper or stronger, and the Brood Mother has a little more armor
+- All ten levels are balanced for the upgrades that they teach: all four simulated players win as often as planned
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 
@@ -211,25 +212,9 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 - [ ] A person has played the levels where they come and agreed that each new dino is a problem of its own. With the ten
       levels below, these are Waterhole, Narrows and Serpent.
 
-## Next: each win unlocks two upgrades
-
-A win unlocks one upgrade for each of two different towers, in place of both upgrades of one branch, and the next level teaches
-the two. First upgrades come first. Which level teaches what, and what may be hard, is in
-[plans/unlock-pairs.md](plans/unlock-pairs.md). It is built before T15, so that a person plays the levels as they stay.
-
-U1 to U3, unlocking them and dinos for both on every level, are done. The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
-
-### U4. Balance all ten levels
-
-- [ ] On each level that teaches, an expert does clearly better with either of its two upgrades than without upgrades. For a second
-      upgrade that means better than with its first one alone.
-- [ ] Both together do better than one of them alone, and no upgrade unlocked before does better than the two.
-- [ ] Each level can be won without the two, and no kind of basic tower wins alone.
-- [ ] All four players win as often as `targets.ts` says, and at most 60 dinos are on the map at once.
-
 ## Next: ten levels that teach the upgrades
 
-Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
+Level 1 has only basic towers. Each win unlocks two upgrades, and the next level teaches them. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
 the game works after every step. T1 to T14 are done, and only a person's test is left: one job for each branch, unlocking them and
 showing it, room for ten levels on the map, Stampede, Waterhole, Narrows, Loop and Serpent, and
@@ -251,9 +236,9 @@ Each level that teaches a branch also meets these:
 
 ### T15. A person plays all ten
 
-After U4.
+Look out for second upgrades that hardly seem worth their price: Quake trebuchet, Bone ballista, Queen's palm and Frog rider.
 
-- [ ] A person has played all ten levels in order and agreed that each one teaches its branch and is harder than the one
+- [ ] A person has played all ten levels in order and agreed that each one teaches its two upgrades and is harder than the one
       before.
 
 ## Next: the Brood Mother

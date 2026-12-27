@@ -70,7 +70,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
   map, and nothing else reacts.
 - In every level compys come first, raptors join from wave 3 and triceratops from wave 5 or 6, or only in the last
-  waves on Switchback and Loop. Pachycephalosaurus come from Waterhole on, where they are nearly the only ones, and
+  waves on Switchback, Loop and Serpent. Pachycephalosaurus come from Waterhole on, where they are nearly the only ones, and
   Stegosaurus from Narrows on, which is about them. On Loop compys run between them. Waterhole has no triceratops, and Narrows has only three, in
   its last wave. Parasaurolophus come on Serpent and Spiral, where they hurry all the others.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
@@ -111,12 +111,12 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | ------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | 1. Valley     | 14 × 9  | A short path with two bends                                                                                                    |
 | 2. Horseshoe  | 12 × 11 | A longer path around a big field, and little money. Swarms of compys and more raptors behind them                              |
-| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth. Raptors come in one long stream, and herds behind them                           |
+| 3. Switchback | 18 × 11 | The widest map. The road runs back and forth. Raptors come in one long stream, and herds only in the last wave                 |
 | 4. Stampede   | 18 × 7  | A short road that is nearly straight. Hardly anything but triceratops comes, one at a time                                     |
 | 5. Waterhole  | 14 × 10 | Ponds cover some of the best tiles inside the bends. Pachycephalosaurus come in clumps                                         |
 | 6. Narrows    | 9 × 9   | The smallest map, with little room for towers. Long lines of Stegosaurus come                                                  |
 | 7. Loop       | 13 × 11 | The road crosses itself around a loop so small that a tower in it reaches all sides. Compys come in crowds between Stegosaurus |
-| 8. Serpent    | 18 × 8  | A short road in waves. A stream hurried by Parasaurolophus comes, then bursts of raptors                                       |
+| 8. Serpent    | 18 × 8  | A short road in waves. A long stream of raptors, and Parasaurolophus behind it that hurry the rest                             |
 | 9. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. One dense herd of triceratops after the other comes   |
 | 10. Spiral    | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss                                |
 
@@ -136,20 +136,21 @@ the first waves are small, and only the last ones are big:
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
 | 1. Valley     | 240                | 50              | 100             | 680           | 110                            | 1030                              |
 | 2. Horseshoe  | 110                | 5               | 5               | 45            | 315                            | 470                               |
-| 3. Switchback | 255                | 33              | 33              | 297           | 263                            | 815                               |
-| 4. Stampede   | 245                | 41              | 81              | 609           | 114                            | 968                               |
+| 3. Switchback | 265                | 15              | 15              | 135           | 232                            | 632                               |
+| 4. Stampede   | 245                | 32              | 72              | 528           | 138                            | 911                               |
 | 5. Waterhole  | 230                | 35              | 35              | 380           | 278                            | 888                               |
-| 6. Narrows    | 190                | 29              | 24              | 271           | 109                            | 570                               |
-| 7. Loop       | 140                | 6               | 11              | 134           | 369                            | 643                               |
-| 8. Serpent    | 150                | 4               | 14              | 146           | 316                            | 612                               |
-| 9. Crossing   | 150                | 20              | 40              | 260           | 219                            | 629                               |
-| 10. Spiral    | 155                | 21              | 46              | 289           | 294                            | 738                               |
+| 6. Narrows    | 190                | 23              | 18              | 217           | 109                            | 516                               |
+| 7. Loop       | 140                | 9               | 11              | 137           | 487                            | 764                               |
+| 8. Serpent    | 200                | 3               | 12              | 129           | 320                            | 649                               |
+| 9. Crossing   | 140                | 31              | 51              | 359           | 447                            | 946                               |
+| 10. Spiral    | 170                | 16              | 22              | 198           | 294                            | 662                               |
 
 Horseshoe pays little, as its swarms pay for themselves: every dino in them is worth 1. With more money spear throwers
 would win there alone. Stampede pays more than the levels around it. A Harpooner costs 80, and with less money nobody could buy one between two
 waves. Its many triceratops make up for that. Waterhole pays the most in the middle, 55 for waves 4 and 5, when players
-buy their first Poison spears. Loop and Serpent pay little, as their crowds of small dinos pay for themselves, and with more
-money spear throwers would win there alone.
+buy their first Poison spears. Switchback, Loop and Serpent pay little, as their crowds of small dinos pay for themselves, and with
+more money spear throwers would win there alone. Crossing pays more, so that its second upgrades can be bought. Its herds are bigger
+for it. Spiral pays the most in the middle, as good players lose there in waves 7 and 8 if they lose at all.
 
 Basic towers are the best for general use. Each branch of an upgrade clearly beats them against some dinos for the same
 money ([decision 8](decisions/0008-unlocking-upgrades.md)). On every level a few towers can be enough if every one of
@@ -224,17 +225,17 @@ make it charge.
 | Upgrade         | Of            | Cost | Range (tiles) | Damage | Shots per second | Special                                                                                                 |
 | --------------- | ------------- | ---- | ------------- | ------ | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                                           |
-| Bone ballista   | Harpooner     | 110  | 3.5           | 250    | 0.5              | Ignores armor, hits up to 3 in a line                                                                   |
-| Hunting pair    | Spear thrower | 35   | 2.5           | 9      | 6 each           | 2 throwers                                                                                              |
-| Hunting party   | Hunting pair  | 45   | 2.5           | 9      | 10 each          | 3 throwers                                                                                              |
+| Bone ballista   | Harpooner     | 110  | 3.5           | 250    | 0.5              | Ignores armor, hits up to 5 in a line                                                                   |
+| Hunting pair    | Spear thrower | 30   | 2.5           | 9      | 7.5 each         | 2 throwers                                                                                              |
+| Hunting party   | Hunting pair  | 35   | 2.5           | 9      | 11 each          | 3 throwers                                                                                              |
 | Poison spears   | Spear thrower | 60   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                          |
 | Frog rider      | Poison spears | 70   | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                       |
 | Big boulder     | Catapult      | 80   | 3.5           | 110    | 0.4              | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                              |
-| Quake trebuchet | Big boulder   | 85   | 4.5           | 180    | 0.45             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                       |
+| Quake trebuchet | Big boulder   | 75   | 4.5           | 180    | 0.45             | Hits all within 1.6 tiles of the landing, 1.1 s in the air, throws back 0.6 tiles                       |
 | Net of stones   | Catapult      | 50   | 3.5           | 10     | 2.75             | Aims at the biggest crowd, hits all within 2 tiles of the landing                                       |
-| Twin rockslide  | Net of stones | 70   | 3.5           | 10     | 2.75 each        | 2 throwers, which aim at the two biggest crowds, each hits all within 2.2 tiles                         |
+| Twin rockslide  | Net of stones | 55   | 3.5           | 10     | 2.75 each        | 2 throwers, which aim at the two biggest crowds, each hits all within 2.2 tiles                         |
 | Hornet nest     | Catapult      | 60   | 3.5           | 3      | 0.4              | Hits all within 1 tile, then hornets: 80 per second within 1.8 tiles for 4 s                            |
-| Queen's palm    | Hornet nest   | 100  | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 115 per second within 2 tiles for 4 s                             |
+| Queen's palm    | Hornet nest   | 60   | 3.5           | 4      | 0.4              | Hits all within 1 tile, then hornets: 170 per second within 2 tiles for 4 s                             |
 | Tar pool        | Tar sprayer   | 35   | 2.2           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.9 tiles/s, also for 1 s after                                |
 | Tar idol        | Tar pool      | 30   | 2.4           | 0      | Constant         | Slows by 40%, and no dino is faster than 0.6 tiles/s, also for 1 s after; holds all for 0.7 s every 4 s |
 | Boiling lava    | Tar sprayer   | 45   | 2             | 0      | Constant         | Slows by 40%, burns 1 per second, and 2 more for each other dino in it                                  |
@@ -301,36 +302,44 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 
 | Branch         | Clearly better against (first and second upgrade)                                                                                                                                                               | No better than basic towers against                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (79%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%)                                                                                       | All others                                                             |
-| Hunting party  | Stegosaurus (67%, 51%), raptor (71%, 64%), Parasaurolophus (51%, 40%), Old Sailjaw (57%, 43%)                                                                                                                   | Triceratops, Pachycephalosaurus, and nearly for compys                 |
+| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%). The second also helps against Pachycephalosaurus (60%)                               | Compy, raptor, Stegosaurus                                             |
+| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Old Sailjaw (45%, 40%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%)                    | Triceratops, Pachycephalosaurus                                        |
 | Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                         | Compy, raptor, Brood Mother, and nearly for triceratops                |
-| Giant boulders | Triceratops, one at a time (63%, 40%) and in herds (57%, 40%), Baryonyx (67%, 51%), Old Sailjaw (67%, 48%). The second also helps against Pachycephalosaurus (60%) and Parasaurolophus (63%)                    | Compy, raptor                                                          |
-| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 51%), Stegosaurus (51%, 45%), Halszkaraptor (71%, 71%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 29%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 48%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%)                                                | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Old Sailjaw (67%, 43%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                    | Compy, raptor                                                          |
+| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%)                                                | Triceratops, Pachycephalosaurus, Brood Mother                          |
 | Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                             | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
 | Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%) | Triceratops one at a time, Brood Mother                                |
 | Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                             | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
 
-The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 80%), and Deep tar would against
-a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 75%).
+The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
+a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%).
 
-No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that the light
-spears of a Hunting pair hardly get through.
+No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that
+weakens the light spears of a Hunting pair.
 
 A huge boulder is in the air for over a second, so everything faster than a triceratops has left by then.
 
 The light spears of the Hunting pair do next to nothing to a triceratops, as its armor takes nearly all of their damage.
 
 Every level should reward both upgrades that it teaches. This is how `npm run balance -- branches taught` sees it, which lets an
-expert play with only these upgrades against ever tougher dinos. The numbers are the steps beaten. The levels from Narrows on
-follow when all ten are balanced ([roadmap](roadmap.md)):
+expert play with only these upgrades against ever tougher dinos. The numbers are the steps beaten. A second upgrade comes
+with its first one, so it has to beat that one alone:
 
-| Level      | Without upgrades | With the first      | With the second   | With both |
-| ---------- | ---------------- | ------------------- | ----------------- | --------- |
-| Horseshoe  | 8.6              | Net of stones: 11.3 | Tar pool: 9.4     | 12.1      |
-| Switchback | 9.3              | Hunting pair: 9.8   | Big boulder: 13.2 | 14.0      |
-| Stampede   | 6.4              | Harpooner: 8.3      | Bitter brew: 13.5 | 13.4      |
-| Waterhole  | 7.8              | Poison spears: 9.1  | Boiling lava: 8.7 | 10.7      |
+| Level      | Without upgrades | With the one                           | With the other                          | With both |
+| ---------- | ---------------- | -------------------------------------- | --------------------------------------- | --------- |
+| Horseshoe  | 8.6              | Net of stones: 11.3                    | Tar pool: 9.4                           | 12.1      |
+| Switchback | 9.0              | Hunting pair: 10.2                     | Big boulder: 11.8                       | 14.0      |
+| Stampede   | 5.4              | Harpooner: 6.9                         | Bitter brew: 12.2                       | 12.0      |
+| Waterhole  | 7.8              | Poison spears: 9.1                     | Boiling lava: 8.7                       | 10.7      |
+| Narrows    | 3.3              | Hunting pair: 6.8, party: 7.2          | Hornet nest: 7.8                        | 9.3       |
+| Loop       | 5.6              | Boiling lava: 5.9, Volcano: 6.3        | Net of stones: 5.8, Twin rockslide: 6.3 | 7.7       |
+| Serpent    | 5.8              | Hornet nest: 9.6, Queen's palm: 9.8    | Tar pool: 6.2, Tar idol: 7.0            | 10.3      |
+| Crossing   | 3.0              | Big boulder: 7.4, Quake trebuchet: 7.5 | Harpooner: 3.5, Bone ballista: 3.8      | 11.1      |
+| Spiral     | 4.2              | Bitter brew: 8.5, Witch doctor: 11.3   | Poison spears: 6.1, Frog rider: 6.4     | 10.0      |
+
+Some second upgrades are only a little better than their first one. On Stampede and Spiral both together are no better than
+Bitter brew and Witch doctor alone. From Narrows on, a player who uses everything unlocked before does better than with only the two.
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both

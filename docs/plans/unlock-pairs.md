@@ -1,7 +1,8 @@
 # Plan: each win unlocks two upgrades
 
-**Status:** agreed on 2026-12-27. Unlocking is built, and the levels still have to teach the pairs. The steps are in
-[roadmap.md](../roadmap.md), and why is in [decision 9](../decisions/0009-two-upgrades-for-each-win.md).
+**Status:** agreed on 2026-12-27. Built, and all ten levels are balanced for it. A person still has to play them (T15 in
+[roadmap.md](../roadmap.md)). Why is in [decision 9](../decisions/0009-two-upgrades-for-each-win.md), and what is built is in
+[game-design.md](../game-design.md), which has the numbers of today.
 
 Before, each win unlocked one branch of one tower, with its first and second upgrade. From now on a win unlocks one upgrade
 for each of two different towers, and the next level teaches both. The first upgrades come first, and the second ones once all

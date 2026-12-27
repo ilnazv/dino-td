@@ -30,7 +30,7 @@ const jobs: readonly {
     first: harpooner,
     plan: spearPlan,
     job: 'triceratops',
-    others: ['raptor', 'pachycephalosaurus'],
+    others: ['raptor', 'compy'],
   },
   {
     first: huntingPair,
