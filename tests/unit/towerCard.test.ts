@@ -79,7 +79,7 @@ describe('the description of a tower', () => {
 });
 
 describe('the dinos a tower is good against', () => {
-  const [, huntingPair] = spearThrower.upgrades;
+  const [harpooner, huntingPair] = spearThrower.upgrades;
   const names = (level: typeof valleyLevel, def: Parameters<typeof goodAgainst>[1]) =>
     goodAgainst(level, def).map(({ name }) => name);
 
@@ -91,12 +91,8 @@ describe('the dinos a tower is good against', () => {
 
   it('are only those that come in the level', () => {
     expect(names(valleyLevel, huntingPair)).toEqual(['Raptor']);
-    expect(names(spiralLevel, huntingPair)).toEqual([
-      'Raptor',
-      'Parasaurolophus',
-      'Stegosaurus',
-      'Brood Mother',
-    ]);
+    expect(names(spiralLevel, huntingPair)).toEqual(['Raptor', 'Parasaurolophus', 'Stegosaurus']);
+    expect(names(spiralLevel, harpooner)).toEqual(['Triceratops', 'Brood Mother']);
   });
 
   it('are none before a branch is picked', () => {

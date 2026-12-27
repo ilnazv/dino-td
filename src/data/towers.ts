@@ -51,7 +51,7 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'broodMother'],
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus'],
   },
   attack: { kind: 'direct', damage: 8, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -266,7 +266,7 @@ const witchDoctor = {
   description: 'Dances, and all towers do more than twice the harm to dinos in the brew.',
   cost: 70,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 120 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 130 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {
@@ -276,7 +276,7 @@ const bitterBrew = {
   cost: 50,
   range: 2,
   branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother'] },
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 50 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;
 

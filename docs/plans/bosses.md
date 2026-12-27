@@ -1,7 +1,7 @@
 # Plan: bosses
 
 **Status:** the Brood Mother was chosen for the jungle on 2026-12-26. She walks in
-the last wave of Spiral with both skills. Spiral still has to get harder. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
+the last wave of Spiral with both skills. A person still has to beat her. The steps are in [roadmap.md](../roadmap.md), and why there are bosses is in [decision 7](../decisions/0007-bosses.md).
 
 ## Brood Mother, the boss of the jungle
 
@@ -11,7 +11,7 @@ on a prototype page. Her sounds are booms from the chest under hoarse screams, a
 
 | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
 | ------ | --------------- | ----- | ------ | ---------- |
-| 5000   | 0.5             | 4     | 0      | 10         |
+| 5000   | 0.5             | 6     | 0      | 10         |
 
 These and all numbers below are starting guesses, to tune with simulated games.
 

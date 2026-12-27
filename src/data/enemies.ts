@@ -80,7 +80,7 @@ export const broodMother = {
     'Lays piles of eggs. Smash them with stones, hornets or lava, or she screams when they hatch, and dinos near her hurry. Tar slows her half as much, and nothing holds her or throws her back',
   speed: 0.5,
   health: 5000,
-  armor: 4,
+  armor: 6,
   reward: 0,
   livesLost: 10,
   boss: { slowedPercent: 50 },
