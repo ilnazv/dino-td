@@ -22,7 +22,9 @@ async function pretendCard(page: Page, card: string): Promise<void> {
 
 /** Lets each picture take this many milliseconds, however long it really takes. The test lets the time run. */
 async function setPace(page: Page, wait: number): Promise<void> {
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
+  // Otherwise it also runs by itself, and the intro notices how slow the computer of the test really is.
+  await page.clock.pauseAt(1000);
   await page.addInitScript((ms) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), ms);
