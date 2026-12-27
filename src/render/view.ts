@@ -18,7 +18,7 @@ import {
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
-import { pointAt } from '../sim/path';
+import { placeOf } from '../sim/shortcut';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
@@ -361,7 +361,7 @@ export class GameView implements Renderer {
       const target = findTarget(world, tower);
       // Without one, it turns to a dino that is about to come in range.
       const next = target ?? findTarget(world, tower, towerStats(world, tower).range + LOOK_AHEAD);
-      const heading = next && headingTo(tile, pointAt(this.map.path, next.distance));
+      const heading = next && headingTo(tile, placeOf(world, next));
       drawn.update(heading, seconds, target !== null);
     }
     for (const [id, tower] of this.towers) {

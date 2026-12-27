@@ -1,5 +1,6 @@
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
+import { shortcutOf } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
 import { lockOf } from '../../src/sim/unlocks';
@@ -44,15 +45,15 @@ export interface RankedTile {
  */
 export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
-  const path = samplePath(world);
+  const ways = sampleWays(world);
   const stats = towerStats(world, { def: tower });
   const built = world.towers.map(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def });
-    return { attack, covered: coverage(world, range, tile) };
+    return { attack, covered: coverage(world, range, tile, ways) };
   });
   /** What each point of the path is worth, next to these other towers. */
   const valuesAmong = (others: typeof built) =>
-    path.map((_, i) => {
+    ways.map((_, i) => {
       const covering = others.filter(({ covered }) => covered[i]);
       const tarred = covering.some(({ attack }) => attack.kind === 'slow');
       // The small base value lets a first tar sprayer be placed before any attacker.
@@ -62,7 +63,7 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const ranked: RankedTile[] = [];
   const rank = (tile: Vec2, values: readonly number[]) => {
     let score = 0;
-    coverage(world, stats.range, tile).forEach((isCovered, i) => {
+    coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
       if (isCovered) score += values[i] ?? 0;
     });
     if (score > 0) ranked.push({ tile, score });
@@ -101,7 +102,8 @@ export function rankObjects(world: WorldView): RankedObject[] {
   }));
   const kinds = towers.map((def) => {
     const { range } = towerStats(world, { def });
-    const covered = (tile: Vec2) => coverage(world, range, tile).filter(Boolean).length;
+    const covered = (tile: Vec2) =>
+      coverage(world, range, tile, sampleWays(world)).filter(Boolean).length;
     const free = all.filter((tile) => canBuild(rich, def.id, tile));
     return { covered, best: Math.max(1, ...free.map(covered)) };
   });
@@ -132,17 +134,37 @@ export function samplePath({ level, pathLength }: WorldView): readonly Vec2[] {
   return points;
 }
 
+const ways = new WeakMap<object, readonly Vec2[]>();
+
+/** The same, followed by those along the way of swimmers, if the map has one. */
+function sampleWays(world: WorldView): readonly Vec2[] {
+  const { map } = world.level;
+  const known = ways.get(map);
+  if (known) return known;
+  const road = samplePath(world);
+  const { line, length } = shortcutOf(map) ?? { line: [], length: 0 };
+  const count = Math.floor(length / SAMPLE_GAP);
+  const swims = Array.from({ length: count }, (_, i) => pointAt(line, (i + 0.5) * SAMPLE_GAP));
+  const points = count > 0 ? [...road, ...swims] : road;
+  ways.set(map, points);
+  return points;
+}
+
 const coverages = new WeakMap<object, Map<string, readonly boolean[]>>();
 
-/** For each point of `samplePath`, whether a tower with this range covers it from this tile. Worked out once. */
-export function coverage(world: WorldView, range: number, { x, y }: Vec2): readonly boolean[] {
-  const { map } = world.level;
-  const ofMap = coverages.get(map) ?? new Map<string, readonly boolean[]>();
-  coverages.set(map, ofMap);
+/** For each of these points, whether a tower with this range covers it from this tile. Worked out once. */
+export function coverage(
+  world: WorldView,
+  range: number,
+  { x, y }: Vec2,
+  points = samplePath(world),
+): readonly boolean[] {
+  const ofPoints = coverages.get(points) ?? new Map<string, readonly boolean[]>();
+  coverages.set(points, ofPoints);
   const key = `${range} ${x},${y}`;
-  const known = ofMap.get(key);
+  const known = ofPoints.get(key);
   if (known) return known;
-  const covered = samplePath(world).map((point) => lengthOf(point.x - x, point.y - y) <= range);
-  ofMap.set(key, covered);
+  const covered = points.map((point) => lengthOf(point.x - x, point.y - y) <= range);
+  ofPoints.set(key, covered);
   return covered;
 }

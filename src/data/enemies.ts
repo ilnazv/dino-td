@@ -85,6 +85,19 @@ export const baryonyx = {
   dives: true,
 } satisfies EnemyDef;
 
+/** Swarm of the river: takes the short way, past everything that stands by the road. */
+export const halszkaraptor = {
+  id: 'halszkaraptor',
+  name: 'Halszkaraptor',
+  description: 'Leaves the road to swim along the river',
+  speed: 2.4,
+  health: 24,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  swims: true,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -132,5 +145,6 @@ export const enemies: readonly EnemyDef[] = [
   parasaurolophus,
   stegosaurus,
   baryonyx,
+  halszkaraptor,
   broodMother,
 ];

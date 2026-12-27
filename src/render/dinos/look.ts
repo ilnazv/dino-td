@@ -66,8 +66,8 @@ export interface DinoLook {
   readonly charge?: Walk;
   /** How it stands when it honks, if it is a kind that does. */
   readonly honk?: Walk;
-  /** How it swims under water, if it is a kind that does. */
-  readonly dive?: Walk;
+  /** How it swims, on the water or under it, if it is a kind that does. */
+  readonly swim?: Walk;
   /** How it crouches when it lays eggs, if it is a kind that does. */
   readonly lay?: Walk;
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */

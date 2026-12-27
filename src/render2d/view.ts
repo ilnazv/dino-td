@@ -1,6 +1,7 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isDiving, isOnMap } from '../sim/combat';
 import { pointAt, tileKey } from '../sim/path';
+import { placeOf } from '../sim/shortcut';
 import { dinoStats, towerStats } from '../sim/stats';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
@@ -178,7 +179,7 @@ export class FlatView implements Renderer {
     const { context } = this;
     const { def, previousDistance, distance } = enemy;
     const walked = previousDistance + (distance - previousDistance) * blend;
-    const { x, y } = pointAt(world.level.map.path, walked);
+    const { x, y } = placeOf(world, { def, distance: walked });
     const { health } = dinoStats(world, enemy);
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
@@ -203,11 +204,12 @@ export class FlatView implements Renderer {
   }
 
   /** A dot on its way. A shot with a splash also shows the ground it will hit. */
-  private drawShots({ level, shots, enemies }: WorldView, blend: number): void {
+  private drawShots(world: WorldView, blend: number): void {
+    const { shots, enemies } = world;
     for (const { def, from, to, targetId, age, duration, splashRadius } of shots) {
       // Without a splash it hits its target wherever that is, so it heads there.
       const target = splashRadius === null && enemies.find(({ id }) => id === targetId);
-      const end = target ? pointAt(level.map.path, target.distance) : to;
+      const end = target ? placeOf(world, target) : to;
       // Between the previous step and the latest, like the dinos.
       const flown = Math.min(1, Math.max(0, age - 1 + blend) / duration);
       const at = { x: from.x + (end.x - from.x) * flown, y: from.y + (end.y - from.y) * flown };

@@ -111,6 +111,38 @@ export const compyCalls = [
   }),
 ];
 
+const quack = callOf({ volume: 0.25, width: 95, air: 4200, torn: 0.45, strain: 1.6 });
+/** Quacks like those of a duck that is very cross. */
+export const halszkaraptorCalls = [
+  // Three, one after the other, each lower.
+  quack({
+    pitch: '0:300 0.09:260 0.13:290 0.22:240 0.26:260 0.4:190',
+    loud: '0:0 0.01:1 0.08:0.8 0.11:0 0.13:1 0.2:0.7 0.24:0 0.26:0.9 0.42:0',
+    throat: '0:850 0.4:700',
+    mouth: '0:1650 0.05:2000 0.4:1500',
+    rough: 0.45,
+    breath: 0.3,
+  }),
+  // One long, falling.
+  quack({
+    pitch: '0:280 0.06:330 0.4:180',
+    loud: '0:0 0.015:1 0.25:0.8 0.44:0',
+    throat: '0:700 0.08:980 0.4:650',
+    mouth: '0:1500 0.08:2100 0.4:1450',
+    rough: 0.5,
+    breath: 0.35,
+  }),
+  // Two short ones.
+  quack({
+    pitch: '0:340 0.08:290 0.13:350 0.25:260',
+    loud: '0:0 0.01:1 0.08:0.6 0.11:0 0.14:1 0.27:0',
+    throat: '0:900 0.25:760',
+    mouth: '0:1900 0.25:1600',
+    rough: 0.4,
+    breath: 0.3,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

@@ -182,6 +182,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The first three levels of the Great River: Last of the Jungle, Reed Bank and The First Ford
 - The Baryonyx, which dives at every ford, where nothing reaches it
 - Lily Pools and Twin Fords along the Great River, where the Baryonyx comes
+- Heron Bend, where flocks of Halszkaraptors leave the road and swim past the towers
 
 ## Next: three new dinos
 
@@ -245,13 +246,13 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R8, up to its
-first five levels and the Baryonyx, are done. A later step gets its criteria when its turn comes. Levels from the
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R9, up to its
+first six levels, the Baryonyx and the Halszkaraptor, are done. A later step gets its criteria when its turn comes. Levels from the
 fourth on have rough numbers, and all are balanced together once the last one is built.
 
 ### Later steps
 
-R9 Paddlefoots and Heron Bend, R10 the rising river and High Water, R11 Mudcrests and Driftwood
+R10 the rising river and High Water, R11 Mudcrests and Driftwood
 Island, R12 The Rapids, R13 and R14 Old Sailjaw and his level, R15 the intro of the river.
 
 ## Next: first playable version

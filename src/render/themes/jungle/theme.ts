@@ -39,6 +39,7 @@ const riverDinos: DinoChoice = {
   parasaurolophus: 'Sailback',
   stegosaurus: 'Lilyplate',
   baryonyx: 'Tidefin',
+  halszkaraptor: 'Paddlefoot',
 };
 
 /** Jungle, meadow or both, with a stone-age village where the road leaves the map. */

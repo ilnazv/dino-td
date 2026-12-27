@@ -12,12 +12,12 @@ import { crouchAt } from './eggs';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { laneOf, roadSpot } from './lanes';
+import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
-import { Wader } from './wade';
+import { Wader, type Wading } from './wade';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
@@ -48,8 +48,9 @@ interface Dino {
   readonly bar: HealthBar;
   readonly dripper: Dripper;
   readonly wader: Wader;
-  /** How far it is under water, from 0 to 1. */
-  under: number;
+  /** How much it dives or swims, from 0 to 1. */
+  wet: number;
+  readonly wading: Wading;
   /** How far to the side of the middle of the road it walks. Only for show. */
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
@@ -147,7 +148,7 @@ export class Herd {
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       // Nothing harms it there, and the bar would float on the water.
-      if (dino.under > 0.5) bar.model.visible = false;
+      if (dino.wading === 'dives' && dino.wet > 0.5) bar.model.visible = false;
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
@@ -193,17 +194,20 @@ export class Herd {
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
+    const { dives, swims, health } = dinoStats(world, enemy);
+    const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
     const dino: Dino = {
       enemy,
       body,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
-      wader: new Wader(dinoStats(world, enemy).dives),
+      wader: new Wader(wading),
+      wading,
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
-      under: 0,
+      wet: 0,
       distance: 0,
-      health: dinoStats(world, enemy).health,
+      health,
       sinceHit: Number.POSITIVE_INFINITY,
       sincePlate: Number.POSITIVE_INFINITY,
       held: false,
@@ -294,17 +298,21 @@ export class Herd {
   }
 
   private place(dino: Dino): void {
-    const { enemy, body, dripper, wader, aside, distance } = dino;
-    const point = roadSpot(this.path, distance, aside);
+    const { enemy, body, dripper, wader, wading, aside, distance } = dino;
+    const { path, water } = this;
+    const point =
+      wading === 'swims'
+        ? swimSpot({ path, ...water }, distance, aside)
+        : roadSpot(path, distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading, 0);
     body.walk(distance);
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
-    const under = wader.update(body.model, this.water, distance, halfWidth * scale, this.effects);
-    if (under === dino.under) return;
-    dino.under = under;
-    body.dive(under);
+    const wet = wader.update(body.model, water, distance, halfWidth * scale, this.effects);
+    if (wet === dino.wet) return;
+    dino.wet = wet;
+    body.swim(wet);
   }
 }

@@ -106,7 +106,7 @@ export const baryonyxLooks: DinoLooks = [
     scale: 0.98,
     build: tidefin,
     walk: stalk,
-    dive: swim,
+    swim,
     defeats: [topple(0.45), bowOut, dizzyFaint(0.36)],
     halfWidth: 0.24,
     healthBar: { width: 0.75, above: 1.4 },

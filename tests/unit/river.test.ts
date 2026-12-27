@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baryonyx, triceratops } from '../../src/data/enemies';
+import { baryonyx, halszkaraptor, triceratops } from '../../src/data/enemies';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
@@ -8,8 +8,16 @@ import { formsOf } from '../../src/sim/forms';
 import { tilesOf } from '../../src/sim/obstacles';
 import { pathLength, pointAt } from '../../src/sim/path';
 import { inRiver } from '../../src/sim/river';
+import { placeOf, shortcutOf } from '../../src/sim/shortcut';
 import type { EnemyDef, LevelDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
-import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  canBuild,
+  createWorld,
+  isFree,
+  stepWorld,
+  type World,
+} from '../../src/sim/world';
 
 /** A straight road, with a river across it that is wet from 9 to 11. */
 const map: MapDef = {
@@ -245,6 +253,7 @@ describe('the levels of the Great River', () => {
     'first-ford': 1,
     'lily-pools': 1,
     'twin-fords': 2,
+    'heron-bend': 1,
   };
 
   it.each(riverLevels)(
@@ -260,6 +269,80 @@ describe('the levels of the Great River', () => {
       expect(wet(1)).toBe(false);
       expect(wet(length - 1)).toBe(false);
       for (const tile of obstacles.flatMap(tilesOf)) expect(inRiver(level.map, tile)).toBe(false);
+    },
+  );
+});
+
+describe('a Halszkaraptor', () => {
+  const bend = riverLevels.find(({ id }) => id === 'heron-bend')?.map;
+  if (!bend) throw new Error('There is no Heron Bend');
+  /** Where one is at each step. */
+  const wayOf = (enemy: EnemyDef, on: MapDef) => {
+    const world = start([], on, enemy);
+    const way: Vec2[] = [];
+    follow(world, (dino) => way.push(placeOf(world, dino)));
+    return way;
+  };
+  const onRoad = ({ x, y }: Vec2) =>
+    bend.path.slice(1).some((to, i) => {
+      const from = bend.path[i] ?? to;
+      const [low, high] = [Math.min(from.x, to.x), Math.max(from.x, to.x)];
+      const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
+      return x > low - 0.01 && x < high + 0.01 && y > top - 0.01 && y < bottom + 0.01;
+    });
+
+  it('leaves the road to swim along the river, and is back on it further on', () => {
+    const away = wayOf(halszkaraptor, bend).map((spot) => !onRoad(spot));
+    expect(away.indexOf(true)).toBeGreaterThan(0);
+    expect(away.slice(away.indexOf(true), away.lastIndexOf(true)).every(Boolean)).toBe(true);
+    expect(away.at(-1)).toBe(false);
+    expect(wayOf({ ...halszkaraptor, swims: false }, bend).every(onRoad)).toBe(true);
+  });
+
+  it('moves as fast in the water as on the road, so it is through much sooner', () => {
+    const way = wayOf(halszkaraptor, bend);
+    const moves = way
+      .slice(1)
+      .map(({ x, y }, i) => Math.hypot(x - (way[i]?.x ?? x), y - (way[i]?.y ?? y)));
+    // The step in which it comes back ashore may be a little longer.
+    const long = moves.filter((move) => move > 1.05 * (moves[0] ?? 0));
+    expect(long.length).toBeLessThanOrEqual(1);
+    expect(way.length).toBeLessThan(0.8 * wayOf({ ...halszkaraptor, swims: false }, bend).length);
+  });
+
+  it('stays on the road of a river without a shortcut', () => {
+    expect(wayOf(halszkaraptor, map).every(({ y }) => y === 3)).toBe(true);
+  });
+
+  it('is hit in the water, but not by a tower that only reaches the road it leaves out', () => {
+    const harmFrom = (tile: Vec2) => {
+      let left = 5000;
+      follow(start([[spearThrower, tile]], bend, halszkaraptor), ({ health }) => {
+        left = health;
+      });
+      return 5000 - left;
+    };
+    expect(harmFrom({ x: 7, y: 5 })).toBeGreaterThan(0);
+    expect(harmFrom({ x: 7, y: 2 })).toBe(0);
+  });
+
+  it.each(riverLevels.filter(({ map }) => map.river?.shortcut))(
+    'swims past no spot for a tower too closely in $name, and mostly in the water',
+    (level) => {
+      const { line, length } = shortcutOf(level.map) ?? { line: [], length: 0 };
+      const world = createWorld(level, 1);
+      let wet = 0;
+      let all = 0;
+      for (let along = 0; along <= length; along += 0.1) {
+        const spot = pointAt(line, along);
+        all++;
+        if (inRiver(level.map, spot)) wet++;
+        for (let y = 0; y < level.map.height; y++)
+          for (let x = 0; x < level.map.width; x++)
+            if (Math.hypot(spot.x - x, spot.y - y) < 0.6)
+              expect(isFree(world, { x, y })).toBe(false);
+      }
+      expect(wet / all).toBeGreaterThan(0.8);
     },
   );
 });

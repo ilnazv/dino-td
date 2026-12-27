@@ -8,7 +8,14 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { baryonyx, pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
+import {
+  baryonyx,
+  halszkaraptor,
+  pachycephalosaurus,
+  parasaurolophus,
+  stegosaurus,
+  triceratops,
+} from './enemies';
 import { valleyLevel } from './levels';
 import {
   boulder,
@@ -234,16 +241,66 @@ const twinFords: MapDef = {
   ],
 };
 
+/** The road follows the water, turns away from it and crosses it at last. Swimmers leave it at the first bend, and cut that off. */
+const heronBend: MapDef = {
+  id: 'heron-bend',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 4 },
+    { x: 4, y: 4 },
+    { x: 4, y: 1 },
+    { x: 10, y: 1 },
+    { x: 10, y: 9 },
+    { x: 17, y: 9 },
+  ],
+  river: {
+    line: [
+      { x: -34, y: 2 },
+      { x: -10, y: 4.8 },
+      { x: 0, y: 5.6 },
+      { x: 4, y: 5.7 },
+      { x: 7, y: 6.1 },
+      { x: 10, y: 6 },
+      { x: 13, y: 5.5 },
+      { x: 15.4, y: 3.6 },
+      { x: 17, y: 0 },
+      { x: 20, y: -10 },
+      { x: 26, y: -36 },
+    ],
+    width: 1.8,
+    shortcut: [
+      { x: 2, y: 4 },
+      { x: 2.7, y: 4.8 },
+      { x: 4, y: 5.6 },
+      { x: 7, y: 6.1 },
+      { x: 10, y: 6 },
+    ],
+  },
+  obstacles: [
+    at(rocks, 7, 3),
+    at(log, 12, 2),
+    at(boulder, 1, 1),
+    at(bush, 8, 8),
+    at(stump, 6, 9),
+    at(boulder, 14, 7),
+    at(snapper, 12, 10),
+    at(plant, 16, 6),
+    at(nest, 2, 8),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
-/** The four hardest dinos of the jungle came along, and one lives here. */
-const [tanks, shields, trumpeters, brawlers, divers] = [
+/** The four hardest dinos of the jungle came along, and the others live here. */
+const [tanks, shields, trumpeters, brawlers, divers, swimmers] = [
   group(triceratops),
   group(stegosaurus),
   group(parasaurolophus),
   group(pachycephalosaurus),
   group(baryonyx),
+  group(halszkaraptor),
 ];
 
 /** No compys or raptors come here, so each wave has few dinos, and each of them needs its own answer. */
@@ -352,12 +409,35 @@ const twinFordsLevel: LevelDef = {
   waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
 };
 
+/** Flocks that swim past whatever stands at the first bends, alone first and then among the others. Not balanced yet. */
+const heronBendLevel: LevelDef = {
+  ...lilyPoolsLevel,
+  id: 'heron-bend',
+  name: 'Heron Bend',
+  map: heronBend,
+  startingMoney: 290,
+  waveRewards: [55, 60, 65, 70, 80, 80, 80, 80, 80],
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [swimmers(6, 0, 0.6)],
+    [shields(1), swimmers(6, 3, 0.6)],
+    [tanks(1), swimmers(6, 4, 0.6)],
+    [mixed(3, 8), swimmers(8, 2, 0.5), swimmers(8, 16, 0.5)].flat(),
+    [mixed(4, 7), divers(3, 1, 7), swimmers(12, 10, 0.4)].flat(),
+    [mixed(5, 6.5), divers(4, 1, 6), swimmers(12, 4, 0.4), swimmers(12, 20, 0.4)].flat(),
+    [mixed(6, 6), divers(5, 1, 6), swimmers(14, 6, 0.4), swimmers(14, 24, 0.4)].flat(),
+    [mixed(9, 5), divers(8, 1, 5), swimmers(16, 5, 0.35), swimmers(18, 28, 0.35)].flat(),
+    [mixed(14, 4), divers(12, 1, 4), swimmers(20, 8, 0.35), swimmers(20, 34, 0.35)].flat(),
+  ],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
   firstFordLevel,
   lilyPoolsLevel,
   twinFordsLevel,
+  heronBendLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */

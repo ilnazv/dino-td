@@ -203,6 +203,16 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(giantLilies),
   },
+  'heron-bend': {
+    things: [['log', 1.05, 0.6, 0.6, 0.4]],
+    plants: [
+      ['golden', -1, -0.95, 1.7, 0.5],
+      ['reeds', -0.95, 0.35, 0.95, 0.3],
+      ['reeds', 0.7, -0.9, 0.85, 0.7],
+      ['flowers', -0.3, 1.1, 0.4, 0.4],
+    ],
+    extra: once(heron),
+  },
   'twin-fords': {
     things: [],
     plants: [
@@ -399,6 +409,36 @@ function giantLilies(): Kit {
     }
   }
   return kit.ball([0.62, 0.2, -0.1], 0.09, colors.yellow);
+}
+
+/** A heron on one leg in a pool, looking for fish. */
+function heron(): Kit {
+  const [grey, dark] = [0xa9bccb, 0x3d5468];
+  const kit = new Kit()
+    .ball([0, 0, 0], 0.8, colors.stone, [1.15, 0.05, 0.9])
+    .ball([0, 0.012, 0], 0.72, colors.teal, [1.15, 0.05, 0.9]);
+  const bird = new Kit()
+    .log([0, 0, 0], [0, 0.62, 0], 0.022, colors.orange)
+    .log([0.02, 0.6, 0.06], [0.16, 0.42, 0.06], 0.022, colors.orange)
+    .log([0.16, 0.42, 0.06], [0.03, 0.36, 0.06], 0.02, colors.orange)
+    .ball([-0.03, 0.74, 0], 0.2, grey, [1.45, 0.85, 0.8])
+    .ball([-0.18, 0.72, 0], 0.17, dark, [1.5, 0.5, 0.85])
+    .bend(
+      [
+        [0.18, 0.8, 0],
+        [0.34, 0.95, 0],
+        [0.22, 1.14, 0],
+        [0.32, 1.34, 0],
+      ],
+      (t) => 0.075 - 0.03 * t,
+      0xf4f1e6,
+    )
+    .ball([0.35, 1.36, 0], 0.085, 0xf4f1e6, [1.2, 0.9, 0.85])
+    .cone([0.42, 1.35, 0], 0.035, 0.3, colors.yellow, [0, 0, -Math.PI / 2 - 0.15], 5)
+    .cone([0.32, 1.42, 0], 0.03, 0.24, dark, [0, 0, Math.PI / 2 - 0.3], 4)
+    .ball([0.39, 1.385, 0.065], 0.016, colors.dark)
+    .ball([0.39, 1.385, -0.065], 0.016, colors.dark);
+  return kit.join(bird, placed(-0.05, 0, 1, TO_FRONT));
 }
 
 /** A bend of water around dry ground, with a row of flat stones through it on either side. */

@@ -3,6 +3,7 @@ import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
   compyCalls,
+  halszkaraptorCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
@@ -75,6 +76,7 @@ export const effects = {
   parasaurolophusDefeat: parasaurolophusCalls,
   stegosaurusDefeat: stegosaurusCalls,
   baryonyxDefeat: baryonyxCalls,
+  halszkaraptorDefeat: halszkaraptorCalls,
   broodMotherDefeat: broodMother.defeats,
   /** The boss comes onto the map. */
   broodMotherArrives: broodMother.arrives,
