@@ -293,9 +293,11 @@ test('the upgrades fit in a small window', async ({ page }) => {
   await page.keyboard.press('2');
   await expect(async () => {
     position.x += 40;
-    await page.locator('#game').click({ position });
-    await expect(money).toHaveText('200', { timeout: 200 });
+    await page.locator('#game').hover({ position });
+    await expect(page.locator('#tile-sign')).toHaveText('Build Catapult', { timeout: 1000 });
   }).toPass();
+  await page.locator('#game').click({ position });
+  await expect(money).toHaveText('200');
   await page.locator('#game').click({ position });
   await expect(page.locator('#tower-panel')).toBeVisible();
   await page.keyboard.press('1');
