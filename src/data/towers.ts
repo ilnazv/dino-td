@@ -61,7 +61,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 90,
+  cost: 70,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -103,7 +103,7 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 100,
+  cost: 85,
   range: 4.5,
   attack: {
     kind: 'lobbed',
@@ -226,7 +226,7 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 45,
+  cost: 30,
   range: 2.4,
   attack: {
     kind: 'slow',
@@ -287,7 +287,7 @@ const witchDoctor = {
   description: 'Dances, and all towers do more than twice the harm to dinos in the brew.',
   cost: 70,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 130 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 170 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {

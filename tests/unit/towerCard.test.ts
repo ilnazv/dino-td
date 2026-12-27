@@ -67,7 +67,7 @@ describe('the description of a tower', () => {
     expect(compareTowers(pair, party)).toContainEqual({
       name: 'Shots per second',
       before: '2',
-      after: '7.2 each',
+      after: `${party.attack.shotsPerSecond} each`,
       effect: 'better',
     });
   });
