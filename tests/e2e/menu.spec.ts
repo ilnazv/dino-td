@@ -58,14 +58,15 @@ test('a cover with the name of the level shows while it is built', async ({ page
 
 test('places show what is won, open and locked, also from earlier visits', async ({ page }) => {
   await openMap(page, 'valley', 'horseshoe');
-  await expect(page.locator('.place')).toHaveCount(7);
+  await expect(page.locator('.place')).toHaveCount(8);
   await expect(place(page, 'Valley')).toHaveAccessibleName('1. Valley, won');
   await expect(place(page, 'Horseshoe')).toHaveAccessibleName('2. Horseshoe, won');
   await expect(place(page, 'Switchback')).toHaveAccessibleName('3. Switchback, play next');
   await expect(place(page, 'Stampede')).toHaveAccessibleName('4. Stampede, locked');
   await expect(place(page, 'Waterhole')).toHaveAccessibleName('5. Waterhole, locked');
-  await expect(place(page, 'Crossing')).toHaveAccessibleName('6. Crossing, locked');
-  await expect(place(page, 'Spiral')).toHaveAccessibleName('7. Spiral, locked');
+  await expect(place(page, 'Narrows')).toHaveAccessibleName('6. Narrows, locked');
+  await expect(place(page, 'Crossing')).toHaveAccessibleName('7. Crossing, locked');
+  await expect(place(page, 'Spiral')).toHaveAccessibleName('8. Spiral, locked');
   await expect(place(page, 'Switchback')).toBeFocused();
 
   // Shift and Tab reach the won ones, and Tab passes over the locked ones.
@@ -99,7 +100,7 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'crossing',
     'spiral',
   );
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(7);
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(8);
   await expect(place(page, 'Valley')).toBeFocused();
 });
 
@@ -112,7 +113,7 @@ for (const [width, height] of [
   test(`every place fits in a window of ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openMap(page);
-    await expectRoomForPlaces(page, 7);
+    await expectRoomForPlaces(page, 8);
   });
 }
 

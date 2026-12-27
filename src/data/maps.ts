@@ -163,6 +163,30 @@ export const waterhole: MapDef = {
   ],
 };
 
+/** The smallest map. The road fills it, so there is little room, and few towers have to do a lot. */
+export const narrows: MapDef = {
+  id: 'narrows',
+  width: 9,
+  height: 9,
+  path: [
+    { x: 0, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 4 },
+    { x: 2, y: 4 },
+    { x: 2, y: 7 },
+    { x: 8, y: 7 },
+  ],
+  obstacles: [
+    at(rocks, 5, 5),
+    at(log, 3, 2),
+    at(boulder, 5, 3),
+    at(boulder, 7, 2),
+    at(mound, 1, 3),
+    at(stump, 3, 6),
+    at(snapper, 1, 6),
+  ],
+};
+
 /** The path crosses itself twice, so one tower can attack the same dinos again. */
 export const crossing: MapDef = {
   id: 'crossing',

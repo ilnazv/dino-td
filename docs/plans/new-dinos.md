@@ -20,13 +20,13 @@ first three dinos do. The other voices are kept too, in [variants.md](../variant
 ## What they do
 
 The numbers are first guesses, to be tuned with `npm run balance`. Those of today are in [game-design.md](../game-design.md#dinos),
-where the Pachycephalosaurus has more armor and nothing slows its charge.
+where the Pachycephalosaurus has more armor and nothing slows its charge, and the Stegosaurus has more health.
 
 | Dino               | Health | Speed | Armor | Lives lost | First seen in |
 | ------------------ | ------ | ----- | ----- | ---------- | ------------- |
 | Pachycephalosaurus | 120    | 1.6   | 2     | 1          | Horseshoe     |
 | Parasaurolophus    | 160    | 1.6   | 0     | 1          | Switchback    |
-| Stegosaurus        | 350    | 1.1   | 0     | 2          | Crossing      |
+| Stegosaurus        | 350    | 1.1   | 0     | 2          | Narrows       |
 
 - **Headbanger:** the first hit that harms it and does not defeat it makes it charge: twice as fast for 2 seconds, once
   in its life. Tar slows a charge, and a Tar idol stops it. Poison, lava and hornets do not start one.

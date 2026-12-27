@@ -96,6 +96,16 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(frogAndReeds),
   },
+  narrows: {
+    things: [['boulder', 1.15, 0.75, 0.55]],
+    plants: [
+      ['golden', -1.05, -0.95, 1.7, 0.6],
+      ['tall', 0.15, -1.45, 2.1, 0.1],
+      ['fern', -1.2, 0.6, 0.4, 0.8],
+      ['shrub', 1.35, -0.35, 0.5, 0.4],
+    ],
+    extra: once(narrowPass),
+  },
   crossing: {
     things: [
       ['snapper', -0.95, 0.55, 1],
@@ -224,6 +234,26 @@ function frogAndReeds(): Kit {
   return kit
     .rock([0.65, 0, 0.85], 0.42, colors.stone, { flat: 0.55 })
     .join(frogKit(), placed(0.65, 0.85, 1.7, -TO_FRONT).setPosition(0.65, 0.2, 0.85));
+}
+
+/** Two tall rocks with hardly any room between them, and a rope with flags from one to the other. */
+function narrowPass(): Kit {
+  // Built with the gap along +x, and turned so that one looks into it.
+  const kit = new Kit();
+  for (const side of [-1, 1]) {
+    kit
+      .rock([0, 0.1, side * 0.72], 0.58, colors.stone, { flat: 1.3 })
+      .rock([-0.05, 0.75, side * 0.66], 0.46, colors.darkStone, { flat: 1.4 })
+      .rock([0.02, 1.3, side * 0.6], 0.32, colors.stone, { flat: 1.2 })
+      .ball([0, 1.62, side * 0.6], 0.2, colors.moss, [1.1, 0.35, 1.1]);
+  }
+  const rope = (t: number) => [0.28, 1.4 - Math.sin(t * Math.PI) * 0.16, (t - 0.5) * 1.1] as const;
+  kit.bend([rope(0), rope(0.25), rope(0.5), rope(0.75), rope(1)], () => 0.022, colors.rope, 5);
+  for (const [i, color] of [colors.red, colors.yellow, colors.teal].entries()) {
+    const [x, y, z] = rope(0.27 + i * 0.23);
+    kit.cone([x, y - 0.01, z], 0.15, 0.36, color, [Math.PI, 0, 0], 3);
+  }
+  return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
 }
 
 /** The village that the player protects, where the road begins. */

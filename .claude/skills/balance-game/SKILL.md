@@ -92,6 +92,10 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - A few packs of raptors or swarms are enough to make Deep tar the best branch of a level. Raptors one after the other, more
   than a second apart, are not, and still keep catapults from winning alone.
 - A dino that basic towers stop easily teaches nothing, however many come. Look at its armor before adding more.
+- Look at a big wave in the game before tuning it to the end. Numbers do not show that long dinos overlap: Stegosaurus
+  need 1.4 seconds between them. Fewer and tougher is better than more.
+- Armor in a level keeps spear throwers from winning alone, but also takes the lead from upgrades with light hits. A few such
+  dinos in the last wave are enough.
 - Compare branches with 6 games. With one, two branches a step apart can come out the wrong way round.
 - The experienced player builds a tower that can get the branch a level teaches, as its hint says. Without that it never
   bought Poison spears on Waterhole, as it only looks at the coming wave.
