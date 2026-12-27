@@ -19,6 +19,15 @@ export class Film {
     this.seconds = this.shots.reduce((sum, shot) => sum + shot.seconds, 0);
   }
 
+  /** The second at which each shot starts. */
+  get starts(): readonly number[] {
+    let sum = 0;
+    return this.shots.map(({ seconds }) => {
+      sum += seconds;
+      return sum - seconds;
+    });
+  }
+
   /** Shows the film as it is after some seconds. Returns whether the people in the village stand still. */
   show(seconds: number): boolean {
     let since = seconds;

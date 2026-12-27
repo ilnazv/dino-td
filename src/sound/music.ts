@@ -54,8 +54,8 @@ export class Music {
     output.onOpen = () => this.change();
   }
 
-  /** Changes to this tune, unless it plays already, and breaks off the end of the last game. */
-  play(tune: Tune): void {
+  /** Changes to this tune, or to silence, unless it plays already. Breaks off the end of the last game. */
+  play(tune: Tune | null): void {
     this.wanted = tune;
     this.breakOffEnding();
     this.change();
@@ -106,8 +106,13 @@ export class Music {
   private change(): void {
     const { wanted, playing } = this;
     const { speakers } = this.output;
-    if (!wanted || !speakers || playing?.tune === wanted) return;
+    if (!speakers || playing?.tune === wanted) return;
     const now = speakers.context.currentTime;
+    if (!wanted) {
+      if (playing) stop(playing, now, CHANGE_SECONDS);
+      this.playing = null;
+      return;
+    }
     const next = this.sound(wanted, now, 0);
     if (!next) return;
     if (playing) stop(playing, now, CHANGE_SECONDS);

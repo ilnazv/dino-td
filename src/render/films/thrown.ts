@@ -5,9 +5,9 @@ import { CHILD_AHEAD, compyAt, greeters, RIDE, SEAT_ANGLE, seat } from './ride';
 import { between, part, type Shot } from './shot';
 
 /** Seconds from when everything stops. */
-const BLINK = { at: 1.4, half: 0.27 } as const;
-const REARS = { from: 1.9, to: 2.9 } as const;
-const FALL = { from: 2, to: 2.65 } as const;
+export const BLINK = { at: 1.4, half: 0.27 } as const;
+export const REARS = { from: 1.9, to: 2.9 } as const;
+export const FALL = { from: 2, to: 2.65 } as const;
 /** Where you land, and what you look up at. */
 const GROUND: RoadPoint = [RIDE.end + 1.15, 0.27, 1.12];
 /** How far the friend is turned towards you then, in radians, and how far it has backed off. */

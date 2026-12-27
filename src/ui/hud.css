@@ -302,6 +302,7 @@ button:enabled:active {
 
 #stats button,
 #map-actions button,
+#intro-actions button,
 #game-actions button,
 #sell {
   min-width: 40px;

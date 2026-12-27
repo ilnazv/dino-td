@@ -11,7 +11,7 @@ declare global {
     /** The loops of towers started so far. */
     loops: { seconds: number; volume: AudioParam }[];
     /** Every layer of a tune started so far. */
-    layers: { seconds: number; loop: boolean; start: number; volume: AudioParam }[];
+    layers: { seconds: number; loop: boolean; start: number; offset: number; volume: AudioParam }[];
   }
 }
 
@@ -45,15 +45,15 @@ export async function listen(page: Page): Promise<void> {
       return connect.call(this, to);
     } as typeof AudioNode.prototype.connect;
     const { start } = AudioBufferSourceNode.prototype;
-    AudioBufferSourceNode.prototype.start = function (when = 0) {
+    AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0) {
       const volume = volumes.get(this);
       if (!volume) throw new Error('A layer has no volume of its own');
       const seconds = this.buffer?.duration ?? 0;
       // Every tune is longer than any loop, and every loop longer than any effect.
       if (seconds < 2) window.effects.push(seconds);
       else if (seconds < 5) window.loops.push({ seconds, volume });
-      else window.layers.push({ seconds, loop: this.loop, start: when, volume });
-      start.call(this, when);
+      else window.layers.push({ seconds, loop: this.loop, start: when, offset, volume });
+      start.call(this, when, offset);
     };
   });
 }

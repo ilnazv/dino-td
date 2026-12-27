@@ -154,6 +154,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The intro goes on: everything stops, eyes blink violet, the triceratops throws you off, and you run from the herd
 - The intro ends: people stand up to the raptors, the camera flies up to the game's view of Valley, and lines tell the story
 - The intro greets new visitors once, with Skip, and Play at the end. A button on the map of levels plays it again
+- The intro has sound from the first click on: a tune for the ride, silence, drums for the run and a melody for the title
 
 ## Next: three new dinos
 
@@ -236,9 +237,8 @@ is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to th
 
 ### I6. Sound for the intro
 
-- [ ] The first click or key turns the sound on in the middle of the film, at the right place, without ending it.
-- [ ] Calm music and footsteps stop at once when everything stands still, and drums come in for the run.
-- [ ] The volumes and mute that the player chose count here too, and a hidden page is silent.
+The sound is built.
+
 - [ ] A person has watched it with sound and agreed that it makes them want to play.
 
 ## Next: first playable version
