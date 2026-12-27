@@ -611,7 +611,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
     const { boss } = dinoStats(world, enemy);
-    const slowedPercent = enemy.charging ? 0 : (boss?.slowedPercent ?? 100);
+    const slowedPercent = enemy.charging || enemy.hurry ? 0 : (boss?.slowedPercent ?? 100);
     const faster = fasterBy(world, enemy);
     const speed = enemy.speed * (1 + faster / 100);
     const slowPercent = (strongestSlow(world, enemy, speed, slowing) * slowedPercent) / 100;

@@ -54,9 +54,9 @@ describe('hornets', () => {
     const world = fight(hornetNest, AT, [5]);
     throwNests(world);
     step(world, 60);
-    // Armor of 8 leaves 2 of each sting of 10.
+    const left = (swarm.sting - triceratops.armor) / swarm.sting;
     const hit = Math.max(0, damage - triceratops.armor);
-    expect(lost(world)[0]).toBeCloseTo(hit + swarm.harmPerSecond * 0.2);
+    expect(lost(world)[0]).toBeCloseTo(hit + swarm.harmPerSecond * left);
   });
 
   it('do not add up', () => {
@@ -69,7 +69,7 @@ describe('hornets', () => {
   });
 
   it('of a queen fly after the nearest dino', () => {
-    const world = fight(queensPalm, AT, [5, 1], { ...tough, health: 100 });
+    const world = fight(queensPalm, AT, [5, 1], tough);
     throwNests(world);
     const start = world.swarms[0]?.at.x ?? 0;
     step(world, 30);

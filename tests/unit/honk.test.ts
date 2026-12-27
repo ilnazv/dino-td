@@ -75,6 +75,22 @@ describe('a Parasaurolophus', () => {
     expect(enemyAt(world, 0).hurry).toBeNull();
   });
 
+  it('makes them hurry through tar as well, but one that is held stands still', () => {
+    const world = fight(tarSprayer, { x: 7, y: 0 }, [5.5, 5], parasaurolophus);
+    const near = enemyAt(world, 1);
+    Object.assign(near, { def: triceratops, speed: SLOW });
+    const slowed = SLOW * (1 - tarSprayer.attack.slowPercent / 100);
+    step(world);
+    expect(speeds(world)[1]).toBeCloseTo(slowed, 5);
+    near.hurry = { fasterPercent, stepsLeft: 60 };
+    expect(speeds(world)[1]).toBeCloseTo(SLOW * (1 + fasterPercent / 100), 5);
+    near.held = 2;
+    expect(speeds(world)[1]).toBe(0);
+    near.hurry = null;
+    near.held = 0;
+    expect(speeds(world)[1]).toBeCloseTo(slowed, 5);
+  });
+
   it('does not add up with another one or with a charge', () => {
     const world = start(4, 3.5, 3);
     Object.assign(enemyAt(world, 1), { def: parasaurolophus });

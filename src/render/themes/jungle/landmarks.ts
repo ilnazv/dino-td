@@ -106,6 +106,16 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(narrowPass),
   },
+  serpent: {
+    things: [['stump', 1.2, 0.45, 0.7]],
+    plants: [
+      ['tall', -1.1, -0.95, 2, 0.5],
+      ['palm', 0.25, -1.45, 1.7, 0.1],
+      ['bigLeaf', -1.3, 0.4, 0.6, 0.5],
+      ['fern', 1.3, -0.5, 0.4, 0.8],
+    ],
+    extra: once(stoneSerpent),
+  },
   crossing: {
     things: [
       ['snapper', -0.95, 0.55, 1],
@@ -254,6 +264,33 @@ function narrowPass(): Kit {
     kit.cone([x, y - 0.01, z], 0.15, 0.36, color, [Math.PI, 0, 0], 3);
   }
   return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
+}
+
+/** A serpent of old stone that winds through the ground like the level's road, with its head raised. */
+function stoneSerpent(): Kit {
+  const kit = new Kit();
+  kit.bend(
+    [
+      [-1.05, -0.05, 0.1],
+      [-0.75, 0.3, -0.05],
+      [-0.42, -0.05, -0.1],
+      [-0.1, 0.36, 0.05],
+      [0.22, 0, 0.15],
+      [0.5, 0.5, 0.15],
+      [0.45, 1.05, 0.2],
+      [0.62, 1.3, 0.42],
+    ],
+    (t) => 0.07 + 0.13 * Math.min(1, t * 3),
+    // Rings of a darker stone, and moss where it is old.
+    (t, k) =>
+      Math.floor(t * 21) % 3 === 0 ? colors.darkStone : k < 0.2 ? colors.moss : colors.stone,
+    8,
+  );
+  kit.ball([0.68, 1.32, 0.5], 0.25, colors.stone, [1, 0.72, 1.15]);
+  for (const side of [-1, 1]) {
+    kit.ball([0.68 + side * 0.15, 1.42, 0.62], 0.065, colors.yellow);
+  }
+  return kit;
 }
 
 /** The village that the player protects, where the road begins. */
