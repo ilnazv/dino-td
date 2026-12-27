@@ -144,6 +144,7 @@ and other numbers are in [game-design.md](game-design.md).
   teaches Harpoons
 - Waterhole, a level after Stampede where ponds cover some of the best tiles and Pachycephalosaurus come in long streams. It
   teaches Poison frogs. Their thick skulls stop spears, and nothing slows them while they charge
+- Narrows, the smallest level, after Waterhole. Stegosaurus come here first, and it teaches the Hunting party
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -163,14 +164,14 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T8 are done: one job for each branch, unlocking them and
-showing it, room for ten levels on the map, Stampede and Waterhole.
+the game works after every step. T1 to T9 are done: one job for each branch, unlocking them and
+showing it, room for ten levels on the map, Stampede, Waterhole and Narrows.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
 test proves both.
 
-Each new level, T9 to T11, also meets these:
+Each new level, T10 and T11, also meets these:
 
 - It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
 - An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
@@ -179,10 +180,6 @@ Each new level, T9 to T11, also meets these:
 - All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
-
-### T9. Narrows teaches the Hunting party
-
-- [ ] Stegosaurus come here first, on the smallest map of all.
 
 ### T10. Serpent teaches Hornets
 

@@ -65,7 +65,7 @@ export const stegosaurus = {
   name: 'Stegosaurus',
   description: 'Each of its 6 plates blocks one hit',
   speed: 1.1,
-  health: 350,
+  health: 500,
   armor: 0,
   reward: 1,
   livesLost: 2,

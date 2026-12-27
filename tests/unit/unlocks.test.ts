@@ -4,6 +4,7 @@ import { playAs } from '../../scripts/balance/players';
 import {
   crossingLevel,
   levels,
+  narrowsLevel,
   spiralLevel,
   stampedeLevel,
   valleyLevel,
@@ -83,12 +84,21 @@ describe('what a win unlocked', () => {
 describe('the levels of the game', () => {
   const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
 
-  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Giant boulders and then Witch’s brew', () => {
+  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Giant boulders and then Witch’s brew', () => {
     expect(levelsAtFirst.map(lockedOn)).toEqual([
-      ['stoneNet', 'tarPool', 'harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
-      ['tarPool', 'harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
-      ['harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew'],
-      ['poisonSpears', 'bigBoulder', 'bitterBrew'],
+      [
+        'stoneNet',
+        'tarPool',
+        'harpooner',
+        'poisonSpears',
+        'huntingPair',
+        'bigBoulder',
+        'bitterBrew',
+      ],
+      ['tarPool', 'harpooner', 'poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
+      ['harpooner', 'poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
+      ['poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
+      ['huntingPair', 'bigBoulder', 'bitterBrew'],
       ['bigBoulder', 'bitterBrew'],
       ['bitterBrew'],
       [],
@@ -99,6 +109,7 @@ describe('the levels of the game', () => {
       'Switchback',
       'Stampede',
       'Waterhole',
+      'Narrows',
       'Crossing',
     ]);
   });
@@ -110,7 +121,13 @@ describe('the levels of the game', () => {
       setItem: () => {},
     }));
     const level = withLocks(levels, valleyLevel, (one) => progress.isUnlocked(levels, one));
-    expect(lockedOn(level)).toEqual(['harpooner', 'poisonSpears', 'bigBoulder', 'bitterBrew']);
+    expect(lockedOn(level)).toEqual([
+      'harpooner',
+      'poisonSpears',
+      'huntingPair',
+      'bigBoulder',
+      'bitterBrew',
+    ]);
   });
 
   it('stay open for players who won them before a level was added in front', () => {
@@ -123,6 +140,7 @@ describe('the levels of the game', () => {
     }));
     expect(progress.stateOf(levels, stampedeLevel)).toBe('next');
     expect(progress.stateOf(levels, waterholeLevel)).toBe('locked');
+    expect(progress.stateOf(levels, narrowsLevel)).toBe('locked');
     expect(progress.stateOf(levels, crossingLevel)).toBe('won');
     expect(progress.stateOf(levels, spiralLevel)).toBe('open');
   });
