@@ -10,6 +10,7 @@ import {
   OctahedronGeometry,
   Vector3,
 } from 'three';
+import { tilesFromRiver } from '../../../sim/river';
 import type { MapDef } from '../../../sim/types';
 import type { Facets, Part } from '../../bake';
 import { Blocks } from '../../blocks';
@@ -97,6 +98,7 @@ export function createUndergrowth(map: MapDef, road: DirtRoad): Group {
         const z = top - far + chance(2) * height;
         const out = tilesOutside(map, x, z);
         if (out < near || out > far || road.edge(x, z) < 0.15 || inHut(map, x, z)) continue;
+        if (tilesFromRiver(map, { x, y: z }) < 0.25) continue;
         const size = (0.8 + chance(4) * 0.6) * scale;
         const color = colors[Math.floor(chance(6) * colors.length)];
         blocks.add(shape, {

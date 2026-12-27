@@ -210,7 +210,8 @@ screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts`
 
 `TowerPanel` in `src/ui/towerPanel.ts` shows the upgrades of a selected tower around it on the map, made from its
 definitions, so a new upgrade appears by itself. It is HTML that finds its place in each frame through `pageAt`, like the
-button that starts a wave. Its first one names the branch and the dinos it is good against, as `branch` in the
+button that starts a wave. `BuildPanel` does the same for the towers that can be built on a selected tile. `fan.ts` lays
+out the medallions of both. Its first one names the branch and the dinos it is good against, as `branch` in the
 data. The panel knows which upgrade is looked at (`shown`), and `main.ts` passes that on to the renderer, which draws its
 range. While a tower is selected, `main.ts` sends the number keys to the panel instead of picking a tower to build.
 
@@ -368,6 +369,10 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `moves.ts`. `footing.ts` finds their way from a hut and places to stand that are off the road and clear of towers
   and other objects, again whenever one of those comes or goes. `jobs.ts` says how each object is cleared and where
   its parts stand, so change it together with the shape in `obstacles.ts`.
+- `water.ts` paints a river over the ground, with sand along it and the road showing through at a ford. Its banks are only a
+  little uneven, as they show where towers can stand. `riverStones.ts` lays stones along them, and plants keep out of
+  the water. The view tells the theme's `Ground` to `update`, which moves the ripples (`src/render/ripples.ts`). `Wader` in
+  `src/render/wade.ts` lets dinos sink in and splash.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

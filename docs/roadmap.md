@@ -164,9 +164,12 @@ and other numbers are in [game-design.md](game-design.md).
 - The browser remembers the version of the game played last, and players with won levels from an older one can start over
 - Upgrades grow out of the selected tower on the map as medallions on vines, in place of the panel at the bottom
 - Objects are cleared with a medallion that stands over them on the map, in place of the panel in the corner
+- Clicking free grass shows the towers around it, in place of the bar at the bottom left
 - Sessions on one computer take turns with tests, browser tests and balancing, instead of slowing each other down
 - Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew. Only
   developers can open the level that has one
+- Rivers in the 3D scene: flowing water with sand and stones along it, fords where the road shows through, and dinos
+  that splash. Also only for developers
 
 ## Next: three new dinos
 
@@ -248,14 +251,7 @@ The sound is built.
 ## Next: the Great River
 
 The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1, the rule, is done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R2. The river is drawn
-
-- [ ] The level with a ford has a river with moving water and stony banks, which runs on past the map.
-- [ ] One sees where towers cannot stand and where the road goes through the water.
-- [ ] Dinos splash as they walk through it, and come out without their tar.
-- [ ] Levels without a river look the same as before.
+it before R6. R1, the rule, and R2, how the river looks, are done. The steps after R6 get their criteria once people have played the first three levels.
 
 ### R3. The meadow
 

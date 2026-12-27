@@ -81,7 +81,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.keyboard.press('Enter');
   await waitForGame(page);
   await expect(towers).toHaveCount(1);
-  await expect(towers).toHaveAccessibleName('1: Catapult (40)');
+  await expect(towers).toHaveAttribute('aria-label', '1: Catapult (40)');
   await expect(lesson).toContainText('Try Stone rain');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
