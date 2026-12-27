@@ -153,15 +153,15 @@ export class Villagers {
     for (const { load } of this.people) if (load) this.model.add(load);
   }
 
-  /** `danger` is whether dinos are about. Once all is `ruined`, there is nothing to come back to. */
+  /** `danger` is whether dinos are about. Once the game is `lost`, nobody comes back. */
   update(
     seconds: number,
     danger: boolean,
-    ruined: boolean,
+    lost: boolean,
     isBroken: (place: Breakable) => boolean,
   ): void {
     this.calm = danger ? 0 : this.calm + seconds;
-    const away = danger || ruined || this.calm < WAIT;
+    const away = danger || lost || this.calm < WAIT;
     for (const person of this.people) person.update(seconds, danger, away, isBroken);
   }
 
