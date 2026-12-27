@@ -12,6 +12,7 @@ import {
   baryonyx,
   dilophosaurus,
   halszkaraptor,
+  oldSailjaw,
   pachycephalosaurus,
   parasaurolophus,
   stegosaurus,
@@ -425,6 +426,54 @@ const theRapids: MapDef = {
   ],
 };
 
+/** The river bends around the far side, and a long dry road lies between its two fords. */
+const sailjawsDeep: MapDef = {
+  id: 'sailjaws-deep',
+  width: 19,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 6, y: 8 },
+    { x: 6, y: 3 },
+    { x: 9, y: 3 },
+    { x: 9, y: 8 },
+    { x: 12, y: 8 },
+    { x: 12, y: 3 },
+    { x: 18, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: -4, y: 46 },
+      { x: 0.4, y: 20 },
+      { x: 1.8, y: 13 },
+      { x: 2.4, y: 8 },
+      { x: 2.4, y: 4 },
+      { x: 3.6, y: 0.4 },
+      { x: 6.6, y: -1.9 },
+      { x: 10, y: -2.3 },
+      { x: 13.2, y: -1.2 },
+      { x: 15.2, y: 1.2 },
+      { x: 15.8, y: 5 },
+      { x: 15.6, y: 9 },
+      { x: 16.6, y: 14 },
+      { x: 18, y: 22 },
+      { x: 20, y: 46 },
+    ],
+    width: 2,
+    floods: 1.7,
+  },
+  obstacles: [
+    at(boulder, 10, 5),
+    at(log, 7, 10),
+    at(rocks, 13, 9),
+    at(bush, 0, 5),
+    at(stump, 7, 6),
+    at(plant, 0, 10),
+    at(skeleton, 10, 0),
+    at(stones, 18, 8),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
@@ -636,6 +685,26 @@ const theRapidsLevel: LevelDef = {
   ],
 };
 
+/** Where the boss of the river lives. Towers near the water are the first he stops. Not balanced yet. */
+const sailjawsDeepLevel: LevelDef = {
+  ...heronBendLevel,
+  id: 'sailjaws-deep',
+  name: "Sailjaw's Deep",
+  map: sailjawsDeep,
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [divers(3, 0, 3)],
+    [shields(2), spitters(3, 2, 2)],
+    [tanks(2), divers(2, 2, 3), swimmers(10, 6, 0.5)],
+    [mixed(4, 6.5), spitters(5, 1, 4.6), swimmers(14, 8, 0.45)].flat(),
+    [mixed(5, 6), divers(5, 2, 5), spitters(6, 1, 4.6)].flat(),
+    [mixed(7, 5.4), divers(7, 2, 4.8), spitters(8, 1, 4.4), swimmers(16, 10, 0.4)].flat(),
+    [mixed(9, 5), divers(9, 2, 4.6), spitters(11, 1, 3.8)].flat(),
+    [mixed(13, 4.2), divers(12, 2, 4.4), spitters(15, 1, 3.4), swimmers(24, 12, 0.35)].flat(),
+    [group(oldSailjaw)(1), mixed(12, 6), divers(10, 6, 6.5), spitters(12, 4, 5.6)].flat(),
+  ],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
@@ -646,6 +715,7 @@ export const riverLevels: readonly LevelDef[] = [
   highWaterLevel,
   driftwoodIslandLevel,
   theRapidsLevel,
+  sailjawsDeepLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */
