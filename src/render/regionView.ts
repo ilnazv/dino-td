@@ -1,5 +1,5 @@
-import { OrthographicCamera, type Scene, type Vector3, type WebGLRenderer } from 'three';
-import type { PlaceState, RegionDef } from '../sim/types';
+import { Group, OrthographicCamera, type Scene, type Vector3, type WebGLRenderer } from 'three';
+import type { PlaceState, RegionDef, Vec2 } from '../sim/types';
 import type { PagePoint } from './renderer';
 import { groundAt } from './screen';
 import { createStage, GAME_CAMERA_OFFSET, hasGraphicsCard, resizeRenderer } from './stage';
@@ -12,8 +12,16 @@ const VIEW = { width: 25, height: 14 } as const;
 /** The part of the ground where flags cast shadows, as a map for the stage. */
 const SHADOWS = { id: 'region', width: 24, height: 24, path: [] } as const;
 
-/** Where the places are on the page, and how many pixels a tile is wide. */
-export type OnLayout = (places: readonly PagePoint[], tile: number) => void;
+export interface RegionLayout {
+  readonly places: readonly PagePoint[];
+  /** Where the roads to the worlds before and after this one leave the map, if they do. */
+  readonly back: PagePoint | undefined;
+  readonly on: PagePoint | undefined;
+  /** How many pixels a tile is wide. */
+  readonly tile: number;
+}
+/** Tells where everything is on the page. */
+export type OnLayout = (layout: RegionLayout) => void;
 
 /** A level that was just won, which is being shown. */
 interface Unlocking {
@@ -24,7 +32,7 @@ interface Unlocking {
   onOpen: (() => void) | null;
 }
 
-/** Draws the map of levels. */
+/** Draws the maps of levels, one at a time. */
 export class RegionView {
   private readonly canvas = document.createElement('canvas');
   private readonly renderer: WebGLRenderer;
@@ -32,7 +40,10 @@ export class RegionView {
   private readonly camera = new OrthographicCamera();
   /** The middle of the screen, on the ground. */
   private readonly centre: Vector3;
-  private readonly trail: Trail;
+  private readonly land = new Group();
+  /** Kept once made, as painting one takes a moment. */
+  private readonly trails = new Map<RegionDef, Trail>();
+  private trail: Trail;
   /** Seconds that flags have waved and smoke has risen. */
   private clock = 0;
   private unlocking: Unlocking | null = null;
@@ -40,18 +51,17 @@ export class RegionView {
 
   constructor(
     host: HTMLElement,
-    private readonly region: RegionDef,
+    private region: RegionDef,
     private readonly onLayout: OnLayout,
   ) {
     this.canvas.style.cssText = 'display: block; width: 100%; height: 100%';
     host.prepend(this.canvas);
-    this.trail = createTrail(region);
-    const { renderer, scene, centre } = createStage(this.canvas, SHADOWS, this.trail.model);
+    const { renderer, scene, centre } = createStage(this.canvas, SHADOWS, this.land);
     this.renderer = renderer;
     this.scene = scene;
     this.centre = centre;
-    this.trail.model.position.copy(centre);
-    scene.background = themeLook(region.theme).background;
+    this.land.position.copy(centre);
+    this.trail = this.goTo(region);
     this.camera.near = 0.1;
     this.camera.far = 100;
     this.camera.position.copy(centre).add(GAME_CAMERA_OFFSET);
@@ -60,9 +70,20 @@ export class RegionView {
     new ResizeObserver(() => this.fit()).observe(this.canvas);
   }
 
-  /** Shows how far the player is, in the order of the places. */
-  show(states: readonly PlaceState[]): void {
+  private goTo(region: RegionDef): Trail {
+    const trail = this.trails.get(region) ?? createTrail(region);
+    this.trails.set(region, trail);
+    this.region = region;
+    this.trail = trail;
+    this.land.clear().add(trail.model);
+    this.scene.background = themeLook(region.theme).background;
+    return trail;
+  }
+
+  /** Shows a world and how far the player is there: in the order of the places, and then the road to the next world. */
+  show(region: RegionDef, states: readonly PlaceState[]): void {
     this.unlocking = null;
+    if (region !== this.region) this.goTo(region);
     this.trail.show(states);
     this.fit();
   }
@@ -72,11 +93,12 @@ export class RegionView {
    * Players who asked for less motion see that at once. `onOpen` is called when the player can go on.
    */
   unlock(
+    region: RegionDef,
     states: readonly PlaceState[],
     { won, opens }: { readonly won: number; readonly opens: number | null },
     onOpen: () => void,
   ): void {
-    this.show(states);
+    this.show(region, states);
     if (this.calm.matches) {
       onOpen();
       return;
@@ -134,10 +156,18 @@ export class RegionView {
     this.renderer.render(this.scene, camera);
 
     const { left, top, width, height } = canvas.getBoundingClientRect();
-    const points = this.region.places.map(({ at }) => {
+    const onPage = (at: Vec2): PagePoint => {
       const { x, y } = groundAt(at).add(this.centre).project(camera);
       return { clientX: left + ((x + 1) / 2) * width, clientY: top + ((1 - y) / 2) * height };
+    };
+    const { places, comesFrom, goesOn } = this.region;
+    // The bend next to the edge of the usual window.
+    const [back, on] = [comesFrom?.at(-1), goesOn?.at(-2)];
+    this.onLayout({
+      places: places.map(({ at }) => onPage(at)),
+      back: back && onPage(back),
+      on: on && onPage(on),
+      tile: height / (2 * halfHeight),
     });
-    this.onLayout(points, height / (2 * halfHeight));
   }
 }

@@ -1,10 +1,15 @@
 import type { LevelDef, PlaceDef, RegionDef, Vec2 } from '../sim/types';
 import { levels } from './levels';
 
-const spot = (x: number, y: number): Vec2 => ({ x, y });
+export const spot = (x: number, y: number): Vec2 => ({ x, y });
 
-/** The spots for levels along the road, and the bends of the road that leads to each of them. */
-const spots: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = [
+/** A spot for a level along the road, and the bends of the road that leads to it. */
+export interface Spot {
+  readonly at: Vec2;
+  readonly via: readonly Vec2[];
+}
+
+export const jungleSpots: readonly Spot[] = [
   // From the village to the right,
   { at: spot(-4.5, -5.6), via: [spot(-7.6, -5.9)] },
   { at: spot(0.6, -5.2), via: [spot(-2, -5.8)] },
@@ -19,11 +24,9 @@ const spots: readonly { readonly at: Vec2; readonly via: readonly Vec2[] }[] = [
   { at: spot(-0.6, 2.2), via: [spot(-3.6, 2.8)] },
   { at: spot(5.6, 2.5), via: [spot(2.4, 1.9)] },
 ];
-/** How many levels fit on the road. */
-export const MOST_PLACES = spots.length;
 
 /** Spreads levels over the whole road, from the first spot to the last. The road goes past the spots between them. */
-export function placesFor(all: readonly LevelDef[]): readonly PlaceDef[] {
+export function placesFor(all: readonly LevelDef[], spots: readonly Spot[]): readonly PlaceDef[] {
   let reached = 0;
   return all.flatMap((level, i) => {
     const end = all.length > 1 ? Math.round((i * (spots.length - 1)) / (all.length - 1)) : 0;
@@ -36,10 +39,12 @@ export function placesFor(all: readonly LevelDef[]): readonly PlaceDef[] {
   });
 }
 
-/** The jungle, whose road leads through every level there is. */
+/** The first world. Its road goes on to the river, once players can reach that. */
 export const jungle: RegionDef = {
   id: 'jungle',
+  name: 'The Jungle',
   theme: 'jungle',
   home: spot(-9.6, -4.6),
-  places: placesFor(levels),
+  places: placesFor(levels, jungleSpots),
+  goesOn: [spot(8.4, 3), spot(11.5, 2.6), spot(15.5, 2.7), spot(20, 3.2)],
 };

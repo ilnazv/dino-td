@@ -1,11 +1,12 @@
-import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
+import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle, RegionDef } from '../sim/types';
 import { pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
 import { valleyLevel } from './levels';
 import { boulder, bush, log, rocks, stump } from './obstacles';
+import { placesFor, type Spot, spot } from './regions';
 
 /**
  * Levels of the Great River, the second world. Players cannot reach them yet. Developers open one with
- * `/?level=first-ford`.
+ * `/?level=first-ford`, and their map with `/?world=river`.
  */
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
@@ -103,3 +104,54 @@ const lastOfTheJungleLevel: LevelDef = {
 };
 
 export const riverLevels: readonly LevelDef[] = [lastOfTheJungleLevel, firstFordLevel];
+
+/** The road crosses the river three times, as it does in the levels more and more often. */
+export const riverSpots: readonly Spot[] = [
+  // Up the near bank,
+  { at: spot(-10, 1.1), via: [spot(-11, -1)] },
+  { at: spot(-7.2, 3.9), via: [spot(-9.6, 2.9)] },
+  // across and down to the meadow,
+  { at: spot(-3.7, -1.8), via: [spot(-5, 3.4), spot(-4.5, 1.6)] },
+  { at: spot(-3.4, -5), via: [spot(-4.4, -3.2)] },
+  { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
+  { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
+  // over to the far bank,
+  { at: spot(3, 3.6), via: [spot(1, 0.8), spot(1.4, 2.8)] },
+  { at: spot(6.8, 3.4), via: [spot(5, 4)] },
+  // and back.
+  { at: spot(6.4, -2.5), via: [spot(7, 1.8), spot(6.2, 0)] },
+  { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
+];
+
+export const greatRiver: RegionDef = {
+  id: 'great-river',
+  name: 'The Great River',
+  theme: 'river',
+  comesFrom: [spot(-20, -3.4), spot(-16.5, -3.4), spot(-13, -3.3)],
+  home: spot(-10.6, -3),
+  places: placesFor(riverLevels, riverSpots),
+  river: {
+    line: [
+      spot(18, 17),
+      spot(12.8, 9),
+      spot(11.6, 5.6),
+      spot(10, 3),
+      spot(8.4, 1.1),
+      spot(6, 0.5),
+      spot(3.4, 0.9),
+      spot(1.2, 1),
+      spot(-0.8, 0.5),
+      spot(-2.2, 1.6),
+      spot(-3.6, 2.2),
+      spot(-5.4, 2),
+      spot(-6.8, 1),
+      spot(-7.2, -0.6),
+      spot(-6.6, -2.4),
+      spot(-6.8, -4),
+      spot(-8.6, -5.4),
+      spot(-13, -6.6),
+      spot(-26, -9),
+    ],
+    width: 1.7,
+  },
+};

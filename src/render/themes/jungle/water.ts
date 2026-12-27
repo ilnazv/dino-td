@@ -19,7 +19,7 @@ const FORD = 0.72;
 /** Tiles from the water's edge as it is painted. Negative in the water, and Infinity without a river. */
 export type Bank = (x: number, y: number) => number;
 
-export function bankOf(map: MapDef): Bank {
+export function bankOf(map: Pick<MapDef, 'river'>): Bank {
   if (!map.river) return () => Number.POSITIVE_INFINITY;
   return (x, y) => {
     const edge = tilesFromRiver(map, { x, y });

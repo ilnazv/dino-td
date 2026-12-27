@@ -18,7 +18,7 @@ import {
 import { MapDetails } from './mapDetails';
 import { createJungleObstacle } from './obstacles';
 import { createPaintedGround } from './paintedGround';
-import { createRiverStones } from './riverStones';
+import { createRiverStones, stonyArea } from './riverStones';
 import { Village } from './village';
 import { bankOf } from './water';
 
@@ -46,7 +46,9 @@ const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow, dinos: DinoCho
   createGround: (map) => {
     const ground = createPaintedGround(map, meadowOf(map));
     const details = new MapDetails(map);
-    ground.add(details.model, createRiverStones(map, bankOf(map), dirtRoad(map), meadowOf(map)));
+    ground.add(details.model);
+    if (map.river)
+      ground.add(createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), meadowOf(map)));
     const ripples = map.river && new Ripples(map.river);
     if (ripples) ground.add(ripples.model);
     return {

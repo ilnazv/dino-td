@@ -10,27 +10,63 @@ const words: Readonly<Record<PlaceState, string>> = {
 };
 const LOCK = '\u{1F512}';
 
-/** The names of the levels on their map, which are the buttons that start them. */
+interface MenuActions {
+  readonly onPlay: (level: LevelDef) => void;
+  readonly onWatchIntro: () => void;
+  readonly onTravel: (to: RegionDef) => void;
+}
+/** Where things are on the page. */
+interface Spots {
+  readonly places: readonly { clientX: number; clientY: number }[];
+  readonly back?: { clientY: number } | undefined;
+  readonly on?: { clientY: number } | undefined;
+  /** The width of a tile in pixels. */
+  readonly tile: number;
+}
+/** The worlds that the road leads to. */
+export interface Neighbours {
+  readonly before: RegionDef | undefined;
+  readonly after: RegionDef | undefined;
+}
+
+/** The names of the levels on their map, which are the buttons that start them, and the ways to other worlds. */
 export class Menu {
   private readonly root = getElement('menu', HTMLElement);
   private readonly hint = getElement('place-hint', HTMLParagraphElement);
-  private readonly places: readonly HTMLButtonElement[];
+  private readonly list = getElement('places', HTMLOListElement);
+  private readonly back = getElement('world-before', HTMLButtonElement);
+  private readonly on = getElement('world-after', HTMLButtonElement);
+  private region: RegionDef | null = null;
+  private around: Neighbours = { before: undefined, after: undefined };
+  private places: readonly HTMLButtonElement[] = [];
   private states: readonly PlaceState[] = [];
 
-  constructor(
-    private readonly region: RegionDef,
-    private readonly onPlay: (level: LevelDef) => void,
-    onWatchIntro: () => void,
-  ) {
+  constructor(private readonly actions: MenuActions) {
     const watch = getElement('watch-intro', HTMLButtonElement);
     setIcon(watch, 'film');
     setName(watch, 'Watch the intro');
     watch.addEventListener('click', (event) => {
       blurAfterMouse(watch, event);
-      onWatchIntro();
+      actions.onWatchIntro();
     });
+    this.back.addEventListener('click', () => {
+      if (this.around.before) actions.onTravel(this.around.before);
+    });
+    this.on.addEventListener('click', () => {
+      if (this.around.after) actions.onTravel(this.around.after);
+    });
+  }
+
+  /** Puts up the names of a world's levels, and signs to the worlds beside it. */
+  private goTo(region: RegionDef, around: Neighbours): void {
+    this.around = around;
+    this.back.hidden = !around.before;
+    this.back.textContent = `\u2190 ${around.before?.name}`;
+    this.on.textContent = `${around.after?.name} \u2192`;
+    if (region === this.region) return;
+    this.region = region;
     this.places = region.places.map(({ level }, i) => this.createPlace(level, i));
-    getElement('places', HTMLOListElement).append(
+    this.list.replaceChildren(
       ...this.places.map((place) => {
         const item = document.createElement('li');
         item.append(place);
@@ -39,22 +75,26 @@ export class Menu {
     );
   }
 
-  /** Opens the map. */
-  open(states: readonly PlaceState[]): void {
+  /** Opens the map of a world. */
+  open(region: RegionDef, states: readonly PlaceState[], around: Neighbours): void {
+    this.goTo(region, around);
     this.say('');
     this.show(states);
     this.root.hidden = false;
   }
 
-  /** Shows how far the player is with each level. */
+  /** Shows how far the player is with each level, and after those with the way to the next world. */
   show(states: readonly PlaceState[]): void {
     this.states = states;
     for (const [i, place] of this.places.entries()) this.showState(place, i);
+    const on = states[this.places.length] ?? 'locked';
+    this.on.hidden = !this.around.after || on === 'locked';
+    this.on.dataset.state = on;
   }
 
-  /** Makes Enter start the next level. */
+  /** Makes Enter start the next level, or go on to the next world. */
   focusNext(): void {
-    const next = this.places[this.states.indexOf('next')] ?? this.places[0];
+    const next = [...this.places, this.on][this.states.indexOf('next')] ?? this.places[0];
     next?.focus();
   }
 
@@ -62,15 +102,17 @@ export class Menu {
     this.root.hidden = true;
   }
 
-  /** Puts the names where the places are on the page. `tile` is the width of a tile in pixels. */
-  arrange(spots: readonly { clientX: number; clientY: number }[], tile: number): void {
+  /** Puts the names where the places are on the page, and the signs where the roads leave it. */
+  arrange({ places, back, on, tile }: Spots): void {
     this.root.style.setProperty('--tile', `${tile}px`);
-    for (const [i, { clientX, clientY }] of spots.entries()) {
+    for (const [i, { clientX, clientY }] of places.entries()) {
       const place = this.places[i];
       if (!place) continue;
       place.style.left = `${clientX}px`;
       place.style.top = `${clientY}px`;
     }
+    if (back) this.back.style.top = `${back.clientY}px`;
+    if (on) this.on.style.top = `${on.clientY}px`;
   }
 
   private createPlace(level: LevelDef, i: number): HTMLButtonElement {
@@ -81,7 +123,7 @@ export class Menu {
     name.textContent = level.name;
     place.append(badge, name);
     place.addEventListener('click', () => {
-      if (this.states[i] !== 'locked') this.onPlay(level);
+      if (this.states[i] !== 'locked') this.actions.onPlay(level);
       else this.say(this.whatOpens(i));
     });
     return place;
@@ -94,13 +136,13 @@ export class Menu {
     // It can still be clicked, to say how to unlock it.
     place.ariaDisabled = String(locked);
     place.tabIndex = locked ? -1 : 0;
-    place.ariaLabel = `${i + 1}. ${this.region.places[i]?.level.name}, ${words[state]}`;
+    place.ariaLabel = `${i + 1}. ${this.region?.places[i]?.level.name}, ${words[state]}`;
     if (place.firstElementChild) place.firstElementChild.textContent = locked ? LOCK : `${i + 1}`;
   }
 
   /** A locked level opens when the one before it is won. */
   private whatOpens(i: number): string {
-    return `Win ${this.region.places[i - 1]?.level.name} to unlock this level.`;
+    return `Win ${this.region?.places[i - 1]?.level.name} to unlock this level.`;
   }
 
   /** Shows a line of text at the bottom, or nothing. */

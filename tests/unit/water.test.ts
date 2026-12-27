@@ -6,7 +6,7 @@ import { Effects } from '../../src/render/effects';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { plantJungle } from '../../src/render/themes/jungle/jungleLayout';
 import { allMeadow } from '../../src/render/themes/jungle/land';
-import { createRiverStones } from '../../src/render/themes/jungle/riverStones';
+import { createRiverStones, stonyArea } from '../../src/render/themes/jungle/riverStones';
 import { bankOf, waterColor } from '../../src/render/themes/jungle/water';
 import { Wader } from '../../src/render/wade';
 import { pathTiles, tileKey } from '../../src/sim/path';
@@ -49,7 +49,7 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
   });
 
   it('has stones along it, but not on the road', () => {
-    const blocks = createRiverStones(map, bank, road).children as Mesh[];
+    const blocks = createRiverStones(stonyArea(map), bank, road).children as Mesh[];
     const corners = blocks.flatMap(({ geometry }) => {
       const position = geometry.getAttribute('position');
       return Array.from({ length: position.count }, (_, i) => [position.getX(i), position.getZ(i)]);
@@ -88,5 +88,5 @@ it('changes nothing on a map without a river', () => {
   const { map } = valleyLevel;
   const [bank, road] = [bankOf(map), dirtRoad(map)];
   expect(waterColor(GRASS, bank(3, 3), road, 3, 3)).toBe(GRASS);
-  expect(createRiverStones(map, bank, road).children).toEqual([]);
+  expect(createRiverStones(stonyArea(map), bank, road).children).toEqual([]);
 });
