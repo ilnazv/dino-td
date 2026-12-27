@@ -14,8 +14,8 @@ special move and defeat side by side, and played every voice.
 | Parasaurolophus, "Trumpeter"     | Bugle   | Stately      | War horn  |
 | Stegosaurus, "Shield wall"       | Ember   | Low amble    | Iron hide |
 
-The other looks, Ivory, Bullseye, Sailback, Herald, Shieldbearer and Crystal, wait for later themes, as those of the
-first three dinos do. The other voices are kept too, in [variants.md](../variants.md).
+Bullseye and Sailback are their looks along the Great River. The others, Ivory, Herald, Shieldbearer and Crystal, wait for
+later themes, as those of the first three dinos do. The other voices are kept too, in [variants.md](../variants.md).
 
 ## What they do
 

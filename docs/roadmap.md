@@ -172,6 +172,8 @@ and other numbers are in [game-design.md](game-design.md).
   that splash. Also only for developers
 - The meadow along the Great River: sunny grass with sand, reeds, lilies and trees that stand apart, and a theme where
   the jungle ends. Also only for developers
+- Looks along the river for the four hardest dinos of the jungle, which came along: Mossback, Bullseye, Sailback and the
+  new Lilyplate, a Stegosaurus with plates like lotus petals. Also only for developers
 
 ## Next: three new dinos
 
@@ -253,11 +255,7 @@ The sound is built.
 ## Next: the Great River
 
 The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1 to R3, the rule, the water and the meadow, are done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R4. The travellers
-
-- [ ] Triceratops, Stegosaurus, Parasaurolophus and Pachycephalosaurus have their looks of the river there, and the old ones in the jungle.
+it before R6. R1 to R4, the rule, the water, the meadow and the looks of the dinos that came along, are done. The steps after R6 get their criteria once people have played the first three levels.
 
 ### R5. A second page of the map
 
