@@ -187,11 +187,11 @@ const lastOfTheJungleLevel: LevelDef = {
   name: 'Last of the Jungle',
   theme: 'forest-edge',
   map: lastOfTheJungle,
-  startingMoney: 230,
+  startingMoney: 210,
   waveRewards: [40, 45, 50, 55, 60, 60, 60, 60, 60],
   waves: wavesOf([
     [2, 8],
-    [3, 7],
+    [4, 7],
     [5, 6.5],
     [8, 6],
     [14, 5],
@@ -205,6 +205,7 @@ const reedBankLevel: LevelDef = {
   name: 'Reed Bank',
   theme: 'river',
   map: reedBank,
+  startingMoney: 230,
   waves: wavesOf([
     [2, 8],
     [4, 7],
@@ -221,8 +222,17 @@ const firstFordLevel: LevelDef = {
   name: 'The First Ford',
   theme: 'river',
   map: firstFord,
+  startingMoney: 230,
   // A bit more, as half of the road is of less use to tar, poison and brew.
   waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
+  waves: wavesOf([
+    [2, 8],
+    [3, 7],
+    [5, 6.5],
+    [8, 6],
+    [14, 5],
+    [26, 4],
+  ]),
 };
 
 export const riverLevels: readonly LevelDef[] = [
