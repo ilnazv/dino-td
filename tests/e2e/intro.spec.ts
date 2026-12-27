@@ -30,15 +30,33 @@ async function expectMap(page: Page): Promise<void> {
   await expect(intro(page)).toBeHidden();
 }
 
+/** Lets the time run until the map is there. A slow computer may still be loading the page when it starts to run. */
+async function runToMap(page: Page): Promise<void> {
+  await expect(async () => {
+    await page.clock.runFor(500);
+    await expect(valley(page)).toBeVisible({ timeout: 100 });
+  }).toPass();
+  await expectMap(page);
+}
+
 const button = (page: Page, name: string) => intro(page).getByRole('button', { name, exact: true });
+
+/** The same for the start of the intro. */
+async function runToPlay(page: Page): Promise<void> {
+  await expect(async () => {
+    await page.clock.runFor(500);
+    await expect(button(page, 'Play')).toBeFocused({ timeout: 100 });
+  }).toPass();
+  // Until it has finished coming into view.
+  await page.clock.runFor(1500);
+}
 
 /** Opens the page as a new visitor whose computer needs this many milliseconds for each picture. */
 async function visit(page: Page, wait: number): Promise<void> {
   await pretendCard(page, 'Some graphics card');
   await setPace(page, wait);
   await page.goto('/');
-  await page.clock.runFor(1500);
-  await expect(button(page, 'Play')).toBeFocused();
+  await runToPlay(page);
 }
 
 /** The film waits for its sound for eight seconds, and then starts without it. */
@@ -51,7 +69,7 @@ test('the intro waits for Play, and leads to Valley, also when skipped', async (
   await page.clock.runFor(8000);
   await expect(intro(page).getByRole('status')).toHaveText('Dino TD');
   await page.reload();
-  await page.clock.runFor(1500);
+  await runToPlay(page);
   await expect(button(page, 'Skip')).toBeHidden();
 
   await page.keyboard.press('Enter');
@@ -65,8 +83,7 @@ test('the intro waits for Play, and leads to Valley, also when skipped', async (
   await expect(page.locator('#intro canvas')).toHaveCount(0);
 
   await page.reload();
-  await page.clock.runFor(1500);
-  await expectMap(page);
+  await runToMap(page);
 });
 
 test('the map can be opened instead of the intro, which then does not come back', async ({
@@ -76,8 +93,7 @@ test('the map can be opened instead of the intro, which then does not come back'
   await page.keyboard.press('Escape');
   await expectMap(page);
   await page.reload();
-  await page.clock.runFor(1500);
-  await expectMap(page);
+  await runToMap(page);
 });
 
 test('a computer that is too slow for the intro goes on to Valley', async ({ page }) => {
