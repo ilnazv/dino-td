@@ -1,7 +1,7 @@
 # Plan: how the levels look
 
 **Status:** agreed from pictures on 2026-12-23, and built. The code is the truth now. This stays as a record
-of what was chosen and why. Stampede, Waterhole and Narrows were added later in the same way.
+of what was chosen and why. Stampede, Waterhole, Narrows and Serpent were added later in the same way.
 
 The pictures came from throwaway code on the branch `prototype/level-look`, which shows one way to draw
 all this.
@@ -27,6 +27,7 @@ About how many of each there are per tile.
 | Stampede   | 2.2   | 3       | 0.4     | 0.3    |                   |       |        | 0.35  |           | 0.12  |
 | Waterhole  | 6     | 1.6     | 0.8     | 2      | 1.2               | 0.5   |        |       |           |       |
 | Narrows    | 2.6   | 3.4     | 0.6     | 0.6    |                   | 0.3   |        | 0.2   |           | 0.08  |
+| Serpent    | 4.5   | 1.8     | 0.4     | 1.2    | 0.8               | 0.6   | 0.6    |       |           |       |
 | Crossing   | 3     | 1.4     | 0.5     | 0.4    |                   | 0.4   | 1.7    | 0.25  | 0.22      |       |
 | Spiral     | 3     | 1.5     | 0.3     |        |                   | 0.8   | 3.5    | 0.6   | 0.45      | 0.12  |
 
@@ -55,6 +56,8 @@ Where they stand:
   (6,1) and (6,8), snapping plant (5,3), berry bush (1,0), old nest (12,0)
 - **Narrows** (11 of 58): mossy rocks (5,5), fallen log (3,2), boulders (5,3) and (7,2), termite mound (1,3), tree stump
   (3,6), snapping plant (1,6)
+- **Serpent** (22 of 117): pond (5,4), mossy rocks (10,2), standing stones (0,2), fallen log (6,0), dino skeleton (15,4), boulder
+  (4,3), giant leaf plant (7,6), termite mound (11,6), berry bush (14,0), old nest (1,7), tree stump (12,1)
 - **Crossing** (27 of 150): pond (10,6), standing stones (1,8), mossy rocks (11,0), fallen logs (5,9) and
   (10,12), dino skeleton (1,1), snapping plants (6,2) and (13,8), giant leaf plant (7,6), boulder (5,5), tree
   stump (9,9), termite mound (13,3), old nest (6,12), berry bushes (10,3) and (2,6)

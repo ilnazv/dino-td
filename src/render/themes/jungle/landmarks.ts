@@ -107,7 +107,7 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     extra: once(narrowPass),
   },
   serpent: {
-    things: [['stump', 1.2, 0.45, 0.7]],
+    things: [['stump', 1.25, 0.7, 0.6]],
     plants: [
       ['tall', -1.1, -0.95, 2, 0.5],
       ['palm', 0.25, -1.45, 1.7, 0.1],
@@ -266,31 +266,41 @@ function narrowPass(): Kit {
   return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
 }
 
-/** A serpent of old stone that winds through the ground like the level's road, with its head raised. */
+/** A serpent of old stone with painted rings. It winds through the ground like the level's road. */
 function stoneSerpent(): Kit {
+  // Built from its tail to its head along z, and turned so that one sees it from the side.
   const kit = new Kit();
   kit.bend(
     [
-      [-1.05, -0.05, 0.1],
-      [-0.75, 0.3, -0.05],
-      [-0.42, -0.05, -0.1],
-      [-0.1, 0.36, 0.05],
-      [0.22, 0, 0.15],
-      [0.5, 0.5, 0.15],
-      [0.45, 1.05, 0.2],
-      [0.62, 1.3, 0.42],
+      [0, 0.12, 1.35],
+      [0, -0.1, 1.1],
+      [0, 0.42, 0.75],
+      [0, -0.12, 0.4],
+      [0, 0.55, 0],
+      [0, -0.12, -0.4],
+      [0, 0.45, -0.68],
+      [0.05, 1.1, -0.62],
+      [0.2, 1.4, -0.72],
     ],
-    (t) => 0.07 + 0.13 * Math.min(1, t * 3),
-    // Rings of a darker stone, and moss where it is old.
-    (t, k) =>
-      Math.floor(t * 21) % 3 === 0 ? colors.darkStone : k < 0.2 ? colors.moss : colors.stone,
+    (t) => 0.05 + 0.14 * Math.min(1, t * 3),
+    (t) => [colors.stone, colors.stone, colors.teal, colors.yellow][Math.floor(t * 24) % 4] ?? 0,
     8,
   );
-  kit.ball([0.68, 1.32, 0.5], 0.25, colors.stone, [1, 0.72, 1.15]);
+  kit.ball([0.32, 1.42, -0.78], 0.27, colors.stone, [1.25, 0.7, 1]);
   for (const side of [-1, 1]) {
-    kit.ball([0.68 + side * 0.15, 1.42, 0.62], 0.065, colors.yellow);
+    kit.ball([0.42, 1.55, -0.78 + side * 0.16], 0.075, colors.yellow);
+    kit.bend(
+      [
+        [0.58, 1.36, -0.78],
+        [0.76, 1.3, -0.78 + side * 0.02],
+        [0.9, 1.22, -0.78 + side * 0.12],
+      ],
+      () => 0.025,
+      colors.red,
+      5,
+    );
   }
-  return kit;
+  return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
 }
 
 /** The village that the player protects, where the road begins. */
