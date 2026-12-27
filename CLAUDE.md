@@ -16,6 +16,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - `npm run tune`: describe the tunes in numbers, list what is likely to sound wrong and write them to `tunes/` as
   sound files; `npm run tune -- level` takes only that one, and `effects` the sound effects
 - `npm run record-games`: record the fixed test games again, only when the rules are meant to change
+- `npm run in-turn -- <script>`: run a heavy Node script of your own when no other session runs one
 - `npm run format`: fix formatting and safe lint issues
 
 ## Working in parallel
@@ -23,6 +24,14 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - Give each session its own worktree, and run `npm ci` in it:
   `git worktree add .claude/worktrees/<name> -b <branch> origin/main`
 - Give each worktree its own port for browser tests, by setting `E2E_PORT` to 4181, 4182 and so on.
+- Heavy work takes turns: only one session on the computer runs tests, browser tests or balancing at a time.
+  `npm test`, `check`, `test:e2e`, `balance` and `record-games` wait for their turn by themselves and say for whom.
+  - Run them in the background, as waiting can take longer than a command may. Do not stop them for waiting,
+    do not start a second copy, and do not go around them with `npx vitest run` or `npx playwright test`.
+  - Start your own heavy scripts, such as many simulated games, with `npm run in-turn -- <script> [arguments]`.
+  - No turn is needed for one or two quick test files (`npx vitest run tests/unit/path.test.ts`), types, lint, `dev`
+    or `tune`.
+  - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
 - Merge only when the user asks. Do not wait for the checks on GitHub: when `npm run check` and
   `npm run test:e2e` have passed locally on the pushed commit, with the latest `origin/main` merged in, run
@@ -31,6 +40,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
   tell the user and fix it.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
   your branch and run the checks again.
+
 ## Code map
 
 | Folder            | Holds                                          | May import                      |
