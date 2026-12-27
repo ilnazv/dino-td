@@ -16,6 +16,7 @@ const LILIES_PER_TILE = 12;
 const SEED = 54;
 
 const pad = lit({ parts: lily(false), colors: [], soft: true });
+const foam = lit({ parts: foamRing(), colors: [], soft: true });
 const bloom = lit({ parts: lily(true), colors: [], soft: true });
 
 /** Where stones and lilies can be seen around a level. */
@@ -29,12 +30,16 @@ export function stonyArea(map: MapDef): Area {
   };
 }
 
-/** Stones along the banks of a river and in the water on both sides of a ford, and lilies where it is open. */
+/**
+ * Stones along the banks of a river and in the water on both sides of a ford, and lilies where it is open. A `wild` one
+ * has big rocks in foam instead of lilies.
+ */
 export function createRiverStones(
   area: Area,
   bank: Bank,
   road: DirtRoad,
   meadow = noMeadow,
+  wild = false,
 ): Group {
   const stones = new Group();
   const { left, top } = area;
@@ -51,9 +56,11 @@ export function createRiverStones(
     const beside = road.edge(x, z);
     const onBank = edge > -0.14 && beside > 0.05 && noise(x * 1.4, z * 1.4, SEED) > 0.35;
     const alongFord = beside > 0.02 && beside < 0.13;
-    if (!onBank && !alongFord) continue;
-    // Few are large.
-    const size = 0.8 + 2.2 * chance(3) ** 3;
+    const inStream = wild && edge < -0.2 && beside > 0.5 && chance(6) < 0.02;
+    if (!onBank && !alongFord && !inStream) continue;
+    // Few are large, but for those in the stream.
+    const size = inStream ? 1.8 + 2 * chance(3) : 0.8 + 2.2 * chance(3) ** 3;
+    if (inStream) blocks.add(foam, { x, z, width: size, height: 1, turn: chance(4) * 6, tint: 1 });
     blocks.add(shape, {
       x,
       z,
@@ -63,7 +70,7 @@ export function createRiverStones(
       tint: new Color(colors[Math.floor(chance(5) * colors.length)]),
     });
   }
-  for (let i = 0; i < width * height * LILIES_PER_TILE; i++) {
+  for (let i = 0; i < (wild ? 0 : width * height * LILIES_PER_TILE); i++) {
     const chance = (choice: number) => rand(i, choice, SEED + 1);
     const x = left + chance(1) * width;
     const z = top + chance(2) * height;
@@ -75,6 +82,19 @@ export function createRiverStones(
     blocks.add(chance(6) < 0.35 ? bloom : pad, { x, z, width: size, height: 1, turn, tint: 1 });
   }
   return stones.add(...blocks.build());
+}
+
+/** Foam around a rock, and longer behind it, just above the water. */
+function foamRing(): Part[] {
+  return [
+    [
+      new CircleGeometry(0.09, 9)
+        .rotateX(-Math.PI / 2)
+        .scale(1, 1, 1.25)
+        .translate(0, 0.012, 0),
+      0xa6dce0,
+    ],
+  ];
 }
 
 /** Two halves of a round leaf with a notch, just above the water. */

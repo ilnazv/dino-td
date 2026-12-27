@@ -213,6 +213,14 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(heron),
   },
+  'the-rapids': {
+    things: [],
+    plants: [
+      ['palm', -1.05, -0.5, 1.6, 0.7],
+      ['reeds', 1.1, -0.35, 0.8, 0.4],
+    ],
+    extra: once(rapids),
+  },
   'driftwood-island': {
     things: [],
     plants: [
@@ -457,6 +465,33 @@ function heron(): Kit {
     .ball([0.39, 1.385, 0.065], 0.016, colors.dark)
     .ball([0.39, 1.385, -0.065], 0.016, colors.dark);
   return kit.join(bird, placed(-0.05, 0, 1, TO_FRONT));
+}
+
+/** Water that falls over rocks into a white pool. */
+function rapids(): Kit {
+  const { stone, darkStone, teal, cream } = colors;
+  const kit = new Kit()
+    .ball([0, 0, 0.5], 0.95, stone, [1.15, 0.05, 0.7])
+    .ball([0, 0.015, 0.5], 0.88, teal, [1.15, 0.05, 0.7])
+    .ball([0, 0.03, 0.22], 0.46, cream, [1.2, 0.08, 0.6]);
+  // Steps of rock, each with water on it and falling from it.
+  for (const i of [0, 1, 2]) {
+    const [y, z] = [0.3 + 0.28 * i, -0.4 * i];
+    kit.box([0.74, y, 0.42], [0, y / 2, z - 0.1], i % 2 ? stone : darkStone);
+    kit.box([0.5, 0.03, 0.44], [0, y + 0.012, z - 0.1], teal);
+    kit.box([0.5, 0.3, 0.04], [0, y - 0.13, z + 0.12], teal);
+    for (const x of [-0.16, 0.02, 0.17])
+      kit.box([0.07, 0.31, 0.02], [x, y - 0.13, z + 0.145], cream);
+    for (const side of [-1, 1])
+      kit.rock([side * 0.46, y * 0.75, z - 0.05], 0.2 + 0.03 * i, side > 0 ? stone : darkStone);
+  }
+  for (const [x, z, size] of [
+    [-0.6, 0.62, 0.16],
+    [0.5, 0.75, 0.13],
+    [0.15, 0.95, 0.1],
+  ] as const)
+    kit.rock([x, 0.05, z], size, stone);
+  return kit;
 }
 
 /** An island with pale wood washed up on its beach. */

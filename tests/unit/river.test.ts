@@ -258,6 +258,7 @@ describe('the levels of the Great River', () => {
     'heron-bend': 1,
     'high-water': 1,
     'driftwood-island': 2,
+    'the-rapids': 3,
   };
 
   it.each(riverLevels)(
