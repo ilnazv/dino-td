@@ -1,17 +1,17 @@
 # Plan: the jungle's intro
 
-**Status:** approved on 2026-12-27. The first three shots are built, and the Playground plays them. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
+**Status:** approved on 2026-12-27. All five shots are built, and the Playground plays them. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
 keep secret, is in [story.md](story.md#the-intros).
 
-A film of 23 seconds that the game draws live. It greets new visitors of the website and ends in the game's own camera, looking at Valley.
+A film of 24 seconds that the game draws live. It greets new visitors of the website and ends in the game's own camera, looking at Valley.
 
-| Seconds  | Shot                                                                     | Line                                     |
-| -------- | ------------------------------------------------------------------------ | ---------------------------------------- |
-| 0 to 6   | You ride a triceratops home, past waving people                          | We used to ride them.                    |
-| 6 to 11  | Everything stops, their eyes blink violet once, and it throws you off    | Then, one morning, they did not know us. |
-| 11 to 14 | You run through the gate and look back at the herd                       |                                          |
-| 14 to 18 | You are a raptor. For the first time, the people do not run              | So we learned to stand.                  |
-| 18 to 23 | Up and over, to where the game is played, with the first towers standing | Dino TD                                  |
+| Seconds  | Shot                                                                  | Line                                     |
+| -------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| 0 to 6   | You ride a triceratops home, past waving people                       | We used to ride them.                    |
+| 6 to 11  | Everything stops, their eyes blink violet once, and it throws you off | Then, one morning, they did not know us. |
+| 11 to 14 | You run through the gate and look back at the herd                    |                                          |
+| 14 to 18 | You are a raptor. For the first time, the people do not run           | So we learned to stand.                  |
+| 18 to 24 | Up and over, to where the game is played, while the people go home    | Dino TD                                  |
 
 The prototype is the film `jungle` on the branch `prototype/new-worlds`.
 

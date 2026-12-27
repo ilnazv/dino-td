@@ -1,5 +1,6 @@
 import { valleyLevel } from '../data/levels';
 import { FilmView } from '../render/films/filmView';
+import { Caption } from '../ui/caption';
 
 /** Longest frame to catch up on, so that a hidden page does not skip ahead. */
 const MAX_FRAME_SECONDS = 0.25;
@@ -10,7 +11,11 @@ export class FilmLoop {
   private view: FilmView | null = null;
   private nextFrame = 0;
 
-  constructor(private readonly canvas: HTMLCanvasElement) {}
+  private readonly caption = new Caption();
+
+  constructor(private readonly canvas: HTMLCanvasElement) {
+    canvas.after(this.caption.element);
+  }
 
   /** Starts this many seconds after the beginning. */
   play(from: number): void {
@@ -23,6 +28,7 @@ export class FilmLoop {
     const frame = () => {
       const now = performance.now();
       view.move(Math.min((now - last) / 1000, MAX_FRAME_SECONDS));
+      this.caption.show(view.line);
       last = now;
       this.nextFrame = requestAnimationFrame(frame);
     };
@@ -31,6 +37,7 @@ export class FilmLoop {
 
   stop(): void {
     this.canvas.hidden = true;
+    this.caption.show(null);
     cancelAnimationFrame(this.nextFrame);
   }
 }

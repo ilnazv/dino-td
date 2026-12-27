@@ -1,6 +1,7 @@
-import type { Group } from 'three';
+import { Group } from 'three';
 import { DinoModel } from '../dino';
 import { Person } from '../person';
+import { createSpear } from '../towers/hunter';
 import type { RoadPoint } from './filmSet';
 import { VioletEyes } from './violetEyes';
 
@@ -18,6 +19,9 @@ export class Cast {
     new DinoModel('parasaurolophus', 'Bugle'),
     new DinoModel('pachycephalosaurus', 'Brawler'),
   ] as const;
+  /** Those who stand in front of the gate, and a spear for each. */
+  readonly line = [1.1, 1.2, 1.15, 1.2, 1.1].map((size) => new Person(size));
+  readonly spears = this.line.map(() => new Group().add(createSpear()));
   private readonly models = [
     this.friend,
     this.child,
@@ -25,6 +29,8 @@ export class Cast {
     ...this.greeters,
     ...this.raptors,
     ...this.big,
+    ...this.line,
+    ...this.spears.map((model) => ({ model })),
   ].map(({ model }) => model);
 
   constructor(road: Group) {

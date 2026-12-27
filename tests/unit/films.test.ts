@@ -6,6 +6,7 @@ import { Cast } from '../../src/render/films/cast';
 import { Dust } from '../../src/render/films/dust';
 import { Film } from '../../src/render/films/film';
 import type { FilmSet, RoadPoint } from '../../src/render/films/filmSet';
+import { lineAt, lines } from '../../src/render/films/lines';
 import { addMeadow } from '../../src/render/films/meadow';
 import { RIDE } from '../../src/render/films/ride';
 import { Thrown } from '../../src/render/films/thrown';
@@ -51,6 +52,8 @@ describe('the intro of the jungle', () => {
   const road = new Group();
   let eye: RoadPoint = [0, 0, 0];
   let dust = 0;
+  /** How much of the way to the game's camera is flown. */
+  let flown = 0;
   const set = {
     road,
     look: (from: RoadPoint) => {
@@ -59,12 +62,17 @@ describe('the intro of the jungle', () => {
     drift: (seconds: number) => {
       dust = seconds;
     },
+    fly: (_from: RoadPoint, _to: RoadPoint, _angle: number, share: number) => {
+      flown = share;
+    },
     veil: () => {},
   } as unknown as FilmSet;
   const film = new Film(set);
   const [friend] = road.children as [Object3D];
   /** The child and the four at the gate, in the order in which the cast adds them. */
   const people = [1, 5, 6, 7, 8].map((i) => road.children[i] as Object3D);
+  const throwers = road.children.slice(-10, -5);
+  const spears = road.children.slice(-5);
   const present = () => road.children.filter(({ visible }) => visible);
   const lights = () => {
     let count = 0;
@@ -77,6 +85,8 @@ describe('the intro of the jungle', () => {
   const moments = Array.from({ length: Math.round(film.seconds * 20) }, (_, i) => i / 20);
   const THROWN = RIDE.seconds;
   const RUN = THROWN + new Thrown(set, new Cast(new Group())).seconds;
+  const STAND = RUN + 3;
+  const RISE = STAND + 4;
 
   it('rides towards the gate on the neck of the triceratops', () => {
     film.show(0);
@@ -135,15 +145,15 @@ describe('the intro of the jungle', () => {
       expect(dinos.length).toBe(10);
       return Math.min(...dinos.map(({ position }) => eye[0] - position.x));
     };
-    expect(gap(film.seconds - 0.01)).toBeLessThan(gap(RUN) - 1);
-    expect(gap(film.seconds - 0.01)).toBeGreaterThan(1);
+    expect(gap(STAND - 0.01)).toBeLessThan(gap(RUN) - 1);
+    expect(gap(STAND - 0.01)).toBeGreaterThan(1);
     // Through the gate by now.
     expect(eye[0]).toBeGreaterThan(VILLAGE.near);
   });
   it('never lets anyone walk into the camera or into someone else', () => {
-    for (const seconds of moments) {
+    for (const seconds of moments.filter((each) => each < RISE)) {
       film.show(seconds);
-      const crowd = present();
+      const crowd = present().filter((one) => !spears.includes(one));
       for (const [i, one] of crowd.entries()) {
         if (one !== friend)
           expect(one.position.distanceTo(new Vector3(...eye))).toBeGreaterThan(0.6);
@@ -153,8 +163,35 @@ describe('the intro of the jungle', () => {
     }
   });
 
+  it('lets people stand in front of the gate, and all of them throw a spear', () => {
+    film.show(STAND);
+    const line = present().filter((one) => throwers.includes(one));
+    expect(line.length).toBe(5);
+    const from = spears.map(({ position }) => position.clone());
+    film.show(RISE - 0.5);
+    for (const one of line) expect(one.position.x).toBeLessThan(VILLAGE.near);
+    spears.forEach((spear, i) => {
+      expect(spear.position.distanceTo(from[i] as Vector3)).toBeGreaterThan(0.25);
+    });
+    // One of them right at you.
+    const [x, , z] = eye;
+    const near = spears.filter(
+      ({ position }) => Math.abs(position.z - z) < 0.05 && position.x - x < 1,
+    );
+    expect(near.length).toBe(1);
+  });
+
+  it('ends with the picture of the game, with nobody left on the road', () => {
+    film.show(RISE);
+    expect(flown).toBe(0);
+    expect(present().length).toBe(5);
+    film.show(film.seconds - 1);
+    expect(flown).toBe(1);
+    expect(present()).toEqual([]);
+  });
+
   it('shows the same picture again for the same moment', () => {
-    for (const seconds of [2, THROWN + 2.3, RUN + 1]) {
+    for (const seconds of [2, THROWN + 2.3, RUN + 1, STAND + 2.2, RISE + 2]) {
       const places = () => present().map(({ position }) => position.toArray());
       film.show(seconds);
       const before = places();
@@ -162,6 +199,26 @@ describe('the intro of the jungle', () => {
       film.show(seconds);
       expect(places()).toEqual(before);
     }
+  });
+});
+
+describe('the lines of the intro', () => {
+  it('come one after the other, each long enough to read', () => {
+    const { seconds } = new Film({ road: new Group() } as unknown as FilmSet);
+    lines.forEach(({ from, to, text }, i) => {
+      expect(from).toBeGreaterThanOrEqual(lines[i - 1]?.to ?? 0);
+      expect(to).toBeLessThanOrEqual(seconds);
+      // Three words a second, as slow readers do.
+      expect(to - from).toBeGreaterThanOrEqual(text.split(' ').length / 3);
+      expect(lineAt((from + to) / 2)?.text).toBe(text);
+    });
+    expect(lineAt(0)).toBeNull();
+    expect(lineAt(8)).toBeNull();
+  });
+
+  it('keep the secret of the story', () => {
+    for (const { text } of lines)
+      expect(text).not.toMatch(/shaman|spirit|magic|violet|mask|spell/i);
   });
 });
 

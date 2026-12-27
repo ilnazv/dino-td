@@ -1,11 +1,13 @@
 import { Cast } from './cast';
 import type { FilmSet } from './filmSet';
 import { Ride } from './ride';
+import { Rise } from './rise';
 import { Run } from './run';
 import type { Shot } from './shot';
+import { Stand } from './stand';
 import { Thrown } from './thrown';
 
-/** The jungle's intro, shot by shot. So far it has three. */
+/** The jungle's intro, shot by shot. It ends with the picture that the game shows. */
 export class Film {
   readonly seconds: number;
   private readonly cast: Cast;
@@ -13,7 +15,7 @@ export class Film {
 
   constructor(private readonly set: FilmSet) {
     this.cast = new Cast(set.road);
-    this.shots = [new Ride(set, this.cast), new Thrown(set, this.cast), new Run(set, this.cast)];
+    this.shots = [Ride, Thrown, Run, Stand, Rise].map((Kind) => new Kind(set, this.cast));
     this.seconds = this.shots.reduce((sum, shot) => sum + shot.seconds, 0);
   }
 
