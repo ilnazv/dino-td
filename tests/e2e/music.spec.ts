@@ -84,7 +84,7 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
   // The keys choose an upgrade only once the panel shows the tower.
   await expect(page.locator('#tower-panel')).toBeVisible();
   await page.keyboard.press('2');
-  await expect(page.locator('#buy-upgrade')).toBeVisible();
+  await expect(page.locator('#branches [aria-pressed="true"]')).toBeVisible();
   await page.keyboard.press('2');
   await expect.poll(played).toEqual(['0.80']);
 

@@ -156,6 +156,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The intro greets new visitors once, with Skip, and Play at the end. A button on the map of levels plays it again
 - The intro has sound from the first click on: a tune for the ride, silence, drums for the run and a melody for the title
 - The browser remembers the version of the game played last, and players with won levels from an older one can start over
+- Upgrades grow out of the selected tower on the map as medallions on vines, in place of the panel at the bottom
 
 ## Next: three new dinos
 

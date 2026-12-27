@@ -381,7 +381,8 @@ function advance(playing: Game, elapsed: number): void {
     selected,
     picked,
     speed,
-    entrance: view.pageAt(level.map.path[0] ?? { x: 0, y: 0 }),
+    hovered,
+    pageAt: (spot) => view.pageAt(spot),
   });
   for (const event of events) {
     if (event.type === 'waveStarted' && event.bonus > 0) hud.waveButton.showBonus(event.bonus);

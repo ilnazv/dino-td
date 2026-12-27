@@ -67,8 +67,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   wave started after the crew was sent counts once no dino is left, also waves that overlap. A wave that was already
   running does not.
 - Pointing at a tower's button, picking it or selecting a built one shows what it is good at and its numbers.
-- A selected tower shows the tree of its upgrades in place of the tower bar. Pointing at one compares its numbers
-  and shows its range on the map. The first click holds on to it, and only the second one spends money.
+- The upgrades of a selected tower grow out of it on the map as branches, with a wooden medallion for each upgrade and
+  a sign with the tower's name and the price for selling it. They move with the map. Branches that the tower did not
+  take are gone. Meanwhile the tower bar is hidden, as the number keys choose upgrades then.
+- Pointing at an upgrade compares its numbers and shows its range on the map. The first click holds on to it, and only
+  the second one spends money. Pointing at the tower itself describes it.
 - An upgrade costs money and changes the tower's look and numbers at once. The first one picks a branch, which cannot be changed later. The branches and those still to be
   built are in [plans/tower-upgrades.md](plans/tower-upgrades.md).
 - A tower goes on reloading during an upgrade, and a shot already in the air stays as it was.
@@ -245,8 +248,8 @@ levels again:
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
 level names the branch again in the top right corner until its first wave starts.
 
-The others have no level yet and can be bought from the start. The upgrade tree shows a locked branch in grey with the
-level to win, and it can be looked at but not bought. Whoever had won levels before there were locks has the branches for
+The others have no level yet and can be bought from the start. A locked branch is grey and says which
+level to win. It can be looked at but not bought. Whoever had won levels before there were locks has the branches for
 them.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
