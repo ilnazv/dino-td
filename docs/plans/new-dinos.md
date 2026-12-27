@@ -25,12 +25,12 @@ where the Pachycephalosaurus has more armor and nothing slows its charge, and th
 | Dino               | Health | Speed | Armor | Lives lost | First seen in |
 | ------------------ | ------ | ----- | ----- | ---------- | ------------- |
 | Pachycephalosaurus | 120    | 1.6   | 2     | 1          | Horseshoe     |
-| Parasaurolophus    | 160    | 1.6   | 0     | 1          | Switchback    |
+| Parasaurolophus    | 160    | 1.6   | 0     | 1          | Serpent       |
 | Stegosaurus        | 350    | 1.1   | 0     | 2          | Narrows       |
 
 - **Headbanger:** the first hit that harms it and does not defeat it makes it charge: twice as fast for 2 seconds, once
   in its life. Tar slows a charge, and a Tar idol stops it. Poison, lava and hornets do not start one.
-- **Trumpeter:** honks every 5 seconds while it is on the map. Other dinos within 2 tiles walk 40% faster for 2 seconds.
+- **Trumpeter:** honks every 5 seconds while it is on the map. Other dinos within 3 tiles walk 80% faster for 2 seconds, and tar does not slow them.
   Several honks do not add up. It stands still while it honks, and one that is held does not honk.
 - **Shield wall:** six plates. Each blocks one whole hit, however strong, also its poison, and falls off. Poison, lava and
   hornets that reach it in other ways harm it from the start. So many quick hits or lava are good, and big boulders
