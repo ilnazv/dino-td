@@ -18,6 +18,15 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   serpent: { beginner: [0, 25], casual: [30, 50], experienced: [95, 100], expert: [95, 100] },
   crossing: { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
   spiral: { beginner: [0, 15], casual: [20, 40], experienced: [95, 100], expert: [95, 100] },
+  // A new world starts a little easier than the last one ended.
+  'last-of-the-jungle': {
+    beginner: [0, 25],
+    casual: [30, 55],
+    experienced: [95, 100],
+    expert: [95, 100],
+  },
+  'reed-bank': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100], expert: [95, 100] },
+  'first-ford': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -56,4 +65,7 @@ export const tooLittle: Readonly<Record<string, number>> = {
   serpent: 0.4,
   crossing: 0.45,
   spiral: 0.5,
+  'last-of-the-jungle': 0.4,
+  'reed-bank': 0.4,
+  'first-ford': 0.45,
 };

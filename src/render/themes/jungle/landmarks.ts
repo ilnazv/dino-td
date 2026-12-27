@@ -154,6 +154,45 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(() => new Kit().join(totem(new Kit(), 1.2, 2, TO_FRONT), placed(-0.2, -0.35))),
   },
+  'last-of-the-jungle': {
+    things: [
+      ['stump', 0.35, 0.75, 0.75],
+      ['boulder', 1.25, 0.35, 0.55],
+    ],
+    plants: [
+      // Dark jungle on the left, and a single tree in the sun on the right.
+      ['kapok', -1.3, 0.55, 1.8, 0.1, 0.8],
+      ['kapok', -1.5, -0.15, 2, 0.5, 0.75],
+      ['mushrooms', -0.75, 0.9, 0.45, 0.2],
+      ['broad', 0.95, -0.75, 1.5, 0.4, 1.08],
+      ['flowers', 1.35, -0.05, 0.4, 0.3],
+      ['fern', -0.15, 0.25, 0.45, 0.8],
+    ],
+  },
+  'reed-bank': {
+    things: [['boulder', -1.3, 0.45, 0.5]],
+    plants: [
+      ['broad', -0.95, -1.05, 1.7, 0.2],
+      ['reeds', -0.95, -0.05, 1.05, 0.1],
+      ['reeds', -0.55, -0.6, 1.2, 0.5],
+      ['reeds', 0.1, -1, 1.15, 0.9],
+      ['reeds', 0.8, -0.95, 1.05, 0.3],
+      ['reeds', 1.25, -0.4, 0.9, 0.7],
+      ['horsetail', -1.35, -0.45, 0.9, 0.4],
+    ],
+    extra: once(jetty),
+  },
+  'first-ford': {
+    things: [['log', 1.15, -0.95, 0.6]],
+    plants: [
+      ['palm', -1.05, -0.85, 1.9, 0.1],
+      ['cycad', 1.35, 0.25, 0.6, 0.5],
+      ['reeds', -0.55, -0.95, 0.9, 0.3],
+      ['reeds', 0.25, 1.35, 0.7, 0.7],
+      ['flowers', -1.3, 0.3, 0.4, 0.6],
+    ],
+    extra: once(steppingStones),
+  },
 };
 
 /** What makes a level special, about 3 tiles wide and built from what stands in the levels. */
@@ -276,6 +315,42 @@ function narrowPass(): Kit {
     kit.cone([x, y - 0.01, z], 0.15, 0.36, color, [Math.PI, 0, 0], 3);
   }
   return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
+}
+
+/** A few planks on posts that lead into a pool between the reeds. */
+function jetty(): Kit {
+  const kit = new Kit()
+    .ball([0.15, 0, -0.25], 0.95, colors.stone, [1.12, 0.05, 0.92])
+    .ball([0.15, 0.015, -0.25], 0.86, colors.teal, [1.12, 0.05, 0.92]);
+  // Built along z, and turned so that it comes towards the road.
+  const planks = new Kit();
+  for (const [z, side] of [
+    [-0.55, -1],
+    [-0.55, 1],
+    [0.45, -1],
+    [0.45, 1],
+  ] as const)
+    planks.log([side * 0.24, 0, z], [side * 0.24, 0.42, z], 0.045, colors.darkWood, {
+      cap: colors.cut,
+    });
+  for (let i = 0; i < 7; i++) {
+    const color = i % 3 === 1 ? colors.paleWood : colors.wood;
+    planks.box([0.62, 0.05, 0.14], [0, 0.22, -0.55 + i * 0.17], color, [0, (i % 2) * 0.06, 0]);
+  }
+  return kit.join(planks, placed(0.3, 0.05, 1, TO_FRONT));
+}
+
+/** Flat stones through a bend of water, wet up to their tops. */
+function steppingStones(): Kit {
+  const kit = new Kit()
+    .ball([0, 0, 0], 1.02, colors.stone, [0.72, 0.05, 1.3])
+    .ball([0, 0.015, 0], 0.93, colors.teal, [0.7, 0.05, 1.3]);
+  for (let i = 0; i < 5; i++) {
+    const x = -0.95 + i * 0.47;
+    const color = i % 2 ? colors.stone : colors.darkStone;
+    kit.rock([x, 0.05, 0.12 * (i % 2 ? 1 : -1)], 0.3, color, { flat: 0.45, seed: i + 1 });
+  }
+  return new Kit().join(kit, placed(0, 0.05, 1, -TO_FRONT));
 }
 
 /** A round gate of old stones, like the loop of the level's road, over a pool of lava. */

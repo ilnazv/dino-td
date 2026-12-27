@@ -1,7 +1,28 @@
-import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle, RegionDef } from '../sim/types';
+import type {
+  EnemyDef,
+  EnemyGroup,
+  LevelDef,
+  MapDef,
+  ObstacleDef,
+  PlacedObstacle,
+  RegionDef,
+  WaveDef,
+} from '../sim/types';
 import { pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
 import { valleyLevel } from './levels';
-import { boulder, bush, log, rocks, stump } from './obstacles';
+import {
+  boulder,
+  bush,
+  log,
+  mound,
+  nest,
+  plant,
+  rocks,
+  skeleton,
+  snapper,
+  stones,
+  stump,
+} from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 
 /**
@@ -11,99 +32,195 @@ import { placesFor, type Spot, spot } from './regions';
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
-/** The river crosses the road once, in the middle of its longest straight part. */
-const firstFord: MapDef = {
-  id: 'first-ford',
+/** The jungle ends here. The river comes into view behind the map, but the road does not reach it. */
+const lastOfTheJungle: MapDef = {
+  id: 'last-of-the-jungle',
   width: 16,
-  height: 9,
+  height: 10,
   path: [
-    { x: 0, y: 2 },
-    { x: 4, y: 2 },
-    { x: 4, y: 6 },
-    { x: 12, y: 6 },
-    { x: 12, y: 3 },
-    { x: 15, y: 3 },
+    { x: 0, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 4 },
+    { x: 7, y: 4 },
+    { x: 7, y: 8 },
+    { x: 11, y: 8 },
+    { x: 11, y: 4 },
+    { x: 15, y: 4 },
   ],
   river: {
     line: [
-      { x: 11.5, y: -31 },
-      { x: 10, y: -9 },
-      { x: 9.4, y: -1 },
-      { x: 8, y: 2.5 },
-      { x: 7.8, y: 6 },
-      { x: 6, y: 10 },
-      { x: 5, y: 18 },
-      { x: 3, y: 40 },
+      { x: 46, y: -14 },
+      { x: 25, y: -5 },
+      { x: 17, y: -0.4 },
+      { x: 13, y: 0.8 },
+      { x: 9, y: 0 },
+      { x: 6, y: -2.6 },
+      { x: 4, y: -8 },
+      { x: 3, y: -18 },
+      { x: 2, y: -34 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(boulder, 1, 5),
+    at(log, 5, 6),
+    at(rocks, 13, 6),
+    at(stump, 1, 9),
+    at(bush, 9, 6),
+    at(plant, 5, 2),
+    at(mound, 9, 2),
+    at(stones, 0, 1),
+  ],
+};
+
+/** The road follows the reeds and crosses the river only shortly before the village. */
+const reedBank: MapDef = {
+  id: 'reed-bank',
+  width: 17,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 5, y: 2 },
+    { x: 5, y: 7 },
+    { x: 9, y: 7 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 7 },
+    { x: 16, y: 7 },
+  ],
+  river: {
+    line: [
+      { x: 44, y: -4 },
+      { x: 30, y: 0 },
+      { x: 20, y: 3.6 },
+      { x: 16, y: 4.7 },
+      { x: 13, y: 5 },
+      { x: 11.4, y: 6.3 },
+      { x: 11, y: 9 },
+      { x: 11.5, y: 16 },
+      { x: 12, y: 38 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(rocks, 2, 4),
+    at(log, 6, 5),
+    at(boulder, 7, 1),
+    at(bush, 11, 1),
+    at(stump, 3, 8),
+    at(boulder, 15, 2),
+    at(snapper, 7, 9),
+    at(plant, 15, 9),
+  ],
+};
+
+/** The river crosses the road once, in the middle of its longest straight part. */
+const firstFord: MapDef = {
+  id: 'first-ford',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 4, y: 2 },
+    { x: 4, y: 7 },
+    { x: 13, y: 7 },
+    { x: 13, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  river: {
+    line: [
+      { x: 12.5, y: -31 },
+      { x: 11, y: -9 },
+      { x: 10, y: -1 },
+      { x: 8.8, y: 2.5 },
+      { x: 8.5, y: 7 },
+      { x: 7, y: 10.5 },
+      { x: 6, y: 18 },
+      { x: 4, y: 40 },
     ],
     width: 1.8,
   },
   obstacles: [
     at(rocks, 1, 4),
-    at(log, 13, 7),
+    at(log, 14, 8),
     at(boulder, 6, 1),
-    at(bush, 10, 4),
+    at(bush, 11, 4),
     at(stump, 2, 0),
-    at(boulder, 14, 1),
+    at(boulder, 15, 0),
+    at(skeleton, 15, 4),
+    at(nest, 2, 8),
+    at(plant, 6, 5),
   ],
 };
 
-/** The dinos that came here from the jungle, to look at. The other waves and the money are still those of Valley. */
-const travellers: LevelDef['waves'][number] = [
-  triceratops,
-  stegosaurus,
-  parasaurolophus,
-  pachycephalosaurus,
-].map((enemy, i) => ({ enemy, count: 2, start: 2 * i, interval: 9 }));
-const waves = [travellers, ...valleyLevel.waves];
+const group =
+  (enemy: EnemyDef) =>
+  (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
+/** The four hardest dinos of the jungle came along. */
+const [tanks, shields, trumpeters, brawlers] = [
+  group(triceratops),
+  group(stegosaurus),
+  group(parasaurolophus),
+  group(pachycephalosaurus),
+];
+
+/** No compys or raptors come here, so each wave has few dinos, and each of them needs its own answer. */
+const calmStart: readonly WaveDef[] = [
+  [trumpeters(2, 0, 3)],
+  [trumpeters(3, 0, 2)],
+  [shields(1), trumpeters(2, 3)],
+  [tanks(1), trumpeters(3, 3)],
+];
+/** Dinos of all four kinds, one after the other in turns, for `seconds`. The closer, the harder. */
+const mixed = (rounds: number, gap: number): WaveDef => [
+  tanks(rounds, 0, gap),
+  trumpeters(rounds, gap * 0.25, gap),
+  shields(rounds, gap * 0.5, gap),
+  brawlers(rounds, gap * 0.75, gap),
+];
+const wavesOf = (
+  rounds: readonly (readonly [rounds: number, gap: number])[],
+): LevelDef['waves'] => [...calmStart, ...rounds.map(([count, gap]) => mixed(count, gap))];
+
+const lastOfTheJungleLevel: LevelDef = {
+  ...valleyLevel,
+  id: 'last-of-the-jungle',
+  name: 'Last of the Jungle',
+  theme: 'forest-edge',
+  map: lastOfTheJungle,
+  startingMoney: 230,
+  waveRewards: [40, 45, 50, 55, 60, 60, 60, 60, 60],
+  waves: wavesOf([
+    [2, 8],
+    [3, 7],
+    [5, 6.5],
+    [8, 6],
+    [14, 5],
+    [26, 4],
+  ]),
+};
+
+const reedBankLevel: LevelDef = {
+  ...lastOfTheJungleLevel,
+  id: 'reed-bank',
+  name: 'Reed Bank',
+  theme: 'river',
+  map: reedBank,
+};
 
 const firstFordLevel: LevelDef = {
-  ...valleyLevel,
-  waves,
+  ...lastOfTheJungleLevel,
   id: 'first-ford',
   name: 'The First Ford',
   theme: 'river',
   map: firstFord,
 };
 
-/** The jungle ends here. The river comes into view behind the map, but the road does not reach it. */
-const lastOfTheJungle: MapDef = {
-  id: 'last-of-the-jungle',
-  width: 15,
-  height: 9,
-  path: [
-    { x: 0, y: 6 },
-    { x: 5, y: 6 },
-    { x: 5, y: 3 },
-    { x: 10, y: 3 },
-    { x: 10, y: 6 },
-    { x: 14, y: 6 },
-  ],
-  river: {
-    line: [
-      { x: 44, y: -15 },
-      { x: 24, y: -6 },
-      { x: 16, y: -1.6 },
-      { x: 12, y: -0.4 },
-      { x: 8.5, y: -1.8 },
-      { x: 5, y: -8 },
-      { x: 3, y: -18 },
-      { x: 2, y: -34 },
-    ],
-    width: 1.8,
-  },
-  obstacles: [at(boulder, 2, 3), at(log, 7, 5), at(rocks, 12, 3), at(stump, 1, 8), at(bush, 13, 8)],
-};
-
-const lastOfTheJungleLevel: LevelDef = {
-  ...valleyLevel,
-  waves,
-  id: 'last-of-the-jungle',
-  name: 'Last of the Jungle',
-  map: lastOfTheJungle,
-  theme: 'forest-edge',
-};
-
-export const riverLevels: readonly LevelDef[] = [lastOfTheJungleLevel, firstFordLevel];
+export const riverLevels: readonly LevelDef[] = [
+  lastOfTheJungleLevel,
+  reedBankLevel,
+  firstFordLevel,
+];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */
 export const riverSpots: readonly Spot[] = [
