@@ -76,8 +76,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
 - After the first wave, each next one starts by itself 10 seconds after the map is clear, or earlier when the player wants
-- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running. The bonus
-  falls from 10 to 1 money as its ring runs out, and pointing at it shows how many dinos of each kind come
+- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running or during the break. Its
+  ring runs out through the wave and the break, the bonus falls from 10 to 1 money, and pointing at it shows how many dinos of each kind come
 - Pausing stops the game completely and opens a menu, and restarting or leaving a level asks first
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
@@ -425,6 +425,9 @@ Split these into pull requests with acceptance criteria before starting them.
   - Snapping plant: bites dinos that pass while it stands next to the road
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
+- Change how dinos appear on the map, so that the ring of the next wave no longer jumps when a wave is cleared. Today all
+  dinos of a wave come soon after its start, and the ring counts on the last one walking the whole road. When towers
+  defeat it sooner, the break begins at once and the ring skips the rest
 - Perks
 - Four more worlds after the Great River, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)

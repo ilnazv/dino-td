@@ -485,10 +485,14 @@ async function startFrozenGame(page: Page): Promise<void> {
 
 /** Runs time forward until no dino of a wave is left. Returns how many seconds that took. */
 async function passUntilBreak(page: Page): Promise<number> {
+  const money = async () => Number(await page.locator('#money').textContent());
+  let before = await money();
   for (let seconds = 0.5; seconds < 40; seconds += 0.5) {
     await page.clock.runFor(500);
-    // The button for the next wave is gone during the break.
-    if (await page.locator('#start-wave').isHidden()) return seconds;
+    // Getting through a wave pays at least 50, and a dino much less.
+    const now = await money();
+    if (now >= before + 40) return seconds;
+    before = now;
   }
   throw new Error('The wave does not end');
 }
@@ -554,16 +558,24 @@ test('the next wave starts by itself, or earlier for a bonus that gets less', as
   await expect(money).toHaveText(String(240 + second));
   await expect(page.locator('#start-bonus')).toHaveText(`+${second}`);
 
-  // Both waves pay once the map is clear: 50 and 55. Then there is no button, and Enter does nothing.
+  // Both waves pay once the map is clear: 50 and 55. Then the next one comes by itself.
   await passUntilBreak(page);
   await expect(money).toHaveText(String(240 + second + 105));
-  await page.keyboard.press('Enter');
-  await page.clock.runFor(400);
+  await page.clock.runFor(5_000);
   await expect(wave).toHaveText('2 / 10');
-  await page.clock.runFor(10_000);
+  await expect(start).toBeEnabled();
+  expect(await bonus()).toBe(1);
+  await page.clock.runFor(5_500);
   await expect(wave).toHaveText('3 / 10');
   await expect(money).toHaveText(String(240 + second + 105));
-  await expect(start).toBeVisible();
+
+  // Or earlier, when the player does not want to wait for the end of the break.
+  await passUntilBreak(page);
+  const paid = Number(await money.textContent());
+  await start.click();
+  await page.clock.runFor(400);
+  await expect(wave).toHaveText('4 / 10');
+  await expect(money).toHaveText(String(paid + 1));
 });
 
 test('a paused game shows a menu, and nothing else reacts', async ({ page }) => {
