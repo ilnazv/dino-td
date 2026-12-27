@@ -214,8 +214,8 @@ function shoot(
 /**
  * The living enemy on the map and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
- * further back, out of the splash of the one before, unless there is none. A tower with poison prefers enemies that
- * are not poisoned yet.
+ * further back, unless there is none. A tower with poison prefers enemies that
+ * are not poisoned yet. One that aims at crowds is described at `findCrowd`.
  */
 export function findTarget<E extends EnemyView>(
   world: WorldView & { readonly enemies: readonly E[] },
@@ -242,14 +242,46 @@ export function findTarget<E extends EnemyView>(
     const fresh = furthestBefore(Number.POSITIVE_INFINITY, ({ poison }) => !poison);
     if (fresh) return fresh;
   }
+  if (attack.kind === 'lobbed' && attack.atCrowds) {
+    return findCrowd(world, tower, reach, attack.splashRadius);
+  }
   let target = furthestBefore(Number.POSITIVE_INFINITY);
-  const apart = attack.kind === 'lobbed' ? attack.splashRadius : 0;
   for (let i = 0; i < tower.thrower && target; i++) {
-    const next = furthestBefore(target.distance - apart);
+    const next = furthestBefore(target.distance);
     if (!next) break;
     target = next;
   }
   return target;
+}
+
+/**
+ * The enemy within `reach` that has the most others within `splash` of it, and of those equal the one furthest along. Each
+ * thrower after the first aims at the best one out of the splash of those before, unless there is none.
+ */
+function findCrowd<E extends EnemyView>(
+  world: WorldView & { readonly enemies: readonly E[] },
+  { tile, thrower }: TowerView,
+  reach: number,
+  splash: number,
+): E | null {
+  const enemies: readonly E[] = world.enemies;
+  const walking = enemies
+    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
+    .map((enemy) => ({ enemy, at: pointAt(world.level.map.path, enemy.distance) }));
+  const near = (one: Vec2, other: Vec2, most: number) =>
+    lengthOf(one.x - other.x, one.y - other.y) <= most;
+  let left = walking
+    .filter(({ at }) => near(at, tile, reach))
+    .map((one) => ({ ...one, hit: walking.filter(({ at }) => near(at, one.at, splash)).length }))
+    .sort((one, other) => other.hit - one.hit || other.enemy.distance - one.enemy.distance);
+  let best = left[0];
+  for (let i = 0; i < thrower && best; i++) {
+    const { at } = best;
+    left = left.filter((one) => !near(one.at, at, splash));
+    if (!left[0]) break;
+    best = left[0];
+  }
+  return best?.enemy ?? null;
 }
 
 /** Whether direct shots already in the air will defeat an enemy. Lobbed ones may miss, so they do not count. */

@@ -104,6 +104,11 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - Check how many dinos are on the map at once before tuning a wave to the end. Streams that work with 97 have to be made again.
 - When one branch leads on a level with every mix of dinos, teach it on a later level, so that it is still locked there.
 - The shape of the road can favor a branch: short ranges need a place from which they reach the road several times.
+- Towers aim at the first dino. One slow triceratops in front of a wave draws all their shots while fast ones run past: on
+  Switchback it took beginners from 46% to 9%. Keep them out of the middle waves of early levels.
+- To keep spear throwers from winning alone, try less money and denser swarms before triceratops, which hurt casual
+  players more. Each one that gets through costs 3 lives, so seven are a lost game.
+- For a crowd within the limit, send one big swarm after the other, each when the last one is nearly through.
 - The length of the road decides more than the waves. On 41 tiles nothing was a problem, on 26 the same dinos were.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.

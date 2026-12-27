@@ -130,14 +130,15 @@ const bigBoulder = {
 const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
-  description: 'Two arms throw nets at two places, one at the front and one further back.',
-  cost: 110,
+  description: 'Two arms rain small stones on the two biggest crowds.',
+  cost: 90,
   range: 3.5,
   attack: {
     kind: 'lobbed',
-    damage: 14,
-    shotsPerSecond: 1.1,
+    damage: 10,
+    shotsPerSecond: 2.75,
     splashRadius: 2.2,
+    atCrowds: true,
     flightTime: 0.5,
     throwers: 2,
   },
@@ -147,11 +148,21 @@ const stoneNet = {
   id: 'stoneNet',
   name: 'Net of stones',
   description:
-    'Small stones rain over a wide area. Enough for swarms, but armor stops most of them.',
-  cost: 60,
+    'Small stones rain on the biggest crowd in range. Enough for light dinos, but armor stops them.',
+  cost: 50,
   range: 3.5,
-  branch: { name: 'Stone rain', goodAgainst: ['compy'] },
-  attack: { kind: 'lobbed', damage: 12, shotsPerSecond: 1.1, splashRadius: 2, flightTime: 0.5 },
+  branch: {
+    name: 'Stone rain',
+    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus'],
+  },
+  attack: {
+    kind: 'lobbed',
+    damage: 10,
+    shotsPerSecond: 2.75,
+    splashRadius: 2,
+    atCrowds: true,
+    flightTime: 0.5,
+  },
   upgrades: [rockslide],
 } as const satisfies TowerDef;
 
@@ -204,7 +215,7 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 70,
+  cost: 65,
   range: 2.4,
   attack: {
     kind: 'slow',
@@ -220,7 +231,7 @@ const tarPool = {
   name: 'Tar pool',
   description:
     'Deep puddles in which nobody can run, except a dino that charges. Slow ones do not mind.',
-  cost: 50,
+  cost: 45,
   range: 2.2,
   branch: { name: 'Deep tar', goodAgainst: ['compy', 'raptor'] },
   attack: { kind: 'slow', slowPercent: 40, fastest: 0.9, lingers: 1 },

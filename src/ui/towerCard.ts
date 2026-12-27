@@ -72,6 +72,7 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     const { swarm } = attack;
     facts.push(
       { name: 'Hits within', value: attack.splashRadius, unit: 'tiles' },
+      { name: 'Aims at crowds', value: attack.atCrowds ? 1 : 0, unit: 'yes or no', usual: 0 },
       { name: 'Throws back', value: attack.throwsBack ?? 0, unit: 'tiles', usual: 0 },
       { name: 'Sting damage per second', value: swarm?.harmPerSecond ?? 0, usual: 0 },
       { name: 'Hornets stay', value: swarm?.seconds ?? 0, unit: 'seconds', usual: 0 },

@@ -40,7 +40,7 @@ const jobs: readonly {
     others: ['raptor', 'triceratops'],
   },
   { first: bigBoulder, plan: catapultPlan, job: 'herd', others: ['raptor', 'stegosaurus'] },
-  { first: stoneNet, plan: catapultPlan, job: 'compy', others: ['herd', 'broodMother'] },
+  { first: stoneNet, plan: catapultPlan, job: 'compy', others: ['herd', 'pachycephalosaurus'] },
   {
     first: hornetNest,
     plan: catapultPlan,
