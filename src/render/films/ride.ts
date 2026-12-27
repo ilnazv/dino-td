@@ -35,6 +35,15 @@ export class Ride implements Shot {
   ) {}
 
   show(seconds: number): void {
+    this.pose(seconds, seconds);
+  }
+
+  /** Before the film starts: nobody walks yet, but people wave. `clock` is how long that has been so. */
+  wait(clock: number): void {
+    this.pose(0, clock);
+  }
+
+  private pose(seconds: number, clock: number): void {
     const { set, cast } = this;
     const walked = seconds * PACE;
     const along = START + walked;
@@ -44,18 +53,18 @@ export class Ride implements Shot {
       place(compy, compyAt(i, seconds));
       compy.walk(seconds * (compys[i]?.pace ?? 0));
     });
-    const flap = Math.sin(seconds * 8) * 0.4;
+    const flap = Math.sin(clock * 8) * 0.4;
     // Runs ahead, and looks back at the rider.
-    place(cast.child, [along + CHILD_AHEAD, hop(seconds, 0.06), 0], Math.PI - 0.1);
+    place(cast.child, [along + CHILD_AHEAD, hop(clock, 0.06), 0], Math.PI - 0.1);
     cast.child.wave(1.2 + flap, 1.2 - flap);
     cast.greeters.forEach((person, i) => {
       const { along: x, aside, turn } = greeters[i] ?? greeters[0];
-      place(person, [x, hop(seconds + i, 0.02), aside], turn);
-      person.wave(1.2 + Math.sin(seconds * 7 + i) * 0.5, i % 2 ? 1.1 : -0.8);
+      place(person, [x, hop(clock + i, 0.02), aside], turn);
+      person.wave(1.2 + Math.sin(clock * 7 + i) * 0.5, i % 2 ? 1.1 : -0.8);
     });
     const { eye, to, roll } = seat(along, walked);
     set.look(eye, to, SEAT_ANGLE, roll);
-    set.drift(seconds);
+    set.drift(clock);
   }
 }
 

@@ -27,7 +27,6 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await expect(page.locator('#money')).toHaveText('240');
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#money')).toHaveText('215');
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Spear thrower');
 

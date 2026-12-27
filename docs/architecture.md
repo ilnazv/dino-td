@@ -386,11 +386,12 @@ have it, and up to 0.6 in corners. Use `Herd.positionOf` for what should follow 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants off
 it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
-hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
-with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first.
+hands its model to the theme's `RoadEnd`, here the `Village`, which picks the one thing it attacks and sends it there
+with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. A `Raid` takes one `Visit` at most, which keeps the rule that a
+dino attacks a single thing.
 `huts.ts` and `villageThings.ts` build them, whole and broken. Each thing is a mesh of its own, made with the
-towers' `Kit`, so only what breaks is built again. The number of things that can break and the lives lost decide
-how much each dino attacks, so any number of lives works.
+towers' `Kit`, so only what breaks is built again. How many lives a dino costs decides how far
+it breaks its thing.
 
 The view tells the `RoadEnd` how far the closest dino is from the end of the path, which alarms the villagers of
 `villagers.ts`. Each has a way of points from home past its hiding place into the jungle, and moves back and
@@ -420,8 +421,8 @@ game leaves it out. It takes only the interface from `src/render/`.
   level starts, so the game's height of the view, `viewHeight`, is shared.
 - The lines are in `lines.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
-- `main.ts` plays it before the map on a first visit, which `Progress.takeIntro` remembers, and `src/ui/introScreen.ts` holds its buttons.
-  `Pace` ends it on a computer that is too slow. After Play, the last picture stays on top until the level behind it is drawn.
+- `main.ts` offers it before the map on a first visit, which `Progress.shouldGreet` decides, and `src/ui/introScreen.ts` holds its buttons.
+  `Pace` ends it on a computer that is too slow. At the end, the last picture stays on top until the level behind it is drawn.
 - `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.
 
@@ -576,9 +577,17 @@ the loudest music, is louder than the calm music, or plays more than 10 sounds a
 
 ### The intro's sound
 
-`src/audio/introScore.ts` works out all that is heard in the jungle's intro as one piece, music and effects apart, so that each has the
-player's volume. Its `moments` repeat times of the film, and `tests/unit/introScore.test.ts` fails when they no longer fit. `IntroPlayer`
-starts the piece at the second where the film is, whenever sound is allowed, and again when the two drift apart.
+The intro sounds like a film trailer, for which the instruments of the game are too small. `src/audio/film/` has what it takes, all of it
+calculated in stereo:
+
+- `studio.ts`: filters, and a `Desk` on which each sound gets its time, side and share of the echo of one concert hall. A limiter keeps
+  the sum from being distorted.
+- `orchestra.ts`: strings, choir, low brass, groups of drums, deep impacts and swells that lead to a moment.
+- `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
+
+`introScore.ts` puts them together, music and effects apart, so that each has the player's volume. Its `moments` repeat times of the film, and
+`tests/unit/introScore.test.ts` fails when they no longer fit. Two workers calculate it while the first picture waits for Play. `IntroPlayer`
+starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes it as a sound file.
 
 ## Recorded games
 
@@ -603,6 +612,16 @@ The runs of several commits overlap, so a commit is not published once a newer o
 
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.
+
+## Taking turns
+
+Several sessions work on one computer, each in its own worktree. Tests with time limits fail when others keep the
+processor busy, so `scripts/turns/run.js` lets one heavy command run at a time. The npm scripts for tests, browser
+tests and balancing go through it, and `npm run in-turn -- <script>` does the same for any other Node script.
+
+Whoever listens on port 47810 has the turn. The system frees the port when the program ends, also after a crash, so
+nothing has to be cleaned up. Files in the temporary folder say who came first and what each one runs. A
+command started by one that has the turn runs at once, and so does everything on GitHub.
 
 ## What belongs outside the simulation
 

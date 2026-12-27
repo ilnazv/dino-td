@@ -23,7 +23,6 @@ async function startRich(page: Page, money = 600): Promise<void> {
 async function buildAndSelect(page: Page, key: string, position = GRASS): Promise<void> {
   await page.keyboard.press(key);
   await page.locator('#game').click({ position });
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position });
   await expect(page.locator('#tower-panel')).toBeVisible();
 }
@@ -173,7 +172,6 @@ test('the upgrades stay where they are while they are compared', async ({ page }
     await page.locator('#game').click({ position });
     await expect(money).toHaveText('560', { timeout: 200 });
   }).toPass();
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position });
   await expect(page.locator('#tower-panel')).toBeVisible();
 

@@ -17,6 +17,11 @@ async function setPace(page: Page, wait: number): Promise<void> {
   await page.addInitScript((ms) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), ms);
+    // The sound is worked out in real time, which this clock cannot hurry. So here it is never ready.
+    window.Worker = class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    } as unknown as typeof Worker;
   }, wait);
 }
 
@@ -25,16 +30,38 @@ async function expectMap(page: Page): Promise<void> {
   await expect(intro(page)).toBeHidden();
 }
 
-test('the intro greets a new visitor once, and Skip ends it', async ({ page }) => {
+const button = (page: Page, name: string) => intro(page).getByRole('button', { name, exact: true });
+
+/** Opens the page as a new visitor whose computer needs this many milliseconds for each picture. */
+async function visit(page: Page, wait: number): Promise<void> {
   await pretendCard(page, 'Some graphics card');
-  await setPace(page, 50);
+  await setPace(page, wait);
   await page.goto('/');
   await page.clock.runFor(1500);
-  await expect(intro(page)).toBeVisible();
+  await expect(button(page, 'Play')).toBeFocused();
+}
+
+/** The film waits for its sound for eight seconds, and then starts without it. */
+const startFilm = (page: Page) => page.clock.runFor(9000);
+
+test('the intro waits for Play, and leads to Valley, also when skipped', async ({ page }) => {
+  await visit(page, 50);
   await expect(page.locator('#menu')).toBeHidden();
-  await intro(page).getByRole('button', { name: 'Skip' }).click();
-  await expectMap(page);
-  // Its canvas is gone, so that the map and the game have the graphics card for themselves.
+  // It waits as long as it takes, on a reload too.
+  await page.clock.runFor(8000);
+  await expect(intro(page).getByRole('status')).toHaveText('Dino TD');
+  await page.reload();
+  await page.clock.runFor(1500);
+  await expect(button(page, 'Skip')).toBeHidden();
+
+  await page.keyboard.press('Enter');
+  await startFilm(page);
+  await expect(intro(page).getByRole('status')).toHaveText('We used to ride them.');
+  await button(page, 'Skip').click();
+  await page.clock.runFor(3000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+  // Its canvas is gone, so that the game has the graphics card for itself.
   await expect(page.locator('#intro canvas')).toHaveCount(0);
 
   await page.reload();
@@ -42,18 +69,42 @@ test('the intro greets a new visitor once, and Skip ends it', async ({ page }) =
   await expectMap(page);
 });
 
-test('a computer that is too slow for the intro goes on to the map', async ({ page }) => {
-  await pretendCard(page, 'Some graphics card');
-  await setPace(page, 200);
-  await page.goto('/');
-  await expect(async () => {
-    await page.clock.runFor(1000);
-    await expect(valley(page)).toBeVisible({ timeout: 100 });
-  }).toPass();
+test('the map can be opened instead of the intro, which then does not come back', async ({
+  page,
+}) => {
+  await visit(page, 50);
+  await page.keyboard.press('Escape');
+  await expectMap(page);
+  await page.reload();
+  await page.clock.runFor(1500);
   await expectMap(page);
 });
 
-test('the intro does not start by itself for some players', async ({ page, browser }) => {
+test('a computer that is too slow for the intro goes on to Valley', async ({ page }) => {
+  await visit(page, 200);
+  await button(page, 'Play').click();
+  await expect(async () => {
+    await page.clock.runFor(1000);
+    await expect(page.locator('#hud')).toBeVisible({ timeout: 100 });
+  }).toPass();
+  await page.clock.runFor(2000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+});
+
+test('at its end the intro becomes the first level', async ({ page }) => {
+  // It draws the whole film, with as few pictures as a computer may that is not too slow for it.
+  test.slow();
+  await visit(page, 70);
+  await button(page, 'Play').click();
+  for (let i = 0; i < 12; i++) await page.clock.runFor(3000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+  await expect(page.locator('#menu')).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+});
+
+test('some players come to the map without the intro', async ({ page, browser }) => {
   // One without a graphics card.
   await pretendCard(page, 'Google SwiftShader');
   await page.goto('/');
@@ -77,7 +128,7 @@ test('the intro does not start by itself for some players', async ({ page, brows
   }
 });
 
-test('the map plays the intro again, up to a Play button that starts Valley', async ({ page }) => {
+test('the map plays the intro again, up to its end, and gets the player back', async ({ page }) => {
   await pretendCard(page, 'Google SwiftShader');
   await setPace(page, 250);
   await page.goto('/');
@@ -85,47 +136,42 @@ test('the map plays the intro again, up to a Play button that starts Valley', as
   const watch = page.getByRole('button', { name: 'Watch the intro' });
   await watch.click();
   await page.clock.runFor(2000);
-  await expect(intro(page)).toBeVisible();
+  await expect(button(page, 'Skip')).toBeVisible();
   await page.keyboard.press('Escape');
   await expectMap(page);
 
   await watch.click();
-  // However slow it is, it goes on to its end for a player who asked for it.
-  for (let i = 0; i < 14; i++) await page.clock.runFor(2000);
-  await expect(intro(page).getByRole('button', { name: 'Skip' })).toBeHidden();
-  await expect(intro(page).getByRole('button', { name: 'Level map' })).toBeVisible();
-  await expect(intro(page).getByRole('button', { name: 'Play' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await page.clock.runFor(3000);
-  await waitForGame(page);
-  await expect(intro(page)).toBeHidden();
-  await expect(page.locator('#menu')).toBeHidden();
-  // The key that pressed Play started no wave.
-  await expect(page.locator('#wave')).toHaveText('0 / 10');
+  // However slow it is, it goes on for a player who asked for it.
+  for (let i = 0; i < 13; i++) await page.clock.runFor(2000);
+  await expect(intro(page)).toBeVisible();
+  for (let i = 0; i < 6; i++) await page.clock.runFor(2000);
+  await expectMap(page);
 });
 
-test('the first click turns the sound on in the middle of the intro, at the right place', async ({
-  page,
-}) => {
+test('the intro is heard from its start, with the volumes of the player', async ({ page }) => {
+  // Working out the sound can take long where many tests run at once. The film gives up later here, but still has to wait.
+  test.slow();
+  await page.addInitScript(() => {
+    const wait = window.setTimeout;
+    window.setTimeout = ((callback: () => void, ms?: number) =>
+      wait(callback, ms === 8000 ? 100_000 : ms)) as typeof window.setTimeout;
+  });
   await pretendCard(page, 'Google SwiftShader');
   await listen(page);
   await page.goto('/');
-  // Opens it without a click, as on a first visit, so that no sound is allowed yet.
-  await page.locator('#watch-intro').evaluate((button: HTMLElement) => button.click());
-  await expect(intro(page)).toBeVisible();
-  await expect(intro(page).getByRole('status')).toHaveText('We used to ride them.');
-  expect(await page.evaluate(() => window.heard.length)).toBe(0);
-
-  await page.mouse.click(200, 150);
-  await expect(intro(page)).toBeVisible();
-  // The music and the effects, from where the film is.
-  const played = () => page.evaluate(() => window.layers.map(({ offset }) => offset));
-  await expect.poll(played).not.toEqual([]);
-  const [music = 0, effects] = await played();
-  expect(music).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Watch the intro' }).click();
+  // The music and the effects start together.
+  const played = () =>
+    page.evaluate(() => window.layers.filter(({ loop }) => !loop).map(({ offset }) => offset));
+  await expect
+    .poll(async () => (await played()).length, { timeout: 100_000 })
+    .toBeGreaterThanOrEqual(2);
+  const [music = 9, effects] = await played();
+  expect(music).toBeLessThan(1);
   expect(effects).toBe(music);
+  await expectSound(page);
 
-  await intro(page).getByRole('button', { name: 'Sound', exact: true }).click();
+  await button(page, 'Sound').click();
   await page.getByRole('button', { name: 'Mute' }).click();
   await expectSilence(page);
   await page.getByRole('button', { name: 'Sound on' }).click();
