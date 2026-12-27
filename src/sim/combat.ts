@@ -1,5 +1,7 @@
+import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { lengthOf, pointAt } from './path';
+import { inRiver } from './river';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
@@ -275,7 +277,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
   return harm * (1 + (brew?.harmPercent ?? 0) / 100);
 }
 
-/** Weakens every enemy in range of a tower with brew, for this step. */
+/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
 export function brewEnemies(world: World): void {
   const brewing = world.towers.flatMap(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def });
@@ -285,6 +287,7 @@ export function brewEnemies(world: World): void {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    if (inRiver(world.level.map, { x, y })) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
@@ -340,11 +343,15 @@ function givePoison(enemy: Enemy, poison: Poison, tower: Source): void {
   enemy.poison = { poison, tower, stepsLeft: toSteps(poison.seconds) };
 }
 
-/** Lets poison harm every enemy that has some. */
+/** Lets poison harm every enemy that has some, unless water washes it off. */
 export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
+    if (inRiver(world.level.map, pointAt(world.level.map.path, enemy.distance))) {
+      enemy.poison = null;
+      continue;
+    }
     active.stepsLeft--;
     suffer(world, enemy, active.poison.harmPerSecond, active.tower, events);
     if (enemy.health > 0 && active.stepsLeft === 0) enemy.poison = null;
@@ -365,16 +372,32 @@ function suffer(
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
 }
 
-/** Lets lava harm every enemy and all eggs in its range. */
+/** All dinos on the map, and where they are. */
+const presentOn = (world: World) =>
+  world.enemies
+    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
+    .map((enemy) => ({ enemy, place: pointAt(world.level.map.path, enemy.distance) }));
+
+/** Lets lava harm every enemy and all eggs in its range. All of them feed the fire, also the young in the eggs. */
 export function burnEnemies(world: World, events: GameEvent[]): void {
-  const burning = world.towers.flatMap((tower) => {
+  const lava = world.towers.flatMap((tower) => {
     const { attack, range } = towerStats(world, tower);
-    return attack.kind === 'slow' && attack.burns ? [{ tower, range, harm: attack.burns }] : [];
+    return attack.kind === 'slow' && attack.burns
+      ? [{ tower, range, burns: attack.burns, burnsMore: attack.burnsMore ?? 0 }]
+      : [];
   });
-  for (const enemy of world.enemies) {
-    enemy.burning = 0;
-    if (burning.length === 0 || enemy.health <= 0 || !isOnMap(enemy)) continue;
-    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  const present = lava.length > 0 ? presentOn(world) : [];
+  const piles = lava.length > 0 ? pilesOf(world) : [];
+  const burning = lava.map(({ tower, range, burns, burnsMore }) => {
+    const isIn = ({ place }: { place: Vec2 }) =>
+      lengthOf(place.x - tower.tile.x, place.y - tower.tile.y) <= range;
+    const unhatched = piles.filter(isIn).map(({ pile }) => broodOf(world, pile).length);
+    const inside = present.filter(isIn).length + unhatched.reduce((sum, young) => sum + young, 0);
+    return { tower, range, harm: burns + burnsMore * Math.max(0, inside - 1) };
+  });
+  for (const enemy of world.enemies) enemy.burning = 0;
+  for (const { enemy, place } of present) {
+    const { x, y } = place;
     let source: Source | null = null;
     for (const { tower, range, harm } of burning) {
       if (harm <= enemy.burning) continue;
@@ -385,7 +408,7 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
     if (source) suffer(world, enemy, enemy.burning, source, events);
   }
   if (burning.length === 0) return;
-  for (const { pile, place } of pilesOf(world)) {
+  for (const { pile, place } of piles) {
     const near = burning.filter(
       ({ tower, range }) => lengthOf(place.x - tower.tile.x, place.y - tower.tile.y) <= range,
     );
@@ -399,10 +422,7 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
 /** Lets swarms fly on, and sting everyone and all eggs near them. */
 export function moveSwarms(world: World, events: GameEvent[]): void {
   if (world.swarms.length === 0) return;
-  const { path } = world.level.map;
-  const present = world.enemies
-    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
-    .map((enemy) => ({ enemy, place: pointAt(path, enemy.distance) }));
+  const present = presentOn(world);
   for (const active of world.swarms) {
     active.stepsLeft--;
     if (active.swarm.chases) chase(active, present, active.swarm.chases * STEP_SECONDS);

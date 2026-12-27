@@ -20,7 +20,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
     const slowed = slowsAlong(placed, dino.speed);
-    let harm = group.count * burnsAlong(placed, slowed, dino.speed);
+    let harm = group.count * burnsAlong(placed, slowed, dino.speed, wave);
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
     for (const [index, { stats, covered }] of placed.entries()) {
@@ -151,10 +151,20 @@ function burnsAlong(
   placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
   slowed: readonly number[],
   speed: number,
+  wave: WaveDef,
 ): number {
-  const burning = placed.flatMap(({ stats: { attack }, covered }) =>
-    attack.kind === 'slow' && attack.burns ? [{ burns: attack.burns, covered }] : [],
-  );
+  const burning = placed.flatMap(({ stats: { attack }, covered }) => {
+    if (attack.kind !== 'slow' || !attack.burns) return [];
+    const length = covered.filter(Boolean).length * SAMPLE_GAP;
+    // All kinds in the wave feed the fire, as they come mixed.
+    const inside = wave.reduce(
+      (sum, { enemy, count, interval }) =>
+        sum + (interval > 0 ? Math.min(count, length / (enemy.speed * interval)) : count),
+      0,
+    );
+    const burns = attack.burns + (attack.burnsMore ?? 0) * Math.max(0, inside - 1);
+    return [{ burns, covered }];
+  });
   if (burning.length === 0) return 0;
   let harm = 0;
   slowed.forEach((slow, i) => {

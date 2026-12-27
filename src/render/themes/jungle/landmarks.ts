@@ -106,6 +106,18 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(narrowPass),
   },
+  loop: {
+    things: [
+      ['boulder', 1.25, 0.3, 0.55],
+      ['mound', -1.25, 0.35, 0.6],
+    ],
+    plants: [
+      ['golden', -1.05, -0.95, 1.8, 0.6],
+      ['tall', 0.3, -1.45, 2, 0.1],
+      ['shrub', 1.3, -0.55, 0.5, 0.4],
+    ],
+    extra: once(gateOverLava),
+  },
   serpent: {
     things: [['stump', 1.25, 0.7, 0.6]],
     plants: [
@@ -263,6 +275,24 @@ function narrowPass(): Kit {
     const [x, y, z] = rope(0.27 + i * 0.23);
     kit.cone([x, y - 0.01, z], 0.15, 0.36, color, [Math.PI, 0, 0], 3);
   }
+  return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
+}
+
+/** A round gate of old stones, like the loop of the level's road, over a pool of lava. */
+function gateOverLava(): Kit {
+  // Built with its opening along x, and turned so that one looks through it.
+  const kit = new Kit();
+  const stones = 13;
+  for (let i = 0; i < stones; i++) {
+    const turn = (i / stones) * 2 * Math.PI;
+    const color = i % 3 === 0 ? colors.darkStone : colors.stone;
+    kit.rock([-0.1, 0.8 + Math.cos(turn) * 0.72, Math.sin(turn) * 0.72], 0.24, color, {
+      seed: i + 1,
+    });
+  }
+  kit.ball([0.55, 0, 0], 0.46, colors.darkStone, [1, 0.24, 1.25]);
+  kit.ball([0.55, 0.05, 0], 0.38, colors.orange, [1, 0.22, 1.25]);
+  kit.ball([0.6, 0.09, 0.05], 0.22, colors.yellow, [1, 0.24, 1.3]);
   return new Kit().join(kit, placed(0, 0, 1, -TO_FRONT));
 }
 

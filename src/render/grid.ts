@@ -9,6 +9,7 @@ import {
 } from 'three';
 import { obstacleAt } from '../sim/obstacles';
 import { pathTiles, tileKey } from '../sim/path';
+import { inRiver } from '../sim/river';
 import type { MapDef, PlacedObstacle } from '../sim/types';
 
 const LINE_WIDTH = 0.035;
@@ -17,7 +18,7 @@ const HEIGHT = 0.012;
 
 export type Grid = InstancedMesh<ShapeGeometry, MeshBasicMaterial>;
 
-/** An outline of every tile that is not on the path or under an object, to show while a tower is being placed. */
+/** An outline of every tile that is not on the path, under an object or in a river, to show while a tower is being placed. */
 export function createGrid(
   map: MapDef,
   obstacles: readonly PlacedObstacle[] = map.obstacles ?? [],
@@ -26,7 +27,9 @@ export function createGrid(
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
     x: i % map.width,
     y: Math.floor(i / map.width),
-  })).filter((tile) => !onPath.has(tileKey(tile)) && !obstacleAt({ obstacles }, tile));
+  })).filter(
+    (tile) => !onPath.has(tileKey(tile)) && !obstacleAt({ obstacles }, tile) && !inRiver(map, tile),
+  );
   const outline = new Shape(square(0.47));
   outline.holes.push(new Path(square(0.47 - LINE_WIDTH)));
   const grid = new InstancedMesh(

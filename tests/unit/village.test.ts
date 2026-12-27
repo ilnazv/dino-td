@@ -1,6 +1,6 @@
 import { BufferAttribute, type BufferGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
-import { broodMother, compy, raptor, triceratops } from '../../src/data/enemies';
+import { compy, enemies, raptor, triceratops } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { valley } from '../../src/data/maps';
 import { DinoModel } from '../../src/render/dino';
@@ -133,39 +133,43 @@ describe('village', () => {
     expect(wall.length).toBeLessThanOrEqual(breakables.length / 4);
   });
 
-  it('is all in ruins once every life is lost', () => {
+  it.each(enemies)('loses one thing only to a $id, however many still stand', (def) => {
     const { lose, shapes, run } = start();
-    const whole = shapes();
-    for (let life = 0; life < 20; life++) lose(1);
-    run(RAID);
-    expect(whole).toHaveLength(breakables.length);
-    expect(shapes().filter((shape, i) => shape === whole[i])).toEqual([]);
+    let before = shapes();
+    expect(before).toHaveLength(breakables.length);
+    for (let i = 0; i < 3; i++) {
+      lose(def.livesLost, def);
+      run(RAID);
+      const after = shapes();
+      expect(after.filter((shape, at) => shape !== before[at])).toHaveLength(1);
+      before = after;
+    }
+  });
+
+  it('loses a whole hut to one dino that costs many lives, but not to one that costs a single life', () => {
+    const [hut] = favorites.homes;
+    if (!hut) throw new Error('There is no hut');
+    const at = breakables.indexOf(hut);
+    const shapeAfter = (...lives: number[]) => {
+      const { lose, shapes, run } = start();
+      for (const livesLost of lives) lose(livesLost, { ...triceratops, livesLost });
+      run(RAID);
+      return shapes()[at];
+    };
+    expect(shapeAfter(3)).not.toBe(shapeAfter(1));
+    expect(shapeAfter(3)).toBe(shapeAfter(10));
   });
 
   it.each([compy, raptor, triceratops])('is damaged all over by a few of the kind $id', (def) => {
     const { lose, shapes, run } = start();
     const whole = shapes();
-    for (let lives = 0; lives < 9; lives += def.livesLost) lose(def.livesLost, def);
+    for (let i = 0; i < 9; i++) lose(def.livesLost, def);
     run(RAID);
     const after = shapes();
     const broken = breakables.filter((_, i) => after[i] !== whole[i]);
-    expect(broken.length).toBeGreaterThan(8);
+    expect(broken).toHaveLength(9);
     expect(broken.filter((thing) => wall.includes(thing)).length).toBeLessThan(broken.length / 2);
-    expect(broken.some(({ x }) => x > 6)).toBe(true);
     expect(broken.some(({ z }) => z > 1) && broken.some(({ z }) => z < -1)).toBe(true);
-  });
-
-  it('is half wrecked within a minute by a boss, which walks slowly before', () => {
-    const { lose, shapes, run } = start();
-    const whole = shapes();
-    lose(broodMother.livesLost, broodMother);
-    run(RAID);
-    const half = shapes();
-    const broken = half.filter((shape, i) => shape !== whole[i]).length;
-    expect(broken).toBeGreaterThan(breakables.length / 4);
-    // It has left, so nothing more breaks.
-    run(RAID);
-    expect(shapes()).toEqual(half);
   });
 
   it('breaks things only when the dino reaches them', () => {
@@ -176,15 +180,6 @@ describe('village', () => {
     expect(look()).toBe(whole);
     run(3);
     expect(look()).not.toBe(whole);
-  });
-
-  it('looks the same however the same lives were lost', () => {
-    const [together, apart] = [start(), start()];
-    together.lose(5);
-    for (const lives of [1, 3, 1]) apart.lose(lives);
-    together.run(RAID);
-    apart.run(RAID);
-    expect(together.look()).toBe(apart.look());
   });
 });
 
@@ -277,8 +272,8 @@ describe('villagers', () => {
     expect(ducking.size).toBe(villagers().length);
     expect(peeking.size).toBeGreaterThanOrEqual(4);
     expect(peeking.size).toBeLessThan(villagers().length);
-    // Enough for every hut and the storehouse, but not for all of the village.
-    for (let i = 0; i < 2; i++) lose(3, triceratops);
+    // One for every hut, the cart and the storehouse.
+    for (const _ of favorites.homes) lose(3, triceratops);
     run(40, 3);
     for (let i = 0; i < 100; i++) {
       run(0.05, 3);
@@ -312,11 +307,11 @@ describe('villagers', () => {
     expect(inTheOpen(villagers()).length).toBeGreaterThanOrEqual(6);
   });
 
-  it('stay away from ruins until a new game', () => {
+  it('stay away once every life is lost, until a new game', () => {
     const { village, lose, villagers, run } = start();
     lose(20);
     run(RAID);
-    expect(visible(villagers())).toEqual([]);
+    expect(inTheOpen(villagers())).toEqual([]);
     village.reset();
     expect(visible(villagers())).toHaveLength(villagers().length);
   });

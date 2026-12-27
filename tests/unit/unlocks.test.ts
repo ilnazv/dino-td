@@ -4,6 +4,7 @@ import { playAs } from '../../scripts/balance/players';
 import {
   crossingLevel,
   levels,
+  loopLevel,
   narrowsLevel,
   serpentLevel,
   spiralLevel,
@@ -85,7 +86,7 @@ describe('what a win unlocked', () => {
 describe('the levels of the game', () => {
   const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
 
-  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Hornets, Giant boulders and then Witch’s brew', () => {
+  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Lava, Hornets, Giant boulders and then Witch’s brew', () => {
     expect(levelsAtFirst.map(lockedOn)).toEqual([
       [
         'stoneNet',
@@ -93,6 +94,7 @@ describe('the levels of the game', () => {
         'harpooner',
         'poisonSpears',
         'huntingPair',
+        'boilingLava',
         'hornetNest',
         'bigBoulder',
         'bitterBrew',
@@ -102,13 +104,23 @@ describe('the levels of the game', () => {
         'harpooner',
         'poisonSpears',
         'huntingPair',
+        'boilingLava',
         'hornetNest',
         'bigBoulder',
         'bitterBrew',
       ],
-      ['harpooner', 'poisonSpears', 'huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['poisonSpears', 'huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      [
+        'harpooner',
+        'poisonSpears',
+        'huntingPair',
+        'boilingLava',
+        'hornetNest',
+        'bigBoulder',
+        'bitterBrew',
+      ],
+      ['poisonSpears', 'huntingPair', 'boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      ['huntingPair', 'boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      ['boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
       ['hornetNest', 'bigBoulder', 'bitterBrew'],
       ['bigBoulder', 'bitterBrew'],
       ['bitterBrew'],
@@ -121,6 +133,7 @@ describe('the levels of the game', () => {
       'Stampede',
       'Waterhole',
       'Narrows',
+      'Loop',
       'Serpent',
       'Crossing',
     ]);
@@ -137,6 +150,7 @@ describe('the levels of the game', () => {
       'harpooner',
       'poisonSpears',
       'huntingPair',
+      'boilingLava',
       'hornetNest',
       'bigBoulder',
       'bitterBrew',
@@ -154,6 +168,7 @@ describe('the levels of the game', () => {
     expect(progress.stateOf(levels, stampedeLevel)).toBe('next');
     expect(progress.stateOf(levels, waterholeLevel)).toBe('locked');
     expect(progress.stateOf(levels, narrowsLevel)).toBe('locked');
+    expect(progress.stateOf(levels, loopLevel)).toBe('locked');
     expect(progress.stateOf(levels, serpentLevel)).toBe('locked');
     expect(progress.stateOf(levels, crossingLevel)).toBe('won');
     expect(progress.stateOf(levels, spiralLevel)).toBe('open');
@@ -166,7 +181,8 @@ describe('the levels of the game', () => {
       const bought = seeds.flatMap((seed) =>
         (['beginner', 'casual'] as const).flatMap((name) => playAs(name, level, seed).upgrades),
       );
-      expect(bought.length).toBeGreaterThan(0);
+      // The first level has basic towers only.
+      expect(bought.length > 0).toBe(level !== levelsAtFirst[0]);
       for (const id of locked) expect(bought).not.toContain(id);
     }
   });
