@@ -1,6 +1,6 @@
 # Plan: the jungle's intro
 
-**Status:** approved on 2026-12-27. It is built and greets new visitors, still without sound. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
+**Status:** approved on 2026-12-27. It is built and greets new visitors. Only a person's opinion of it with sound is missing. The next steps are in [roadmap.md](../roadmap.md). What the intro tells, and what it must
 keep secret, is in [story.md](story.md#the-intros).
 
 A film of 24 seconds that the game draws live. It greets new visitors of the website and ends in the game's own camera, looking at Valley.

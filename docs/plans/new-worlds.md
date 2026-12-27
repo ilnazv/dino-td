@@ -50,7 +50,7 @@ The jungle opens up. Trees stand apart, the light is warmer, and one wide river 
 - **Towards the next:** Red rock and dry grass show upstream, on the last levels.
 - **Ground:** Sunny meadow, pale sand along the water, reeds, lilies, cattails, single broad trees.
 - **New rule, fords and tides:** Where the road crosses the river, water washes tar, poison and brew off every dino. So those towers belong after a ford, not before it. On later levels the river rises between waves, and tiles near the bank cannot be built on until it falls.
-- **Levels:** Last of the Jungle, Reed Bank, The First Ford, Lily Pools, Twin Fords, Heron Bend, High Water, Driftwood Island, The Narrows, Sailjaw’s Deep.
+- **Levels:** Last of the Jungle, Reed Bank, The First Ford, Lily Pools, Twin Fords, Heron Bend, High Water, Driftwood Island, The Rapids, Sailjaw’s Deep.
 
 | Dino                | Look       | Skill                                                                                                                                                 |
 | ------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -213,6 +213,24 @@ Wings wider than the road is long between two bends, spotted with stars, and a b
 - **Bait.** Dinos that attack towers go for the nearest one. A cheap decoy totem could be a building of its own.
 - **A look back.** Each world’s last level shows the next world on the horizon, and each first level the one before. No loading screen could say it better.
 - **A traveller’s welcome.** The first level of a world has only the travellers in their new looks, so a player meets one change at a time. The new kinds come from level 2 or 3 on.
+
+## What the jungle's levels taught
+
+From building Stampede, Waterhole and Narrows, mostly in simulated games. The details are in [ten-levels.md](ten-levels.md) and in the skill
+`balance-game`. No person has played those levels yet.
+
+- **Travellers bring today's numbers.** A Stegosaurus has 500 health, and a Pachycephalosaurus 110 health and 10 armor. The
+  Parasaurolophus may still change. The numbers are in [game-design.md](../game-design.md), and not in [new-dinos.md](new-dinos.md).
+- **First numbers are too weak.** Fewer and tougher dinos work better than more of them, and armor stops light hits almost completely.
+- **Long dinos need room,** or they look like one long body. A Stegosaurus needs 1.4 seconds. Ankylosaurus, Baryonyx and Kentrosaurus will
+  need it too. Only looking at a big wave shows it.
+- **Swarms are limited.** At most 60 dinos are on the map at once, which matters for Paddlefoot, Digger, Puffball, Ashpicker and
+  Will-o-wisp, above all on long roads.
+- **Tar tends to beat everything,** so fords that wash it off help. They also wash off poison and brew, which are the jobs of
+  other branches. Each branch still needs a level in the river where it is the best answer.
+- **New rules blind the simulated players.** They know nothing of fords, high ground, cold, eruptions, light or towers that are stopped. They have to
+  learn each rule before their numbers mean anything.
+- **New locks make old levels harder.** A world that adds towers or upgrades to unlock needs time to measure all earlier levels again.
 
 ## What this changes in earlier plans
 

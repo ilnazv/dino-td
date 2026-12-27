@@ -39,6 +39,11 @@ export class FilmView {
     return !this.repeats && this.seconds >= this.film.seconds - LAST;
   }
 
+  /** Seconds from its start. */
+  get time(): number {
+    return this.seconds;
+  }
+
   /** What the film says right now. */
   get line(): Line | null {
     return lineAt(this.seconds);

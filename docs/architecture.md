@@ -570,6 +570,12 @@ sound have a dino in range. `EffectPlayer` fades them in and out. A new tower of
 last level at triple speed, with 30 towers. `tests/unit/effects.test.ts` fails if that battle is distorted together with
 the loudest music, is louder than the calm music, or plays more than 10 sounds a second.
 
+### The intro's sound
+
+`src/audio/introScore.ts` works out all that is heard in the jungle's intro as one piece, music and effects apart, so that each has the
+player's volume. Its `moments` repeat times of the film, and `tests/unit/introScore.test.ts` fails when they no longer fit. `IntroPlayer`
+starts the piece at the second where the film is, whenever sound is allowed, and again when the two drift apart.
+
 ## Recorded games
 
 `tests/unit/recordedGames.test.ts` plays a few games from fixed scripts and compares them with the files in

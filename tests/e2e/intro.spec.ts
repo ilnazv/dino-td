@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { waitForGame } from './helpers/game';
+import { expectSilence, expectSound, listen } from './helpers/sound';
 
 // These tests start like a first visit, where nothing is stored yet.
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 480, height: 360 } });
@@ -21,7 +22,9 @@ async function pretendCard(page: Page, card: string): Promise<void> {
 
 /** Lets each picture take this many milliseconds, however long it really takes. The test lets the time run. */
 async function setPace(page: Page, wait: number): Promise<void> {
-  await page.clock.install();
+  await page.clock.install({ time: 0 });
+  // Otherwise it also runs by itself, and the intro notices how slow the computer of the test really is.
+  await page.clock.pauseAt(1000);
   await page.addInitScript((ms) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), ms);
@@ -110,4 +113,35 @@ test('the map plays the intro again, up to a Play button that starts Valley', as
   await expect(page.locator('#menu')).toBeHidden();
   // The key that pressed Play started no wave.
   await expect(page.locator('#wave')).toHaveText('0 / 10');
+});
+
+test('the first click turns the sound on in the middle of the intro, at the right place', async ({
+  page,
+}) => {
+  await pretendCard(page, 'Google SwiftShader');
+  await listen(page);
+  await page.goto('/');
+  // Opens it without a click, as on a first visit, so that no sound is allowed yet.
+  await page.locator('#watch-intro').evaluate((button: HTMLElement) => button.click());
+  await expect(intro(page)).toBeVisible();
+  await expect(intro(page).getByRole('status')).toHaveText('We used to ride them.');
+  expect(await page.evaluate(() => window.heard.length)).toBe(0);
+
+  await page.mouse.click(200, 150);
+  await expect(intro(page)).toBeVisible();
+  // The music and the effects, from where the film is.
+  const played = () => page.evaluate(() => window.layers.map(({ offset }) => offset));
+  await expect.poll(played).not.toEqual([]);
+  const [music = 0, effects] = await played();
+  expect(music).toBeGreaterThan(1);
+  expect(effects).toBe(music);
+
+  await intro(page).getByRole('button', { name: 'Sound', exact: true }).click();
+  await page.getByRole('button', { name: 'Mute' }).click();
+  await expectSilence(page);
+  await page.getByRole('button', { name: 'Sound on' }).click();
+  await page.keyboard.press('Escape');
+  await expectMap(page);
+  // The music of the map takes over.
+  await expectSound(page);
 });
