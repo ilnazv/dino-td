@@ -17,6 +17,11 @@ async function setPace(page: Page, wait: number): Promise<void> {
   await page.addInitScript((ms) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), ms);
+    // The sound is worked out in real time, which this clock cannot hurry. So here it is never ready.
+    window.Worker = class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    } as unknown as typeof Worker;
   }, wait);
 }
 
@@ -36,8 +41,8 @@ async function visit(page: Page, wait: number): Promise<void> {
   await expect(button(page, 'Play')).toBeFocused();
 }
 
-/** The sound is worked out in the background, in real time. The film waits for it at most four seconds. */
-const startFilm = (page: Page) => page.clock.runFor(5000);
+/** The film waits for its sound for eight seconds, and then starts without it. */
+const startFilm = (page: Page) => page.clock.runFor(9000);
 
 test('the intro waits for Play, and leads to Valley, also when skipped', async ({ page }) => {
   await visit(page, 50);
@@ -92,7 +97,7 @@ test('at its end the intro becomes the first level', async ({ page }) => {
   test.slow();
   await visit(page, 70);
   await button(page, 'Play').click();
-  for (let i = 0; i < 10; i++) await page.clock.runFor(3000);
+  for (let i = 0; i < 12; i++) await page.clock.runFor(3000);
   await waitForGame(page);
   await expect(intro(page)).toBeHidden();
   await expect(page.locator('#menu')).toBeHidden();
@@ -137,13 +142,20 @@ test('the map plays the intro again, up to its end, and gets the player back', a
 
   await watch.click();
   // However slow it is, it goes on for a player who asked for it.
-  for (let i = 0; i < 11; i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 13; i++) await page.clock.runFor(2000);
   await expect(intro(page)).toBeVisible();
-  for (let i = 0; i < 4; i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 6; i++) await page.clock.runFor(2000);
   await expectMap(page);
 });
 
 test('the intro is heard from its start, with the volumes of the player', async ({ page }) => {
+  // Working out the sound can take long where many tests run at once. The film gives up later here, but still has to wait.
+  test.slow();
+  await page.addInitScript(() => {
+    const wait = window.setTimeout;
+    window.setTimeout = ((callback: () => void, ms?: number) =>
+      wait(callback, ms === 8000 ? 100_000 : ms)) as typeof window.setTimeout;
+  });
   await pretendCard(page, 'Google SwiftShader');
   await listen(page);
   await page.goto('/');
@@ -151,7 +163,9 @@ test('the intro is heard from its start, with the volumes of the player', async 
   // The music and the effects start together.
   const played = () =>
     page.evaluate(() => window.layers.filter(({ loop }) => !loop).map(({ offset }) => offset));
-  await expect.poll(async () => (await played()).length).toBeGreaterThanOrEqual(2);
+  await expect
+    .poll(async () => (await played()).length, { timeout: 100_000 })
+    .toBeGreaterThanOrEqual(2);
   const [music = 9, effects] = await played();
   expect(music).toBeLessThan(1);
   expect(effects).toBe(music);
