@@ -36,7 +36,7 @@ export class EffectPlayer {
       const effect = cueOf(event);
       if (effect) this.start(effect);
     }
-    if (this.footsteps.heard(world)) this.start('broodMotherStep');
+    if (this.footsteps.heard(world)) this.start('bossStep');
   }
 
   private start(effect: EffectName): void {

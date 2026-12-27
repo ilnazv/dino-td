@@ -79,7 +79,7 @@ export function soundOfBattle(count: number): Battle {
   let now = 0;
   for (; world.status === 'wave'; now += STEP_SECONDS / SPEED) {
     const effects = stepWorld(world).map(cueOf);
-    if (footsteps.heard(world)) effects.push('broodMotherStep');
+    if (footsteps.heard(world)) effects.push('bossStep');
     for (const effect of effects) {
       const choice = effect && sounds.get(effect);
       if (!effect || !choice) continue;

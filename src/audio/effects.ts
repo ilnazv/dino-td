@@ -1,4 +1,5 @@
 import { createRng, type Rng } from '../sim/rng';
+import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
@@ -14,6 +15,7 @@ import {
 import { charge, honk, plate, spit } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
+import * as sailjaw from './sailjawCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
 export interface Effect {
@@ -80,9 +82,13 @@ export const effects = {
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
-  /** The boss comes onto the map. */
+  sailjawDefeat: sailjaw.defeats,
+  /** A boss comes onto the map. */
+  sailjawArrives: sailjaw.arrives,
+  /** The river comes over its banks. */
+  sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
-  broodMotherStep: broodMother.step,
+  bossStep: step,
   layEggs: broodMother.lays,
   hatch: broodMother.hatch,
   /** Her eggs have hatched, and she drives the others on. */

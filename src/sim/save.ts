@@ -42,6 +42,7 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
     readonly laid: number;
@@ -164,6 +165,7 @@ export type SavedWorld = Saved<
     readonly obstacles: readonly SavedObstacle[];
     readonly crew: SavedCrew | null;
     readonly flood: number;
+    readonly floodLeft: number;
   }
 >;
 

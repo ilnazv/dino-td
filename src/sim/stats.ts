@@ -22,6 +22,7 @@ export type DinoStats = Pick<
   | 'swims'
   | 'boss'
   | 'lays'
+  | 'floods'
 >;
 
 /** For a tower that is built, or one that is only picked. Mud on it shortens its range. */

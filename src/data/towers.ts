@@ -22,7 +22,7 @@ const harpooner = {
   description: 'Throws one heavy harpoon at a time, straight through armor.',
   cost: 80,
   range: 3,
-  branch: { name: 'Harpoons', goodAgainst: ['triceratops', 'broodMother'] },
+  branch: { name: 'Harpoons', goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
   attack: {
     kind: 'direct',
     damage: 80,
@@ -51,7 +51,7 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus'],
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
   },
   attack: { kind: 'direct', damage: 8, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -122,7 +122,7 @@ const bigBoulder = {
     'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
   cost: 80,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'baryonyx'] },
+  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'baryonyx', 'oldSailjaw'] },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
@@ -296,7 +296,7 @@ const bitterBrew = {
   description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
   cost: 50,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother'] },
+  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

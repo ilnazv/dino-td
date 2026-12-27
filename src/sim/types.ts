@@ -83,6 +83,17 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
+export interface Flooding {
+  /** From when it comes onto the map until its first roar. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still for one. */
+  readonly standsSeconds: number;
+  /** From the roar until the water falls again. */
+  readonly seconds: number;
+}
+
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
 export interface Boss {
   /** How much of what slows others works on it, in percent. */
@@ -140,6 +151,7 @@ export interface EnemyDef {
   readonly swims?: boolean;
   readonly boss?: Boss;
   readonly lays?: Laying;
+  readonly floods?: Flooding;
 }
 
 /** What towers that shoot have in common. */
