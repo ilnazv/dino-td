@@ -9,15 +9,15 @@ To see one, check out its branch in a worktree and open its page. To use one, co
 
 ## In the code already
 
-These can be seen in the Playground. No level uses them yet.
+These can be seen in the Playground. No theme uses them yet.
 
 | For                | Variants                             |
 | ------------------ | ------------------------------------ |
 | Compy              | Jungle chick, Gecko, Bandit          |
 | Raptor             | Plumed hunter, Night streak, Frilled |
-| Triceratops        | Mossback, Sunset, Bone tank          |
-| Pachycephalosaurus | Ivory, Bullseye                      |
-| Parasaurolophus    | Sailback, Herald                     |
+| Triceratops        | Sunset, Bone tank                    |
+| Pachycephalosaurus | Ivory                                |
+| Parasaurolophus    | Herald                               |
 | Stegosaurus        | Shieldbearer, Crystal                |
 
 ## On prototype branches

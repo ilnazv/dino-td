@@ -1,4 +1,5 @@
 import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
+import { pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
 import { valleyLevel } from './levels';
 import { boulder, bush, log, rocks, stump } from './obstacles';
 
@@ -45,9 +46,18 @@ const firstFord: MapDef = {
   ],
 };
 
-/** Waves and money are still those of Valley. */
+/** The dinos that came here from the jungle, to look at. The other waves and the money are still those of Valley. */
+const travellers: LevelDef['waves'][number] = [
+  triceratops,
+  stegosaurus,
+  parasaurolophus,
+  pachycephalosaurus,
+].map((enemy, i) => ({ enemy, count: 2, start: 2 * i, interval: 9 }));
+const waves = [travellers, ...valleyLevel.waves];
+
 const firstFordLevel: LevelDef = {
   ...valleyLevel,
+  waves,
   id: 'first-ford',
   name: 'The First Ford',
   theme: 'river',
@@ -85,6 +95,7 @@ const lastOfTheJungle: MapDef = {
 
 const lastOfTheJungleLevel: LevelDef = {
   ...valleyLevel,
+  waves,
   id: 'last-of-the-jungle',
   name: 'Last of the Jungle',
   map: lastOfTheJungle,

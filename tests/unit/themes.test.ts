@@ -65,9 +65,19 @@ describe('the looks of the dinos', () => {
     }
   });
 
+  it('are new along the river for the four that came from the jungle, and only for them', () => {
+    const [jungle, river] = [themeLook('jungle').dinos, themeLook('river').dinos];
+    const changed = Object.keys(jungle).filter((id) => river[id] !== jungle[id]);
+    const travellers = ['triceratops', 'pachycephalosaurus', 'parasaurolophus', 'stegosaurus'];
+    expect(changed.toSorted()).toEqual(travellers.toSorted());
+    expect(themeLook('forest-edge').dinos).toEqual(river);
+  });
+
   it('exist, with a different name for each', () => {
-    for (const [id, look] of Object.entries(themeLook('jungle').dinos)) {
-      expect(dinoLook(id, look).name).toBe(look);
+    for (const theme of ['jungle', 'river']) {
+      for (const [id, look] of Object.entries(themeLook(theme).dinos)) {
+        expect(dinoLook(id, look).name).toBe(look);
+      }
     }
     for (const { id } of enemies) {
       const names = dinoLooks(id).map(({ name }) => name);

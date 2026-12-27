@@ -6,7 +6,7 @@ import { Sculpt, Tube, v } from './sculpt';
 import { both, type Eyes, eye, MOUTH, type Skin, shaded } from './theropod';
 import { heavyPlod, lowAmble, tailWhip } from './walks';
 
-const { PI, sin } = Math;
+const { PI, cos, sin } = Math;
 
 /** Its big plates, from the back to the front. The rules have as many. */
 const PLATES = 6;
@@ -311,6 +311,78 @@ const crystal: Design = {
   },
 };
 
+/** Lilyplate: green as a pond, with plates like the petals of a lotus, and lily pads on its back. */
+const lilyplate: Design = {
+  skin: {
+    back: 0x2f6b52,
+    side: 0x5a9a74,
+    belly: 0xe9f0cf,
+    leg: 0x44805f,
+    foot: 0x24503f,
+    claw: 0xf4eed2,
+  },
+  eyes: { iris: 0xffd45e, lid: 0x2f6b52, angry: 0.1 },
+  spike: [0xe58ab4, 0xfff0f6],
+  plate: (to, { at, up, along, size }) => {
+    const tip = (share: number, ahead = 0) =>
+      at
+        .clone()
+        .addScaledVector(up, size * share)
+        .addScaledVector(along, (ahead - 0.1 * share) * size);
+    // One petal in the middle, and one that opens to each side.
+    for (const ahead of [-0.42, 0.42])
+      to.leaf(
+        tip(-0.2, ahead * 0.3),
+        tip(0.86, ahead),
+        along,
+        size * 0.62,
+        0xc94f86,
+        0xe58ab4,
+        0.1,
+      );
+    to.leaf(tip(-0.2), tip(1.16), along, size * 0.86, 0xe06a9c, 0xf6a9c8, 0.14, 0.45);
+    to.leaf(tip(0), tip(0.84), along, size * 0.42, 0xf9c4da, 0xfff0f6, 0.4, 0.45);
+  },
+  dress: ({ body, neck, thighs, tailAt, tubes }) => {
+    for (const [i, [t, a, size]] of (
+      [
+        [0.18, 0.75, 0.1],
+        [0.3, -0.85, 0.115],
+        [0.43, 0.8, 0.12],
+        [0.56, -0.75, 0.1],
+        [0.68, 0.85, 0.105],
+        [0.8, -0.8, 0.085],
+      ] as const
+    ).entries())
+      pad(body, tubes.body.at(t, a, 0.012), tubes.body.out(t, a), size, i % 2 === 0);
+    for (const side of both) {
+      for (const [t, a, r] of [
+        [0.24, 1.5, 0.03],
+        [0.5, 1.6, 0.036],
+        [0.74, 1.5, 0.028],
+      ] as const)
+        tubes.body.spot(body, t, side * a, r, 0xa9d48a);
+      tubes.neck.spot(neck, 0.4, side * 1.3, 0.024, 0xa9d48a);
+      for (const t of [0.2, 0.42]) tubes.tail.spot(tailAt(t), t, side * 1.2, 0.024, 0xa9d48a);
+      for (const thigh of thighs) tubes.leg.stripe(thigh, 0.5, 0.045, 0.8, 0x24503f, side * 1.5);
+    }
+  },
+};
+
+/** A lily pad that lies on its skin, some of them with a flower. */
+function pad(to: Sculpt, at: Vector3, out: Vector3, size: number, flower: boolean): void {
+  const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), out);
+  const round = new CylinderGeometry(size, size * 0.9, 0.018, 9).applyQuaternion(turn);
+  to.add(round.translate(at.x, at.y, at.z), flower ? 0x6fb84a : 0x4f9a3a);
+  if (!flower) return;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * 2 * PI;
+    const petal = v(cos(angle) * size * 0.62, 0.07, sin(angle) * size * 0.62);
+    const wide = v(-sin(angle), 0, cos(angle)).applyQuaternion(turn);
+    to.leaf(at, at.clone().add(petal.applyQuaternion(turn)), wide, 0.05, 0xff9fc8, 0xfff0f6, 0.4);
+  }
+}
+
 const common = {
   scale: 1.16,
   defeats: [topple(0.6), bowOut, dizzyFaint(0.2)],
@@ -321,6 +393,7 @@ const common = {
 
 export const stegosaurusLooks: DinoLooks = [
   { ...common, name: 'Ember', build: () => stegosaurus(ember), walk: lowAmble },
+  { ...common, name: 'Lilyplate', build: () => stegosaurus(lilyplate), walk: lowAmble },
   { ...common, name: 'Shieldbearer', build: () => stegosaurus(shieldbearer), walk: heavyPlod },
   { ...common, name: 'Crystal', build: () => stegosaurus(crystal), walk: tailWhip },
 ];

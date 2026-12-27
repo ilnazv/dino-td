@@ -1,7 +1,7 @@
 import type { MapDef } from '../../../sim/types';
 import { Ripples } from '../../ripples';
 import { OBSTACLE_SIZE } from '../../sizes';
-import type { Theme } from '../look';
+import type { DinoChoice, Theme } from '../look';
 import { plainTheme } from '../plain';
 import { Crew } from './clearing/crew';
 import { dirtRoad } from './dirtRoad';
@@ -22,8 +22,26 @@ import { createRiverStones } from './riverStones';
 import { Village } from './village';
 import { bankOf } from './water';
 
+const jungleDinos: DinoChoice = {
+  compy: 'Sunny',
+  raptor: 'Tiger',
+  triceratops: 'Classic',
+  pachycephalosaurus: 'Brawler',
+  parasaurolophus: 'Bugle',
+  stegosaurus: 'Ember',
+  broodMother: 'Bonebeak',
+};
+/** The hardest four of the jungle went on to the river, which has changed them. */
+const riverDinos: DinoChoice = {
+  ...jungleDinos,
+  triceratops: 'Mossback',
+  pachycephalosaurus: 'Bullseye',
+  parasaurolophus: 'Sailback',
+  stegosaurus: 'Lilyplate',
+};
+
 /** Jungle, meadow or both, with a stone-age village where the road leaves the map. */
-const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow): Theme => ({
+const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow, dinos: DinoChoice): Theme => ({
   background: floorColor(land),
   createGround: (map) => {
     const ground = createPaintedGround(map, meadowOf(map));
@@ -40,21 +58,13 @@ const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow): Theme => ({
   createObstacle: (def, left) =>
     createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
   createScenery: (map) => createJungle(map, meadowOf(map)),
-  dinos: {
-    compy: 'Sunny',
-    raptor: 'Tiger',
-    triceratops: 'Classic',
-    pachycephalosaurus: 'Brawler',
-    parasaurolophus: 'Bugle',
-    stegosaurus: 'Ember',
-    broodMother: 'Bonebeak',
-  },
+  dinos,
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),
 });
 
-export const jungleTheme = landTheme(jungleLand, () => noMeadow);
+export const jungleTheme = landTheme(jungleLand, () => noMeadow, jungleDinos);
 /** The open land along the Great River. */
-export const riverTheme = landTheme(meadowLand, () => allMeadow);
+export const riverTheme = landTheme(meadowLand, () => allMeadow, riverDinos);
 /** Where the jungle ends: forest at the start of the road, and meadow at its end. */
-export const forestEdgeTheme = landTheme(meadowLand, forestEdge);
+export const forestEdgeTheme = landTheme(meadowLand, forestEdge, riverDinos);
