@@ -106,9 +106,11 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'last-of-the-jungle',
     'reed-bank',
     'first-ford',
+    'lily-pools',
+    'twin-fords',
   );
   // The map opens on the last world.
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(3);
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(5);
   await expect(place(page, 'Last of the Jungle')).toBeFocused();
 });
 

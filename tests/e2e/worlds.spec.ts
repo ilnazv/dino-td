@@ -46,5 +46,5 @@ test('there is no way to the river before every level of the jungle is won', asy
 test('every place of the river fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openMap(page, all);
-  await expectRoomForPlaces(page, 3);
+  await expectRoomForPlaces(page, 5);
 });

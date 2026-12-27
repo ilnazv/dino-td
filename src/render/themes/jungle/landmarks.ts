@@ -193,6 +193,26 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(steppingStones),
   },
+  'lily-pools': {
+    things: [['boulder', 1.3, -0.55, 0.5]],
+    plants: [
+      ['broad', -1.05, -0.95, 1.5, 0.7, 1.05],
+      ['reeds', 0.35, -1.25, 0.95, 0.2],
+      ['reeds', -0.35, -1.3, 0.8, 0.6],
+      ['flowers', -1.35, 0.35, 0.4, 0.1],
+    ],
+    extra: once(giantLilies),
+  },
+  'twin-fords': {
+    things: [],
+    plants: [
+      ['palm', 0.1, -0.35, 1.7, 0.4],
+      ['reeds', -1.4, -0.65, 0.85, 0.3],
+      ['reeds', 1.4, -0.65, 0.85, 0.8],
+      ['flowers', 0.4, 0.1, 0.35, 0.5],
+    ],
+    extra: once(riverBend),
+  },
 };
 
 /** What makes a level special, about 3 tiles wide and built from what stands in the levels. */
@@ -351,6 +371,69 @@ function steppingStones(): Kit {
     kit.rock([x, 0.05, 0.12 * (i % 2 ? 1 : -1)], 0.3, color, { flat: 0.45, seed: i + 1 });
   }
   return new Kit().join(kit, placed(0, 0.05, 1, -TO_FRONT));
+}
+
+/** A pool with lily pads that a child could stand on, and one big open flower. */
+function giantLilies(): Kit {
+  const kit = new Kit()
+    .ball([0, 0, 0], 1.12, colors.stone, [1.1, 0.05, 0.95])
+    .ball([0, 0.015, 0], 1.02, colors.teal, [1.1, 0.05, 0.95]);
+  const pads = [
+    [-0.6, 0.15, 0.36],
+    [0.05, -0.5, 0.3],
+    [0.62, -0.1, 0.38],
+    [0.1, 0.52, 0.3],
+  ] as const;
+  for (const [x, z, r] of pads)
+    kit
+      .ball([x, 0.07, z], r, colors.leaf, [1, 0.1, 1])
+      .ball([x, 0.09, z], r * 0.8, colors.moss, [1, 0.1, 1]);
+  for (const [count, tilt, long] of [
+    [8, 1.05, 0.34],
+    [6, 0.55, 0.3],
+  ] as const) {
+    for (let i = 0; i < count; i++) {
+      const petal = new Kit().cone([0, 0, 0], 0.09, long, colors.petal, [0, 0, -tilt], 5);
+      const turn = (i / count) * 2 * Math.PI + tilt;
+      kit.join(petal, new Matrix4().makeRotationY(turn).setPosition(0.62, 0.13, -0.1));
+    }
+  }
+  return kit.ball([0.62, 0.2, -0.1], 0.09, colors.yellow);
+}
+
+/** A bend of water around dry ground, with a row of flat stones through it on either side. */
+function riverBend(): Kit {
+  const kit = new Kit();
+  const bend = (width: number, y: number, color: number) =>
+    kit.bend(
+      [
+        [-0.95, y, -1.2],
+        [-0.95, y, -0.3],
+        [-0.65, y, 0.6],
+        [0, y, 0.95],
+        [0.65, y, 0.6],
+        [0.95, y, -0.3],
+        [0.95, y, -1.2],
+      ],
+      () => width,
+      color,
+      8,
+    );
+  // Mostly under the ground, so that only a flat strip shows.
+  bend(0.38, -0.32, colors.stone);
+  bend(0.35, -0.27, colors.teal);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 3; i++)
+      kit.rock(
+        [side * (0.6 + i * 0.32), 0.04, -0.2],
+        0.17,
+        i % 2 ? colors.stone : colors.darkStone,
+        {
+          flat: 0.5,
+          seed: i + 2,
+        },
+      );
+  return kit;
 }
 
 /** A round gate of old stones, like the loop of the level's road, over a pool of lava. */

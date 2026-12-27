@@ -8,7 +8,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
+import { baryonyx, pachycephalosaurus, parasaurolophus, stegosaurus, triceratops } from './enemies';
 import { valleyLevel } from './levels';
 import {
   boulder,
@@ -152,15 +152,98 @@ const firstFord: MapDef = {
   ],
 };
 
+/** The road goes through the meadow for a long time before it crosses the river, which is where divers have to go down. */
+const lilyPools: MapDef = {
+  id: 'lily-pools',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 1 },
+    { x: 9, y: 1 },
+    { x: 9, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  river: {
+    line: [
+      { x: 19, y: -32 },
+      { x: 16, y: -9 },
+      { x: 13.6, y: -1 },
+      { x: 12.4, y: 3 },
+      { x: 12.8, y: 8 },
+      { x: 11.6, y: 11.5 },
+      { x: 11, y: 19 },
+      { x: 9, y: 40 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(rocks, 5, 4),
+    at(log, 6, 8),
+    at(boulder, 11, 3),
+    at(bush, 0, 4),
+    at(stump, 7, 6),
+    at(boulder, 15, 4),
+    at(snapper, 16, 1),
+    at(plant, 15, 9),
+    at(nest, 1, 1),
+  ],
+};
+
+/** The river bends around the meadow. The road crosses it on the way in and on the way out. */
+const twinFords: MapDef = {
+  id: 'twin-fords',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 7 },
+    { x: 5, y: 7 },
+    { x: 5, y: 2 },
+    { x: 12, y: 2 },
+    { x: 12, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  river: {
+    line: [
+      { x: -4, y: -34 },
+      { x: 0.6, y: -12 },
+      { x: 2, y: 0 },
+      { x: 2.3, y: 6 },
+      { x: 3.4, y: 9 },
+      { x: 6, y: 11 },
+      { x: 9, y: 11.4 },
+      { x: 12, y: 10.6 },
+      { x: 14.1, y: 8.6 },
+      { x: 14.6, y: 5.5 },
+      { x: 15, y: 0 },
+      { x: 17, y: -12 },
+      { x: 22, y: -34 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [
+    at(boulder, 7, 4),
+    at(log, 9, 6),
+    at(rocks, 7, 8),
+    at(bush, 10, 0),
+    at(stump, 4, 0),
+    at(plant, 0, 4),
+    at(skeleton, 9, 8),
+    at(stones, 16, 3),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
-/** The four hardest dinos of the jungle came along. */
-const [tanks, shields, trumpeters, brawlers] = [
+/** The four hardest dinos of the jungle came along, and one lives here. */
+const [tanks, shields, trumpeters, brawlers, divers] = [
   group(triceratops),
   group(stegosaurus),
   group(parasaurolophus),
   group(pachycephalosaurus),
+  group(baryonyx),
 ];
 
 /** No compys or raptors come here, so each wave has few dinos, and each of them needs its own answer. */
@@ -235,10 +318,46 @@ const firstFordLevel: LevelDef = {
   ]),
 };
 
+/** Divers alone first, then among the others. */
+const lilyPoolsLevel: LevelDef = {
+  ...lastOfTheJungleLevel,
+  id: 'lily-pools',
+  name: 'Lily Pools',
+  theme: 'river',
+  map: lilyPools,
+  startingMoney: 260,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [divers(2, 0, 4)],
+    [shields(1), divers(2, 3, 3)],
+    [tanks(1), divers(3, 2, 3)],
+    [mixed(6, 8), divers(6, 1, 8)].flat(),
+    [mixed(7, 7), divers(9, 1, 6)].flat(),
+    [mixed(5, 6.5), divers(8, 1, 4)].flat(),
+    [mixed(7, 6), divers(11, 1, 4)].flat(),
+    [mixed(12, 5), divers(18, 1, 3.4)].flat(),
+    [mixed(20, 4), divers(30, 1, 2.8)].flat(),
+  ],
+};
+
+/** The same dinos, which can only be harmed between the fords or shortly before the village. */
+const twinFordsLevel: LevelDef = {
+  ...lilyPoolsLevel,
+  id: 'twin-fords',
+  name: 'Twin Fords',
+  map: twinFords,
+  startingMoney: 250,
+  // More, as nothing but the meadow between the fords is of full use.
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
   firstFordLevel,
+  lilyPoolsLevel,
+  twinFordsLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */

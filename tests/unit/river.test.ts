@@ -212,6 +212,27 @@ describe('the levels of the Great River', () => {
     expect(before).toBeLessThan(0.8 * behind);
   });
 
+  it('let spears between the twin fords harm a Baryonyx clearly more than spears at a ford', () => {
+    const map = riverLevels.find(({ id }) => id === 'twin-fords')?.map;
+    if (!map) throw new Error('There are no twin fords');
+    const harmFrom = (x: number, y: number) => {
+      let left = 5000;
+      follow(start([[spearThrower, { x, y }]], map, baryonyx), ({ health }) => {
+        left = health;
+      });
+      return 5000 - left;
+    };
+    const between = harmFrom(6, 3);
+    for (const [x, y] of [
+      [1, 6],
+      [13, 8],
+      [16, 6],
+    ] as const) {
+      expect(harmFrom(x, y)).toBeGreaterThan(0);
+      expect(harmFrom(x, y)).toBeLessThan(0.7 * between);
+    }
+  });
+
   it('have ids of their own, as the browser remembers wins by them', () => {
     const ids = [...levels, ...riverLevels].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -222,6 +243,8 @@ describe('the levels of the Great River', () => {
     'last-of-the-jungle': 0,
     'reed-bank': 1,
     'first-ford': 1,
+    'lily-pools': 1,
+    'twin-fords': 2,
   };
 
   it.each(riverLevels)(
