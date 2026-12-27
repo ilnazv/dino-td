@@ -1,4 +1,3 @@
-import type { IntroTunes } from '../audio/introScore';
 import type { Tune } from '../audio/tune';
 
 /** Drums and a restless kalimba, for every level. */
@@ -161,7 +160,7 @@ export const loseTune: Tune = {
 };
 
 /** Easy and warm, for the ride home at the start of the intro. It lasts six seconds, and then breaks off. */
-const rideTune: Tune = {
+export const rideTune: Tune = {
   id: 'intro ride',
   once: true,
   tempo: 80,
@@ -189,99 +188,5 @@ const rideTune: Tune = {
     },
   ],
 };
-
-/**
- * From the run to the end of the intro. The fourth bar ends as the spear hits, two more climb with the camera, and
- * the seventh starts with the title.
- */
-const standTune: Tune = {
-  id: 'intro stand',
-  once: true,
-  tempo: 144,
-  root: 'E3',
-  scale: 'minor pentatonic',
-  parts: [
-    {
-      instrument: 'logDrum',
-      from: 'calm',
-      octave: -1,
-      volume: 1.5,
-      bars: [
-        '1..1..1.1..1..1.',
-        '1..1..1.1..1.1.4',
-        '1.1.1.1.1.1.4.4.',
-        '1.1.1.1.4.4.4444',
-        '................',
-        '........1...1.1.',
-        '2.......2.......',
-        '................',
-      ],
-    },
-    {
-      instrument: 'rattle',
-      from: 'calm',
-      volume: 1.1,
-      bars: [
-        'x.x.x.x.x.x.x.x.',
-        'X.x.X.x.X.x.X.x.',
-        'X.xxX.xxX.xxX.xx',
-        'XxxxXxxxXxxxXXXX',
-        '................',
-        '........x.x.xxxx',
-        'X...............',
-        '................',
-      ],
-    },
-    {
-      instrument: 'horn',
-      from: 'calm',
-      volume: 1.4,
-      bars: [
-        '................',
-        '................',
-        '1-----------....',
-        '1-----4-------..',
-        '................',
-        '................',
-        '2-----------....',
-        '................',
-      ],
-    },
-    {
-      instrument: 'kalimba',
-      from: 'calm',
-      octave: 1,
-      volume: 0.8,
-      bars: [
-        '................',
-        '................',
-        '................',
-        '................',
-        '2.3.4.5.4.5.6.7.',
-        '6.7.8.9.7.8.9...',
-        '7.4.5.7.........',
-        '................',
-      ],
-    },
-    {
-      instrument: 'flute',
-      from: 'calm',
-      octave: 1,
-      volume: 0.65,
-      bars: [
-        '................',
-        '................',
-        '................',
-        '................',
-        '2-------4-------',
-        '5-------6---5---',
-        '7-----------....',
-        '................',
-      ],
-    },
-  ],
-};
-
-export const introTunes: IntroTunes = [rideTune, standTune];
 
 export const tunes: readonly Tune[] = [mapTune, levelTune, winTune, loseTune];

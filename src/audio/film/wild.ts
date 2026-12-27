@@ -129,7 +129,7 @@ function growl(seconds: number, sound: Throat, rng: Rng): Mono {
 }
 
 /** A roar: a chest that rumbles, a throat that tears, and the breath rushing out. `size` is from 0 to 1. */
-export function roar(size: number, seconds: number, rng: Rng): Stereo {
+export function roar(size: number, seconds: number, rng: Rng): Mono {
   const at = (share: number) => (share * seconds).toFixed(3);
   const low = 34 + 60 * (1 - size);
   const bends = (by: number) =>
@@ -142,15 +142,10 @@ export function roar(size: number, seconds: number, rng: Rng): Stereo {
   const open = 1.45 - 0.6 * size;
   const chest = { ...opens(0.62 * open), pitch: bends(1), rough: 0.55, under: 0.5 };
   const throat = { ...opens(open), pitch: bends(2.7), rough: 1, under: 0.75 };
-  return wide(() => {
-    const deep = drive(growl(seconds, { ...chest, breath: 0.1, flutter: 17 }, rng), 5);
-    const torn = drive(growl(seconds, { ...throat, breath: 0.5, flutter: 29 }, rng), 7);
-    const loudAt = slowly(loud);
-    return shape(deep, (value, t) => {
-      const high = torn[Math.round(t * SAMPLE_RATE)] ?? 0;
-      return loudAt(t) * (0.62 * value + 0.55 * high);
-    });
-  });
+  const deep = drive(growl(seconds, { ...chest, breath: 0.1, flutter: 17 }, rng), 5);
+  const torn = drive(growl(seconds, { ...throat, breath: 0.5, flutter: 29 }, rng), 7);
+  const loudAt = slowly(loud);
+  return deep.map((value, i) => loudAt(i / SAMPLE_RATE) * (0.62 * value + 0.55 * (torn[i] ?? 0)));
 }
 
 /** Something that flies past: rushing air that comes near and drops in pitch as it leaves. */
