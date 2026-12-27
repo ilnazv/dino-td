@@ -19,7 +19,7 @@ const places = [
 ] as const;
 /** When all of them lift their heads, in the same moment, and when they turn up the stream. */
 export const LOOK_UP = { from: 1.9, to: 2.1 } as const;
-const TURN = { from: 2.35, to: 2.95, up: 0.35 } as const;
+export const TURN = { from: 2.35, to: 2.95, up: 0.35 } as const;
 
 /** The second shot: through the eyes of the child, dinos drink. Then all at once they look up the stream. */
 export class Drink implements Shot {

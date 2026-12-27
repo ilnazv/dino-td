@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { effectNames, renderEffect } from '../../src/audio/effects';
-import { renderIntroEffects } from '../../src/audio/introEffects';
-import { renderIntroMusic } from '../../src/audio/introMusic';
+import { introSounds } from '../../src/audio/intros';
 import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
@@ -17,7 +16,7 @@ const FOLDER = 'tunes';
 
 /** The word that asks for the effects instead of a tune. */
 const EFFECTS = 'effects';
-/** The word that asks for the sound of the intro. */
+/** The word that asks for the sound of the intros. */
 const INTRO = 'intro';
 /** Fully upgraded towers in the battle, about as many as fit. */
 const TOWERS = 30;
@@ -34,19 +33,24 @@ export function report(ids: readonly string[]): void {
   mkdirSync(FOLDER, { recursive: true });
   for (const tune of ids.length > 0 ? chosen : tunes) reportTune(tune);
   if (ids.length === 0 || ids.includes(EFFECTS)) reportEffects();
-  if (ids.length === 0 || ids.includes(INTRO)) reportIntro();
+  if (ids.length === 0 || ids.includes(INTRO))
+    for (const world of Object.keys(introSounds)) reportIntro(world);
 }
 
-/** Writes the intro as it is heard with both volumes all the way up. */
-function reportIntro(): void {
-  const [music, effects] = [renderIntroMusic(rideTune), renderIntroEffects()];
+/** Writes the intro of a world as it is heard with both volumes all the way up. */
+function reportIntro(world: string): void {
+  const sounds = introSounds[world];
+  if (!sounds) return;
+  const [music, effects] = [sounds.music(rideTune), sounds.effects()];
   const both = (side: 'left' | 'right') =>
     music[side].map((value, i) => HEADROOM * (value + (effects[side][i] ?? 0)));
   const [left, right] = [both('left'), both('right')];
-  const file = `${FOLDER}/intro.wav`;
+  const file = `${FOLDER}/intro-${world}.wav`;
   writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
   const peak = Math.max(peakOf(left), peakOf(right)).toFixed(2);
-  console.log(`\nintro: loudness ${loudnessOf(left).toFixed(1)}, peak ${peak}, ${file}`);
+  console.log(
+    `\nintro of ${world}: loudness ${loudnessOf(left).toFixed(1)}, peak ${peak}, ${file}`,
+  );
 }
 
 function reportEffects(): void {

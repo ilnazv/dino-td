@@ -26,7 +26,7 @@ function renderRideEffects(): Stereo {
   }
   // It breathes, slow and content.
   for (const at of [1.2, 4])
-    scene.lay(breath(1.3, 420, rng), { at, gain: 0.3, pan: 0.05, hall: 0.1 });
+    scene.lay(wild.breath(1.3, 420, rng), { at, gain: 0.3, pan: 0.05, hall: 0.1 });
   return scene.finish(LOUDEST, 1.4, 0.02);
 }
 
@@ -57,7 +57,7 @@ function renderEffects(): Stereo {
     { at: lands + 0.05, gain: 0.035, hall: 0 },
   );
   for (const at of [lands + 0.7, lands + 1.45])
-    scene.lay(breath(0.6, 1300, rng), { at, gain: 0.35, hall: 0.05 });
+    scene.lay(wild.breath(0.6, 1300, rng), { at, gain: 0.35, hall: 0.05 });
   scene.lay(wild.roar(0.75, 1.3, rng), { at: 9.85, gain: 0.34, pan: 0.3, hall: 0.5 });
 
   // The herd is behind you, and comes closer.
@@ -71,7 +71,7 @@ function renderEffects(): Stereo {
   }
   for (let at = run; at < raptor; at += steps.you) {
     scene.lay(yours(), { at, gain: 0.5, hall: 0.05 });
-    scene.lay(breath(0.26, 1500, rng), { at, gain: 0.26, hall: 0.03 });
+    scene.lay(wild.breath(0.26, 1500, rng), { at, gain: 0.26, hall: 0.03 });
   }
   scene.lay(wild.roar(0.85, 1.6, rng), { at: run + 0.35, gain: 0.6, pan: -0.35, hall: 0.4 });
   scene.lay(wild.roar(0.25, 1, rng), { at: run + 1.5, gain: 0.5, pan: 0.5, hall: 0.4 });
@@ -139,15 +139,4 @@ function crowd(
       hall: 0.5,
     });
   }
-}
-
-/** Air through a nose or an open mouth. */
-function breath(seconds: number, hertz: number, rng: Rng): Mono {
-  const air = filter(
-    make(seconds, () => noise(rng)),
-    'band',
-    (t) => hertz * (1.3 - (0.5 * t) / seconds),
-    1.2,
-  );
-  return shape(air, (value, t) => value * Math.sin((Math.PI * t) / seconds) ** 1.5);
 }

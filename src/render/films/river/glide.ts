@@ -11,7 +11,7 @@ const HUNTER = { from: 12.6, swims: 6.4 } as const;
 /** Where the last of the people is by then, tiles between them, and tiles per second. They wade near the bank. */
 const PEOPLE = { from: 17.8, gap: 0.62, pace: 0.42, aside: 0.55, deep: -0.1 } as const;
 /** When the child looks round. */
-const LOOKS = { from: 3.1, to: 3.7 } as const;
+export const LOOKS = { from: 3.1, to: 3.7 } as const;
 /** How much the hunter sees from top to bottom, in degrees. */
 const ANGLE = 58;
 
