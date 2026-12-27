@@ -22,11 +22,21 @@ import { floorColor } from '../themes/jungle/jungle';
 import { exitOf } from '../themes/jungle/jungleLayout';
 import { jungleTheme } from '../themes/jungle/theme';
 import { Village } from '../themes/jungle/village';
+import { Dust } from './dust';
+import { addMeadow } from './meadow';
 
 /** A place seen from the end of the path: tiles along the road, up, and to its right. */
 export type RoadPoint = readonly [along: number, up: number, aside: number];
 
-const SKY = { top: new Color(0x58b6dc), low: new Color(0xd8f0e4), size: 200 };
+const SKY = {
+  top: new Color(0x4fb4e0),
+  middle: new Color(0xc4ebe6),
+  low: new Color(0xffe2ae),
+  size: 200,
+};
+/** The morning sun, seen from the end of the path. It lights people from the side, and glows further ahead. */
+const SUN = { from: [2.5, 6.5, -9], glow: [8, 2.6, -6], color: 0xffd596, power: 3.2 } as const;
+const GLOW = new Color(0xfff3c8);
 /** Tiles from the camera where the haze begins, and where it hides everything. */
 const HAZE = { from: 5, to: 48 };
 const HILLS = { count: 46, near: 34, far: 60, colors: [0x4d7a4c, 0x3f6b48] } as const;
@@ -42,18 +52,27 @@ export class FilmSet {
   /** Holds what plays on the road. Its x goes along the road from the end of the path, and its z to the right. */
   readonly road = new Group();
   readonly camera = new PerspectiveCamera(60, 1, 0.05, SKY.size * 1.1);
-  private readonly sky = createSky();
+  private readonly dust = new Dust();
+  private readonly sky: Object3D;
   private aspect = 1;
 
   constructor({ map }: LevelDef) {
     const { x, y, heading } = exitOf(map);
     this.road.position.set(x, 0, y);
     this.road.rotation.y = -heading;
-    this.road.add(this.camera);
+    this.road.add(this.camera, this.dust.model);
     this.village = new Village(map, new Effects(), true);
     this.scene.fog = new Fog(SKY.low, HAZE.from, HAZE.to);
     const sun = createSun(this.road.position, { ...map, width: SHADOWS, height: SHADOWS });
+    const sunAt = new Vector3(...SUN.from).applyEuler(this.road.rotation);
+    sun.position.copy(this.road.position).add(sunAt);
+    sun.color.set(SUN.color);
+    sun.intensity = SUN.power;
+    const meadow = new Group();
+    addMeadow(meadow, map);
+    this.sky = createSky(new Vector3(...SUN.glow).applyEuler(this.road.rotation).normalize());
     this.scene.add(
+      meadow,
       this.sky,
       createFarLand(this.road.position),
       createAmbientLight(),
@@ -83,16 +102,26 @@ export class FilmSet {
     camera.rotateZ(roll);
     camera.getWorldPosition(this.sky.position);
   }
+
+  /** Lets the dust around the camera be where it is after some seconds. */
+  drift(seconds: number): void {
+    const { x, y, z } = this.camera.position;
+    this.dust.show(seconds, [x, y, z]);
+  }
 }
 
-/** A sky that is pale near the ground, where the haze is. */
-function createSky(): Object3D {
-  const shape = new SphereGeometry(SKY.size, 24, 24);
+/** A sky that is pale near the ground, where the haze is, and golden around the sun. */
+function createSky(sun: Vector3): Object3D {
+  const shape = new SphereGeometry(SKY.size, 48, 48);
   const at = shape.getAttribute('position');
   const colors: number[] = [];
   for (let i = 0; i < at.count; i++) {
-    const up = smooth(0, 0.6, at.getY(i) / SKY.size);
-    colors.push(...SKY.low.clone().lerp(SKY.top, up).toArray());
+    const up = at.getY(i) / SKY.size;
+    const color = SKY.low.clone().lerp(SKY.middle, smooth(0.02, 0.24, up));
+    color.lerp(SKY.top, smooth(0.15, 0.75, up));
+    const away = new Vector3().fromBufferAttribute(at, i).normalize().distanceTo(sun);
+    color.lerp(GLOW, 0.85 * (1 - smooth(0.05, 0.75, away)));
+    colors.push(...color.toArray());
   }
   shape.setAttribute('color', new Float32BufferAttribute(colors, 3));
   return new Mesh(shape, new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }));

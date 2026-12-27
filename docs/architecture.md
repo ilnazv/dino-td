@@ -405,8 +405,10 @@ game leaves it out. It takes only the interface from `src/render/`.
 it. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
 
 - `FilmSet` is a level's jungle with a sky, haze and hills. The game leaves out the sides of the village that its camera
-  never sees, so the set asks for a `whole` one. Trees need nothing, as they look right from below too.
-- A shot, such as `Ride`, poses everybody for a given second, so it can start anywhere. It works with `RoadPoint`s, which count from
+  never sees, so the set asks for a `whole` one. Trees need nothing, as they look right from below too. The set also adds what only
+  shows near the ground: grass next to the road, stalks under the flowers, which seem to float without them, and dust. Its sun is
+  lower than the game's, but the light worked into the scenery stays the same.
+- A shot, such as `Ride`, and `Dust` pose everything for a given second, so the film can start anywhere. A shot works with `RoadPoint`s, which count from
   the end of the path in the direction of the road.
 - `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves.
 

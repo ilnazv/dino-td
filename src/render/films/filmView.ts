@@ -28,6 +28,7 @@ export class FilmView {
     this.seconds = (this.seconds + seconds) % RIDE_SECONDS;
     this.set.village.update(seconds, Number.POSITIVE_INFINITY);
     this.ride.show(this.seconds);
+    this.set.drift(this.seconds);
     this.renderer.render(this.set.scene, this.set.camera);
   }
 

@@ -1,10 +1,15 @@
-import { Group, Mesh, Vector3 } from 'three';
+import { Group, Matrix4, Mesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { valley } from '../../src/data/maps';
 import { Effects } from '../../src/render/effects';
+import { Dust } from '../../src/render/films/dust';
 import type { FilmSet, RoadPoint } from '../../src/render/films/filmSet';
+import { addMeadow } from '../../src/render/films/meadow';
 import { RIDE_SECONDS, Ride } from '../../src/render/films/ride';
 import { GAME_CAMERA_OFFSET } from '../../src/render/stage';
+import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
+import { exitOf, VILLAGE } from '../../src/render/themes/jungle/jungleLayout';
+import { placeDetails } from '../../src/render/themes/jungle/mapDetails';
 import { Village } from '../../src/render/themes/jungle/village';
 import { wall } from '../../src/render/themes/jungle/villageParts';
 
@@ -76,5 +81,76 @@ describe('the ride home', () => {
     ride.show(5);
     ride.show(2);
     expect(places()).toEqual(before);
+  });
+});
+
+describe('grass for films', () => {
+  const meadow = new Group();
+  addMeadow(meadow, valley);
+  /** Where the blades and stalks touch the ground. */
+  const roots: Vector3[] = [];
+  for (const mesh of meadow.children as Mesh[]) {
+    const at = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < at.count; i++)
+      if (at.getY(i) === 0) roots.push(new Vector3().fromBufferAttribute(at, i));
+  }
+
+  it('grows on both sides close to the road, but not on it', () => {
+    const { x, y } = exitOf(valley);
+    const beside = roots.filter((root) => Math.abs(root.x - (x - 2)) < 1.5);
+    for (const side of [-1, 1]) {
+      const near = beside.filter(({ z }) => (z - y) * side > 0 && Math.abs(z - y) < 1.2);
+      expect(near.length).toBeGreaterThan(200);
+    }
+    const road = dirtRoad(valley);
+    for (const root of roots) expect(road.edge(root.x, root.z)).toBeGreaterThan(0);
+  });
+
+  it('stays outside of the village', () => {
+    const { x } = exitOf(valley);
+    for (const root of roots) expect(root.x).toBeLessThan(x + VILLAGE.near);
+  });
+
+  it('gives every flower a stalk that stands on the ground', () => {
+    const flowers = placeDetails(valley).filter(({ name }) => name === 'daisy' || name === 'bloom');
+    expect(flowers.length).toBeGreaterThan(20);
+    for (const { x, z } of flowers)
+      expect(roots.some((root) => Math.hypot(root.x - x, root.z - z) < 0.05)).toBe(true);
+  });
+});
+
+describe('dust', () => {
+  const dust = new Dust();
+  const matrix = new Matrix4();
+  const specks = () =>
+    Array.from({ length: dust.model.count }, (_, i) => {
+      dust.model.getMatrixAt(i, matrix);
+      return {
+        at: new Vector3().setFromMatrixPosition(matrix),
+        size: new Vector3().setFromMatrixScale(matrix).x,
+      };
+    });
+  const eye: RoadPoint = [-3, 1.5, 0];
+
+  it('drifts past, and looks the same again for the same moment', () => {
+    dust.show(1, eye);
+    const before = specks();
+    dust.show(2, eye);
+    const after = specks();
+    expect(after.filter(({ at }, i) => at.distanceTo(before[i]?.at ?? at) > 0.05).length).toBe(
+      after.length,
+    );
+    dust.show(1, eye);
+    expect(specks()).toEqual(before);
+  });
+
+  it('is all around the camera, but never right in front of it', () => {
+    for (const along of [-3, 1]) {
+      dust.show(4, [along, 1.5, 0]);
+      const seen = specks().filter(({ size }) => size > 0);
+      expect(seen.length).toBeGreaterThan(80);
+      for (const { at } of seen)
+        expect(at.distanceTo(new Vector3(along, 1.5, 0))).toBeGreaterThan(1);
+    }
   });
 });
