@@ -122,7 +122,7 @@ const bigBoulder = {
     'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
   cost: 80,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
+  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'baryonyx'] },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
@@ -189,7 +189,10 @@ const hornetNest = {
     'Stings all who run through, but armor helps. A stung Parasaurolophus does not honk.',
   cost: 60,
   range: 3.5,
-  branch: { name: 'Hornets', goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus'] },
+  branch: {
+    name: 'Hornets',
+    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'baryonyx'],
+  },
   attack: {
     kind: 'lobbed',
     damage: 3,
@@ -255,7 +258,10 @@ const boilingLava = {
     'Burns all in range, through armor and plates. The more dinos are in it, the hotter it gets.',
   cost: 60,
   range: 2,
-  branch: { name: 'Lava', goodAgainst: ['compy', 'raptor', 'pachycephalosaurus', 'stegosaurus'] },
+  branch: {
+    name: 'Lava',
+    goodAgainst: ['compy', 'raptor', 'pachycephalosaurus', 'stegosaurus', 'baryonyx'],
+  },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
   upgrades: [volcano],
 } as const satisfies TowerDef;

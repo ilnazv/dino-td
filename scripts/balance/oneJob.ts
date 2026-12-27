@@ -1,4 +1,5 @@
 import {
+  baryonyx,
   broodMother,
   compy,
   pachycephalosaurus,
@@ -28,6 +29,8 @@ export const crowds = {
   pachycephalosaurus: [crowd(pachycephalosaurus, 70, 0.5)],
   parasaurolophus: [crowd(parasaurolophus, 60, 0.6)],
   stegosaurus: [crowd(stegosaurus, 35, 0.8)],
+  /** Divers, on roads without a ford. */
+  baryonyx: [crowd(baryonyx, 45, 0.7)],
   broodMother: [crowd(broodMother, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
   compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],

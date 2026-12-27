@@ -379,4 +379,16 @@ export const baryonyxCalls = [
     breath: 1.5,
     flutter: [22, 0.65],
   }),
+  // Swells up from the deep, and breaks.
+  drowned(0.14, 0.7, {
+    pitch: '0:58 0.45:104 0.6:88 1.2:36',
+    loud: '0:0 0.12:0.6 0.45:1 0.7:0.7 1.25:0',
+    throat: '0:360 0.45:640 1.2:250',
+    mouth: '0:1000 0.45:1550 1.2:780',
+    rough: 0.75,
+    under: 0.65,
+    drive: 4.8,
+    breath: 0.8,
+    flutter: [14, 0.8],
+  }),
 ];
