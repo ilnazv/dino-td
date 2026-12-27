@@ -117,7 +117,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Getting through a wave pays money, and dinos pay less. Basic towers are cheaper and
   upgrades dearer, so that many towers beat a few upgraded ones. Compys are faster, and raptors have some armor
 - A dino has the same stats in every wave and level, so levels get harder only by numbers, spacing and money
-- A Pachycephalosaurus, brick red with a cracked dome, that charges when it is first hit
+- A Pachycephalosaurus, brick red with a scarred bald scalp, that charges when it is first hit
 - A Parasaurolophus from Serpent on, with a long hollow crest, whose honk makes the dinos near it hurry
 - A Stegosaurus from Crossing on, dark with six plates that glow like coals, each of which blocks a hit and falls off
 - The Brood Mother, boss of the jungle: a giant bird in blood-red and black feathers with a nest of eggs on her back, who
