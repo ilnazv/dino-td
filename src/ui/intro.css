@@ -32,6 +32,11 @@
   animation: caption 0.5s ease-out;
 }
 
+/* In the sky above the village, which waits behind the buttons. */
+#intro-choices:not([hidden]) ~ .caption.title {
+  bottom: 68vh;
+}
+
 #intro-play {
   padding: 10px 44px;
   font-size: clamp(24px, 3vw, 34px);
