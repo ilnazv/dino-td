@@ -71,7 +71,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows a sign on the map with its name and how long it takes to clear, and a
   medallion over it that sends the villagers there or calls them back.
-- A river can flow through a map of the second world, which is not in the game yet. No tower stands in it. Where the road crosses it, dinos lose
+- A river can flow through a map of the second world. No tower stands in it. Where the road crosses it, dinos lose
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every

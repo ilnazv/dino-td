@@ -4,7 +4,7 @@ import { GAME_VERSION } from './src/progress';
 // Set E2E_PORT to run the tests from two copies of the project at once.
 const port = Number(process.env.E2E_PORT ?? 4173);
 const url = `http://localhost:${port}`;
-// The flat renderer is not in the built game, and the boss, levels, moods, renderer, theme, upgrades and worlds tests use source
+// The flat renderer is not in the built game, and the boss, levels, moods, renderer, theme and upgrades tests use source
 // files, so these tests need the development server.
 const devTests = [
   'boss.spec.ts',
@@ -14,7 +14,6 @@ const devTests = [
   'renderer.spec.ts',
   'theme.spec.ts',
   'upgrades.spec.ts',
-  'worlds.spec.ts',
 ];
 const devPort = port + 100;
 const devUrl = `http://localhost:${devPort}`;

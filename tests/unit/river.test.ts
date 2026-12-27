@@ -148,9 +148,9 @@ describe('the levels of the Great River', () => {
     expect(before).toBeLessThan(0.8 * behind);
   });
 
-  it('are not among those that players can reach', () => {
-    const ids = levels.map(({ id }) => id);
-    for (const { id } of riverLevels) expect(ids).not.toContain(id);
+  it('have ids of their own, as the browser remembers wins by them', () => {
+    const ids = [...levels, ...riverLevels].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   /** How many times the road goes through the water. */

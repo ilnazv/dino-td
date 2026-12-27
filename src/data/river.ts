@@ -26,8 +26,7 @@ import {
 import { placesFor, type Spot, spot } from './regions';
 
 /**
- * Levels of the Great River, the second world. Players cannot reach them yet. Developers open one with
- * `/?level=first-ford`, and their map with `/?world=river`.
+ * Levels of the Great River, the second world. Developers can open one right away with `/?level=first-ford`.
  */
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
@@ -206,6 +205,14 @@ const reedBankLevel: LevelDef = {
   name: 'Reed Bank',
   theme: 'river',
   map: reedBank,
+  waves: wavesOf([
+    [2, 8],
+    [4, 7],
+    [7, 6.5],
+    [8, 6],
+    [14, 5],
+    [26, 4],
+  ]),
 };
 
 const firstFordLevel: LevelDef = {
@@ -214,6 +221,8 @@ const firstFordLevel: LevelDef = {
   name: 'The First Ford',
   theme: 'river',
   map: firstFord,
+  // A bit more, as half of the road is of less use to tar, poison and brew.
+  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
 };
 
 export const riverLevels: readonly LevelDef[] = [
