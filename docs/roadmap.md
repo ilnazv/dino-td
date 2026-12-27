@@ -184,6 +184,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Lily Pools and Twin Fords along the Great River, where the Baryonyx comes
 - Heron Bend, where flocks of Halszkaraptors leave the road and swim past the towers
 - The river's intro has music and sounds of its own, which stop for a moment when all dinos look up the stream
+- The river's levels 4 to 10 are balanced: all four simulated players win as often as planned
 - The river has an intro: people carry their village up the stream, and dinos follow
 - Sailjaw's Deep, the last level of the river, with Old Sailjaw, a boss who floods the banks with a roar and dives at fords
 - The Rapids, with three fords and all dinos of the river together
@@ -292,7 +293,7 @@ The sound is built.
 
 The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R14, all ten
 levels, its three new dinos and Old Sailjaw, and the intro are done. Levels from the
-fourth on have rough numbers, and all are balanced together once the last one is built.
+fourth on were balanced together once the last one was built.
 
 ### R15. Sound for the intro of the river
 
@@ -302,7 +303,9 @@ The sound is built.
 
 ### R16. Balance
 
-- [ ] The simulated players come close to their targets on levels 4 to 10, as they do on the first three.
+The numbers are done: the simulated players are within their targets on all ten levels.
+
+- [ ] A person has played the river and agrees with how hard it is.
 
 ## Next: better sounds
 
