@@ -12,6 +12,7 @@ import {
   crossing,
   horseshoe,
   narrows,
+  serpent,
   spiral,
   stampede,
   switchback,
@@ -107,11 +108,11 @@ const switchbackWaves: readonly WaveDef[] = [
   [raptors(3)],
   [compys(7), raptors(2, 6)],
   [raptors(4), compys(8, 5)],
-  [tanks(1), compys(10, 6), trumpeters(1, 7)],
+  [tanks(1), compys(10, 6)],
   [tanks(1), pack(5, 6)],
-  [compys(18), compys(14, 4), pack(9, 8), tanks(1, 10), trumpeters(2, 8)],
-  [herd(5), pack(10, 5), trumpeters(1, 2)],
-  [herd(7), compys(17, 3), compys(17, 11), raptors(21, 13), trumpeters(2, 5)],
+  [compys(18), compys(14, 4), pack(9, 8), tanks(1, 10)],
+  [herd(5), pack(10, 5)],
+  [herd(7), compys(17, 3), compys(17, 11), raptors(21, 13)],
 ];
 
 /** So far apart that a stone never hits two, and single heavy throws are worth the most. */
@@ -146,10 +147,10 @@ const waterholeWaves: readonly WaveDef[] = [
   [raptors(3)],
   [compys(6), brawlers(1, 6)],
   [brawlers(3, 0, 2), compys(5, 5)],
-  [brawlers(7, 0, 1.5), line(2, 4, 1.2)],
-  [brawlers(14, 0, 1.1), line(3, 3, 3)],
-  [brawlers(29, 0, 0.75), line(10, 3, 2.4)],
-  [brawlers(86, 0, 0.45), line(24, 2, 1.7)],
+  [brawlers(9, 0, 1.3), line(3, 4, 1.2)],
+  [brawlers(18, 0, 0.95), line(5, 3, 2.4)],
+  [brawlers(48, 0, 0.5), line(16, 3, 1.4)],
+  [brawlers(110, 0, 0.4), line(36, 2, 1.3)],
   [brawlers(245, 0, 0.35), line(66, 1, 1.4)],
 ];
 
@@ -168,6 +169,29 @@ const narrowsWaves: readonly WaveDef[] = [
   [shields(12, 0, 1.5), line(7, 3, 2.7)],
   [shields(25, 0, 1.4), line(16, 2, 2.2)],
   [shields(58, 0, 1.4), line(48, 1, 1.65), tanks(3, 20, 18), brawlers(11, 50, 0.5)],
+];
+
+/** Compys in a stream. */
+const stream = (count: number, start: number, interval: number): EnemyGroup => ({
+  ...compys(count, start),
+  interval,
+});
+
+/**
+ * One long stream of dinos of several kinds, hurried by Parasaurolophus. The triceratops keep spear throwers from winning
+ * alone, and the raptors keep catapults from it.
+ */
+const serpentWaves: readonly WaveDef[] = [
+  [compys(5)],
+  [compys(5), compys(5, 6)],
+  [raptors(3)],
+  [compys(8), trumpeters(1, 3)],
+  [trumpeters(1), stream(6, 1, 1.14), tanks(1, 3), raptors(1, 2)],
+  [trumpeters(2, 0, 5.94), stream(10, 1, 0.99), tanks(1, 3), line(2, 2, 6.6)],
+  [trumpeters(3, 0, 5.04), stream(17, 1, 0.84), tanks(2, 3, 8.12), line(2, 2, 5.6)],
+  [trumpeters(5, 0, 4.32), stream(28, 1, 0.72), tanks(3, 3, 6.96), line(4, 2, 4.8)],
+  [trumpeters(10, 0, 3.42), stream(60, 1, 0.57), tanks(6, 3, 5.51), line(9, 2, 3.8)],
+  [trumpeters(50, 0, 1.8), stream(300, 1, 0.3), tanks(31, 3, 2.9), line(45, 2, 2)],
 ];
 
 /** How the last two levels begin, before their triceratops arrive. */
@@ -196,8 +220,8 @@ const crossingWaves: readonly WaveDef[] = [
     shields(2, 9),
     trumpeters(2, 8),
   ],
-  [tanks(36, 0, 1.1), shields(6, 3, 5), raptors(18, 2, 0.6), trumpeters(3, 5, 9)],
-  [tanks(52, 0, 1.6), shields(8, 4, 9), pack(60, 14), trumpeters(4, 6, 20), brawlers(8, 26, 8)],
+  [tanks(44, 0, 0.9), shields(6, 3, 5), raptors(18, 2, 0.6), trumpeters(3, 5, 9)],
+  [tanks(74, 0, 1.15), shields(8, 4, 9), pack(25, 14), trumpeters(4, 6, 20), brawlers(8, 26, 8)],
 ];
 
 /** The longest path of all, so the most triceratops and raptors. */
@@ -216,7 +240,7 @@ const spiralWaves: readonly WaveDef[] = [
     trumpeters(2, 8),
   ],
   [
-    tanks(34, 0, 1.4),
+    tanks(46, 0, 1.05),
     shields(5, 3, 7),
     raptors(16, 2, 0.6),
     raptors(12, 40, 0.6),
@@ -225,9 +249,9 @@ const spiralWaves: readonly WaveDef[] = [
   [
     // First, so that the others soon overtake her and draw the shots.
     { enemy: broodMother, count: 1, start: 0, interval: 0 },
-    tanks(74, 0, 1.95),
+    tanks(104, 0, 1.4),
     shields(10, 4, 12),
-    pack(90, 20),
+    pack(30, 20),
     trumpeters(6, 6, 24),
     brawlers(12, 24, 10),
   ],
@@ -299,7 +323,7 @@ export const waterholeLevel: LevelDef = {
   map: waterhole,
   teaches: 'poisonSpears',
   startingMoney: 230,
-  waveRewards: [40, 45, 50, 60, 60, 50, 40, 40, 40],
+  waveRewards: [35, 40, 45, 55, 55, 45, 35, 35, 35],
   waves: waterholeWaves,
 };
 
@@ -314,14 +338,25 @@ export const narrowsLevel: LevelDef = {
   waves: narrowsWaves,
 };
 
+export const serpentLevel: LevelDef = {
+  ...common,
+  id: 'serpent',
+  name: 'Serpent',
+  map: serpent,
+  teaches: 'hornetNest',
+  startingMoney: 200,
+  waveRewards: [40, 45, 50, 60, 60, 60, 55, 50, 50],
+  waves: serpentWaves,
+};
+
 export const crossingLevel: LevelDef = {
   ...common,
   id: 'crossing',
   name: 'Crossing',
   map: crossing,
   teaches: 'bigBoulder',
-  startingMoney: 180,
-  waveRewards: [30, 30, 35, 35, 40, 40, 45, 45, 50],
+  startingMoney: 155,
+  waveRewards: [25, 25, 30, 30, 35, 35, 40, 40, 45],
   waves: crossingWaves,
 };
 
@@ -331,8 +366,8 @@ export const spiralLevel: LevelDef = {
   name: 'Spiral',
   map: spiral,
   teaches: 'bitterBrew',
-  startingMoney: 170,
-  waveRewards: [30, 35, 40, 40, 45, 45, 50, 55, 60],
+  startingMoney: 155,
+  waveRewards: [25, 25, 30, 30, 35, 40, 45, 45, 50],
   waves: spiralWaves,
 };
 
@@ -344,6 +379,7 @@ export const levels: readonly [LevelDef, ...LevelDef[]] = [
   stampedeLevel,
   waterholeLevel,
   narrowsLevel,
+  serpentLevel,
   crossingLevel,
   spiralLevel,
 ];

@@ -99,7 +99,10 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - Compare branches with 6 games. With one, two branches a step apart can come out the wrong way round.
 - The experienced player builds a tower that can get the branch a level teaches, as its hint says. Without that it never
   bought Poison spears on Waterhole, as it only looks at the coming wave.
-- Locking one more branch makes all levels before it harder. Measure them all again.
+- Locking one more branch changes all levels before it. It mostly makes them harder, but beginners won more on Waterhole
+  without Hornets, which they had bought there in vain. Measure them all again.
+- Check how many dinos are on the map at once before tuning a wave to the end. Streams that work with 97 have to be made again.
+- The length of the road decides more than the waves. On 41 tiles nothing was a problem, on 26 the same dinos were.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.
 - When a level suddenly becomes easy, look at which upgrades the experienced player buys. Fix the upgrade, not the level.
