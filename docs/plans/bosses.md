@@ -47,12 +47,7 @@ Rules that follow from this:
   would stop her for good.
 - She lays only on the map, and not on its last 8 tiles, so that there is time to stop the brood.
 
-## Ideas for the bosses of later maps
+## The bosses of later worlds
 
-| Boss        | What it is             | Skill                                                                     | Map           |
-| ----------- | ---------------------- | ------------------------------------------------------------------------- | ------------- |
-| Thunderfoot | An enormous long-neck  | Stomps, and towers near it stop for 2 seconds                             | River valley  |
-| Tyrant King | An old, scarred T. rex | Roars, and dinos near him run faster. Below half health he roars more     | Red highlands |
-| Shieldback  | A giant ankylosaur     | Gives armor to dinos near it, and curls up now and then to take less harm | Red highlands |
-
-Each still needs a second skill or a simpler first one, and to be chosen when its map is built.
+Old Sailjaw, Thunderfoot, Winterclaw, the Tyrant King and Nightwing were chosen on 2026-12-26. Their looks and skills are in
+[new-worlds.md](new-worlds.md), and the last boss of the story is in [story.md](story.md). Shieldback, an earlier idea, was dropped.
