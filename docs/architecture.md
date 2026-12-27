@@ -210,7 +210,8 @@ screen readers and to whoever points at it. `TowerCard` in `src/ui/towerCard.ts`
 
 `TowerPanel` in `src/ui/towerPanel.ts` shows the upgrades of a selected tower around it on the map, made from its
 definitions, so a new upgrade appears by itself. It is HTML that finds its place in each frame through `pageAt`, like the
-button that starts a wave. Its first one names the branch and the dinos it is good against, as `branch` in the
+button that starts a wave. `BuildPanel` does the same for the towers that can be built on a selected tile. `fan.ts` lays
+out the medallions of both. Its first one names the branch and the dinos it is good against, as `branch` in the
 data. The panel knows which upgrade is looked at (`shown`), and `main.ts` passes that on to the renderer, which draws its
 range. While a tower is selected, `main.ts` sends the number keys to the panel instead of picking a tower to build.
 

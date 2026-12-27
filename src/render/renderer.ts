@@ -6,7 +6,7 @@ import type { WorldView } from '../sim/worldView';
 export interface Pointing {
   readonly hovered: Vec2 | null;
   readonly selected: Vec2 | null;
-  /** The tower about to be placed. */
+  /** The tower about to be placed. With a selected tile it can only go there, so there is no need to show the others. */
   readonly picked: TowerDef | null;
   /** The upgrade of the selected tower that is being looked at. */
   readonly upgrade: TowerDef | null;

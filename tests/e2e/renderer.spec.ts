@@ -117,7 +117,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     const game = new GameView(document.getElementById('game') as HTMLElement, level);
     const ignore = () => {};
     const hud = new Hud({
-      onPickTower: ignore,
+      onBuildTower: ignore,
       onStartWave: ignore,
       onTogglePause: ignore,
       onChooseSpeed: ignore,
@@ -128,6 +128,8 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
       onRestart: ignore,
       onMap: ignore,
     });
+    // Another grid can take its place.
+    const isGridVisible = () => (game as unknown as { grid: { visible: boolean } }).grid.visible;
     type Marker = { visible: boolean; scale: { x: number } };
     const { rangeMarker, reachMarker } = game as unknown as Record<
       'rangeMarker' | 'reachMarker',
@@ -146,14 +148,27 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     const drawn = { built: drawnRange(null), picked: drawnRange(level.towers[1] ?? null) };
     const pageAt = (spot: typeof tile) => game.pageAt(spot);
     hud.update(world, { selected: tile, hovered: tile, picked: null, speed: 1, pageAt });
+    // The tiles are outlined only while the player looks for one.
+    const isOutlined = (selected: typeof tile | null) => {
+      const picked = level.towers[1] ?? null;
+      game.render(world, 1, 0, { hovered: tile, selected, picked, upgrade: null }, []);
+      return isGridVisible();
+    };
+    const outlined = { looking: isOutlined(null), chosen: isOutlined(tile) };
     const before = reachMarker.visible;
     const upgrade = { ...level.towers[0], range: 5 } as (typeof level.towers)[number];
     game.render(world, 1, 0, { hovered: null, selected: tile, picked: null, upgrade }, []);
     const after = reachMarker.visible && reachMarker.scale.x;
-    return { ...drawn, before, after };
+    return { ...drawn, before, after, outlined };
   });
 
-  expect(ranges).toEqual({ built: 5, picked: 5, before: false, after: 5 });
+  expect(ranges).toEqual({
+    built: 5,
+    picked: 5,
+    before: false,
+    after: 5,
+    outlined: { looking: true, chosen: false },
+  });
   await expect(page.locator('#built-tower')).toContainText('Range: 5 tiles');
 });
 
