@@ -42,7 +42,7 @@ const jobs: readonly {
     first: poisonSpears,
     plan: spearPlan,
     job: 'pachycephalosaurus',
-    others: ['raptor', 'triceratops'],
+    others: ['raptor', 'compy'],
   },
   { first: bigBoulder, plan: catapultPlan, job: 'herd', others: ['raptor', 'compy'] },
   { first: stoneNet, plan: catapultPlan, job: 'compy', others: ['herd', 'pachycephalosaurus'] },
@@ -52,7 +52,7 @@ const jobs: readonly {
     job: 'parasaurolophus',
     others: ['herd', 'broodMother'],
   },
-  { first: tarPool, plan: tarPlans, job: 'raptor', others: ['stegosaurus', 'broodMother'] },
+  { first: tarPool, plan: tarPlans, job: 'raptor', others: ['triceratops', 'broodMother'] },
   {
     first: boilingLava,
     plan: tarPlans,

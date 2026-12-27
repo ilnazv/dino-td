@@ -191,10 +191,13 @@ and other numbers are in [game-design.md](game-design.md).
 - Driftwood Island, where Dilophosaurus spit mud at towers, which then see half as far
 - High Water, where the river rises over its banks in some waves and stops the towers there
 - Each win unlocks an upgrade for each of two different towers, and the next level teaches both. A locked second upgrade is
-  shown with the level to win. The levels from Narrows on still have the dinos of before
+  shown with the level to win. The levels are not balanced for it yet
 - Horseshoe to Waterhole have dinos for both upgrades that they teach: raptors between the swarms for the Tar pool, raptors
   further apart for the Hunting pair, herds for the Big boulder, and clumps for Boiling lava. Hunting pair and Hunting party
   are stronger, Tar pool and Boiling lava cheaper, and the Volcano dearer. These numbers are rough and not balanced
+- Narrows to Spiral have dinos for both upgrades too: crowds of compys between Stegosaurus on Loop, bursts of raptors after
+  the hurried stream on Serpent, and clumps of Pachycephalosaurus on Spiral. Most second upgrades were worth less than one more
+  tower with the first, so they are cheaper or stronger, and the Brood Mother has a little more armor. Rough numbers too
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 
@@ -214,12 +217,7 @@ A win unlocks one upgrade for each of two different towers, in place of both upg
 the two. First upgrades come first. Which level teaches what, and what may be hard, is in
 [plans/unlock-pairs.md](plans/unlock-pairs.md). It is built before T15, so that a person plays the levels as they stay.
 
-U1, unlocking them, and U2, the levels up to Waterhole, are done. The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
-
-### U3. Narrows to Spiral teach the rest
-
-- [ ] Narrows, Loop, Serpent, Crossing and Spiral have dinos for both upgrades that they teach.
-- [ ] Where a level teaches a second upgrade, its last waves are easier with it than with more of its first one.
+U1 to U3, unlocking them and dinos for both on every level, are done. The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
 
 ### U4. Balance all ten levels
 

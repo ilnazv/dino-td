@@ -4,11 +4,11 @@ const boneBallista = {
   id: 'boneBallista',
   name: 'Bone ballista',
   description: 'A crossbow of tusks. Its harpoon flies on and hits up to three dinos in a line.',
-  cost: 170,
+  cost: 110,
   range: 3.5,
   attack: {
     kind: 'direct',
-    damage: 220,
+    damage: 250,
     shotsPerSecond: 0.5,
     flightTime: 0.2,
     ignoresArmor: true,
@@ -37,9 +37,9 @@ const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
-  cost: 60,
+  cost: 45,
   range: 2.5,
-  attack: { kind: 'direct', damage: 10, shotsPerSecond: 7.2, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 10, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
@@ -61,7 +61,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 90,
+  cost: 70,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -103,12 +103,12 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 150,
+  cost: 85,
   range: 4.5,
   attack: {
     kind: 'lobbed',
     damage: 180,
-    shotsPerSecond: 0.35,
+    shotsPerSecond: 0.45,
     splashRadius: 1.6,
     flightTime: 1.1,
     throwsBack: 0.6,
@@ -131,7 +131,7 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms rain small stones on the two biggest crowds.',
-  cost: 90,
+  cost: 70,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -226,7 +226,7 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 65,
+  cost: 30,
   range: 2.4,
   attack: {
     kind: 'slow',
@@ -287,7 +287,7 @@ const witchDoctor = {
   description: 'Dances, and all towers do more than twice the harm to dinos in the brew.',
   cost: 70,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 130 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 170 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {
