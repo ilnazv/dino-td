@@ -17,6 +17,9 @@ const devTests = [
 const devPort = port + 100;
 const devUrl = `http://localhost:${devPort}`;
 
+// Nearly all tests are about the map and the game, so the intro has played before.
+const seenIntro = [{ name: 'dino-td.intro-played', value: 'yes' }];
+
 // Headless Chromium draws on the processor unless told otherwise. CI has no graphics card to use.
 const useGraphicsCard = process.platform === 'win32' && !process.env.CI;
 
@@ -31,6 +34,10 @@ export default defineConfig({
   use: {
     baseURL: url,
     trace: 'retain-on-failure',
+    storageState: {
+      cookies: [],
+      origins: [url, devUrl].map((origin) => ({ origin, localStorage: seenIntro })),
+    },
     launchOptions: { args: useGraphicsCard ? ['--use-angle=d3d11'] : [] },
   },
   projects: [

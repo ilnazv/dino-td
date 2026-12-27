@@ -1,32 +1,42 @@
 import { WebGLRenderer } from 'three';
 import type { LevelDef } from '../../sim/types';
-import { hasGraphicsCard, resizeRenderer } from '../stage';
+import { free, hasGraphicsCard, resizeRenderer } from '../stage';
 import { Film } from './film';
 import { FilmSet } from './filmSet';
 import { type Line, lineAt } from './lines';
 
-/** Draws the jungle's intro live. It starts again when it is over. */
+/** Seconds before the end at which the last picture is. */
+const LAST = 0.001;
+
+/** Draws the jungle's intro live. When it is over, it stays on its last picture or `repeats`. */
 export class FilmView {
   private readonly renderer: WebGLRenderer;
   private readonly set: FilmSet;
   private readonly film: Film;
+  private readonly resizing = new ResizeObserver(() => this.fit());
   private seconds = 0;
 
   /** Building it takes a moment, in which the page stands still. */
   constructor(
     private readonly canvas: HTMLCanvasElement,
     level: LevelDef,
+    private readonly repeats = false,
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: hasGraphicsCard() });
     this.renderer.shadowMap.enabled = true;
     this.set = new FilmSet(level);
     this.film = new Film(this.set);
-    new ResizeObserver(() => this.fit()).observe(canvas);
+    this.resizing.observe(canvas);
   }
 
   /** Goes to this many seconds from the start. */
   startAt(seconds: number): void {
     this.seconds = seconds % this.film.seconds;
+  }
+
+  /** Whether it is on its last picture to stay. The villagers go on with their day. */
+  get over(): boolean {
+    return !this.repeats && this.seconds >= this.film.seconds - LAST;
   }
 
   /** What the film says right now. */
@@ -36,10 +46,23 @@ export class FilmView {
 
   /** Lets some time pass and draws the next picture. */
   move(seconds: number): void {
-    this.seconds = (this.seconds + seconds) % this.film.seconds;
+    const next = this.seconds + seconds;
+    this.seconds = this.repeats
+      ? next % this.film.seconds
+      : Math.min(next, this.film.seconds - LAST);
     const still = this.film.show(this.seconds);
     this.set.village.update(still ? 0 : seconds, Number.POSITIVE_INFINITY);
     this.renderer.render(this.set.scene, this.set.camera);
+  }
+
+  /** Gives back everything on the graphics card. It cannot be used afterwards. */
+  dispose(): void {
+    this.resizing.disconnect();
+    this.set.scene.traverse(free);
+    this.renderer.dispose();
+    // Browsers allow only a few drawing contexts at once.
+    this.renderer.forceContextLoss();
+    this.canvas.remove();
   }
 
   private fit(): void {
