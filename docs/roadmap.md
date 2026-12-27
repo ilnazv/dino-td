@@ -242,6 +242,51 @@ The sound is built.
 
 - [ ] A person has watched it with sound and agreed that it makes them want to play.
 
+## Next: the Great River
+
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
+it before R6. The steps after R6 get their criteria once people have played the first three levels.
+
+### R1. Fords
+
+- [ ] A map can have a river. No tower can be built in it, and the flat renderer shows it.
+- [ ] A dino that walks through a ford loses tar, poison and brew, and nothing slows it in the water. Shots still harm it.
+- [ ] Developers can open a level with a ford by its address, and the built game leaves it out.
+- [ ] Games on maps without a river go exactly as before.
+
+### R2. The river is drawn
+
+- [ ] The level with a ford has a river with moving water and stony banks, which runs on past the map.
+- [ ] One sees where towers cannot stand and where the road goes through the water.
+- [ ] Dinos splash as they walk through it, and come out without their tar.
+- [ ] Levels without a river look the same as before.
+
+### R3. The meadow
+
+- [ ] The river has its own theme: warmer light, pale sand, reeds, lilies and trees that stand apart.
+- [ ] A level can stand between the jungle and the river, with forest on one side.
+
+### R4. The travellers
+
+- [ ] Triceratops, Stegosaurus, Parasaurolophus and Pachycephalosaurus have their looks of the river there, and the old ones in the jungle.
+
+### R5. A second page of the map
+
+- [ ] Once every level of the jungle is won, the road on the map leads on to the river, and back.
+- [ ] The river has its own map with room for ten levels.
+- [ ] Players who have won all levels before see it too.
+
+### R6. The first three levels
+
+- [ ] Last of the Jungle, Reed Bank and The First Ford can be won by all four players as often as the targets say.
+- [ ] On The First Ford, tar before the ford is clearly worse than after it.
+- [ ] Players can reach them.
+
+### Later steps
+
+R7 Baryonyx, R8 Lily Pools and Twin Fords, R9 Paddlefoots and Heron Bend, R10 the rising river and High Water, R11 Mudcrests and Driftwood
+Island, R12 The Rapids, R13 and R14 Old Sailjaw and his level, R15 the intro of the river.
+
 ## Next: first playable version
 
 ### 7. Balance the ten waves
@@ -336,9 +381,7 @@ Split these into pull requests with acceptance criteria before starting them.
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
-- Five more worlds after the jungle, each with its own map of ten levels, dinos, rule and boss, planned in
-  [plans/new-worlds.md](plans/new-worlds.md). The next one opens with an animation when every level of the one before
-  is won. The Great River comes first, and needs a way to go from one map to the other
-- The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md). The
-  jungle's intro comes first, and is planned above
+- Four more worlds after the Great River, each with its own map of ten levels, dinos, rule and boss, planned in
+  [plans/new-worlds.md](plans/new-worlds.md)
+- The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md)
 - Saving a game to continue later
