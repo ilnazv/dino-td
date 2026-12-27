@@ -27,7 +27,7 @@ export class Rise implements Shot {
     cast.line.forEach((person, i) => {
       const way = part(seconds, HOME.from + i * 0.1, HOME.to - 0.4 + i * 0.1);
       if (way === 1) return;
-      const { at, turn } = homeward(i, way);
+      const { at, turn } = homeward(lineAt(i), way, i < 2 ? HUTS[0] : HUTS[2]);
       place(person, [at[0], hop(seconds + i, 0.05), at[2]], way === 0 ? Math.PI : turn);
       const cheer = Math.sin(seconds * 9 + i) * 0.4;
       person.wave(1.5 + cheer, 1.5 - cheer);
@@ -38,11 +38,13 @@ export class Rise implements Shot {
   }
 }
 
-/** Through the gate and into one of the first two huts, which hides them. */
-function homeward(i: number, way: number): { at: RoadPoint; turn: number } {
-  const start = lineAt(i);
+/** Through the gate and into a hut, which hides them. `way` is the share of it that they have gone. */
+export function homeward(
+  start: RoadPoint,
+  way: number,
+  [along, aside]: (typeof HUTS)[number],
+): { at: RoadPoint; turn: number } {
   const gate: RoadPoint = [3, 0, start[2] * 0.6];
-  const [along, aside] = i < 2 ? HUTS[0] : HUTS[2];
   const hut: RoadPoint = [along, 0, aside];
   const legs = [
     [start, gate],

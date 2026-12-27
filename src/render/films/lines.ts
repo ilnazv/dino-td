@@ -4,10 +4,11 @@ export interface Line {
   readonly from: number;
   readonly to: number;
   readonly text: string;
-  /** The name of the game, in large letters. */
+  /** The name of the game or of a world, in large letters. */
   readonly title?: true;
 }
 
+/** What the jungle's intro says. */
 export const lines: readonly Line[] = [
   { from: 1, to: 5, text: 'We used to ride them.' },
   { from: 9, to: 12, text: 'Then, one morning, they did not know us.' },
@@ -15,6 +16,7 @@ export const lines: readonly Line[] = [
   { from: 21, to: 24, text: 'Dino TD', title: true },
 ];
 
-export function lineAt(seconds: number): Line | null {
+/** What a film with these lines says at some second. */
+export function lineAt(lines: readonly Line[], seconds: number): Line | null {
   return lines.find(({ from, to }) => seconds >= from && seconds < to) ?? null;
 }

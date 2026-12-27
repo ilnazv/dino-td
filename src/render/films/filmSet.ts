@@ -19,9 +19,10 @@ import type { LevelDef, MapDef } from '../../sim/types';
 import { Effects } from '../effects';
 import { mix, rand, smooth } from '../noise';
 import { createAmbientLight, createSun, GAME_CAMERA_OFFSET, middleOf, viewHeight } from '../stage';
+import { themeLook } from '../themes';
 import { exitOf } from '../themes/jungle/jungleLayout';
-import { jungleTheme } from '../themes/jungle/theme';
 import { Village } from '../themes/jungle/village';
+import type { Ground } from '../themes/look';
 import { Dust } from './dust';
 import { addMeadow } from './meadow';
 
@@ -49,11 +50,12 @@ const SHADOWS = 16;
 /** A narrower window than this sees as far to the sides as this one, and more above and below. */
 const NARROWEST = 1.3;
 
-/** A level of the jungle for a camera near the ground, with a sky, haze, and a village that has all its sides. */
+/** A level for a camera near the ground, with a sky, haze, and a village that has all its sides. */
 export class FilmSet {
   readonly scene = new Scene();
   private readonly map: MapDef;
-  readonly village: Village;
+  private readonly village: Village;
+  private readonly ground: Ground;
   /** Holds what plays on the road. Its x goes along the road from the end of the path, and its z to the right. */
   readonly road = new Group();
   readonly camera = new PerspectiveCamera(60, 1, 0.05, SKY.size * 1.1);
@@ -72,7 +74,8 @@ export class FilmSet {
   private readonly morning: DirectionalLight;
   private aspect = 1;
 
-  constructor({ map }: LevelDef) {
+  constructor({ map, theme }: LevelDef) {
+    const look = themeLook(theme);
     this.map = map;
     const { x, y, heading } = exitOf(map);
     this.road.position.set(x, 0, y);
@@ -81,7 +84,7 @@ export class FilmSet {
     this.camera.add(this.curtain);
     this.village = new Village(map, new Effects(), true);
     this.scene.fog = this.haze;
-    this.scene.background = jungleTheme.background;
+    this.scene.background = look.background;
     this.morning = createSun(this.road.position, { ...map, width: SHADOWS, height: SHADOWS });
     const sunAt = new Vector3(...SUN.from).applyEuler(this.road.rotation);
     this.morning.position.copy(this.road.position).add(sunAt);
@@ -91,12 +94,13 @@ export class FilmSet {
     this.sun = createSun(middleOf(map), map);
     addMeadow(this.meadow, map);
     for (const { def, tile } of map.obstacles ?? []) {
-      const object = jungleTheme.createObstacle(def, 1);
+      const object = look.createObstacle(def, 1);
       object.position.set(tile.x + (def.width - 1) / 2, 0, tile.y + (def.depth - 1) / 2);
       this.objects.add(object);
     }
     this.sky = createSky(new Vector3(...SUN.glow).applyEuler(this.road.rotation).normalize());
-    this.far = createFarLand(this.road.position);
+    this.far = createFarLand(this.road.position, look.background);
+    this.ground = look.createGround(map);
     this.scene.add(
       this.meadow,
       this.sky,
@@ -104,8 +108,8 @@ export class FilmSet {
       this.objects,
       createAmbientLight(),
       this.sun,
-      jungleTheme.createGround(map).model,
-      jungleTheme.createScenery(map),
+      this.ground.model,
+      look.createScenery(map),
       this.village.model,
       this.road,
     );
@@ -208,6 +212,12 @@ export class FilmSet {
     this.curtain.material.opacity = share;
   }
 
+  /** Lets some time pass for the water, and for the village unless everybody there stands still. */
+  live(seconds: number, moves: boolean): void {
+    this.ground.update(seconds, 0);
+    this.village.update(moves ? seconds : 0, Number.POSITIVE_INFINITY);
+  }
+
   /** Lets the dust around the camera be where it is after some seconds. */
   drift(seconds: number): void {
     const { x, y, z } = this.camera.position;
@@ -274,10 +284,10 @@ function createSky(sun: Vector3): Object3D {
 }
 
 /** The forest floor goes on to where hills stand in the haze. */
-function createFarLand(middle: Vector3): Group {
+function createFarLand(middle: Vector3, color: Color): Group {
   const floor = new Mesh(
     new PlaneGeometry(2 * SKY.size, 2 * SKY.size).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: jungleTheme.background }),
+    new MeshBasicMaterial({ color }),
   );
   floor.position.y = -0.05;
   const land = new Group().add(floor);

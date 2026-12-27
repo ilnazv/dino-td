@@ -4,6 +4,7 @@ import { greatRiver, riverLevels } from './data/river';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
+import { films } from './render/films/films';
 import { FilmView } from './render/films/filmView';
 import { Pace } from './render/films/pace';
 import { Album } from './render/pictures';
@@ -117,10 +118,11 @@ async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
   await cover.hide();
 }
 
-/** The intro, while it is open. */
+/** The intro of a world, while it is open. */
 interface Intro {
   readonly film: FilmView;
-  /** Whether it greets a new player. Then it waits for Play and leads to the first level, and otherwise back to the map. */
+  readonly of: RegionDef;
+  /** Whether it leads to the first level of its world, and otherwise back to the map. */
   readonly greets: boolean;
   /** Null until it plays. */
   pace: Pace | null;
@@ -131,20 +133,31 @@ let introPlayer: IntroPlayer | null = null;
 /** Milliseconds that the film waits for its sound at most. */
 const LONGEST_WAIT = 8000;
 
-async function openIntro(greets: boolean): Promise<void> {
-  if (opening) return;
+/** The film and the first level of a world, or null if it has none. */
+function filmOf({ id, places: [first] }: RegionDef) {
+  const create = films.get(id);
+  return create && first ? { create, level: first.level } : null;
+}
+
+async function openIntro(of: RegionDef, greets: boolean): Promise<void> {
+  const script = filmOf(of);
+  if (opening || !script) return;
   opening = true;
-  introPlayer ??= new IntroPlayer(rideTune, output);
-  music.play(null);
-  document.documentElement.dataset.theme = jungle.theme;
-  await loading.show('Dino TD');
+  // The film of the jungle has sounds of its own. Under the others the music of the map goes on.
+  if (of === jungle) {
+    introPlayer ??= new IntroPlayer(rideTune, output);
+    music.play(null);
+  }
+  document.documentElement.dataset.theme = script.level.theme;
+  await loading.show(of === jungle ? 'Dino TD' : of.name);
   menu.close();
-  const film = new FilmView(introScreen.open(), levels[0]);
+  const film = new FilmView(introScreen.open(), script.level, script.create);
   film.wait(0);
   soundControl.placeIn(getElement('intro-actions', HTMLElement));
-  intro = { film, greets, pace: null };
+  intro = { film, of, greets, pace: null };
   opening = false;
-  if (greets) introScreen.offer();
+  // A new player has not clicked on anything yet, so the sound needs that.
+  if (greets && of === jungle) introScreen.offer();
   else startIntro();
   await loading.hide();
 }
@@ -154,21 +167,23 @@ async function startIntro(): Promise<void> {
   const started = intro;
   if (!started) return;
   introScreen.roll();
-  if (started.greets) progress.greeted();
-  await Promise.race([
-    introPlayer?.ready,
-    new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)),
-  ]);
+  if (started.greets) progress.greeted(started.of);
+  if (started.of === jungle)
+    await Promise.race([
+      introPlayer?.ready,
+      new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)),
+    ]);
   started.pace ??= new Pace();
 }
 
 /** Goes on to what comes after the film, also when it is skipped or too slow. */
 function endIntro(): void {
   if (!intro || opening) return;
-  if (!intro.greets) openMenu();
+  const script = filmOf(intro.of);
+  if (!intro.greets || !script) openMenu();
   else {
     introPlayer?.stop();
-    play(levels[0], intro.film.over ? lastPicture : curtain);
+    play(script.level, intro.film.over ? lastPicture : curtain);
   }
 }
 
@@ -206,7 +221,7 @@ const introScreen = new IntroScreen({
   onPlay: startIntro,
   onSkip: endIntro,
   onMap: () => {
-    progress.greeted();
+    progress.greeted(jungle);
     openMenu();
   },
 });
@@ -339,7 +354,17 @@ const hud = new Hud({
   onRestart: restart,
   onMap: openMenu,
 });
-const menu = new Menu({ onPlay: play, onWatchIntro: () => openIntro(false), onTravel: travel });
+/** Starts a level from the map. The first time in another world, its intro leads there. */
+function start(level: LevelDef): void {
+  if (level === filmOf(world)?.level && canGreet() && progress.shouldGreet(world))
+    openIntro(world, true);
+  else play(level);
+}
+const menu = new Menu({
+  onPlay: start,
+  onWatchIntro: () => openIntro(world, false),
+  onTravel: travel,
+});
 const regionView = new RegionView(getElement('menu', HTMLElement), world, (layout) =>
   menu.arrange(layout),
 );
@@ -383,10 +408,10 @@ const controls = new Controls(host, {
 const canGreet = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && hasGraphicsCard();
 const newStart = new NewStart({
   onStartOver: () => {
-    progress.startOver();
+    progress.startOver(jungle);
     // The map behind the question still shows the wins.
     openMenu();
-    if (canGreet()) openIntro(true);
+    if (canGreet()) openIntro(jungle, true);
   },
   onKeep: () => progress.keep(),
 });
@@ -394,7 +419,7 @@ if (trial) play(trial);
 else if (progress.shouldOfferNewStart()) {
   openMenu();
   newStart.ask();
-} else if (canGreet() && progress.shouldGreet()) openIntro(true);
+} else if (canGreet() && progress.shouldGreet(jungle)) openIntro(jungle, true);
 else openMenu();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.
@@ -423,7 +448,7 @@ function frame(time: number): void {
   else if (!intro) regionView.move(elapsed);
 }
 
-function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: number): void {
+function showIntro({ film, of, greets, pace }: Intro, elapsed: number, waited: number): void {
   if (!pace) {
     film.wait(elapsed);
     return;
@@ -431,7 +456,7 @@ function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: numbe
   film.move(elapsed);
   // The level is being built, or already there. Only the picture stays.
   if (opening || game) return;
-  introPlayer?.follow(film.time);
+  if (of === jungle) introPlayer?.follow(film.time);
   introScreen.say(film.line);
   pace.add(waited);
   // Players who asked for the film from the map see all of it, however slow it is.

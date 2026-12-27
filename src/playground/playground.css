@@ -20,7 +20,7 @@ fieldset {
   border: 0;
 }
 
-#film:not([hidden]) {
+.film {
   position: fixed;
   inset: 0;
   width: 100%;
