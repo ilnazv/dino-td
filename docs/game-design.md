@@ -341,20 +341,20 @@ better.
 ## The Great River
 
 The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
-four hardest dinos of the jungle came along, in new looks, and no compys or raptors. The Baryonyx joins them from Lily Pools on, the Halszkaraptor from Heron Bend on, and the Dilophosaurus from Driftwood Island on. All branches are unlocked. No level brings a boss yet.
+four hardest dinos of the jungle came along, in new looks, and no compys or raptors. The Baryonyx joins them from Lily Pools on, the Halszkaraptor from Heron Bend on, and the Dilophosaurus from Driftwood Island on. All branches are unlocked. Old Sailjaw waits at the end of the last level.
 
-| Level                 | Map     | What is special                                                                                                                | Beginner | Casual | Experienced and expert |
-| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- | ------ | ---------------------- |
-| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                                                             | 0–25%    | 30–55% | 95–100%                |
-| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                                                     | 0–25%    | 28–50% | 95–100%                |
-| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it                                      | 0–20%    | 25–45% | 95–100%                |
-| 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them                                       | 0–20%    | 25–45% | 95–100%                |
-| 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords                              | 0–20%    | 22–42% | 95–100%                |
-| 6. Heron Bend         | 18 × 11 | Flocks swim along the river and cut off half of the road. Not balanced yet                                                     | 0–20%    | 22–42% | 95–100%                |
-| 7. High Water         | 18 × 10 | The river rises over the best places, on both sides of the ford. Not balanced yet                                              | 0–20%    | 20–40% | 95–100%                |
-| 8. Driftwood Island   | 18 × 11 | Two fords, with a winding road on the island between them. Dilophosaurus come. Not balanced yet                                | 0–20%    | 20–40% | 95–100%                |
-| 9. The Rapids         | 18 × 11 | Three fords. All dinos of the river come, flocks ride it from the first ford to the last, and it rises. Not balanced yet       | 0–15%    | 15–35% | 95–100%                |
-| 10. Sailjaw's Deep    | 19 × 11 | Two fords far apart with a long dry road between them, red cliffs upstream, and Old Sailjaw in the last wave. Not balanced yet | 0–15%    | 15–35% | 95–100%                |
+| Level                 | Map     | What is special                                                                                              | Beginner | Casual | Experienced and expert |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------ | -------- | ------ | ---------------------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                                           | 0–25%    | 30–55% | 95–100%                |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                                   | 0–25%    | 28–50% | 95–100%                |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it                    | 0–20%    | 25–45% | 95–100%                |
+| 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them                     | 0–20%    | 25–45% | 95–100%                |
+| 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords            | 0–20%    | 22–42% | 95–100%                |
+| 6. Heron Bend         | 18 × 11 | Flocks swim along the river and cut off half of the road                                                     | 0–20%    | 22–42% | 95–100%                |
+| 7. High Water         | 18 × 10 | The river rises over the best places, on both sides of the ford                                              | 0–20%    | 20–40% | 95–100%                |
+| 8. Driftwood Island   | 18 × 11 | Two fords, with a winding road on the island between them. Dilophosaurus come                                | 0–20%    | 20–40% | 95–100%                |
+| 9. The Rapids         | 18 × 11 | Three fords. All dinos of the river come, flocks ride it from the first ford to the last, and it rises       | 0–15%    | 15–35% | 95–100%                |
+| 10. Sailjaw's Deep    | 19 × 11 | Two fords far apart with a long dry road between them, red cliffs upstream, and Old Sailjaw in the last wave | 0–15%    | 15–35% | 95–100%                |
 
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
 little on the first two, and 45% on the others.

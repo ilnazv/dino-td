@@ -601,7 +601,7 @@ const heronBendLevel: LevelDef = {
   name: 'Heron Bend',
   map: heronBend,
   startingMoney: 290,
-  waveRewards: [45, 50, 55, 60, 70, 70, 70, 70, 70],
+  waveRewards: [43, 48, 53, 58, 68, 68, 68, 68, 68],
   waves: [
     [trumpeters(3, 0, 2)],
     [swimmers(6, 0, 0.6)],
@@ -611,8 +611,8 @@ const heronBendLevel: LevelDef = {
     [mixed(8, 7), divers(3, 1, 7), swimmers(7, 10, 0.4)].flat(),
     [mixed(12, 6.5), divers(5, 1, 6), swimmers(8, 4, 0.4), swimmers(8, 20, 0.4)].flat(),
     [mixed(13, 6), divers(6, 1, 6), swimmers(8, 6, 0.4), swimmers(8, 24, 0.4)].flat(),
-    [mixed(13, 5), divers(6, 1, 5), swimmers(6, 5, 0.35), swimmers(7, 28, 0.35)].flat(),
-    [mixed(18, 4), divers(8, 1, 4), swimmers(7, 8, 0.35), swimmers(7, 34, 0.35)].flat(),
+    [mixed(13, 5), divers(6, 1, 5), swimmers(12, 5, 0.35), swimmers(12, 28, 0.35)].flat(),
+    [mixed(18, 4), divers(8, 1, 4), swimmers(16, 8, 0.35), swimmers(16, 34, 0.35)].flat(),
   ],
 };
 
@@ -654,8 +654,8 @@ const driftwoodIslandLevel: LevelDef = {
     [mixed(8, 6.5), spitters(4, 1, 4), swimmers(10, 6, 0.45)].flat(),
     [mixed(13, 5.2), divers(10, 2, 4.4), spitters(6, 1, 3.8)].flat(),
     [mixed(18, 4.8), divers(10, 2, 4.4), spitters(7, 1, 3.5)].flat(),
-    [mixed(18, 4.4), divers(8, 2, 5), spitters(6, 1, 3.2), swimmers(10, 10, 0.35)].flat(),
-    [mixed(24, 3.6), divers(11, 2, 4.4), spitters(8, 1, 2.8), swimmers(11, 15, 0.35)].flat(),
+    [mixed(18, 4.4), divers(8, 2, 5), spitters(10, 1, 3.2), swimmers(12, 10, 0.35)].flat(),
+    [mixed(24, 3.6), divers(11, 2, 4.4), spitters(14, 1, 2.8), swimmers(16, 15, 0.35)].flat(),
   ],
 };
 
@@ -665,18 +665,18 @@ const theRapidsLevel: LevelDef = {
   id: 'the-rapids',
   name: 'The Rapids',
   map: theRapids,
-  startingMoney: 320,
+  startingMoney: 350,
   tides: [0, 0, 0, 0, 0, 1, 0, 1, 0, 1],
-  waveRewards: [42, 47, 52, 57, 67, 67, 67, 67, 67],
+  waveRewards: [34, 39, 44, 49, 59, 59, 59, 59, 59],
   waves: [
     [trumpeters(3, 0, 2)],
     [swimmers(8, 0, 0.6)],
     [shields(1), spitters(3, 2, 2)],
     [tanks(1), divers(2, 2, 3), swimmers(8, 6, 0.5)],
-    [mixed(4, 7.5), spitters(4, 1, 6), swimmers(12, 8, 0.45)].flat(),
-    [mixed(5, 6.6), divers(4, 2, 6), spitters(5, 1, 6)].flat(),
+    [mixed(3, 7.5), spitters(3, 1, 6), swimmers(9, 8, 0.45)].flat(),
+    [mixed(8, 6.6), divers(6, 2, 6), spitters(8, 1, 6)].flat(),
     [mixed(8, 5.8), divers(7, 2, 5.5), spitters(8, 1, 5), swimmers(21, 10, 0.4)].flat(),
-    [mixed(11, 5.2), divers(11, 2, 5), spitters(13, 1, 4.4), swimmers(39, 10, 0.3)].flat(),
+    [mixed(14, 5.2), divers(14, 2, 5), spitters(17, 1, 4.4), swimmers(39, 10, 0.3)].flat(),
     [mixed(13, 4.2), divers(12, 2, 4.4), spitters(14, 1, 3.4), swimmers(25, 12, 0.35)].flat(),
     [
       mixed(15, 4),
