@@ -15,6 +15,7 @@ import {
   setText,
 } from './dom';
 import { createIcon, createPicture, type Pictures } from './icons';
+import { ObstaclePanel, type ObstaclePanelHandlers } from './obstaclePanel';
 import type { Place } from './place';
 import { TowerCard } from './towerCard';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
@@ -34,15 +35,12 @@ export interface HudState {
   readonly pageAt: (spot: Vec2) => Place;
 }
 
-export interface HudHandlers extends TowerPanelHandlers {
+export interface HudHandlers extends TowerPanelHandlers, ObstaclePanelHandlers {
   onPickTower(index: number): void;
   onStartWave(): void;
   onTogglePause(): void;
   /** `speed` is how many times faster than normal the game should run. */
   onChooseSpeed(speed: number): void;
-  /** Sends the crew to the selected object, or calls it back from there. */
-  onSendCrew(): void;
-  onCallCrewBack(): void;
   onRestart(): void;
   /** Goes on to the level after this one. */
   onMap(): void;
@@ -71,11 +69,8 @@ export class Hud {
   private readonly speedButtons = new Map<number, HTMLButtonElement>();
   /** The selected tower and its upgrades. */
   readonly towerPanel: TowerPanel;
-  private readonly obstaclePanel = getElement('obstacle-panel', HTMLDivElement);
-  private readonly obstacleName = getElement('obstacle-name', HTMLOutputElement);
-  private readonly obstacleWork = getElement('obstacle-work', HTMLSpanElement);
-  private readonly crew = getElement('crew', HTMLButtonElement);
-  private crewIsHere = false;
+  /** The selected object and the villagers who can clear it. */
+  private readonly obstaclePanel: ObstaclePanel;
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
   private readonly goOn = getElement('continue', HTMLButtonElement);
@@ -104,6 +99,7 @@ export class Hud {
 
   constructor(private readonly handlers: HudHandlers) {
     this.towerPanel = new TowerPanel(handlers);
+    this.obstaclePanel = new ObstaclePanel(handlers);
     this.waveButton = new WaveButton(handlers.onStartWave);
     setIcon(this.pause, 'pause');
     setName(this.pause, 'Pause', 'Space');
@@ -140,11 +136,6 @@ export class Hud {
     }
     getElement('speeds', HTMLFieldSetElement).append(...this.speedButtons.values());
     getElement('restart', HTMLButtonElement).addEventListener('click', handlers.onRestart);
-    this.crew.addEventListener('click', (event) => {
-      if (this.crewIsHere) handlers.onCallCrewBack();
-      else handlers.onSendCrew();
-      blurAfterMouse(this.crew, event);
-    });
     this.goOn.addEventListener('click', handlers.onMap);
     this.lives.before(createIcon('health'));
     this.money.before(createIcon('money'));
@@ -290,7 +281,9 @@ export class Hud {
     }
     const hasTower = tower !== null;
     if (this.towersArea.hidden !== hasTower) this.towersArea.hidden = hasTower;
-    this.updateObstacle(world, selected, over);
+    const obstacle = (selected && obstacleAt(world, selected)) ?? null;
+    this.obstaclePanel.update(world, obstacle, over);
+    if (obstacle) this.obstaclePanel.place(obstacle, pageAt);
     if (over) {
       setText(
         this.resultText,
@@ -302,28 +295,6 @@ export class Hud {
     const won = world.status === 'won';
     if (this.goOn.hidden === won) this.goOn.hidden = !won;
     if (this.result.hidden === over) this.result.hidden = !over;
-  }
-
-  /** Says how long the selected object takes to clear, and whether the crew is there. */
-  private updateObstacle(world: WorldView, selected: Vec2 | null, over: boolean): void {
-    const obstacle = selected && obstacleAt(world, selected);
-    if (this.obstaclePanel.hidden === Boolean(obstacle)) this.obstaclePanel.hidden = !obstacle;
-    if (!obstacle) return;
-    const { def, id, wavesLeft } = obstacle;
-    const { crew } = world;
-    this.crewIsHere = crew?.obstacle === id;
-    setText(this.obstacleName, def.name);
-    const waves = `${wavesLeft} ${wavesLeft === 1 ? 'wave' : 'waves'}`;
-    let work = `Blocks building. Villagers can clear it in ${waves}`;
-    if (this.crewIsHere) {
-      // The work of the running waves counts once no dino is left.
-      const waits = crew?.since === world.wave;
-      work = `Villagers clear it: ${waves} left${waits ? ', from the next wave on' : ''}`;
-    }
-    setText(this.obstacleWork, work);
-    const send = crew ? 'Send villagers here instead' : 'Send villagers';
-    setText(this.crew, this.crewIsHere ? 'Call back' : send);
-    setEnabled(this.crew, !over);
   }
 
   /** Describes the tower whose button is pointed at or has the keyboard, or else the picked one. */

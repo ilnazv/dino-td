@@ -1,0 +1,29 @@
+/* The selected object. Its place is the middle of the medallion over it. */
+#obstacle-panel {
+  position: absolute;
+  z-index: 1;
+  /* Only a point that the rest is placed around, but one that browser tests can see. */
+  width: 1px;
+  height: 1px;
+}
+
+#obstacle-sign {
+  position: absolute;
+  box-sizing: border-box;
+  width: 210px;
+  padding: 6px 12px 8px;
+  border-radius: 8px;
+  background: var(--button-edge);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+  translate: -50%;
+}
+
+#obstacle-name {
+  display: block;
+  color: var(--title);
+  font-size: 14px;
+  font-weight: 700;
+}

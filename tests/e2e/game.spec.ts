@@ -360,6 +360,24 @@ test('an object shows its name and blocks building', async ({ page }) => {
   // The pond is in the middle of the map.
   await canvas.click();
   await expect(panel).toContainText('Pond');
+  // It stands around the pond and moves with the map.
+  const middle = async () => {
+    const box = await page.locator('#crew').boundingBox();
+    if (!box) throw new Error('The button is not on the page');
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  await expect.poll(async () => (await page.locator('#crew').boundingBox())?.width).toBe(66);
+  const before = await middle();
+  expect(Math.hypot(before.x - 640, before.y - 360)).toBeLessThan(150);
+  await page.mouse.move(GRASS.x, GRASS.y);
+  await page.mouse.down();
+  await page.mouse.move(GRASS.x + 60, GRASS.y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await middle()).x - before.x)).toBe(60);
+  await page.mouse.down();
+  await page.mouse.move(GRASS.x, GRASS.y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await middle()).x - before.x)).toBe(0);
   await canvas.click({ position: GRASS });
   await expect(panel).toBeHidden();
 
