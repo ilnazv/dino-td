@@ -17,6 +17,11 @@ async function setPace(page: Page, wait: number): Promise<void> {
   await page.addInitScript((ms) => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), ms);
+    // The sound is worked out in real time, which this clock cannot hurry. So here it is never ready.
+    window.Worker = class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    } as unknown as typeof Worker;
   }, wait);
 }
 
@@ -36,8 +41,8 @@ async function visit(page: Page, wait: number): Promise<void> {
   await expect(button(page, 'Play')).toBeFocused();
 }
 
-/** The sound is worked out in the background, in real time. The film waits for it at most four seconds. */
-const startFilm = (page: Page) => page.clock.runFor(5000);
+/** The film waits for its sound for eight seconds, and then starts without it. */
+const startFilm = (page: Page) => page.clock.runFor(9000);
 
 test('the intro waits for Play, and leads to Valley, also when skipped', async ({ page }) => {
   await visit(page, 50);
@@ -92,7 +97,7 @@ test('at its end the intro becomes the first level', async ({ page }) => {
   test.slow();
   await visit(page, 70);
   await button(page, 'Play').click();
-  for (let i = 0; i < 10; i++) await page.clock.runFor(3000);
+  for (let i = 0; i < 12; i++) await page.clock.runFor(3000);
   await waitForGame(page);
   await expect(intro(page)).toBeHidden();
   await expect(page.locator('#menu')).toBeHidden();
@@ -137,9 +142,9 @@ test('the map plays the intro again, up to its end, and gets the player back', a
 
   await watch.click();
   // However slow it is, it goes on for a player who asked for it.
-  for (let i = 0; i < 11; i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 13; i++) await page.clock.runFor(2000);
   await expect(intro(page)).toBeVisible();
-  for (let i = 0; i < 4; i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 6; i++) await page.clock.runFor(2000);
   await expectMap(page);
 });
 

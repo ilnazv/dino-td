@@ -129,6 +129,7 @@ const SKIN = [
 /** A group of players with big drums. `hertz` is how deep, and `hard` from 0 to 1 how hard they hit. */
 export function drums(hertz: number, hard: number, rng: Rng, players = 4): Stereo {
   const seconds = 1.1;
+  const ratios = SKIN.map(([ratio]) => ratio);
   const fades = SKIN.map(([, , fade]) => exp(-fade / SAMPLE_RATE));
   return wide(() => {
     const sound = new Float32Array(samples(seconds));
@@ -136,6 +137,7 @@ export function drums(hertz: number, hard: number, rng: Rng, players = 4): Stere
       const late = samples(0.014 * rng() * (player > 0 ? 1 : 0));
       const deep = hertz * (1 + 0.05 * noise(rng));
       const loud = (0.7 + 0.3 * rng()) / players ** 0.7;
+      const tight = slowly((t) => 0.018 * hard * (1 - exp(-28 * t)));
       const swing: number[] = SKIN.map(([, strength]) => strength);
       const sticks = filter(
         make(0.09, (t) => noise(rng) * exp(-55 * t)),
@@ -146,13 +148,13 @@ export function drums(hertz: number, hard: number, rng: Rng, players = 4): Stere
       for (let i = 0; i < sound.length - late; i++) {
         const t = i / SAMPLE_RATE;
         // The skin is tighter while it is hit, so each note starts too high.
-        const turn = TURN * deep * (t + 0.018 * hard * (1 - exp(-28 * t)));
+        const turn = TURN * deep * (t + tight(t));
         let skin = 0;
-        SKIN.forEach(([ratio], mode) => {
+        for (let mode = 0; mode < ratios.length; mode++) {
           const left = (swing[mode] ?? 0) * (fades[mode] ?? 0);
           swing[mode] = left;
-          skin += left * sin(ratio * turn);
-        });
+          skin += left * sin((ratios[mode] ?? 1) * turn);
+        }
         const hit = skin * rise(t, 0.0015) + (0.5 + hard) * (sticks[i] ?? 0);
         sound[i + late] = (sound[i + late] ?? 0) + loud * hit;
       }

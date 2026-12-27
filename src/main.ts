@@ -118,7 +118,7 @@ let intro: Intro | null = null;
 /** Made when the intro is first opened, as most players never hear it. */
 let introPlayer: IntroPlayer | null = null;
 /** Milliseconds that the film waits for its sound at most. */
-const LONGEST_WAIT = 4000;
+const LONGEST_WAIT = 8000;
 
 async function openIntro(greets: boolean): Promise<void> {
   if (opening) return;
