@@ -1,9 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { effectNames, renderEffect } from '../../src/audio/effects';
+import { renderIntroEffects } from '../../src/audio/introEffects';
+import { renderIntroMusic } from '../../src/audio/introMusic';
 import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
-import { tunes } from '../../src/data/tunes';
+import { rideTune, tunes } from '../../src/data/tunes';
+import { HEADROOM } from '../../src/sound/output';
 import { soundOfBattle } from './battle';
 import { inspect, type PartReport } from './inspect';
 import { loudnessOf, peakOf } from './measure';
@@ -14,13 +17,15 @@ const FOLDER = 'tunes';
 
 /** The word that asks for the effects instead of a tune. */
 const EFFECTS = 'effects';
+/** The word that asks for the sound of the intro. */
+const INTRO = 'intro';
 /** Fully upgraded towers in the battle, about as many as fit. */
 const TOWERS = 30;
 
 /** Describes the tunes with the given ids, or everything, and writes each as sound files. */
 export function report(ids: readonly string[]): void {
-  const known = [...tunes.map(({ id }) => id), EFFECTS].join(', ');
-  const wanted = ids.filter((id) => id !== EFFECTS);
+  const known = [...tunes.map(({ id }) => id), EFFECTS, INTRO].join(', ');
+  const wanted = ids.filter((id) => id !== EFFECTS && id !== INTRO);
   const chosen = wanted.map((id) => {
     const tune = tunes.find((one) => one.id === id);
     if (!tune) throw new Error(`There is no tune "${id}". There are: ${known}`);
@@ -29,6 +34,19 @@ export function report(ids: readonly string[]): void {
   mkdirSync(FOLDER, { recursive: true });
   for (const tune of ids.length > 0 ? chosen : tunes) reportTune(tune);
   if (ids.length === 0 || ids.includes(EFFECTS)) reportEffects();
+  if (ids.length === 0 || ids.includes(INTRO)) reportIntro();
+}
+
+/** Writes the intro as it is heard with both volumes all the way up. */
+function reportIntro(): void {
+  const [music, effects] = [renderIntroMusic(rideTune), renderIntroEffects()];
+  const both = (side: 'left' | 'right') =>
+    music[side].map((value, i) => HEADROOM * (value + (effects[side][i] ?? 0)));
+  const [left, right] = [both('left'), both('right')];
+  const file = `${FOLDER}/intro.wav`;
+  writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
+  const peak = Math.max(peakOf(left), peakOf(right)).toFixed(2);
+  console.log(`\nintro: loudness ${loudnessOf(left).toFixed(1)}, peak ${peak}, ${file}`);
 }
 
 function reportEffects(): void {

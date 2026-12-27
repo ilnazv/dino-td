@@ -576,9 +576,17 @@ the loudest music, is louder than the calm music, or plays more than 10 sounds a
 
 ### The intro's sound
 
-`src/audio/introScore.ts` works out all that is heard in the jungle's intro as one piece, music and effects apart, so that each has the
-player's volume. Its `moments` repeat times of the film, and `tests/unit/introScore.test.ts` fails when they no longer fit. `IntroPlayer`
-starts the piece at the second where the film is, whenever sound is allowed, and again when the two drift apart.
+The intro sounds like a film trailer, for which the instruments of the game are too small. `src/audio/film/` has what it takes, all of it
+calculated in stereo:
+
+- `studio.ts`: filters, and a `Desk` on which each sound gets its time, side and share of the echo of one concert hall. A limiter keeps
+  the sum from being distorted.
+- `orchestra.ts`: strings, choir, low brass, groups of drums, deep impacts and swells that lead to a moment.
+- `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
+
+`introScore.ts` puts them together, music and effects apart, so that each has the player's volume. Its `moments` repeat times of the film, and
+`tests/unit/introScore.test.ts` fails when they no longer fit. Two workers calculate it while the first picture waits for Play. `IntroPlayer`
+starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes it as a sound file.
 
 ## Recorded games
 

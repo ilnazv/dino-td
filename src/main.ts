@@ -1,6 +1,6 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
-import { introTunes, levelTune, loseTune, mapTune, winTune } from './data/tunes';
+import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
 import { FilmView } from './render/films/filmView';
@@ -123,7 +123,7 @@ const LONGEST_WAIT = 4000;
 async function openIntro(greets: boolean): Promise<void> {
   if (opening) return;
   opening = true;
-  introPlayer ??= new IntroPlayer(introTunes, output);
+  introPlayer ??= new IntroPlayer(rideTune, output);
   music.play(null);
   document.documentElement.dataset.theme = jungle.theme;
   await loading.show('Dino TD');
