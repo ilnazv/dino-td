@@ -174,6 +174,8 @@ and other numbers are in [game-design.md](game-design.md).
   the jungle ends. Also only for developers
 - Looks along the river for the four hardest dinos of the jungle, which came along: Mossback, Bullseye, Sailback and the
   new Lilyplate, a Stegosaurus with plates like lotus petals. Also only for developers
+- A map of its own for the Great River, with three fords and room for ten levels. Once every level of the jungle is won, the
+  road leads on to it and back. Also only for developers, with `/?world=river`
 
 ## Next: three new dinos
 
@@ -255,19 +257,14 @@ The sound is built.
 ## Next: the Great River
 
 The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1 to R4, the rule, the water, the meadow and the looks of the dinos that came along, are done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R5. A second page of the map
-
-- [ ] Once every level of the jungle is won, the road on the map leads on to the river, and back.
-- [ ] The river has its own map with room for ten levels.
-- [ ] Players who have won all levels before see it too.
+it before R6. R1 to R5, the rule, the water, the meadow, the looks of the dinos that came along and the map of the river, are done. The steps after R6 get their criteria once people have played the first three levels.
 
 ### R6. The first three levels
 
 - [ ] Last of the Jungle, Reed Bank and The First Ford can be won by all four players as often as the targets say.
 - [ ] On The First Ford, tar before the ford is clearly worse than after it.
-- [ ] Players can reach them.
+- [ ] Players who have won every level of the jungle can reach them, also when they did so before.
+- [ ] Each of them has something special on the map.
 
 ### Later steps
 
