@@ -117,7 +117,7 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     const game = new GameView(document.getElementById('game') as HTMLElement, level);
     const ignore = () => {};
     const hud = new Hud({
-      onPickTower: ignore,
+      onBuildTower: ignore,
       onStartWave: ignore,
       onTogglePause: ignore,
       onChooseSpeed: ignore,

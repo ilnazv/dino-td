@@ -356,14 +356,10 @@ function offeredTower(level: LevelDef, id: string): TowerDef | undefined {
   return level.towers.find((tower) => tower.id === id);
 }
 
-/** Whether the player can build and pay for the tower with this id on this tile right now. */
-export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
-  const tower = offeredTower(world.level, id);
+/** Whether a tower could stand on this tile: it is on the map, and nothing is there but grass. */
+export function isFree(world: WorldView, tile: Vec2): boolean {
   const { width, height } = world.level.map;
   return (
-    tower !== undefined &&
-    (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: tower }).cost &&
     tile.x >= 0 &&
     tile.y >= 0 &&
     tile.x < width &&
@@ -371,6 +367,17 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
     !towerAt(world, tile)
+  );
+}
+
+/** Whether the player can build and pay for the tower with this id on this tile right now. */
+export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
+  const tower = offeredTower(world.level, id);
+  return (
+    tower !== undefined &&
+    (world.status === 'ready' || world.status === 'wave') &&
+    world.money >= towerStats(world, { def: tower }).cost &&
+    isFree(world, tile)
   );
 }
 

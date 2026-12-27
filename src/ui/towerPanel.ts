@@ -5,8 +5,9 @@ import { lockOf } from '../sim/unlocks';
 import { salePrice } from '../sim/world';
 import type { TowerView, WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setName, setPressed, setText } from './dom';
+import { angleOf, type Fan, layFan, placeBeside, placeInFan } from './fan';
 import { createIcon, createPicture, type Pictures } from './icons';
-import { clamp, type Place } from './place';
+import type { Place } from './place';
 import { TowerCard } from './towerCard';
 
 export interface TowerPanelHandlers {
@@ -25,15 +26,11 @@ interface Node {
   readonly step: number;
 }
 
-/** The angle between two branches, in radians. */
-const SPREAD = 1.1;
-/** How far the first upgrades are from the middle of the tower, and how far the next ones are from those, in pixels. */
-const RADIUS = 92;
+/** How far the next upgrade on a branch is from the one before, in pixels. */
 const STEP = 70;
-/** Room that a medallion with its price takes around its middle. */
-const ROOM = 40;
-/** Room between the description and the edge of the window or the branches. */
-const GAP = 8;
+/** How far the sign is from the middle of the tower, on the other side of its upgrades, and the room it needs there. */
+const signAt = (inner: number) => inner - 16;
+const SIGN_ROOM = 40;
 
 /**
  * The upgrades of the selected tower, as branches that grow out of it on the map, and a sign with its name and price.
@@ -51,14 +48,12 @@ export class TowerPanel {
   private readonly sign = getElement('tower-sign', HTMLDivElement);
   private readonly name = getElement('tower-name', HTMLSpanElement);
   private readonly sell = getElement('sell', HTMLButtonElement);
-  private readonly topBar = getElement('stats', HTMLDivElement);
   private readonly salePrice = document.createElement('span');
   private nodes: readonly Node[] = [];
   /** The id and definition of the tower that the branches were made for. */
   private tower: Pick<TowerView, 'id' | 'def'> | null = null;
   private held: TowerDef | null = null;
-  /** The middle of the tower on the page, and how far its branches reach to the sides. */
-  private middle = { x: 0, y: 0, reach: 0, top: 0 };
+  private fan: Fan | null = null;
   /** What the branches were last laid out for. */
   private layout = '';
 
@@ -125,26 +120,15 @@ export class TowerPanel {
    */
   place(foot: Place, corner: Place): void {
     const tile = corner.clientX - foot.clientX;
-    // Closer to the camera, the tower needs more room.
-    const inner = Math.max(RADIUS, tile * 0.75);
     const steps = Math.max(0, ...this.nodes.map(({ step }) => step + 1));
     const count = new Set(this.nodes.map(({ branch }) => branch)).size;
-    const out = steps > 0 ? inner + (steps - 1) * STEP : 0;
-    const angle = (branch: number) => (branch - (count - 1) / 2) * SPREAD;
-    const reach = Math.max(inner, Math.sin(angle(count - 1)) * out) + ROOM;
-    const signAt = inner - 16;
-
-    const top = this.topBar.getBoundingClientRect().bottom;
-    const bottom = window.innerHeight;
-    const middle = foot.clientY - tile * 0.3;
-    // The branches grow down where there is no room above.
-    const down = middle - out - ROOM < top && middle + out + ROOM < bottom;
-    const above = (down ? signAt : out) + ROOM;
-    const below = (down ? out : signAt) + ROOM;
-    // Stays in reach when the tower is near the edge of the window or out of sight.
-    const x = clamp(foot.clientX, reach, window.innerWidth - reach);
-    const y = clamp(middle, top + above, bottom - below);
-    this.middle = { x, y, reach, top: y - above };
+    const middle = { clientX: foot.clientX, clientY: foot.clientY - tile * 0.3 };
+    this.fan = layFan(middle, tile, {
+      count,
+      beyond: Math.max(0, steps - 1) * STEP,
+      back: (inner) => signAt(inner) + SIGN_ROOM,
+    });
+    const { x, y, inner, down } = this.fan;
     this.root.style.left = `${x}px`;
     this.root.style.top = `${y}px`;
 
@@ -152,19 +136,17 @@ export class TowerPanel {
     if (layout === this.layout) return;
     this.layout = layout;
     const side = down ? 1 : -1;
-    for (const { button, branch, step } of this.nodes) {
-      const distance = inner + step * STEP;
-      button.style.left = `${Math.sin(angle(branch)) * distance}px`;
-      button.style.top = `${Math.cos(angle(branch)) * distance * side}px`;
-    }
-    this.sign.style.top = `${-signAt * side}px`;
+    for (const { button, branch, step } of this.nodes)
+      placeInFan(button, branch, count, inner + step * STEP, down);
+    this.sign.style.top = `${-signAt(inner) * side}px`;
     this.drawVines(
       this.nodes
         .filter(({ step, branch }) => !this.nodes.some((n) => n.branch === branch && n.step > step))
         .map(({ branch, step }) => {
           const distance = inner + step * STEP;
           const at = (share: number, aside: number) => {
-            const [sin, cos] = [Math.sin(angle(branch)), Math.cos(angle(branch))];
+            const angle = angleOf(branch, count);
+            const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
             const along = share * distance;
             return `${along * sin + aside * cos} ${(along * cos - aside * sin) * side}`;
           };
@@ -185,19 +167,8 @@ export class TowerPanel {
     else this.card.show(world, tower);
     setText(this.hint, hintFor(world, tower, shown, shown !== null && shown === this.held));
 
-    // Next to the branches, on the side of the upgrade it is about, or on the other one if it does not fit there.
-    const { offsetWidth, offsetHeight } = this.details;
-    const { x, y, reach, top } = this.middle;
-    const most = window.innerWidth - offsetWidth - GAP;
-    const [left, right] = [x - reach - GAP - offsetWidth, x + reach + GAP];
-    const node = this.nodes.find(({ def }) => def === shown);
-    const isLeft = node !== undefined && Number.parseFloat(node.button.style.left) < -1;
-    const toLeft = isLeft ? left >= GAP : right > most;
-    const beside = clamp(toLeft ? left : right, GAP, most);
-    const lowest = window.innerHeight - offsetHeight - GAP;
-    const highest = this.topBar.getBoundingClientRect().bottom + GAP;
-    this.details.style.left = `${Math.round(beside - x)}px`;
-    this.details.style.top = `${Math.round(clamp(top, highest, Math.max(highest, lowest)) - y)}px`;
+    const button = this.nodes.find(({ def }) => def === shown)?.button;
+    if (this.fan) placeBeside(this.details, this.fan, button);
   }
 
   private click(def: TowerDef): void {

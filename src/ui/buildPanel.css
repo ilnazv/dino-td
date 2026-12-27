@@ -1,0 +1,27 @@
+/* The towers around the selected tile. Its place is the middle of the tile. */
+#build-panel {
+  position: absolute;
+  z-index: 1;
+  /* Only a point that the rest is placed around, but one that browser tests can see. */
+  width: 1px;
+  height: 1px;
+}
+
+#towers {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#tile-sign {
+  position: absolute;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--button-edge);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  color: var(--title);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50%;
+}

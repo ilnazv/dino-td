@@ -52,11 +52,6 @@
   height: 54px;
 }
 
-#branches .picture {
-  width: 100%;
-  height: 100%;
-}
-
 #branches .later .picture {
   opacity: 0.75;
 }
@@ -64,10 +59,6 @@
 #sell .icon {
   width: 16px;
   height: 16px;
-}
-
-#branches .poor .tag {
-  color: #ff9d8c;
 }
 
 #branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag {
@@ -78,23 +69,6 @@
 
 #branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag .icon {
   fill: currentColor;
-}
-
-#branches kbd {
-  position: absolute;
-  top: -9px;
-  left: -5px;
-  width: 20px;
-  border-radius: 50%;
-  background: var(--button-edge);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 20px;
-}
-
-#branches .poor .picture {
-  filter: grayscale(0.8) brightness(0.8);
 }
 
 #branches .locked .picture {
@@ -127,29 +101,10 @@
   padding: 3px 9px;
 }
 
-#tower-details {
-  position: absolute;
-  z-index: 2;
-  box-sizing: border-box;
-  width: 270px;
-  background: rgb(16 20 18 / 92%);
-}
-
-#tower-details ul {
-  flex-direction: column;
-}
-
 #upgrade-branch {
   color: #c4ccbf;
   font-size: 13px;
   font-weight: 700;
-}
-
-#upgrade-hint {
-  margin: 6px 0 0;
-  color: #c4ccbf;
-  font-size: 13px;
-  line-height: 18px;
 }
 
 :is(#upgrade-branch, #upgrade-hint):empty {
