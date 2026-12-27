@@ -103,7 +103,7 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 170,
+  cost: 150,
   range: 4.5,
   attack: {
     kind: 'lobbed',
@@ -120,10 +120,10 @@ const bigBoulder = {
   name: 'Big boulder',
   description:
     'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
-  cost: 90,
+  cost: 80,
   range: 3.5,
   branch: { name: 'Giant boulders', goodAgainst: ['triceratops'] },
-  attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.35, splashRadius: 1.4, flightTime: 1.1 },
+  attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
 

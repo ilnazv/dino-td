@@ -258,26 +258,22 @@ const calmStart: readonly WaveDef[] = [
   [compys(10), raptors(3, 5)],
 ];
 
+/** Dense herds of triceratops one after the other, each small enough for a huge boulder to hit all of it. */
+const herds = (sizes: readonly number[], gap: number): readonly EnemyGroup[] =>
+  sizes.map((size, i) => tanks(size, i * gap, 0.45));
+
 /**
- * Every tower near a crossing attacks each dino twice, so far more triceratops come, and raptors in
- * packs at the end.
+ * Every tower near a crossing attacks each dino twice, so far more triceratops come. The raptors run past the boulders, and
+ * keep catapults from winning alone. Compys and Parasaurolophus would make other upgrades better than Giant boulders here.
  */
 const crossingWaves: readonly WaveDef[] = [
   ...calmStart,
-  [herd(1), raptors(4, 4)],
-  [raptors(4), brawlers(2, 3), compys(19, 6), herd(1, 8), trumpeters(1, 7)],
-  [herd(3), shields(1, 4), compys(24, 6), pack(6, 12)],
-  [
-    compys(13),
-    compys(12, 9),
-    pack(8, 16),
-    brawlers(3, 18),
-    herd(9, 6),
-    shields(2, 9),
-    trumpeters(2, 8),
-  ],
-  [tanks(44, 0, 0.9), shields(6, 3, 5), raptors(18, 2, 0.6), trumpeters(3, 5, 9)],
-  [tanks(74, 0, 1.15), shields(8, 4, 9), pack(25, 14), trumpeters(4, 6, 20), brawlers(8, 26, 8)],
+  [...herds([1], 0), raptors(2, 2, 7.5)],
+  [...herds([3], 0), raptors(3, 2, 5.5), shields(1, 6)],
+  [...herds([4, 4], 9.8), raptors(6, 2, 4.25)],
+  [...herds([6, 6, 5], 8.8), raptors(9, 2, 3.5), shields(2, 6, 6)],
+  [...herds([7, 7, 7, 7, 7, 7], 7.7), raptors(17, 2, 2.9), shields(3, 8, 9)],
+  [...herds([7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3], 7), raptors(35, 2, 2.5), shields(3, 14, 20)],
 ];
 
 /** The longest path of all, so the most triceratops and raptors. */
@@ -422,8 +418,8 @@ export const crossingLevel: LevelDef = {
   name: 'Crossing',
   map: crossing,
   teaches: 'bigBoulder',
-  startingMoney: 155,
-  waveRewards: [25, 25, 30, 30, 35, 35, 40, 40, 45],
+  startingMoney: 150,
+  waveRewards: [24, 24, 29, 29, 34, 34, 39, 39, 44],
   waves: crossingWaves,
 };
 
@@ -434,7 +430,7 @@ export const spiralLevel: LevelDef = {
   map: spiral,
   teaches: 'bitterBrew',
   startingMoney: 155,
-  waveRewards: [25, 25, 30, 30, 35, 40, 45, 45, 50],
+  waveRewards: [23, 23, 28, 28, 33, 38, 43, 43, 48],
   waves: spiralWaves,
 };
 

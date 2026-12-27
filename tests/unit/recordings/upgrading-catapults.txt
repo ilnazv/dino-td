@@ -27,22 +27,22 @@ step 4330: wave 6 ended, lives 17, money 392
 step 4800: fingerprint 17ba21fa
 step 4900: upgrade to bigBoulder at 7,4: done
 step 4950: build spear at 10,4: done
-step 5400: fingerprint d7b7d471
+step 5400: fingerprint 8deca0ff
 step 5500: sell at 6,4: done
-step 5527: wave 7 ended, lives 17, money 437
+step 5505: wave 7 ended, lives 17, money 447
 step 5550: build catapult at 6,4: done
 step 5600: build catapult at 6,5: done
-step 6000: fingerprint f341a8ba
-step 6600: fingerprint ccf06216
-step 6685: wave 8 ended, lives 17, money 488
+step 6000: fingerprint 4d0c47de
+step 6600: fingerprint 12409bf7
+step 6637: wave 8 ended, lives 17, money 498
 step 6800: upgrade to stoneNet at 6,4: done
 step 7000: build tar at 10,5: done
-step 7200: fingerprint 8b9019a4
-step 7800: fingerprint d05fc7dc
-step 8000: wave 9 ended, lives 17, money 521
-step 8400: fingerprint 1f716d00
-step 9000: fingerprint 4e12788c
-step 9571: wave 10 ended, lives 17, money 579
-result: won, wave 10, lives 17, money 579
-steps: 9571
-fingerprint: a2b419ef
+step 7200: fingerprint 7758ca4d
+step 7800: fingerprint 43a56228
+step 7927: wave 9 ended, lives 17, money 531
+step 8400: fingerprint 7d7d755e
+step 9000: fingerprint 5613fd2f
+step 9430: wave 10 ended, lives 17, money 589
+result: won, wave 10, lives 17, money 589
+steps: 9430
+fingerprint: 05252d1f
