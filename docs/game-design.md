@@ -59,6 +59,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   its last wave. Parasaurolophus come on Switchback and from Crossing on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
+- A tower is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows its name.
