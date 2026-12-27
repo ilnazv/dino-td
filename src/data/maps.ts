@@ -187,6 +187,36 @@ export const narrows: MapDef = {
   ],
 };
 
+/** A wide map, over which the road winds up and down like a snake. */
+export const serpent: MapDef = {
+  id: 'serpent',
+  width: 18,
+  height: 8,
+  path: [
+    { x: 0, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 2 },
+    { x: 8, y: 2 },
+    { x: 8, y: 5 },
+    { x: 13, y: 5 },
+    { x: 13, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  obstacles: [
+    at(pond, 5, 4),
+    at(rocks, 10, 2),
+    at(stones, 0, 2),
+    at(log, 6, 0),
+    at(skeleton, 15, 4),
+    at(boulder, 4, 3),
+    at(plant, 7, 6),
+    at(mound, 11, 6),
+    at(bush, 14, 0),
+    at(nest, 1, 7),
+    at(stump, 12, 1),
+  ],
+};
+
 /** The path crosses itself twice, so one tower can attack the same dinos again. */
 export const crossing: MapDef = {
   id: 'crossing',

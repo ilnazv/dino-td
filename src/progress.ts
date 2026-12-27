@@ -51,28 +51,30 @@ export class Progress {
     this.save(VERSION_KEY, String(this.version));
   }
 
-  /** Forgets every win. The intro counts as played, as whoever starts over is shown it right away. */
+  /** Forgets every win. The intro is shown right away then, and not again on the next visit. */
   startOver(): void {
     this.ids.clear();
     this.save(KEY, '[]');
-    this.save(INTRO_KEY, 'yes');
+    this.greeted();
     this.keep();
   }
 
   /**
-   * Whether to greet the player with the intro. That happens only once, and never to someone who has won a level.
-   * Where nothing can be stored it does not happen at all, as it would come back on every visit.
+   * Whether to greet the player with the intro: until `greeted`, and never someone who has won a level. Where nothing can
+   * be stored it does not happen at all, as it would come back on every visit.
    */
-  takeIntro(): boolean {
+  shouldGreet(): boolean {
     if (this.ids.size > 0) return false;
     try {
-      const store = this.openStore();
-      if (store.getItem(INTRO_KEY) !== null) return false;
-      store.setItem(INTRO_KEY, 'yes');
-      return store.getItem(INTRO_KEY) !== null;
+      return this.openStore().getItem(INTRO_KEY) === null;
     } catch {
       return false;
     }
+  }
+
+  /** Remembers that the player has started the intro or left it. */
+  greeted(): void {
+    this.save(INTRO_KEY, 'yes');
   }
 
   /** Whether the player may choose the level: the first always, the others once the one before is won. */

@@ -30,10 +30,9 @@ eyes, and a look at small things that seem to float, such as a flower next to th
 
 ## Choices
 
-- **It starts by itself, once.** On the first visit, before the map of levels. Later a button on the map plays it again. Players who have won
-  a level already never get it by itself.
-- **It starts without sound.** Browsers allow sound only after a click or key. The first click turns it on instead of ending the film,
-  and a Skip button and Escape end it. A page that waits for a click first would have sound from the start, but loses the visitors who do not click.
-- **It ends with a Play button,** which starts Valley, and a smaller one for the map of levels.
+- **It waits for a Play button.** On the first visit, before the map of levels, its first picture shows with the game's name, Play and a smaller
+  button for the map. This replaces the first plan, in which it started by itself without sound: browsers allow sound only after a click, and a
+  film without its sound is half a film. Later a button on the map plays it again. Players who have won a level already never see it by themselves.
+- **It ends in the game.** After the title, or after Skip, Valley starts. From the map it leads back to the map.
 - **Not for everyone.** Players who asked their computer for less motion, and computers without a graphics card, go straight to the map. They can
   still start it with the button. If a computer turns out to be too slow for it, the film ends by itself.

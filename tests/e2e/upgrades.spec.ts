@@ -26,7 +26,6 @@ const AWAY = [900, 560] as const;
 async function buildAndSelect(page: Page, key: string, position = GRASS): Promise<void> {
   await page.keyboard.press(key);
   await page.locator('#game').click({ position });
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position });
   await expect(page.locator('#tower-panel')).toBeVisible();
 }
@@ -231,14 +230,13 @@ test('a branch is locked until the level before the one that teaches it is won',
   const before = await money.textContent();
   await expect(panel).toContainText('Win Valley');
   await expect(panel).toContainText('Win Narrows');
+  await expect(panel).toContainText('Win Serpent');
   const net = page.getByRole('button', { name: 'Net of stones, locked, win Valley first' });
   await net.click();
   await net.click();
   await expect(details).toContainText('Net of stones');
   await expect(details).toContainText('Win Valley to unlock this branch.');
   await expect(money).toHaveText(before ?? '');
-  // No level teaches this one yet.
-  await expect(page.getByRole('button', { name: /^Upgrade to Hornet nest/ })).toBeVisible();
 
   await page.evaluate(() =>
     localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley'])),

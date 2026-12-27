@@ -78,7 +78,7 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'parasaurolophus'] },
+  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus'] },
   attack: {
     kind: 'direct',
     damage: 3,
@@ -167,7 +167,7 @@ const queensPalm = {
     shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 62, radius: 1.4, seconds: 4, chases: 2.6 },
+    swarm: { sting: 13, harmPerSecond: 115, radius: 2, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
@@ -178,14 +178,14 @@ const hornetNest = {
     'Stings all who run through, but armor helps. A stung Parasaurolophus does not honk.',
   cost: 60,
   range: 3.5,
-  branch: { name: 'Hornets', goodAgainst: ['compy', 'raptor', 'parasaurolophus'] },
+  branch: { name: 'Hornets', goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus'] },
   attack: {
     kind: 'lobbed',
     damage: 3,
     shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 10, harmPerSecond: 43, radius: 1.3, seconds: 4 },
+    swarm: { sting: 13, harmPerSecond: 80, radius: 1.8, seconds: 4 },
   },
   upgrades: [queensPalm],
 } as const satisfies TowerDef;
