@@ -364,6 +364,53 @@ better, and the limits in `effects.test.ts` still hold.
 - [ ] The balance report shows, for each player and level, the wave in which they usually lose.
 - [ ] It shows the lives they have left when they win, and the money they have left unspent.
 
+## Next: faster balancing
+
+Checking what the levels teach takes about half an hour, and finding good numbers takes many rounds by hand. Where the time
+goes, why the expert goes and why it does not use the graphics card is in [plans/faster-balancing.md](plans/faster-balancing.md).
+Build it after U4, which changes the same files.
+
+### F1. No more expert
+
+- [ ] The balance command plays as three players: beginner, casual and experienced. The expert is gone from the targets, reports,
+      `suggest`, tests and docs.
+- [ ] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
+- [ ] Before the expert is removed, both check the levels as U4 left them. They agree on which upgrades help, or the plan says
+      for each difference who is right and why. Where the experienced player misjudges an upgrade, its estimate is fixed.
+- [ ] The experienced player still wins 95 to 100% on every level.
+
+### F2. How close a game was
+
+- [ ] The balance report shows for each player how much tougher or weaker dinos would have to be for them to win half of the games.
+- [ ] From this it estimates the share of wins, which is within 5 points of 300 plain games on all ten levels.
+- [ ] It needs at most a third of those games.
+
+### F3. Suggest numbers that teach
+
+- [ ] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
+      suggestion.
+- [ ] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
+- [ ] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
+
+### F4. Suggest changes to single waves
+
+- [ ] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
+- [ ] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
+- [ ] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
+
+### F5. The experienced player thinks less often
+
+Only if balancing is still too slow after F4. The same goes for F6.
+
+- [ ] It works out what to buy only when something has changed, and buys the same as before in every game.
+- [ ] Its games take at most two thirds of the time.
+
+### F6. Faster rules
+
+- [ ] Where a dino is, and which dinos a tower reaches, is not worked out anew each time it is asked for in a step.
+- [ ] The recorded games are the same, without recording them again.
+- [ ] A casual player's games take at most half the time.
+
 ## Next: balancing screen
 
 The goal for balancing: a development page, `/balance.html`, where a person tunes the game by hand with sliders
