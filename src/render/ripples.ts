@@ -32,7 +32,11 @@ export class Ripples {
   readonly model = new Group();
   private readonly texture: CanvasTexture;
 
-  constructor({ line, arm, width }: RiverDef) {
+  /** `speed` is how much faster than usual the water flows. */
+  constructor(
+    { line, arm, width }: RiverDef,
+    private readonly speed = 1,
+  ) {
     this.texture = new CanvasTexture(paintRipples());
     this.texture.wrapT = RepeatWrapping;
     const material = new MeshBasicMaterial({
@@ -52,7 +56,7 @@ export class Ripples {
   }
 
   update(seconds: number): void {
-    this.texture.offset.y = (this.texture.offset.y - (seconds * FLOW) / REPEAT) % 1;
+    this.texture.offset.y = (this.texture.offset.y - (seconds * FLOW * this.speed) / REPEAT) % 1;
   }
 }
 

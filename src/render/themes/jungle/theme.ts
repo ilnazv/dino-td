@@ -44,16 +44,23 @@ const riverDinos: DinoChoice = {
   dilophosaurus: 'Mudcrest',
 };
 
+/** Where the water is wild, and how much faster it flows there. */
+const WILD = 'the-rapids';
+const RAPID = 3;
+
 /** Jungle, meadow or both, with a stone-age village where the road leaves the map. */
 const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow, dinos: DinoChoice): Theme => ({
   background: floorColor(land),
   createGround: (map) => {
     const ground = createPaintedGround(map, meadowOf(map));
+    const wild = map.id === WILD;
     const details = new MapDetails(map);
     ground.add(details.model);
     if (map.river)
-      ground.add(createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), meadowOf(map)));
-    const ripples = map.river && new Ripples(map.river);
+      ground.add(
+        createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), meadowOf(map), wild),
+      );
+    const ripples = map.river && new Ripples(map.river, wild ? RAPID : 1);
     if (ripples) ground.add(ripples.model);
     const flood = map.river?.floods ? new Flood(map, map.river.floods) : null;
     if (flood) ground.add(flood.model);

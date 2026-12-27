@@ -380,6 +380,51 @@ const driftwoodIsland: MapDef = {
   ],
 };
 
+/** The road goes back and forth across the river, and those that swim ride it from the first ford to the last. */
+const theRapids: MapDef = {
+  id: 'the-rapids',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 13, y: 2 },
+    { x: 13, y: 5 },
+    { x: 4, y: 5 },
+    { x: 4, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  river: {
+    line: [
+      { x: 13, y: -40 },
+      { x: 10, y: -12 },
+      { x: 9, y: -2 },
+      { x: 8.7, y: 2 },
+      { x: 8.3, y: 5 },
+      { x: 8.7, y: 8 },
+      { x: 8.4, y: 13 },
+      { x: 7, y: 22 },
+      { x: 3, y: 46 },
+    ],
+    width: 1.8,
+    shortcut: [
+      { x: 8.7, y: 2 },
+      { x: 8.3, y: 5 },
+      { x: 8.7, y: 8 },
+    ],
+    floods: 0.9,
+  },
+  obstacles: [
+    at(boulder, 11, 6),
+    at(rocks, 5, 0),
+    at(log, 1, 6),
+    at(bush, 15, 5),
+    at(stump, 11, 3),
+    at(plant, 16, 1),
+    at(stones, 13, 10),
+    at(skeleton, 1, 9),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
@@ -563,6 +608,34 @@ const driftwoodIslandLevel: LevelDef = {
   ],
 };
 
+/** Everything the river has taught so far, all at once. Not balanced yet. */
+const theRapidsLevel: LevelDef = {
+  ...heronBendLevel,
+  id: 'the-rapids',
+  name: 'The Rapids',
+  map: theRapids,
+  startingMoney: 320,
+  tides: [0, 0, 0, 0, 0, 1, 0, 1, 0, 1],
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [swimmers(8, 0, 0.6)],
+    [shields(1), spitters(3, 2, 2)],
+    [tanks(1), divers(2, 2, 3), swimmers(8, 6, 0.5)],
+    [mixed(3, 7.5), spitters(3, 1, 6), swimmers(10, 8, 0.45)].flat(),
+    [mixed(4, 6.6), divers(3, 2, 6), spitters(4, 1, 6)].flat(),
+    [mixed(6, 5.8), divers(5, 2, 5.5), spitters(6, 1, 5), swimmers(16, 10, 0.4)].flat(),
+    [mixed(8, 5.2), divers(8, 2, 5), spitters(9, 1, 4.4), swimmers(24, 12, 0.35)].flat(),
+    [mixed(14, 4.2), divers(13, 2, 4.4), spitters(16, 1, 3.4), swimmers(28, 12, 0.35)].flat(),
+    [
+      mixed(19, 4),
+      divers(16, 2, 4.6),
+      spitters(20, 1, 3.6),
+      swimmers(16, 12, 0.35),
+      swimmers(20, 60, 0.4),
+    ].flat(),
+  ],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
@@ -572,6 +645,7 @@ export const riverLevels: readonly LevelDef[] = [
   heronBendLevel,
   highWaterLevel,
   driftwoodIslandLevel,
+  theRapidsLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */
@@ -585,10 +659,10 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
   { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
   // over to the far bank,
-  { at: spot(3, 3.6), via: [spot(1, 0.8), spot(1.4, 2.8)] },
-  { at: spot(6.8, 3.4), via: [spot(5, 4)] },
+  { at: spot(2.4, 3.6), via: [spot(1, 0.8), spot(1.1, 2.6)] },
+  { at: spot(7.1, 3.3), via: [spot(4.8, 4)] },
   // and back.
-  { at: spot(6.4, -2.5), via: [spot(7, 1.8), spot(6.2, 0)] },
+  { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
   { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
 ];
 
