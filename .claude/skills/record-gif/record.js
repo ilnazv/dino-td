@@ -61,10 +61,10 @@ function controlTime() {
       tick(seconds * 500);
       tick(seconds * 500);
       const context = new OffscreenCanvas(w, h).getContext('2d');
-      // The game puts its canvas inside #game. In the Playground, #game is the canvas, and #film covers it
+      // The game puts its canvas inside #game. In the Playground, #game is the canvas, and .film covers it
       // while a film plays. Between games, the map's is.
       const canvas =
-        document.querySelector('#film:not([hidden])') ??
+        document.querySelector('.film') ??
         document.querySelector('canvas#game, #game canvas, #menu canvas');
       context.drawImage(canvas, x, y, w, h, 0, 0, w, h);
       const { data } = context.getImageData(0, 0, w, h);
