@@ -235,8 +235,12 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(panel).toBeVisible();
 });
 
-test('the upgrade tree fits in a small window', async ({ page }) => {
+test('the upgrades fit in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
+  // These unlock all branches of the catapult.
+  await page.addInitScript(() =>
+    localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley', 'loop', 'serpent'])),
+  );
   await startGame(page);
   const money = page.locator('#money');
   // Somewhere free, as the map lies differently at this size.
@@ -251,18 +255,17 @@ test('the upgrade tree fits in a small window', async ({ page }) => {
   await expect(page.locator('#tower-panel')).toBeVisible();
   await page.keyboard.press('1');
   await expect(page.locator('#tower-details')).toContainText('Big boulder');
-  const boxOf = async (id: string) => {
-    const box = await page.locator(id).boundingBox();
-    if (!box) throw new Error(`${id} is not on the page`);
-    return box;
-  };
-  const top = await boxOf('#stats');
-  const details = await boxOf('#tower-details');
-  const tree = await boxOf('#upgrade-tree');
-  expect(details.y).toBeGreaterThan(top.y + top.height);
-  expect(tree.y).toBeGreaterThan(details.y + details.height);
-  expect(tree.y + tree.height).toBeLessThan(600);
-  for (const { x, width } of [details, tree]) expect(x + width).toBeLessThanOrEqual(800);
+  const top = await page.locator('#stats').boundingBox();
+  const parts = page.locator('#tower-details, #tower-sign, #branches button');
+  await expect(parts).toHaveCount(8);
+  for (const part of await parts.all()) {
+    const box = await part.boundingBox();
+    if (!top || !box) throw new Error('Not on the page');
+    expect(box.y).toBeGreaterThan(top.y + top.height);
+    expect(box.y + box.height).toBeLessThan(600);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(800);
+  }
 });
 
 test('the next wave starts on the map, where the road comes in', async ({ page }) => {

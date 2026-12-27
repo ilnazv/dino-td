@@ -15,9 +15,10 @@ import {
   setText,
 } from './dom';
 import { createIcon, createPicture, type Pictures } from './icons';
+import type { Place } from './place';
 import { TowerCard } from './towerCard';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
-import { type Place, WaveButton } from './waveButton';
+import { WaveButton } from './waveButton';
 
 /** How many times faster than normal the player can let the game run. */
 const SPEEDS = [1, 2, 3];
@@ -27,8 +28,10 @@ export interface HudState {
   readonly selected: Vec2 | null;
   readonly picked: TowerDef | null;
   readonly speed: number;
-  /** Where the road starts on the page. */
-  readonly entrance: Place;
+  /** The tile under the mouse. */
+  readonly hovered: Vec2 | null;
+  /** Where a spot on the ground shows on the page. */
+  readonly pageAt: (spot: Vec2) => Place;
 }
 
 export interface HudHandlers extends TowerPanelHandlers {
@@ -91,7 +94,7 @@ export class Hud {
   private readonly boss = new BossBar();
   private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
   private readonly offeredTower = new TowerCard(this.offeredPanel);
-  /** Makes way for the panel of a selected tower. */
+  /** Makes way for the upgrades of a selected tower, as the number keys choose those then. */
   private readonly towersArea = getElement('tower-bar', HTMLDivElement);
   private readonly towerBar = getElement('towers', HTMLDivElement);
   private readonly towerButtons = new Map<
@@ -250,12 +253,12 @@ export class Hud {
     this.unlocked.visible = true;
   }
 
-  update(world: WorldView, { selected, picked, speed, entrance }: HudState): void {
+  update(world: WorldView, { selected, picked, speed, hovered, pageAt }: HudState): void {
     setText(this.lives, String(world.lives));
     setText(this.money, String(world.money));
     setText(this.wave, `${world.wave} / ${world.level.waves.length}`);
     setText(this.selected, selected ? `${selected.x}, ${selected.y}` : 'none');
-    this.waveButton.update(world, entrance);
+    this.waveButton.update(world, pageAt(world.level.map.path[0] ?? { x: 0, y: 0 }));
     setEnabled(this.pause, !isOver(world));
     if (world.paused && !this.pauseMenu.open) {
       this.pauseMenu.showModal();
@@ -280,6 +283,11 @@ export class Hud {
     this.updateOfferedTower(world, picked);
     const tower = (selected && towerAt(world, selected)) ?? null;
     this.towerPanel.update(world, tower, over);
+    if (tower) {
+      const { x, y } = tower.tile;
+      this.towerPanel.place(pageAt(tower.tile), pageAt({ x: x + 1, y: y - 1 }));
+      this.towerPanel.describe(world, tower, hovered?.x === x && hovered.y === y);
+    }
     const hasTower = tower !== null;
     if (this.towersArea.hidden !== hasTower) this.towersArea.hidden = hasTower;
     this.updateObstacle(world, selected, over);
