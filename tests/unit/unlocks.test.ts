@@ -13,18 +13,26 @@ import {
   waterholeLevel,
 } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
-import { catapult } from '../../src/data/towers';
+import { catapult, towers } from '../../src/data/towers';
 import { Progress } from '../../src/progress';
+import { formsOf, pathTo } from '../../src/sim/forms';
 import { GameSession } from '../../src/sim/session';
 import type { LevelDef } from '../../src/sim/types';
-import { newlyTaught, withLocks } from '../../src/sim/unlocks';
+import {
+  atFirstVisit,
+  lockOf,
+  newlyTaught,
+  taughtUpgrades,
+  withLocks,
+} from '../../src/sim/unlocks';
 import { applyCommand, canUpgrade, createWorld } from '../../src/sim/world';
 
 const [boulder, net] = catapult.upgrades;
+const [quake] = boulder.upgrades;
 const tile = { x: 6, y: 5 };
-/** Two levels of which the second teaches the net of stones. */
+/** Two levels of which the second teaches the net of stones and what comes after another branch's first upgrade. */
 const first = { ...valleyLevel, id: 'first', name: 'First', startingMoney: 1000 };
-const second = { ...first, id: 'second', name: 'Second', teaches: net.id };
+const second = { ...first, id: 'second', name: 'Second', teaches: [net.id, quake.id] };
 const both = [first, second];
 
 function withCatapult(level: LevelDef) {
@@ -33,13 +41,16 @@ function withCatapult(level: LevelDef) {
   return world;
 }
 
-describe('a branch that a level teaches', () => {
+describe('an upgrade that a level teaches', () => {
   it('cannot be bought before the level is open, and takes no money', () => {
     const world = withCatapult(withLocks(both, first, (level) => level === first));
     const { money } = world;
     applyCommand(world, { type: 'upgradeTower', id: 1, to: net.id });
     expect(world).toMatchObject({ money, towers: [{ def: { id: catapult.id } }] });
-    expect(world.level.locks).toEqual([{ upgrade: net.id, opensWith: 'First' }]);
+    expect(world.level.locks).toEqual([
+      { upgrade: net.id, opensWith: 'First' },
+      { upgrade: quake.id, opensWith: 'First' },
+    ]);
   });
 
   it('can be bought once the level is open, also on an earlier level', () => {
@@ -48,7 +59,16 @@ describe('a branch that a level teaches', () => {
     expect(world.towers).toMatchObject([{ def: { id: net.id } }]);
   });
 
-  it('leaves the branches that no level teaches unlocked', () => {
+  it('can come second on a branch whose first upgrade is there already', () => {
+    for (const isOpen of [false, true]) {
+      const world = withCatapult(withLocks(both, first, () => isOpen));
+      for (const to of [boulder.id, quake.id])
+        applyCommand(world, { type: 'upgradeTower', id: 1, to });
+      expect(world.towers).toMatchObject([{ def: { id: isOpen ? quake.id : boulder.id } }]);
+    }
+  });
+
+  it('leaves the upgrades that no level teaches unlocked', () => {
     const world = withCatapult(withLocks(both, first, () => false));
     const [tower] = world.towers;
     expect(tower && canUpgrade(world, tower, boulder.id)).toBe(true);
@@ -59,7 +79,7 @@ describe('a branch that a level teaches', () => {
       withLocks(both, first, () => false),
       1,
     );
-    expect(session.world.level.locks).toHaveLength(1);
+    expect(session.world.level.locks).toHaveLength(2);
     session.restart(
       2,
       withLocks(both, first, () => true),
@@ -74,11 +94,11 @@ describe('what a win unlocked', () => {
   const locked = withLocks(both, first, (level) => level === first);
   const open = withLocks(both, first, () => true);
 
-  it('is the branch of the level that it opened', () => {
+  it('are the upgrades of the level that it opened', () => {
     expect(newlyTaught(both, locked, open)).toBe(second);
   });
 
-  it('is nothing if the branch was there before, or if nothing opened', () => {
+  it('is nothing if they were there before, or if nothing opened', () => {
     expect(newlyTaught(both, open, open)).toBeNull();
     expect(newlyTaught(both, locked, locked)).toBeNull();
   });
@@ -93,75 +113,52 @@ describe('the levels of the game', () => {
     expect(along.flatMap((level) => lockedOn(level) ?? [])).toEqual([]);
   });
 
-  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Lava, Hornets, Giant boulders and then Witch’s brew', () => {
-    expect(levelsAtFirst.slice(0, levels.length).map(lockedOn)).toEqual([
-      [
-        'stoneNet',
-        'tarPool',
-        'harpooner',
-        'poisonSpears',
-        'huntingPair',
-        'boilingLava',
-        'hornetNest',
-        'bigBoulder',
-        'bitterBrew',
-      ],
-      [
-        'tarPool',
-        'harpooner',
-        'poisonSpears',
-        'huntingPair',
-        'boilingLava',
-        'hornetNest',
-        'bigBoulder',
-        'bitterBrew',
-      ],
-      [
-        'harpooner',
-        'poisonSpears',
-        'huntingPair',
-        'boilingLava',
-        'hornetNest',
-        'bigBoulder',
-        'bitterBrew',
-      ],
-      ['poisonSpears', 'huntingPair', 'boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['huntingPair', 'boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['boilingLava', 'hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['hornetNest', 'bigBoulder', 'bitterBrew'],
-      ['bigBoulder', 'bitterBrew'],
-      ['bitterBrew'],
-      [],
-    ]);
-    expect(levelsAtFirst[0].locks?.map(({ opensWith }) => opensWith)).toEqual([
-      'Valley',
-      'Horseshoe',
-      'Switchback',
-      'Stampede',
-      'Waterhole',
-      'Narrows',
-      'Loop',
-      'Serpent',
-      'Crossing',
-    ]);
+  it('unlock two upgrades with each win', () => {
+    const ways: Record<string, readonly string[]> = {
+      Valley: ['stoneNet', 'tarPool'],
+      Horseshoe: ['huntingPair', 'bigBoulder'],
+      Switchback: ['harpooner', 'bitterBrew'],
+      Stampede: ['poisonSpears', 'boilingLava'],
+      Waterhole: ['huntingParty', 'hornetNest'],
+      Narrows: ['volcano', 'rockslide'],
+      Loop: ['queensPalm', 'tarIdol'],
+      Serpent: ['quakeTrebuchet', 'boneBallista'],
+      Crossing: ['witchDoctor', 'frogRider'],
+    };
+    const all = Object.entries(ways).flatMap(([opensWith, upgrades]) =>
+      upgrades.map((upgrade) => ({ upgrade, opensWith })),
+    );
+    levels.forEach((_, won) => {
+      expect(levelsAtFirst[won]?.locks).toEqual(all.slice(2 * won));
+    });
+    const upgrades = towers.flatMap((tower) => formsOf(tower).slice(1));
+    expect(all.map(({ upgrade }) => upgrade).sort()).toEqual(upgrades.map(({ id }) => id).sort());
   });
 
-  it('have their branches unlocked for players who won levels before there were locks', () => {
+  it.each(levels.slice(1))(
+    'are for two different towers on $name, and none before what it grows from',
+    (level) => {
+      const taught = taughtUpgrades(level);
+      const ways = taught.map((def) => pathTo(level.towers, def));
+      expect(new Set(ways.map(([tower]) => tower)).size).toBe(2);
+      const open = atFirstVisit(levels).find(({ id }) => id === level.id);
+      if (!open) throw new Error('No level');
+      for (const def of ways.flat()) expect(lockOf(open, def)).toBeUndefined();
+    },
+  );
+
+  it('have their upgrades unlocked for players who won levels before there were locks', () => {
     const items = new Map([['dino-td.finished-levels', '["valley","horseshoe"]']]);
     const progress = new Progress(() => ({
       getItem: (key) => items.get(key) ?? null,
       setItem: () => {},
     }));
     const level = withLocks(levels, valleyLevel, (one) => progress.isUnlocked(levels, one));
-    expect(lockedOn(level)).toEqual([
-      'harpooner',
-      'poisonSpears',
-      'huntingPair',
-      'boilingLava',
-      'hornetNest',
-      'bigBoulder',
-      'bitterBrew',
-    ]);
+    const locked = lockedOn(level);
+    for (const id of ['stoneNet', 'tarPool', 'huntingPair', 'bigBoulder'])
+      expect(locked).not.toContain(id);
+    for (const id of ['harpooner', 'bitterBrew', 'rockslide', 'frogRider'])
+      expect(locked).toContain(id);
   });
 
   it('stay open for players who won them before a level was added in front', () => {
@@ -181,16 +178,17 @@ describe('the levels of the game', () => {
     expect(progress.stateOf(levels, spiralLevel)).toBe('open');
   });
 
-  it('are played by the simulated players with what is unlocked', { timeout: 60_000 }, () => {
-    for (const level of levelsAtFirst) {
+  it.each(levelsAtFirst)(
+    'are played by the simulated players with what is unlocked on $name',
+    { timeout: 60_000 },
+    (level) => {
       const locked = lockedOn(level) ?? [];
-      const seeds = [1, 2, 3];
-      const bought = seeds.flatMap((seed) =>
+      const bought = [1, 2, 3].flatMap((seed) =>
         (['beginner', 'casual'] as const).flatMap((name) => playAs(name, level, seed).upgrades),
       );
       // The first level has basic towers only.
       expect(bought.length > 0).toBe(level !== levelsAtFirst[0]);
       for (const id of locked) expect(bought).not.toContain(id);
-    }
-  });
+    },
+  );
 });

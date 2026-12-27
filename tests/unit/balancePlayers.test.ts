@@ -51,11 +51,12 @@ describe('simulated players', () => {
 });
 
 describe('the experienced player', () => {
-  it('follows the hint of a level, and buys the branch it teaches', () => {
+  it('follows the hint of a level, and buys an upgrade it teaches', () => {
     const first = levelsAtFirst.find(({ id }) => id === waterholeLevel.id);
     if (!first) throw new Error('No Waterhole');
     for (const seed of [1, 2, 3]) {
-      expect(playAs('experienced', first, seed).upgrades).toContain(waterholeLevel.teaches);
+      const { upgrades } = playAs('experienced', first, seed);
+      expect(waterholeLevel.teaches?.some((id) => upgrades.includes(id))).toBe(true);
     }
   });
 });

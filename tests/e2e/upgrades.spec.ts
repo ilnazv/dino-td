@@ -235,4 +235,10 @@ test('a branch is not shown until the level before the one that teaches it is wo
   // The keys count what is shown.
   await page.keyboard.press('1');
   await expect(page.locator('#tower-details')).toContainText('Net of stones');
+  // Its second upgrade comes later, and says when.
+  const later = page.getByRole('button', {
+    name: 'Twin rockslide, locked. Win Narrows to unlock it',
+  });
+  await later.click();
+  await expect(page.locator('#upgrade-hint')).toHaveText('Win Narrows to unlock it.');
 });

@@ -1,9 +1,9 @@
-import { formsOf } from '../../src/sim/forms';
+import { formsOf, pathTo } from '../../src/sim/forms';
 import { createRng, type Rng } from '../../src/sim/rng';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { towerStats } from '../../src/sim/stats';
 import type { EnemyDef, LevelDef, TowerDef, WaveDef } from '../../src/sim/types';
-import { taughtUpgrade } from '../../src/sim/unlocks';
+import { taughtUpgrades } from '../../src/sim/unlocks';
 import {
   applyCommand,
   createWorld,
@@ -104,13 +104,14 @@ function bestAtHand(world: World, { rng }: Mind): TowerDef {
   return bestFor(world, all, waveAtHand(world)) ?? pick(rng, towers);
 }
 
-/** Follows the hint of a level: the tower whose branch it teaches, unless there is one that can get it or has it. */
+/** Follows the hint of a level: the first tower for an upgrade that it teaches, unless there is one that can get it or has it. */
 function towerToLearnWith({ level, towers }: World): TowerDef | undefined {
-  const taught = taughtUpgrade(level);
-  if (!taught || towers.length < 2) return undefined;
-  const learns = (def: TowerDef) => def.upgrades?.includes(taught) ?? false;
-  const canLearn = towers.some(({ def }) => learns(def) || formsOf(taught).includes(def));
-  return canLearn ? undefined : level.towers.find(learns);
+  if (towers.length < 2) return undefined;
+  for (const taught of taughtUpgrades(level)) {
+    const way = [...pathTo(level.towers, taught), ...formsOf(taught)];
+    if (!towers.some(({ def }) => way.includes(def))) return way[0];
+  }
+  return undefined;
 }
 
 /** Plays a whole level the way this player would. The same seed gives the same game. */
