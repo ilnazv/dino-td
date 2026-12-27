@@ -117,7 +117,14 @@ export class GameView implements Renderer {
     );
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
-    this.herd = new Herd(map.path, this.effects, this.camera.quaternion, this.roadEnd, look.dinos);
+    this.herd = new Herd(
+      map.path,
+      this.effects,
+      this.camera.quaternion,
+      this.roadEnd,
+      look.dinos,
+      map,
+    );
     this.crew = look.createCrew(map, this.effects);
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
@@ -205,6 +212,7 @@ export class GameView implements Renderer {
   ): void {
     // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
+    this.mapGround.update(seconds);
     this.updateObstacles(world);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);

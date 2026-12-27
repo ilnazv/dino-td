@@ -17,7 +17,7 @@ const WALK_OFF = 2;
 /** Bare ground with nothing around it, for a level whose theme has no look of its own yet. */
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
-  createGround: (map) => ({ model: createTiles(map), cover: () => {} }),
+  createGround: (map) => ({ model: createTiles(map), cover: () => {}, update: () => {} }),
   createObstacle: ({ width, depth }, left) => {
     const block = new Mesh(
       new BoxGeometry(width - 0.2, 0.5 * left, depth - 0.2).translate(0, 0.25 * left, 0),

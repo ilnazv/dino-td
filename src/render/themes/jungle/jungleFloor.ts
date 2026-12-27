@@ -12,8 +12,9 @@ import {
   playableArea,
   tilesOutside,
 } from './jungleLayout';
-import { addStrokes, groundColor } from './paintedGround';
+import { addStrokes, DRY, groundColor } from './paintedGround';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
+import { bankOf, waterColor } from './water';
 
 const PLAIN: Rgb = [71, 118, 61];
 /** The colour of the floor where it is no longer painted. */
@@ -41,6 +42,7 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
     bottom: bottom + MARGIN,
   };
   const road = dirtRoad(map);
+  const bank = bankOf(map);
   const painting = createPainting(area, PIXELS_PER_TILE);
   if (painting) {
     fill(painting, area, SPOTS_PER_TILE, (x, y) => {
@@ -48,7 +50,8 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
       // The map covers this, but not quite at its edge. Far out the floor is plain.
       if (out > MARGIN - 0.5 || (out === 0 && tilesInside(map, x, y) > 0.5)) return PLAIN;
       const color = groundColor(road, x, y, wildness(out, x, y));
-      return blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out));
+      const floor = blend(color, PLAIN, smooth(MARGIN - 4, MARGIN - 0.5, out));
+      return waterColor(floor, bank(x, y), road, x, y);
     });
     addShade(painting, area, map, plants);
     addStrokes(painting, area, road, {
@@ -57,7 +60,8 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[]): Group 
       seed: 170,
       wildAt: (x, y) => {
         const out = tilesOutside(map, x, y);
-        return out === 0 || out > STROKES ? null : wildness(out, x, y);
+        if (out === 0 || out > STROKES || bank(x, y) < DRY) return null;
+        return wildness(out, x, y);
       },
     });
   }

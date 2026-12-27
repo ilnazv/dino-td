@@ -1,4 +1,5 @@
 import { type PathPoint, pathLength, pointAt } from '../../../sim/path';
+import { tilesFromRiver } from '../../../sim/river';
 import { createRng } from '../../../sim/rng';
 import type { MapDef, Vec2 } from '../../../sim/types';
 
@@ -79,6 +80,8 @@ const [forest, floor] = [pool(trees), pool(undergrowth)];
 const CROWD = { tree: 0.4, near: 2.3, far: 0.8 } as const;
 /** Tiles from the map that count as near for that. */
 const NEAR = 7;
+/** The share of a plant's radius that it keeps from a river, whose water its leaves may hang over. */
+const RIVER_ROOM = 0.5;
 /** How high the two totems behind the map are, how far they reach, and the tiles kept free around them. */
 const TOTEMS = { tall: 1.7, small: 1.3, radius: 0.42 } as const;
 const TOTEM_ROOM = 0.9;
@@ -102,7 +105,8 @@ export function plantJungle(map: MapDef): Plant[] {
   const plants: Plant[] = [];
   const add = (kind: PlantKind, x: number, z: number, height: number, radius: number) => {
     const plant = { kind, x, z, height, radius, shade: 0.85 + rng() * 0.25, choice: rng() };
-    const fits = isClear(map, plant) && !totems.some((totem) => hides(plant, totem));
+    const wet = tilesFromRiver(map, { x, y: z }) < radius * RIVER_ROOM;
+    const fits = !wet && isClear(map, plant) && !totems.some((totem) => hides(plant, totem));
     if (fits) plants.push(plant);
     return fits;
   };
@@ -165,6 +169,7 @@ function totemSpots(map: MapDef, rng: () => number): Vec2[] {
   const village = villageArea(map);
   const free = ({ x, y }: Vec2) =>
     roads.every((tile) => Math.hypot(x - tile.x, y - tile.y) > 3) &&
+    tilesFromRiver(map, { x, y }) > 1 &&
     (x < village.left - 1 ||
       x > village.right + 1 ||
       y < village.top - 1 ||
