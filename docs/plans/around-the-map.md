@@ -23,7 +23,8 @@ Before this, 7 of the 16 things that could break were the fence and the gate, an
 baskets. The villagers only left once a dino was already past the gate.
 
 - More things break, spread over the whole village, and each kind of dino has more of what it goes for.
-- With more to break than lives to lose, each life lost breaks more than one thing.
+- With more to break than lives to lose, each life lost broke more than one thing. Since 2026-12-27 each dino
+  attacks one thing only, because it looked odd when they walked around the village.
 - Villagers panic before the first dino arrives. Some run into the jungle and some hide in the village.
 
 ## Found while drawing
