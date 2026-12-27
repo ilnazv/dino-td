@@ -70,7 +70,7 @@ describe('a tower with several throwers', () => {
   it('throws as often as that many single ones', () => {
     expect(shotsOf(fight(spearThrower, 1, 0), 10)).toHaveLength(20);
     expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(150);
-    expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(330);
+    expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(300);
     expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(55);
   });
 

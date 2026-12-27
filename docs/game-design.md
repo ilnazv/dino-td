@@ -227,7 +227,7 @@ make it charge.
 | Harpooner       | Spear thrower | 80   | 3             | 80     | 0.7              | Ignores armor                                                                                           |
 | Bone ballista   | Harpooner     | 110  | 3.5           | 250    | 0.5              | Ignores armor, hits up to 5 in a line                                                                   |
 | Hunting pair    | Spear thrower | 30   | 2.5           | 9      | 7.5 each         | 2 throwers                                                                                              |
-| Hunting party   | Hunting pair  | 35   | 2.5           | 9      | 11 each          | 3 throwers                                                                                              |
+| Hunting party   | Hunting pair  | 35   | 2.5           | 9      | 10 each          | 3 throwers                                                                                              |
 | Poison spears   | Spear thrower | 60   | 2.5           | 3      | 2                | Poison: 16 per second for 10 s                                                                          |
 | Frog rider      | Poison spears | 70   | 2.5           | 4      | 2                | Poison: 20 per second for 10 s, spreads 1.2 tiles                                                       |
 | Big boulder     | Catapult      | 80   | 3.5           | 110    | 0.4              | Hits all within 1.4 tiles of the landing, 1.1 s in the air                                              |

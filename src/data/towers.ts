@@ -39,7 +39,7 @@ const huntingParty = {
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 35,
   range: 2.5,
-  attack: { kind: 'direct', damage: 9, shotsPerSecond: 11, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 10, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {

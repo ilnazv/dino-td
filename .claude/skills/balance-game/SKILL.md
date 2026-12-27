@@ -129,5 +129,7 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - A second upgrade shows its worth only when players can pay for it. More money together with bigger waves teaches better
   than less money.
 - When only casual players win too often, see in which wave the experienced ones lose, and take the money from the waves after it.
+- The rules take 60 steps a second, so all throwers of a tower together throw at most 60, 30, 20 or 15 a second and so on. A rate
+  between two of these changes nothing.
 - An upgrade that gets cheaper makes later levels easier too, where it is no longer the lesson. Measure all of them again.
 - Other sessions use the same computer. Tests that time out while it is busy are not failures: run them again alone.
