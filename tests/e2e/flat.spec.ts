@@ -59,17 +59,17 @@ test('developers can open a level with a river, where no tower can stand', async
     const bounds = canvas.getBoundingClientRect();
     return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
   });
-  /** Clicks on a tile of the map, which is 16 by 9 tiles with 1 and 2 around it. */
+  /** Clicks on a tile of the map, which is 18 by 10 tiles with 1 and 2 around it. */
   const clickTile = (column: number, row: number) => {
-    const scale = Math.min(width / 18, height / 13);
+    const scale = Math.min(width / 20, height / 14);
     return page.mouse.click(
-      x + width / 2 + (column - 7.5) * scale,
-      y + height / 2 + (row - 4) * scale,
+      x + width / 2 + (column - 8.5) * scale,
+      y + height / 2 + (row - 4.5) * scale,
     );
   };
   await page.keyboard.press('1');
-  await clickTile(8, 3);
-  await expect(page.locator('#money')).toHaveText('240');
-  await clickTile(6, 5);
-  await expect(page.locator('#money')).toHaveText('215');
+  await clickTile(9, 3);
+  await expect(page.locator('#money')).toHaveText('230');
+  await clickTile(6, 4);
+  await expect(page.locator('#money')).toHaveText('205');
 });
