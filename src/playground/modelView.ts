@@ -114,6 +114,11 @@ export class ModelView {
     this.nextFrame = requestAnimationFrame(frame);
   }
 
+  /** Stops moving the model, until one is shown again. */
+  stop(): void {
+    cancelAnimationFrame(this.nextFrame);
+  }
+
   /** Shows more, and looks higher up, for a tall model. */
   private makeRoom(height: number): void {
     const room = Math.max(1, height / TALLEST);

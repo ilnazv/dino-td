@@ -149,6 +149,11 @@ and other numbers are in [game-design.md](game-design.md).
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
 - Dinos walk as a loose herd, spread over the road, and turn smoothly in its corners. The rules did not change
+- The Playground plays the ride home, the first shot of the jungle's intro, seen from the neck of a triceratops
+- The ride home has grass next to the road, morning light and dust that drifts past
+- The intro goes on: everything stops, eyes blink violet, the triceratops throws you off, and you run from the herd
+- The intro ends: people stand up to the raptors, the camera flies up to the game's view of Valley, and lines tell the story
+- The intro greets new visitors once, with Skip, and Play at the end. A button on the map of levels plays it again
 
 ## Next: three new dinos
 
@@ -223,6 +228,18 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 - [ ] Waves 1 to 9 of Spiral are not easier than before.
 - [ ] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.
+
+## Next: the jungle's intro
+
+A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
+is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above.
+
+### I6. Sound for the intro
+
+- [ ] The first click or key turns the sound on in the middle of the film, at the right place, without ending it.
+- [ ] Calm music and footsteps stop at once when everything stands still, and drums come in for the run.
+- [ ] The volumes and mute that the player chose count here too, and a hidden page is silent.
+- [ ] A person has watched it with sound and agreed that it makes them want to play.
 
 ## Next: first playable version
 
@@ -322,5 +339,5 @@ Split these into pull requests with acceptance criteria before starting them.
   [plans/new-worlds.md](plans/new-worlds.md). The next one opens with an animation when every level of the one before
   is won. The Great River comes first, and needs a way to go from one map to the other
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md). The
-  jungle's intro can come before any new world
+  jungle's intro comes first, and is planned above
 - Saving a game to continue later

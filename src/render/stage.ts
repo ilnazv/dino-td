@@ -44,7 +44,7 @@ export function createLight(): Scene {
   return new Scene().add(createAmbientLight(), sun);
 }
 
-function createAmbientLight(): HemisphereLight {
+export function createAmbientLight(): HemisphereLight {
   return new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity);
 }
 
@@ -55,6 +55,15 @@ export function free(object: Object3D): void {
   object.geometry.dispose();
   for (const material of [object.material].flat()) material.dispose();
   if (object instanceof InstancedMesh) object.dispose();
+}
+
+/** World units that the game shows from top to bottom at zoom 1, unless the window is narrow. */
+const VIEW_HEIGHT = 13;
+
+/** The same for a window with this aspect. Tall, narrow ones show more height so that the map's full width still fits. */
+export function viewHeight({ width, height }: MapDef, aspect: number): number {
+  const mapWidth = (width + height) * Math.SQRT1_2 + 1;
+  return Math.max(VIEW_HEIGHT, mapWidth / aspect);
 }
 
 /** The middle of the map, at ground level. */

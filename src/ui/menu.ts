@@ -1,5 +1,5 @@
 import type { LevelDef, PlaceState, RegionDef } from '../sim/types';
-import { getElement } from './dom';
+import { blurAfterMouse, getElement, setIcon, setName } from './dom';
 
 /** What a place says about its level, after its name. */
 const words: Readonly<Record<PlaceState, string>> = {
@@ -20,7 +20,15 @@ export class Menu {
   constructor(
     private readonly region: RegionDef,
     private readonly onPlay: (level: LevelDef) => void,
+    onWatchIntro: () => void,
   ) {
+    const watch = getElement('watch-intro', HTMLButtonElement);
+    setIcon(watch, 'film');
+    setName(watch, 'Watch the intro');
+    watch.addEventListener('click', (event) => {
+      blurAfterMouse(watch, event);
+      onWatchIntro();
+    });
     this.places = region.places.map(({ level }, i) => this.createPlace(level, i));
     getElement('places', HTMLOListElement).append(
       ...this.places.map((place) => {

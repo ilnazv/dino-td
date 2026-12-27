@@ -1,7 +1,7 @@
 import { Group, type Mesh } from 'three';
 import type { PathPoint } from '../../../sim/path';
+import { Person } from '../../person';
 import { PEOPLE_SIZE, VILLAGE_SIZE } from '../../sizes';
-import { createAimingArm, createBody, createHead } from '../../towers/hunter';
 import { once } from '../../towers/kit';
 import { besideRoad } from './jungleLayout';
 import { allHuts, type Breakable, basket, storehouse } from './villageParts';
@@ -138,7 +138,6 @@ const SLOW_WITTED = 0.35;
 const WAIT = 1.5;
 /** Seconds from one peek out of the hiding place to the next. */
 const PEEK = 2.6;
-const NECK = 0.47;
 
 const createLoad = once(() => basket(0, 0, 0xe8a33a));
 
@@ -172,12 +171,9 @@ export class Villagers {
   }
 }
 
-class Villager {
-  readonly model = new Group();
+class Villager extends Person {
   /** What it carries. It drops it when it runs, and picks it up again. */
   readonly load: Mesh | null;
-  private readonly head = createHead();
-  private readonly arms = [createAimingArm(), createAimingArm()] as const;
   private readonly life: Life;
   private readonly exit: PathPoint;
   /** Makes it move at other moments than the others. */
@@ -194,16 +190,13 @@ class Villager {
   private outward = true;
 
   constructor(life: Life, index: number, exit: PathPoint) {
+    super(life.size);
     this.life = life;
     this.exit = exit;
     this.offset = index * 1.7;
     this.spot = life.way[0] ?? [0, 0];
     this.load = life.does === 'carry' ? createLoad() : null;
     this.model.name = 'villager';
-    this.head.position.set(0.01, NECK, 0);
-    for (const [i, arm] of this.arms.entries()) arm.position.set(0, 0.4, i === 0 ? -0.14 : 0.14);
-    this.model.add(createBody(), this.head, ...this.arms);
-    this.model.scale.setScalar(life.size * PEOPLE_SIZE);
     this.load?.scale.setScalar(VILLAGE_SIZE);
     this.reset();
   }
@@ -350,12 +343,6 @@ class Villager {
 
   private hop(height: number): void {
     this.model.position.y = height * Math.abs(Math.sin(this.time * 11));
-  }
-
-  /** Lifts its arms by these radians from pointing forwards. */
-  private wave(left: number, right: number): void {
-    this.arms[0].rotation.z = left;
-    this.arms[1].rotation.z = right;
   }
 
   private angleTo([along, aside]: Spot): number {

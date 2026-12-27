@@ -24,6 +24,8 @@
 
 /* Above the title, which spans the whole width. */
 #map-actions {
+  display: flex;
+  gap: 8px;
   position: absolute;
   top: 16px;
   right: 16px;

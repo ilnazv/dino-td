@@ -10,8 +10,19 @@
   gap: 8px;
 }
 
+#moves[hidden] {
+  display: none;
+}
+
 fieldset {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+#film:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }

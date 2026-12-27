@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="/src/ui/waveButton.css" />
     <link rel="stylesheet" href="/src/ui/towerPanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
+    <link rel="stylesheet" href="/src/ui/caption.css" />
+    <link rel="stylesheet" href="/src/ui/intro.css" />
     <link rel="stylesheet" href="/src/ui/loading.css" />
   </head>
   <body>
@@ -17,10 +19,18 @@
     <!-- The script shows one of these two once the game can react. -->
     <main id="menu" hidden>
       <h1>Dino TD</h1>
-      <div class="panel" id="map-actions"></div>
+      <div class="panel" id="map-actions"><button type="button" id="watch-intro"></button></div>
       <ol id="places" aria-label="Levels"></ol>
       <p class="panel" id="place-hint" role="status" hidden></p>
     </main>
+    <!-- Plays before the map on a first visit. -->
+    <section id="intro" aria-label="Intro" hidden>
+      <button type="button" id="skip-intro">Skip</button>
+      <div id="intro-choices" hidden>
+        <button type="button" id="intro-play">Play</button>
+        <button type="button" id="intro-map">Level map</button>
+      </div>
+    </section>
     <div id="loading" role="status">
       <p id="loading-level"></p>
       <div id="loading-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>

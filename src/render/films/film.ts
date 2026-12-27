@@ -1,0 +1,38 @@
+import { Cast } from './cast';
+import type { FilmSet } from './filmSet';
+import { Ride } from './ride';
+import { Rise } from './rise';
+import { Run } from './run';
+import type { Shot } from './shot';
+import { Stand } from './stand';
+import { Thrown } from './thrown';
+
+/** The jungle's intro, shot by shot. It ends with the picture that the game shows. */
+export class Film {
+  readonly seconds: number;
+  private readonly cast: Cast;
+  private readonly shots: readonly Shot[];
+
+  constructor(private readonly set: FilmSet) {
+    this.cast = new Cast(set.road);
+    this.shots = [Ride, Thrown, Run, Stand, Rise].map((Kind) => new Kind(set, this.cast));
+    this.seconds = this.shots.reduce((sum, shot) => sum + shot.seconds, 0);
+  }
+
+  /** Shows the film as it is after some seconds. Returns whether the people in the village stand still. */
+  show(seconds: number): boolean {
+    let since = seconds;
+    const last = this.shots.at(-1);
+    for (const shot of this.shots) {
+      if (since >= shot.seconds && shot !== last) {
+        since -= shot.seconds;
+        continue;
+      }
+      this.cast.hide();
+      this.set.veil(0, 0);
+      shot.show(since);
+      return shot.still ?? false;
+    }
+    return false;
+  }
+}
