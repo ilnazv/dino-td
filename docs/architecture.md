@@ -50,6 +50,10 @@ and pays `earlyStartBonus`, which `waveStarted` reports. `offersWave` says when 
 during a break. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
 each frame `Renderer.pageAt` says where the road starts on the page, and the button stays inside the window.
 
+A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
+`canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
+the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` opens one, and `renderer=2d` shows its rules.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask

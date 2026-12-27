@@ -12,6 +12,15 @@ export interface MapDef {
   readonly path: readonly Vec2[];
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
+  readonly river?: RiverDef;
+}
+
+/** A river that flows through a map. It does not follow the tiles. */
+export interface RiverDef {
+  /** The bends of its middle, which may lie outside the map. */
+  readonly line: readonly Vec2[];
+  /** Tiles from one bank to the other. */
+  readonly width: number;
 }
 
 /** An object that stands on some tiles of a map and blocks building there. */

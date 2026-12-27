@@ -2,7 +2,7 @@ import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isOnMap } from '../sim/combat';
 import { pointAt, tileKey } from '../sim/path';
 import { dinoStats, towerStats } from '../sim/stats';
-import type { LevelDef, Vec2 } from '../sim/types';
+import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { FlatCamera } from './camera';
@@ -105,13 +105,14 @@ export class FlatView implements Renderer {
   }
 
   private drawMap({ level, pathTiles, obstacles, crew }: WorldView): void {
-    const { width, height, path } = level.map;
+    const { width, height, path, river } = level.map;
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
         this.drawSquare({ x, y }, 0.96, pathTiles.has(tileKey({ x, y })) ? '#d9bd8b' : '#7fae62');
       }
     }
     const { context } = this;
+    if (river) this.drawRiver(level.map, river);
     for (const { id, def, tile, wavesLeft } of obstacles) {
       context.fillStyle = crew?.obstacle === id ? '#a8682a' : '#5b6b52';
       context.fillRect(tile.x - 0.46, tile.y - 0.46, def.width - 0.08, def.depth - 0.08);
@@ -127,6 +128,20 @@ export class FlatView implements Renderer {
     context.setLineDash([0.15, 0.15]);
     this.stroke('#8a6f45', 0.05);
     context.setLineDash([]);
+  }
+
+  /** Between its banks, and only on the map. */
+  private drawRiver({ width, height }: MapDef, river: RiverDef): void {
+    const { context } = this;
+    context.save();
+    context.beginPath();
+    context.rect(-0.5, -0.5, width, height);
+    context.clip();
+    context.beginPath();
+    for (const bend of river.line) context.lineTo(bend.x, bend.y);
+    context.lineJoin = 'round';
+    this.stroke('#2f9fc4b0', river.width);
+    context.restore();
   }
 
   private drawPointing(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
