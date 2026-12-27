@@ -91,7 +91,8 @@ describe('Old Sailjaw', () => {
 
   it('dives at a ford, and roars only once he is out of the water', () => {
     const world = start();
-    const [enemy] = world.enemies.length > 0 ? world.enemies : (stepWorld(world), world.enemies);
+    stepWorld(world);
+    const [enemy] = world.enemies;
     if (!enemy) throw new Error('He has not come');
     enemy.distance = 19.5;
     enemy.roarIn = 1;
