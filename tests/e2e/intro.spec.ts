@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { pretendCard } from './helpers/card';
 import { waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen } from './helpers/sound';
 
@@ -7,18 +8,6 @@ test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 480, h
 
 const intro = (page: Page) => page.getByRole('region', { name: 'Intro' });
 const valley = (page: Page) => page.getByRole('button', { name: /1\. Valley/ });
-
-/** Tells the page which graphics card it has, as CI has none. */
-async function pretendCard(page: Page, card: string): Promise<void> {
-  await page.addInitScript((name) => {
-    const { prototype } = WebGL2RenderingContext;
-    const original = prototype.getParameter;
-    const UNMASKED_RENDERER = 0x9246;
-    prototype.getParameter = function (key) {
-      return key === UNMASKED_RENDERER ? name : original.call(this, key);
-    };
-  }, card);
-}
 
 /** Lets each picture take this many milliseconds, however long it really takes. The test lets the time run. */
 async function setPace(page: Page, wait: number): Promise<void> {
