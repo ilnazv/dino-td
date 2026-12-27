@@ -17,7 +17,9 @@
 }
 
 /* Planks of the village's dark wood, with leaves from the trees around it. */
-[data-theme="jungle"] {
+[data-theme="jungle"],
+[data-theme="river"],
+[data-theme="forest-edge"] {
   --button-face:
     repeating-linear-gradient(
       178deg,

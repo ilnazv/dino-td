@@ -24,6 +24,8 @@ const kinds: readonly PlantKind[] = [
   'mushrooms',
   'totem',
 ];
+/** These grow only along the Great River. */
+const riverKinds: readonly PlantKind[] = ['broad', 'reeds', 'horsetail', 'cycad'];
 
 describe.each(levels)('jungle around $name', ({ map, approach }) => {
   const { width, height } = map;
@@ -57,6 +59,7 @@ describe.each(levels)('jungle around $name', ({ map, approach }) => {
   it('has every kind of plant', () => {
     const planted = new Set(plants.map(({ kind }) => kind));
     expect(kinds.filter((kind) => !planted.has(kind))).toEqual([]);
+    expect(riverKinds.filter((kind) => planted.has(kind))).toEqual([]);
   });
 
   it('shows two totems behind the map that no tree covers', () => {
@@ -97,7 +100,7 @@ describe.each(levels)('jungle around $name', ({ map, approach }) => {
   });
 });
 
-describe.each(kinds)('a plant of the kind %s', (kind) => {
+describe.each([...kinds, ...riverKinds])('a plant of the kind %s', (kind) => {
   const shapes = [0, 0.4, 0.8].map((choice) => plantShape(kind, choice));
 
   it('stays inside the space that the layout keeps for it', () => {

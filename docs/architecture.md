@@ -52,7 +52,7 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
-the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` opens one, and `renderer=2d` shows its rules.
+the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` or `last-of-the-jungle` opens one, and `renderer=2d` shows its rules.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -372,6 +372,9 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   little uneven, as they show where towers can stand. `riverStones.ts` lays stones along them, and plants keep out of
   the water. The view tells the theme's `Ground` to `update`, which moves the ripples (`src/render/ripples.ts`). `Wader` in
   `src/render/wade.ts` lets dinos sink in and splash.
+- `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
+  themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow
+  at its end. Colours blend, while each plant is of one or the other.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.

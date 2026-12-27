@@ -1,3 +1,4 @@
+import type { MapDef } from '../../../sim/types';
 import { Ripples } from '../../ripples';
 import { OBSTACLE_SIZE } from '../../sizes';
 import type { Theme } from '../look';
@@ -5,6 +6,15 @@ import { plainTheme } from '../plain';
 import { Crew } from './clearing/crew';
 import { dirtRoad } from './dirtRoad';
 import { createJungle, floorColor } from './jungle';
+import {
+  allMeadow,
+  forestEdge,
+  jungleLand,
+  type Land,
+  type Meadow,
+  meadowLand,
+  noMeadow,
+} from './land';
 import { MapDetails } from './mapDetails';
 import { createJungleObstacle } from './obstacles';
 import { createPaintedGround } from './paintedGround';
@@ -12,13 +22,13 @@ import { createRiverStones } from './riverStones';
 import { Village } from './village';
 import { bankOf } from './water';
 
-/** A jungle, with a stone-age village where the road leaves the map. */
-export const jungleTheme: Theme = {
-  background: floorColor,
+/** Jungle, meadow or both, with a stone-age village where the road leaves the map. */
+const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow): Theme => ({
+  background: floorColor(land),
   createGround: (map) => {
-    const ground = createPaintedGround(map);
+    const ground = createPaintedGround(map, meadowOf(map));
     const details = new MapDetails(map);
-    ground.add(details.model, createRiverStones(map, bankOf(map), dirtRoad(map)));
+    ground.add(details.model, createRiverStones(map, bankOf(map), dirtRoad(map), meadowOf(map)));
     const ripples = map.river && new Ripples(map.river);
     if (ripples) ground.add(ripples.model);
     return {
@@ -29,7 +39,7 @@ export const jungleTheme: Theme = {
   },
   createObstacle: (def, left) =>
     createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
-  createScenery: createJungle,
+  createScenery: (map) => createJungle(map, meadowOf(map)),
   dinos: {
     compy: 'Sunny',
     raptor: 'Tiger',
@@ -41,4 +51,10 @@ export const jungleTheme: Theme = {
   },
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),
-};
+});
+
+export const jungleTheme = landTheme(jungleLand, () => noMeadow);
+/** The open land along the Great River. */
+export const riverTheme = landTheme(meadowLand, () => allMeadow);
+/** Where the jungle ends: forest at the start of the road, and meadow at its end. */
+export const forestEdgeTheme = landTheme(meadowLand, forestEdge);
