@@ -8,6 +8,8 @@ export const GAME_VERSION = 1;
 
 const KEY = 'dino-td.finished-levels';
 const INTRO_KEY = 'dino-td.intro-played';
+/** Where it is stored that the intro of a world was played. The first world had one before there were others. */
+const introKey = ({ id }: RegionDef) => (id === 'jungle' ? INTRO_KEY : `${INTRO_KEY}.${id}`);
 const VERSION_KEY = 'dino-td.game-version';
 
 /** The part of the browser's storage that is used, so that tests need no browser. */
@@ -52,29 +54,29 @@ export class Progress {
   }
 
   /** Forgets every win. The intro is shown right away then, and not again on the next visit. */
-  startOver(): void {
+  startOver(first: RegionDef): void {
     this.ids.clear();
     this.save(KEY, '[]');
-    this.greeted();
+    this.greeted(first);
     this.keep();
   }
 
   /**
-   * Whether to greet the player with the intro: until `greeted`, and never someone who has won a level. Where nothing can
-   * be stored it does not happen at all, as it would come back on every visit.
+   * Whether to greet the player with the intro of a world: until `greeted`, and never someone who has won a level there. Where
+   * nothing can be stored it does not happen at all, as it would come back on every visit.
    */
-  shouldGreet(): boolean {
-    if (this.ids.size > 0) return false;
+  shouldGreet(world: RegionDef): boolean {
+    if (world.places.some(({ level }) => this.isFinished(level))) return false;
     try {
-      return this.openStore().getItem(INTRO_KEY) === null;
+      return this.openStore().getItem(introKey(world)) === null;
     } catch {
       return false;
     }
   }
 
-  /** Remembers that the player has started the intro or left it. */
-  greeted(): void {
-    this.save(INTRO_KEY, 'yes');
+  /** Remembers that the player has started the intro of a world or left it. */
+  greeted(world: RegionDef): void {
+    this.save(introKey(world), 'yes');
   }
 
   /** Whether the player may choose the level: the first always, the others once the one before is won. */

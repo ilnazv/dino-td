@@ -4,8 +4,8 @@ import { valley } from '../../src/data/maps';
 import { Effects } from '../../src/render/effects';
 import { Cast } from '../../src/render/films/cast';
 import { Dust } from '../../src/render/films/dust';
-import { Film } from '../../src/render/films/film';
 import type { FilmSet, RoadPoint } from '../../src/render/films/filmSet';
+import { createJungleFilm } from '../../src/render/films/films';
 import { lineAt, lines } from '../../src/render/films/lines';
 import { addMeadow } from '../../src/render/films/meadow';
 import { RIDE } from '../../src/render/films/ride';
@@ -67,7 +67,7 @@ describe('the intro of the jungle', () => {
     },
     veil: () => {},
   } as unknown as FilmSet;
-  const film = new Film(set);
+  const film = createJungleFilm(set);
   const [friend] = road.children as [Object3D];
   /** The child and the four at the gate, in the order in which the cast adds them. */
   const people = [1, 5, 6, 7, 8].map((i) => road.children[i] as Object3D);
@@ -204,16 +204,16 @@ describe('the intro of the jungle', () => {
 
 describe('the lines of the intro', () => {
   it('come one after the other, each long enough to read', () => {
-    const { seconds } = new Film({ road: new Group() } as unknown as FilmSet);
+    const { seconds } = createJungleFilm({ road: new Group() } as unknown as FilmSet);
     lines.forEach(({ from, to, text }, i) => {
       expect(from).toBeGreaterThanOrEqual(lines[i - 1]?.to ?? 0);
       expect(to).toBeLessThanOrEqual(seconds);
       // Three words a second, as slow readers do.
       expect(to - from).toBeGreaterThanOrEqual(text.split(' ').length / 3);
-      expect(lineAt((from + to) / 2)?.text).toBe(text);
+      expect(lineAt(lines, (from + to) / 2)?.text).toBe(text);
     });
-    expect(lineAt(0)).toBeNull();
-    expect(lineAt(8)).toBeNull();
+    expect(lineAt(lines, 0)).toBeNull();
+    expect(lineAt(lines, 8)).toBeNull();
   });
 
   it('keep the secret of the story', () => {

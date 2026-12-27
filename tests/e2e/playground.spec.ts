@@ -156,7 +156,7 @@ test('the intro plays, stays after a reload, and makes way for a model', async (
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/playground.html');
-  const film = page.locator('#film');
+  const film = page.locator('.film');
   const button = page.getByRole('button', { name: 'The intro' });
   const shot = () => film.screenshot({ style: '#hud { opacity: 0 }' });
   await expect(film).toBeHidden();

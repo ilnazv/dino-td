@@ -5,6 +5,8 @@ export interface Shot {
   readonly seconds: number;
   /** The villagers in the village stand still in it. */
   readonly still?: boolean;
+  /** Shows its first picture after waiting some seconds for the film to start. Without it, nobody moves in that time. */
+  wait?(seconds: number): void;
   /** Places everybody and the camera as they are after some seconds of the shot. */
   show(seconds: number): void;
 }

@@ -129,9 +129,9 @@ export class Foliage {
 
   /**
    * One shape 1 high that reaches 1 from the middle, whose colours already contain the light. Facets that
-   * the camera never sees are left out. `dark` is how much light is left at the bottom.
+   * the game's camera never sees are left out, unless it is `whole`. `dark` is how much light is left at the bottom.
    */
-  bake(dark: number): Facets {
+  bake(dark: number, whole = false): Facets {
     const shape = this.solid.build();
     const [position, color] = [shape.getAttribute('position'), shape.getAttribute('color')];
     const facets: { corners: Leaf['corners']; tint: Color; normal: Vector3 }[] = [];
@@ -139,7 +139,7 @@ export class Foliage {
       const corner = (offset: number) => new Vector3().fromBufferAttribute(position, i + offset);
       const corners = [corner(0), corner(1), corner(2)] as const;
       const normal = normalOf(corners);
-      if (normal.dot(TO_CAMERA) < 0) continue;
+      if (!whole && normal.dot(TO_CAMERA) < 0) continue;
       facets.push({ corners, normal, tint: new Color().fromBufferAttribute(color, i) });
     }
     for (const [i, leaf] of this.leaves.entries()) {
@@ -150,6 +150,7 @@ export class Foliage {
       const normal = normalOf(corners).lerp(UP, 0.45).normalize();
       const tint = new Color(leaf.color).multiplyScalar(0.95 + 0.1 * rand(i, 5, 17));
       facets.push({ corners, normal, tint });
+      if (whole) facets.push({ corners: [corners[0], corners[2], corners[1]], normal, tint });
     }
 
     const all = facets.flatMap(({ corners }) => corners);

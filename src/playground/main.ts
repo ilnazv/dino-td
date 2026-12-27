@@ -1,8 +1,11 @@
 import { enemies } from '../data/enemies';
+import { levels } from '../data/levels';
+import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
 import { DinoModel } from '../render/dino';
 import { dinoLooks } from '../render/dinos';
 import type { DinoLook } from '../render/dinos/look';
+import { films } from '../render/films/films';
 import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
@@ -100,10 +103,19 @@ const view = new ModelView(getElement('game', HTMLCanvasElement), address.camera
 const gameCamera = getElement('game-camera', HTMLButtonElement);
 const lookList = getElement('look-list', HTMLFieldSetElement);
 const actionList = getElement('actions', HTMLFieldSetElement);
-const filmButton = getElement('show-film', HTMLButtonElement);
-const film = new FilmLoop(getElement('film', HTMLCanvasElement));
-/** Names the film in the page's address, like the id of a model. */
-const FILM = 'intro';
+const film = new FilmLoop(getElement('game', HTMLCanvasElement));
+/** The intros of the worlds. Their ids name them in the page's address, like those of the models. */
+const intros = [
+  { id: 'intro', label: 'The intro', level: levels[0], create: films.get('jungle') },
+  {
+    id: 'river-intro',
+    label: "The river's intro",
+    level: riverLevels[0],
+    create: films.get('great-river'),
+  },
+] as const;
+type Intro = (typeof intros)[number];
+const filmButtons = new Map<string, HTMLButtonElement>();
 
 /** A dino walking on the spot. */
 function createWalker({ id, speed }: EnemyDef, look: string): Figure {
@@ -111,11 +123,12 @@ function createWalker({ id, speed }: EnemyDef, look: string): Figure {
   return { model: dino.model, animate: (seconds) => dino.walk(seconds * speed) };
 }
 
-/** Shows either the film or a model, with what belongs to it. */
-function showFilm(on: boolean): void {
-  filmButton.setAttribute('aria-pressed', String(on));
-  getElement('moves', HTMLElement).hidden = on;
-  if (!on) {
+/** Shows either a film or a model, with what belongs to it. */
+function showFilm(intro: Intro | null): void {
+  for (const [id, button] of filmButtons)
+    button.setAttribute('aria-pressed', String(id === intro?.id));
+  getElement('moves', HTMLElement).hidden = intro !== null;
+  if (!intro?.level || !intro.create) {
     film.stop();
     return;
   }
@@ -124,12 +137,14 @@ function showFilm(on: boolean): void {
   for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
   // The address may also say at which second to start, so that a link can show one moment.
   const asked = new URLSearchParams(location.search);
-  if (asked.get('show') !== FILM) history.replaceState(null, '', `?show=${FILM}`);
-  film.play(Math.max(0, Number(asked.get('show') === FILM && asked.get('at')) || 0));
+  const { id, level, create } = intro;
+  const same = asked.get('show') === id;
+  if (!same) history.replaceState(null, '', `?show=${id}`);
+  film.play(level, create, Math.max(0, Number(same && asked.get('at')) || 0));
 }
 
 function show(exhibit: Exhibit): void {
-  showFilm(false);
+  showFilm(null);
   shown = exhibit;
   const { looks } = exhibit;
   const look = looks.find(({ name }) => name === lookName) ?? looks[0];
@@ -211,9 +226,17 @@ gameCamera.addEventListener('click', () => {
   remember();
 });
 
-filmButton.addEventListener('click', () => showFilm(true));
+for (const intro of intros) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = intro.label;
+  button.addEventListener('click', () => showFilm(intro));
+  filmButtons.set(intro.id, button);
+  getElement('film-list', HTMLFieldSetElement).append(button);
+}
 
 const exhibits = [...dinos, ...towerModels];
 const first = exhibits.find(({ id }) => id === address.show) ?? exhibits[0];
-if (address.show === FILM) showFilm(true);
+const askedFilm = intros.find(({ id }) => id === address.show);
+if (askedFilm) showFilm(askedFilm);
 else if (first) show(first);

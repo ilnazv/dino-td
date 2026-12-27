@@ -1,14 +1,15 @@
 import { WebGLRenderer } from 'three';
 import type { LevelDef } from '../../sim/types';
 import { free, hasGraphicsCard, resizeRenderer } from '../stage';
-import { Film } from './film';
+import type { Film } from './film';
 import { FilmSet } from './filmSet';
+import type { FilmMaker } from './films';
 import { type Line, lineAt } from './lines';
 
 /** Seconds before the end at which the last picture is. */
 const LAST = 0.001;
 
-/** Draws the jungle's intro live. When it is over, it stays on its last picture or `repeats`. */
+/** Draws the intro of a world live, on its first level. When it is over, it stays on its last picture or `repeats`. */
 export class FilmView {
   private readonly renderer: WebGLRenderer;
   private readonly set: FilmSet;
@@ -21,12 +22,13 @@ export class FilmView {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     level: LevelDef,
+    create: FilmMaker,
     private readonly repeats = false,
   ) {
     this.renderer = new WebGLRenderer({ canvas, antialias: hasGraphicsCard() });
     this.renderer.shadowMap.enabled = true;
     this.set = new FilmSet(level);
-    this.film = new Film(this.set);
+    this.film = create(this.set);
     this.resizing.observe(canvas);
   }
 
@@ -47,14 +49,14 @@ export class FilmView {
 
   /** What the film says right now. */
   get line(): Line | null {
-    return lineAt(this.seconds);
+    return lineAt(this.film.lines, this.seconds);
   }
 
   /** Lets some time pass before the film starts, on its first picture. */
   wait(seconds: number): void {
     this.waited += seconds;
     this.film.wait(this.waited);
-    this.set.village.update(seconds, Number.POSITIVE_INFINITY);
+    this.set.live(seconds, true);
     this.renderer.render(this.set.scene, this.set.camera);
   }
 
@@ -65,7 +67,7 @@ export class FilmView {
       ? next % this.film.seconds
       : Math.min(next, this.film.seconds - LAST);
     const still = this.film.show(this.seconds);
-    this.set.village.update(still ? 0 : seconds, Number.POSITIVE_INFINITY);
+    this.set.live(seconds, !still);
     this.renderer.render(this.set.scene, this.set.camera);
   }
 

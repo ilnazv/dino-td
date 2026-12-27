@@ -20,13 +20,13 @@ const WARMTH = 0.06;
 const SUNNY = 0.08;
 
 /** The land around a map, with a road leading into it from both ends of the path. It is all jungle without a `meadow`. */
-export function createJungle(map: MapDef, meadow = noMeadow): Group {
+export function createJungle(map: MapDef, meadow = noMeadow, whole = false): Group {
   const jungle = new Group();
   const blocks = new Blocks();
   // Plants nearest the camera come first, so that what they hide is skipped quickly.
   const plants = plantJungle(map, meadow).sort((a, b) => b.x + b.z - a.x - a.z);
   for (const { kind, x, z, height, radius, shade, choice } of plants) {
-    const shape = plantShape(kind, choice);
+    const shape = plantShape(kind, choice, whole);
     const warm = 1 + (rand(x, z, 3) * 2 - 1) * WARMTH;
     const sunny = 1 + SUNNY * meadow(x, z);
     const tint = new Color(shade * warm * sunny, shade * sunny, shade / warm);

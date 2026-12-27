@@ -80,7 +80,7 @@ const landTheme = (land: Land, meadowOf: (map: MapDef) => Meadow, dinos: DinoCho
   },
   createObstacle: (def, left) =>
     createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
-  createScenery: (map) => createJungle(map, meadowOf(map)),
+  createScenery: (map, whole) => createJungle(map, meadowOf(map), whole),
   dinos,
   createRoadEnd: (map, effects) => new Village(map, effects),
   createCrew: (map, effects) => new Crew(map, effects),

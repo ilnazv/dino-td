@@ -10,16 +10,19 @@ const VARIANTS = 3;
 const species = { ...trees, ...lowPlants, ...riverPlants };
 const shapes = new Map<string, Facets>();
 
-/** A plant 1 high whose leaves reach 1 from the middle. `choice`, from 0 to 1, picks one of its shapes. */
-export function plantShape(kind: PlantKind, choice: number): Facets {
+/**
+ * A plant 1 high whose leaves reach 1 from the middle. `choice`, from 0 to 1, picks one of its shapes. A `whole` one has
+ * all its sides, and not only those that the game's camera sees.
+ */
+export function plantShape(kind: PlantKind, choice: number, whole = false): Facets {
   const seed = 1 + Math.floor(choice * VARIANTS);
-  const key = `${kind}${seed}`;
+  const key = `${kind}${seed}${whole}`;
   let shape = shapes.get(key);
   if (!shape) {
     const plant = new Foliage();
     const { grow, dark } = species[kind];
     grow(plant, seed);
-    shape = plant.bake(dark);
+    shape = plant.bake(dark, whole);
     shapes.set(key, shape);
   }
   return shape;

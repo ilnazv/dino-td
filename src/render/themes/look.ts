@@ -61,8 +61,8 @@ export interface Theme {
    * cleared yet, from 1 for a whole one to just above 0. Its shapes are its own, and its materials may be shared.
    */
   readonly createObstacle: (obstacle: ObstacleDef, left: number) => Object3D;
-  /** What stands around the map. */
-  readonly createScenery: (map: MapDef) => Object3D;
+  /** What stands around the map. If it is `whole`, it can be looked at from all sides, and not only by the game's camera. */
+  readonly createScenery: (map: MapDef, whole?: boolean) => Object3D;
   /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */
   readonly dinos: DinoChoice;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;

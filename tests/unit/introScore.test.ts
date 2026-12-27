@@ -8,8 +8,8 @@ import { renderIntroMusic } from '../../src/audio/introMusic';
 import { BEAT, moments } from '../../src/audio/introScore';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { rideTune } from '../../src/data/tunes';
-import { Film } from '../../src/render/films/film';
 import type { FilmSet } from '../../src/render/films/filmSet';
+import { createJungleFilm } from '../../src/render/films/films';
 import { lines } from '../../src/render/films/lines';
 import { THROW } from '../../src/render/films/stand';
 import { BLINK, FALL, REARS } from '../../src/render/films/thrown';
@@ -17,7 +17,7 @@ import { HEADROOM } from '../../src/sound/output';
 
 describe('the sound of the intro', { timeout: 60_000 }, () => {
   const [music, effects] = [renderIntroMusic(rideTune), renderIntroEffects()];
-  const film = new Film({ road: new Group() } as unknown as FilmSet);
+  const film = createJungleFilm({ road: new Group() } as unknown as FilmSet);
   /** How loud both are together, for the left ear. */
   const loudness = (from: number, to: number) => {
     const during = (sound: Float32Array) => sound.subarray(from * SAMPLE_RATE, to * SAMPLE_RATE);

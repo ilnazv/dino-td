@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { levels } from '../../src/data/levels';
 import { pretendCard } from './helpers/card';
 import { waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen } from './helpers/sound';
@@ -197,4 +198,64 @@ test('the intro is heard from its start, with the volumes of the player', async 
   await expectMap(page);
   // The music of the map takes over.
   await expectSound(page);
+});
+
+/** Lets the page start for a player who has won every level of the jungle. */
+const winJungle = (page: Page) =>
+  page.addInitScript(
+    (ids) => {
+      localStorage.setItem('dino-td.finished-levels', JSON.stringify(ids));
+      localStorage.setItem('dino-td.game-version', '1');
+    },
+    levels.map(({ id }) => id),
+  );
+
+test('the first level of the river starts with an intro of its own, but only once', async ({
+  page,
+}) => {
+  test.slow();
+  await winJungle(page);
+  await pretendCard(page, 'Some graphics card');
+  await setPace(page, 70);
+  await page.goto('/');
+  const first = page.getByRole('button', { name: /1\. Last of the Jungle/ });
+  const runTo = async (what: () => Promise<void>) =>
+    expect(async () => {
+      await page.clock.runFor(500);
+      await what();
+    }).toPass();
+  await runTo(() => expect(first).toBeVisible({ timeout: 100 }));
+
+  // The player has clicked on the level, so it does not ask whether to play.
+  await first.click();
+  await runTo(() => expect(button(page, 'Skip')).toBeVisible({ timeout: 100 }));
+  await expect(button(page, 'Play')).toBeHidden();
+  await runTo(() =>
+    expect(intro(page).getByRole('status')).toHaveText('We took our homes and left.', {
+      timeout: 100,
+    }),
+  );
+  for (let i = 0; i < 9; i++) await page.clock.runFor(2000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+
+  await page.reload();
+  await runTo(() => expect(first).toBeVisible({ timeout: 100 }));
+  await first.click();
+  await page.clock.runFor(4000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+});
+
+test('the map of the river plays its own intro again', async ({ page }) => {
+  await winJungle(page);
+  await pretendCard(page, 'Google SwiftShader');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Watch the intro' }).click();
+  await expect(intro(page).getByRole('status')).toHaveText('We took our homes and left.', {
+    timeout: 30_000,
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /1\. Last of the Jungle/ })).toBeVisible();
 });

@@ -433,24 +433,27 @@ game leaves it out. It takes only the interface from `src/render/`.
 
 ## Films
 
-`src/render/films/` draws the intro of the jungle live, with the camera near the ground. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
+`src/render/films/` draws the intros of the worlds live, with the camera near the ground. What the first one tells is in
+[plans/jungle-intro.md](plans/jungle-intro.md), and all of them are in [plans/story.md](plans/story.md).
 
-- `FilmSet` is a level's jungle with a sky, haze and hills. The game leaves out the sides of the village that its camera
-  never sees, so the set asks for a `whole` one. Trees need nothing, as they look right from below too. The set also adds what only
+- `films.ts` lists the film of each world that has one. It plays on the world's first level.
+- `FilmSet` is a level's land with a sky, haze and hills. The game leaves out the sides of the village and of plants that its camera
+  never sees, so the set asks for `whole` ones. The set also adds what only
   shows near the ground: grass next to the road, stalks under the flowers, which seem to float without them, and dust. Its sun is
   lower than the game's, but the light worked into the scenery stays the same.
 - A shot, such as `Ride`, and `Dust` pose everything for a given second, so the film can start anywhere. A shot works with `RoadPoint`s, which count from
   the end of the path in the direction of the road.
-- `Film` plays the shots one after the other: `Ride`, `Thrown`, `Run`, `Stand` and `Rise`. They share one `Cast`, which leaves the road at the start of
-  each picture, so a shot places everybody it needs.
+- `Film` plays shots one after the other. They share one cast, which leaves the road at the start of each picture, so a shot places everybody
+  it needs. The jungle has `Ride`, `Thrown`, `Run`, `Stand` and `Rise`, and the river, in `river/`, has `Glide`, `Drink` and `Arrive`.
 - `FilmSet.fly` goes from a camera near the ground to what the game shows. The camera backs off while it sees less and less, until
   nothing looks smaller further back, and the morning turns into the game's light. Its last picture is the one with which the
   level starts, so the game's height of the view, `viewHeight`, is shared.
-- The lines are in `lines.ts`, and `src/ui/caption.ts` shows them as text on the page.
+- The lines of the jungle are in `lines.ts` and those of the river in `riverFilm.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
-- `main.ts` offers it before the map on a first visit, which `Progress.shouldGreet` decides, and `src/ui/introScreen.ts` holds its buttons.
+- `main.ts` offers the jungle's before the map on a first visit, and plays that of another world when its first level is started for the first time.
+  `Progress.shouldGreet` decides both, and `src/ui/introScreen.ts` holds the buttons.
   `Pace` ends it on a computer that is too slow. At the end, the last picture stays on top until the level behind it is drawn.
-- `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves, and in a `still` shot they
+- `FilmView` holds the canvas and the time. Only the water and the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.
 
 ## Playground
