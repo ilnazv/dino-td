@@ -181,7 +181,9 @@ export class TowerCard {
     const title = document.createElement('strong');
     title.textContent = name;
     const text = document.createElement('p');
-    text.textContent = wet ? 'Under water. It does nothing until the river falls' : description;
+    text.textContent = wet
+      ? 'It stands in the water and does nothing until the river falls.'
+      : description;
     text.classList.toggle('wet', wet);
     const list = document.createElement('ul');
     list.append(

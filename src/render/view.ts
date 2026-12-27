@@ -84,6 +84,8 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  /** How far the river was over its banks when the grid was made. */
+  private gridFlood = 0;
   /** Seconds since the last rings around a tower in the water. */
   private sinceRings = 0;
   private readonly shots = new Shots();
@@ -335,13 +337,14 @@ export class GameView implements Renderer {
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
-    if (!changed) return;
+    if (!changed && world.flood === this.gridFlood) return;
+    this.gridFlood = world.flood;
     // The outlined tiles are those that a tower can stand on.
     this.scene.remove(this.grid);
     this.grid.geometry.dispose();
     this.grid.material.dispose();
     this.grid.dispose();
-    this.grid = createGrid(this.map, obstacles);
+    this.grid = createGrid(this.map, obstacles, world.flood);
     this.scene.add(this.grid);
   }
 

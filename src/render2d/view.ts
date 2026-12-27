@@ -105,7 +105,7 @@ export class FlatView implements Renderer {
     context.textBaseline = 'middle';
   }
 
-  private drawMap({ level, pathTiles, obstacles, crew }: WorldView): void {
+  private drawMap({ level, pathTiles, obstacles, crew, flood }: WorldView): void {
     const { width, height, path, river } = level.map;
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
@@ -113,7 +113,7 @@ export class FlatView implements Renderer {
       }
     }
     const { context } = this;
-    if (river) this.drawRiver(level.map, river);
+    if (river) this.drawRiver(level.map, river, flood);
     for (const { id, def, tile, wavesLeft } of obstacles) {
       context.fillStyle = crew?.obstacle === id ? '#a8682a' : '#5b6b52';
       context.fillRect(tile.x - 0.46, tile.y - 0.46, def.width - 0.08, def.depth - 0.08);
@@ -131,8 +131,8 @@ export class FlatView implements Renderer {
     context.setLineDash([]);
   }
 
-  /** Between its banks, and only on the map. */
-  private drawRiver({ width, height }: MapDef, river: RiverDef): void {
+  /** As wide as it is now, and only on the map. */
+  private drawRiver({ width, height }: MapDef, river: RiverDef, flood: number): void {
     const { context } = this;
     context.save();
     context.beginPath();
@@ -141,7 +141,7 @@ export class FlatView implements Renderer {
     context.beginPath();
     for (const bend of river.line) context.lineTo(bend.x, bend.y);
     context.lineJoin = 'round';
-    this.stroke('#2f9fc4b0', river.width);
+    this.stroke('#2f9fc4b0', river.width + 2 * flood);
     context.restore();
   }
 

@@ -15,6 +15,9 @@ const HEIGHT = 0.008;
 const FOAM = 0.07;
 /** Tiles within the banks that it covers too, to hide where they were. */
 const OVERLAP = 0.25;
+/** Tiles around it that are painted but never drawn, and how solid they are. */
+const BORDER = 0.2;
+const HIDDEN = 0.3;
 const WHITE: Rgb = [232, 247, 240];
 
 /**
@@ -36,10 +39,11 @@ export class Flood {
       bottom: bottom + MARGIN,
     };
     const [road, bank] = [dirtRoad(map), bankOf(map)];
-    const water = this.layer(area, bank, (x, y, edge) =>
+    const water = this.layer(area, bank, -OVERLAP, (x, y, edge) =>
       waterColor(groundColor(road, x, y, 0, 1), edge - highest - 2 * FOAM, road, x, y),
     );
-    const foam = this.layer(area, bank, () => WHITE);
+    // Starts further out than the water, which covers its inner edge.
+    const foam = this.layer(area, bank, 0, () => WHITE);
     water.position.y = HEIGHT + 0.001;
     foam.position.y = HEIGHT;
     this.layers = [
@@ -62,16 +66,24 @@ export class Flood {
   private layer(
     area: Area,
     bank: Bank,
+    from: number,
     colorAt: (x: number, y: number, edge: number) => Rgb,
   ): Mesh {
     const painting = createPainting(area, SPOTS_PER_TILE);
     if (painting)
       fill(painting, area, SPOTS_PER_TILE, (x, y) => {
         const edge = bank(x, y);
-        if (edge < -OVERLAP || edge > this.highest + 0.2) return [0, 0, 0, 0];
-        return [...colorAt(x, y, edge), 255 * solidAt(edge, this.highest)];
+        if (edge < from - BORDER || edge > this.highest + BORDER) return [0, 0, 0, 0];
+        // Next to where it ends it has its colour too, or the edge would turn dark.
+        const ends = edge < from || edge > this.highest;
+        const solid = ends ? HIDDEN : solidAt(edge, this.highest);
+        return [...colorAt(x, y, edge), 255 * solid];
       });
-    const mesh = layDown(area, area, new MeshLambertMaterial({ map: toTexture(painting) }));
+    const mesh = layDown(
+      area,
+      area,
+      new MeshLambertMaterial({ map: toTexture(painting), alphaToCoverage: true }),
+    );
     mesh.receiveShadow = true;
     return mesh;
   }

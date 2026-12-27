@@ -484,10 +484,10 @@ const highWaterLevel: LevelDef = {
     [tanks(1), divers(2, 2, 3)],
     [mixed(3, 8), swimmers(12, 4, 0.5)].flat(),
     [mixed(4, 7), divers(4, 1, 6)].flat(),
-    [mixed(5, 6.5), divers(4, 1, 6), swimmers(20, 10, 0.4)].flat(),
-    [mixed(7, 6), divers(7, 1, 5)].flat(),
-    [mixed(10, 5), divers(9, 1, 5), swimmers(24, 10, 0.35)].flat(),
-    [mixed(16, 4), divers(14, 1, 4), swimmers(30, 15, 0.35)].flat(),
+    [mixed(6, 6), divers(6, 1, 5), swimmers(20, 10, 0.4)].flat(),
+    [mixed(9, 5), divers(11, 1, 4)].flat(),
+    [mixed(14, 4.2), divers(15, 1, 3.8), swimmers(26, 10, 0.35)].flat(),
+    [mixed(23, 3.3), divers(22, 1, 3.3), swimmers(30, 15, 0.35)].flat(),
   ],
 };
 

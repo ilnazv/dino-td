@@ -23,9 +23,10 @@ export type Bank = (x: number, y: number) => number;
 
 export function bankOf(map: Pick<MapDef, 'river'>): Bank {
   if (!map.river) return () => Number.POSITIVE_INFINITY;
+  const { floods = 0 } = map.river;
   return (x, y) => {
     const edge = tilesFromRiver(map, { x, y });
-    return edge > 1 ? edge : edge + (patches(x * 1.7, y * 1.7, 51) - 0.5) * UNEVEN;
+    return edge > 1 + floods ? edge : edge + (patches(x * 1.7, y * 1.7, 51) - 0.5) * UNEVEN;
   };
 }
 
