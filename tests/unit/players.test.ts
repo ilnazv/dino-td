@@ -60,7 +60,7 @@ describe('simulated players', { timeout: 120_000 }, () => {
 
   it('expert keeps more lives than the experienced player on Spiral with so little money that that one loses some', async () => {
     const level = levels.indexOf(spiralLevel);
-    const changes = [{ target: 'level', field: 'startingMoney', value: 80 }];
+    const changes = [{ target: 'level', field: 'startingMoney', value: 95 }];
     // One game alone can go either way by luck.
     const games = (['expert', 'experienced'] as const).flatMap((player) =>
       [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes })),

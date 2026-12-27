@@ -50,13 +50,13 @@ export const pachycephalosaurus = {
 export const parasaurolophus = {
   id: 'parasaurolophus',
   name: 'Parasaurolophus',
-  description: 'Honks, and those near it hurry',
+  description: 'Honks, and those near it hurry, also through tar',
   speed: 1.6,
   health: 160,
   armor: 0,
   reward: 1,
   livesLost: 1,
-  honk: { everySeconds: 5, standsSeconds: 1.2, radius: 2, fasterPercent: 40, seconds: 2 },
+  honk: { everySeconds: 5, standsSeconds: 1.2, radius: 3, fasterPercent: 80, seconds: 2 },
 } satisfies EnemyDef;
 
 /** Wastes strong hits on its plates. Many quick ones or lava get through. */

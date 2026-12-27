@@ -5,6 +5,7 @@ import {
   crossingLevel,
   levels,
   narrowsLevel,
+  serpentLevel,
   spiralLevel,
   stampedeLevel,
   valleyLevel,
@@ -84,7 +85,7 @@ describe('what a win unlocked', () => {
 describe('the levels of the game', () => {
   const lockedOn = (level: LevelDef) => level.locks?.map(({ upgrade }) => upgrade);
 
-  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Giant boulders and then Witch’s brew', () => {
+  it('unlock Stone rain, Deep tar, Harpoons, Poison frogs, Hunting party, Hornets, Giant boulders and then Witch’s brew', () => {
     expect(levelsAtFirst.map(lockedOn)).toEqual([
       [
         'stoneNet',
@@ -92,13 +93,23 @@ describe('the levels of the game', () => {
         'harpooner',
         'poisonSpears',
         'huntingPair',
+        'hornetNest',
         'bigBoulder',
         'bitterBrew',
       ],
-      ['tarPool', 'harpooner', 'poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
-      ['harpooner', 'poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
-      ['poisonSpears', 'huntingPair', 'bigBoulder', 'bitterBrew'],
-      ['huntingPair', 'bigBoulder', 'bitterBrew'],
+      [
+        'tarPool',
+        'harpooner',
+        'poisonSpears',
+        'huntingPair',
+        'hornetNest',
+        'bigBoulder',
+        'bitterBrew',
+      ],
+      ['harpooner', 'poisonSpears', 'huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      ['poisonSpears', 'huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      ['huntingPair', 'hornetNest', 'bigBoulder', 'bitterBrew'],
+      ['hornetNest', 'bigBoulder', 'bitterBrew'],
       ['bigBoulder', 'bitterBrew'],
       ['bitterBrew'],
       [],
@@ -110,6 +121,7 @@ describe('the levels of the game', () => {
       'Stampede',
       'Waterhole',
       'Narrows',
+      'Serpent',
       'Crossing',
     ]);
   });
@@ -125,6 +137,7 @@ describe('the levels of the game', () => {
       'harpooner',
       'poisonSpears',
       'huntingPair',
+      'hornetNest',
       'bigBoulder',
       'bitterBrew',
     ]);
@@ -141,6 +154,7 @@ describe('the levels of the game', () => {
     expect(progress.stateOf(levels, stampedeLevel)).toBe('next');
     expect(progress.stateOf(levels, waterholeLevel)).toBe('locked');
     expect(progress.stateOf(levels, narrowsLevel)).toBe('locked');
+    expect(progress.stateOf(levels, serpentLevel)).toBe('locked');
     expect(progress.stateOf(levels, crossingLevel)).toBe('won');
     expect(progress.stateOf(levels, spiralLevel)).toBe('open');
   });

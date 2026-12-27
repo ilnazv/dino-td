@@ -1,6 +1,6 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede, Waterhole and Narrows are built, the
+**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede, Waterhole, Narrows and Serpent are built, the
 other new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
@@ -17,7 +17,7 @@ of upgrades, and the next level is built around the problem that this branch sol
 | 4   | Stampede   | 18 × 7  | 19   | Harpoons       | Triceratops one at a time, on a road so straight that a line is hit  |
 | 5   | Waterhole  | 14 × 10 | 23   | Poison frogs   | Pachycephalosaurus, which charge. Ponds cover the best tiles         |
 | 6   | Narrows    | 9 × 9   | 22   | Hunting party  | Stegosaurus, whose plates need many hits, and little room for towers |
-| 7   | Serpent    | 14 × 9  | 41   | Hornets        | Parasaurolophus that hurry a long stream of dinos                    |
+| 7   | Serpent    | 18 × 8  | 26   | Hornets        | Parasaurolophus that hurry a long stream of dinos                    |
 | 8   | Loop       | 13 × 11 | 27   | Lava           | Compys between stegosaurus that soak up the hits. One crossing       |
 | 9   | Crossing   | 15 × 13 | 46   | Giant boulders | Dense herds of triceratops                                           |
 | 10  | Spiral     | 13 × 11 | 50   | Witch's brew   | Everything at once, and the Brood Mother                             |
@@ -25,7 +25,7 @@ of upgrades, and the next level is built around the problem that this branch sol
 Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
 what beats them, so they leave the levels before it.
 
-The new roads, by their corners. Stampede, Waterhole and Narrows are built with these. The others are drafts: they are valid,
+The new roads, by their corners. Stampede, Waterhole, Narrows and Serpent are built with these. The others are drafts: they are valid,
 but no wave has been played on them.
 
 | Level     | Corners                                                             |
@@ -33,7 +33,7 @@ but no wave has been played on them.
 | Stampede  | (0,2) (8,2) (8,4) (17,4)                                            |
 | Waterhole | (0,2) (4,2) (4,7) (9,7) (9,2) (13,2)                                |
 | Narrows   | (0,1) (6,1) (6,4) (2,4) (2,7) (8,7)                                 |
-| Serpent   | (0,1) (12,1) (12,4) (1,4) (1,7) (13,7)                              |
+| Serpent   | (0,5) (3,5) (3,2) (8,2) (8,5) (13,5) (13,2) (17,2)                  |
 | Loop      | (0,7) (9,7) (9,2) (4,2) (4,10)                                      |
 | Braid     | (0,5) (13,5) (13,2) (10,2) (10,8) (6,8) (6,2) (2,2) (2,10), a spare |
 
@@ -84,7 +84,8 @@ The numbers that came closest:
 
 Two things that numbers alone may not solve:
 
-- **Hornets:** a Parasaurolophus that is being stung cannot honk. This is built, and helps to give them a job.
+- **Hornets:** a Parasaurolophus that is being stung cannot honk. Together with a stronger honk and bigger swarms, this
+  gives them their job.
 - **Witch's brew:** it already helps against single triceratops (63–71%), but Harpoons (57%), Hunting party (60%) and
   Deep tar (60–71%) are better against the Brood Mother. Tar will slow her only half as much, which takes Deep tar down.
   Brew has to become the best help against her. If numbers do not do it, brew could count for more on a boss.
@@ -122,6 +123,17 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
 - **What stops spears alone** also stops the Hunting party, as both throw light spears. So triceratops and
   Pachycephalosaurus come only in the last wave, and only 14 of them.
 - **The earlier levels** did not get harder with the Hunting party locked.
+
+## What building Serpent showed
+
+- **The road:** on the 41 tiles of the first draft, towers had so long to shoot that no stream was a problem. The road has 26 now.
+- **The honk was too weak** to matter: 40% faster within 2 tiles. Now it is 80% within 3 tiles. Deep tar still beat Hornets,
+  until those that hurry were no longer slowed.
+- **Hornets were too weak** for a stream. With stings of 20 they beat triceratops too, and were good against nearly
+  everything. Stings of 13 in bigger swarms are enough.
+- **Compys alone put too many on the map.** The first streams that worked had 97 at once. Raptors and triceratops among them keep it
+  below 60, and spear throwers from winning alone.
+- **Later levels got easier** with better Hornets, so Crossing and Spiral pay less and send more triceratops.
 
 ## Targets
 
