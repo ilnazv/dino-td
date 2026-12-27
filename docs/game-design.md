@@ -258,8 +258,8 @@ levels again:
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
 level names the branch again in the top right corner until its first wave starts.
 
-The others have no level yet and can be bought from the start. A locked branch is grey and says which
-level to win. It can be looked at but not bought. Whoever had won levels before there were locks has the branches for
+The others have no level yet and can be bought from the start. A locked branch is
+not shown at the tower. Whoever had won levels before there were locks has the branches for
 them.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,

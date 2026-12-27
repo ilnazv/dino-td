@@ -61,18 +61,14 @@
   height: 16px;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag {
+#branches [aria-pressed="true"]:not(.later, .poor) .tag {
   background: #ffd84a;
   color: #3a281c;
   text-shadow: none;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .tag .icon {
+#branches [aria-pressed="true"]:not(.later, .poor) .tag .icon {
   fill: currentColor;
-}
-
-#branches .locked .picture {
-  filter: grayscale(1) brightness(0.55);
 }
 
 /* On the other side of the tower. */

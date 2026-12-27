@@ -65,7 +65,7 @@ test('the player can mute the sound and set two volumes, also for the next visit
 });
 
 test('building, upgrading, selling and fighting make sounds', async ({ page }) => {
-  // This unlocks the Hunting pair.
+  // This unlocks the Hunting pair, the only upgrade here.
   await page.addInitScript(() =>
     localStorage.setItem('dino-td.finished-levels', JSON.stringify(['waterhole'])),
   );
@@ -82,9 +82,9 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
   await page.locator('#game').click({ position: GRASS });
   // The keys choose an upgrade only once the panel shows the tower.
   await expect(page.locator('#tower-panel')).toBeVisible();
-  await page.keyboard.press('2');
+  await page.keyboard.press('1');
   await expect(page.locator('#branches [aria-pressed="true"]')).toBeVisible();
-  await page.keyboard.press('2');
+  await page.keyboard.press('1');
   await expect.poll(played).toEqual(['0.80']);
 
   await page.keyboard.press('Enter');

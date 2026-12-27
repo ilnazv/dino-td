@@ -1,6 +1,6 @@
 import { formsOf, pathTo } from '../sim/forms';
 import { towerStats } from '../sim/stats';
-import type { LockDef, TowerDef } from '../sim/types';
+import type { TowerDef } from '../sim/types';
 import { lockOf } from '../sim/unlocks';
 import { salePrice } from '../sim/world';
 import type { TowerView, WorldView } from '../sim/worldView';
@@ -84,8 +84,8 @@ export class TowerPanel {
 
   /** Chooses one of the next upgrades, as a click on it does. */
   choose(index: number): void {
-    const def = this.tower?.def.upgrades?.[index];
-    if (def) this.click(def);
+    const node = this.nodes.find(({ branch, step }) => branch === index && step === 0);
+    if (node) this.click(node.def);
   }
 
   update(world: WorldView, tower: TowerView | null, over: boolean): void {
@@ -108,8 +108,7 @@ export class TowerPanel {
     setText(this.salePrice, `+${price}`);
     setName(this.sell, `Sell for ${price}${tower.fullRefund > 0 ? ', all you paid' : ''}`);
     for (const { def, button, step } of this.nodes) {
-      const isLocked = lockFor(world, def) !== undefined;
-      button.classList.toggle('poor', step === 0 && !isLocked && missing(world, def) > 0);
+      button.classList.toggle('poor', step === 0 && missing(world, def) > 0);
       setPressed(button, def === this.held);
     }
   }
@@ -177,10 +176,10 @@ export class TowerPanel {
     else this.held = def;
   }
 
-  /** Makes a branch for each upgrade that can come next. Branches that the tower did not take are gone. */
+  /** Makes a branch for each upgrade that can come next. Branches that are locked or that the tower did not take are not shown. */
   private build(world: WorldView, def: TowerDef): void {
     setText(this.name, def.name);
-    this.nodes = (def.upgrades ?? []).flatMap((next, branch) =>
+    this.nodes = openUpgrades(world, def).flatMap((next, branch) =>
       formsOf(next).map((each, step) => ({
         def: each,
         button: this.createButton(world, each, branch, step),
@@ -205,16 +204,9 @@ export class TowerPanel {
     const price = document.createElement('span');
     price.className = 'tag';
     button.append(createPicture(this.pictures.towers.get(def.id), def.name), price);
-    const lock = lockFor(world, def);
-    if (lock) {
-      button.classList.add('locked');
-      price.append(createIcon('locked'), step === 0 ? `Win ${lock.opensWith}` : '');
-      button.ariaLabel = `${def.name}, locked, win ${lock.opensWith} first`;
-    } else {
-      price.append(createIcon('money'), String(cost));
-      button.ariaLabel =
-        step === 0 ? `Upgrade to ${def.name} for ${cost}` : `${def.name} for ${cost}, later`;
-    }
+    price.append(createIcon('money'), String(cost));
+    button.ariaLabel =
+      step === 0 ? `Upgrade to ${def.name} for ${cost}` : `${def.name} for ${cost}, later`;
     if (step === 0) {
       const key = document.createElement('kbd');
       key.textContent = String(branch + 1);
@@ -246,10 +238,9 @@ function comesBefore(world: WorldView, def: TowerDef): TowerDef | undefined {
   return pathTo(world.level.towers, def).at(-2);
 }
 
-/** What keeps the branch of this upgrade locked, if anything does. */
-function lockFor(world: WorldView, def: TowerDef): LockDef | undefined {
-  const [, start] = pathTo(world.level.towers, def);
-  return start && lockOf(world.level, start);
+/** The upgrades that can come next, without those that a level still has to unlock. */
+function openUpgrades({ level }: WorldView, { upgrades = [] }: TowerDef): readonly TowerDef[] {
+  return upgrades.filter((upgrade) => !lockOf(level, upgrade));
 }
 
 function missing(world: WorldView, def: TowerDef): number {
@@ -263,15 +254,14 @@ function hintFor(
   shown: TowerDef | null,
   isHeld: boolean,
 ): string {
+  const next = openUpgrades(world, def);
   if (!shown) {
-    if (def.upgrades?.length) return 'Point at an upgrade to compare it.';
-    return pathTo(world.level.towers, def).length > 1 ? 'Fully upgraded.' : '';
+    if (next.length > 0) return 'Point at an upgrade to compare it.';
+    return def.upgrades?.length ? '' : 'Fully upgraded.';
   }
-  const lock = lockFor(world, shown);
-  if (lock) return `Win ${lock.opensWith} to unlock this branch.`;
-  if (!def.upgrades?.includes(shown)) return `Needs ${comesBefore(world, shown)?.name} first.`;
+  if (!next.includes(shown)) return `Needs ${comesBefore(world, shown)?.name} first.`;
   const more = missing(world, shown);
   if (more > 0) return `Needs ${more} more money.`;
-  const closes = def.upgrades.length > 1 ? ' It closes the other branches.' : '';
+  const closes = next.length > 1 ? ' It closes the other branches.' : '';
   return `${isHeld ? 'Click again to buy.' : 'Click to choose, click again to buy.'}${closes}`;
 }
