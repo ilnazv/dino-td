@@ -207,8 +207,8 @@ const reedBankLevel: LevelDef = {
   map: reedBank,
   startingMoney: 230,
   waves: wavesOf([
-    [2, 8],
-    [4, 7],
+    [4, 8],
+    [6, 7],
     [7, 6.5],
     [8, 6],
     [14, 5],
@@ -226,8 +226,8 @@ const firstFordLevel: LevelDef = {
   // A bit more, as half of the road is of less use to tar, poison and brew.
   waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
   waves: wavesOf([
-    [2, 8],
-    [3, 7],
+    [3, 8],
+    [4, 7],
     [5, 6.5],
     [8, 6],
     [14, 5],
