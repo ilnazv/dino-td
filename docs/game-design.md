@@ -54,8 +54,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Pausing stops the game completely, also before the first wave. A menu offers to resume, to restart or to go to the level
   map, and nothing else reacts.
 - In every level compys come first, raptors join from wave 3 and triceratops from wave 6, or from wave 5 on Stampede and the
-  levels after it. Pachycephalosaurus come from Waterhole on, where they are nearly the only ones, and there are no
-  triceratops. Parasaurolophus come on Switchback and from Crossing on, and Stegosaurus from Crossing on.
+  levels after it. Pachycephalosaurus come from Waterhole on, where they are nearly the only ones, and
+  Stegosaurus from Narrows on, which is about them. Waterhole has no triceratops, and Narrows has only three, in
+  its last wave. Parasaurolophus come on Switchback and from Crossing on.
 - The player wins when every wave has started and no dino is left, and loses when lives run out.
 - Towers go on free grass tiles, not on the path. The tiles are outlined while a tower is picked.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
@@ -86,8 +87,9 @@ How they look, and why, is in [plans/level-look.md](plans/level-look.md).
 | 3. Switchback | 18 × 11 | The widest map. The road runs back and forth, and more triceratops come                                 |
 | 4. Stampede   | 18 × 7  | A short road that is nearly straight. Hardly anything but triceratops comes, one at a time              |
 | 5. Waterhole  | 14 × 10 | Ponds cover some of the best tiles inside the bends. Long streams of Pachycephalosaurus come            |
-| 6. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
-| 7. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
+| 6. Narrows    | 9 × 9   | The smallest map, with little room for towers. Long lines of Stegosaurus come                           |
+| 7. Crossing   | 15 × 13 | The path crosses itself twice, so a tower there attacks each dino twice. Long herds of triceratops come |
+| 8. Spiral     | 13 × 11 | The longest path winds inwards and leaves across its own turns. The longest herds, and the boss         |
 
 At most 60 dinos are on the map at once if nobody stops them, not counting the boss and those that hatch from her eggs.
 More are hard to tell apart. A level may have more if its map or its idea needs them, but not to make it harder. The limit
@@ -108,8 +110,9 @@ the first waves are small, and only the last ones are big:
 | 3. Switchback | 230                | 40              | 60              | 460           | 125                            | 815                               |
 | 4. Stampede   | 260                | 45              | 85              | 645           | 114                            | 1019                              |
 | 5. Waterhole  | 230                | 40              | 40              | 425           | 208                            | 863                               |
-| 6. Crossing   | 180                | 30              | 50              | 350           | 262                            | 792                               |
-| 7. Spiral     | 170                | 30              | 60              | 400           | 276                            | 846                               |
+| 6. Narrows    | 215                | 40              | 35              | 370           | 109                            | 694                               |
+| 7. Crossing   | 180                | 30              | 50              | 350           | 262                            | 792                               |
+| 8. Spiral     | 170                | 30              | 60              | 400           | 276                            | 846                               |
 
 Stampede pays more than the levels around it. A Harpooner costs 80, and with less money nobody could buy one between two
 waves. Its many triceratops make up for that. Waterhole pays the most in the middle, 60 for waves 4 and 5, when players
@@ -120,7 +123,7 @@ money ([decision 8](decisions/0008-unlocking-upgrades.md)). On every level a few
 them is placed and upgraded well.
 
 Building on the best tiles with a mix should win every level, but on no level with much less than the money there
-is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, Stampede and Waterhole, 45% on
+is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40% on Switchback, Stampede, Waterhole and Narrows, 45% on
 Crossing and 50% on Spiral.
 
 All levels are for everyone, and can be won without upgrades. Casual players win about every third game on Crossing and
@@ -137,8 +140,9 @@ balance towards, and `npm run balance` shows how far simulated players are from 
 | 3. Switchback | 10–40%   | 40–70%  | 95–100%     | 95–100% |
 | 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
 | 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     | 95–100% |
-| 6. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
-| 7. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
+| 6. Narrows    | 5–30%    | 34–60%  | 95–100%     | 95–100% |
+| 7. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
+| 8. Spiral     | 0–15%    | 20–40%  | 95–100%     | 95–100% |
 
 ### Dinos
 
@@ -164,7 +168,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Triceratops        | Tank, shrugs off small hits         | 600    | 1               | 8     | 2      | 3          |
 | Pachycephalosaurus | Hot-headed, charges when it is hit  | 110    | 1.6             | 10    | 1      | 1          |
 | Parasaurolophus    | Leader, its honk makes others hurry | 160    | 1.6             | 0     | 1      | 1          |
-| Stegosaurus        | Shield, its plates block six hits   | 350    | 1.1             | 0     | 1      | 2          |
+| Stegosaurus        | Shield, its plates block six hits   | 500    | 1.1             | 0     | 1      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 4     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
@@ -234,7 +238,8 @@ levels again:
 | Horseshoe  | Deep tar       | Switchback |
 | Switchback | Harpoons       | Stampede   |
 | Stampede   | Poison frogs   | Waterhole  |
-| Waterhole  | Giant boulders | Crossing   |
+| Waterhole  | Hunting party  | Narrows    |
+| Narrows    | Giant boulders | Crossing   |
 | Crossing   | Witch's brew   | Spiral     |
 
 The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
@@ -252,13 +257,13 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | Branch         | Clearly better against (first and second upgrade)                                              | No better than basic towers against                         |
 | -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Harpoons       | Triceratops (63%, 71%), Brood Mother (75%, 80%)                                                | All others                                                  |
-| Hunting party  | Stegosaurus (75%, 68%), raptor (71%, 71%), Parasaurolophus (71%, 67%), Brood Mother (67%, 64%) | Compy, triceratops                                          |
+| Hunting party  | Stegosaurus (71%, 67%), raptor (71%, 71%), Parasaurolophus (71%, 67%), Brood Mother (67%, 64%) | Compy, triceratops                                          |
 | Poison frogs   | Pachycephalosaurus (28%, 28%), Parasaurolophus (43%, 43%)                                      | All others                                                  |
 | Giant boulders | Triceratops, one at a time (71%, 56%) and in herds (71%, 50%)                                  | Compy, raptor, Pachycephalosaurus, Stegosaurus              |
 | Stone rain     | Compy (71%, 71%)                                                                               | All others for the first upgrade, and nearly for the second |
 | Hornets        | Raptor (57%, 57%), compy (71%, 71%), Parasaurolophus (80%, 75%)                                | Triceratops, Brood Mother                                   |
 | Deep tar       | Raptor (71%, 80%), compy (71%, 71%)                                                            | Triceratops, Pachycephalosaurus, Stegosaurus, Brood Mother  |
-| Lava           | Compy (71%, 71%), also between Stegosaurus (51%, 51%)                                          | Stegosaurus, Brood Mother                                   |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%)                                          | Stegosaurus, Brood Mother                                   |
 | Witch's brew   | Triceratops, one at a time (50%, 54%) and in herds (71%, 71%), Brood Mother (75%, 75%)         | Compy, raptor, Stegosaurus                                  |
 
 A huge boulder is in the air for over a second, so everything faster than a triceratops has left by then.
@@ -274,8 +279,9 @@ expert play with one branch at a time against ever tougher dinos. The numbers ar
 | Switchback | 11.5             | Deep tar: 11.8             | Hornets: 11.7     |
 | Stampede   | 6.9              | Harpoons: 8.6              | Lava: 7.1         |
 | Waterhole  | 8.0              | Poison frogs: 10.4         | Deep tar: 9.7     |
-| Crossing   | 6.2              | Giant boulders: 7.7        | Poison frogs: 8.7 |
-| Spiral     | 6.7              | Witch's brew: 13.1         | Poison frogs: 8.4 |
+| Narrows    | 5.9              | Hunting party: 7.7         | Hornets: 6.6      |
+| Crossing   | 6.1              | Giant boulders: 7.6        | Poison frogs: 8.6 |
+| Spiral     | 6.6              | Witch's brew: 12.9         | Poison frogs: 8.4 |
 
 Horseshoe does not teach Stone rain yet, Switchback hardly teaches Deep tar, and on Crossing Poison frogs are better than
 Giant boulders.

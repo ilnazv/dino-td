@@ -1,6 +1,6 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede and Waterhole are built, the
+**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede, Waterhole and Narrows are built, the
 other new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
@@ -25,7 +25,7 @@ of upgrades, and the next level is built around the problem that this branch sol
 Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
 what beats them, so they leave the levels before it.
 
-The new roads, by their corners. Stampede and Waterhole are built with these. The others are drafts: they are valid,
+The new roads, by their corners. Stampede, Waterhole and Narrows are built with these. The others are drafts: they are valid,
 but no wave has been played on them.
 
 | Level     | Corners                                                             |
@@ -113,6 +113,15 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
   frogs. Now nothing slows a charge, and the idol is weaker and costs more. That made Harpoons stand out more on Stampede.
 - **Locks make earlier levels harder:** locking one more branch took up to half of the wins of casual players on
   Switchback, although the Pachycephalosaurus had left. T9 to T11 lock one more each.
+
+## What building Narrows showed
+
+- **Long dinos need room:** the first waves had good numbers, but so many Stegosaurus that they looked like one long body.
+  They need 1.4 seconds between them. With so few, they were too weak, so they got 500 health instead of 350.
+- **Hornets were close behind** at first. Tougher and fewer dinos put the Hunting party clearly ahead.
+- **What stops spears alone** also stops the Hunting party, as both throw light spears. So triceratops and
+  Pachycephalosaurus come only in the last wave, and only 14 of them.
+- **The earlier levels** did not get harder with the Hunting party locked.
 
 ## Targets
 

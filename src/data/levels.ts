@@ -8,7 +8,16 @@ import {
   stegosaurus,
   triceratops,
 } from './enemies';
-import { crossing, horseshoe, spiral, stampede, switchback, valley, waterhole } from './maps';
+import {
+  crossing,
+  horseshoe,
+  narrows,
+  spiral,
+  stampede,
+  switchback,
+  valley,
+  waterhole,
+} from './maps';
 import { catapult, spearThrower, tarSprayer } from './towers';
 
 const compys = (count: number, start = 0): EnemyGroup => ({
@@ -144,6 +153,23 @@ const waterholeWaves: readonly WaveDef[] = [
   [brawlers(245, 0, 0.35), line(66, 1, 1.4)],
 ];
 
+/**
+ * Mostly Stegosaurus, whose plates waste strong hits. They are long, so any closer they would look like one. The raptors
+ * keep catapults from winning alone, and the armor in the last wave keeps spear throwers from it.
+ */
+const narrowsWaves: readonly WaveDef[] = [
+  [compys(5)],
+  [compys(5), compys(5, 6)],
+  [raptors(3)],
+  [compys(6), shields(1, 6)],
+  [shields(2, 0, 3), compys(5, 5)],
+  [shields(4, 0, 2), line(3, 4, 1.2)],
+  [shields(6, 0, 1.7), line(4, 3, 3)],
+  [shields(12, 0, 1.5), line(7, 3, 2.7)],
+  [shields(25, 0, 1.4), line(16, 2, 2.2)],
+  [shields(58, 0, 1.4), line(48, 1, 1.65), tanks(3, 20, 18), brawlers(11, 50, 0.5)],
+];
+
 /** How the last two levels begin, before their triceratops arrive. */
 const calmStart: readonly WaveDef[] = [
   [compys(6)],
@@ -200,7 +226,7 @@ const spiralWaves: readonly WaveDef[] = [
     // First, so that the others soon overtake her and draw the shots.
     { enemy: broodMother, count: 1, start: 0, interval: 0 },
     tanks(74, 0, 1.95),
-    shields(12, 4, 10),
+    shields(10, 4, 12),
     pack(90, 20),
     trumpeters(6, 6, 24),
     brawlers(12, 24, 10),
@@ -277,6 +303,17 @@ export const waterholeLevel: LevelDef = {
   waves: waterholeWaves,
 };
 
+export const narrowsLevel: LevelDef = {
+  ...common,
+  id: 'narrows',
+  name: 'Narrows',
+  map: narrows,
+  teaches: 'huntingPair',
+  startingMoney: 215,
+  waveRewards: [40, 40, 45, 50, 45, 45, 35, 35, 35],
+  waves: narrowsWaves,
+};
+
 export const crossingLevel: LevelDef = {
   ...common,
   id: 'crossing',
@@ -306,6 +343,7 @@ export const levels: readonly [LevelDef, ...LevelDef[]] = [
   switchbackLevel,
   stampedeLevel,
   waterholeLevel,
+  narrowsLevel,
   crossingLevel,
   spiralLevel,
 ];
