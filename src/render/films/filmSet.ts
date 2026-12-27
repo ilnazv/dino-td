@@ -109,7 +109,7 @@ export class FilmSet {
       createAmbientLight(),
       this.sun,
       this.ground.model,
-      look.createScenery(map),
+      look.createScenery(map, true),
       this.village.model,
       this.road,
     );

@@ -1,4 +1,5 @@
 import { Color, type Group, Vector3 } from 'three';
+import { tilesFromRiver } from '../../sim/river';
 import type { MapDef } from '../../sim/types';
 import type { Facets } from '../bake';
 import { Blocks } from '../blocks';
@@ -29,7 +30,7 @@ export function addMeadow(to: Group, map: MapDef): void {
     // Most of it is near the road, where the camera passes.
     const aside = MEADOW.side * chance(2) ** 1.5 * (chance(3) < 0.5 ? -1 : 1);
     const { x, y } = besideRoad(exit, along, aside);
-    const edge = road.edge(x, y);
+    const edge = Math.min(road.edge(x, y), tilesFromRiver(map, { x, y }));
     if (edge < VERGE.from) continue;
     const grown = Math.min(1, edge / VERGE.to);
     const size = mix(0.45, 1, grown) * mix(0.75, 1.3, chance(4));

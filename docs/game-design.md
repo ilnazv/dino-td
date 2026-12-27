@@ -385,6 +385,8 @@ little on the first two, and 45% on the others.
   the game, which then turns into the first level. Skip or Escape goes there at once. A button on the map plays it again and comes
   back to the map. Without a graphics card, with less motion chosen or once a level is won, the page opens on the map. The film ends by itself where
   it runs too slowly.
+- The river has an intro of its own, a film of 16 seconds. It plays when its first level is started for the first time, and turns into that level.
+  Skip and Escape work as in the first one, and so do the reasons not to play it. The button on the river's map plays it again.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.

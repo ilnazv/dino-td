@@ -9,7 +9,7 @@ import type { Travellers } from './travellers';
 /** Tiles up the river where the hunter starts, and how many it swims. */
 const HUNTER = { from: 12.6, swims: 6.4 } as const;
 /** Where the last of the people is by then, tiles between them, and tiles per second. They wade near the bank. */
-const PEOPLE = { from: 19.6, gap: 0.62, pace: 0.42, aside: 0.55, deep: -0.1 } as const;
+const PEOPLE = { from: 17.8, gap: 0.62, pace: 0.42, aside: 0.55, deep: -0.1 } as const;
 /** When the child looks round. */
 const LOOKS = { from: 3.1, to: 3.7 } as const;
 /** How much the hunter sees from top to bottom, in degrees. */
@@ -29,9 +29,8 @@ export class Glide implements Shot {
     const tiles = HUNTER.from + HUNTER.swims * smooth(-1.5, this.seconds + 1, seconds);
     const bob = Math.sin(seconds * 1.7) * 0.02;
     const { at, turn } = onRiver(tiles, 0.05);
-    const body = onRiver(tiles - 0.62, 0.05, -0.68 + bob);
+    const body = onRiver(tiles - 0.62, 0.05, -0.62 + bob);
     place(cast.hunter, body.at, turn);
-    cast.hunter.swim(1);
     cast.hunter.walk(seconds * 0.8);
     [cast.child, ...cast.people].forEach((person, i) => {
       const spot = PEOPLE.from + i * PEOPLE.gap + seconds * PEOPLE.pace;

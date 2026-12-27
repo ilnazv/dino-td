@@ -12,14 +12,14 @@ export const CHILD = {
 };
 /** Where they drink on the other bank, and how they are turned from the road's direction. */
 const places = [
-  { at: [-4.3, 0, -4.75], turn: 1.25 },
-  { at: [-3.05, 0, -4.6], turn: 1.6 },
-  { at: [-1.7, 0, -4.7], turn: 1.75 },
-  { at: [-0.75, 0, -4.95], turn: 1.95 },
+  { at: [-5, 0, -4.8], turn: 1.1 },
+  { at: [-3.95, 0, -4.6], turn: 1.4 },
+  { at: [-2.55, 0, -4.75], turn: 1.7 },
+  { at: [-1.5, 0, -4.7], turn: 1.95 },
 ] as const;
 /** When all of them lift their heads, in the same moment, and when they turn up the stream. */
 export const LOOK_UP = { from: 1.9, to: 2.1 } as const;
-const TURN = { from: 2.35, to: 2.95, up: -0.05 } as const;
+const TURN = { from: 2.35, to: 2.95, up: 0.35 } as const;
 
 /** The second shot: through the eyes of the child, dinos drink. Then all at once they look up the stream. */
 export class Drink implements Shot {
@@ -49,6 +49,7 @@ export function placeDrinkers({ drinkers, pole, mask }: Travellers, seconds: num
     dino.model.rotation.z = (sip - 0.24) * (1 - up);
     dino.walk(i * 0.1 + turned * 0.3);
   });
-  place({ model: pole }, [-0.45, 0, -2.35], 0.5);
-  mask.rotation.y = 0.9 + Math.sin(seconds * 1.4) * 0.3;
+  // Its beam reaches over the water into the picture, and the mask looks at the child as it swings.
+  place({ model: pole }, [-0.85, 0, -2.7], Math.PI);
+  mask.rotation.y = 1.4 + Math.sin(seconds * 1.4) * 0.3;
 }
