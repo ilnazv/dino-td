@@ -44,7 +44,7 @@ export function createLight(): Scene {
   return new Scene().add(createAmbientLight(), sun);
 }
 
-function createAmbientLight(): HemisphereLight {
+export function createAmbientLight(): HemisphereLight {
   return new HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity);
 }
 

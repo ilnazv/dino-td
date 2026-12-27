@@ -9,6 +9,7 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop } from './honkLoop';
@@ -87,6 +88,10 @@ const view = new ModelView(getElement('game', HTMLCanvasElement), address.camera
 const gameCamera = getElement('game-camera', HTMLButtonElement);
 const lookList = getElement('look-list', HTMLFieldSetElement);
 const actionList = getElement('actions', HTMLFieldSetElement);
+const filmButton = getElement('show-film', HTMLButtonElement);
+const film = new FilmLoop(getElement('film', HTMLCanvasElement));
+/** Names the film in the page's address, like the id of a model. */
+const FILM = 'ride';
 
 /** A dino walking on the spot. */
 function createWalker({ id, speed }: EnemyDef, look: string): Figure {
@@ -94,7 +99,23 @@ function createWalker({ id, speed }: EnemyDef, look: string): Figure {
   return { model: dino.model, animate: (seconds) => dino.walk(seconds * speed) };
 }
 
+/** Shows either the film or a model, with what belongs to it. */
+function showFilm(on: boolean): void {
+  filmButton.setAttribute('aria-pressed', String(on));
+  getElement('moves', HTMLElement).hidden = on;
+  if (!on) {
+    film.stop();
+    return;
+  }
+  view.stop();
+  getElement('looks', HTMLElement).hidden = true;
+  for (const button of buttons.values()) button.setAttribute('aria-pressed', 'false');
+  history.replaceState(null, '', `?show=${FILM}`);
+  film.play();
+}
+
 function show(exhibit: Exhibit): void {
+  showFilm(false);
   shown = exhibit;
   const { looks } = exhibit;
   const look = looks.find(({ name }) => name === lookName) ?? looks[0];
@@ -176,6 +197,9 @@ gameCamera.addEventListener('click', () => {
   remember();
 });
 
+filmButton.addEventListener('click', () => showFilm(true));
+
 const exhibits = [...dinos, ...towerModels];
 const first = exhibits.find(({ id }) => id === address.show) ?? exhibits[0];
-if (first) show(first);
+if (address.show === FILM) showFilm(true);
+else if (first) show(first);

@@ -148,6 +148,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
 - Dinos walk as a loose herd, spread over the road, and turn smoothly in its corners. The rules did not change
+- The Playground plays the ride home, the first shot of the jungle's intro, seen from the neck of a triceratops
 
 ## Next: three new dinos
 
@@ -231,13 +232,6 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 
 A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
 is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above. Until I5 only the Playground shows it.
-
-### I1. The ride home
-
-- [ ] The Playground plays the first shot: the ride on the triceratops, past waving people, up to the gate.
-- [ ] The jungle and the village are the game's own. The gate, the fence and the huts have no holes from any side.
-- [ ] There is a sky with hills far away, and the jungle fades into haze.
-- [ ] Levels look as before and do not take longer to open.
 
 ### I2. Close to the ground
 

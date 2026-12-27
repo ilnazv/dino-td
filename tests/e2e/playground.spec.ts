@@ -41,7 +41,8 @@ test('every model can be shown', async ({ page }) => {
     'Bitter brew',
     'Witch doctor',
   ];
-  await expect(page.locator('#models button')).toHaveText(names);
+  const models = page.locator('#dino-list button, #tower-list button');
+  await expect(models).toHaveText(names);
   const pictures = new Set<string>();
   for (const name of names) {
     const button = page.getByRole('button', { name });
@@ -143,6 +144,34 @@ for (const [model, action] of [
     await expectMovement();
   });
 }
+
+test('the ride home plays, stays after a reload, and makes way for a model', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto('/playground.html');
+  const film = page.locator('#film');
+  const button = page.getByRole('button', { name: 'The ride home' });
+  const shot = () => film.screenshot({ style: '#hud { opacity: 0 }' });
+  await expect(film).toBeHidden();
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#models [aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Game camera' })).toBeHidden();
+  const first = await shot();
+  await expect.poll(async () => (await shot()).equals(first)).toBe(false);
+
+  await page.reload();
+  await expect(film).toBeVisible();
+  await page.getByRole('button', { name: 'Raptor' }).click();
+  await expect(film).toBeHidden();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).toHaveURL(/show=raptor/);
+  expect(errors).toEqual([]);
+});
 
 test('buttons and panels have the colours of the jungle', async ({ page }) => {
   await page.goto('/playground.html');
