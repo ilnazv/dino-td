@@ -2,7 +2,9 @@ import {
   BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
+  Color,
   Float32BufferAttribute,
+  Group,
   Mesh,
   MeshBasicMaterial,
   RepeatWrapping,
@@ -10,6 +12,7 @@ import {
 } from 'three';
 import type { RiverDef } from '../sim/types';
 import { rand } from './noise';
+import { bakeLight } from './stage';
 
 /** Tiles per second that the water flows. */
 const FLOW = 0.55;
@@ -20,10 +23,13 @@ const SHARE = 0.8;
 /** Above the ground, and below the markers for tiles. */
 const HEIGHT = 0.006;
 const RIPPLES = 46;
+/** Plain water below the painted ground, which shows where that ends. */
+const FAR_WATER = 0x3a9bb0;
+const FAR_HEIGHT = -0.02;
 
 /** Pale ripples that drift down a river, from the first of its bends to the last. */
 export class Ripples {
-  readonly model: Mesh;
+  readonly model = new Group();
   private readonly texture: CanvasTexture;
 
   constructor({ line, width }: RiverDef) {
@@ -34,8 +40,12 @@ export class Ripples {
       transparent: true,
       depthWrite: false,
     });
-    this.model = new Mesh(ribbon(line, width * SHARE), material);
-    this.model.position.y = HEIGHT;
+    const ripples = new Mesh(ribbon(line, width * SHARE), material);
+    ripples.position.y = HEIGHT;
+    const color = bakeLight(new Color(FAR_WATER), new Vector3(0, 1, 0));
+    const far = new Mesh(ribbon(line, width), new MeshBasicMaterial({ color }));
+    far.position.y = FAR_HEIGHT;
+    this.model.add(ripples, far);
   }
 
   update(seconds: number): void {

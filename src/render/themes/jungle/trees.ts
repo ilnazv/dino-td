@@ -11,6 +11,7 @@ export const trees: Readonly<Record<TreeKind, Species>> = {
     dark: 0.5,
     grow: canopyTree(tones.deep, 0x6b4c35, 0x7d5a3e, { creepers: 3, flower: 0xf0705a }),
   },
+  broad: { dark: 0.55, grow: canopyTree(tones.olive, 0x7a5a3c, 0x8b6946, { creepers: 1 }) },
   golden: { dark: 0.55, grow: canopyTree(tones.gold, 0x7a5a3c, 0x8b6946, { creepers: 1 }) },
   blossom: { dark: 0.55, grow: canopyTree(tones.blossom, 0x5f4436, 0x745443) },
   tall: { dark: 0.5, grow: tallTree },

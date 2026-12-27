@@ -170,6 +170,8 @@ and other numbers are in [game-design.md](game-design.md).
   developers can open the level that has one
 - Rivers in the 3D scene: flowing water with sand and stones along it, fords where the road shows through, and dinos
   that splash. Also only for developers
+- The meadow along the Great River: sunny grass with sand, reeds, lilies and trees that stand apart, and a theme where
+  the jungle ends. Also only for developers
 
 ## Next: three new dinos
 
@@ -251,12 +253,7 @@ The sound is built.
 ## Next: the Great River
 
 The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1, the rule, and R2, how the river looks, are done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R3. The meadow
-
-- [ ] The river has its own theme: warmer light, pale sand, reeds, lilies and trees that stand apart.
-- [ ] A level can stand between the jungle and the river, with forest on one side.
+it before R6. R1 to R3, the rule, the water and the meadow, are done. The steps after R6 get their criteria once people have played the first three levels.
 
 ### R4. The travellers
 

@@ -50,7 +50,45 @@ const firstFordLevel: LevelDef = {
   ...valleyLevel,
   id: 'first-ford',
   name: 'The First Ford',
+  theme: 'river',
   map: firstFord,
 };
 
-export const riverLevels: readonly LevelDef[] = [firstFordLevel];
+/** The jungle ends here. The river comes into view behind the map, but the road does not reach it. */
+const lastOfTheJungle: MapDef = {
+  id: 'last-of-the-jungle',
+  width: 15,
+  height: 9,
+  path: [
+    { x: 0, y: 6 },
+    { x: 5, y: 6 },
+    { x: 5, y: 3 },
+    { x: 10, y: 3 },
+    { x: 10, y: 6 },
+    { x: 14, y: 6 },
+  ],
+  river: {
+    line: [
+      { x: 44, y: -15 },
+      { x: 24, y: -6 },
+      { x: 16, y: -1.6 },
+      { x: 12, y: -0.4 },
+      { x: 8.5, y: -1.8 },
+      { x: 5, y: -8 },
+      { x: 3, y: -18 },
+      { x: 2, y: -34 },
+    ],
+    width: 1.8,
+  },
+  obstacles: [at(boulder, 2, 3), at(log, 7, 5), at(rocks, 12, 3), at(stump, 1, 8), at(bush, 13, 8)],
+};
+
+const lastOfTheJungleLevel: LevelDef = {
+  ...valleyLevel,
+  id: 'last-of-the-jungle',
+  name: 'Last of the Jungle',
+  map: lastOfTheJungle,
+  theme: 'forest-edge',
+};
+
+export const riverLevels: readonly LevelDef[] = [lastOfTheJungleLevel, firstFordLevel];
