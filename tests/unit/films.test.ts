@@ -1,11 +1,14 @@
-import { Group, Matrix4, Mesh, Vector3 } from 'three';
+import { Group, Matrix4, Mesh, type Object3D, Sprite, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { valley } from '../../src/data/maps';
 import { Effects } from '../../src/render/effects';
+import { Cast } from '../../src/render/films/cast';
 import { Dust } from '../../src/render/films/dust';
+import { Film } from '../../src/render/films/film';
 import type { FilmSet, RoadPoint } from '../../src/render/films/filmSet';
 import { addMeadow } from '../../src/render/films/meadow';
-import { RIDE_SECONDS, Ride } from '../../src/render/films/ride';
+import { RIDE } from '../../src/render/films/ride';
+import { Thrown } from '../../src/render/films/thrown';
 import { GAME_CAMERA_OFFSET } from '../../src/render/stage';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { exitOf, VILLAGE } from '../../src/render/themes/jungle/jungleLayout';
@@ -44,43 +47,121 @@ describe('a village for films', () => {
   });
 });
 
-describe('the ride home', () => {
+describe('the intro of the jungle', () => {
   const road = new Group();
   let eye: RoadPoint = [0, 0, 0];
-  const ride = new Ride({
+  let dust = 0;
+  const set = {
     road,
     look: (from: RoadPoint) => {
       eye = from;
     },
-  } as unknown as FilmSet);
-  const [friend, ...others] = road.children;
+    drift: (seconds: number) => {
+      dust = seconds;
+    },
+    veil: () => {},
+  } as unknown as FilmSet;
+  const film = new Film(set);
+  const [friend] = road.children as [Object3D];
+  /** The child and the four at the gate, in the order in which the cast adds them. */
+  const people = [1, 5, 6, 7, 8].map((i) => road.children[i] as Object3D);
+  const present = () => road.children.filter(({ visible }) => visible);
+  const lights = () => {
+    let count = 0;
+    for (const one of present())
+      one.traverse((thing) => {
+        if (thing instanceof Sprite && thing.parent?.visible) count++;
+      });
+    return count;
+  };
+  const moments = Array.from({ length: Math.round(film.seconds * 20) }, (_, i) => i / 20);
+  const THROWN = RIDE.seconds;
+  const RUN = THROWN + new Thrown(set, new Cast(new Group())).seconds;
 
-  it('goes towards the gate on the neck of the triceratops', () => {
-    ride.show(0);
+  it('rides towards the gate on the neck of the triceratops', () => {
+    film.show(0);
     const [start] = eye;
-    ride.show(RIDE_SECONDS);
+    film.show(THROWN - 0.01);
     expect(eye[0] - start).toBeGreaterThan(4);
-    expect(eye[0] - (friend?.position.x ?? 0)).toBeCloseTo(-0.22);
+    expect(eye[0]).toBeLessThan(VILLAGE.near);
+    expect(eye[0] - friend.position.x).toBeCloseTo(-0.22);
   });
 
-  it('never lets anyone walk into someone else or the camera', () => {
-    for (let seconds = 0; seconds <= RIDE_SECONDS; seconds += 0.1) {
-      ride.show(seconds);
-      for (const [i, one] of others.entries()) {
-        expect(one.position.distanceTo(new Vector3(...eye))).toBeGreaterThan(1);
-        for (const other of others.slice(i + 1))
+  it('has no jump when everything stops', () => {
+    film.show(THROWN - 0.001);
+    const before = [new Vector3(...eye), ...present().map(({ position }) => position.clone())];
+    film.show(THROWN + 0.001);
+    const after = [new Vector3(...eye), ...present().map(({ position }) => position.clone())];
+    expect(after.length).toBe(before.length);
+    after.forEach((at, i) => {
+      expect(at.distanceTo(before[i] as Vector3)).toBeLessThan(0.07);
+    });
+  });
+
+  it('stands still until the friend throws you off', () => {
+    expect(film.show(THROWN - 1)).toBe(false);
+    expect(film.show(THROWN + 0.1)).toBe(true);
+    const places = () => [dust, ...present().flatMap(({ position }) => position.toArray())];
+    const before = places();
+    film.show(THROWN + 1.8);
+    expect(places()).toEqual(before);
+    film.show(THROWN + 4);
+    // In the grass next to it.
+    expect(eye[1]).toBeLessThan(0.4);
+    expect(new Vector3(...eye).distanceTo(friend.position)).toBeLessThan(2);
+    expect(dust).toBeGreaterThan(before[0] as number);
+  });
+
+  it('lets all eyes shine violet once, and only before the friend turns on you', () => {
+    const shining = moments.filter((seconds) => {
+      film.show(seconds);
+      const count = lights();
+      // Both eyes of each compy that is there, or none.
+      expect([0, 6]).toContain(count);
+      return count > 0;
+    });
+    expect(shining.length).toBeGreaterThan(4);
+    const [first = 0, last = 0] = [shining[0], shining.at(-1)];
+    expect(last - first).toBeCloseTo((shining.length - 1) / 20);
+    expect(last - first).toBeLessThan(0.6);
+    expect(first).toBeGreaterThan(THROWN + 1);
+    expect(last).toBeLessThan(THROWN + 1.9);
+  });
+
+  it('lets the herd come closer in the run, but not reach you', () => {
+    const gap = (seconds: number) => {
+      film.show(seconds);
+      const dinos = present().filter((one) => !people.includes(one));
+      expect(dinos.length).toBe(10);
+      return Math.min(...dinos.map(({ position }) => eye[0] - position.x));
+    };
+    expect(gap(film.seconds - 0.01)).toBeLessThan(gap(RUN) - 1);
+    expect(gap(film.seconds - 0.01)).toBeGreaterThan(1);
+    // Through the gate by now.
+    expect(eye[0]).toBeGreaterThan(VILLAGE.near);
+  });
+  it('never lets anyone walk into the camera or into someone else', () => {
+    for (const seconds of moments) {
+      film.show(seconds);
+      const crowd = present();
+      for (const [i, one] of crowd.entries()) {
+        if (one !== friend)
+          expect(one.position.distanceTo(new Vector3(...eye))).toBeGreaterThan(0.6);
+        for (const other of crowd.slice(i + 1))
           expect(one.position.distanceTo(other.position)).toBeGreaterThan(0.3);
       }
     }
   });
 
   it('shows the same picture again for the same moment', () => {
-    const places = () => road.children.map(({ position }) => position.toArray());
-    ride.show(2);
-    const before = places();
-    ride.show(5);
-    ride.show(2);
-    expect(places()).toEqual(before);
+    for (const seconds of [2, THROWN + 2.3, RUN + 1]) {
+      const places = () => present().map(({ position }) => position.toArray());
+      film.show(seconds);
+      const before = places();
+      film.show(5);
+      film.show(seconds);
+      expect(places()).toEqual(before);
+    }
   });
 });
 

@@ -12,11 +12,13 @@ export class FilmLoop {
 
   constructor(private readonly canvas: HTMLCanvasElement) {}
 
-  play(): void {
+  /** Starts this many seconds after the beginning. */
+  play(from: number): void {
     this.stop();
     this.canvas.hidden = false;
     this.view ??= new FilmView(this.canvas, valleyLevel);
     const { view } = this;
+    view.startAt(from);
     let last = performance.now();
     const frame = () => {
       const now = performance.now();

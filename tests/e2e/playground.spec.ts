@@ -145,7 +145,7 @@ for (const [model, action] of [
   });
 }
 
-test('the ride home plays, stays after a reload, and makes way for a model', async ({ page }) => {
+test('the intro plays, stays after a reload, and makes way for a model', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -153,7 +153,7 @@ test('the ride home plays, stays after a reload, and makes way for a model', asy
   });
   await page.goto('/playground.html');
   const film = page.locator('#film');
-  const button = page.getByRole('button', { name: 'The ride home' });
+  const button = page.getByRole('button', { name: 'The intro' });
   const shot = () => film.screenshot({ style: '#hud { opacity: 0 }' });
   await expect(film).toBeHidden();
 
@@ -166,6 +166,10 @@ test('the ride home plays, stays after a reload, and makes way for a model', asy
 
   await page.reload();
   await expect(film).toBeVisible();
+  // A link can start it at a later second, such as in the run.
+  await page.goto('/playground.html?show=intro&at=11');
+  await expect(film).toBeVisible();
+  await expect(page).toHaveURL(/show=intro&at=11/);
   await page.getByRole('button', { name: 'Raptor' }).click();
   await expect(film).toBeHidden();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
