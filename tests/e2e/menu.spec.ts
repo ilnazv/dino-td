@@ -116,7 +116,7 @@ for (const [width, height] of [
   test(`every place fits in a window of ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openMap(page);
-    await expectRoomForPlaces(page, 8);
+    await expectRoomForPlaces(page, 9);
   });
 }
 
