@@ -123,13 +123,13 @@
   color: #ff9d8c;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .price {
+#branches [aria-pressed="true"]:not(.later, .poor) .price {
   background: #ffd84a;
   color: #3a281c;
   text-shadow: none;
 }
 
-#branches [aria-pressed="true"]:not(.later, .locked, .poor) .price .icon {
+#branches [aria-pressed="true"]:not(.later, .poor) .price .icon {
   fill: currentColor;
 }
 
@@ -148,10 +148,6 @@
 
 #branches .poor .picture {
   filter: grayscale(0.8) brightness(0.8);
-}
-
-#branches .locked .picture {
-  filter: grayscale(1) brightness(0.55);
 }
 
 /* On the other side of the tower. */
