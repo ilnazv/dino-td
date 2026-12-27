@@ -7,6 +7,7 @@ import {
   Vector3,
 } from 'three';
 import type { PathPoint } from '../../../sim/path';
+import { dinoStats } from '../../../sim/stats';
 import type { MapDef } from '../../../sim/types';
 import type { EnemyView, WorldView } from '../../../sim/worldView';
 import { bakeColored } from '../../bake';
@@ -18,21 +19,18 @@ import { Kit } from '../../towers/kit';
 import type { Arrival, RoadEnd } from '../look';
 import { TO_FRONT } from './foliage';
 import { besideRoad, exitOf } from './jungleLayout';
-import { Raid } from './raid';
+import { Raid, type Visit } from './raid';
 import { type Breakable, breakables, favorites, wall } from './villageParts';
 import { Villagers } from './villagers';
 
-/** How many times things can be broken before the village is in ruins. */
-const TOTAL = breakables.reduce((sum, { states }) => sum + states.length - 1, 0);
-
 /** Tiles between a dino and the end of the path when the villagers notice it. */
 const ALARM = 6;
-/** Tiles per second. A boss is slower than this, but hurries once it is in the village, or it would wreck it for minutes. */
+/** Tiles per second. A boss is slower than this, but hurries once it is in the village, or it would take ages to leave. */
 const SLOWEST = 1.5;
 
 /**
- * The village that the dinos are after, where the road leaves the map. Its damage follows the lives
- * lost: each dino that gets through attacks its share of the things that still stand.
+ * The village that the dinos are after, where the road leaves the map. Each dino that gets through attacks
+ * one thing only, and breaks it further the more lives it costs.
  */
 export class Village implements RoadEnd {
   readonly model = new Group();
@@ -47,6 +45,8 @@ export class Village implements RoadEnd {
   /** The same, with what dinos are on their way to. */
   private readonly claimed = new Map<Breakable, number>();
   private readonly stolen = new Set<Breakable>();
+  /** Whether every life is lost, so that nobody comes home. */
+  private lost = false;
 
   /** A `whole` one can be looked at from all sides, and not only by the game's camera. */
   constructor(
@@ -68,27 +68,14 @@ export class Village implements RoadEnd {
   }
 
   /** Lets in a dino that got through. */
-  enter(
-    dino: DinoModel,
-    { def, speed }: EnemyView,
-    arrival: Arrival,
-    { lives, level }: WorldView,
-  ): void {
+  enter(dino: DinoModel, enemy: EnemyView, arrival: Arrival, world: WorldView): void {
     const { favorite, carriesOff } = dino.look.raid;
-    const due = Math.round((1 - lives / level.startingLives) * TOTAL);
-    const targets = new Map<Breakable, number>();
-    for (let count = sum(this.claimed); count < due; count++) {
-      const target = this.choose(favorite);
-      if (!target) break;
-      add(this.claimed, target);
-      add(targets, target);
-    }
-    const visits = [...targets].map(([thing, times]) => ({
-      ...thing.from,
-      hit: () => this.break(thing, times, carriesOff ? dino : null),
-    }));
-    const pace = def.boss ? Math.max(speed, SLOWEST) : speed;
-    const raid = new Raid(dino, pace, this.exit, arrival, visits);
+    const { boss, livesLost } = dinoStats(world, enemy);
+    this.lost = world.lives <= 0;
+    const target = this.choose(favorite);
+    const visit = target && this.claim(target, livesLost, carriesOff ? dino : null);
+    const pace = boss ? Math.max(enemy.speed, SLOWEST) : enemy.speed;
+    const raid = new Raid(dino, pace, this.exit, arrival, visit);
     this.raids.push(raid);
     this.effects.add(raid);
   }
@@ -96,14 +83,14 @@ export class Village implements RoadEnd {
   update(seconds: number, nearest: number): void {
     this.raids = this.raids.filter(({ over }) => !over);
     const danger = this.raids.length > 0 || nearest < ALARM;
-    const ruined = sum(this.damage) === TOTAL;
-    this.villagers.update(seconds, danger, ruined, (place) => this.damage.has(place));
+    this.villagers.update(seconds, danger, this.lost, (place) => this.damage.has(place));
   }
 
   /** Makes it whole again. */
   reset(): void {
     const broken = [...this.damage.keys()];
     this.raids = [];
+    this.lost = false;
     this.damage.clear();
     this.claimed.clear();
     this.stolen.clear();
@@ -116,16 +103,24 @@ export class Village implements RoadEnd {
     const broken = (thing: Breakable) => this.claimed.get(thing) ?? 0;
     for (const things of [favorites[favorite], breakables]) {
       const [first] = things
-        .filter((thing) => broken(thing) < thing.states.length - 1)
+        .filter((thing) => broken(thing) < worst(thing))
         .sort((a, b) => broken(a) - broken(b));
       if (first) return first;
     }
     return undefined;
   }
 
+  /** Keeps a thing for one dino, which breaks it `times` times at once, or as often as it can still break. */
+  private claim(thing: Breakable, times: number, thief: DinoModel | null): Visit {
+    const before = this.claimed.get(thing) ?? 0;
+    const share = Math.min(times, worst(thing) - before);
+    this.claimed.set(thing, before + share);
+    return { ...thing.from, hit: () => this.break(thing, share, thief) };
+  }
+
   /** `thief` is the dino if it is one that carries things off. */
   private break(thing: Breakable, times: number, thief: DinoModel | null): void {
-    add(this.damage, thing, times);
+    this.damage.set(thing, (this.damage.get(thing) ?? 0) + times);
     if (thief && thing.loot) {
       this.stolen.add(thing);
       const material = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -160,10 +155,7 @@ export class Village implements RoadEnd {
   }
 }
 
-function add(counts: Map<Breakable, number>, thing: Breakable, times = 1): void {
-  counts.set(thing, (counts.get(thing) ?? 0) + times);
-}
-
-function sum(counts: ReadonlyMap<Breakable, number>): number {
-  return [...counts.values()].reduce((total, count) => total + count, 0);
+/** How many times a thing can be broken until it is in ruins. */
+function worst({ states }: Breakable): number {
+  return states.length - 1;
 }

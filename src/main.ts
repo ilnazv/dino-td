@@ -41,11 +41,10 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
   import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
     ? (await import('./render2d/view')).FlatView
     : GameView;
-/** A level that players cannot reach yet, which developers can ask for. The built game leaves it out. */
-const trial = import.meta.env.DEV
-  ? (await import('./data/river')).riverLevels.find(
-      ({ id }) => id === new URLSearchParams(location.search).get('level'),
-    )
+/** A level that players cannot reach yet, if a developer asks for one. The built game leaves it out. */
+const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
+const trial = asked
+  ? (await import('./data/river')).riverLevels.find(({ id }) => id === asked)
   : undefined;
 const progress = new Progress(() => localStorage);
 const volume = new Volume(() => localStorage);

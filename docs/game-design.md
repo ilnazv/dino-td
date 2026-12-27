@@ -21,12 +21,15 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The player starts with 20 lives, and with 160 to 330 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
-- The village shows the lives lost: each one breaks something more, which stays broken until a new game. Small
-  dinos go for food and carry it off, raptors for the fence, gate, racks, totems and torches, and triceratops
+- **One dino, one thing:** a dino that gets through attacks a single thing in the village and then runs off,
+  however much there is to break and however many lives it costs. No dino, not even a boss, walks around to break
+  more. This holds for every kind of dino and every world.
+- What is broken stays broken until a new game. A dino that costs more lives breaks its thing further, such as a
+  whole hut at once. Much of the village still stands when the game is lost. Small dinos go for food and carry it off, raptors for the fence, gate, racks, totems and torches, and triceratops
   for the huts, the cart and the storehouse. When their favorites are gone, they take what is left.
 - The villagers cook, carry and talk until a dino comes near. Then they panic and run into the jungle, or hide in
   a hut or behind the storehouse and peek out. When dinos break their hiding place, they run on. Nobody is hurt.
-  They come back once it is safe, but not to a village in ruins.
+  They come back once it is safe, but not once the game is lost.
 - Towers hurt a dino when their shot reaches it, not when they fire. A shot still counts if its tower has
   been sold meanwhile. A spear follows its dino and never misses, but is wasted if the dino gets through first.
 - Towers leave alone a dino that the spears already in the air will defeat, and aim at another one. Spears that plates

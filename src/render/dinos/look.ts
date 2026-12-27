@@ -75,7 +75,7 @@ export interface DinoLook {
   /** Its width, and its height above the ground. */
   readonly healthBar: { readonly width: number; readonly above: number };
   readonly raid: {
-    /** What it attacks first when it gets through to the village. */
+    /** What it picks its one thing to attack from when it gets through to the village, while any is left. */
     readonly favorite: Favorite;
     /** Whether it takes away what it can carry. */
     readonly carriesOff: boolean;

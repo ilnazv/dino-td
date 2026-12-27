@@ -25,7 +25,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos flash and flinch, and their health bars drop, when a shot that harms them arrives
 - Jungle around the map, with dinos walking out from under the trees
 - A village where the road leaves the map, which dinos that get through walk into
-- The village breaks piece by piece as lives are lost, and is in ruins when the game is lost
+- The village breaks piece by piece as dinos get through
 - Dinos that get through raid the village: they steal food, smash the fence and ram huts while villagers hide
 - Recorded games: a test fails if fixed games go differently than before, step for step
 - Ids for dinos, towers and levels, and each level lists the towers it offers
@@ -160,6 +160,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The intro waits for a Play button, so that it is heard from its start, and then turns into the first level
 - The intro sounds like a trailer: an orchestra, a choir, big drums, roars and a living jungle, in stereo and in one big hall
 - The browser remembers the version of the game played last, and players with won levels from an older one can start over
+- Sessions on one computer take turns with tests, browser tests and balancing, instead of slowing each other down
 - Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew. Only
   developers can open the level that has one
 
