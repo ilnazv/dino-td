@@ -319,11 +319,11 @@ better.
 The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
 four hardest dinos of the jungle came along, in new looks, and no compys or raptors. All branches are unlocked. No level brings a boss yet.
 
-| Level                 | Map     | What is special                                                                            | Beginner | Casual | Experienced and expert |
-| --------------------- | ------- | ------------------------------------------------------------------------------------------ | -------- | ------ | ---------------------- |
-| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                         | 0–25%    | 30–55% | 95–100%                |
-| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                 | 0–25%    | 28–50% | 95–100%                |
-| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it  | 0–20%    | 25–45% | 95–100%                |
+| Level                 | Map     | What is special                                                                           | Beginner | Casual | Experienced and expert |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------- | -------- | ------ | ---------------------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                        | 0–25%    | 30–55% | 95–100%                |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                | 0–25%    | 28–50% | 95–100%                |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it | 0–20%    | 25–45% | 95–100%                |
 
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
 little on the first two, and 45% on the third.
