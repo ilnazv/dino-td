@@ -1,7 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
 **Status:** agreed on 2026-12-26. The branches, unlocking them, and all new
-levels are built. Crossing and Spiral still have to teach their branch. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+levels are built. Spiral still has to teach its branch. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -152,6 +152,14 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
 - **Triceratops take the lead from Stone rain.** Even three of them on Horseshoe did. On Switchback a herd keeps it from
   beating Deep tar, and spear throwers from winning alone.
 - **Later levels got easier** with a better Stone rain, so Stampede, Narrows, Loop and Serpent pay less.
+
+## What teaching Giant boulders showed
+
+- **Herds of seven.** In an endless line of triceratops, lava, hornets and poison were better. A boulder hits all of a dense herd
+  that is no longer than its splash, and has time to be loaded again before the next one.
+- **Other dinos take the lead away.** Parasaurolophus and compys made Hornets the best branch, and Pachycephalosaurus Poison frogs. So
+  only raptors and a few Stegosaurus come with the herds. The other dinos are back on Spiral.
+- **The price mattered.** With the old one, Hornets were still a little better.
 
 ## Targets
 

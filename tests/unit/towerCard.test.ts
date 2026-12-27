@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossingLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
+import { crossingLevel, serpentLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
 import type { TowerDef } from '../../src/sim/types';
@@ -26,7 +26,7 @@ describe('the description of a tower', () => {
     expect(compareTowers(catapult, bigBoulder)).toEqual([
       { name: 'Range', before: null, after: '3.5 tiles', effect: 'same' },
       { name: 'Damage', before: '25', after: '110', effect: 'better' },
-      { name: 'Shots per second', before: '0.5', after: '0.35', effect: 'worse' },
+      { name: 'Shots per second', before: '0.5', after: '0.4', effect: 'worse' },
       { name: 'Hits within', before: '1', after: '1.4 tiles', effect: 'better' },
     ]);
     const worse = compareTowers(bigBoulder, catapult).filter(({ effect }) => effect === 'worse');
@@ -84,9 +84,9 @@ describe('the dinos a tower is good against', () => {
     goodAgainst(level, def).map(({ name }) => name);
 
   it('are the same for both upgrades of a branch', () => {
-    const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
-    expect(names(crossingLevel, huntingPair)).toEqual(expected);
-    expect(names(crossingLevel, huntingPair.upgrades[0])).toEqual(expected);
+    const expected = ['Raptor', 'Parasaurolophus'];
+    expect(names(serpentLevel, huntingPair)).toEqual(expected);
+    expect(names(serpentLevel, huntingPair.upgrades[0])).toEqual(expected);
   });
 
   it('are only those that come in the level', () => {

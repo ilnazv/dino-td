@@ -151,6 +151,7 @@ and other numbers are in [game-design.md](game-design.md).
   teaches Lava. Valley has only basic towers now, as every branch is taught by a level
 - Horseshoe has swarms of compys with raptors behind, for Stone rain, which aims at the biggest crowd now. Switchback has one
   long stream of raptors for Deep tar
+- Crossing has dense herds of triceratops one after the other, for Giant boulders, which cost less and come more often
 - At most 60 dinos are on the map at once, not counting the boss and her young. The last two levels had up to 181
 - Casual players win about 30% of their games on the last two levels, which have a gentler wave 8. The targets
   are ranges now. How to balance the game is a skill, with the decisions so far
@@ -193,9 +194,9 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 
 Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
-the game works after every step. T1 to T12 are done: one job for each branch, unlocking them and
+the game works after every step. T1 to T13 are done: one job for each branch, unlocking them and
 showing it, room for ten levels on the map, Stampede, Waterhole, Narrows, Loop and Serpent, and
-Horseshoe and Switchback teach their branches.
+Horseshoe, Switchback and Crossing teach their branches.
 
 "Has one job" means here, where the job may be several kinds of dino: for the same money, both upgrades of the branch
 clearly beat basic towers against the dinos of the plan, and are no better than them against at least two other kinds. A
@@ -210,10 +211,6 @@ Each level that teaches a branch also meets these:
 - All four players win as often as the plan says.
 - No kind of basic tower wins alone.
 - Players who had won later levels can still play them.
-
-### T13. Crossing teaches Giant boulders
-
-- [ ] Dense herds of triceratops come, and the level meets the points for each new level above.
 
 ### T14. Spiral teaches Witch's brew
 

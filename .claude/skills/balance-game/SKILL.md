@@ -109,6 +109,8 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - To keep spear throwers from winning alone, try less money and denser swarms before triceratops, which hurt casual
   players more. Each one that gets through costs 3 lives, so seven are a lost game.
 - For a crowd within the limit, send one big swarm after the other, each when the last one is nearly through.
+- When another branch leads on a level, add one kind of dino at a time to waves with only the one it should teach. That shows
+  which kind gives the lead away. Three games were too few to tell: use six.
 - The length of the road decides more than the waves. On 41 tiles nothing was a problem, on 26 the same dinos were.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.

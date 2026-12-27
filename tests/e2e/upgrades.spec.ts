@@ -37,7 +37,7 @@ test('the upgrades around a tower are compared and bought with the second click'
   const money = page.locator('#money');
   const panel = page.locator('#tower-panel');
   const details = page.locator('#tower-details');
-  const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 90' });
+  const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 80' });
   const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 50' });
   const picture = () =>
     page.locator('#game').screenshot({ style: '#hud { opacity: 0 }', animations: 'disabled' });
@@ -100,17 +100,17 @@ test('the upgrades around a tower are compared and bought with the second click'
 test('upgrades can be bought with the keys or with Tab and Enter, if there is money', async ({
   page,
 }) => {
-  await startRich(page, 240);
+  await startRich(page, 237);
   const money = page.locator('#money');
   const details = page.locator('#tower-details');
 
   await buildAndSelect(page, '2');
   await page.keyboard.press('1');
   await expect(details).toContainText('Big boulder');
-  await expect(money).toHaveText('200');
+  await expect(money).toHaveText('197');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('110');
-  await page.getByRole('button', { name: 'Sell for 91' }).click();
+  await expect(money).toHaveText('117');
+  await page.getByRole('button', { name: 'Sell for 84' }).click();
   await expect(money).toHaveText('201');
 
   await buildAndSelect(page, '2');
