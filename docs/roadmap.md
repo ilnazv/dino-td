@@ -25,7 +25,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Dinos flash and flinch, and their health bars drop, when a shot that harms them arrives
 - Jungle around the map, with dinos walking out from under the trees
 - A village where the road leaves the map, which dinos that get through walk into
-- The village breaks piece by piece as lives are lost, and is in ruins when the game is lost
+- The village breaks piece by piece as dinos get through
 - Dinos that get through raid the village: they steal food, smash the fence and ram huts while villagers hide
 - Recorded games: a test fails if fixed games go differently than before, step for step
 - Ids for dinos, towers and levels, and each level lists the towers it offers

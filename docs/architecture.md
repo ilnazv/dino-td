@@ -386,11 +386,12 @@ have it, and up to 0.6 in corners. Use `Herd.positionOf` for what should follow 
 The village stands where the road leaves the map, also only for show. `village.ts` builds it with the same
 worked-out light (`src/render/bake.ts`), turned to the direction of the road. `jungleLayout.ts` keeps plants off
 it and from covering it. A dino that reaches the end of the path leaves the simulation at once. `Herd` then
-hands its model to the theme's `RoadEnd`, here the `Village`, which picks what it attacks and sends it there
-with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first.
+hands its model to the theme's `RoadEnd`, here the `Village`, which picks the one thing it attacks and sends it there
+with a `Raid` effect. `villageParts.ts` holds what can break, and each dino's look says what it goes for first. A `Raid` takes one `Visit` at most, which keeps the rule that a
+dino attacks a single thing.
 `huts.ts` and `villageThings.ts` build them, whole and broken. Each thing is a mesh of its own, made with the
-towers' `Kit`, so only what breaks is built again. The number of things that can break and the lives lost decide
-how much each dino attacks, so any number of lives works.
+towers' `Kit`, so only what breaks is built again. How many lives a dino costs decides how far
+it breaks its thing.
 
 The view tells the `RoadEnd` how far the closest dino is from the end of the path, which alarms the villagers of
 `villagers.ts`. Each has a way of points from home past its hiding place into the jungle, and moves back and

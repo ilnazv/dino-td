@@ -21,14 +21,14 @@ interface Stop {
 /** An attack is a jump forward and back, which hits when it is furthest. */
 const LUNGE_SECONDS = 0.4;
 const LUNGE_TILES = 0.35;
-/** How much faster than before a dino runs off once it has nothing left to attack. */
+/** How much faster than before a dino runs off after its attack. */
 const FLEE = 1.5;
 /** Radians per second. */
 const TURN = 9;
 
 /**
- * A dino that got through. It walks along the road, leaves it for each thing it attacks, and then runs
- * off into the jungle behind the village.
+ * A dino that got through. It walks along the road, leaves it for the one thing it attacks, if any, and
+ * then runs off into the jungle behind the village.
  */
 export class Raid implements Effect {
   readonly model;
@@ -54,7 +54,7 @@ export class Raid implements Effect {
     speed: number,
     exit: PathPoint,
     { distance, aside }: Arrival,
-    visits: readonly Visit[] = [],
+    visit?: Visit,
   ) {
     this.dino = dino;
     this.model = dino.model;
@@ -62,14 +62,9 @@ export class Raid implements Effect {
     this.exit = exit;
     this.walked = distance;
     this.z = aside;
-    this.attacks = visits.length > 0;
-    const inOrder = [...visits].sort((a, b) => a.x - b.x);
-    this.route = inOrder.flatMap(({ x, z, hit }) => [
-      { x, z: 0 },
-      { x, z, hit },
-      { x, z: 0 },
-    ]);
-    this.route.push({ x: EXIT_WALK, z: 0 });
+    this.attacks = visit !== undefined;
+    const detour = visit ? [{ x: visit.x, z: 0 }, visit, { x: visit.x, z: 0 }] : [];
+    this.route = [...detour, { x: EXIT_WALK, z: 0 }];
     this.place(0);
   }
 
