@@ -116,7 +116,7 @@ tower has one attack with its own numbers.
 - A `slow` attack can stick to dinos after they have left, which an `Enemy` keeps as `tar`. One that `holds` sends
   a `Shot` to its own tile with the tower's range as its splash, so it is timed, saved and drawn like any other shot.
 - A `slow` attack that `burns` harms everyone in range in every step, in `burnEnemies`. An `Enemy` keeps how much as
-  `burning`, for the renderer.
+  `burning`, for the renderer. With `burnsMore` it burns hotter the more dinos and eggs are in range.
 - A `slow` attack with `brew` weakens dinos. `brewEnemies` works out once per step what an `Enemy` has as `brew`, and
   all harm goes through `armorOf` and `weakened` in `src/sim/combat.ts`.
 - A new kind of attack is added to `Attack`. The rules then do not compile until `fireTowers` in

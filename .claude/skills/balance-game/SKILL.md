@@ -102,6 +102,8 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 - Locking one more branch changes all levels before it. It mostly makes them harder, but beginners won more on Waterhole
   without Hornets, which they had bought there in vain. Measure them all again.
 - Check how many dinos are on the map at once before tuning a wave to the end. Streams that work with 97 have to be made again.
+- When one branch leads on a level with every mix of dinos, teach it on a later level, so that it is still locked there.
+- The shape of the road can favor a branch: short ranges need a place from which they reach the road several times.
 - The length of the road decides more than the waves. On 41 tiles nothing was a problem, on 26 the same dinos were.
 - Results can jump. A little less money may lose nearly every game, because one early purchase no longer fits. Try the
   numbers around the ones you pick too.

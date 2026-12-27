@@ -11,6 +11,7 @@ import {
 import {
   crossing,
   horseshoe,
+  loop,
   narrows,
   serpent,
   spiral,
@@ -194,6 +195,47 @@ const serpentWaves: readonly WaveDef[] = [
   [trumpeters(50, 0, 1.8), stream(300, 1, 0.3), tanks(31, 3, 2.9), line(45, 2, 2)],
 ];
 
+/**
+ * All that lava reaches at once: compys between the shields of Stegosaurus, and armor. The raptors keep catapults from winning
+ * alone.
+ */
+const loopWaves: readonly WaveDef[] = [
+  [compys(5)],
+  [compys(5), compys(5, 6)],
+  [raptors(3)],
+  [compys(8), shields(1, 4)],
+  [shields(1), stream(5, 1, 1.35), brawlers(1, 2), tanks(1, 3), raptors(1, 2)],
+  [shields(2, 0, 4.16), stream(9, 1, 1.17), brawlers(2, 2, 6.24), tanks(1, 3), line(2, 2, 4.16)],
+  [
+    shields(4, 0, 3.52),
+    stream(14, 1, 0.99),
+    brawlers(3, 2, 5.28),
+    tanks(2, 3, 8.58),
+    line(4, 2, 3.52),
+  ],
+  [
+    shields(7, 0, 2.88),
+    stream(25, 1, 0.81),
+    brawlers(5, 2, 4.32),
+    tanks(3, 3, 7.02),
+    line(7, 2, 2.88),
+  ],
+  [
+    shields(15, 0, 2.24),
+    stream(54, 1, 0.63),
+    brawlers(10, 2, 3.36),
+    tanks(6, 3, 5.46),
+    line(15, 2, 2.24),
+  ],
+  [
+    shields(56, 0, 1.6),
+    stream(200, 1, 0.45),
+    brawlers(38, 2, 2.4),
+    tanks(23, 3, 3.9),
+    line(56, 2, 1.6),
+  ],
+];
+
 /** How the last two levels begin, before their triceratops arrive. */
 const calmStart: readonly WaveDef[] = [
   [compys(6)],
@@ -338,6 +380,17 @@ export const narrowsLevel: LevelDef = {
   waves: narrowsWaves,
 };
 
+export const loopLevel: LevelDef = {
+  ...common,
+  id: 'loop',
+  name: 'Loop',
+  map: loop,
+  teaches: 'boilingLava',
+  startingMoney: 200,
+  waveRewards: [35, 40, 45, 50, 50, 50, 45, 40, 40],
+  waves: loopWaves,
+};
+
 export const serpentLevel: LevelDef = {
   ...common,
   id: 'serpent',
@@ -379,6 +432,7 @@ export const levels: readonly [LevelDef, ...LevelDef[]] = [
   stampedeLevel,
   waterholeLevel,
   narrowsLevel,
+  loopLevel,
   serpentLevel,
   crossingLevel,
   spiralLevel,
