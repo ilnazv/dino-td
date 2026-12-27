@@ -122,7 +122,7 @@ export class Desk {
       this.left[i] = ((this.left[i] ?? 0) + (wet.left[i] ?? 0)) * out;
       this.right[i] = ((this.right[i] ?? 0) + (wet.right[i] ?? 0)) * out;
     }
-    return limit({ left: this.left, right: this.right }, loudest);
+    return limit(centerBass({ left: this.left, right: this.right }), loudest);
   }
 }
 
@@ -164,6 +164,23 @@ export function concertHall({ left, right }: Stereo, seconds: number): Stereo {
     out.right[i] = 0.5 * (heard(1) - heard(3) + heard(5) - heard(7) + 0.3 * heard(2));
   }
   return out;
+}
+
+/** Below this many hertz both ears hear the same, as deep sounds that differ cancel each other out in a room. */
+const BASS = 90;
+
+function centerBass({ left, right }: Stereo): Stereo {
+  const apart = filter(
+    left.map((value, i) => (value - (right[i] ?? 0)) / 2),
+    'high',
+    BASS,
+  );
+  for (let i = 0; i < left.length; i++) {
+    const middle = ((left[i] ?? 0) + (right[i] ?? 0)) / 2;
+    left[i] = middle + (apart[i] ?? 0);
+    right[i] = middle - (apart[i] ?? 0);
+  }
+  return { left, right };
 }
 
 /** Seconds that the limiter sees ahead, and in which it lets go again. */

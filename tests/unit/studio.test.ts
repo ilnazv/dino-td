@@ -33,12 +33,19 @@ describe('the studio', () => {
 
   it('lays a sound at its place, on its side, and never louder than allowed', () => {
     const desk = new Desk(2);
-    desk.lay(tone(440, 0.2), { at: 1, gain: 5, pan: -1, hall: 0 });
+    desk.lay(tone(4000, 0.2), { at: 1, gain: 5, pan: -1, hall: 0 });
     const { left: one, right: other } = desk.finish(0.8, 1);
     expect(peakOf(one.subarray(0, SAMPLE_RATE))).toBe(0);
     expect(peakOf(one)).toBeCloseTo(0.8, 2);
     expect(peakOf(one)).toBeLessThanOrEqual(0.8001);
-    expect(peakOf(other)).toBeLessThan(0.001);
+    expect(peakOf(other)).toBeLessThan(0.05);
+  });
+
+  it('keeps deep sounds in the middle', () => {
+    const desk = new Desk(1);
+    desk.lay(tone(45, 1), { at: 0, pan: -1, hall: 0 });
+    const { left: one, right: other } = desk.finish(0.8, 1);
+    expect(left(other)).toBeGreaterThan(0.8 * left(one));
   });
 
   it('cuts off what lasts longer than the film, without a click', () => {

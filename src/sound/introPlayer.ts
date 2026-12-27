@@ -1,5 +1,6 @@
-import type { IntroSound, IntroTunes } from '../audio/introScore';
-import { createBuffer } from './buffer';
+import type { Stereo } from '../audio/film/studio';
+import type { Tune } from '../audio/tune';
+import { createStereoBuffer } from './buffer';
 import { type Channel, channels, type Output } from './output';
 
 /** Seconds that sound and picture may be apart before the sound jumps to the right place. */
@@ -23,18 +24,12 @@ export class IntroPlayer {
   readonly ready: Promise<void>;
 
   constructor(
-    tunes: IntroTunes,
+    ride: Tune,
     private readonly output: Output,
   ) {
-    const worker = new Worker(new URL('./introWorker.ts', import.meta.url), { type: 'module' });
-    this.ready = new Promise((resolve) => {
-      worker.onmessage = ({ data }: MessageEvent<IntroSound>) => {
-        this.buffers = { music: createBuffer(data.music), effects: createBuffer(data.effects) };
-        worker.terminate();
-        resolve();
-      };
+    this.ready = Promise.all([workOut(ride), workOut(null)]).then(([music, effects]) => {
+      this.buffers = { music, effects };
     });
-    worker.postMessage(tunes);
   }
 
   /** Plays what belongs to this second of the film. To be called with each picture. */
@@ -77,4 +72,16 @@ export class IntroPlayer {
       start: now - seconds,
     };
   }
+}
+
+/** Works out the music with this tune, or the effects without one. Both at the same time take half as long. */
+function workOut(ride: Tune | null): Promise<AudioBuffer> {
+  const worker = new Worker(new URL('./introWorker.ts', import.meta.url), { type: 'module' });
+  return new Promise((resolve) => {
+    worker.onmessage = ({ data }: MessageEvent<Stereo>) => {
+      worker.terminate();
+      resolve(createStereoBuffer(data));
+    };
+    worker.postMessage(ride);
+  });
 }
