@@ -51,6 +51,31 @@ function section(pitch: number, seconds: number, players: number, rng: Rng, trem
 /** Plays something once for each ear, so that it sounds wide. */
 export const wide = (play: () => Mono): Stereo => ({ left: play(), right: play() });
 
+/** Seconds later at which a section sounds different enough to be the other ear's, which saves half the work. */
+const LATER = 0.37;
+
+/** A section as both ears hear it. */
+function sectionAround(
+  pitch: number,
+  seconds: number,
+  players: number,
+  rng: Rng,
+  tremble: number,
+): readonly [Mono, Mono] {
+  const all = section(pitch, seconds + LATER, players, rng, tremble);
+  const [length, later] = [samples(seconds), samples(LATER)];
+  return [all.subarray(0, length), all.subarray(later, later + length)];
+}
+
+/** Lets each ear hear its own side of some sections. */
+const hearBoth = (
+  sections: readonly (readonly [Mono, Mono])[],
+  play: (...heard: Mono[]) => Mono,
+): Stereo => ({
+  left: play(...sections.map(([left]) => left)),
+  right: play(...sections.map(([, right]) => right)),
+});
+
 /** Violins to basses, that swell and fade: `loud` and `bright` are curves of `seconds:value`, `bright` in hertz. */
 export function strings(
   pitch: number,
@@ -60,9 +85,8 @@ export function strings(
   rng: Rng,
 ): Stereo {
   const brightAt = curve(bright);
-  return wide(() => {
+  return hearBoth([sectionAround(pitch, seconds, 4, rng, 0.004)], (bowed = new Float32Array()) => {
     const loudAt = slowly(loud);
-    const bowed = section(pitch, seconds, 4, rng, 0.004);
     // The wood of the instruments rings around these pitches.
     const [body, air] = [filter(bowed, 'band', 420, 1.2), filter(bowed, 'band', 2600, 0.8)];
     const soft = filter(bowed, 'low', brightAt, 0.6);
@@ -85,31 +109,34 @@ const AH = [
   [3300, 0.16, 12],
 ] as const;
 export function choir(pitch: number, seconds: number, loud: string, rng: Rng): Stereo {
-  return wide(() => {
-    const loudAt = slowly(loud);
-    const voices = filter(section(pitch, seconds, 5, rng, 0.009), 'low', 2400, 0.5);
-    const breath = make(seconds, () => 0.12 * noise(rng));
-    const throat = voices.map((value, i) => value + (breath[i] ?? 0));
-    const sung = AH.map(([hertz, gain, q]) => [filter(throat, 'band', hertz, q), gain] as const);
-    return shape(voices, (value, t) => {
-      const i = Math.round(t * SAMPLE_RATE);
-      let sum = 0.12 * value;
-      for (const [ring, gain] of sung) sum += gain * (ring[i] ?? 0);
-      return 1.3 * loudAt(t) * sum;
-    });
-  });
+  return hearBoth(
+    [sectionAround(pitch, seconds, 5, rng, 0.009)],
+    (singers = new Float32Array()) => {
+      const loudAt = slowly(loud);
+      const voices = filter(singers, 'low', 2400, 0.5);
+      const breath = make(seconds, () => 0.12 * noise(rng));
+      const throat = voices.map((value, i) => value + (breath[i] ?? 0));
+      const sung = AH.map(([hertz, gain, q]) => [filter(throat, 'band', hertz, q), gain] as const);
+      return shape(voices, (value, t) => {
+        const i = Math.round(t * SAMPLE_RATE);
+        let sum = 0.12 * value;
+        for (const [ring, gain] of sung) sum += gain * (ring[i] ?? 0);
+        return 1.3 * loudAt(t) * sum;
+      });
+    },
+  );
 }
 
 /** The blast of low brass that trailers are known for: it tears open, and dies away as a growl. */
 export function braam(pitch: number, seconds: number, rng: Rng): Stereo {
   const open = curve(`0:90 0.09:2600 0.5:1500 ${seconds}:160`);
   const loud = (t: number) => rise(t, 0.035) * exp((-2.6 * t) / seconds) * rise(seconds - t, 0.4);
-  return wide(() => {
-    const [low, high] = [
-      section(pitch, seconds, 4, rng, 0.001),
-      section(pitch + 12, seconds, 3, rng, 0.002),
-    ];
-    const fifth = section(pitch + 7, seconds, 2, rng, 0.002);
+  const sections = [
+    sectionAround(pitch, seconds, 4, rng, 0.001),
+    sectionAround(pitch + 12, seconds, 3, rng, 0.002),
+    sectionAround(pitch + 7, seconds, 2, rng, 0.002),
+  ];
+  return hearBoth(sections, (low = new Float32Array(), high = low, fifth = low) => {
     const brass = low.map((value, i) => value + 0.7 * (high[i] ?? 0) + 0.4 * (fifth[i] ?? 0));
     const torn = drive(filter(brass, 'low', open, 1.1), 3.2);
     const under = hertzOf(pitch);
@@ -153,6 +180,7 @@ export function drums(hertz: number, hard: number, rng: Rng, players = 4): Stere
         for (let mode = 0; mode < ratios.length; mode++) {
           const left = (swing[mode] ?? 0) * (fades[mode] ?? 0);
           swing[mode] = left;
+          if (left < 0.001) continue;
           skin += left * sin((ratios[mode] ?? 1) * turn);
         }
         const hit = skin * rise(t, 0.0015) + (0.5 + hard) * (sticks[i] ?? 0);

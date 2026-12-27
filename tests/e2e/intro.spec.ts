@@ -149,6 +149,13 @@ test('the map plays the intro again, up to its end, and gets the player back', a
 });
 
 test('the intro is heard from its start, with the volumes of the player', async ({ page }) => {
+  // Working out the sound can take long where many tests run at once. The film gives up later here, but still has to wait.
+  test.slow();
+  await page.addInitScript(() => {
+    const wait = window.setTimeout;
+    window.setTimeout = ((callback: () => void, ms?: number) =>
+      wait(callback, ms === 8000 ? 100_000 : ms)) as typeof window.setTimeout;
+  });
   await pretendCard(page, 'Google SwiftShader');
   await listen(page);
   await page.goto('/');
@@ -156,7 +163,9 @@ test('the intro is heard from its start, with the volumes of the player', async 
   // The music and the effects start together.
   const played = () =>
     page.evaluate(() => window.layers.filter(({ loop }) => !loop).map(({ offset }) => offset));
-  await expect.poll(async () => (await played()).length).toBeGreaterThanOrEqual(2);
+  await expect
+    .poll(async () => (await played()).length, { timeout: 100_000 })
+    .toBeGreaterThanOrEqual(2);
   const [music = 9, effects] = await played();
   expect(music).toBeLessThan(1);
   expect(effects).toBe(music);

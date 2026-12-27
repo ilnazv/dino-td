@@ -63,8 +63,8 @@ describe('the sounds of a film', () => {
 
   it('give a big dino a deeper roar than a small one', () => {
     /** How often the sound crosses zero in a second, which grows with its pitch. */
-    const crossings = (sound: Stereo) => {
-      const left = filter(sound.left, 'low', 200);
+    const crossings = (sound: Mono) => {
+      const left = filter(sound, 'low', 200);
       let count = 0;
       for (let i = 1; i < left.length; i++) if ((left[i] ?? 0) * (left[i - 1] ?? 0) < 0) count++;
       return (count * SAMPLE_RATE) / left.length;
