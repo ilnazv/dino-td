@@ -27,6 +27,8 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   },
   'reed-bank': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100], expert: [95, 100] },
   'first-ford': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
+  'lily-pools': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
+  'twin-fords': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100], expert: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -68,4 +70,6 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'last-of-the-jungle': 0.4,
   'reed-bank': 0.4,
   'first-ford': 0.45,
+  'lily-pools': 0.45,
+  'twin-fords': 0.45,
 };
