@@ -183,6 +183,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Baryonyx, which dives at every ford, where nothing reaches it
 - Lily Pools and Twin Fords along the Great River, where the Baryonyx comes
 - Heron Bend, where flocks of Halszkaraptors leave the road and swim past the towers
+- Driftwood Island, where Dilophosaurus spit mud at towers, which then see half as far
 - High Water, where the river rises over its banks in some waves and stops the towers there
 
 ## Next: three new dinos
@@ -247,14 +248,13 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R10, up to its
-first seven levels, the Baryonyx and the Halszkaraptor, are done. A later step gets its criteria when its turn comes. Levels from the
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R11, up to its
+first eight levels, the Baryonyx, the Halszkaraptor and the Dilophosaurus, are done. A later step gets its criteria when its turn comes. Levels from the
 fourth on have rough numbers, and all are balanced together once the last one is built.
 
 ### Later steps
 
-R11 Mudcrests and Driftwood
-Island, R12 The Rapids, R13 and R14 Old Sailjaw and his level, R15 the intro of the river.
+R12 The Rapids, R13 and R14 Old Sailjaw and his level, R15 the intro of the river.
 
 ## Next: first playable version
 

@@ -11,6 +11,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   stegosaurus: 'stegosaurusDefeat',
   baryonyx: 'baryonyxDefeat',
   halszkaraptor: 'halszkaraptorDefeat',
+  dilophosaurus: 'dilophosaurusDefeat',
   broodMother: 'broodMotherDefeat',
 };
 
@@ -33,6 +34,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'charge';
     case 'dinoHonked':
       return 'honk';
+    case 'mudSpat':
+      return 'spit';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

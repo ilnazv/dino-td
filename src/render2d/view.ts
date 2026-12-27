@@ -138,9 +138,13 @@ export class FlatView implements Renderer {
     context.beginPath();
     context.rect(-0.5, -0.5, width, height);
     context.clip();
-    context.beginPath();
-    for (const bend of river.line) context.lineTo(bend.x, bend.y);
     context.lineJoin = 'round';
+    context.beginPath();
+    for (const line of [river.line, river.arm ?? []])
+      line.forEach(({ x, y }, i) => {
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
     this.stroke('#2f9fc4b0', river.width + 2 * flood);
     context.restore();
   }

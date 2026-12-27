@@ -28,6 +28,7 @@ import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
 import { Ring } from './puffs';
 import type { PagePoint, Pointing, Renderer } from './renderer';
@@ -84,6 +85,8 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  /** What sticks to towers, by the id of the tower. */
+  private readonly mud = new Map<number, MudCover>();
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
   /** Seconds since the last rings around a tower in the water. */
@@ -232,6 +235,7 @@ export class GameView implements Renderer {
     this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
+    this.spitMud(world, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -361,7 +365,7 @@ export class GameView implements Renderer {
           this.effects.add(new DustCloud(new Vector3(tile.x, 0, tile.y), UPGRADE_DUST));
         }
         this.forms.set(id, def.id);
-        drawn = createTower(def.id, towerStats(world, tower));
+        drawn = createTower(def.id, towerStats(world, { def }));
         drawn.model.position.set(tile.x, 0, tile.y);
         this.towers.set(id, drawn);
         this.scene.add(drawn.model);
@@ -373,12 +377,14 @@ export class GameView implements Renderer {
       const heading = next && headingTo(tile, placeOf(world, next));
       drawn.update(heading, seconds, target !== null);
       this.soak(world, tower, drawn.model, seconds);
+      this.cover(world, tower, seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
       this.scene.remove(tower.model);
       this.towers.delete(id);
       this.forms.delete(id);
+      this.uncover(id);
       changed = true;
     }
     if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));
@@ -397,6 +403,38 @@ export class GameView implements Renderer {
     this.sinceRings = 0;
     const { x, z } = model.position;
     this.effects.add(new Ring(new Vector3(x, 0.02, z), 0.62, 1.1, 0xe6faf6));
+  }
+
+  /** Shows the mud on a tower, and how far the tower still sees. */
+  private cover(world: WorldView, tower: TowerView, seconds: number): void {
+    const { id, mud, tile } = tower;
+    if (!mud) {
+      this.uncover(id);
+      return;
+    }
+    let cover = this.mud.get(id);
+    if (!cover) {
+      cover = new MudCover(tile);
+      this.mud.set(id, cover);
+      this.scene.add(cover.model);
+    }
+    cover.update(seconds, towerStats(world, tower).range, mud.stepsLeft * STEP_SECONDS);
+  }
+
+  private uncover(id: number): void {
+    const cover = this.mud.get(id);
+    if (cover) this.scene.remove(cover.model);
+    this.mud.delete(id);
+  }
+
+  /** Lets new mud fly from the mouths of dinos to towers. */
+  private spitMud(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'mudSpat') continue;
+      const from = this.herd.mouthOf(event.enemy.id);
+      const tower = world.towers.find(({ id }) => id === event.tower.id);
+      if (from && tower) this.effects.add(new Spittle(from, tower.tile));
+    }
   }
 
   /** Shows towers attacking, and sends their new shots on their way. */

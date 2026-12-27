@@ -2,7 +2,7 @@ import { isFlooded } from '../sim/flood';
 import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from '../sim/types';
-import type { WorldView } from '../sim/worldView';
+import type { TowerView, WorldView } from '../sim/worldView';
 import { createPicture, type Pictures } from './icons';
 
 interface Fact {
@@ -158,7 +158,12 @@ export class TowerCard {
    */
   show(
     world: WorldView,
-    tower: { readonly def: TowerDef; readonly spent?: number; readonly tile?: Vec2 },
+    tower: {
+      readonly def: TowerDef;
+      readonly spent?: number;
+      readonly tile?: Vec2;
+      readonly mud?: TowerView['mud'];
+    },
     before?: TowerDef | null,
   ): void {
     const { name, description } = tower.def;
@@ -172,19 +177,22 @@ export class TowerCard {
           effect: 'same',
         }));
     const dinos = goodAgainst(world.level, tower.def);
-    const { tile } = tower;
+    const { tile, mud } = tower;
     const wet = tile !== undefined && isFlooded(world, { tile });
-    const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), wet]);
+    const trouble = wet
+      ? 'It stands in the water and does nothing until the river falls.'
+      : mud
+        ? 'It is covered in mud and sees less far until that dries.'
+        : null;
+    const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), trouble]);
     if (content === this.shown) return;
     this.shown = content;
 
     const title = document.createElement('strong');
     title.textContent = name;
     const text = document.createElement('p');
-    text.textContent = wet
-      ? 'It stands in the water and does nothing until the river falls.'
-      : description;
-    text.classList.toggle('wet', wet);
+    text.textContent = trouble ?? description;
+    text.classList.toggle('trouble', trouble !== null);
     const list = document.createElement('ul');
     list.append(
       ...facts.map((fact) => {

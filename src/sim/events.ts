@@ -31,6 +31,8 @@ type Happening =
   | { type: 'dinoCharged'; enemy: EnemySource }
   /** It stands still and makes the dinos near it hurry. */
   | { type: 'dinoHonked'; enemy: EnemySource }
+  /** Mud flies at the tower, which sees less far from now on. */
+  | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

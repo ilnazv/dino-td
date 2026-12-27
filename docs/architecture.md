@@ -103,6 +103,8 @@ tower has one attack with its own numbers.
   `moveEnemies` makes it faster meanwhile and lets nothing slow it. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A dino can have a `honk`. `src/sim/honk.ts` counts down to it, unless the dino is held or stung, and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
+- A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
+  pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -383,7 +385,7 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
   `src/sim/shortcut.ts` where a dino is, never the path alone.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, so in a
-  game ask `inWater` there, not `inRiver`, which knows only the banks. `themes/jungle/flood.ts` draws that water: it is painted once, less
+  game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
 - `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
   themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow

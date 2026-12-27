@@ -132,7 +132,7 @@
   color: #ff9d8c;
 }
 
-/* What a tower in the water says. */
-p.wet {
+/* What a tower in the water or covered in mud says. */
+p.trouble {
   color: #7fd6e2;
 }

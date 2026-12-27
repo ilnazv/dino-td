@@ -40,6 +40,8 @@ type SavedEnemy = Saved<
     readonly plates: number;
     readonly honkIn: number;
     readonly honking: number;
+    readonly spitIn: number;
+    readonly aiming: number;
     readonly layIn: number;
     readonly laying: number;
     readonly laid: number;
@@ -70,6 +72,7 @@ type SavedTower = Saved<
     readonly fullRefund: number;
     readonly cooldown: number;
     readonly thrower: number;
+    readonly mud: { readonly rangePercent: number; readonly stepsLeft: number } | null;
   }
 >;
 
@@ -184,7 +187,11 @@ export function saveWorld(world: World): SavedWorld {
         tower: { id: poison.tower.id, def: poison.tower.def.id },
       },
     })),
-    towers: state.towers.map((tower) => ({ ...tower, def: tower.def.id })),
+    towers: state.towers.map(({ mud, ...tower }) => ({
+      ...tower,
+      mud: mud && { ...mud },
+      def: tower.def.id,
+    })),
     shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id })),
     swarms: state.swarms.map((swarm) => ({
       ...swarm,
@@ -233,7 +240,11 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
         tower: { id: poison.tower.id, def: towerDef(poison.tower.def) },
       },
     })),
-    towers: saved.towers.map((tower) => ({ ...tower, def: towerDef(tower.def) })),
+    towers: saved.towers.map(({ mud, ...tower }) => ({
+      ...tower,
+      mud: mud && { ...mud },
+      def: towerDef(tower.def),
+    })),
     shots: saved.shots.map((shot) => ({ ...shot, def: towerDef(shot.def) })),
     swarms: saved.swarms.map((swarm) => ({
       ...swarm,

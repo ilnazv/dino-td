@@ -143,6 +143,38 @@ export const halszkaraptorCalls = [
   }),
 ];
 
+const rattle = callOf({ volume: 0.23, width: 150, air: 3600, torn: 0.75, strain: 1.9 });
+/** Rattles deep in the throat that end in a hiss. */
+export const dilophosaurusCalls = [
+  // A long rattle that sinks.
+  rattle({
+    pitch: '0:150 0.08:210 0.5:95',
+    loud: '0:0 0.02:1 0.35:0.75 0.58:0',
+    throat: '0:520 0.1:840 0.5:460',
+    mouth: '0:1700 0.1:2200 0.5:1500',
+    rough: 0.95,
+    breath: 0.75,
+  }),
+  // Two barks and a hiss.
+  rattle({
+    pitch: '0:230 0.09:170 0.14:250 0.28:140 0.5:100',
+    loud: '0:0 0.01:1 0.09:0.6 0.12:0 0.15:1 0.28:0.6 0.55:0',
+    throat: '0:760 0.28:600 0.5:480',
+    mouth: '0:2000 0.28:1800 0.5:2500',
+    rough: 0.85,
+    breath: 0.9,
+  }),
+  // Rises and breaks off.
+  rattle({
+    pitch: '0:120 0.22:260 0.32:220',
+    loud: '0:0 0.03:0.8 0.22:1 0.34:0',
+    throat: '0:480 0.22:980 0.32:800',
+    mouth: '0:1500 0.22:2300 0.32:2000',
+    rough: 0.9,
+    breath: 0.6,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

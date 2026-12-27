@@ -1,5 +1,5 @@
 import type { EnemyDef, TowerDef } from './types';
-import type { WorldView } from './worldView';
+import type { TowerView, WorldView } from './worldView';
 
 /**
  * The numbers of towers and dinos in one game. The rules, the renderer and the interface read them only
@@ -16,6 +16,7 @@ export type DinoStats = Pick<
   | 'livesLost'
   | 'charge'
   | 'honk'
+  | 'spit'
   | 'plates'
   | 'dives'
   | 'swims'
@@ -23,9 +24,14 @@ export type DinoStats = Pick<
   | 'lays'
 >;
 
-/** For a tower that is built, or one that is only picked. */
-export function towerStats(_world: WorldView, { def }: { readonly def: TowerDef }): TowerStats {
-  return def;
+/** For a tower that is built, or one that is only picked. Mud on it shortens its range. */
+export function towerStats(
+  _world: WorldView,
+  { def, mud }: { readonly def: TowerDef; readonly mud?: TowerView['mud'] },
+): TowerStats {
+  if (!mud) return def;
+  const { cost, range, attack } = def;
+  return { cost, range: (range * mud.rangePercent) / 100, attack };
 }
 
 /** For a dino that is on the map, or one still to come. `health` is what it starts with. */

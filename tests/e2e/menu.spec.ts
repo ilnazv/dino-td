@@ -110,9 +110,10 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'twin-fords',
     'heron-bend',
     'high-water',
+    'driftwood-island',
   );
   // The map opens on the last world.
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(7);
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(8);
   await expect(place(page, 'Last of the Jungle')).toBeFocused();
 });
 

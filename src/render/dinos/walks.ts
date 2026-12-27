@@ -318,6 +318,16 @@ export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, -0.1],
 }));
 
+/** Leans back with its neck drawn in, to throw its head forward the moment it goes on. */
+export const aiming = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
+  pitch: 0.28,
+  neck: 0.62,
+  head: -0.75,
+  jaw: 0.12,
+  arms: [-0.7, -0.7],
+  tail: () => [0, -0.16],
+}));
+
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
 export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
   y: -0.02 - 0.026 * wave(2 * m),

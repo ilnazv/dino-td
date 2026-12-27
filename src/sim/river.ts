@@ -13,13 +13,15 @@ export function inRiver(map: MapDef, spot: Vec2): boolean {
 export function tilesFromRiver({ river }: Pick<MapDef, 'river'>, { x, y }: Vec2): number {
   if (!river) return Number.POSITIVE_INFINITY;
   let least = Number.POSITIVE_INFINITY;
-  for (const [i, to] of river.line.entries()) {
-    const from = river.line[i - 1];
-    if (!from) continue;
-    const [dx, dy] = [to.x - from.x, to.y - from.y];
-    const along = ((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy);
-    const share = Math.min(1, Math.max(0, along));
-    least = Math.min(least, lengthOf(x - from.x - share * dx, y - from.y - share * dy));
+  for (const line of [river.line, river.arm ?? []]) {
+    for (const [i, to] of line.entries()) {
+      const from = line[i - 1];
+      if (!from) continue;
+      const [dx, dy] = [to.x - from.x, to.y - from.y];
+      const along = ((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy);
+      const share = Math.min(1, Math.max(0, along));
+      least = Math.min(least, lengthOf(x - from.x - share * dx, y - from.y - share * dy));
+    }
   }
   return least - river.width / 2;
 }

@@ -32,7 +32,7 @@ export class Ripples {
   readonly model = new Group();
   private readonly texture: CanvasTexture;
 
-  constructor({ line, width }: RiverDef) {
+  constructor({ line, arm, width }: RiverDef) {
     this.texture = new CanvasTexture(paintRipples());
     this.texture.wrapT = RepeatWrapping;
     const material = new MeshBasicMaterial({
@@ -40,12 +40,15 @@ export class Ripples {
       transparent: true,
       depthWrite: false,
     });
-    const ripples = new Mesh(ribbon(line, width * SHARE), material);
-    ripples.position.y = HEIGHT;
     const color = bakeLight(new Color(FAR_WATER), new Vector3(0, 1, 0));
-    const far = new Mesh(ribbon(line, width), new MeshBasicMaterial({ color }));
-    far.position.y = FAR_HEIGHT;
-    this.model.add(ripples, far);
+    const water = new MeshBasicMaterial({ color });
+    for (const way of arm ? [line, arm] : [line]) {
+      const ripples = new Mesh(ribbon(way, width * SHARE), material);
+      ripples.position.y = HEIGHT;
+      const far = new Mesh(ribbon(way, width), water);
+      far.position.y = FAR_HEIGHT;
+      this.model.add(ripples, far);
+    }
   }
 
   update(seconds: number): void {

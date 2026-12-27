@@ -19,6 +19,8 @@ export interface MapDef {
 export interface RiverDef {
   /** The bends of its middle, which may lie outside the map. */
   readonly line: readonly Vec2[];
+  /** A second way for the water, around the other side of an island. It leaves the line and comes back to it. */
+  readonly arm?: readonly Vec2[];
   /** Tiles from one bank to the other. */
   readonly width: number;
   /** The way of dinos that swim along it. It starts and ends in the middle of the road, and keeps off all tiles for towers. */
@@ -66,6 +68,19 @@ export interface Call {
 export interface Honk extends Call {
   /** From the start of one to the start of the next, while it is on the map and nothing holds or stings it. */
   readonly everySeconds: number;
+}
+
+/** Covers the nearest tower in mud, again and again. */
+export interface Spit {
+  /** From one to the next, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still before the mud flies. */
+  readonly aimsSeconds: number;
+  /** Tiles to the furthest tower that it spits at. */
+  readonly reach: number;
+  /** What is left of the tower's range, in percent, and for how long. */
+  readonly rangePercent: number;
+  readonly seconds: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -116,6 +131,7 @@ export interface EnemyDef {
   readonly livesLost: number;
   readonly charge?: Charge;
   readonly honk?: Honk;
+  readonly spit?: Spit;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

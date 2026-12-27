@@ -58,6 +58,8 @@ function start(map = valley) {
       plates: 0,
       honkIn: 0,
       honking: 0,
+      spitIn: 0,
+      aiming: 0,
       layIn: 0,
       laying: 0,
       laid: 0,

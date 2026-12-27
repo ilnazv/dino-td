@@ -55,6 +55,36 @@ export const honk: Effect = {
   },
 };
 
+/** Clears its throat, spits, and the mud lands with a wet slap. */
+export const spit: Effect = {
+  seconds: 0.75,
+  play: (rng) => {
+    const hawk = voiceOf(rng, {
+      pitch: '0:190 0.05:130 0.12:90',
+      loud: '0:0 0.01:1 0.07:0.9 0.13:0',
+      throat: '0:900 0.12:500',
+      mouth: '0:2600 0.12:1300',
+      rough: 0.9,
+      under: 0.3,
+      drive: 3,
+      breath: 1.4,
+    });
+    const slap = voiceOf(rng, {
+      pitch: '0:110 0.25:55',
+      loud: '0:0 0.006:1 0.06:0.45 0.1:0.65 0.3:0',
+      throat: '0:700 0.08:380 0.3:260',
+      mouth: '0:1500 0.3:600',
+      rough: 1,
+      under: 0.6,
+      drive: 2.4,
+      breath: 1.6,
+    });
+    const LANDS = 0.3;
+    return (t) =>
+      0.12 * (0.8 * hawk(t) + (t < LANDS ? 0 : slap(t - LANDS) + 0.7 * thud(t - LANDS)));
+  },
+};
+
 /** A blow on a dented gong, and a short growl under it. */
 export const plate: Effect = {
   seconds: 1.1,
