@@ -438,7 +438,7 @@ function advance(playing: Game, elapsed: number): void {
     gameSeconds,
     // A tower that is looked at shows on the selected tile as if it were about to be placed there.
     offered
-      ? { hovered: selected, selected: null, picked: offered, upgrade: null }
+      ? { hovered: selected, selected, picked: offered, upgrade: null }
       : { hovered, selected, picked, upgrade: hud.towerPanel.shown },
     events,
   );

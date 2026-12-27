@@ -63,7 +63,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   click builds it.
 - A number key builds on the selected tile. Without one, it picks a tower that the next click builds, and a sign at the mouse
   says so. It is let go once it is built, so each one is picked anew. Where it cannot be built, it stays picked. The
-  tiles are outlined meanwhile.
+  tiles are outlined only then, while the player looks for one.
 - The game runs at normal, double or triple speed, as the player chooses. New games keep the chosen speed.
 - Large objects of the map's theme, such as a pond, boulders or a fallen log, stand on some tiles and block
   building there. Clicking one shows a sign on the map with its name and how long it takes to clear, and a
