@@ -39,6 +39,8 @@ export const colors = {
   hide: 0xc49a6c,
   skin: 0xc98a5a,
   moss: 0x7fa552,
+  leaf: 0x4f8f3e,
+  petal: 0xf59ac0,
   tar: 0x2a2430,
   tarLight: 0x51455f,
   copper: 0xc77b3f,

@@ -52,6 +52,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   // The meadow is in flower.
   'reed-bank': { tuft: 6, pebble: 1.5, daisy: 2.2, bloom: 1.6, clover: 1.6 },
   'first-ford': { tuft: 5, pebble: 2, daisy: 2, bloom: 1.2, clover: 1 },
+  'lily-pools': { tuft: 5.5, pebble: 1.5, daisy: 1.2, bloom: 2.4, clover: 2 },
+  'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 
 /** What grows in drifts: how close together those are, and the share of the ground they take. */
