@@ -1,6 +1,6 @@
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
-import { levelTune, loseTune, mapTune, winTune } from './data/tunes';
+import { introTunes, levelTune, loseTune, mapTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
 import { FilmView } from './render/films/filmView';
@@ -16,6 +16,7 @@ import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
 import { offersWave, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
+import { IntroPlayer } from './sound/introPlayer';
 import { moodOf } from './sound/mood';
 import { Music } from './sound/music';
 import { Output } from './sound/output';
@@ -106,22 +107,28 @@ async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
 
 /** The film that greets new players, while it is open. */
 let intro: { readonly film: FilmView; readonly pace: Pace | null } | null = null;
+/** Made when the intro is first opened, as most players never hear it. */
+let introPlayer: IntroPlayer | null = null;
 
 /** Plays the intro. When it starts by itself, a computer that is too slow for it goes on to the map. */
 async function playIntro(byItself: boolean): Promise<void> {
   if (opening) return;
   opening = true;
+  introPlayer ??= new IntroPlayer(introTunes, output);
+  music.play(null);
   document.documentElement.dataset.theme = jungle.theme;
   await loading.show('Dino TD');
   menu.close();
   const film = new FilmView(introScreen.open(), levels[0]);
   film.move(0);
+  soundControl.placeIn(getElement('intro-actions', HTMLElement));
   intro = { film, pace: byItself ? new Pace() : null };
   opening = false;
   await loading.hide();
 }
 
 function leaveIntro(): void {
+  introPlayer?.stop();
   introScreen.close();
   intro?.film.dispose();
   intro = null;
@@ -320,6 +327,9 @@ function showIntro(
   waited: number,
 ): void {
   film.move(elapsed);
+  // The level's music starts softly after the end, and just goes on once Play is pressed.
+  if (film.over) music.play(levelTune);
+  else if (!opening) introPlayer?.follow(film.time);
   // Not once Play was pressed, as only the picture stays.
   if (!opening && !game) introScreen.update(film.line, film.over);
   pace?.add(waited);

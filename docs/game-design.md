@@ -320,6 +320,8 @@ better.
 
 - Music plays from the first click or key on: a slow, misty tune on the map of levels, and a driving one with a kalimba
   and a log drum in every level. The instruments fit the stone age: kalimba, log drum, bone flute, horn and rattle.
+- The intro starts silently, as browsers ask for, and the first click or key lets it be heard from there on. It has a tune and footsteps
+  for the ride, silence when everything stands still, drums from the run to the first hit, and a melody that rises with the camera.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.

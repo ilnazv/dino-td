@@ -11,7 +11,7 @@ const LINE = { along: 1.75, gap: 0.42 } as const;
 /** How close the other dinos come to the people. */
 const SHY = 0.75;
 /** Seconds until the first throws, between one and the next, and that a spear flies. */
-const THROW = { first: 1.7, wait: 0.12, flight: 1.1 } as const;
+export const THROW = { first: 1.7, wait: 0.12, flight: 1.1 } as const;
 const HIT = { from: 3.35, to: 3.6 } as const;
 /** The one whose spear comes at you. */
 const AIMS_AT_YOU = 2;
