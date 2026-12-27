@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossingLevel, loopLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
+import { crossingLevel, serpentLevel, spiralLevel, valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
 import type { TowerDef } from '../../src/sim/types';
@@ -85,8 +85,8 @@ describe('the dinos a tower is good against', () => {
 
   it('are the same for both upgrades of a branch', () => {
     const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
-    expect(names(loopLevel, huntingPair)).toEqual(expected);
-    expect(names(loopLevel, huntingPair.upgrades[0])).toEqual(expected);
+    expect(names(serpentLevel, huntingPair)).toEqual(expected);
+    expect(names(serpentLevel, huntingPair.upgrades[0])).toEqual(expected);
   });
 
   it('are only those that come in the level', () => {

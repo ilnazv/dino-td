@@ -107,10 +107,10 @@ test('upgrades can be bought with the keys or with Tab and Enter, if there is mo
   await buildAndSelect(page, '2');
   await page.keyboard.press('1');
   await expect(details).toContainText('Big boulder');
-  await expect(money).toHaveText('200');
+  await expect(money).toHaveText('197');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('110');
-  await page.getByRole('button', { name: 'Sell for 91' }).click();
+  await expect(money).toHaveText('117');
+  await page.getByRole('button', { name: 'Sell for 84' }).click();
   await expect(money).toHaveText('201');
 
   await buildAndSelect(page, '2');
