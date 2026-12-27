@@ -227,7 +227,7 @@ make it charge.
 Stone rain does not aim at the first dino, as all other towers do, but where it hits the most. Otherwise a single
 triceratops in front would draw all its stones, which do next to nothing to armor, while the swarm behind it gets past.
 
-Nobody can run through deep tar, except a dino that charges: raptors, compys and dinos that hurry are all held to its top speed. Those that
+Raptors and compys cannot run through deep tar, and are held to its top speed. Only dinos that charge or hurry are not slowed by any tar. Those that
 are slower anyway, such as triceratops, only feel the 40% of every tar tower. Tar that sticks to dinos goes on slowing
 them for a second after they have left. The Tar idol stamps every 4 seconds
 while a dino is near, and holds all in range for 0.7 seconds. A dino that was held cannot be held again for 4 seconds,
