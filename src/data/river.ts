@@ -594,70 +594,72 @@ const twinFordsLevel: LevelDef = {
   waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
 };
 
-/** Flocks that swim past whatever stands at the first bends, alone first and then among the others. Not balanced yet. */
+/** Flocks that swim past whatever stands at the first bends, alone first and then among the others. */
 const heronBendLevel: LevelDef = {
   ...lilyPoolsLevel,
   id: 'heron-bend',
   name: 'Heron Bend',
   map: heronBend,
   startingMoney: 290,
-  waveRewards: [55, 60, 65, 70, 80, 80, 80, 80, 80],
+  waveRewards: [45, 50, 55, 60, 70, 70, 70, 70, 70],
   waves: [
     [trumpeters(3, 0, 2)],
     [swimmers(6, 0, 0.6)],
     [shields(1), swimmers(6, 3, 0.6)],
     [tanks(1), swimmers(6, 4, 0.6)],
-    [mixed(3, 8), swimmers(8, 2, 0.5), swimmers(8, 16, 0.5)].flat(),
-    [mixed(4, 7), divers(3, 1, 7), swimmers(12, 10, 0.4)].flat(),
-    [mixed(5, 6.5), divers(4, 1, 6), swimmers(12, 4, 0.4), swimmers(12, 20, 0.4)].flat(),
-    [mixed(6, 6), divers(5, 1, 6), swimmers(14, 6, 0.4), swimmers(14, 24, 0.4)].flat(),
-    [mixed(9, 5), divers(8, 1, 5), swimmers(16, 5, 0.35), swimmers(18, 28, 0.35)].flat(),
-    [mixed(14, 4), divers(12, 1, 4), swimmers(20, 8, 0.35), swimmers(20, 34, 0.35)].flat(),
+    [mixed(5, 8), swimmers(4, 2, 0.5), swimmers(4, 16, 0.5)].flat(),
+    [mixed(8, 7), divers(3, 1, 7), swimmers(7, 10, 0.4)].flat(),
+    [mixed(12, 6.5), divers(5, 1, 6), swimmers(8, 4, 0.4), swimmers(8, 20, 0.4)].flat(),
+    [mixed(13, 6), divers(6, 1, 6), swimmers(8, 6, 0.4), swimmers(8, 24, 0.4)].flat(),
+    [mixed(13, 5), divers(6, 1, 5), swimmers(6, 5, 0.35), swimmers(7, 28, 0.35)].flat(),
+    [mixed(18, 4), divers(8, 1, 4), swimmers(7, 8, 0.35), swimmers(7, 34, 0.35)].flat(),
   ],
 };
 
-/** The river rises in some waves, and falls again. Not balanced yet. */
+/** The river rises in some waves, and falls again. */
 const highWaterLevel: LevelDef = {
   ...heronBendLevel,
   id: 'high-water',
   name: 'High Water',
   map: highWater,
   tides: [0, 0, 0.5, 0, 1, 0.5, 1, 0, 1, 1],
+  waveRewards: [45, 50, 55, 60, 70, 70, 70, 70, 70],
   waves: [
     [trumpeters(3, 0, 2)],
     [divers(2, 0, 4)],
     [shields(1), swimmers(8, 3, 0.5)],
     [tanks(1), divers(2, 2, 3)],
-    [mixed(3, 8), swimmers(12, 4, 0.5)].flat(),
-    [mixed(4, 7), divers(4, 1, 6)].flat(),
-    [mixed(6, 6), divers(6, 1, 5), swimmers(20, 10, 0.4)].flat(),
-    [mixed(9, 5), divers(11, 1, 4)].flat(),
-    [mixed(14, 4.2), divers(15, 1, 3.8), swimmers(26, 10, 0.35)].flat(),
+    [mixed(4, 8), swimmers(14, 4, 0.5)].flat(),
+    [mixed(5, 7), divers(5, 1, 6)].flat(),
+    [mixed(8, 6), divers(8, 1, 5), swimmers(28, 10, 0.4)].flat(),
+    [mixed(12, 5), divers(14, 1, 4)].flat(),
+    [mixed(15, 4.2), divers(17, 1, 3.8), swimmers(29, 10, 0.35)].flat(),
     [mixed(23, 3.3), divers(22, 1, 3.3), swimmers(30, 15, 0.35)].flat(),
   ],
 };
 
-/** Best held on the island, where mud can reach every tower by the road. Not balanced yet. */
+/** Best held on the island, where mud can reach every tower by the road. */
 const driftwoodIslandLevel: LevelDef = {
   ...heronBendLevel,
   id: 'driftwood-island',
   name: 'Driftwood Island',
   map: driftwoodIsland,
+  waveRewards: [48, 53, 58, 63, 73, 73, 73, 73, 73],
   waves: [
     [trumpeters(3, 0, 2)],
     [spitters(2, 0, 3)],
     [shields(1), spitters(3, 3, 2)],
     [tanks(1), divers(2, 2, 3), spitters(2, 4, 3)],
-    [mixed(3, 7), spitters(5, 1, 4)].flat(),
-    [mixed(4, 6.5), spitters(6, 1, 4), swimmers(16, 6, 0.45)].flat(),
-    [mixed(6, 5.2), divers(8, 2, 4.4), spitters(9, 1, 3.8)].flat(),
-    [mixed(9, 4.8), divers(9, 2, 4.4), spitters(12, 1, 3.5)].flat(),
-    [mixed(12, 4.4), divers(10, 2, 5), spitters(16, 1, 3.2), swimmers(24, 10, 0.35)].flat(),
-    [mixed(19, 3.6), divers(15, 2, 4.4), spitters(24, 1, 2.8), swimmers(30, 15, 0.35)].flat(),
+    [mixed(7, 7), spitters(4, 1, 4)].flat(),
+    [mixed(8, 6.5), spitters(4, 1, 4), swimmers(10, 6, 0.45)].flat(),
+    [mixed(13, 5.2), divers(10, 2, 4.4), spitters(6, 1, 3.8)].flat(),
+    [mixed(18, 4.8), divers(10, 2, 4.4), spitters(7, 1, 3.5)].flat(),
+    [mixed(18, 4.4), divers(8, 2, 5), spitters(6, 1, 3.2), swimmers(10, 10, 0.35)].flat(),
+    [mixed(24, 3.6), divers(11, 2, 4.4), spitters(8, 1, 2.8), swimmers(11, 15, 0.35)].flat(),
   ],
 };
 
-/** Everything the river has taught so far, all at once. Not balanced yet. */
+/** Everything the river has taught so far, all at once. */
 const theRapidsLevel: LevelDef = {
   ...heronBendLevel,
   id: 'the-rapids',
@@ -665,41 +667,43 @@ const theRapidsLevel: LevelDef = {
   map: theRapids,
   startingMoney: 320,
   tides: [0, 0, 0, 0, 0, 1, 0, 1, 0, 1],
+  waveRewards: [42, 47, 52, 57, 67, 67, 67, 67, 67],
   waves: [
     [trumpeters(3, 0, 2)],
     [swimmers(8, 0, 0.6)],
     [shields(1), spitters(3, 2, 2)],
     [tanks(1), divers(2, 2, 3), swimmers(8, 6, 0.5)],
-    [mixed(3, 7.5), spitters(3, 1, 6), swimmers(10, 8, 0.45)].flat(),
-    [mixed(4, 6.6), divers(3, 2, 6), spitters(4, 1, 6)].flat(),
-    [mixed(6, 5.8), divers(5, 2, 5.5), spitters(6, 1, 5), swimmers(16, 10, 0.4)].flat(),
-    [mixed(8, 5.2), divers(8, 2, 5), spitters(9, 1, 4.4), swimmers(28, 10, 0.3)].flat(),
-    [mixed(14, 4.2), divers(13, 2, 4.4), spitters(16, 1, 3.4), swimmers(28, 12, 0.35)].flat(),
+    [mixed(4, 7.5), spitters(4, 1, 6), swimmers(12, 8, 0.45)].flat(),
+    [mixed(5, 6.6), divers(4, 2, 6), spitters(5, 1, 6)].flat(),
+    [mixed(8, 5.8), divers(7, 2, 5.5), spitters(8, 1, 5), swimmers(21, 10, 0.4)].flat(),
+    [mixed(11, 5.2), divers(11, 2, 5), spitters(13, 1, 4.4), swimmers(39, 10, 0.3)].flat(),
+    [mixed(13, 4.2), divers(12, 2, 4.4), spitters(14, 1, 3.4), swimmers(25, 12, 0.35)].flat(),
     [
-      mixed(19, 4),
-      divers(16, 2, 4.6),
-      spitters(20, 1, 3.6),
-      swimmers(16, 12, 0.35),
-      swimmers(20, 60, 0.4),
+      mixed(15, 4),
+      divers(13, 2, 4.6),
+      spitters(16, 1, 3.6),
+      swimmers(13, 12, 0.35),
+      swimmers(16, 60, 0.4),
     ].flat(),
   ],
 };
 
-/** Where the boss of the river lives. Towers near the water are the first he stops. Not balanced yet. */
+/** Where the boss of the river lives. Towers near the water are the first he stops. */
 const sailjawsDeepLevel: LevelDef = {
   ...heronBendLevel,
   id: 'sailjaws-deep',
   name: "Sailjaw's Deep",
   map: sailjawsDeep,
+  waveRewards: [35, 40, 45, 50, 60, 60, 60, 60, 60],
   waves: [
     [trumpeters(3, 0, 2)],
     [divers(3, 0, 3)],
     [shields(2), spitters(3, 2, 2)],
     [tanks(2), divers(2, 2, 3), swimmers(10, 6, 0.5)],
-    [mixed(4, 6.5), spitters(5, 1, 4.6), swimmers(14, 8, 0.45)].flat(),
-    [mixed(5, 6), divers(5, 2, 5), spitters(6, 1, 4.6)].flat(),
-    [mixed(7, 5.4), divers(7, 2, 4.8), spitters(8, 1, 4.4), swimmers(16, 10, 0.4)].flat(),
-    [mixed(9, 5), divers(9, 2, 4.6), spitters(11, 1, 3.8)].flat(),
+    [mixed(5, 6.5), spitters(6, 1, 4.6), swimmers(17, 8, 0.45)].flat(),
+    [mixed(7, 6), divers(7, 2, 5), spitters(8, 1, 4.6)].flat(),
+    [mixed(10, 5.4), divers(10, 2, 4.8), spitters(11, 1, 4.4), swimmers(22, 10, 0.4)].flat(),
+    [mixed(12, 5), divers(12, 2, 4.6), spitters(14, 1, 3.8)].flat(),
     [
       mixed(14, 4),
       divers(14, 2, 3.9),
