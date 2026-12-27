@@ -73,6 +73,27 @@ describe('progress', () => {
     expect(progress.isFinished(first)).toBe(true);
   });
 
+  it('greets with the intro once, on the first visit', () => {
+    const store = memoryStore();
+    expect(new Progress(() => store).takeIntro()).toBe(true);
+    expect(new Progress(() => store).takeIntro()).toBe(false);
+  });
+
+  it('never greets a player who has won a level', () => {
+    const progress = new Progress(memoryStore);
+    progress.finish(first);
+    expect(progress.takeIntro()).toBe(false);
+  });
+
+  it('does not greet when nothing can be stored, as that would happen on every visit', () => {
+    const denied = () => {
+      throw new Error('denied');
+    };
+    expect(new Progress(denied).takeIntro()).toBe(false);
+    const forgetful = { getItem: () => null, setItem: () => {} };
+    expect(new Progress(() => forgetful).takeIntro()).toBe(false);
+  });
+
   it.each(['not json', '{}', 'null', '[1, null]'])('starts afresh when %s was stored', (value) => {
     const progress = new Progress(() => ({ getItem: () => value, setItem: () => {} }));
     expect(progress.next(levels)).toBe(first);

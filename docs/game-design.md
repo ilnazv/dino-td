@@ -309,6 +309,9 @@ better.
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
   that every level is won.
 - The browser remembers which levels are won. A game that is being played is not saved.
+- A new visitor sees the intro before the map: a film of 24 seconds, live from the game. Skip or Escape ends it, Play at its end starts
+  the first level, and a button on the map plays it again. It does not start by itself with less motion chosen, without a graphics card or once
+  a level is won, and it ends by itself where it runs too slowly.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.

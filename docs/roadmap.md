@@ -153,6 +153,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The ride home has grass next to the road, morning light and dust that drifts past
 - The intro goes on: everything stops, eyes blink violet, the triceratops throws you off, and you run from the herd
 - The intro ends: people stand up to the raptors, the camera flies up to the game's view of Valley, and lines tell the story
+- The intro greets new visitors once, with Skip, and Play at the end. A button on the map of levels plays it again
 
 ## Next: three new dinos
 
@@ -231,15 +232,7 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 ## Next: the jungle's intro
 
 A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
-is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above. Until I5 only the Playground shows it.
-
-### I5. It greets new visitors
-
-- [ ] On a first visit the intro plays before the map. It never plays by itself again, and not for players who have won a level.
-- [ ] A Skip button and Escape end it at any time. At the end, Play starts Valley, and another button opens the map.
-- [ ] A button on the map of levels plays it again.
-- [ ] With less motion chosen, or without a graphics card, the page opens on the map. On a computer that is too slow, the film ends by itself.
-- [ ] The first picture is there within 2 seconds after the page has loaded, on the computer it was measured on.
+is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above.
 
 ### I6. Sound for the intro
 

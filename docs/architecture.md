@@ -401,8 +401,7 @@ game leaves it out. It takes only the interface from `src/render/`.
 
 ## Films
 
-`src/render/films/` draws the intro of the jungle live, with the camera near the ground. So far only the Playground plays
-it. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
+`src/render/films/` draws the intro of the jungle live, with the camera near the ground. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
 
 - `FilmSet` is a level's jungle with a sky, haze and hills. The game leaves out the sides of the village that its camera
   never sees, so the set asks for a `whole` one. Trees need nothing, as they look right from below too. The set also adds what only
@@ -417,6 +416,8 @@ it. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
   level starts, so the game's height of the view, `viewHeight`, is shared.
 - The lines are in `lines.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
+- `main.ts` plays it before the map on a first visit, which `Progress.takeIntro` remembers, and `src/ui/introScreen.ts` holds its buttons.
+  `Pace` ends it on a computer that is too slow. After Play, the last picture stays on top until the level behind it is drawn.
 - `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.
 

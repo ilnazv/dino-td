@@ -3,9 +3,12 @@ import { jungle } from './data/regions';
 import { levelTune, loseTune, mapTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
+import { FilmView } from './render/films/filmView';
+import { Pace } from './render/films/pace';
 import { Album } from './render/pictures';
 import { RegionView } from './render/regionView';
 import type { Renderer } from './render/renderer';
+import { hasGraphicsCard } from './render/stage';
 import { GameView } from './render/view';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
@@ -20,7 +23,8 @@ import { loopsOf } from './sound/spraying';
 import { Volume } from './sound/volume';
 import { getElement } from './ui/dom';
 import { Hud } from './ui/hud';
-import { Loading } from './ui/loading';
+import { IntroScreen } from './ui/introScreen';
+import { type Cover, Loading, nextFrame } from './ui/loading';
 import { Menu } from './ui/menu';
 import { SoundControl } from './ui/soundControl';
 
@@ -83,12 +87,12 @@ function letGo(): void {
 const withPlayersLocks = (level: LevelDef) =>
   withLocks(levels, level, (one) => progress.isUnlocked(levels, one));
 
-/** Leaves the map of levels for a new game. Building the level takes a moment, which a cover hides. */
-async function play(level: LevelDef): Promise<void> {
+/** Leaves the map of levels or the intro for a new game. Building the level takes a moment, which a cover hides. */
+async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
   if (opening) return;
   opening = true;
   music.play(levelTune);
-  await loading.show(level.name);
+  await cover.show(level.name);
   menu.close();
   const session = new GameSession(withPlayersLocks(level), Date.now());
   game = { level, session, view: new View(host, level) };
@@ -97,11 +101,56 @@ async function play(level: LevelDef): Promise<void> {
   hud.visible = true;
   soundControl.placeIn(getElement('game-actions', HTMLElement));
   opening = false;
+  await cover.hide();
+}
+
+/** The film that greets new players, while it is open. */
+let intro: { readonly film: FilmView; readonly pace: Pace | null } | null = null;
+
+/** Plays the intro. When it starts by itself, a computer that is too slow for it goes on to the map. */
+async function playIntro(byItself: boolean): Promise<void> {
+  if (opening) return;
+  opening = true;
+  document.documentElement.dataset.theme = jungle.theme;
+  await loading.show('Dino TD');
+  menu.close();
+  const film = new FilmView(introScreen.open(), levels[0]);
+  film.move(0);
+  intro = { film, pace: byItself ? new Pace() : null };
+  opening = false;
   await loading.hide();
 }
 
+function leaveIntro(): void {
+  introScreen.close();
+  intro?.film.dispose();
+  intro = null;
+}
+
+/** The film ends on the picture with which its level starts, so that picture is the cover. */
+const lastPicture: Cover = {
+  show: async () => {
+    introScreen.clear();
+    await nextFrame();
+    await nextFrame();
+  },
+  hide: async () => {
+    await nextFrame();
+    await nextFrame();
+    leaveIntro();
+  },
+};
+
+const introScreen = new IntroScreen({
+  onMap: () => openMenu(),
+  onPlay: () => play(levels[0], lastPicture),
+});
+
+let prepared = false;
 /** Takes the pictures for all levels while the player looks at the map. */
 async function preparePictures(): Promise<void> {
+  if (prepared) return;
+  prepared = true;
   for (const level of levels) await album.prepare(new GameSession(level, 0).world);
 }
 
@@ -130,6 +179,7 @@ function leaveGame(): void {
 }
 
 function openMenu(): void {
+  leaveIntro();
   leaveGame();
   hud.visible = false;
   music.play(mapTune);
@@ -137,6 +187,7 @@ function openMenu(): void {
   document.documentElement.dataset.theme = jungle.theme;
   const states = jungle.places.map(({ level }) => progress.stateOf(levels, level));
   const news = seen && newsSince(seen, states);
+  preparePictures();
   seen = states;
   if (!news) {
     menu.open(states);
@@ -199,7 +250,7 @@ const hud = new Hud({
   onRestart: restart,
   onMap: openMenu,
 });
-const menu = new Menu(jungle, play);
+const menu = new Menu(jungle, play, () => playIntro(false));
 const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
   menu.arrange(places, tile),
 );
@@ -232,8 +283,10 @@ const controls = new Controls(host, {
   onTogglePause,
 });
 
-openMenu();
-preparePictures();
+/** Players who asked for less motion, and computers that would draw it too slowly, find it on the map. */
+const canGreet = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && hasGraphicsCard();
+if (canGreet() && progress.takeIntro()) playIntro(true);
+else openMenu();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.
 getElement('menu', HTMLElement).addEventListener('pointerdown', () => regionView.skip(), true);
@@ -251,12 +304,26 @@ window.addEventListener(
 let lastTime = performance.now();
 
 function frame(time: number): void {
-  const elapsed = Math.min(Math.max(0, time - lastTime) / 1000, MAX_FRAME_SECONDS);
+  const waited = Math.max(0, time - lastTime) / 1000;
+  const elapsed = Math.min(waited, MAX_FRAME_SECONDS);
   lastTime = time;
 
   requestAnimationFrame(frame);
+  if (intro) showIntro(intro, elapsed, waited);
   if (game) advance(game, elapsed);
-  else regionView.move(elapsed);
+  else if (!intro) regionView.move(elapsed);
+}
+
+function showIntro(
+  { film, pace }: NonNullable<typeof intro>,
+  elapsed: number,
+  waited: number,
+): void {
+  film.move(elapsed);
+  // Not once Play was pressed, as only the picture stays.
+  if (!opening && !game) introScreen.update(film.line, film.over);
+  pace?.add(waited);
+  if (pace?.tooSlow && !film.over) openMenu();
 }
 
 function advance(playing: Game, elapsed: number): void {

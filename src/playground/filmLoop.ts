@@ -21,7 +21,7 @@ export class FilmLoop {
   play(from: number): void {
     this.stop();
     this.canvas.hidden = false;
-    this.view ??= new FilmView(this.canvas, valleyLevel);
+    this.view ??= new FilmView(this.canvas, valleyLevel, true);
     const { view } = this;
     view.startAt(from);
     let last = performance.now();

@@ -1,6 +1,7 @@
 import type { LevelDef, PlaceState } from './sim/types';
 
 const KEY = 'dino-td.finished-levels';
+const INTRO_KEY = 'dino-td.intro-played';
 
 /** The part of the browser's storage that is used, so that tests need no browser. */
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -25,6 +26,22 @@ export class Progress {
       this.openStore().setItem(KEY, JSON.stringify([...this.ids]));
     } catch {
       // Still remembered until the page closes.
+    }
+  }
+
+  /**
+   * Whether to greet the player with the intro. That happens only once, and never to someone who has won a level.
+   * Where nothing can be stored it does not happen at all, as it would come back on every visit.
+   */
+  takeIntro(): boolean {
+    if (this.ids.size > 0) return false;
+    try {
+      const store = this.openStore();
+      if (store.getItem(INTRO_KEY) !== null) return false;
+      store.setItem(INTRO_KEY, 'yes');
+      return store.getItem(INTRO_KEY) !== null;
+    } catch {
+      return false;
     }
   }
 
