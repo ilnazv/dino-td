@@ -1,5 +1,5 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
-import { isOnMap } from '../sim/combat';
+import { isDiving, isOnMap } from '../sim/combat';
 import { pointAt, tileKey } from '../sim/path';
 import { dinoStats, towerStats } from '../sim/stats';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
@@ -183,8 +183,8 @@ export class FlatView implements Renderer {
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
 
-    // Faded until it is on the map, where towers can reach it.
-    context.globalAlpha = isOnMap(enemy) ? 1 : 0.4;
+    // Faded where no tower can reach it: before the map and under water.
+    context.globalAlpha = isOnMap(enemy) && !isDiving(world, enemy) ? 1 : 0.4;
     this.drawCircle({ x, y }, radius, colorOf(def.id));
     // Tar leaves a thick black rim.
     const slowed = enemy.slowPercent > 0;

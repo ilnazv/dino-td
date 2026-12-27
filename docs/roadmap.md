@@ -180,6 +180,7 @@ and other numbers are in [game-design.md](game-design.md).
 - A map of its own for the Great River, with three fords and room for ten levels. Once every level of the jungle is won, the
   road leads on to it and back
 - The first three levels of the Great River: Last of the Jungle, Reed Bank and The First Ford
+- The Baryonyx, which dives at every ford, where nothing reaches it
 
 ## Next: three new dinos
 
@@ -243,12 +244,20 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R6, up to its
-first three levels, are done. The later steps get their criteria once people have played the first three levels.
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R7, up to its
+first three levels and the Baryonyx, are done. A later step gets its criteria when its turn comes. No person has played the first three levels yet.
+
+### R8. Lily Pools and Twin Fords
+
+- [ ] Winning The First Ford opens Lily Pools, and winning that opens Twin Fords. Each has a place and a landmark of its own on the map.
+- [ ] Lily Pools has one ford with a long dry road before it. Baryonyx come in some of its waves, a few at first.
+- [ ] Twin Fords has two fords with a long dry road between them. A test proves that spear throwers between them harm a Baryonyx more than the
+      same ones right at a ford.
+- [ ] `npm run balance` shows each simulated player within the targets for both levels, and none of the first three levels changes.
 
 ### Later steps
 
-R7 Baryonyx, R8 Lily Pools and Twin Fords, R9 Paddlefoots and Heron Bend, R10 the rising river and High Water, R11 Mudcrests and Driftwood
+R9 Paddlefoots and Heron Bend, R10 the rising river and High Water, R11 Mudcrests and Driftwood
 Island, R12 The Rapids, R13 and R14 Old Sailjaw and his level, R15 the intro of the river.
 
 ## Next: first playable version

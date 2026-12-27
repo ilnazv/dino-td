@@ -114,6 +114,8 @@ export interface EnemyDef {
   readonly honk?: Honk;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
+  /** Goes under water at every ford, where nothing reaches it. */
+  readonly dives?: boolean;
   readonly boss?: Boss;
   readonly lays?: Laying;
 }
