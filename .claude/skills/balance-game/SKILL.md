@@ -74,7 +74,7 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
    4. How long a wave goes on.
 
    `npm run balance -- suggest level=spiral` searches by itself, and keeps to the limit.
-5. Run `npx vitest run balance oneJob players`, then everything in "Done means" in `CLAUDE.md`.
+5. Run `npm test -- balance oneJob players`, then everything in "Done means" in `CLAUDE.md`.
 6. Update the tables in `docs/game-design.md`, and the decisions above if there is a new one.
 7. Tell the user what changed for a player, and ask them to play it.
 
