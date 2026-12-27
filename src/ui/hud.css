@@ -462,7 +462,7 @@ button:enabled:active {
   outline: 3px solid #fff;
 }
 
-#pause-menu {
+dialog.panel {
   /* The browser places it in the middle of the page. */
   margin: auto;
   padding: 24px 40px;
@@ -471,21 +471,22 @@ button:enabled:active {
   color: inherit;
 }
 
-#pause-menu > div:not([hidden]) {
+dialog.panel > div:not([hidden]) {
   display: grid;
   gap: 14px;
   min-width: 180px;
 }
 
-#pause-question p {
+dialog.panel p {
+  max-width: 340px;
   margin: 0;
 }
 
-#pause-menu::backdrop {
+dialog.panel::backdrop {
   background: rgb(10 16 12 / 55%);
 }
 
-#pause-menu h2 {
+dialog.panel h2 {
   margin: 0 0 14px;
   color: var(--title);
   font-size: 24px;
