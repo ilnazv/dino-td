@@ -12,6 +12,7 @@ import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater } from './flood';
 import { honkEnemies } from './honk';
+import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
@@ -68,6 +69,10 @@ export interface Enemy {
   honkIn: number;
   /** Steps that it still stands and honks. */
   honking: number;
+  /** Steps until it may spit again, if it is one that does. */
+  spitIn: number;
+  /** Steps that it still stands and aims before it spits. */
+  aiming: number;
   /** Steps until it may lay eggs, if it is one that does. */
   layIn: number;
   /** Steps that it still stands and lays. */
@@ -135,6 +140,8 @@ export interface Tower {
   cooldown: number;
   /** Which of its throwers is next, counted from 0. */
   thrower: number;
+  /** What shortens its range for a while. */
+  mud: { readonly rangePercent: number; stepsLeft: number } | null;
 }
 
 /** A shot in flight, which does its damage when it lands. */
@@ -447,6 +454,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   world.waveStep++;
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
   honkEnemies(world, events);
+  spitMud(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
@@ -521,7 +529,7 @@ function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
-  world.towers.push({ id, def, tile, spent: cost, fullRefund, cooldown: 0, thrower: 0 });
+  world.towers.push({ id, def, tile, spent: cost, fullRefund, cooldown: 0, thrower: 0, mud: null });
   events.push({ type: 'towerBuilt', tower: { id, def } });
 }
 
@@ -607,6 +615,8 @@ function spawnDueEnemies(world: World): void {
       plates,
       honkIn: honk ? toSteps(honk.everySeconds) : 0,
       honking: 0,
+      spitIn: 0,
+      aiming: 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
       laid: 0,
@@ -619,8 +629,9 @@ function spawnDueEnemies(world: World): void {
 }
 
 function moveEnemies(world: World, events: GameEvent[]): void {
-  const slowing = dryTowers(world).flatMap(({ def, tile }): Slowing[] => {
-    const { attack, range } = towerStats(world, { def });
+  const slowing = dryTowers(world).flatMap((tower): Slowing[] => {
+    const { tile } = tower;
+    const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
   });
   for (const enemy of world.enemies) {
@@ -634,7 +645,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0;
+    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

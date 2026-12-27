@@ -1,4 +1,4 @@
-import { Group, MathUtils, type Quaternion } from 'three';
+import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
 import { dinoStats } from '../sim/stats';
@@ -184,6 +184,14 @@ export class Herd {
     return at ? { x: at.x, y: at.z } : null;
   }
 
+  /** Where the mouth of a dino is as it is drawn now, or null once it is gone. */
+  mouthOf(id: number): Vector3 | null {
+    const body = this.dinos.get(id)?.body;
+    if (!body) return null;
+    const { healthBar } = body.look;
+    return body.model.localToWorld(new Vector3(0.5, healthBar.above * 0.72, 0));
+  }
+
   /** Tiles between the end of the path and the dino closest to it, or Infinity if there is none. */
   nearestToEnd(): number {
     const furthest = Math.max(...[...this.dinos.values()].map(({ distance }) => distance));
@@ -244,10 +252,10 @@ export class Herd {
     body.charge(dino.charge);
   }
 
-  /** Lets it raise its head to honk, with rings of sound, and lower it again. */
+  /** Lets it raise its head to honk, with rings of sound, or to spit, and lower it again. */
   private honk(world: WorldView, dino: Dino, seconds: number): void {
     const { enemy, body } = dino;
-    const until = enemy.honking > 0 ? 1 : 0;
+    const until = enemy.honking > 0 || enemy.aiming > 0 ? 1 : 0;
     if (dino.honk === until || seconds === 0) return;
     const { honk, lays } = dinoStats(world, enemy);
     const call = honk ?? lays?.scream;

@@ -213,6 +213,15 @@ const landmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(heron),
   },
+  'driftwood-island': {
+    things: [],
+    plants: [
+      ['palm', 0.25, -0.2, 1.7, 0.2],
+      ['palm', -0.25, -0.3, 1.25, 0.8],
+      ['flowers', -0.55, 0.15, 0.35, 0.4],
+    ],
+    extra: once(driftwood),
+  },
   'high-water': {
     things: [],
     plants: [
@@ -448,6 +457,20 @@ function heron(): Kit {
     .ball([0.39, 1.385, 0.065], 0.016, colors.dark)
     .ball([0.39, 1.385, -0.065], 0.016, colors.dark);
   return kit.join(bird, placed(-0.05, 0, 1, TO_FRONT));
+}
+
+/** An island with pale wood washed up on its beach. */
+function driftwood(): Kit {
+  const kit = new Kit()
+    .ball([0, 0, 0], 1.18, colors.teal, [1.15, 0.05, 0.9])
+    .ball([0, 0.02, 0], 0.86, colors.cream, [1.15, 0.07, 0.86])
+    .ball([-0.05, 0.05, -0.08], 0.66, colors.leaf, [1.15, 0.1, 0.8]);
+  const wood = colors.paleWood;
+  kit.log([0.15, 0.13, 0.62], [0.95, 0.2, 0.3], 0.075, wood);
+  kit.log([0.6, 0.17, 0.42], [0.72, 0.48, 0.55], 0.035, wood);
+  kit.log([-0.85, 0.12, 0.35], [-0.2, 0.15, 0.66], 0.06, wood);
+  kit.log([-0.6, 0.14, 0.45], [-0.72, 0.38, 0.5], 0.03, wood);
+  return kit;
 }
 
 /** A hut on stilts in the flood, with marks for how high the water came on a pole next to it. */

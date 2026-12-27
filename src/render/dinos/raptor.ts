@@ -4,7 +4,7 @@ import { v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
 import { huntingSprint, leapingGallop, swagger } from './walks';
 
-const shape: Shape = {
+export const raptorShape: Shape = {
   headScale: 1.2,
   body: [
     [-0.3, 0.59, 0.09, 0.085],
@@ -53,7 +53,7 @@ const shape: Shape = {
 /** Tiger: orange with dark stripes and red spikes. */
 const tiger = () =>
   theropod(
-    shape,
+    raptorShape,
     {
       back: 0xc9481f,
       side: 0xee7b30,
@@ -105,7 +105,7 @@ const tiger = () =>
 /** Plumed hunter: teal feathers with a red crest, wings and a fan on its tail. */
 const plumedHunter = () =>
   theropod(
-    { ...shape, teeth: 5 },
+    { ...raptorShape, teeth: 5 },
     {
       back: 0x1d6f8f,
       side: 0x2f9fb8,
@@ -211,8 +211,8 @@ const plumedHunter = () =>
 const nightStreak = () =>
   theropod(
     {
-      ...shape,
-      skull: shape.skull.map(
+      ...raptorShape,
+      skull: raptorShape.skull.map(
         ([x, y, h, w], i) => [x + (i > 2 ? 0.03 : 0), y, h * 0.94, w * 0.95] as const,
       ),
     },
@@ -287,7 +287,7 @@ const nightStreak = () =>
 /** Frilled: purple, with a collar of skin in yellow, orange and red. */
 const frilled = () =>
   theropod(
-    shape,
+    raptorShape,
     {
       back: 0x5d2f7d,
       side: 0x8a4aa8,

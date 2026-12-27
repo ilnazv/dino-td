@@ -98,6 +98,19 @@ export const halszkaraptor = {
   swims: true,
 } satisfies EnemyDef;
 
+/** Blinds towers, so that others get past them. */
+export const dilophosaurus = {
+  id: 'dilophosaurus',
+  name: 'Dilophosaurus',
+  description: 'Spits mud at the nearest tower, which then sees half as far for a while',
+  speed: 1.3,
+  health: 150,
+  armor: 1,
+  reward: 1,
+  livesLost: 1,
+  spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -146,5 +159,6 @@ export const enemies: readonly EnemyDef[] = [
   stegosaurus,
   baryonyx,
   halszkaraptor,
+  dilophosaurus,
   broodMother,
 ];

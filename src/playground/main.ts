@@ -12,7 +12,7 @@ import { createDefeatLoop } from './defeatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
-import { createHonkLoop } from './honkLoop';
+import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
@@ -43,7 +43,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, lays, plates, dives, swims } = def;
+  const { charge, honk, spit, lays, plates, dives, swims } = def;
   return {
     name,
     height: healthBar.above,
@@ -52,6 +52,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
+      ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]

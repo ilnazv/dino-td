@@ -10,6 +10,7 @@ import type {
 } from '../sim/types';
 import {
   baryonyx,
+  dilophosaurus,
   halszkaraptor,
   pachycephalosaurus,
   parasaurolophus,
@@ -329,17 +330,68 @@ const highWater: MapDef = {
   ],
 };
 
+/** The river splits, and the road winds over the island between its arms. */
+const driftwoodIsland: MapDef = {
+  id: 'driftwood-island',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 3 },
+    { x: 6, y: 3 },
+    { x: 6, y: 8 },
+    { x: 11, y: 8 },
+    { x: 11, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: 13, y: -40 },
+      { x: 9.6, y: -12 },
+      { x: 8.5, y: -5 },
+      { x: 5.2, y: -2 },
+      { x: 3.4, y: 1 },
+      { x: 3, y: 4 },
+      { x: 3.2, y: 8 },
+      { x: 5, y: 12 },
+      { x: 8.5, y: 15 },
+      { x: 9.5, y: 22 },
+      { x: 7, y: 44 },
+    ],
+    arm: [
+      { x: 8.5, y: -5 },
+      { x: 11.8, y: -2.4 },
+      { x: 13.6, y: 0.6 },
+      { x: 14, y: 4 },
+      { x: 13.8, y: 8 },
+      { x: 12, y: 12 },
+      { x: 8.5, y: 15 },
+    ],
+    width: 1.7,
+  },
+  obstacles: [
+    at(log, 8, 5),
+    at(boulder, 8, 1),
+    at(rocks, 16, 7),
+    at(bush, 1, 6),
+    at(stump, 9, 10),
+    at(plant, 0, 0),
+    at(stones, 1, 9),
+    at(skeleton, 7, 6),
+  ],
+};
+
 const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
 /** The four hardest dinos of the jungle came along, and the others live here. */
-const [tanks, shields, trumpeters, brawlers, divers, swimmers] = [
+const [tanks, shields, trumpeters, brawlers, divers, swimmers, spitters] = [
   group(triceratops),
   group(stegosaurus),
   group(parasaurolophus),
   group(pachycephalosaurus),
   group(baryonyx),
   group(halszkaraptor),
+  group(dilophosaurus),
 ];
 
 /** No compys or raptors come here, so each wave has few dinos, and each of them needs its own answer. */
@@ -491,6 +543,26 @@ const highWaterLevel: LevelDef = {
   ],
 };
 
+/** Best held on the island, where mud can reach every tower by the road. Not balanced yet. */
+const driftwoodIslandLevel: LevelDef = {
+  ...heronBendLevel,
+  id: 'driftwood-island',
+  name: 'Driftwood Island',
+  map: driftwoodIsland,
+  waves: [
+    [trumpeters(3, 0, 2)],
+    [spitters(2, 0, 3)],
+    [shields(1), spitters(3, 3, 2)],
+    [tanks(1), divers(2, 2, 3), spitters(2, 4, 3)],
+    [mixed(3, 7), spitters(5, 1, 4)].flat(),
+    [mixed(4, 6.5), spitters(6, 1, 4), swimmers(16, 6, 0.45)].flat(),
+    [mixed(6, 5.5), divers(6, 2, 5), spitters(8, 1, 4)].flat(),
+    [mixed(8, 5), divers(7, 2, 5), spitters(11, 1, 3.6)].flat(),
+    [mixed(12, 4.4), divers(10, 2, 5), spitters(16, 1, 3.2), swimmers(24, 10, 0.35)].flat(),
+    [mixed(19, 3.6), divers(15, 2, 4.4), spitters(24, 1, 2.8), swimmers(30, 15, 0.35)].flat(),
+  ],
+};
+
 export const riverLevels: readonly LevelDef[] = [
   lastOfTheJungleLevel,
   reedBankLevel,
@@ -499,6 +571,7 @@ export const riverLevels: readonly LevelDef[] = [
   twinFordsLevel,
   heronBendLevel,
   highWaterLevel,
+  driftwoodIslandLevel,
 ];
 
 /** The road crosses the river three times, as it does in the levels more and more often. */

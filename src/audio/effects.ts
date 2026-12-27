@@ -3,6 +3,7 @@ import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
   compyCalls,
+  dilophosaurusCalls,
   halszkaraptorCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
@@ -10,7 +11,7 @@ import {
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, honk, plate } from './dinoMoves';
+import { charge, honk, plate, spit } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
@@ -77,6 +78,7 @@ export const effects = {
   stegosaurusDefeat: stegosaurusCalls,
   baryonyxDefeat: baryonyxCalls,
   halszkaraptorDefeat: halszkaraptorCalls,
+  dilophosaurusDefeat: dilophosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   /** The boss comes onto the map. */
   broodMotherArrives: broodMother.arrives,
@@ -89,6 +91,7 @@ export const effects = {
   charge,
   /** A dino drives the others on. */
   honk,
+  spit,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

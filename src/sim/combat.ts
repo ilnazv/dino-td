@@ -328,8 +328,9 @@ function weakened({ brew }: EnemyView, harm: number): number {
 
 /** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
 export function brewEnemies(world: World): void {
-  const brewing = dryTowers(world).flatMap(({ def, tile }) => {
-    const { attack, range } = towerStats(world, { def });
+  const brewing = dryTowers(world).flatMap((tower) => {
+    const { tile } = tower;
+    const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' && attack.brew ? [{ tile, range, brew: attack.brew }] : [];
   });
   for (const enemy of world.enemies) {

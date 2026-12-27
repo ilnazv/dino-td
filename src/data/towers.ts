@@ -78,7 +78,7 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus'] },
+  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'dilophosaurus'] },
   attack: {
     kind: 'direct',
     damage: 3,
@@ -153,7 +153,14 @@ const stoneNet = {
   range: 3.5,
   branch: {
     name: 'Stone rain',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'halszkaraptor'],
+    goodAgainst: [
+      'compy',
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'halszkaraptor',
+      'dilophosaurus',
+    ],
   },
   attack: {
     kind: 'lobbed',
@@ -191,7 +198,15 @@ const hornetNest = {
   range: 3.5,
   branch: {
     name: 'Hornets',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'baryonyx', 'halszkaraptor'],
+    goodAgainst: [
+      'compy',
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'baryonyx',
+      'halszkaraptor',
+      'dilophosaurus',
+    ],
   },
   attack: {
     kind: 'lobbed',
