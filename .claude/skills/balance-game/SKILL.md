@@ -65,7 +65,8 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
    `npm run balance -- level=spiral`.
 2. Settle dinos and towers first, and levels last, as every change to a dino or tower changes all levels. Try numbers
    without changing files: `npm run balance -- harpooner.cost=90`.
-3. For an upgrade, measure what it is good against with `shareOfBasics` in `scripts/balance/oneJob.ts`.
+3. For what a level teaches, `npm run balance -- branches taught level=loop` compares its two upgrades alone and together.
+   For an upgrade, measure what it is good against with `shareOfBasics` in `scripts/balance/oneJob.ts`.
    If it helps against everything at any numbers, it needs a small rule of its own, such as the top speed of deep tar.
 4. For a level, change one thing at a time, in this order:
    1. Money for the waves and at the start, in `src/data/levels.ts`. 5 for each wave can be a lot.

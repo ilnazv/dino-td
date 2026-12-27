@@ -521,6 +521,9 @@ there (`branches.ts`). Steps that are won without any upgrades and without losin
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
 
+`npm run balance -- branches taught` does the same for the two upgrades that each level teaches: each of them alone, both, and
+all that again with everything that was unlocked before. An upgrade that comes second is compared with its first one too.
+
 `scripts/balance/crowd.ts` counts the most dinos of a wave that are on the map at once if nobody stops them, which the
 balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it too.
 

@@ -104,7 +104,8 @@ const swarm = (small: number, fast: number, start = 0): readonly EnemyGroup[] =>
 
 /**
  * Swarms, and nothing with much armor, as it stops the small stones of stone rain. They are so dense that spear throwers do not
- * win alone, and the raptors keep catapults from it. A swarm pays for itself, so the waves pay little.
+ * win alone, and the raptors keep catapults from it. The net of stones is for the swarms. The tar pool holds the raptors that
+ * run between them. A swarm pays for itself, so the waves pay little.
  */
 const horseshoeWaves: readonly WaveDef[] = [
   [compys(5)],
@@ -116,12 +117,15 @@ const horseshoeWaves: readonly WaveDef[] = [
   [...swarm(13, 10), ...swarm(13, 10, 15)],
   [...swarm(18, 15), ...swarm(18, 15, 14)],
   [...swarm(26, 22), ...swarm(26, 22, 12.5), ...swarm(26, 22, 25)],
-  [0, 12, 24, 36, 48, 60].flatMap((start) => swarm(33, 27, start)),
+  [
+    ...[0, 27, 54, 81].flatMap((start) => swarm(33, 27, start)),
+    ...[13, 40, 67].map((start) => raptors(18, start, 0.45)),
+  ],
 ];
 
 /**
- * Raptors in ever closer packs, which deep tar holds. The herd in the last wave draws the spears while raptors run past, and
- * its armor stops stone rain. It comes only then, as a single triceratops does the same to beginners.
+ * Raptors in a long stream for the hunting pair, so far apart that a stone hits few of them, and herds for the big boulder.
+ * The herds come late in a wave, as they draw the spears while raptors run past, which is hard on beginners.
  */
 const switchbackWaves: readonly WaveDef[] = [
   [compys(5)],
@@ -130,10 +134,10 @@ const switchbackWaves: readonly WaveDef[] = [
   [compys(10), raptors(2, 6)],
   [raptors(10, 0, 0.98)],
   [raptors(19, 0, 0.74)],
-  [raptors(31, 0, 0.59)],
-  [raptors(53, 0, 0.45)],
-  [raptors(104, 0, 0.35)],
-  [herd(8), raptors(237, 0, 0.29)],
+  [raptors(30, 0, 0.72)],
+  [raptors(55, 0, 0.55), herd(2, 25)],
+  [raptors(105, 0, 0.48), herd(5, 40)],
+  [raptors(230, 0, 0.42), herd(8, 35), herd(10, 85)],
 ];
 
 /** So far apart that a stone never hits two, and single heavy throws are worth the most. */
@@ -161,7 +165,14 @@ const stampedeWaves: readonly WaveDef[] = [
 const line = (count: number, start: number, interval: number): EnemyGroup =>
   raptors(count, start, interval);
 
-/** Hardly anything but Pachycephalosaurus. Their armor stops light hits, and charging they run through tar. */
+/** Pachycephalosaurus all at once, and again some seconds later. */
+const clumps = (counts: readonly number[], every: number, interval: number) =>
+  counts.map((count, i) => brawlers(count, i * every, interval));
+
+/**
+ * Hardly anything but Pachycephalosaurus. Their armor stops light hits, and charging they run through tar. They come in clumps,
+ * in which boiling lava gets hot, while poison spears pick them off one by one.
+ */
 const waterholeWaves: readonly WaveDef[] = [
   [compys(5)],
   [compys(5), compys(5, 6)],
@@ -169,10 +180,10 @@ const waterholeWaves: readonly WaveDef[] = [
   [compys(6), brawlers(1, 6)],
   [brawlers(3, 0, 2), compys(5, 5)],
   [brawlers(9, 0, 1.3), line(3, 4, 1.2)],
-  [brawlers(18, 0, 0.95), line(5, 3, 2.4)],
-  [brawlers(48, 0, 0.5), line(16, 3, 1.4)],
-  [brawlers(110, 0, 0.5), line(36, 2, 1.3)],
-  [brawlers(245, 0, 0.35), line(66, 1, 1.4)],
+  [...clumps([9, 9], 9, 0.3), line(5, 3, 2.4)],
+  [...clumps([24, 24], 14, 0.25), line(16, 3, 1.4)],
+  [...clumps([36, 36, 38], 15, 0.2), line(36, 2, 1.3)],
+  [...clumps([48, 48, 48, 48, 48], 16, 0.2), line(60, 1, 1.4)],
 ];
 
 /**

@@ -32,7 +32,12 @@ const jobs: readonly {
     job: 'triceratops',
     others: ['raptor', 'pachycephalosaurus'],
   },
-  { first: huntingPair, plan: spearPlan, job: 'stegosaurus', others: ['compy', 'triceratops'] },
+  {
+    first: huntingPair,
+    plan: spearPlan,
+    job: 'stegosaurus',
+    others: ['pachycephalosaurus', 'triceratops'],
+  },
   {
     first: poisonSpears,
     plan: spearPlan,

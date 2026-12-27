@@ -1,32 +1,76 @@
+import { formsOf, pathTo } from '../../src/sim/forms';
 import type { LevelDef, TowerDef } from '../../src/sim/types';
+import { lockOf, taughtUpgrades } from '../../src/sim/unlocks';
 import { playAs } from './players';
 
-/** One branch of a tower, or no upgrades at all. */
-export interface Branch {
+/** Some upgrades to compare with others, such as one branch of a tower or none at all. */
+export interface Choice {
+  readonly name: string;
+  /** The ids of all upgrades that can be bought. One that comes second is of use only with the first. */
+  readonly upgrades: readonly string[];
+}
+
+export interface Branch extends Choice {
   /** The id of the tower. */
   readonly tower: string | null;
-  readonly name: string;
-  /** The id of the branch's first upgrade. */
-  readonly first: string | null;
 }
+
+const idsOf = (defs: readonly TowerDef[]) => defs.map(({ id }) => id);
 
 /** No upgrades at all, and then every branch of these towers. */
 export function branchesOf(towers: readonly TowerDef[]): readonly Branch[] {
   return [
-    { tower: null, name: 'none', first: null },
+    { tower: null, name: 'none', upgrades: [] },
     ...towers.flatMap(({ id: tower, upgrades = [] }) =>
-      upgrades.map(({ id, branch }) => ({ tower, name: branch?.name ?? id, first: id })),
+      upgrades.map((first) => ({
+        tower,
+        name: first.branch?.name ?? first.id,
+        upgrades: idsOf(formsOf(first)),
+      })),
     ),
   ];
 }
 
-/** The same level, where only this tower can be upgraded, and only along this branch. */
-export function withOnly(level: LevelDef, { tower, first }: Branch): LevelDef {
-  const towers = level.towers.map(({ upgrades = [], ...def }) => ({
+/**
+ * What shows whether a level teaches its upgrades: each of them alone, both, and the same with everything that was unlocked
+ * before. One that comes second is compared with its first one too. Empty for a level that teaches nothing.
+ */
+export function taughtChoices(level: LevelDef): readonly Choice[] {
+  const taught = taughtUpgrades(level);
+  if (taught.length === 0) return [];
+  const isTaught = ({ id }: TowerDef) => taught.some((def) => def.id === id);
+  const before = idsOf(
+    level.towers
+      .flatMap((tower) => formsOf(tower).slice(1))
+      .filter((def) => !isTaught(def) && !lockOf(level, def)),
+  );
+  const ways = taught.map((def) => ({ def, way: pathTo(level.towers, def).slice(1) }));
+  const both = taught.map(({ name }) => name).join(' and ');
+  return [
+    { name: 'none', upgrades: [] },
+    ...ways.flatMap(({ def, way }) => [
+      ...(way.length > 1
+        ? [{ name: `${way[0]?.name} only`, upgrades: idsOf(way.slice(0, -1)) }]
+        : []),
+      { name: def.name, upgrades: idsOf(way) },
+    ]),
+    { name: both, upgrades: ways.flatMap(({ way }) => idsOf(way)) },
+    { name: 'all before', upgrades: before },
+    ...taught.map(({ id, name }) => ({
+      name: `all before and ${name}`,
+      upgrades: [...before, id],
+    })),
+    { name: `all before, ${both}`, upgrades: [...before, ...idsOf(taught)] },
+  ];
+}
+
+/** The same level, where only these upgrades can be bought. */
+export function withOnly(level: LevelDef, { upgrades: ids }: Choice): LevelDef {
+  const keep = ({ upgrades = [], ...def }: TowerDef): TowerDef => ({
     ...def,
-    upgrades: def.id === tower ? upgrades.filter(({ id }) => id === first) : [],
-  }));
-  return { ...level, towers };
+    upgrades: upgrades.filter(({ id }) => ids.includes(id)).map(keep),
+  });
+  return { ...level, towers: level.towers.map(keep) };
 }
 
 /**
