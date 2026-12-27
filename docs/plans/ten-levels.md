@@ -1,7 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
-**Status:** agreed on 2026-12-26. The branches, unlocking them, Stampede, Waterhole, Narrows and Serpent are built, the
-other new levels are not. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+**Status:** agreed on 2026-12-26. The branches, unlocking them, and all new
+levels are built. Horseshoe, Switchback, Crossing and Spiral do not teach their branch well yet. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -17,16 +17,16 @@ of upgrades, and the next level is built around the problem that this branch sol
 | 4   | Stampede   | 18 × 7  | 19   | Harpoons       | Triceratops one at a time, on a road so straight that a line is hit  |
 | 5   | Waterhole  | 14 × 10 | 23   | Poison frogs   | Pachycephalosaurus, which charge. Ponds cover the best tiles         |
 | 6   | Narrows    | 9 × 9   | 22   | Hunting party  | Stegosaurus, whose plates need many hits, and little room for towers |
-| 7   | Serpent    | 18 × 8  | 26   | Hornets        | Parasaurolophus that hurry a long stream of dinos                    |
-| 8   | Loop       | 13 × 11 | 27   | Lava           | Compys between stegosaurus that soak up the hits. One crossing       |
+| 7   | Loop       | 13 × 11 | 25   | Lava           | Compys between stegosaurus that soak up the hits. One crossing       |
+| 8   | Serpent    | 18 × 8  | 26   | Hornets        | Parasaurolophus that hurry a long stream of dinos                    |
 | 9   | Crossing   | 15 × 13 | 46   | Giant boulders | Dense herds of triceratops                                           |
 | 10  | Spiral     | 13 × 11 | 50   | Witch's brew   | Everything at once, and the Brood Mother                             |
 
 Road is its length in tiles. Pachycephalosaurus, Stegosaurus and Parasaurolophus are first seen in the level that teaches
 what beats them, so they leave the levels before it.
 
-The new roads, by their corners. Stampede, Waterhole, Narrows and Serpent are built with these. The others are drafts: they are valid,
-but no wave has been played on them.
+The new roads, by their corners. Only the spare is a draft: it is valid,
+but no wave has been played on it.
 
 | Level     | Corners                                                             |
 | --------- | ------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ but no wave has been played on them.
 | Waterhole | (0,2) (4,2) (4,7) (9,7) (9,2) (13,2)                                |
 | Narrows   | (0,1) (6,1) (6,4) (2,4) (2,7) (8,7)                                 |
 | Serpent   | (0,5) (3,5) (3,2) (8,2) (8,5) (13,5) (13,2) (17,2)                  |
-| Loop      | (0,7) (9,7) (9,2) (4,2) (4,10)                                      |
+| Loop      | (0,3) (2,3) (2,7) (9,7) (9,4) (6,4) (6,10)                          |
 | Braid     | (0,5) (13,5) (13,2) (10,2) (10,8) (6,8) (6,2) (2,2) (2,10), a spare |
 
 ## How unlocking works
@@ -42,7 +42,6 @@ but no wave has been played on them.
 - Winning a level unlocks the branch that the next level teaches, with both its upgrades.
 - What is unlocked can also be used when an earlier level is played again.
 - Players keep the branches for the levels they have already won.
-- While the new levels are being built, a branch that no level teaches yet can be used from the start.
 - Each new level names its branch with `teaches` in `src/data/levels.ts`. The branch is then locked by itself until the level
   opens.
 
@@ -135,6 +134,15 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
   below 60, and spear throwers from winning alone.
 - **Later levels got easier** with better Hornets, so Crossing and Spiral pay less and send more triceratops.
 
+## What building Loop showed
+
+- **Loop comes before Serpent now.** They were planned the other way round. But Hornets sting whole crowds, and beat lava on Loop with
+  every mix of dinos that was tried. Now they are still locked there, and on Serpent lava is far behind them.
+- **Lava needed a rule.** With numbers alone it was too weak, or good against nearly everything. Now each dino in it feeds the fire,
+  so it is for dense crowds only.
+- **The loop had to be small.** Around a wide one, lava reached one side only, and towers with a long range gained more. In a small
+  one it reaches nearly all of it.
+
 ## Targets
 
 The share of games that players should win. Anywhere in a range is as good. Casual players go down from level to level to
@@ -148,7 +156,7 @@ about 30% on the last two, without a big step anywhere. Those of the new levels 
 | 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
 | 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     | 95–100% |
 | 6. Narrows    | 5–30%    | 34–60%  | 95–100%     | 95–100% |
-| 7. Serpent    | 0–25%    | 32–56%  | 95–100%     | 95–100% |
-| 8. Loop       | 0–25%    | 30–50%  | 95–100%     | 95–100% |
+| 7. Loop       | 0–25%    | 32–56%  | 95–100%     | 95–100% |
+| 8. Serpent    | 0–25%    | 30–50%  | 95–100%     | 95–100% |
 | 9. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
 | 10. Spiral    | 0–15%    | 20–40%  | 95–100%     | 95–100% |

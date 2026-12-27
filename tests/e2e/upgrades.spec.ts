@@ -207,7 +207,7 @@ test('a branch is locked until the level before the one that teaches it is won',
   const money = page.locator('#money');
   const before = await money.textContent();
   await expect(panel).toContainText('Win Valley');
-  await expect(panel).toContainText('Win Narrows');
+  await expect(panel).toContainText('Win Loop');
   await expect(panel).toContainText('Win Serpent');
   const net = page.getByRole('button', { name: 'Net of stones, locked, win Valley first' });
   await net.click();
@@ -224,5 +224,5 @@ test('a branch is locked until the level before the one that teaches it is won',
   await buildAndSelect(page, '2');
   await expect(page.getByRole('button', { name: /^Upgrade to Net of stones/ })).toBeVisible();
   await expect(panel).not.toContainText('Win Valley');
-  await expect(panel).toContainText('Win Narrows');
+  await expect(panel).toContainText('Win Loop');
 });
