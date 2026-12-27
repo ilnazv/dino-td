@@ -213,6 +213,10 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
 
+It also remembers the version of the game that was played last. `GAME_VERSION` there is the current one. If it is newer and
+the player has won a level, `main.ts` opens `NewStart` from `src/ui/newStart.ts` over the map, which offers to start over.
+Raise the number by one when a release has enough new for that question, not for every change.
+
 A level names the branch of upgrades that it `teaches`, which is locked until that level is open. `withLocks` in
 `src/sim/unlocks.ts` adds the `locks` to the level of a game, so the rules need to know nothing about the player's
 progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. A branch that

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { GAME_VERSION } from './src/progress';
 
 // Set E2E_PORT to run the tests from two copies of the project at once.
 const port = Number(process.env.E2E_PORT ?? 4173);
@@ -17,8 +18,11 @@ const devTests = [
 const devPort = port + 100;
 const devUrl = `http://localhost:${devPort}`;
 
-// Nearly all tests are about the map and the game, so the intro has played before.
-const seenIntro = [{ name: 'dino-td.intro-played', value: 'yes' }];
+// Nearly all tests are about the map and the game, so the intro has played before, in this version of the game.
+const playedBefore = [
+  { name: 'dino-td.intro-played', value: 'yes' },
+  { name: 'dino-td.game-version', value: String(GAME_VERSION) },
+];
 
 // Headless Chromium draws on the processor unless told otherwise. CI has no graphics card to use.
 const useGraphicsCard = process.platform === 'win32' && !process.env.CI;
@@ -36,7 +40,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     storageState: {
       cookies: [],
-      origins: [url, devUrl].map((origin) => ({ origin, localStorage: seenIntro })),
+      origins: [url, devUrl].map((origin) => ({ origin, localStorage: playedBefore })),
     },
     launchOptions: { args: useGraphicsCard ? ['--use-angle=d3d11'] : [] },
   },

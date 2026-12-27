@@ -27,6 +27,7 @@ import { Hud } from './ui/hud';
 import { IntroScreen } from './ui/introScreen';
 import { type Cover, Loading, nextFrame } from './ui/loading';
 import { Menu } from './ui/menu';
+import { NewStart } from './ui/newStart';
 import { SoundControl } from './ui/soundControl';
 
 /** Camera speed in world units per second. */
@@ -298,7 +299,19 @@ const controls = new Controls(host, {
 
 /** Players who asked for less motion, and computers that would draw it too slowly, find it on the map. */
 const canGreet = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && hasGraphicsCard();
-if (canGreet() && progress.takeIntro()) playIntro(true);
+const newStart = new NewStart({
+  onStartOver: () => {
+    progress.startOver();
+    // The map behind the question still shows the wins.
+    openMenu();
+    if (canGreet()) playIntro(true);
+  },
+  onKeep: () => progress.keep(),
+});
+if (progress.shouldOfferNewStart()) {
+  openMenu();
+  newStart.ask();
+} else if (canGreet() && progress.takeIntro()) playIntro(true);
 else openMenu();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.

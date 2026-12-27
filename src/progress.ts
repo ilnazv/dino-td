@@ -1,7 +1,14 @@
 import type { LevelDef, PlaceState } from './sim/types';
 
+/**
+ * The version of the game. Raise it by one when so much is new that players with progress should be asked
+ * whether they want to start over. Everyone who has won a level is asked once, so do not raise it for every change.
+ */
+export const GAME_VERSION = 1;
+
 const KEY = 'dino-td.finished-levels';
 const INTRO_KEY = 'dino-td.intro-played';
+const VERSION_KEY = 'dino-td.game-version';
 
 /** The part of the browser's storage that is used, so that tests need no browser. */
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -11,7 +18,10 @@ export class Progress {
   private readonly ids: Set<string>;
 
   /** `openStore` may throw, as browsers can refuse to store anything. Then a visit is all that counts. */
-  constructor(private readonly openStore: () => Store) {
+  constructor(
+    private readonly openStore: () => Store,
+    private readonly version = GAME_VERSION,
+  ) {
     this.ids = new Set(this.load());
   }
 
@@ -22,11 +32,31 @@ export class Progress {
   finish(level: LevelDef): void {
     if (this.isFinished(level)) return;
     this.ids.add(level.id);
-    try {
-      this.openStore().setItem(KEY, JSON.stringify([...this.ids]));
-    } catch {
-      // Still remembered until the page closes.
-    }
+    this.save(KEY, JSON.stringify([...this.ids]));
+  }
+
+  /**
+   * Whether to ask the player to start over, because they last played an older version. It goes on being true
+   * until they answer, with `keep` or `startOver`. Who has won nothing has nothing to give up, so is not asked.
+   */
+  shouldOfferNewStart(): boolean {
+    if (this.playedVersion() >= this.version) return false;
+    if (this.ids.size > 0) return true;
+    this.keep();
+    return false;
+  }
+
+  /** Goes on with the levels won so far in this version of the game. */
+  keep(): void {
+    this.save(VERSION_KEY, String(this.version));
+  }
+
+  /** Forgets every win. The intro counts as played, as whoever starts over is shown it right away. */
+  startOver(): void {
+    this.ids.clear();
+    this.save(KEY, '[]');
+    this.save(INTRO_KEY, 'yes');
+    this.keep();
   }
 
   /**
@@ -61,6 +91,23 @@ export class Progress {
     if (this.isFinished(level)) return 'won';
     if (!this.isUnlocked(levels, level)) return 'locked';
     return level === this.next(levels) ? 'next' : 'open';
+  }
+
+  /** The version played last, or 0 if that was before versions were stored. */
+  private playedVersion(): number {
+    try {
+      return Number(this.openStore().getItem(VERSION_KEY)) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  private save(key: string, value: string): void {
+    try {
+      this.openStore().setItem(key, value);
+    } catch {
+      // Still remembered until the page closes.
+    }
   }
 
   private load(): string[] {

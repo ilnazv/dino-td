@@ -310,6 +310,8 @@ better.
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
   that every level is won.
 - The browser remembers which levels are won. A game that is being played is not saved.
+- Players who come back with won levels after a big update are asked once whether to start over. Then all levels but
+  the first are locked again and the intro plays, where it would for a new visitor. Escape keeps the progress.
 - A new visitor sees the intro before the map: a film of 24 seconds, live from the game. Skip or Escape ends it, Play at its end starts
   the first level, and a button on the map plays it again. It does not start by itself with less motion chosen, without a graphics card or once
   a level is won, and it ends by itself where it runs too slowly.
