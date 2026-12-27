@@ -81,7 +81,6 @@ test('dragging the map moves it with the mouse, and never clicks', async ({ page
   // A click with a slightly unsteady hand still builds.
   await drag(GRASS, { x: GRASS.x + 2, y: GRASS.y + 1 }, 'left');
   await expect(page.locator('#money')).toHaveText('215');
-  await page.keyboard.press('Escape');
   await canvas.click({ position: GRASS });
   await expect(selected).toHaveText(tile);
 
@@ -102,20 +101,16 @@ test('a spear thrower can be picked, placed and cancelled', async ({ page }) => 
   const selected = page.locator('#selected');
   const spear = page.getByRole('button', { name: /Spear thrower/ });
 
-  // The tower stays picked, but the tile is now taken.
   await page.keyboard.press('1');
   await expect(spear).toHaveAttribute('aria-pressed', 'true');
   await canvas.click({ position: GRASS });
   await expect(money).toHaveText('215');
-  await canvas.click({ position: GRASS });
-  await expect(money).toHaveText('215');
-  await expect(selected).toHaveText('none');
 
-  // Once cancelled, clicking selects tiles again.
-  await canvas.click({ button: 'right' });
+  // One pick builds one tower, so the next click selects it.
   await expect(spear).toHaveAttribute('aria-pressed', 'false');
   await canvas.click({ position: GRASS });
   await expect(selected).toHaveText(/^\d+, \d+$/);
+  await expect(money).toHaveText('215');
 
   // The buttons come back once the tower is let go.
   await expect(spear).toBeHidden();
@@ -185,7 +180,6 @@ test('a tar sprayer can be picked by key or button and costs 35', async ({ page 
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#money')).toHaveText('205');
 
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position: GRASS });
   await expect(page.locator('#tower-panel')).toContainText('Tar sprayer');
   await expect(page.locator('#tower-panel')).toContainText('Range: 2 tiles');
@@ -203,7 +197,6 @@ test('a tower can be selected and sold', async ({ page }) => {
   await canvas.click({ position: GRASS });
   await expect(money).toHaveText('215');
   await expect(panel).toBeHidden();
-  await page.keyboard.press('Escape');
 
   await canvas.click({ position: GRASS });
   await expect(panel).toContainText('Spear thrower');
@@ -238,7 +231,6 @@ test('a tower can be selected and sold', async ({ page }) => {
   await expect(page.locator('#wave')).toHaveText('1 / 10');
   await page.keyboard.press('1');
   await canvas.click({ position: GRASS });
-  await page.keyboard.press('Escape');
   await canvas.click({ position: GRASS });
   await expect(panel).toBeVisible();
 });
@@ -255,7 +247,6 @@ test('the upgrades fit in a small window', async ({ page }) => {
     await page.locator('#game').click({ position });
     await expect(money).toHaveText('200', { timeout: 200 });
   }).toPass();
-  await page.keyboard.press('Escape');
   await page.locator('#game').click({ position });
   await expect(page.locator('#tower-panel')).toBeVisible();
   await page.keyboard.press('1');
@@ -368,7 +359,7 @@ test('an object shows its name and blocks building', async ({ page }) => {
   await canvas.click({ position: GRASS });
   await expect(panel).toBeHidden();
 
-  // The tower stays picked, and can still be built beside it.
+  // The tower stays picked where it cannot be built, and can still be built beside it.
   await page.keyboard.press('1');
   await canvas.click();
   await expect(page.locator('#money')).toHaveText('240');

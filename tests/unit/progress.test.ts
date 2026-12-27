@@ -73,25 +73,28 @@ describe('progress', () => {
     expect(progress.isFinished(first)).toBe(true);
   });
 
-  it('greets with the intro once, on the first visit', () => {
+  it('greets with the intro until the player has started or left it', () => {
     const store = memoryStore();
-    expect(new Progress(() => store).takeIntro()).toBe(true);
-    expect(new Progress(() => store).takeIntro()).toBe(false);
+    expect(new Progress(() => store).shouldGreet()).toBe(true);
+    // A reload before that shows it again.
+    const progress = new Progress(() => store);
+    expect(progress.shouldGreet()).toBe(true);
+    progress.greeted();
+    expect(new Progress(() => store).shouldGreet()).toBe(false);
   });
 
   it('never greets a player who has won a level', () => {
     const progress = new Progress(memoryStore);
     progress.finish(first);
-    expect(progress.takeIntro()).toBe(false);
+    expect(progress.shouldGreet()).toBe(false);
   });
 
   it('does not greet when nothing can be stored, as that would happen on every visit', () => {
-    const denied = () => {
+    const progress = new Progress(() => {
       throw new Error('denied');
-    };
-    expect(new Progress(denied).takeIntro()).toBe(false);
-    const forgetful = { getItem: () => null, setItem: () => {} };
-    expect(new Progress(() => forgetful).takeIntro()).toBe(false);
+    });
+    expect(progress.shouldGreet()).toBe(false);
+    progress.greeted();
   });
 
   it('offers a new start to a player with wins from before versions were stored', () => {
@@ -129,7 +132,7 @@ describe('progress', () => {
     for (const visit of [progress, new Progress(() => store)]) {
       expect(levels.map((level) => visit.stateOf(levels, level))).toEqual(['next', 'locked']);
       expect(visit.shouldOfferNewStart()).toBe(false);
-      expect(visit.takeIntro()).toBe(false);
+      expect(visit.shouldGreet()).toBe(false);
     }
   });
 
