@@ -19,6 +19,7 @@ test('every model can be shown', async ({ page }) => {
     'Parasaurolophus',
     'Stegosaurus',
     'Baryonyx',
+    'Halszkaraptor',
     'Brood Mother',
     'Spear thrower',
     'Harpooner',
@@ -46,7 +47,7 @@ test('every model can be shown', async ({ page }) => {
   await expect(models).toHaveText(names);
   const pictures = new Set<string>();
   for (const name of names) {
-    const button = page.getByRole('button', { name });
+    const button = page.getByRole('button', { name, exact: true });
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#models [aria-pressed="true"]')).toHaveCount(1);
@@ -76,7 +77,7 @@ test('the camera turns, zooms, survives a reload and returns to the game angle',
 
   const zoomed = page.url();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Raptor' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Raptor', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -177,7 +178,7 @@ test('the intro plays, stays after a reload, and makes way for a model', async (
   const line = page.getByRole('status').filter({ hasText: 'So we learned to stand.' });
   await expect(line).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.getByRole('button', { name: 'Raptor' }).click();
+  await page.getByRole('button', { name: 'Raptor', exact: true }).click();
   await expect(film).toBeHidden();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await expect(page).toHaveURL(/show=raptor/);
