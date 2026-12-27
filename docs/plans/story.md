@@ -70,6 +70,7 @@ own camera, and can be skipped. Every line is a proposal.
 | The end       | 26      | Him                           | The mask breaks and falls away piece by piece, and colour comes back. He wakes up in front of a child and an old friend. The ride of the first intro again, now on his Triceratops                        | "It was never him." "And he remembered." "Welcome home."                                                                                |
 
 The jungle's intro also greets visitors of the website, so it moves from the first second and gives nothing away.
+How it is built is in [jungle-intro.md](jungle-intro.md).
 
 ## The last boss
 

@@ -20,11 +20,14 @@ export function bake(parts: readonly Part[]): Facets {
   return facets;
 }
 
-/** Works the light into a shape that has colours, to draw it without any light. */
-export function bakeColored(shape: BufferGeometry): BufferGeometry {
+/**
+ * Works the light into a shape that has colours, to draw it without any light. A `whole` shape keeps the
+ * facets that the game's camera never sees, for films that look from elsewhere.
+ */
+export function bakeColored(shape: BufferGeometry, whole = false): BufferGeometry {
   const facets: Facets = { positions: [], colors: [] };
   const colors = shape.getAttribute('color');
-  addFacets(facets, shape, (corner) => new Color().fromBufferAttribute(colors, corner));
+  addFacets(facets, shape, (corner) => new Color().fromBufferAttribute(colors, corner), whole);
   return toShape(facets);
 }
 
@@ -32,6 +35,7 @@ function addFacets(
   { positions, colors }: Facets,
   shape: BufferGeometry,
   colorAt: (corner: number) => Color,
+  whole = false,
 ): void {
   const toCamera = GAME_CAMERA_OFFSET.clone().normalize();
   const position = (shape.index ? shape.toNonIndexed() : shape).getAttribute('position');
@@ -39,7 +43,7 @@ function addFacets(
     const corner = (offset: number) => new Vector3().fromBufferAttribute(position, i + offset);
     const [a, b, c] = [corner(0), corner(1), corner(2)];
     const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-    if (normal.dot(toCamera) < FACING_AWAY) continue;
+    if (!whole && normal.dot(toCamera) < FACING_AWAY) continue;
     // What is above keeps light away from what is lower down.
     const shade = 0.72 + 0.34 * Math.min(1, Math.max(0, (a.y + b.y + c.y) / 3));
     const light = bakeLight(colorAt(i), normal).multiplyScalar(shade);

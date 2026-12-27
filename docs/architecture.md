@@ -399,6 +399,17 @@ without Three.js, that shows from straight above what the rules are doing. Dinos
 their id and a letter, so new ones need no change to it. `main.ts` loads it only in development, so the built
 game leaves it out. It takes only the interface from `src/render/`.
 
+## Films
+
+`src/render/films/` draws the intro of the jungle live, with the camera near the ground. So far only the Playground plays
+it. What it tells is in [plans/jungle-intro.md](plans/jungle-intro.md).
+
+- `FilmSet` is a level's jungle with a sky, haze and hills. The game leaves out the sides of the village that its camera
+  never sees, so the set asks for a `whole` one. Trees need nothing, as they look right from below too.
+- A shot, such as `Ride`, poses everybody for a given second, so it can start anywhere. It works with `RoadPoint`s, which count from
+  the end of the path in the direction of the road.
+- `FilmView` holds the canvas and the time. Only the villagers who live in the village move by themselves.
+
 ## Playground
 
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so what

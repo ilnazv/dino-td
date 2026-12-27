@@ -11,15 +11,19 @@
   </head>
   <body>
     <canvas id="game" aria-label="Model preview"></canvas>
+    <canvas id="film" aria-label="Film" hidden></canvas>
     <div id="hud">
       <div class="panel" id="models">
         <fieldset class="row" id="dino-list" aria-label="Dinos"></fieldset>
         <fieldset class="row" id="tower-list" aria-label="Towers"></fieldset>
+        <fieldset class="row" aria-label="Films">
+          <button type="button" id="show-film" aria-pressed="false">The ride home</button>
+        </fieldset>
       </div>
       <div class="panel" id="looks">
         <fieldset class="row" id="look-list" aria-label="Looks"></fieldset>
       </div>
-      <div class="panel row">
+      <div class="panel row" id="moves">
         <button type="button" id="game-camera">Game camera</button>
         <fieldset class="row" id="actions" aria-label="Actions"></fieldset>
         <span>Drag: rotate · Wheel: zoom</span>

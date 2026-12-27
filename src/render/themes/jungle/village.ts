@@ -48,7 +48,12 @@ export class Village implements RoadEnd {
   private readonly claimed = new Map<Breakable, number>();
   private readonly stolen = new Set<Breakable>();
 
-  constructor(map: MapDef, effects: Effects) {
+  /** A `whole` one can be looked at from all sides, and not only by the game's camera. */
+  constructor(
+    map: MapDef,
+    effects: Effects,
+    private readonly whole = false,
+  ) {
     this.exit = exitOf(map);
     this.effects = effects;
     this.villagers = new Villagers(this.exit);
@@ -151,7 +156,7 @@ export class Village implements RoadEnd {
     // Each gets smaller where it stands. The fence keeps its size, so that it has no gaps and big dinos fit the gate.
     const size = wall.includes(thing) ? 1 : VILLAGE_SIZE;
     shape.translate(-thing.x, 0, -thing.z).scale(size, size, size).translate(thing.x, 0, thing.z);
-    return bakeColored(shape.rotateY(-heading).translate(x, 0, y));
+    return bakeColored(shape.rotateY(-heading).translate(x, 0, y), this.whole);
   }
 }
 
