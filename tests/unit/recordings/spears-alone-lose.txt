@@ -30,9 +30,10 @@ step 6810: build spear at 2,3: done
 step 7200: fingerprint 7661f2b9
 step 7800: fingerprint 25eee27a
 step 8168: wave 9 ended, lives 5, money 795
-step 8400: fingerprint b79c712b
-step 9000: fingerprint d72d8b67
-step 9516: wave 10 ended, lives 0, money 827
-result: lost, wave 10, lives 0, money 827
-steps: 9516
-fingerprint: 95794412
+step 8400: fingerprint c954092f
+step 9000: fingerprint 4399f3c5
+step 9600: fingerprint e51361d9
+step 9712: wave 10 ended, lives 0, money 840
+result: lost, wave 10, lives 0, money 840
+steps: 9712
+fingerprint: 10f34740

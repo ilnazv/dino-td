@@ -86,8 +86,8 @@ const valleyWaves: readonly WaveDef[] = [
   [tanks(1), pack(5, 6)],
   [compys(15), compys(11, 6), pack(10, 8)],
   [herd(3), raptors(12, 6, 0.6)],
-  // In a clump, as spear throwers alone would win against a line.
-  [tanks(7, 0, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
+  // Raptors in a line keep catapults from the herd. It is in a clump, as spear throwers alone would win against a line.
+  [pack(12), tanks(8, 4, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
 ];
 
 /** Compys in a stream. */
@@ -97,10 +97,12 @@ const stream = (count: number, start: number, interval: number): EnemyGroup => (
 });
 
 /** Compys all at once, with raptors behind that run through them. The next swarm comes when most of the last one is through. */
-const swarm = (small: number, fast: number, start = 0): readonly EnemyGroup[] => [
+const swarm = (small: number, fast: number, start = 0, interval = 0.2): readonly EnemyGroup[] => [
   stream(small, start, 0.12),
-  raptors(fast, start + 1.2, 0.2),
+  raptors(fast, start + 1.2, interval),
 ];
+/** Its raptors run so close together that spear throwers do not win alone, even with every bonus for starting early. */
+const denseSwarm = (small: number, fast: number, start = 0) => swarm(small, fast, start, 0.14);
 
 /**
  * Swarms, and nothing with much armor, as it stops the small stones of stone rain. They are so dense that spear throwers do not
@@ -115,11 +117,11 @@ const horseshoeWaves: readonly WaveDef[] = [
   swarm(7, 5),
   swarm(9, 8),
   [...swarm(13, 10), ...swarm(13, 10, 15)],
-  [...swarm(18, 15), ...swarm(18, 15, 14)],
-  [...swarm(26, 22), ...swarm(26, 22, 12.5), ...swarm(26, 22, 25)],
+  [...denseSwarm(18, 15), ...denseSwarm(18, 15, 14)],
+  [...denseSwarm(26, 22), ...denseSwarm(26, 22, 12.5), ...denseSwarm(26, 22, 25)],
   [
-    ...[0, 27, 54, 81].flatMap((start) => swarm(33, 27, start)),
-    ...[13, 40, 67].map((start) => raptors(18, start, 0.45)),
+    ...[0, 27, 54, 81].flatMap((start) => denseSwarm(33, 27, start)),
+    ...[13, 40, 67].map((start) => raptors(18, start, 0.315)),
   ],
 ];
 
@@ -325,7 +327,6 @@ const common = {
   startWaitSeconds: 2,
   earlyStartBonus: 10,
   lateStartBonus: 1,
-  bonusFadeShare: 0.5,
 } satisfies Partial<LevelDef>;
 
 export const valleyLevel: LevelDef = {

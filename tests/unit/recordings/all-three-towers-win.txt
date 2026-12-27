@@ -38,8 +38,8 @@ step 8842: wave 9 ended, lives 9, money 586
 step 8900: build catapult at 8,7: done
 step 8900: build catapult at 7,3: done
 step 8900: build catapult at 8,3: done
-step 9000: fingerprint 43621b84
-step 9600: fingerprint b322f37e
+step 9000: fingerprint 8164274a
+step 9600: fingerprint d6beb733
 step 10100: build catapult at 5,6: ignored
 step 10100: build spear at 6,6: ignored
 step 10100: build spear at 7,6: ignored
@@ -52,8 +52,9 @@ step 10100: build spear at 11,4: done
 step 10100: build catapult at 11,5: done
 step 10100: build catapult at 10,3: ignored
 step 10100: build catapult at 4,5: ignored
-step 10200: fingerprint e6634379
-step 10571: wave 10 ended, lives 9, money 379
-result: won, wave 10, lives 9, money 379
-steps: 10571
-fingerprint: e1f4f59c
+step 10200: fingerprint b0906c72
+step 10800: fingerprint 6ca21bbb
+step 10871: wave 10 ended, lives 9, money 393
+result: won, wave 10, lives 9, money 393
+steps: 10871
+fingerprint: c76f9227

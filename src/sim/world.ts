@@ -43,6 +43,8 @@ const THROWN_SPEED = 4;
 export interface Enemy {
   readonly id: number;
   readonly def: EnemyDef;
+  /** The number of the wave it belongs to. */
+  readonly wave: number;
   /** Tiles per second when nothing slows it. */
   readonly speed: number;
   /** Speed lost to tar in the latest step, in percent. All of it while the dino is held. */
@@ -112,6 +114,8 @@ export interface EggPile {
   /** The id of the dino that laid it, which may be gone by now. */
   readonly mother: number;
   readonly def: EnemyDef;
+  /** The number of the wave that its young belong to. */
+  readonly wave: number;
   /** How many that dino had laid before, which tells it from its others and decides who hatches. */
   readonly number: number;
   /** Tiles along the path. */
@@ -203,6 +207,8 @@ export interface Spawn {
   readonly step: number;
   /** The distance along the path where it hatches, or null if it comes from outside the map. */
   readonly from: number | null;
+  /** The number of the wave it belongs to. */
+  readonly wave: number;
 }
 
 /** `ready` means that no dino is left and the next wave has not started. */
@@ -221,14 +227,14 @@ export interface World {
   lives: number;
   /** Waves started so far, so also the number of the latest wave. */
   wave: number;
-  /** Steps until the next wave starts by itself, or null during a wave, before the first one and once the game is over. */
-  breakLeft: number | null;
-  /** Waves that have ended so far. */
+  /** Steps until the next wave starts by itself, or null before the first one, after the last one and once the game is over. */
+  nextWaveIn: number | null;
+  /** What `nextWaveIn` is when the player is offered that wave. */
+  nextWaveAfter: number;
+  /** Waves that have ended so far, which are those with no dino left. */
   wavesEnded: number;
   /** Steps until the player is offered the wave after the latest one, so that a double click starts only one. */
   startWait: number;
-  /** Seconds that the running waves had left when that wait was over. */
-  waveSeconds: number;
   /** Steps since a wave was last started with no other running. */
   waveStep: number;
   /** Enemies of the running waves still to come, soonest first. */
@@ -276,10 +282,10 @@ export function createWorld(level: LevelDef, seed: number): World {
     money: level.startingMoney,
     lives: level.startingLives,
     wave: 0,
-    breakLeft: null,
+    nextWaveIn: null,
+    nextWaveAfter: 0,
     wavesEnded: 0,
     startWait: 0,
-    waveSeconds: 0,
     waveStep: 0,
     spawns: [],
     enemies: [],
@@ -305,7 +311,7 @@ export function createWorld(level: LevelDef, seed: number): World {
 
 /** Whether stepping the world changes anything. */
 export function isRunning(world: WorldView): boolean {
-  return (world.status === 'wave' || world.breakLeft !== null) && !world.paused;
+  return (world.status === 'wave' || world.nextWaveIn !== null) && !world.paused;
 }
 
 /** Whether the game is won or lost. */
@@ -318,49 +324,19 @@ export function canStartWave(world: WorldView): boolean {
   return !isOver(world) && world.wave < world.level.waves.length;
 }
 
-function breakSteps(level: LevelDef): number {
-  // At least one, in which the next wave starts.
-  return Math.max(1, toSteps(level.waveBreakSeconds));
-}
-
-/** Longer than any wave. A dino that stands still would take forever, which cannot be saved. */
-const MOST_SECONDS = 1000;
-
-/** Seconds until the last dino would be through if nothing held it up. */
-function secondsLeft(world: WorldView): number {
-  const coming = world.spawns.map((spawn) => {
-    const way = world.pathLength - (spawn.from ?? -world.level.approach);
-    return (spawn.step - world.waveStep) * STEP_SECONDS + way / dinoStats(world, spawn).speed;
-  });
-  const walking = world.enemies.map(({ distance, speed }) => (world.pathLength - distance) / speed);
-  return Math.min(MOST_SECONDS, Math.max(0, ...coming, ...walking));
-}
-
 /**
- * How much is left of the time until the next wave starts by itself, from 1 down to 0. The running waves and the break
- * after them count as one, so it goes on evenly from one to the other. It stays at 1 before the first wave.
+ * How much is left of the time until the next wave starts by itself, from 1 down to 0. It stays at 1 before the first
+ * wave and until the player is offered the next one. Defeating dinos does not change it.
  */
-export function waitShare(world: WorldView): number {
-  if (world.wave === 0 || world.startWait > 0) return 1;
-  const pause = breakSteps(world.level) * STEP_SECONDS;
-  const left =
-    world.breakLeft === null ? secondsLeft(world) + pause : world.breakLeft * STEP_SECONDS;
-  return Math.min(1, left / (world.waveSeconds + pause));
-}
-
-/** How much of the bonus for an early start is left, from 1 until the next wave is offered down to 0 part of the way through. */
-function bonusShare(world: WorldView): number {
-  if (world.breakLeft !== null) return 0;
-  if (world.status !== 'wave' || world.startWait > 0 || world.waveSeconds === 0) return 1;
-  const gone = 1 - secondsLeft(world) / world.waveSeconds;
-  return Math.min(1, Math.max(0, 1 - gone / world.level.bonusFadeShare));
+export function waitShare({ nextWaveIn, nextWaveAfter }: WorldView): number {
+  return nextWaveIn === null ? 1 : Math.min(1, nextWaveIn / Math.max(1, nextWaveAfter));
 }
 
 /** Money that starting the next wave right now would pay: less the longer the player waits, and none for the first one. */
 export function earlyStartBonus(world: WorldView): number {
   if (world.wave === 0 || !canStartWave(world)) return 0;
   const { earlyStartBonus: most, lateStartBonus: least } = world.level;
-  return Math.round(least + (most - least) * bonusShare(world));
+  return Math.round(least + (most - least) * waitShare(world));
 }
 
 /** The tower standing on this tile, if any. */
@@ -457,11 +433,13 @@ export function stepWorld(world: World): readonly GameEvent[] {
   if (!isRunning(world)) return [];
   const events: GameEvent[] = [];
   moveWater(world);
-  if (world.breakLeft !== null) {
-    world.breakLeft--;
-    if (world.breakLeft === 0) startWave(world, 0, events);
-    return events;
+  if (world.startWait > 0) world.startWait--;
+  const wasClear = world.status === 'ready';
+  if (world.nextWaveIn !== null) {
+    world.nextWaveIn--;
+    if (world.nextWaveIn <= 0) startWave(world, 0, events);
   }
+  if (wasClear) return events;
 
   spawnDueEnemies(world);
   world.waveStep++;
@@ -479,35 +457,33 @@ export function stepWorld(world: World): readonly GameEvent[] {
   moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
-  if (world.startWait > 0) {
-    world.startWait--;
-    world.waveSeconds = secondsLeft(world);
-  }
-
   if (world.lives === 0) {
     world.status = 'lost';
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') {
-    world.swarms = [];
-    events.push({ type: 'waveEnded', wave: world.wave, reward: payForWaves(world) });
-  }
-  if (world.status === 'ready') {
-    world.breakLeft = breakSteps(world.level);
-    world.startWait = 0;
-    countCrewWork(world, events);
-  }
+  if (world.status !== 'wave') world.swarms = [];
+  if (isOver(world)) world.nextWaveIn = null;
+  endWaves(world, events);
   return events;
 }
 
-/** Pays for all waves that have just ended together, unless the game is lost. Returns the money paid. */
-function payForWaves(world: World): number {
-  const ended = world.level.waveRewards.slice(world.wavesEnded, world.wave);
-  world.wavesEnded = world.wave;
-  const reward = world.status === 'lost' ? 0 : ended.reduce((sum, each) => sum + each, 0);
+/** Ends each wave whose dinos are all gone, once those before it have ended, and pays for it unless the game is lost. */
+function endWaves(world: World, events: GameEvent[]): void {
+  const { wavesEnded: before, spawns, enemies, piles } = world;
+  const isLost = world.status === 'lost';
+  const isLeft = ({ wave }: { readonly wave: number }) => wave === world.wavesEnded + 1;
+  while (
+    world.wavesEnded < world.wave &&
+    (isLost || !(enemies.some(isLeft) || spawns.some(isLeft) || piles.some(isLeft)))
+  )
+    world.wavesEnded++;
+  if (world.wavesEnded === before) return;
+  const paid = isLost ? [] : world.level.waveRewards.slice(before, world.wavesEnded);
+  const reward = paid.reduce((sum, each) => sum + each, 0);
   world.money += reward;
-  return reward;
+  events.push({ type: 'waveEnded', wave: world.wavesEnded, reward });
+  if (!isOver(world)) countCrewWork(world, events);
 }
 
 /** `bonus` is the money to pay for it. */
@@ -517,7 +493,6 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
   world.money += bonus;
   if (world.status === 'ready') {
     world.status = 'wave';
-    world.breakLeft = null;
     // Those still flying when the last wave ended have stood still since. They must not land in this one.
     world.shots = [];
     world.waveStep = 0;
@@ -528,12 +503,18 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
       def: group.enemy,
       step: world.waveStep + toSteps(group.start + i * group.interval),
       from: null,
+      wave: world.wave,
     })),
   );
   // Joins the dinos of a wave that is still running.
   world.spawns = [...world.spawns, ...coming].sort((a, b) => a.step - b.step);
   world.startWait = toSteps(world.level.startWaitSeconds);
-  world.waveSeconds = secondsLeft(world);
+  if (canStartWave(world)) {
+    const last = world.spawns.at(-1)?.step ?? world.waveStep;
+    // At least one, in which it starts.
+    world.nextWaveIn = Math.max(1, last - world.waveStep + toSteps(world.level.waveBreakSeconds));
+    world.nextWaveAfter = Math.max(0, world.nextWaveIn - world.startWait);
+  } else world.nextWaveIn = null;
   events.push({ type: 'waveStarted', wave: world.wave, bonus });
 }
 
@@ -578,28 +559,32 @@ function sendCrew(world: World, id: number): void {
 }
 
 /**
- * Waves of work left on an object, counting those that are running by how many of their dinos are gone. It is
- * only for show: the work counts once no dino is left.
+ * Waves of work left on an object, counting each running wave by how many of its dinos are gone. It is only for show:
+ * the work counts once the wave has ended.
  */
 export function workLeft(world: WorldView, { id, wavesLeft }: ObstacleView): number {
-  const { crew, level, wave } = world;
-  if (crew?.obstacle !== id || wave === crew.since) return wavesLeft;
-  const dinos = level.waves
-    .slice(crew.since, wave)
-    .flat()
-    .reduce((sum, { count }) => sum + count, 0);
-  // Some may be left from waves that do not count for the crew.
-  const gone = Math.max(0, dinos - world.spawns.length - world.enemies.length);
-  return Math.max(0, wavesLeft - (wave - crew.since) * (gone / dinos));
+  const { crew, level, wave, spawns, enemies } = world;
+  if (crew?.obstacle !== id) return wavesLeft;
+  let left = wavesLeft;
+  for (let running = crew.since + 1; running <= wave; running++) {
+    const dinos = level.waves[running - 1]?.reduce((sum, { count }) => sum + count, 0) ?? 0;
+    const isOfIt = (dino: { readonly wave: number }) => dino.wave === running;
+    const there = spawns.filter(isOfIt).length + enemies.filter(isOfIt).length;
+    // Young that hatched come on top.
+    left -= Math.max(0, 1 - there / dinos);
+  }
+  return Math.max(0, left);
 }
 
-/** Once no dino is left, each wave that started since the crew was sent is one wave of work. */
+/** Each wave that started since the crew was sent is one wave of work, once it has ended. */
 function countCrewWork(world: World, events: GameEvent[]): void {
   const { crew } = world;
   const obstacle = world.obstacles.find(({ id }) => id === crew?.obstacle);
   if (!crew || !obstacle) return;
-  obstacle.wavesLeft = Math.max(0, obstacle.wavesLeft - (world.wave - crew.since));
-  crew.since = world.wave;
+  const done = world.wavesEnded - crew.since;
+  if (done <= 0) return;
+  obstacle.wavesLeft = Math.max(0, obstacle.wavesLeft - done);
+  crew.since = world.wavesEnded;
   if (obstacle.wavesLeft > 0) return;
   world.obstacles = world.obstacles.filter((each) => each !== obstacle);
   world.crew = null;
@@ -608,7 +593,7 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
-    const { def, from } = world.spawns[0];
+    const { def, from, wave } = world.spawns[0];
     const distance = from ?? -world.level.approach;
     const { speed, health, honk, lays, floods, plates = 0 } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
@@ -616,6 +601,7 @@ function spawnDueEnemies(world: World): void {
     world.enemies.push({
       id: world.nextEnemyId++,
       def,
+      wave,
       speed: speed * variation,
       slowPercent: 0,
       health,

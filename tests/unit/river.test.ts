@@ -416,12 +416,14 @@ describe('a river that rises', () => {
     expect(world.enemies.map(({ slowPercent }) => slowPercent)).toEqual([0, 0]);
   });
 
-  it('falls again during the break before a calm wave, and its towers go on', () => {
+  it('falls again before a calm wave and in it, and its towers go on', () => {
     const { world } = flooded();
     for (const enemy of world.enemies) enemy.distance = world.pathLength;
     stepWorld(world);
-    expect(world.breakLeft).not.toBeNull();
-    while (world.breakLeft !== null) stepWorld(world);
+    const { flood } = world;
+    while (world.status === 'ready') stepWorld(world);
+    expect(world.flood).toBeLessThan(flood);
+    for (let i = 0; i < 600; i++) stepWorld(world);
     expect(world.flood).toBe(0);
     const [, wetOne] = world.towers;
     expect(wetOne && isFlooded(world, wetOne)).toBe(false);
