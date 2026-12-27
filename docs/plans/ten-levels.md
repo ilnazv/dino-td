@@ -1,7 +1,7 @@
 # Plan: ten levels that teach the upgrades
 
 **Status:** agreed on 2026-12-26. The branches, unlocking them, and all new
-levels are built. Horseshoe, Switchback, Crossing and Spiral do not teach their branch well yet. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
+levels are built. Crossing and Spiral still have to teach their branch. The steps are in [roadmap.md](../roadmap.md), and why upgrades are unlocked
 is in [decision 8](../decisions/0008-unlocking-upgrades.md).
 
 The jungle grows from five levels to ten. The first is played with basic towers only. Winning a level unlocks one branch
@@ -12,8 +12,8 @@ of upgrades, and the next level is built around the problem that this branch sol
 | #   | Level      | Map     | Road | Teaches        | The problem it sets                                                  |
 | --- | ---------- | ------- | ---- | -------------- | -------------------------------------------------------------------- |
 | 1   | Valley     | 14 × 9  | 20   | Basic towers   | A few compys, raptors and triceratops                                |
-| 2   | Horseshoe  | 12 × 11 | 28   | Stone rain     | Huge swarms of compys                                                |
-| 3   | Switchback | 18 × 11 | 39   | Deep tar       | Fast packs of raptors                                                |
+| 2   | Horseshoe  | 12 × 11 | 28   | Stone rain     | Huge swarms of compys, with raptors behind                           |
+| 3   | Switchback | 18 × 11 | 39   | Deep tar       | One long stream of raptors                                           |
 | 4   | Stampede   | 18 × 7  | 19   | Harpoons       | Triceratops one at a time, on a road so straight that a line is hit  |
 | 5   | Waterhole  | 14 × 10 | 23   | Poison frogs   | Pachycephalosaurus, which charge. Ponds cover the best tiles         |
 | 6   | Narrows    | 9 × 9   | 22   | Hunting party  | Stegosaurus, whose plates need many hits, and little room for towers |
@@ -142,6 +142,16 @@ everything. Whether Witch's brew is the best help against the Brood Mother is to
   so it is for dense crowds only.
 - **The loop had to be small.** Around a wide one, lava reached one side only, and towers with a long range gained more. In a small
   one it reaches nearly all of it.
+
+## What teaching Stone rain and Deep tar showed
+
+- **Little money teaches Stone rain.** With much of it, spear throwers win alone and nobody needs an upgrade. The swarms on Horseshoe
+  come one after the other, each of nearly 60 dinos, so that the limit still holds.
+- **Stone rain needed a rule.** Like all towers it aimed at the first dino, so one triceratops drew every stone. Better numbers
+  made experienced players lose on Loop, as they bought it and it did nothing. Now it aims at the biggest crowd.
+- **Triceratops take the lead from Stone rain.** Even three of them on Horseshoe did. On Switchback a herd keeps it from
+  beating Deep tar, and spear throwers from winning alone.
+- **Later levels got easier** with a better Stone rain, so Stampede, Narrows, Loop and Serpent pay less.
 
 ## Targets
 

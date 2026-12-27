@@ -72,20 +72,43 @@ describe('a tower with several throwers', () => {
     expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(120);
     // Every third step of the game, which is as close to 3 times 6.6 as it gets.
     expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(200);
-    expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(23);
+    expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(55);
   });
 
-  it('aims stones where those before it do not hit', () => {
-    // Dinos 0.5 tiles apart, so the fifth one behind the first is out of a splash of 2.2 tiles.
-    expect(shotsOf(fight(rockslide, 7, 0.5), 0.6)).toEqual([
-      [0, 1],
-      [1, 6],
+  it('aims stones at two crowds, or both at the only one', () => {
+    // One dino alone in front, then three together, then two.
+    const apart = fight(rockslide, 6, 0);
+    [4.5, 2, 1.9, 1.8, -0.4, -0.5].forEach((distance, i) => {
+      const dino = apart.enemies[i];
+      if (dino) dino.distance = distance;
+    });
+    expect(shotsOf(apart, 0.3)).toEqual([
+      [0, 2],
+      [1, 5],
     ]);
-    // Where all stand together, both help.
-    expect(shotsOf(fight(rockslide, 3, 0.1), 0.6)).toEqual([
+    expect(shotsOf(fight(rockslide, 3, 0.1), 0.3)).toEqual([
       [0, 1],
       [1, 1],
     ]);
+  });
+});
+
+describe('stone rain', () => {
+  it('aims where the most dinos are, and not at the first one like other catapults', () => {
+    const targets = (def: TowerDef) => {
+      const world = fight(def, 4, 0);
+      [3.5, 1, 0.9, 0.8].forEach((distance, i) => {
+        const dino = world.enemies[i];
+        if (dino) dino.distance = distance;
+      });
+      return shotsOf(world, 0.1);
+    };
+    expect(targets(catapult)).toEqual([[0, 1]]);
+    expect(targets(stoneNet)).toEqual([[0, 2]]);
+  });
+
+  it('aims at the first of crowds that are equal', () => {
+    expect(shotsOf(fight(stoneNet, 3, 0.1), 0.1)).toEqual([[0, 1]]);
   });
 });
 

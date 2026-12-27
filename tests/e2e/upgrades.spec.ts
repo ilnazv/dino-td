@@ -38,7 +38,7 @@ test('the upgrades around a tower are compared and bought with the second click'
   const panel = page.locator('#tower-panel');
   const details = page.locator('#tower-details');
   const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 90' });
-  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 60' });
+  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 50' });
   const picture = () =>
     page.locator('#game').screenshot({ style: '#hud { opacity: 0 }', animations: 'disabled' });
 
@@ -76,74 +76,74 @@ test('the upgrades around a tower are compared and bought with the second click'
   await expect(panel).toBeVisible();
 
   // The second step of a branch can be looked at, but not bought yet.
-  await page.getByRole('button', { name: 'Twin rockslide for 110, later' }).click();
+  await page.getByRole('button', { name: 'Twin rockslide for 90, later' }).click();
   await expect(details).toContainText('Throwers: 1 → 2');
   await expect(details).toContainText('Needs Net of stones first.');
 
   await net.click();
   await net.click();
-  await expect(money).toHaveText('500');
+  await expect(money).toHaveText('510');
   await page.mouse.move(GRASS.x, GRASS.y);
   await expect(details).toContainText('Net of stones');
   await expect(details).toContainText('Hits within: 2 tiles');
   await expect(details).toContainText('Point at an upgrade to compare it.');
   await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 110' }),
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 90' }),
   ).toBeVisible();
   // The branches that it did not take are gone.
   await expect(page.locator('#branches button')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Sell for 70' }).click();
-  await expect(money).toHaveText('570');
+  await page.getByRole('button', { name: 'Sell for 63' }).click();
+  await expect(money).toHaveText('573');
   await expect(panel).toBeHidden();
 });
 
 test('upgrades can be bought with the keys or with Tab and Enter, if there is money', async ({
   page,
 }) => {
-  await startRich(page, 260);
+  await startRich(page, 240);
   const money = page.locator('#money');
   const details = page.locator('#tower-details');
 
   await buildAndSelect(page, '2');
   await page.keyboard.press('1');
   await expect(details).toContainText('Big boulder');
-  await expect(money).toHaveText('220');
+  await expect(money).toHaveText('200');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('130');
+  await expect(money).toHaveText('110');
   await page.getByRole('button', { name: 'Sell for 91' }).click();
-  await expect(money).toHaveText('221');
+  await expect(money).toHaveText('201');
 
   await buildAndSelect(page, '2');
-  await expect(money).toHaveText('181');
-  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 60' });
+  await expect(money).toHaveText('161');
+  const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 50' });
   for (let i = 0; i < 20 && !(await net.evaluate((one) => one === document.activeElement)); i++)
     await page.keyboard.press('Tab');
   await expect(details).toContainText('Net of stones');
   await page.keyboard.press('Enter');
-  await expect(money).toHaveText('181');
+  await expect(money).toHaveText('161');
   await page.keyboard.press('Enter');
-  await expect(money).toHaveText('121');
+  await expect(money).toHaveText('111');
   // Goes on from the next upgrade.
   await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 110' }),
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 90' }),
   ).toBeFocused();
   // Enter bought the upgrade and did not start a wave.
   await expect(page.locator('#wave')).toHaveText('0 / 10');
-  await page.getByRole('button', { name: 'Sell for 70' }).press('Enter');
-  await expect(money).toHaveText('191');
+  await page.getByRole('button', { name: 'Sell for 63' }).press('Enter');
+  await expect(money).toHaveText('174');
 
   await buildAndSelect(page, '2');
-  await expect(money).toHaveText('151');
+  await expect(money).toHaveText('134');
   for (let i = 0; i < 2; i++) await page.keyboard.press('2');
   // The keys choose the next upgrade only once the panel shows it.
   await expect(
-    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 110' }),
+    page.getByRole('button', { name: 'Upgrade to Twin rockslide for 90' }),
   ).toBeVisible();
-  await expect(money).toHaveText('91');
+  await expect(money).toHaveText('84');
   await page.keyboard.press('1');
-  await expect(details).toContainText('Needs 19 more money.');
+  await expect(details).toContainText('Needs 6 more money.');
   await page.keyboard.press('1');
-  await expect(money).toHaveText('91');
+  await expect(money).toHaveText('84');
 });
 
 test('a tower at the end of its branch has nothing left to buy', async ({ page }) => {

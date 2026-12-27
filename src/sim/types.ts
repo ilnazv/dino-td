@@ -177,6 +177,8 @@ export interface LobbedAttack extends ShootingAttack {
   readonly kind: 'lobbed';
   /** Tiles from the landing point. */
   readonly splashRadius: number;
+  /** Aims where it hits the most dinos, instead of at the one furthest along. */
+  readonly atCrowds?: boolean;
   /** Tiles along the path that it throws everyone back whom it hits. */
   readonly throwsBack?: number;
   /** Left behind where it lands. */

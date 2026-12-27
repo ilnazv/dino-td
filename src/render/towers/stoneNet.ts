@@ -7,8 +7,8 @@ import { colors, Kit, once } from './kit';
 import { headingTo, type Launch, type TowerLook } from './look';
 
 const sides = [1, -1] as const;
-/** Both throw about once a second. */
-const PACE = 0.45;
+/** Each throws nearly three times a second. */
+const PACE = 0.15;
 
 /** Where the stones lie in the closed net. */
 const BUNDLE = [

@@ -93,7 +93,8 @@ tower has one attack with its own numbers.
 - A `direct` or `lobbed` attack can have several `throwers`. They take turns, evenly spread, so `shotsPerSecond` counts
   for each of them. A `Tower` remembers whose turn it is, `findTarget` picks the target for that one, and a `Shot` says
   who threw it, so that it is drawn leaving the right hand.
-- Such an attack can also ignore armor, and a `direct` one can have a `line`: its shot goes through the target and hits
+- A `lobbed` attack with `atCrowds` aims where it hits the most dinos, in `findCrowd`. All others aim at the first one.
+- A `direct` or `lobbed` attack can also ignore armor, and a `direct` one can have a `line`: its shot goes through the target and hits
   others along the way. `hitBy` in `src/sim/combat.ts` says who is hit by a shot. All of that is kept in the `Shot`.
 - A `direct` attack can give `poison`, which an `Enemy` keeps with the tower it is from. `sufferPoison` takes a little
   health in every step. Such harm is not reported as hits but summed up in `suffered`, so the renderer can tell a hit,

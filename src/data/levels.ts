@@ -90,30 +90,50 @@ const valleyWaves: readonly WaveDef[] = [
   [tanks(7, 0, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
 ];
 
-const horseshoeWaves: readonly WaveDef[] = [
-  [compys(5)],
-  [compys(4), compys(4, 6)],
-  [raptors(3)],
-  [compys(7), raptors(2, 6)],
-  [raptors(3), compys(8, 5)],
-  [tanks(1), compys(11, 6)],
-  [tanks(1), pack(5, 6)],
-  [compys(21), compys(16, 5), pack(12, 8), tanks(1, 10)],
-  [herd(4), pack(11, 6)],
-  [herd(7), compys(24, 3), compys(22, 9), raptors(26, 12)],
+/** Compys in a stream. */
+const stream = (count: number, start: number, interval: number): EnemyGroup => ({
+  ...compys(count, start),
+  interval,
+});
+
+/** Compys all at once, with raptors behind that run through them. The next swarm comes when most of the last one is through. */
+const swarm = (small: number, fast: number, start = 0): readonly EnemyGroup[] => [
+  stream(small, start, 0.12),
+  raptors(fast, start + 1.2, 0.2),
 ];
 
+/**
+ * Swarms, and nothing with much armor, as it stops the small stones of stone rain. They are so dense that spear throwers do not
+ * win alone, and the raptors keep catapults from it. A swarm pays for itself, so the waves pay little.
+ */
+const horseshoeWaves: readonly WaveDef[] = [
+  [compys(5)],
+  [compys(5), compys(5, 6)],
+  [raptors(3)],
+  [compys(10), raptors(2, 6)],
+  swarm(7, 5),
+  swarm(9, 8),
+  [...swarm(13, 10), ...swarm(13, 10, 15)],
+  [...swarm(18, 15), ...swarm(18, 15, 14)],
+  [...swarm(26, 22), ...swarm(26, 22, 12.5), ...swarm(26, 22, 25)],
+  [0, 12, 24, 36, 48, 60].flatMap((start) => swarm(33, 27, start)),
+];
+
+/**
+ * Raptors in ever closer packs, which deep tar holds. The herd in the last wave draws the spears while raptors run past, and
+ * its armor stops stone rain. It comes only then, as a single triceratops does the same to beginners.
+ */
 const switchbackWaves: readonly WaveDef[] = [
   [compys(5)],
   [compys(5), compys(5, 6)],
   [raptors(3)],
-  [compys(7), raptors(2, 6)],
-  [raptors(4), compys(8, 5)],
-  [tanks(1), compys(10, 6)],
-  [tanks(1), pack(5, 6)],
-  [compys(18), compys(14, 4), pack(9, 8), tanks(1, 10)],
-  [herd(5), pack(10, 5)],
-  [herd(7), compys(17, 3), compys(17, 11), raptors(21, 13)],
+  [compys(10), raptors(2, 6)],
+  [raptors(10, 0, 0.98)],
+  [raptors(19, 0, 0.74)],
+  [raptors(31, 0, 0.59)],
+  [raptors(53, 0, 0.45)],
+  [raptors(104, 0, 0.35)],
+  [herd(8), raptors(237, 0, 0.29)],
 ];
 
 /** So far apart that a stone never hits two, and single heavy throws are worth the most. */
@@ -172,12 +192,6 @@ const narrowsWaves: readonly WaveDef[] = [
   [shields(58, 0, 1.4), line(48, 1, 1.65), tanks(3, 20, 18), brawlers(11, 50, 0.5)],
 ];
 
-/** Compys in a stream. */
-const stream = (count: number, start: number, interval: number): EnemyGroup => ({
-  ...compys(count, start),
-  interval,
-});
-
 /**
  * One long stream of dinos of several kinds, hurried by Parasaurolophus. The triceratops keep spear throwers from winning
  * alone, and the raptors keep catapults from it.
@@ -229,9 +243,9 @@ const loopWaves: readonly WaveDef[] = [
   ],
   [
     shields(56, 0, 1.6),
-    stream(200, 1, 0.45),
+    stream(180, 1, 0.5),
     brawlers(38, 2, 2.4),
-    tanks(23, 3, 3.9),
+    tanks(30, 3, 3),
     line(56, 2, 1.6),
   ],
 ];
@@ -331,8 +345,8 @@ export const horseshoeLevel: LevelDef = {
   name: 'Horseshoe',
   map: horseshoe,
   teaches: 'stoneNet',
-  startingMoney: 240,
-  waveRewards: [45, 50, 55, 60, 65, 65, 70, 75, 80],
+  startingMoney: 110,
+  waveRewards: [5, 5, 5, 5, 5, 5, 5, 5, 5],
   waves: horseshoeWaves,
 };
 
@@ -342,8 +356,8 @@ export const switchbackLevel: LevelDef = {
   name: 'Switchback',
   map: switchback,
   teaches: 'tarPool',
-  startingMoney: 230,
-  waveRewards: [40, 45, 45, 50, 50, 55, 55, 60, 60],
+  startingMoney: 255,
+  waveRewards: [33, 33, 33, 33, 33, 33, 33, 33, 33],
   waves: switchbackWaves,
 };
 
@@ -353,8 +367,8 @@ export const stampedeLevel: LevelDef = {
   name: 'Stampede',
   map: stampede,
   teaches: 'harpooner',
-  startingMoney: 260,
-  waveRewards: [45, 50, 65, 80, 80, 80, 80, 80, 85],
+  startingMoney: 245,
+  waveRewards: [41, 46, 61, 76, 76, 76, 76, 76, 81],
   waves: stampedeWaves,
 };
 
@@ -375,8 +389,8 @@ export const narrowsLevel: LevelDef = {
   name: 'Narrows',
   map: narrows,
   teaches: 'huntingPair',
-  startingMoney: 215,
-  waveRewards: [40, 40, 45, 50, 45, 45, 35, 35, 35],
+  startingMoney: 190,
+  waveRewards: [34, 34, 39, 44, 39, 39, 29, 29, 29],
   waves: narrowsWaves,
 };
 
@@ -386,8 +400,8 @@ export const loopLevel: LevelDef = {
   name: 'Loop',
   map: loop,
   teaches: 'boilingLava',
-  startingMoney: 200,
-  waveRewards: [35, 40, 45, 50, 50, 50, 45, 40, 40],
+  startingMoney: 190,
+  waveRewards: [34, 39, 44, 49, 49, 49, 44, 39, 39],
   waves: loopWaves,
 };
 
@@ -397,8 +411,8 @@ export const serpentLevel: LevelDef = {
   name: 'Serpent',
   map: serpent,
   teaches: 'hornetNest',
-  startingMoney: 200,
-  waveRewards: [40, 45, 50, 60, 60, 60, 55, 50, 50],
+  startingMoney: 180,
+  waveRewards: [36, 41, 46, 56, 56, 56, 51, 46, 46],
   waves: serpentWaves,
 };
 
