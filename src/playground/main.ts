@@ -9,7 +9,6 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
-import { createDiveLoop } from './diveLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -17,6 +16,7 @@ import { createHonkLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
 
 /** Something the Playground can show. */
@@ -43,7 +43,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, lays, plates, dives } = def;
+  const { charge, honk, lays, plates, dives, swims } = def;
   return {
     name,
     height: healthBar.above,
@@ -56,7 +56,8 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
-      ...(dives ? [{ name: 'Dive', create: () => createDiveLoop(def, name) }] : []),
+      ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
+      ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,

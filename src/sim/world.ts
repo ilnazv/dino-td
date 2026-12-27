@@ -11,9 +11,10 @@ import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { honkEnemies } from './honk';
 import { obstacleAt, wavesToClear } from './obstacles';
-import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from './path';
+import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { inRiver } from './river';
 import { nextRandom, type RngState, seedRng } from './rng';
+import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -76,7 +77,7 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
-  /** Tiles travelled along the path. Below 0 it is still walking towards the start. */
+  /** Tiles travelled along the path. Below 0 it is still walking towards the start. For a swimmer see `swimmerAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
@@ -637,7 +638,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
       continue;
     }
     if (stands) continue;
-    enemy.distance += speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
+    const walks = speed * (1 - enemy.slowPercent / 100) * STEP_SECONDS;
+    enemy.distance += walks * gainOf(world, enemy);
     if (boss && !wasOnMap && isOnMap(enemy))
       events.push({ type: 'bossArrived', enemy: { id: enemy.id, def: enemy.def } });
   }
@@ -680,7 +682,7 @@ function strongestSlow(
   slowing: readonly Slowing[],
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
-  const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  const { x, y } = placeOf(world, enemy);
   if (inRiver(world.level.map, { x, y })) {
     enemy.tar = null;
     return 0;

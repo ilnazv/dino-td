@@ -21,6 +21,8 @@ export interface RiverDef {
   readonly line: readonly Vec2[];
   /** Tiles from one bank to the other. */
   readonly width: number;
+  /** The way of dinos that swim along it. It starts and ends in the middle of the road, and keeps off all tiles for towers. */
+  readonly shortcut?: readonly Vec2[];
 }
 
 /** An object that stands on some tiles of a map and blocks building there. */
@@ -116,6 +118,8 @@ export interface EnemyDef {
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */
   readonly dives?: boolean;
+  /** Leaves the road where the river has a shortcut, and swims along it. */
+  readonly swims?: boolean;
   readonly boss?: Boss;
   readonly lays?: Laying;
 }

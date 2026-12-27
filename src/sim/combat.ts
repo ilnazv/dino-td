@@ -2,6 +2,7 @@ import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { lengthOf, pointAt } from './path';
 import { inRiver } from './river';
+import { placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
@@ -23,7 +24,7 @@ export function isOnMap(enemy: Pick<EnemyView, 'distance'>): boolean {
 export function isDiving(world: WorldView, enemy: EnemyView): boolean {
   const { map } = world.level;
   if (!map.river || !dinoStats(world, enemy).dives) return false;
-  return inRiver(map, pointAt(map.path, enemy.distance));
+  return inRiver(map, placeOf(world, enemy));
 }
 
 /** Whether towers can aim at an enemy and harm it. */
@@ -89,26 +90,24 @@ function smash(
 
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
 function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): readonly Enemy[] {
-  const { path } = world.level.map;
   const enemies = world.enemies.filter((enemy) => isInReach(world, enemy));
-  const placeOf = (enemy: Enemy) => pointAt(path, enemy.distance);
   if (splashRadius !== null) {
     return enemies.filter((enemy) => {
-      const { x, y } = placeOf(enemy);
+      const { x, y } = placeOf(world, enemy);
       return lengthOf(x - to.x, y - to.y) <= splashRadius;
     });
   }
   const target = enemies.find(({ id }) => id === targetId);
   if (!target) return [];
   if (!line) return [target];
-  const aim = placeOf(target);
+  const aim = placeOf(world, target);
   const distance = lengthOf(aim.x - from.x, aim.y - from.y);
   // Towers never stand on the path, so the target is never at the tower.
   const [x, y] = [(aim.x - from.x) / distance, (aim.y - from.y) / distance];
   const others = enemies
     .filter((enemy) => enemy !== target)
     .map((enemy) => {
-      const place = placeOf(enemy);
+      const place = placeOf(world, enemy);
       const [right, down] = [place.x - from.x, place.y - from.y];
       return { enemy, along: right * x + down * y, aside: Math.abs(right * y - down * x) };
     })
@@ -203,7 +202,7 @@ function shoot(
   if (!target) return;
   // They take turns, evenly spread.
   tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
-  const { x, y } = pointAt(world.level.map.path, target.distance);
+  const { x, y } = placeOf(world, target);
   const shot: Shot = {
     id: world.nextShotId++,
     def: tower.def,
@@ -243,7 +242,7 @@ export function findTarget<E extends EnemyView>(
       if (enemy.distance >= limit || !isInReach(world, enemy)) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
-      const { x, y } = pointAt(world.level.map.path, enemy.distance);
+      const { x, y } = placeOf(world, enemy);
       if (lengthOf(x - tower.tile.x, y - tower.tile.y) > reach) continue;
       if (shoots && isDoomed(world, enemy)) continue;
       target = enemy;
@@ -279,7 +278,7 @@ function findCrowd<E extends EnemyView>(
   const enemies: readonly E[] = world.enemies;
   const walking = enemies
     .filter((enemy) => isInReach(world, enemy))
-    .map((enemy) => ({ enemy, at: pointAt(world.level.map.path, enemy.distance) }));
+    .map((enemy) => ({ enemy, at: placeOf(world, enemy) }));
   const near = (one: Vec2, other: Vec2, most: number) =>
     lengthOf(one.x - other.x, one.y - other.y) <= most;
   let left = walking
@@ -330,7 +329,7 @@ export function brewEnemies(world: World): void {
   for (const enemy of world.enemies) {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
-    const { x, y } = pointAt(world.level.map.path, enemy.distance);
+    const { x, y } = placeOf(world, enemy);
     if (inRiver(world.level.map, { x, y })) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
@@ -392,7 +391,7 @@ export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
-    if (inRiver(world.level.map, pointAt(world.level.map.path, enemy.distance))) {
+    if (inRiver(world.level.map, placeOf(world, enemy))) {
       enemy.poison = null;
       continue;
     }
@@ -420,7 +419,7 @@ function suffer(
 const presentOn = (world: World) =>
   world.enemies
     .filter((enemy) => isInReach(world, enemy))
-    .map((enemy) => ({ enemy, place: pointAt(world.level.map.path, enemy.distance) }));
+    .map((enemy) => ({ enemy, place: placeOf(world, enemy) }));
 
 /** Lets lava harm every enemy and all eggs in its range. All of them feed the fire, also the young in the eggs. */
 export function burnEnemies(world: World, events: GameEvent[]): void {
@@ -499,7 +498,7 @@ export function moveSwarms(world: World, events: GameEvent[]): void {
 /** Whether hornets are at a dino. */
 export function isStung(world: World, enemy: Enemy): boolean {
   if (world.swarms.length === 0) return false;
-  const { x, y } = pointAt(world.level.map.path, enemy.distance);
+  const { x, y } = placeOf(world, enemy);
   return world.swarms.some(({ at, swarm }) => lengthOf(x - at.x, y - at.y) <= swarm.radius);
 }
 
@@ -529,11 +528,10 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
   events.push({ type: 'dinoDefeated', enemy: { id: enemy.id, def: enemy.def }, tower, reward });
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
-  const { path } = world.level.map;
-  const { x, y } = pointAt(path, enemy.distance);
+  const { x, y } = placeOf(world, enemy);
   for (const near of world.enemies) {
     if (!isInReach(world, near)) continue;
-    const place = pointAt(path, near.distance);
+    const place = placeOf(world, near);
     if (lengthOf(place.x - x, place.y - y) <= poison.spreads) givePoison(near, poison, source);
   }
 }

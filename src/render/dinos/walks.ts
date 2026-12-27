@@ -342,6 +342,19 @@ export const swim = twoLegs({ reach: 0.3, planted: 0.5, lift: 0.1 }, (m) => ({
   tail: (i) => [(0.16 + 0.1 * i) * late(m - i * 0.2), 0],
 }));
 
+/** Paddles along like a duck, with its head high and its tail wagging. */
+export const paddle = twoLegs({ reach: 0.14, planted: 0.5, lift: 0.1 }, (m) => ({
+  y: 0.012 * wave(m / 2),
+  pitch: 0.1,
+  roll: 0.07 * wave(m / 2),
+  neck: 0.06 + 0.1 * wave(m),
+  head: -0.06 - 0.1 * wave(m),
+  headYaw: 0.35 * glance(m / 7),
+  jaw: 0.4 * burst(m / 7, 12),
+  arms: [0.2, 0.2],
+  tail: (i) => [0.3 * late(m - i * 0.1), 0.18],
+}));
+
 /** Plants its feet, throws its head up and screams with its beak wide open, its wings spread and its tail raised. */
 export const screaming = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   pitch: 0.22,

@@ -1,6 +1,7 @@
 import { MathUtils } from 'three';
 import { type PathPoint, pointAt } from '../sim/path';
-import type { Vec2 } from '../sim/types';
+import { shortcutOf, swimmerAt } from '../sim/shortcut';
+import type { MapDef, Vec2 } from '../sim/types';
 import { rand } from './noise';
 
 /** How far the corners of the road are rounded, in tiles. */
@@ -23,6 +24,25 @@ export function laneOf(id: number, halfWidth: number): number {
  */
 export function roadSpot(path: readonly Vec2[], distance: number, aside: number): PathPoint {
   const { x, y, heading } = roundCorner(path, distance) ?? pointAt(path, distance);
+  return { x: x - aside * Math.sin(heading), y: y + aside * Math.cos(heading), heading };
+}
+
+/** Tiles of the road, before and after a swimmer, over which its bends are rounded. */
+const SMOOTH = 0.6;
+
+/** The same for one that takes the shortcut along the river. */
+export function swimSpot(
+  map: Pick<MapDef, 'path' | 'river'>,
+  distance: number,
+  aside: number,
+): PathPoint {
+  const { leaves, returns } = shortcutOf(map) ?? { leaves: 0, returns: 0 };
+  if (distance < leaves - SMOOTH || distance > returns + SMOOTH)
+    return roadSpot(map.path, distance, aside);
+  const [back, ahead] = [swimmerAt(map, distance - SMOOTH), swimmerAt(map, distance + SMOOTH)];
+  const heading = Math.atan2(ahead.y - back.y, ahead.x - back.x);
+  const middle = swimmerAt(map, distance);
+  const [x, y] = [(back.x + 2 * middle.x + ahead.x) / 4, (back.y + 2 * middle.y + ahead.y) / 4];
   return { x: x - aside * Math.sin(heading), y: y + aside * Math.cos(heading), heading };
 }
 

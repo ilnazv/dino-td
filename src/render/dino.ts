@@ -150,9 +150,9 @@ export class DinoModel {
     this.changeGait(this.look.honk, share);
   }
 
-  /** How much it swims under water from now on, in the same way. */
-  dive(share: number): void {
-    this.changeGait(this.look.dive, share);
+  /** How much it swims from now on, in the same way, on the water or under it. */
+  swim(share: number): void {
+    this.changeGait(this.look.swim, share);
   }
 
   /** How much it crouches to lay eggs from now on, in the same way. */

@@ -7,12 +7,15 @@ import { type PuffKind, Puffs, Ring, roundPuff } from './puffs';
 
 /** Tiles that a dino walks through water between two splashes. */
 const SPACING = 0.32;
+const SWIM_SPACING = 0.8;
 /** How deep it sinks in, in tiles, and how far from the bank the water is that deep. */
 const DEPTH = 0.09;
 const SLOPE = 0.35;
 /** The same for one that dives. Only the fin on its back still shows. */
 const DIVE_DEPTH = 0.7;
 const DIVE_SLOPE = 0.25;
+/** The same for one that swims, whose back stays dry. */
+const SWIM_DEPTH = 0.15;
 /** Tiles from its middle to where it goes in first, and to where it goes in last. */
 const HALF_LENGTH = 0.4;
 const DROPS = 7;
@@ -25,17 +28,20 @@ const drops: PuffKind = {
   gravity: 7,
 };
 
-/** Lets one dino wade: it stands lower in the water, and splashes with its steps. Some go under instead. */
+/** What a dino does in the water. */
+export type Wading = 'wades' | 'dives' | 'swims';
+
+/** Lets one dino wade: it stands lower in the water, and splashes with its steps. Some go under or swim instead. */
 export class Wader {
-  private readonly dives: boolean;
+  private readonly does: Wading;
   private last = Number.NEGATIVE_INFINITY;
   private wasUnder = false;
 
-  constructor(dives = false) {
-    this.dives = dives;
+  constructor(does: Wading = 'wades') {
+    this.does = does;
   }
 
-  /** Returns how far it is under water, from 0 to 1. */
+  /** Returns how much it dives or swims, from 0 to 1. */
   update(
     dino: Group,
     map: Pick<MapDef, 'river'>,
@@ -46,8 +52,14 @@ export class Wader {
     if (!map.river) return 0;
     const { x, z } = dino.position;
     const edge = tilesFromRiver(map, { x, y: z });
-    const under = this.dives ? dive(dino, map) : 0;
-    if (!this.dives) dino.position.y = -DEPTH * smooth(0, -SLOPE, edge);
+    const deep = smooth(0, -SLOPE, edge);
+    if (this.does === 'swims') {
+      dino.position.y = -SWIM_DEPTH * deep;
+      this.ripple(edge, distance, size, new Vector3(x, 0.02, z), effects);
+      return deep;
+    }
+    const under = this.does === 'dives' ? dive(dino, map) : 0;
+    if (this.does === 'wades') dino.position.y = -DEPTH * deep;
     const isUnder = under > 0.5;
     const plunges = isUnder !== this.wasUnder;
     this.wasUnder = isUnder;
@@ -64,6 +76,13 @@ export class Wader {
     flying.finish();
     effects.add(flying);
     return under;
+  }
+
+  /** Lets it leave rings behind on the water, as ducks do. */
+  private ripple(edge: number, distance: number, size: number, at: Vector3, effects: Effects) {
+    if (edge > 0 || distance - this.last < SWIM_SPACING) return;
+    this.last = distance;
+    effects.add(new Ring(at, 0.16 + size, 0.7, 0xe6faf6));
   }
 }
 

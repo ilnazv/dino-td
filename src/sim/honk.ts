@@ -1,6 +1,7 @@
 import { isOnMap, isStung } from './combat';
 import type { GameEvent } from './events';
-import { lengthOf, pointAt } from './path';
+import { lengthOf } from './path';
+import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
 import type { Call } from './types';
@@ -25,12 +26,11 @@ export function call(
   enemy: Enemy,
   { standsSeconds, radius, fasterPercent, seconds }: Call,
 ): void {
-  const { path } = world.level.map;
   enemy.honking = toSteps(standsSeconds);
-  const from = pointAt(path, enemy.distance);
+  const from = placeOf(world, enemy);
   for (const other of world.enemies) {
     if (other === enemy || !isOnMap(other)) continue;
-    const at = pointAt(path, other.distance);
+    const at = placeOf(world, other);
     if (lengthOf(at.x - from.x, at.y - from.y) > radius) continue;
     makeHurry(other, fasterPercent, seconds);
   }
