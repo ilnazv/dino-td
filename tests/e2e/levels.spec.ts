@@ -30,10 +30,11 @@ async function openTwoLevels(page: Page): Promise<void> {
 
 /**
  * Goes back to the map while the clock stands still. It also runs by itself otherwise, and on a slow computer a level would
- * open before the test has looked at it.
+ * open before the test has looked at it. It stops a minute ahead, as a moment that has passed by the time the
+ * request arrives is an error.
  */
 async function goToStillMap(page: Page): Promise<void> {
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
   await page.getByRole('button', { name: 'Continue' }).click();
 }
 
