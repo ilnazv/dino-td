@@ -33,10 +33,9 @@ test('the game opens on the map, and Enter alone starts the next level', async (
   await expect(page.locator('#hud')).toBeVisible();
   // It started no wave and picked no tower.
   await expect(page.locator('#wave')).toHaveText('0 / 10');
-  await expect(page.getByRole('button', { name: /Spear thrower/ })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await waitForGame(page);
+  await page.mouse.move(GRASS.x, GRASS.y);
+  await expect(page.locator('#tile-sign')).toHaveText('Click to build here');
 });
 
 test('a cover with the name of the level shows while it is built', async ({ page }) => {

@@ -37,7 +37,6 @@ test('the upgrades around a tower are compared and bought with the second click'
   const money = page.locator('#money');
   const panel = page.locator('#tower-panel');
   const details = page.locator('#tower-details');
-  const bar = page.locator('#tower-bar');
   const boulder = page.getByRole('button', { name: 'Upgrade to Big boulder for 90' });
   const net = page.getByRole('button', { name: 'Upgrade to Net of stones for 60' });
   const picture = () =>
@@ -45,7 +44,6 @@ test('the upgrades around a tower are compared and bought with the second click'
 
   await buildAndSelect(page, '2');
   await expect(money).toHaveText('560');
-  await expect(bar).toBeHidden();
   await expect(details).toContainText('Catapult');
   // The dinos a branch is good against are only in the description of its upgrades.
   await expect(panel).not.toContainText('Good against');
@@ -97,7 +95,6 @@ test('the upgrades around a tower are compared and bought with the second click'
   await page.getByRole('button', { name: 'Sell for 70' }).click();
   await expect(money).toHaveText('570');
   await expect(panel).toBeHidden();
-  await expect(bar).toBeVisible();
 });
 
 test('upgrades can be bought with the keys or with Tab and Enter, if there is money', async ({
