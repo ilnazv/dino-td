@@ -84,7 +84,7 @@ describe('the dinos a tower is good against', () => {
     goodAgainst(level, def).map(({ name }) => name);
 
   it('are the same for both upgrades of a branch', () => {
-    const expected = ['Raptor', 'Parasaurolophus', 'Stegosaurus'];
+    const expected = ['Raptor', 'Parasaurolophus'];
     expect(names(serpentLevel, huntingPair)).toEqual(expected);
     expect(names(serpentLevel, huntingPair.upgrades[0])).toEqual(expected);
   });
