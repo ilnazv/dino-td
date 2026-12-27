@@ -75,6 +75,7 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
    4. How long a wave goes on.
 
    `npm run balance -- suggest level=spiral` searches by itself, and keeps to the limit.
+
 5. Run `npm test -- balance oneJob players`, then everything in "Done means" in `CLAUDE.md`.
 6. Update the tables in `docs/game-design.md`, and the decisions above if there is a new one.
 7. Tell the user what changed for a player, and ask them to play it.
@@ -122,4 +123,13 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
   price makes it weaker.
 - Upgrades with many light hits lose to armor, and those with one heavy hit to swarms. This keeps them from being good
   against everything.
+- To teach two upgrades on one level, find what decides its last wave. If that is a dino that one of them cannot touch, such as
+  a herd for the Hunting pair, that upgrade looks worthless whatever it costs.
+- Dinos that hurry others hide what tar is worth. Let them come behind the stream that tar should hold.
+- A second upgrade shows its worth only when players can pay for it. More money together with bigger waves teaches better
+  than less money.
+- When only casual players win too often, see in which wave the experienced ones lose, and take the money from the waves after it.
+- The rules take 60 steps a second, so all throwers of a tower together throw at most 60, 30, 20 or 15 a second and so on. A rate
+  between two of these changes nothing.
+- An upgrade that gets cheaper makes later levels easier too, where it is no longer the lesson. Measure all of them again.
 - Other sessions use the same computer. Tests that time out while it is busy are not failures: run them again alone.

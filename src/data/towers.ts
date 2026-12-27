@@ -3,7 +3,7 @@ import type { TowerDef } from '../sim/types';
 const boneBallista = {
   id: 'boneBallista',
   name: 'Bone ballista',
-  description: 'A crossbow of tusks. Its harpoon flies on and hits up to three dinos in a line.',
+  description: 'A crossbow of tusks. Its harpoon flies on and hits up to five dinos in a line.',
   cost: 110,
   range: 3.5,
   attack: {
@@ -12,7 +12,7 @@ const boneBallista = {
     shotsPerSecond: 0.5,
     flightTime: 0.2,
     ignoresArmor: true,
-    line: { most: 3, length: 4.5, reach: 0.5 },
+    line: { most: 5, length: 6, reach: 0.5 },
   },
 } as const satisfies TowerDef;
 
@@ -37,7 +37,7 @@ const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
-  cost: 45,
+  cost: 35,
   range: 2.5,
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 10, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
@@ -47,13 +47,13 @@ const huntingPair = {
   name: 'Hunting pair',
   description:
     'Two hunters throw many light spears. That soon breaks plates, but armor stops them.',
-  cost: 35,
+  cost: 30,
   range: 2.5,
   branch: {
     name: 'Hunting party',
     goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
   },
-  attack: { kind: 'direct', damage: 9, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
@@ -103,7 +103,7 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 85,
+  cost: 75,
   range: 4.5,
   attack: {
     kind: 'lobbed',
@@ -131,7 +131,7 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms rain small stones on the two biggest crowds.',
-  cost: 70,
+  cost: 55,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -170,7 +170,7 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 100,
+  cost: 60,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -178,7 +178,7 @@ const queensPalm = {
     shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 13, harmPerSecond: 115, radius: 2, seconds: 4, chases: 2.6 },
+    swarm: { sting: 10, harmPerSecond: 170, radius: 2, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
