@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { GRASS, startGame } from './helpers/game';
+import { GRASS, startGame, waitForGame } from './helpers/game';
 
 test.use({ deviceScaleFactor: 2 });
 
@@ -50,4 +50,26 @@ test('the flat renderer plays the game, sharp and at any size', async ({ page })
   await page.setViewportSize({ width: 800, height: 600 });
   await expect.poll(() => drawing(page)).toEqual({ flat: true, pixels: 1600, width: 800 });
   expect(errors).toEqual([]);
+});
+
+test('developers can open a level with a river, where no tower can stand', async ({ page }) => {
+  await page.goto('/?renderer=2d&level=first-ford');
+  await waitForGame(page);
+  const { x, y, width, height } = await page.locator('#game canvas').evaluate((canvas) => {
+    const bounds = canvas.getBoundingClientRect();
+    return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+  });
+  /** Clicks on a tile of the map, which is 16 by 9 tiles with 1 and 2 around it. */
+  const clickTile = (column: number, row: number) => {
+    const scale = Math.min(width / 18, height / 13);
+    return page.mouse.click(
+      x + width / 2 + (column - 7.5) * scale,
+      y + height / 2 + (row - 4) * scale,
+    );
+  };
+  await page.keyboard.press('1');
+  await clickTile(8, 3);
+  await expect(page.locator('#money')).toHaveText('240');
+  await clickTile(6, 5);
+  await expect(page.locator('#money')).toHaveText('215');
 });
