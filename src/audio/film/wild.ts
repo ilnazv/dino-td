@@ -183,3 +183,14 @@ export function shout(pitch: number, seconds: number, rng: Rng): Mono {
     1.4,
   );
 }
+
+/** Air through a nose or an open mouth. */
+export function breath(seconds: number, hertz: number, rng: Rng): Mono {
+  const air = filter(
+    make(seconds, () => noise(rng)),
+    'band',
+    (t) => hertz * (1.3 - (0.5 * t) / seconds),
+    1.2,
+  );
+  return shape(air, (value, t) => value * sin((PI * t) / seconds) ** 1.5);
+}

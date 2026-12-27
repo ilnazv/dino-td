@@ -128,8 +128,9 @@ interface Intro {
   pace: Pace | null;
 }
 let intro: Intro | null = null;
-/** Made when the intro is first opened, as most players never hear it. */
-let introPlayer: IntroPlayer | null = null;
+/** Each made when its intro is first opened, as most players never hear it again. */
+const introPlayers = new Map<RegionDef, IntroPlayer>();
+const introPlayer = () => intro && introPlayers.get(intro.of);
 /** Milliseconds that the film waits for its sound at most. */
 const LONGEST_WAIT = 8000;
 
@@ -143,11 +144,8 @@ async function openIntro(of: RegionDef, greets: boolean): Promise<void> {
   const script = filmOf(of);
   if (opening || !script) return;
   opening = true;
-  // The film of the jungle has sounds of its own. Under the others the music of the map goes on.
-  if (of === jungle) {
-    introPlayer ??= new IntroPlayer(rideTune, output);
-    music.play(null);
-  }
+  if (!introPlayers.has(of)) introPlayers.set(of, new IntroPlayer(of.id, rideTune, output));
+  music.play(null);
   document.documentElement.dataset.theme = script.level.theme;
   await loading.show(of === jungle ? 'Dino TD' : of.name);
   menu.close();
@@ -168,11 +166,10 @@ async function startIntro(): Promise<void> {
   if (!started) return;
   introScreen.roll();
   if (started.greets) progress.greeted(started.of);
-  if (started.of === jungle)
-    await Promise.race([
-      introPlayer?.ready,
-      new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)),
-    ]);
+  await Promise.race([
+    introPlayer()?.ready,
+    new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)),
+  ]);
   started.pace ??= new Pace();
 }
 
@@ -182,13 +179,13 @@ function endIntro(): void {
   const script = filmOf(intro.of);
   if (!intro.greets || !script) openMenu();
   else {
-    introPlayer?.stop();
+    introPlayer()?.stop();
     play(script.level, intro.film.over ? lastPicture : curtain);
   }
 }
 
 function leaveIntro(): void {
-  introPlayer?.stop();
+  introPlayer()?.stop();
   introScreen.close();
   intro?.film.dispose();
   intro = null;
@@ -448,7 +445,7 @@ function frame(time: number): void {
   else if (!intro) regionView.move(elapsed);
 }
 
-function showIntro({ film, of, greets, pace }: Intro, elapsed: number, waited: number): void {
+function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: number): void {
   if (!pace) {
     film.wait(elapsed);
     return;
@@ -456,7 +453,7 @@ function showIntro({ film, of, greets, pace }: Intro, elapsed: number, waited: n
   film.move(elapsed);
   // The level is being built, or already there. Only the picture stays.
   if (opening || game) return;
-  if (of === jungle) introPlayer?.follow(film.time);
+  introPlayer()?.follow(film.time);
   introScreen.say(film.line);
   pace.add(waited);
   // Players who asked for the film from the map see all of it, however slow it is.

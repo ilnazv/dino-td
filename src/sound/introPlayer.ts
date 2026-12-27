@@ -1,6 +1,7 @@
 import type { Stereo } from '../audio/film/studio';
 import type { Tune } from '../audio/tune';
 import { createStereoBuffer } from './buffer';
+import type { IntroOrder } from './introWorker';
 import { type Channel, channels, type Output } from './output';
 
 /** Seconds that sound and picture may be apart before the sound jumps to the right place. */
@@ -15,7 +16,7 @@ interface Playing {
   readonly start: number;
 }
 
-/** Lets the intro be heard. It may be ready or allowed only in the middle of it, or never. */
+/** Lets the intro of a world be heard. It may be ready or allowed only in the middle of it, or never. */
 export class IntroPlayer {
   private buffers: Readonly<Record<Channel, AudioBuffer>> | null = null;
   private playing: Playing | null = null;
@@ -24,12 +25,15 @@ export class IntroPlayer {
   readonly ready: Promise<void>;
 
   constructor(
+    world: string,
     ride: Tune,
     private readonly output: Output,
   ) {
-    this.ready = Promise.all([workOut(ride), workOut(null)]).then(([music, effects]) => {
-      this.buffers = { music, effects };
-    });
+    this.ready = Promise.all([workOut({ world, ride }), workOut({ world, ride: null })]).then(
+      ([music, effects]) => {
+        this.buffers = { music, effects };
+      },
+    );
   }
 
   /** Plays what belongs to this second of the film. To be called with each picture. */
@@ -74,14 +78,14 @@ export class IntroPlayer {
   }
 }
 
-/** Works out the music with this tune, or the effects without one. Both at the same time take half as long. */
-function workOut(ride: Tune | null): Promise<AudioBuffer> {
+/** Works out the music or the effects. Both at the same time take half as long. */
+function workOut(order: IntroOrder): Promise<AudioBuffer> {
   const worker = new Worker(new URL('./introWorker.ts', import.meta.url), { type: 'module' });
   return new Promise((resolve) => {
     worker.onmessage = ({ data }: MessageEvent<Stereo>) => {
       worker.terminate();
       resolve(createStereoBuffer(data));
     };
-    worker.postMessage(ride);
+    worker.postMessage(order);
   });
 }
