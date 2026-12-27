@@ -729,10 +729,10 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(1.2, -5), via: [spot(-1.2, -5.4)] },
   { at: spot(1.9, -2), via: [spot(3.2, -3.6)] },
   // over to the far bank,
-  { at: spot(3, 3.6), via: [spot(1, 0.8), spot(1.4, 2.8)] },
-  { at: spot(6.8, 3.4), via: [spot(5, 4)] },
+  { at: spot(2.4, 3.6), via: [spot(1, 0.8), spot(1.1, 2.6)] },
+  { at: spot(7.1, 3.3), via: [spot(4.8, 4)] },
   // and back.
-  { at: spot(6.4, -2.5), via: [spot(7, 1.8), spot(6.2, 0)] },
+  { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
   { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
 ];
 
