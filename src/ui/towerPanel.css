@@ -56,6 +56,11 @@
   opacity: 0.75;
 }
 
+#branches .locked .picture {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
 #sell .icon {
   width: 16px;
   height: 16px;

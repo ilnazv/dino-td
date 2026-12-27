@@ -1,9 +1,9 @@
 # Plan: each win unlocks two upgrades
 
-**Status:** proposed on 2026-12-27, nothing is built. The steps are in [roadmap.md](../roadmap.md). It changes a part of
-[decision 8](../decisions/0008-unlocking-upgrades.md), where a win unlocks one branch with both its upgrades.
+**Status:** agreed on 2026-12-27. Unlocking is built, and the levels still have to teach the pairs. The steps are in
+[roadmap.md](../roadmap.md), and why is in [decision 9](../decisions/0009-two-upgrades-for-each-win.md).
 
-Today each win unlocks one branch of one tower, with its first and second upgrade. From now on a win unlocks one upgrade
+Before, each win unlocked one branch of one tower, with its first and second upgrade. From now on a win unlocks one upgrade
 for each of two different towers, and the next level teaches both. The first upgrades come first, and the second ones once all
 first ones are there.
 

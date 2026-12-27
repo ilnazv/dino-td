@@ -157,38 +157,47 @@ button:enabled:active {
   margin-left: auto;
 }
 
-/* A branch of upgrades, in the win message and before the first wave. */
-.branch-card {
+/* The upgrades that a level teaches, in the win message and before the first wave. */
+.upgrades-card {
   font-size: 14px;
   text-align: center;
 }
 
-.branch-card strong {
+.upgrades-card strong {
   color: var(--title);
   font-size: var(--name-size, 16px);
 }
 
-.branch-card p {
-  margin: 0 0 4px;
-}
-
-.branch-card .branch-upgrades {
+.upgrades-card .taught-upgrades {
   display: flex;
   justify-content: center;
   gap: 16px;
+  margin-top: 4px;
 }
 
-.branch-card figure {
+.upgrades-card figure {
+  width: var(--upgrade-width, 104px);
   margin: 0;
 }
 
-.branch-card figure .picture {
+.upgrades-card figure > .picture {
   width: var(--picture-size, 56px);
   height: var(--picture-size, 56px);
   margin: 0 auto;
 }
 
-.branch-card .good-against {
+.upgrades-card figcaption span {
+  display: block;
+  font-size: 12px;
+}
+
+.upgrades-card .upgrade-name {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.upgrades-card .good-against {
+  flex-wrap: wrap;
   justify-content: center;
   margin: 4px 0 0;
 }
@@ -196,6 +205,7 @@ button:enabled:active {
 #unlocked:not([hidden]) {
   --name-size: 20px;
   --picture-size: 84px;
+  --upgrade-width: 160px;
   margin-bottom: 20px;
 }
 

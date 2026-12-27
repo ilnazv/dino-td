@@ -108,7 +108,10 @@ export class TowerPanel {
     setText(this.salePrice, `+${price}`);
     setName(this.sell, `Sell for ${price}${tower.fullRefund > 0 ? ', all you paid' : ''}`);
     for (const { def, button, step } of this.nodes) {
-      button.classList.toggle('poor', step === 0 && missing(world, def) > 0);
+      button.classList.toggle(
+        'poor',
+        step === 0 && !lockOf(world.level, def) && missing(world, def) > 0,
+      );
       setPressed(button, def === this.held);
     }
   }
@@ -176,10 +179,10 @@ export class TowerPanel {
     else this.held = def;
   }
 
-  /** Makes a branch for each upgrade that can come next. Branches that are locked or that the tower did not take are not shown. */
+  /** Makes a branch for each upgrade that can come next. Branches that start with a locked one or that the tower did not take are not shown. */
   private build(world: WorldView, def: TowerDef): void {
     setText(this.name, def.name);
-    this.nodes = openUpgrades(world, def).flatMap((next, branch) =>
+    this.nodes = shownUpgrades(world, def).flatMap((next, branch) =>
       formsOf(next).map((each, step) => ({
         def: each,
         button: this.createButton(world, each, branch, step),
@@ -197,16 +200,20 @@ export class TowerPanel {
     step: number,
   ): HTMLButtonElement {
     const { cost } = towerStats(world, { def });
+    const lock = lockOf(world.level, def);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'medallion';
     button.classList.toggle('later', step > 0);
+    button.classList.toggle('locked', lock !== undefined);
     const price = document.createElement('span');
     price.className = 'tag';
     button.append(createPicture(this.pictures.towers.get(def.id), def.name), price);
-    price.append(createIcon('money'), String(cost));
-    button.ariaLabel =
-      step === 0 ? `Upgrade to ${def.name} for ${cost}` : `${def.name} for ${cost}, later`;
+    if (lock) price.append(createIcon('lock'));
+    else price.append(createIcon('money'), String(cost));
+    if (lock) button.ariaLabel = `${def.name}, locked. Win ${lock.opensWith} to unlock it`;
+    else if (step === 0) button.ariaLabel = `Upgrade to ${def.name} for ${cost}`;
+    else button.ariaLabel = `${def.name} for ${cost}, later`;
     if (step === 0) {
       const key = document.createElement('kbd');
       key.textContent = String(branch + 1);
@@ -243,6 +250,11 @@ function openUpgrades({ level }: WorldView, { upgrades = [] }: TowerDef): readon
   return upgrades.filter((upgrade) => !lockOf(level, upgrade));
 }
 
+/** The same, and a locked one on the branch that the tower took. */
+function shownUpgrades({ level }: WorldView, { upgrades = [] }: TowerDef): readonly TowerDef[] {
+  return upgrades.filter((upgrade) => !upgrade.branch || !lockOf(level, upgrade));
+}
+
 function missing(world: WorldView, def: TowerDef): number {
   return Math.max(0, towerStats(world, { def }).cost - world.money);
 }
@@ -256,9 +268,11 @@ function hintFor(
 ): string {
   const next = openUpgrades(world, def);
   if (!shown) {
-    if (next.length > 0) return 'Point at an upgrade to compare it.';
+    if (shownUpgrades(world, def).length > 0) return 'Point at an upgrade to compare it.';
     return def.upgrades?.length ? '' : 'Fully upgraded.';
   }
+  const lock = lockOf(world.level, shown);
+  if (lock) return `Win ${lock.opensWith} to unlock it.`;
   if (!next.includes(shown)) return `Needs ${comesBefore(world, shown)?.name} first.`;
   const more = missing(world, shown);
   if (more > 0) return `Needs ${more} more money.`;

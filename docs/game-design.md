@@ -271,26 +271,27 @@ Hornets stay where their nest broke open, and those of the queen's palm chase th
 from every sting of 13, so a triceratops feels little of them. A dino in several swarms is stung by the worst one only.
 A Parasaurolophus that is being stung does not honk, and waits as long as before once it is out. They leave when the wave is over.
 
-Some branches are locked at first. Winning a level unlocks the one that the next level teaches, also for playing earlier
-levels again:
+All upgrades are locked at first. Winning a level unlocks one for each of two different towers, which the next level teaches,
+also for playing earlier levels again ([decision 9](decisions/0009-two-upgrades-for-each-win.md)):
 
-| Level won  | Unlocks        | Taught by  |
-| ---------- | -------------- | ---------- |
-| Valley     | Stone rain     | Horseshoe  |
-| Horseshoe  | Deep tar       | Switchback |
-| Switchback | Harpoons       | Stampede   |
-| Stampede   | Poison frogs   | Waterhole  |
-| Waterhole  | Hunting party  | Narrows    |
-| Narrows    | Lava           | Loop       |
-| Loop       | Hornets        | Serpent    |
-| Serpent    | Giant boulders | Crossing   |
-| Crossing   | Witch's brew   | Spiral     |
+| Level won  | Unlocks                           | Taught by  |
+| ---------- | --------------------------------- | ---------- |
+| Valley     | Net of stones and Tar pool        | Horseshoe  |
+| Horseshoe  | Hunting pair and Big boulder      | Switchback |
+| Switchback | Harpooner and Bitter brew         | Stampede   |
+| Stampede   | Poison spears and Boiling lava    | Waterhole  |
+| Waterhole  | Hunting party and Hornet nest     | Narrows    |
+| Narrows    | Volcano and Twin rockslide        | Loop       |
+| Loop       | Queen's palm and Tar idol         | Serpent    |
+| Serpent    | Quake trebuchet and Bone ballista | Crossing   |
+| Crossing   | Witch doctor and Frog rider       | Spiral     |
 
-The message of a first win shows what it unlocked: both upgrades of the branch and the dinos it is good against. The next
-level names the branch again in the top right corner until its first wave starts.
+The message of a first win shows what it unlocked: the two upgrades, what they are upgrades of and the dinos they are good against. The next
+level shows them again in the top right corner until its first wave starts.
 
-So Valley has basic towers only. A locked branch is not shown at the tower. Whoever had won levels before there were
-locks has the branches for them.
+So Valley has basic towers only. A branch whose first upgrade is locked is not shown at the tower. A second upgrade that is
+locked is shown darker with a lock, and says which level to win. What is unlocked follows from the levels won, also for players
+who won them before.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
 compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
@@ -370,7 +371,7 @@ little on the first two, and 45% on the others.
 - The next level to play glows. Clicking an open place or its name starts its level, and so does Enter once the place
   is focused, as the next one is from the start. A locked place says which level to win first.
 - While a level is built, a cover shows its name and the tracks of a dino that walks by.
-- The first level is always open. Winning a level unlocks the next one, and the branch of upgrades that it teaches
+- The first level is always open. Winning a level unlocks the next one, and the two upgrades that it teaches
   ([Towers](#towers)). Won levels can be played again.
 - The win message leads back to the map with Continue, or plays the level again.
 - After a first win the map shows it in about three seconds: the flag goes up, the road grows to the next place, and the

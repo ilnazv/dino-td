@@ -232,6 +232,12 @@ test('a branch is not shown until the level before the one that teaches it is wo
   await buildAndSelect(page, '2');
   await expect(upgrades).toHaveCount(2);
   await expect(page.getByRole('button', { name: /^Upgrade to Net of stones/ })).toBeVisible();
+  // Its second upgrade comes later, and says when.
+  const later = page.getByRole('button', {
+    name: 'Twin rockslide, locked. Win Narrows to unlock it',
+  });
+  await later.click();
+  await expect(page.locator('#upgrade-hint')).toHaveText('Win Narrows to unlock it.');
   // The keys count what is shown.
   await page.keyboard.press('1');
   await expect(page.locator('#tower-details')).toContainText('Net of stones');

@@ -230,12 +230,12 @@ It also remembers the version of the game that was played last. `GAME_VERSION` t
 the player has won a level, `main.ts` opens `NewStart` from `src/ui/newStart.ts` over the map, which offers to start over.
 Raise the number by one when a release has enough new for that question, not for every change.
 
-A level names the branch of upgrades that it `teaches`, which is locked until that level is open. `withLocks` in
+A level names the upgrades that it `teaches`, which are locked until that level is open. `withLocks` in
 `src/sim/unlocks.ts` adds the `locks` to the level of a game, so the rules need to know nothing about the player's
-progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. A branch that
+progress, and `canUpgrade` refuses what is locked. `main.ts` works them out when a game starts or starts over. An upgrade that
 no level teaches is never locked. After a win, `newlyTaught` compares the
-locks from before and after it, and `BranchCard` in `src/ui/branchCard.ts` shows the branch, as it does before the first
-wave of the level that teaches it.
+locks from before and after it, and `UpgradesCard` in `src/ui/upgradesCard.ts` shows the upgrades, as it does before the first
+wave of the level that teaches them. `TowerPanel` leaves out a branch that starts with a locked upgrade, and marks a locked second one.
 
 Building a level keeps the page busy for about a second, most of it for painting the ground. `Loading` in
 `src/ui/loading.ts` covers that. Its animation changes only opacity, which browsers keep moving while a script is busy, but

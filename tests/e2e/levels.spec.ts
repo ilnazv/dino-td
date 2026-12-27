@@ -17,7 +17,7 @@ async function openTwoLevels(page: Page): Promise<void> {
       /export const levels\b[^;]*;/,
       `export const levels = [
         { ...valleyLevel, waves: [[{ ...compys(1)}]] },
-        { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain', teaches: 'stoneNet', waves: [[{ ...compys(1)}]],
+        { ...valleyLevel, id: 'second', name: 'Second', theme: 'plain', teaches: ['stoneNet'], waves: [[{ ...compys(1)}]],
           map: { ...valley, id: 'second', obstacles: [], path: [{ x: 0, y: 4 }, { x: 13, y: 4 }] },
           towers: [catapult] },
       ];`,
@@ -67,11 +67,9 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
-  // The win message shows what it unlocked: both upgrades and the dinos they are good against.
-  await expect(unlocked).toContainText('Unlocked: Stone rain');
-  await expect(unlocked).toContainText('Upgrades of the catapult');
-  await expect(unlocked).toContainText('Net of stones');
-  await expect(unlocked).toContainText('Twin rockslide');
+  // The win message shows what it unlocked, and the dinos it is good against.
+  await expect(unlocked).toContainText('Unlocked: Net of stones');
+  await expect(unlocked).toContainText('Upgrade of the Catapult');
   await expect(unlocked.getByRole('img', { name: 'Compy' })).toBeVisible();
   await goToStillMap(page);
   // It stays locked until its clouds part.
@@ -93,7 +91,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await waitForGame(page);
   await expect(towers).toHaveCount(1);
   await expect(towers).toHaveAttribute('aria-label', '1: Catapult (40)');
-  await expect(lesson).toContainText('Try Stone rain');
+  await expect(lesson).toContainText('Try Net of stones');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'plain');
   await expect(page.locator('#game canvas')).toHaveCount(1);
   await leaveGame(page);
@@ -163,7 +161,9 @@ test('a click on the opening level skips to its game', async ({ page }) => {
   await expect(page.locator('#towers button')).toHaveCount(1);
 });
 
-test('the hint before the first wave shows all of the branch in a low window', async ({ page }) => {
+test('the hint before the first wave shows all of both upgrades in a low window', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.addInitScript(() =>
     localStorage.setItem('dino-td.finished-levels', JSON.stringify(['valley'])),
@@ -172,9 +172,9 @@ test('the hint before the first wave shows all of the branch in a low window', a
   await page.getByRole('button', { name: /2\. Horseshoe/ }).click();
   await waitForGame(page);
   const lesson = page.locator('#lesson');
-  await expect(lesson).toContainText('Try Stone rain');
+  await expect(lesson).toContainText('Try Net of stones');
   const card = await lesson.boundingBox();
-  const dino = await lesson.getByRole('img', { name: 'Compy' }).boundingBox();
+  const dino = await lesson.getByRole('img', { name: 'Compy' }).last().boundingBox();
   if (!card || !dino) throw new Error('Nothing is shown');
   expect(dino.y).toBeGreaterThan(card.y);
   expect(dino.y + dino.height).toBeLessThan(card.y + card.height);

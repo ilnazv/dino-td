@@ -189,6 +189,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Rapids, with three fords and all dinos of the river together
 - Driftwood Island, where Dilophosaurus spit mud at towers, which then see half as far
 - High Water, where the river rises over its banks in some waves and stops the towers there
+- Each win unlocks an upgrade for each of two different towers, and the next level teaches both. A locked second upgrade is
+  shown with the level to win. The levels still have the dinos of before and are not balanced for it
 
 ## Next: three new dinos
 
@@ -206,17 +208,7 @@ A win unlocks one upgrade for each of two different towers, in place of both upg
 the two. First upgrades come first. Which level teaches what, and what may be hard, is in
 [plans/unlock-pairs.md](plans/unlock-pairs.md). It is built before T15, so that a person plays the levels as they stay.
 
-The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
-
-### U1. Two upgrades for each win
-
-- [ ] Each win from Valley to Crossing unlocks the two upgrades of the plan, for two different towers. A test proves for all levels
-      that the towers differ, that no second upgrade comes before its first, and that all 18 are unlocked on Spiral.
-- [ ] A second upgrade that is still locked cannot be bought. The upgrade tree shows it darker, with the level to win.
-- [ ] The message of a first win and the hint before the first wave show both upgrades, and the dinos that each is good against.
-- [ ] Playing an earlier level again offers what has been unlocked since. Players with won levels get the upgrades of the
-      plan for them.
-- [ ] A new decision record replaces the part of decision 8 on what a win unlocks.
+U1, unlocking them, is done. The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
 
 ### U2. Horseshoe to Waterhole teach two first upgrades
 

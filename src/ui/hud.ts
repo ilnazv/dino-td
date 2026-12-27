@@ -3,7 +3,6 @@ import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isOver, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { BossBar } from './bossBar';
-import { BranchCard } from './branchCard';
 import { BuildPanel, type BuildPanelHandlers } from './buildPanel';
 import {
   blurAfterMouse,
@@ -18,6 +17,7 @@ import { createIcon, type Pictures } from './icons';
 import { ObstaclePanel, type ObstaclePanelHandlers } from './obstaclePanel';
 import type { Place } from './place';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
+import { UpgradesCard } from './upgradesCard';
 import { WaveButton } from './waveButton';
 
 /** How many times faster than normal the player can let the game run. */
@@ -81,9 +81,9 @@ export class Hud {
   /** What the player is being asked about, and where they chose it: that is where refusing leads back to. */
   private asked: { readonly what: GiveUp; readonly from: 'game' | 'menu' } | null = null;
   /** What the player got for a first win. */
-  private readonly unlocked = new BranchCard('unlocked', 'Unlocked:');
+  private readonly unlocked = new UpgradesCard('unlocked', 'Unlocked:');
   /** What the level is about, until its first wave. */
-  private readonly lesson = new BranchCard('lesson', 'Try');
+  private readonly lesson = new UpgradesCard('lesson', 'Try');
   private readonly boss = new BossBar();
   /** The towers that can be built on the selected tile. */
   readonly buildPanel: BuildPanel;
@@ -212,7 +212,7 @@ export class Hud {
     this.buildPanel.showLevel(level, pictures);
   }
 
-  /** Adds the branch that this level teaches to the win message, or nothing without a level. */
+  /** Adds the upgrades that this level teaches to the win message, or nothing without a level. */
   showUnlocked(level: LevelDef | null, pictures?: Pictures): void {
     this.unlocked.show(level, pictures);
     this.unlocked.visible = true;

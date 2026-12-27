@@ -1,6 +1,7 @@
 # 8. Upgrades are unlocked one by one, and each has one job
 
-Date: 2026-12-26. Status: accepted, not built yet.
+Date: 2026-12-26. Status: accepted. What a win unlocks is replaced by
+[decision 9](0009-two-upgrades-for-each-win.md).
 
 ## Context
 
