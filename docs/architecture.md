@@ -378,8 +378,10 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - `water.ts` paints a river over the ground, with sand along it and the road showing through at a ford. Its banks are only a
   little uneven, as they show where towers can stand. `riverStones.ts` lays stones along them, and plants keep out of
   the water. The view tells the theme's `Ground` to `update`, which moves the ripples (`src/render/ripples.ts`). `Wader` in
-  `src/render/wade.ts` lets dinos sink in and splash. One that `dives` goes under, with the walk `dive` of its look, and
-  `isDiving` in `combat.ts` keeps everything from reaching it there.
+  `src/render/wade.ts` lets dinos sink in and splash. One that `dives` or `swims` does so with the walk `swim` of its look, and
+  `isDiving` in `combat.ts` keeps everything from reaching one that dives.
+- A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
+  `src/sim/shortcut.ts` where a dino is, never the path alone.
 - `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
   themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow
   at its end. Colours blend, while each plant is of one or the other.

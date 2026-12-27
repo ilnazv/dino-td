@@ -153,7 +153,7 @@ const stoneNet = {
   range: 3.5,
   branch: {
     name: 'Stone rain',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus'],
+    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'halszkaraptor'],
   },
   attack: {
     kind: 'lobbed',
@@ -191,7 +191,7 @@ const hornetNest = {
   range: 3.5,
   branch: {
     name: 'Hornets',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'baryonyx'],
+    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'baryonyx', 'halszkaraptor'],
   },
   attack: {
     kind: 'lobbed',
@@ -260,7 +260,14 @@ const boilingLava = {
   range: 2,
   branch: {
     name: 'Lava',
-    goodAgainst: ['compy', 'raptor', 'pachycephalosaurus', 'stegosaurus', 'baryonyx'],
+    goodAgainst: [
+      'compy',
+      'raptor',
+      'pachycephalosaurus',
+      'stegosaurus',
+      'baryonyx',
+      'halszkaraptor',
+    ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
   upgrades: [volcano],
