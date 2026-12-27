@@ -227,6 +227,49 @@ Built before T14. The boss of the jungle, in the last wave of Spiral. What she d
 - [ ] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.
 
+## Next: the jungle's intro
+
+A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
+is in [plans/jungle-intro.md](plans/jungle-intro.md). It can be built next to the levels above. Until I5 only the Playground shows it.
+
+### I1. The ride home
+
+- [ ] The Playground plays the first shot: the ride on the triceratops, past waving people, up to the gate.
+- [ ] The jungle and the village are the game's own. The gate, the fence and the huts have no holes from any side.
+- [ ] There is a sky with hills far away, and the jungle fades into haze.
+- [ ] Levels look as before and do not take longer to open.
+
+### I2. Close to the ground
+
+- [ ] Grass grows next to the road, and nothing floats or cuts through the camera in the first shot.
+- [ ] Morning light, and dust that drifts past.
+
+### I3. They do not know us
+
+- [ ] The second and third shot play: everything stops, the friend throws you off, and you run from the herd.
+- [ ] All eyes shine violet for one blink, and nothing else hints at anyone behind it.
+
+### I4. We learned to stand
+
+- [ ] The fourth and fifth shot play: the raptor's run at the people, and the flight up to the game's camera.
+- [ ] The last picture shows Valley as the game does, with no jump when the level then starts.
+- [ ] The lines appear at their times, can be read on a small window, and are read out by screen readers.
+
+### I5. It greets new visitors
+
+- [ ] On a first visit the intro plays before the map. It never plays by itself again, and not for players who have won a level.
+- [ ] A Skip button and Escape end it at any time. At the end, Play starts Valley, and another button opens the map.
+- [ ] A button on the map of levels plays it again.
+- [ ] With less motion chosen, or without a graphics card, the page opens on the map. On a computer that is too slow, the film ends by itself.
+- [ ] The first picture is there within 2 seconds after the page has loaded, on the computer it was measured on.
+
+### I6. Sound for the intro
+
+- [ ] The first click or key turns the sound on in the middle of the film, at the right place, without ending it.
+- [ ] Calm music and footsteps stop at once when everything stands still, and drums come in for the run.
+- [ ] The volumes and mute that the player chose count here too, and a hidden page is silent.
+- [ ] A person has watched it with sound and agreed that it makes them want to play.
+
 ## Next: first playable version
 
 ### 7. Balance the ten waves
@@ -325,5 +368,5 @@ Split these into pull requests with acceptance criteria before starting them.
   [plans/new-worlds.md](plans/new-worlds.md). The next one opens with an animation when every level of the one before
   is won. The Great River comes first, and needs a way to go from one map to the other
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md). The
-  jungle's intro can come before any new world
+  jungle's intro comes first, and is planned above
 - Saving a game to continue later
