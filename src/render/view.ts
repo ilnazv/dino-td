@@ -244,11 +244,12 @@ export class GameView implements Renderer {
   }
 
   private updateMarkers(world: WorldView, { hovered, selected, picked, upgrade }: Pointing): void {
-    this.grid.visible = picked !== null;
+    this.grid.visible = picked !== null && selected === null;
     const obstacle = hovered && obstacleAt(world, hovered);
     // A tower needs one tile, but pointing at an object means all of it.
     this.markTile(world, this.hoverMarker, hovered, picked === null);
-    this.markTile(world, this.selectionMarker, selected, true);
+    // The colour of the hovered tile says whether the tower can go there, so nothing lies over it.
+    this.markTile(world, this.selectionMarker, picked ? null : selected, true);
     // Red must show even where an object covers the ground.
     this.hoverMarker.material.depthTest = !(picked && obstacle);
     const tower = selected && towerAt(world, selected);

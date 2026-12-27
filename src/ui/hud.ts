@@ -1,10 +1,10 @@
 import { obstacleAt } from '../sim/obstacles';
-import { towerStats } from '../sim/stats';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isOver, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { BossBar } from './bossBar';
 import { BranchCard } from './branchCard';
+import { BuildPanel, type BuildPanelHandlers } from './buildPanel';
 import {
   blurAfterMouse,
   getElement,
@@ -14,10 +14,9 @@ import {
   setPressed,
   setText,
 } from './dom';
-import { createIcon, createPicture, type Pictures } from './icons';
+import { createIcon, type Pictures } from './icons';
 import { ObstaclePanel, type ObstaclePanelHandlers } from './obstaclePanel';
 import type { Place } from './place';
-import { TowerCard } from './towerCard';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
 import { WaveButton } from './waveButton';
 
@@ -35,8 +34,7 @@ export interface HudState {
   readonly pageAt: (spot: Vec2) => Place;
 }
 
-export interface HudHandlers extends TowerPanelHandlers, ObstaclePanelHandlers {
-  onPickTower(index: number): void;
+export interface HudHandlers extends TowerPanelHandlers, ObstaclePanelHandlers, BuildPanelHandlers {
   onStartWave(): void;
   onTogglePause(): void;
   /** `speed` is how many times faster than normal the game should run. */
@@ -87,18 +85,12 @@ export class Hud {
   /** What the level is about, until its first wave. */
   private readonly lesson = new BranchCard('lesson', 'Try');
   private readonly boss = new BossBar();
-  private readonly offeredPanel = getElement('offered-tower', HTMLDivElement);
-  private readonly offeredTower = new TowerCard(this.offeredPanel);
-  /** Makes way for the upgrades of a selected tower, as the number keys choose those then. */
-  private readonly towersArea = getElement('tower-bar', HTMLDivElement);
-  private readonly towerBar = getElement('towers', HTMLDivElement);
-  private readonly towerButtons = new Map<
-    TowerDef,
-    { readonly button: HTMLButtonElement; readonly price: HTMLElement; readonly label: string }
-  >();
+  /** The towers that can be built on the selected tile. */
+  readonly buildPanel: BuildPanel;
 
   constructor(private readonly handlers: HudHandlers) {
     this.towerPanel = new TowerPanel(handlers);
+    this.buildPanel = new BuildPanel(handlers);
     this.obstaclePanel = new ObstaclePanel(handlers);
     this.waveButton = new WaveButton(handlers.onStartWave);
     setIcon(this.pause, 'pause');
@@ -214,28 +206,10 @@ export class Hud {
 
   /** Offers the towers of this level instead of any before. */
   showLevel(level: LevelDef, pictures: Pictures): void {
-    const { towers } = level;
     this.lesson.show(level, pictures);
     this.waveButton.dinoPictures = pictures.dinos;
     this.towerPanel.showPictures(pictures);
-    this.towerBar.replaceChildren();
-    this.towerButtons.clear();
-    towers.forEach((tower, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-describedby', this.offeredPanel.id);
-      button.addEventListener('click', (event) => {
-        this.handlers.onPickTower(index);
-        blurAfterMouse(button, event);
-      });
-      const key = document.createElement('kbd');
-      key.textContent = String(index + 1);
-      const price = document.createElement('span');
-      price.className = 'price';
-      button.append(key, createPicture(pictures.towers.get(tower.id), tower.name), price);
-      this.towerBar.append(button);
-      this.towerButtons.set(tower, { button, price, label: `${index + 1}: ${tower.name}` });
-    });
+    this.buildPanel.showLevel(level, pictures);
   }
 
   /** Adds the branch that this level teaches to the win message, or nothing without a level. */
@@ -260,18 +234,10 @@ export class Hud {
     for (const [each, button] of this.speedButtons) setPressed(button, each === speed);
 
     const over = world.status === 'won' || world.status === 'lost';
-    for (const [tower, { button, price, label }] of this.towerButtons) {
-      // The price is the one in this game.
-      const { cost } = towerStats(world, { def: tower });
-      setText(price, String(cost));
-      const name = `${label} (${cost})`;
-      if (button.ariaLabel !== name) button.ariaLabel = name;
-      setEnabled(button, !over);
-      setPressed(button, tower === picked);
-    }
     this.lesson.visible = world.wave === 0;
     this.boss.update(world);
-    this.updateOfferedTower(world, picked);
+    this.buildPanel.update(world, selected, pageAt);
+    this.buildPanel.updateSign(world, { hovered, selected, picked }, pageAt);
     const tower = (selected && towerAt(world, selected)) ?? null;
     this.towerPanel.update(world, tower, over);
     if (tower) {
@@ -279,8 +245,6 @@ export class Hud {
       this.towerPanel.place(pageAt(tower.tile), pageAt({ x: x + 1, y: y - 1 }));
       this.towerPanel.describe(world, tower, hovered?.x === x && hovered.y === y);
     }
-    const hasTower = tower !== null;
-    if (this.towersArea.hidden !== hasTower) this.towersArea.hidden = hasTower;
     const obstacle = (selected && obstacleAt(world, selected)) ?? null;
     this.obstaclePanel.update(world, obstacle, over);
     if (obstacle) this.obstaclePanel.place(obstacle, pageAt);
@@ -295,15 +259,5 @@ export class Hud {
     const won = world.status === 'won';
     if (this.goOn.hidden === won) this.goOn.hidden = !won;
     if (this.result.hidden === over) this.result.hidden = !over;
-  }
-
-  /** Describes the tower whose button is pointed at or has the keyboard, or else the picked one. */
-  private updateOfferedTower(world: WorldView, picked: TowerDef | null): void {
-    const pointedAt = [...this.towerButtons].find(([, { button }]) =>
-      button.matches(':hover, :focus-visible'),
-    );
-    const def = pointedAt?.[0] ?? picked;
-    if (def) this.offeredTower.show(world, { def });
-    if (this.offeredPanel.hidden === Boolean(def)) this.offeredPanel.hidden = !def;
   }
 }

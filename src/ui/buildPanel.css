@@ -1,0 +1,65 @@
+/* The towers around the selected tile. Its place is the middle of the tile. */
+#build-panel {
+  position: absolute;
+  z-index: 1;
+  /* Only a point that the rest is placed around, but one that browser tests can see. */
+  width: 1px;
+  height: 1px;
+}
+
+#towers {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A tip on the rim that points at the tile. */
+#towers .medallion::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 15px;
+  margin: -7.5px 0 0 -17px;
+  background: var(--button-edge);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  transform: rotate(var(--tip)) translateY(-34.5px);
+}
+
+#towers .lit::before {
+  background: #ffd84a;
+}
+
+#towers .above .tag {
+  top: -15px;
+  bottom: auto;
+}
+
+#towers .lit:not(.poor) .tag {
+  background: #ffd84a;
+  color: #3a281c;
+  text-shadow: none;
+}
+
+#towers .lit:not(.poor) .tag .icon {
+  fill: currentColor;
+}
+
+#towers .above kbd {
+  top: auto;
+  bottom: -5px;
+}
+
+#tile-sign {
+  position: absolute;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--button-edge);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 45%);
+  color: var(--title);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  translate: -50%;
+}

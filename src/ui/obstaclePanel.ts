@@ -47,7 +47,7 @@ export class ObstaclePanel {
     const { def, id, wavesLeft } = obstacle;
     const { crew } = world;
     this.crewIsHere = crew?.obstacle === id;
-    this.crew.classList.toggle('busy', this.crewIsHere);
+    this.crew.classList.toggle('lit', this.crewIsHere);
     setText(this.name, def.name);
     const waves = `${wavesLeft} ${wavesLeft === 1 ? 'wave' : 'waves'}`;
     let work = `Blocks building. Villagers can clear it in ${waves}`;

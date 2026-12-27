@@ -14,7 +14,7 @@ import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
-import { offersWave, towerAt } from './sim/world';
+import { isFree, offersWave, towerAt } from './sim/world';
 import { EffectPlayer } from './sound/effectPlayer';
 import { IntroPlayer } from './sound/introPlayer';
 import { moodOf } from './sound/mood';
@@ -288,8 +288,16 @@ const onPickTower = (index: number) => {
 };
 /** The tower that is selected, if one still stands there. */
 const selectedTower = () => game && selected && towerAt(game.session.world, selected);
+/** Builds the tower with this place in the level's list on the selected tile. */
+const onBuildTower = (index: number) => {
+  const tower = game?.level.towers[index];
+  if (game && tower && selected) build(game.session, tower, selected);
+};
+/** Whether the towers are shown around the selected tile. */
+const isChoosingTower = () =>
+  game !== null && selected !== null && isFree(game.session.world, selected);
 const hud = new Hud({
-  onPickTower,
+  onBuildTower,
   onStartWave,
   onTogglePause,
   onChooseSpeed: (chosen) => {
@@ -316,11 +324,11 @@ const menu = new Menu(jungle, play, () => openIntro(false));
 const regionView = new RegionView(getElement('menu', HTMLElement), jungle, (places, tile) =>
   menu.arrange(places, tile),
 );
-/** Builds one tower and puts it back in the bar. Where it cannot be built, it stays picked to try another tile. */
+/** Builds one tower and lets go of it. Where it cannot be built, it stays picked to try another tile. */
 function build(session: GameSession, tower: TowerDef, tile: Vec2): void {
   const before = session.world.towers.length;
   session.apply({ type: 'buildTower', tower: tower.id, tile });
-  if (session.world.towers.length > before) picked = null;
+  if (session.world.towers.length > before) letGo();
 }
 /** Building aims at the ground; selecting also reacts to the towers standing on it. */
 const tileUnder = (view: Renderer, clientX: number, clientY: number) =>
@@ -343,8 +351,9 @@ const controls = new Controls(host, {
   onZoom: (factor) => game?.view.zoomBy(factor),
   onPickTower: (index) => {
     if (isPaused()) return;
-    // While a tower is selected, the numbers choose its upgrades.
+    // While a tower is selected, the numbers choose its upgrades, and while a free tile is, they build there.
     if (selectedTower()) hud.towerPanel.choose(index);
+    else if (isChoosingTower()) onBuildTower(index);
     else onPickTower(index);
   },
   onStartWave,
@@ -431,11 +440,15 @@ function advance(playing: Game, elapsed: number): void {
 
   const { pointer } = controls;
   const hovered = pointer ? tileUnder(view, pointer.clientX, pointer.clientY) : null;
+  const offered = hud.buildPanel.shown;
   view.render(
     session.world,
     session.blend,
     gameSeconds,
-    { hovered, selected, picked, upgrade: hud.towerPanel.shown },
+    // A tower that is looked at shows on the selected tile as if it were about to be placed there.
+    offered
+      ? { hovered: selected, selected, picked: offered, upgrade: null }
+      : { hovered, selected, picked, upgrade: hud.towerPanel.shown },
     events,
   );
   hud.update(session.world, {

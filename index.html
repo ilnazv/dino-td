@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/src/ui/hud.css" />
     <link rel="stylesheet" href="/src/ui/waveButton.css" />
     <link rel="stylesheet" href="/src/ui/medallion.css" />
+    <link rel="stylesheet" href="/src/ui/buildPanel.css" />
     <link rel="stylesheet" href="/src/ui/towerPanel.css" />
     <link rel="stylesheet" href="/src/ui/obstaclePanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
@@ -73,7 +74,7 @@
             <button type="button" id="to-map"></button>
             <dl class="panel" id="help" hidden>
               <dt>1–9</dt>
-              <dd>pick tower or upgrade</dd>
+              <dd>choose tower or upgrade</dd>
               <dt>Click</dt>
               <dd>select or build</dd>
               <dt>Right-click / Esc</dt>
@@ -97,10 +98,16 @@
         <button type="button" id="continue" hidden>Continue</button>
         <button type="button" id="restart">Play again</button>
       </div>
-      <div id="tower-bar">
-        <div class="panel tower-card" id="offered-tower" role="tooltip" hidden></div>
-        <div class="panel" id="towers"></div>
+      <!-- Stands around the selected tile on the map if a tower can be built there. -->
+      <div id="build-panel" hidden>
+        <fieldset id="towers" aria-label="Towers"></fieldset>
+        <div class="panel description" id="offered-tower" role="tooltip" hidden>
+          <div class="tower-card" id="offered-card"></div>
+          <p class="hint" id="offered-hint"></p>
+        </div>
       </div>
+      <!-- At the tile under the mouse. -->
+      <div id="tile-sign" hidden></div>
       <!-- Stands around the selected object on the map. -->
       <div id="obstacle-panel" hidden>
         <button type="button" class="medallion" id="crew"><span class="tag" id="crew-action"></span></button>
@@ -109,7 +116,7 @@
           <span id="obstacle-work"></span>
         </div>
       </div>
-      <!-- Stands around the selected tower on the map, while the bar above is hidden. -->
+      <!-- Stands around the selected tower on the map. -->
       <div id="tower-panel" hidden>
         <svg id="vines" aria-hidden="true"></svg>
         <fieldset id="branches" aria-label="Upgrades"></fieldset>
@@ -117,10 +124,10 @@
           <span id="tower-name"></span>
           <button type="button" id="sell"></button>
         </div>
-        <section class="panel" id="tower-details" aria-label="Selected tower" aria-live="polite">
+        <section class="panel description" id="tower-details" aria-label="Selected tower" aria-live="polite">
           <div id="upgrade-branch"></div>
           <div class="tower-card" id="built-tower"></div>
-          <p id="upgrade-hint"></p>
+          <p class="hint" id="upgrade-hint"></p>
         </section>
       </div>
     </div>
