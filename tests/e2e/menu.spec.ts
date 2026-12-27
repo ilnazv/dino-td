@@ -11,7 +11,7 @@ async function openMap(page: Page, ...won: string[]): Promise<void> {
     localStorage.setItem('dino-td.finished-levels', JSON.stringify(ids));
   }, won);
   await page.goto('/');
-  await expect(place(page, 'Valley')).toBeVisible();
+  await expect(page.locator('.place').first()).toBeVisible();
 }
 
 test('the game opens on the map, and Enter alone starts the next level', async ({ page }) => {
@@ -103,9 +103,13 @@ test('with every level won, the first is ready to play again', async ({ page }) 
     'serpent',
     'crossing',
     'spiral',
+    'last-of-the-jungle',
+    'reed-bank',
+    'first-ford',
   );
-  await expect(page.locator('.place[data-state="won"]')).toHaveCount(10);
-  await expect(place(page, 'Valley')).toBeFocused();
+  // The map opens on the last world.
+  await expect(page.locator('.place[data-state="won"]')).toHaveCount(3);
+  await expect(place(page, 'Last of the Jungle')).toBeFocused();
 });
 
 for (const [width, height] of [

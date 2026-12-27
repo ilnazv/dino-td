@@ -1,13 +1,14 @@
 import { expect, type Page, test } from '@playwright/test';
 import { levels } from '../../src/data/levels';
+import { expectRoomForPlaces } from './helpers/map';
 
-/** Opens the map with the river in the game, for a player who has won these levels. */
+/** Opens the map for a player who has won these levels. */
 async function openMap(page: Page, won: readonly string[]): Promise<void> {
   await page.addInitScript(
     (ids) => localStorage.setItem('dino-td.finished-levels', JSON.stringify(ids)),
     won,
   );
-  await page.goto('/?world=river');
+  await page.goto('/');
 }
 const all = levels.map(({ id }) => id);
 
@@ -40,4 +41,10 @@ test('there is no way to the river before every level of the jungle is won', asy
   await openMap(page, all.slice(0, -1));
   await expect(page.locator('#places button')).toHaveCount(levels.length);
   await expect(page.getByRole('button', { name: 'The Great River' })).toBeHidden();
+});
+
+test('every place of the river fits in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openMap(page, all);
+  await expectRoomForPlaces(page, 3);
 });

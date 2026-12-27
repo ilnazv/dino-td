@@ -166,16 +166,16 @@ and other numbers are in [game-design.md](game-design.md).
 - Objects are cleared with a medallion that stands over them on the map, in place of the panel in the corner
 - Clicking free grass shows the towers around it, in place of the bar at the bottom left
 - Sessions on one computer take turns with tests, browser tests and balancing, instead of slowing each other down
-- Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew. Only
-  developers can open the level that has one
+- Rivers in the rules: no tower stands in one, and dinos that walk through a ford lose tar, poison and brew
 - Rivers in the 3D scene: flowing water with sand and stones along it, fords where the road shows through, and dinos
-  that splash. Also only for developers
+  that splash
 - The meadow along the Great River: sunny grass with sand, reeds, lilies and trees that stand apart, and a theme where
-  the jungle ends. Also only for developers
+  the jungle ends
 - Looks along the river for the four hardest dinos of the jungle, which came along: Mossback, Bullseye, Sailback and the
-  new Lilyplate, a Stegosaurus with plates like lotus petals. Also only for developers
+  new Lilyplate, a Stegosaurus with plates like lotus petals
 - A map of its own for the Great River, with three fords and room for ten levels. Once every level of the jungle is won, the
-  road leads on to it and back. Also only for developers, with `/?world=river`
+  road leads on to it and back
+- The first three levels of the Great River: Last of the Jungle, Reed Bank and The First Ford
 
 ## Next: three new dinos
 
@@ -256,15 +256,8 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). Players see nothing of
-it before R6. R1 to R5, the rule, the water, the meadow, the looks of the dinos that came along and the map of the river, are done. The steps after R6 get their criteria once people have played the first three levels.
-
-### R6. The first three levels
-
-- [ ] Last of the Jungle, Reed Bank and The First Ford can be won by all four players as often as the targets say.
-- [ ] On The First Ford, tar before the ford is clearly worse than after it.
-- [ ] Players who have won every level of the jungle can reach them, also when they did so before.
-- [ ] Each of them has something special on the map.
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R6, up to its
+first three levels, are done. The later steps get their criteria once people have played the first three levels.
 
 ### Later steps
 

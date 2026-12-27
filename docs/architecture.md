@@ -52,7 +52,7 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
-the levels of the second world, which players cannot reach yet. In development `/?level=first-ford` or `last-of-the-jungle` opens one, and `renderer=2d` shows its rules.
+the levels of the second world. In development `/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -203,8 +203,7 @@ with a `river` is drawn by the same code, with water, reeds and the meadow's pla
 `main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
-the others once they are painted. The Great River in `src/data/river.ts` is not among the worlds yet: developers add it
-with `/?world=river`.
+the others once they are painted.
 
 Buttons during a game show icons instead of words. The small symbols are in `src/ui/icons.ts`. The pictures of
 towers and dinos are not files: `Album` in `src/render/pictures.ts` draws each model once, in the looks of the level's

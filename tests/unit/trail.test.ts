@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { jungle, jungleSpots, placesFor } from '../../src/data/regions';
-import { greatRiver, riverSpots } from '../../src/data/river';
+import { greatRiver, riverLevels, riverSpots } from '../../src/data/river';
 import { groundAt, onScreen, RISE } from '../../src/render/screen';
 import { createLandmark } from '../../src/render/themes/jungle/landmarks';
 import { layTrail, type TrailLayout } from '../../src/render/themes/jungle/trailLayout';
@@ -38,7 +38,7 @@ describe('the map of levels', () => {
     expect(layout.roads[0]?.point(0).distanceTo(groundAt(jungle.home))).toBeCloseTo(0);
   });
 
-  it.each(levels)('has something special at $name', ({ id }) => {
+  it.each([...levels, ...riverLevels])('has something special at $name', ({ id }) => {
     expect(createLandmark(id).children.length).toBeGreaterThan(2);
   });
 

@@ -103,8 +103,9 @@ export async function report(texts: readonly string[], workers: Workers): Promis
     : [];
   const suggests = take(args, SUGGEST);
   const minutes = suggests ? takeNumber(args, 'minutes') : undefined;
-  // The last level has every kind of dino.
-  const changes = parseChanges(args, levelsAtFirst.at(-1) ?? levelsAtFirst[0]);
+  // No level has every kind of dino, so their waves are put together to know them all.
+  const waves = levelsAtFirst.flatMap((level) => level.waves);
+  const changes = parseChanges(args, { ...levelsAtFirst[0], waves });
   if (suggests) {
     for (const { level } of shown) await suggest(level, changes, workers, minutes);
     return;
