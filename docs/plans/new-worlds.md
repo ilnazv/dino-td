@@ -216,12 +216,15 @@ Wings wider than the road is long between two bends, spotted with stars, and a b
 
 ## What the jungle's levels taught
 
-From building Stampede, Waterhole and Narrows, mostly in simulated games. The details are in [ten-levels.md](ten-levels.md) and in the skill
+From building Stampede, Waterhole, Narrows and Serpent, mostly in simulated games. The details are in [ten-levels.md](ten-levels.md) and in the skill
 `balance-game`. No person has played those levels yet.
 
-- **Travellers bring today's numbers.** A Stegosaurus has 500 health, and a Pachycephalosaurus 110 health and 10 armor. The
-  Parasaurolophus may still change. The numbers are in [game-design.md](../game-design.md), and not in [new-dinos.md](new-dinos.md).
+- **Travellers bring today's numbers.** A Stegosaurus has 500 health, and a Pachycephalosaurus 110 health and 10 armor. A
+  Parasaurolophus makes dinos within 3 tiles 80% faster for 2 seconds. The numbers are in [game-design.md](../game-design.md), and not in [new-dinos.md](new-dinos.md).
 - **First numbers are too weak.** Fewer and tougher dinos work better than more of them, and armor stops light hits almost completely.
+- **Nothing slows a dino that hurries,** not even tar, after a honk or a boss's scream. A held one still stands still. So a
+  river level with Parasaurolophus cannot rely on tar.
+- **The length of the road decides more than the waves.** The same dinos were no problem on 41 tiles, but were one on 26.
 - **Long dinos need room,** or they look like one long body. A Stegosaurus needs 1.4 seconds. Ankylosaurus, Baryonyx and Kentrosaurus will
   need it too. Only looking at a big wave shows it.
 - **Swarms are limited.** At most 60 dinos are on the map at once, which matters for Paddlefoot, Digger, Puffball, Ashpicker and
