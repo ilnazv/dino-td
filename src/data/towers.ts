@@ -153,14 +153,7 @@ const stoneNet = {
   range: 3.5,
   branch: {
     name: 'Stone rain',
-    goodAgainst: [
-      'compy',
-      'raptor',
-      'parasaurolophus',
-      'stegosaurus',
-      'halszkaraptor',
-      'dilophosaurus',
-    ],
+    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'halszkaraptor'],
   },
   attack: {
     kind: 'lobbed',
