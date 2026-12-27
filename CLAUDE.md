@@ -63,6 +63,8 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 - Code outside `sim/` reads the world but changes it only through `applyCommand` and `stepWorld`, which
   `GameSession` wraps for playing a game. `render/` and `ui/` never change it.
 - Put balance numbers in `data/`, not in logic.
+- Do not balance after every change, as it takes long. Give new things rough numbers with which `npm run check` passes,
+  and say in the roadmap that they are not balanced. Run `npm run balance` once, when all planned tasks of the session are done.
 - A dino has the same stats in every wave and level, its reward included. Balance levels with how many dinos come, how
   close together, and money, never by changing a dino for one of them (`docs/decisions/0006-constant-dino-stats.md`).
 - A new game rule needs a unit test in `tests/unit/`.
