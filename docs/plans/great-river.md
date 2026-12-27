@@ -14,6 +14,8 @@ open a level of it right away with `/?level=first-ford`, which the built game le
 - No tower can be built on a tile whose middle is in the water. Objects do not stand there either.
 - Where the road crosses it is a **ford**. A dino in the water loses tar, poison and brew at once, and nothing slows it or gets stuck to it until
   it is out again. Shots, stones, hornets and burning lava still do their harm, and a Tar idol still holds.
+- A Baryonyx goes under at a ford. There nothing aims at it or harms it at all, not even what is meant for others, so that what players see is
+  what counts.
 - Nothing about it is random, and a dino gives no sign of it but a splash and its clean skin.
 
 So a ford splits the road. What sticks to dinos belongs after the last ford or on a stretch that is long enough, and what hits belongs anywhere.

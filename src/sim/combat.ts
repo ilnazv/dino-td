@@ -19,6 +19,18 @@ export function isOnMap(enemy: Pick<EnemyView, 'distance'>): boolean {
   return enemy.distance >= MAP_EDGE;
 }
 
+/** Whether it is under water, as only some dinos are at a ford. */
+export function isDiving(world: WorldView, enemy: EnemyView): boolean {
+  const { map } = world.level;
+  if (!map.river || !dinoStats(world, enemy).dives) return false;
+  return inRiver(map, pointAt(map.path, enemy.distance));
+}
+
+/** Whether towers can aim at an enemy and harm it. */
+function isInReach(world: WorldView, enemy: EnemyView): boolean {
+  return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy);
+}
+
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
 export function ageShots(world: World, events: GameEvent[]): void {
   for (const shot of world.shots) {
@@ -78,7 +90,7 @@ function smash(
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
 function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): readonly Enemy[] {
   const { path } = world.level.map;
-  const enemies = world.enemies.filter((enemy) => enemy.health > 0 && isOnMap(enemy));
+  const enemies = world.enemies.filter((enemy) => isInReach(world, enemy));
   const placeOf = (enemy: Enemy) => pointAt(path, enemy.distance);
   if (splashRadius !== null) {
     return enemies.filter((enemy) => {
@@ -212,7 +224,7 @@ function shoot(
 }
 
 /**
- * The living enemy on the map and within `reach`, normally the tower's range, that is furthest along.
+ * The living enemy on the map, not under water and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
  * are not poisoned yet. One that aims at crowds is described at `findCrowd`.
@@ -228,7 +240,7 @@ export function findTarget<E extends EnemyView>(
   const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
-      if (enemy.health <= 0 || !isOnMap(enemy) || enemy.distance >= limit) continue;
+      if (enemy.distance >= limit || !isInReach(world, enemy)) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = pointAt(world.level.map.path, enemy.distance);
@@ -266,7 +278,7 @@ function findCrowd<E extends EnemyView>(
 ): E | null {
   const enemies: readonly E[] = world.enemies;
   const walking = enemies
-    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
+    .filter((enemy) => isInReach(world, enemy))
     .map((enemy) => ({ enemy, at: pointAt(world.level.map.path, enemy.distance) }));
   const near = (one: Vec2, other: Vec2, most: number) =>
     lengthOf(one.x - other.x, one.y - other.y) <= most;
@@ -404,10 +416,10 @@ function suffer(
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
 }
 
-/** All dinos on the map, and where they are. */
+/** All dinos that can be harmed, and where they are. */
 const presentOn = (world: World) =>
   world.enemies
-    .filter((enemy) => enemy.health > 0 && isOnMap(enemy))
+    .filter((enemy) => isInReach(world, enemy))
     .map((enemy) => ({ enemy, place: pointAt(world.level.map.path, enemy.distance) }));
 
 /** Lets lava harm every enemy and all eggs in its range. All of them feed the fire, also the young in the eggs. */
@@ -520,7 +532,7 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
   const { path } = world.level.map;
   const { x, y } = pointAt(path, enemy.distance);
   for (const near of world.enemies) {
-    if (near.health <= 0 || !isOnMap(near)) continue;
+    if (!isInReach(world, near)) continue;
     const place = pointAt(path, near.distance);
     if (lengthOf(place.x - x, place.y - y) <= poison.spreads) givePoison(near, poison, source);
   }

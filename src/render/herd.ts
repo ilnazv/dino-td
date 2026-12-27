@@ -48,6 +48,8 @@ interface Dino {
   readonly bar: HealthBar;
   readonly dripper: Dripper;
   readonly wader: Wader;
+  /** How far it is under water, from 0 to 1. */
+  under: number;
   /** How far to the side of the middle of the road it walks. Only for show. */
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
@@ -144,6 +146,8 @@ export class Herd {
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
+      // Nothing harms it there, and the bar would float on the water.
+      if (dino.under > 0.5) bar.model.visible = false;
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
@@ -195,8 +199,9 @@ export class Herd {
       body,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
-      wader: new Wader(),
+      wader: new Wader(dinoStats(world, enemy).dives),
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
+      under: 0,
       distance: 0,
       health: dinoStats(world, enemy).health,
       sinceHit: Number.POSITIVE_INFINITY,
@@ -288,14 +293,18 @@ export class Herd {
     this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
   }
 
-  private place({ enemy, body, dripper, wader, aside, distance }: Dino): void {
+  private place(dino: Dino): void {
+    const { enemy, body, dripper, wader, aside, distance } = dino;
     const point = roadSpot(this.path, distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
-    body.model.rotation.y = -point.heading;
+    body.model.rotation.set(0, -point.heading, 0);
     body.walk(distance);
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
-    wader.update(body.model, this.water, distance, halfWidth * scale, this.effects);
+    const under = wader.update(body.model, this.water, distance, halfWidth * scale, this.effects);
+    if (under === dino.under) return;
+    dino.under = under;
+    body.dive(under);
   }
 }

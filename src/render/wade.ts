@@ -10,7 +10,13 @@ const SPACING = 0.32;
 /** How deep it sinks in, in tiles, and how far from the bank the water is that deep. */
 const DEPTH = 0.09;
 const SLOPE = 0.35;
+/** The same for one that dives. Only the fin on its back still shows. */
+const DIVE_DEPTH = 0.7;
+const DIVE_SLOPE = 0.25;
+/** Tiles from its middle to where it goes in first, and to where it goes in last. */
+const HALF_LENGTH = 0.4;
 const DROPS = 7;
+const DIVE_DROPS = 26;
 const drops: PuffKind = {
   shape: roundPuff,
   colors: [0xe6faf6, 0x9fdfe6, 0x6cc6cd],
@@ -19,28 +25,59 @@ const drops: PuffKind = {
   gravity: 7,
 };
 
-/** Lets one dino wade: it stands lower in the water, and splashes with its steps. */
+/** Lets one dino wade: it stands lower in the water, and splashes with its steps. Some go under instead. */
 export class Wader {
+  private readonly dives: boolean;
   private last = Number.NEGATIVE_INFINITY;
+  private wasUnder = false;
 
+  constructor(dives = false) {
+    this.dives = dives;
+  }
+
+  /** Returns how far it is under water, from 0 to 1. */
   update(
     dino: Group,
     map: Pick<MapDef, 'river'>,
     distance: number,
     size: number,
     effects: Effects,
-  ): void {
-    if (!map.river) return;
+  ): number {
+    if (!map.river) return 0;
     const { x, z } = dino.position;
     const edge = tilesFromRiver(map, { x, y: z });
-    dino.position.y = -DEPTH * smooth(0, -SLOPE, edge);
-    if (edge > 0 || distance - this.last < SPACING) return;
+    const under = this.dives ? dive(dino, map) : 0;
+    if (!this.dives) dino.position.y = -DEPTH * smooth(0, -SLOPE, edge);
+    const isUnder = under > 0.5;
+    const plunges = isUnder !== this.wasUnder;
+    this.wasUnder = isUnder;
+    if (!plunges && (edge > 0 || distance - this.last < SPACING)) return under;
     this.last = distance;
     const at = new Vector3(x, 0.05, z);
-    const flying = new Puffs(drops, DROPS);
-    flying.burst(at, DROPS, 0.7 + size, 1 + size);
+    const wide = plunges ? 0.45 + size : 0.2 + size;
+    effects.add(new Ring(at.clone().setY(0.02), wide, plunges ? 0.8 : 0.5, 0xe6faf6));
+    // One that swims makes only rings.
+    if (isUnder && !plunges) return under;
+    const count = plunges ? DIVE_DROPS : DROPS;
+    const flying = new Puffs(drops, count);
+    flying.burst(at, count, (plunges ? 1.3 : 0.7) + size, (plunges ? 2.2 : 1) + size);
     flying.finish();
     effects.add(flying);
-    effects.add(new Ring(at.clone().setY(0.02), 0.2 + size, 0.5, 0xe6faf6));
+    return under;
   }
+}
+
+/** Lowers a dino into the water, head first, and out of it again. Returns how far it is under, from 0 to 1. */
+function dive(dino: Group, map: Pick<MapDef, 'river'>): number {
+  const { position, rotation } = dino;
+  const deepAt = (ahead: number) => {
+    const x = position.x + ahead * Math.cos(rotation.y);
+    const y = position.z - ahead * Math.sin(rotation.y);
+    return smooth(0.05, -DIVE_SLOPE, tilesFromRiver(map, { x, y }));
+  };
+  const [front, rear] = [deepAt(HALF_LENGTH), deepAt(-HALF_LENGTH)];
+  const under = (front + rear) / 2;
+  position.y = -DIVE_DEPTH * under;
+  rotation.z = Math.atan((DIVE_DEPTH * (rear - front)) / (2 * HALF_LENGTH)) * 0.6;
+  return under;
 }

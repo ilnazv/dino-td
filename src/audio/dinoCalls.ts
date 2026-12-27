@@ -1,7 +1,7 @@
 import type { Effect } from './effects';
 import { SAMPLE_RATE } from './mix';
 import { type Throat, voiceOf } from './throat';
-import { crackOf, curve, noise, resonance, softNoise, thud } from './waves';
+import { bubble, crackOf, curve, noise, resonance, softNoise, thud } from './waves';
 
 /**
  * The last call of a dino: a buzz of its vocal cords and some breath, which ring in its throat and mouth.
@@ -334,5 +334,61 @@ export const stegosaurusCalls = [
     drive: 6,
     breath: 0.6,
     flutter: [18, 0.7],
+  }),
+];
+
+/** A torn voice that gurgles, as from a throat full of water, and the last bubbles after it. */
+const drowned = (volume: number, fallsAt: number, throat: Throat): Effect => {
+  const { seconds, play } = torn(volume, fallsAt, throat);
+  const from = 0.6 * endOf(throat.loud);
+  const bubbles = [0, 0.09, 0.15, 0.26, 0.33, 0.45].map((at, i) => [from + at, 180 + 55 * (i % 4)]);
+  return {
+    seconds: Math.max(seconds, from + 0.7),
+    play: (rng) => {
+      const voice = play(rng);
+      return (t) =>
+        voice(t) +
+        0.09 * bubbles.reduce((sum, [at = 0, hertz = 0]) => sum + bubble(t - at, hertz), 0);
+    },
+  };
+};
+
+/** Deep gurgling roars, like those of a crocodile. */
+export const baryonyxCalls = [
+  // A long growl that sinks.
+  drowned(0.14, 0.65, {
+    pitch: '0:92 0.2:108 0.6:74 1.15:38',
+    loud: '0:0 0.05:1 0.6:0.85 1.2:0',
+    throat: '0:480 0.3:620 1.1:260',
+    mouth: '0:1250 0.3:1500 1.1:800',
+    rough: 0.7,
+    under: 0.6,
+    drive: 4.5,
+    breath: 0.9,
+    flutter: [17, 0.75],
+  }),
+  // Snaps, and hisses out.
+  drowned(0.14, 0.55, {
+    pitch: '0:150 0.1:118 0.3:128 1:44',
+    loud: '0:0 0.02:1 0.14:0.3 0.3:0.95 1.05:0',
+    throat: '0:640 0.3:540 1:280',
+    mouth: '0:1700 0.3:1350 1:850',
+    rough: 0.8,
+    under: 0.5,
+    drive: 4.2,
+    breath: 1.5,
+    flutter: [22, 0.65],
+  }),
+  // Swells up from the deep, and breaks.
+  drowned(0.14, 0.7, {
+    pitch: '0:58 0.45:104 0.6:88 1.2:36',
+    loud: '0:0 0.12:0.6 0.45:1 0.7:0.7 1.25:0',
+    throat: '0:360 0.45:640 1.2:250',
+    mouth: '0:1000 0.45:1550 1.2:780',
+    rough: 0.75,
+    under: 0.65,
+    drive: 4.8,
+    breath: 0.8,
+    flutter: [14, 0.8],
   }),
 ];

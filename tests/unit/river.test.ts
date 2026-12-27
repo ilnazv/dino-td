@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { triceratops } from '../../src/data/enemies';
+import { baryonyx, triceratops } from '../../src/data/enemies';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
-import { spearThrower, tarSprayer } from '../../src/data/towers';
+import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
+import { findTarget } from '../../src/sim/combat';
 import { formsOf } from '../../src/sim/forms';
 import { tilesOf } from '../../src/sim/obstacles';
 import { pathLength, pointAt } from '../../src/sim/path';
 import { inRiver } from '../../src/sim/river';
-import type { LevelDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
+import type { EnemyDef, LevelDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, canBuild, createWorld, stepWorld, type World } from '../../src/sim/world';
 
 /** A straight road, with a river across it that is wet from 9 to 11. */
@@ -39,14 +40,18 @@ const witchDoctor = upgrade(tarSprayer, 'witchDoctor');
 const poisonSpears = upgrade(spearThrower, 'poisonSpears');
 
 /** Sends one dino down the road, past these towers. */
-function start(builds: readonly (readonly [TowerDef, Vec2])[], on: MapDef = map): World {
+function start(
+  builds: readonly (readonly [TowerDef, Vec2])[],
+  on: MapDef = map,
+  enemy: EnemyDef = triceratops,
+): World {
   const level: LevelDef = {
     ...valleyLevel,
     map: on,
     approach: 0,
     startingMoney: 5000,
     towers: builds.length > 0 ? builds.map(([def]) => def) : [spearThrower],
-    waves: [[{ enemy: { ...triceratops, health: 5000 }, count: 1, start: 0, interval: 1 }]],
+    waves: [[{ enemy: { ...enemy, health: 5000 }, count: 1, start: 0, interval: 1 }]],
   };
   const world = createWorld(level, 1);
   for (const [def, tile] of builds)
@@ -128,6 +133,65 @@ describe('a river', () => {
       last = dino.health;
     });
     expect(harm).toBeGreaterThan(0);
+  });
+});
+
+describe('a Baryonyx', () => {
+  const stoneNet = upgrade(catapult, 'stoneNet');
+  const hornetNest = upgrade(catapult, 'hornetNest');
+  const lava = upgrade(tarSprayer, 'boilingLava');
+  // Whatever reaches the ford from its bank.
+  const all = [spearThrower, catapult, stoneNet, hornetNest, lava].map(
+    (def, i) => [def, { x: [12, 8, 12, 8, 12][i] ?? 0, y: [2, 2, 4, 4, 1][i] ?? 0 }] as const,
+  );
+  /** Health lost in the water, and on the road before and behind it. */
+  const harmTo = (enemy: EnemyDef, on = map, builds = all) => {
+    const harm = { wet: 0, dry: 0 };
+    let last = 5000;
+    follow(start(builds, on, enemy), (dino, x) => {
+      harm[isWet(x) ? 'wet' : 'dry'] += last - dino.health;
+      last = dino.health;
+    });
+    return harm;
+  };
+
+  it('is out of reach of everything while it dives, and not before or after', () => {
+    const { wet, dry: around } = harmTo(baryonyx);
+    expect(wet).toBe(0);
+    expect(around).toBeGreaterThan(0);
+  });
+
+  it('is harmed in the water like any other if it could not dive, and on a map without a river', () => {
+    expect(harmTo({ ...baryonyx, dives: false }).wet).toBeGreaterThan(0);
+    expect(harmTo(baryonyx, dry).wet).toBeGreaterThan(0);
+  });
+
+  it('is not aimed at under water, so that towers shoot at others', () => {
+    const world = start([[spearThrower, nextToFord]], map, baryonyx);
+    let [aimed, wet] = [0, 0];
+    follow(world, (_, x) => {
+      const target = world.towers[0] && findTarget(world, world.towers[0]);
+      if (x > 9 && x < 11) {
+        wet++;
+        expect(target).toBeNull();
+      } else if (target) aimed++;
+    });
+    expect(wet).toBeGreaterThan(10);
+    expect(aimed).toBeGreaterThan(10);
+  });
+
+  it('comes up clean of tar and poison', () => {
+    let [before, behind] = [0, 0];
+    const builds = [
+      [tarPool, { x: 7, y: 2 }],
+      [poisonSpears, { x: 7, y: 4 }],
+    ] as const;
+    follow(start(builds, map, baryonyx), ({ tar, poison }, x) => {
+      if (x < 9 && tar && poison) before++;
+      if (x > 9.1 && (tar || poison)) behind++;
+    });
+    expect(before).toBeGreaterThan(10);
+    expect(behind).toBe(0);
   });
 });
 

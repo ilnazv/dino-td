@@ -72,6 +72,19 @@ export const stegosaurus = {
   plates: 6,
 } satisfies EnemyDef;
 
+/** Out of reach at every ford, and clean of tar and poison behind it. So it has to go down on a dry road. */
+export const baryonyx = {
+  id: 'baryonyx',
+  name: 'Baryonyx',
+  description: 'Dives at every ford. Nothing reaches it under water',
+  speed: 1.5,
+  health: 320,
+  armor: 4,
+  reward: 1,
+  livesLost: 2,
+  dives: true,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -118,5 +131,6 @@ export const enemies: readonly EnemyDef[] = [
   pachycephalosaurus,
   parasaurolophus,
   stegosaurus,
+  baryonyx,
   broodMother,
 ];

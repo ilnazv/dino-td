@@ -331,6 +331,17 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
 }));
 
+/** Swims with its neck stretched out and its arms against its body, and its tail does the work. */
+export const swim = twoLegs({ reach: 0.3, planted: 0.5, lift: 0.1 }, (m) => ({
+  y: -0.05,
+  roll: 0.06 * wave(m),
+  yaw: 0.05 * wave(m),
+  neck: -1,
+  head: 0.75,
+  arms: [-0.9, -0.9],
+  tail: (i) => [(0.16 + 0.1 * i) * late(m - i * 0.2), 0],
+}));
+
 /** Plants its feet, throws its head up and screams with its beak wide open, its wings spread and its tail raised. */
 export const screaming = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   pitch: 0.22,
