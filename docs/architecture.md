@@ -508,8 +508,7 @@ the game links to it. Its code is in `src/playground/`, and the game never impor
 
 `scripts/balance/` plays whole games on the simulation alone, as fast as it can, so most games take
 milliseconds. `npm run balance` shares them out over most of the processor's cores and reports on every level.
-`run.js` bundles the code first (`workers.ts`), as it runs much slower when Vite loads the modules one by one. The test
-of the expert does the same, as its games take the longest.
+`run.js` bundles the code first (`workers.ts`), as it runs much slower when Vite loads the modules one by one.
 
 Results are remembered in `node_modules/.cache/balance/results`, so only what changed is played again (`memory.ts`).
 There is a file for each version of the rules and the players' code, and in it each result is found by a text with
@@ -522,7 +521,7 @@ are deleted. `npm run balance -- fresh` plays everything again.
 `npm run balance -- level=spiral` reports on one level. It goes together with changed numbers and `branches`, and can be
 given several times.
 
-First it shows how many games four simulated players win, next to the range in `scripts/balance/targets.ts` that is fine,
+First it shows how many games three simulated players win, next to the range in `scripts/balance/targets.ts` that is fine,
 and says whether the level is too hard or too easy for them:
 
 | Player      | How it plays, in `scripts/balance/players.ts`                                                                     |
@@ -530,17 +529,15 @@ and says whether the level is too hard or too easy for them:
 | Beginner    | Any tile that helps a little, mostly one kind of tower, now and then any upgrade, often leaves money unspent      |
 | Casual      | Fairly good tiles, a loose mix with some upgrades, only between waves. After losing lives, what would have helped |
 | Experienced | Good tiles, the tower or upgrade that suits the announced wave best for its price, also during waves              |
-| Expert      | Before each wave, tries out what to build, upgrade or sell on copies of the game and does what went best          |
 
-They also have the villagers clear objects: the experienced player and the expert always, whatever frees the best tile
+They also have the villagers clear objects: the experienced player always, whatever frees the best tile
 soonest, the casual player often and less carefully, and the beginner now and then, anything (`rankObjects` in
-`tiles.ts`). The building plans clear like the expert. A table shows how many objects each player clears on each level.
+`tiles.ts`). The building plans clear like the experienced player. A table shows how many objects each player clears on each level.
 
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
 
-The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
-random numbers, so it cannot see the future. The players are guesses at how people play, not measured.
+The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
 
 Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
@@ -550,9 +547,9 @@ for each wave, the smallest that gets through it with some mix. A low share mean
 The simulated players and the plans come to each level as if for the first time (`scripts/balance/levels.ts`), so a branch
 that is still locked there cannot be bought. A plan leaves it out.
 
-`npm run balance -- branches` compares the branches of each tower instead, which takes a few minutes. An expert plays
+`npm run balance -- branches` compares the branches of each tower instead, which takes a few minutes. An experienced player plays
 every level several times, and may only upgrade one tower, along one branch. Dinos start with a quarter of their health
-and get more step by step until the expert has lost twice, and the branch that beats the most steps is the best one
+and get more step by step until the player has lost twice, and the branch that beats the most steps is the best one
 there (`branches.ts`). Steps that are won without any upgrades and without losing a life are not played again with
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
@@ -573,7 +570,7 @@ shows the results before and after. It takes any number of a dino, tower or upgr
 `level.startingLives`, `level.waveBreakSeconds`, `level.startWaitSeconds`, `level.earlyStartBonus` and `level.lateStartBonus`. Simulated players
 let every wave after the first start by itself, so the bonus does not show in the report. `play` and `playAs` can also
 start `early`, when one dino is left, which a test uses. All of them have one turn to build for each wave: when the map is clear, or when the
-next wave starts if that comes first. Experienced players and experts also build during waves. A dino's number is changed on every level, as a dino is the
+next wave starts if that comes first. Experienced players also build during waves. A dino's number is changed on every level, as a dino is the
 same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
@@ -581,7 +578,7 @@ game's files. It starts from the level as it is, or with changed numbers as abov
 on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
 dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
 checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-the best three play more, and the slow expert only plays with one that is about to win. At the end it drops changes that make no
+and the best three play more. At the end it drops changes that make no
 clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
 for a level, or longer with `minutes=5`.
 
