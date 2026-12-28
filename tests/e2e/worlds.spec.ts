@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
+import { redHighlands } from '../../src/data/highlands';
 import { levels } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
 import { expectRoomForPlaces } from './helpers/map';
 
 /** Opens the map for a player who has won these levels. */
@@ -47,4 +49,38 @@ test('every place of the river fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openMap(page, all);
   await expectRoomForPlaces(page, 10);
+});
+
+test('the road leads on to the highlands once the river is won, and their first level opens', async ({
+  page,
+}) => {
+  await openMap(page, [...all, ...riverLevels.map(({ id }) => id)]);
+  const places = page.locator('#places button');
+  await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
+  // This world has no intro yet.
+  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeHidden();
+  await page.getByRole('button', { name: '← The Great River' }).click();
+  await expect(places).toHaveCount(riverLevels.length);
+  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeVisible();
+  await page.getByRole('button', { name: 'The Red Highlands' }).click();
+  await expect(places).toHaveCount(redHighlands.places.length);
+  await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
+  await places.first().click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'golden-edge');
+});
+
+test('there is no way to the highlands before every level of the river is won', async ({
+  page,
+}) => {
+  await openMap(page, [...all, ...riverLevels.slice(0, -1).map(({ id }) => id)]);
+  await expect(page.locator('#places button')).toHaveCount(riverLevels.length);
+  await expect(page.getByRole('button', { name: 'The Red Highlands' })).toBeHidden();
+});
+
+test('every place of the highlands fits in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openMap(page, [...all, ...riverLevels.map(({ id }) => id)]);
+  await expectRoomForPlaces(page, redHighlands.places.length);
 });
