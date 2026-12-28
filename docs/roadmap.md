@@ -208,6 +208,8 @@ and other numbers are in [game-design.md](game-design.md).
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
+- The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
+  into it. Only two test levels show it: `/?level=moss-bed` and `/?level=crater-rim`
 
 ## Next: three new dinos
 
