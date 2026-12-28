@@ -151,7 +151,7 @@ describe('progress', () => {
 
   it('offers a new start once for each newer version, and keeps the wins if the player wants', () => {
     const store = memoryStore();
-    const visit = (version: number) => new Progress(() => store, version);
+    const visit = (version: number) => new Progress(() => store, { version });
     const progress = visit(1);
     expect(progress.shouldOfferNewStart()).toBe(false);
     progress.finish(first);
