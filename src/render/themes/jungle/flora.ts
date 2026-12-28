@@ -1,9 +1,11 @@
+import { type WorldKind, worldPlants } from '../worldPlants';
+
 export type TreeKind = 'broad' | 'kapok' | 'golden' | 'blossom' | 'tall' | 'palm' | 'treeFern';
 export type LowKind =
   'bigLeaf' | 'shrub' | 'fern' | 'flowers' | 'mossyRock' | 'fallenLog' | 'mushrooms' | 'totem';
 /** These grow only near the river. */
 export type RiverKind = 'reeds' | 'horsetail' | 'cycad';
-export type PlantKind = TreeKind | LowKind | RiverKind;
+export type PlantKind = TreeKind | LowKind | RiverKind | WorldKind;
 
 /** What grows in a land. A kind is picked as often as it is named. */
 export interface Flora {
@@ -53,7 +55,8 @@ const growths = { ...trees, ...undergrowth, ...riverPlants };
 /** A kind's lowest and greatest height around a level, and its height per radius. */
 export function growthOf(kind: PlantKind): { low: number; high: number; slim: number } {
   if (kind === 'totem') return { low: TOTEMS.small, high: TOTEMS.tall, slim: 3.5 };
-  const [, low, high, slim] = growths[kind];
+  if (kind in worldPlants) return worldPlants[kind as WorldKind];
+  const [, low, high, slim] = growths[kind as keyof typeof growths];
   return { low, high, slim };
 }
 

@@ -357,7 +357,15 @@ A `Sight` says how much room it needs and builds itself around its own middle. `
 that hides no tile, road, water or village. Plants then keep out of it, and do not hide one that is `shown`. A `Country`
 is one land, or two that go over into each other along the road, as `goingOver` makes it. `landTheme` makes a theme of it.
 
-To add a theme:
+To add the theme of a world:
+
+1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
+2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
+4. Steps 2 to 4 below. `highlands/` has an example of each file.
+
+To add any other theme:
 
 1. `src/render/themes/<id>/theme.ts`: its `Theme`, with what only it uses beside it.
 2. `src/render/themes/index.ts`: add it to the table.
