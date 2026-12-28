@@ -1,6 +1,6 @@
 # Plan: building the Red Highlands
 
-**Status:** split into steps on 2026-12-27, waiting for approval. What the world is, its dinos and its boss are in [new-worlds.md](new-worlds.md), and
+**Status:** split into steps on 2026-12-27, and approved on 2026-12-28. What the world is, its dinos and its boss are in [new-worlds.md](new-worlds.md), and
 what its story may give away is in [story.md](story.md). The steps with their criteria are in the [roadmap](../roadmap.md). Numbers here are first
 guesses, and are balanced once, after the last level is built.
 
