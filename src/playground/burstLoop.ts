@@ -38,7 +38,7 @@ export function createBurstLoop(def: EnemyDef, look: string, bursts: Bursting): 
     } else if (dino) {
       effects.add(new DefeatShow(dino, dino.look.defeats[0], 1));
       effects.add(new Blast({ x: 0, y: 0 }, bursts.radius));
-      dazed = new Dazed(TOWER);
+      dazed = new Dazed(TOWER, 0);
       model.add(dazed.model);
       dino = null;
     }
