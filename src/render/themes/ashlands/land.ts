@@ -40,6 +40,8 @@ export const ashLand: Land = {
     wild: 0.85,
   },
   cracks: { dark: [46, 35, 40], glow: [255, 112, 30] },
+  // Ash that has settled.
+  moss: 0xc4b9b2,
   water: {
     deep: [58, 82, 92],
     shallow: [98, 122, 126],

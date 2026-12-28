@@ -69,6 +69,7 @@ export const hollowLand: Land = {
     lilies: false,
   },
   details: { tuft: 5, pebble: 1.6, bone: 0.04 },
+  moss: 0x4fb0b8,
   sights: hollowSights,
 };
 
