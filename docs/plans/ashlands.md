@@ -1,7 +1,6 @@
 # Plan: building the Ashlands
 
-**Status:** split into steps on 2026-12-28. The user has allowed A1 to A4, the new dinos and the look of the boss. The rules of the ground, the levels and the
-boss's skills are proposals and wait for a yes. What the world is, its dinos and its boss are in [new-worlds.md](new-worlds.md), and what its story may give
+**Status:** split into steps and approved on 2026-12-28, with the Tyrant King's Molten dropped as a skill and kept for show. What the world is, its dinos and its boss are in [new-worlds.md](new-worlds.md), and what its story may give
 away is in [story.md](story.md). The steps with their criteria are in the [roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once,
 after the last level is built.
 
@@ -52,14 +51,13 @@ A Coelophysis still starts with the same numbers everywhere, as [decision 6](../
 
 ## The Tyrant King
 
-[Decision 7](../decisions/0007-bosses.md) gives a boss two skills, and [new-worlds.md](new-worlds.md) has three ideas. The proposal is to **drop Molten as a skill** and keep the roar and
-the meal:
+[Decision 7](../decisions/0007-bosses.md) gives a boss two skills, and [new-worlds.md](new-worlds.md) had three ideas. **Molten is dropped as a skill**, and the roar and the meal stay:
 
-| Skill       | Rule                                                                                                                                                                                                           | Why                                                                                                                                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Terror roar | He stops and turns to the side of the road with the most throwers. The ground shows how far the roar will reach, then he roars, and towers with people on them stop for some seconds. Catapults and pots go on | Stay. It asks for a mix of towers, and for throwers on both sides. No other boss makes the kind of tower count                      |
-| Devours     | He snaps up a smaller dino close to him and gets back twice the health it had left. It pays nothing. With nobody near he goes hungry                                                                           | Stay. It asks to clear the herd first, which no other boss does                                                                     |
-| Molten      | Less armor below half health, and burning tracks that heal Emberfans                                                                                                                                           | Drop. Less armor breaks decision 6, and healing tracks only matter if an Emberfan walks behind him. It asks nothing new of a player |
+| Skill       | Rule                                                                                                                                                                                                           | Why                                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Terror roar | He stops and turns to the side of the road with the most throwers. The ground shows how far the roar will reach, then he roars, and towers with people on them stop for some seconds. Catapults and pots go on | Stay. It asks for a mix of towers, and for throwers on both sides. No other boss makes the kind of tower count                         |
+| Devours     | He snaps up a smaller dino close to him and gets back twice the health it had left. It pays nothing. With nobody near he goes hungry                                                                           | Stay. It asks to clear the herd first, which no other boss does                                                                        |
+| Molten      | Less armor below half health, and burning tracks that heal Emberfans                                                                                                                                           | Dropped. Less armor breaks decision 6, and healing tracks only matter if an Emberfan walks behind him. It asks nothing new of a player |
 
 The best of Molten is how it looks, and that stays: below half health his crust breaks off, he glows, and each step leaves a fire on the road that burns out by itself. It is only for
 show, and tells the player that half is done.

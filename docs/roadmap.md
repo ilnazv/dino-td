@@ -361,8 +361,8 @@ and are balanced together in H16.
 
 ## Next: the Ashlands
 
-The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). A1 to A4 are
-allowed. The steps after them still need a yes, and start once the world before is far enough. All levels get rough numbers first and are balanced together in A20.
+The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
+approved on 2026-12-28. The map page and the levels start once the world before has theirs. All levels get rough numbers first and are balanced together in A20.
 
 ### A1. Dimetrodon
 
