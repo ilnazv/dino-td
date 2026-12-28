@@ -162,15 +162,29 @@ describe('what a dino carries', () => {
     expect(world.lives).toBe(10 - pteranodon.livesLost - oryctodromeus.livesLost);
   });
 
-  it('does not come if the dino is defeated first', () => {
-    const world = start({ ...pteranodon, health: 1 }, spearThrower);
-    let came = false;
+  it('is not dropped by one that is defeated over the line', () => {
+    const world = start(flyer, spearThrower);
+    flyTo(world, (LEAVES + RETURNS) / 2 - 1);
+    first(world).health = 1;
+    const events: GameEvent[] = [];
     while (world.status === 'wave') {
-      stepWorld(world);
-      came ||= digger(world) !== undefined;
+      if (world.enemies[0]) expect(first(world).distance).toBeLessThan(RETURNS);
+      events.push(...stepWorld(world));
+      expect(digger(world)).toBeUndefined();
     }
-    expect(came).toBe(false);
+    expect(events.some(({ type }) => type === 'loadDropped')).toBe(false);
     expect(world.lives).toBe(valleyLevel.startingLives);
+  });
+
+  it('is dropped only once, also by one that is thrown back over the line', () => {
+    const world = start();
+    const events = flyTo(world, RETURNS + 0.1);
+    first(world).thrownBack = 2;
+    for (let i = 0; first(world).thrownBack > 0 && i < 1000; i++) events.push(...stepWorld(world));
+    expect(first(world).distance).toBeLessThan(RETURNS);
+    events.push(...flyTo(world, RETURNS + 1));
+    expect(events.filter(({ type }) => type === 'loadDropped')).toHaveLength(1);
+    expect(world.enemies.filter(({ def }) => def === oryctodromeus)).toHaveLength(1);
   });
 
   it('stays with it on a map without a line', () => {
