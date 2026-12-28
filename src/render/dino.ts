@@ -23,6 +23,9 @@ const FLINCH_SECONDS = 0.25;
 const PUSH_OFF = 0.55;
 const TOES_DOWN = 0.9;
 
+/** How big an empty bag is, compared with a full one. */
+const EMPTY_BAG = 0.5;
+
 /** Shared by all dinos, whose shapes have the colours. */
 const paint = { vertexColors: true, flatShading: true } as const;
 const clean = new MeshStandardMaterial(paint);
@@ -91,6 +94,7 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
@@ -119,6 +123,8 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
+    this.fillBag(0);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -207,6 +213,21 @@ export class DinoModel {
   carry(load: Object3D): void {
     load.position.set(0.4, -0.05, 0);
     this.head.add(load);
+  }
+
+  /** How full its bag is, from 0 to 1, if it has one. */
+  fillBag(share: number): void {
+    this.bag?.scale.setScalar(EMPTY_BAG + (1 - EMPTY_BAG) * share);
+  }
+
+  /** Where its bag is, seen from what the dino's model is in. */
+  bagAt(): Vector3 {
+    this.model.updateMatrix();
+    this.body.updateMatrix();
+    return (this.bag?.position ?? this.middle)
+      .clone()
+      .applyMatrix4(this.body.matrix)
+      .applyMatrix4(this.model.matrix);
   }
 
   /** Jerks the body back just after a hit. The feet keep walking. */

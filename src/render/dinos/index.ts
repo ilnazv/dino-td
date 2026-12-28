@@ -10,6 +10,7 @@ import { parasaurolophusLooks } from './parasaurolophus';
 import { raptorLooks } from './raptor';
 import { stegosaurusLooks } from './stegosaurus';
 import { triceratopsLooks } from './triceratops';
+import { troodonLooks } from './troodon';
 
 export { placeholderDino };
 
@@ -23,6 +24,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['baryonyx', baryonyxLooks],
   ['halszkaraptor', halszkaraptorLooks],
   ['dilophosaurus', dilophosaurusLooks],
+  ['troodon', troodonLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
 ]);

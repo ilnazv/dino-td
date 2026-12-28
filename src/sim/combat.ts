@@ -528,11 +528,19 @@ function chase(active: ActiveSwarm, present: readonly { place: Vec2 }[], reach: 
   active.at = { x: x + (goal.x - x) * share, y: y + (goal.y - y) * share };
 }
 
-/** Pays for an enemy that has just lost its last health. Poison that spreads goes on to those near it. */
+/** Pays for an enemy that has just lost its last health, and gives back what it stole. Poison that spreads goes on to those near it. */
 function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]): void {
   const { reward } = dinoStats(world, enemy);
   world.money += reward;
   events.push({ type: 'dinoDefeated', enemy: { id: enemy.id, def: enemy.def }, tower, reward });
+  if (enemy.loot > 0) {
+    world.money += enemy.loot;
+    events.push({
+      type: 'lootDropped',
+      enemy: { id: enemy.id, def: enemy.def },
+      money: enemy.loot,
+    });
+  }
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
   const { x, y } = placeOf(world, enemy);

@@ -175,6 +175,24 @@ export const swagger = twoLegs(
   }),
 );
 
+/** Creeps along low and fast on the tips of its toes, and keeps looking back over its shoulder. */
+export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
+  const back = max(0, late(m / 6)) ** 2;
+  return {
+    y: -0.06 - 0.024 * wave(2 * m),
+    pitch: -0.1,
+    roll: 0.09 * wave(m),
+    yaw: 0.1 * late(m),
+    neck: -0.12 + 0.3 * back + 0.05 * wave(2 * m),
+    neckYaw: 0.75 * back,
+    head: 0.24 - 0.2 * back,
+    headYaw: 0.7 * back,
+    jaw: 0.08 + 0.3 * burst(m / 6 - 0.25, 10),
+    arms: [-0.6 + 0.2 * late(2 * m), -0.6 - 0.2 * late(2 * m)],
+    tail: (i) => [0.2 * late(m - i * 0.16), 0.16 + 0.04 * wave(2 * m)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,

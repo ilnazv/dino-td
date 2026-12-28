@@ -33,6 +33,10 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** Mud flies at the tower, which sees less far from now on. */
   | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
+  /** It came past the tower and took money from the player. */
+  | { type: 'moneyStolen'; enemy: EnemySource; tower: TowerSource; money: number }
+  /** It was defeated, and the player got back all that it had stolen. */
+  | { type: 'lootDropped'; enemy: EnemySource; money: number }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */
