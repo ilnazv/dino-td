@@ -14,7 +14,9 @@ import { tilesFromRiver } from '../../src/sim/river';
 
 const GRASS = [100, 150, 70] as const;
 
-describe.each(laterLevels)('the river of $name', ({ map }) => {
+const withRiver = laterLevels.filter(({ map }) => map.river);
+
+describe.each(withRiver)('the river of $name', ({ map }) => {
   const bank = bankOf(map);
   const road = dirtRoad(map);
 
