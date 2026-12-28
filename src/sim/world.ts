@@ -1,3 +1,4 @@
+import { burstFallen } from './burst';
 import { swingClubs } from './club';
 import {
   ageShots,
@@ -471,6 +472,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
+  burstFallen(world, events);
   fireTowers(world, events);
   if (world.lives === 0) {
     world.status = 'lost';

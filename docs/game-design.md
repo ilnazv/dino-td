@@ -53,6 +53,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
+- A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
+  Kentrosaurus, it bursts too. One that reaches the village does not burst. No level has it yet, and its numbers are not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
   burn it, but heals it at the same rate. No level has it yet, and its numbers are not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
@@ -216,6 +218,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
 | Ankylosaurus       | Stops towers with its tail club     | 650    | 0.9             | 9     | 2      | 3          |
 | Dimetrodon         | Heals those near it, likes lava     | 380    | 1.1             | 2     | 1      | 2          |
+| Kentrosaurus       | Bursts where it falls               | 260    | 1.15            | 3     | 1      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
 
@@ -423,7 +426,7 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. An Ankylosaurus bellows like a bull, and its club cracks wood. A Dimetrodon growls, and goes out with a hiss of steam. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. An Ankylosaurus bellows like a bull, and its club cracks wood. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

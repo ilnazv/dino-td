@@ -144,6 +144,19 @@ export const dimetrodon = {
   warms: { radius: 1.8, healthPerSecond: 12 },
 } satisfies EnemyDef;
 
+/** Bursts where it is defeated, so it matters where that is: near a tower, or among others. */
+export const kentrosaurus = {
+  id: 'kentrosaurus',
+  name: 'Kentrosaurus',
+  description: 'Bursts where it falls: towers close by stop for a while, and dinos are hurt',
+  speed: 1.15,
+  health: 260,
+  armor: 3,
+  reward: 1,
+  livesLost: 2,
+  bursts: { radius: 1.7, damage: 90, stopsSeconds: 4 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -211,6 +224,7 @@ export const enemies: readonly EnemyDef[] = [
   dilophosaurus,
   ankylosaurus,
   dimetrodon,
+  kentrosaurus,
   broodMother,
   oldSailjaw,
 ];

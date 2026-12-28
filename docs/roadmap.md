@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
+- The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos
 

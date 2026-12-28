@@ -8,13 +8,14 @@ import {
   dilophosaurusCalls,
   dimetrodonCalls,
   halszkaraptorCalls,
+  kentrosaurusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, club, honk, plate, spit } from './dinoMoves';
+import { burst, charge, club, honk, plate, spit } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -85,6 +86,7 @@ export const effects = {
   dilophosaurusDefeat: dilophosaurusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
   dimetrodonDefeat: dimetrodonCalls,
+  kentrosaurusDefeat: kentrosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   /** A boss comes onto the map. */
@@ -102,6 +104,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino bursts where it falls. */
+  burst,
   /** A tail with a club hits a tower. */
   club,
   /** A plate of a dino blocks a hit and falls off. */

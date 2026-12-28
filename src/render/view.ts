@@ -25,6 +25,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
+import { Blast } from './blast';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
@@ -244,6 +245,7 @@ export class GameView implements Renderer {
     this.launchShots(world, blend, events);
     this.spitMud(world, events);
     this.showBlows(world, events);
+    this.showBursts(events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -460,6 +462,13 @@ export class GameView implements Renderer {
     this.dazed.delete(id);
     const tower = this.towers.get(id);
     if (tower) tower.model.rotation.z = 0;
+  }
+
+  private showBursts(events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'dinoBurst') continue;
+      this.effects.add(new Blast(event.at, event.enemy.def.bursts?.radius ?? 0));
+    }
   }
 
   private showBlows(world: WorldView, events: readonly GameEvent[]): void {

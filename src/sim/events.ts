@@ -1,4 +1,4 @@
-import type { EnemyDef, TowerDef } from './types';
+import type { EnemyDef, TowerDef, Vec2 } from './types';
 import type { EggPile, Obstacle, Shot } from './world';
 import type { DeepReadonly } from './worldView';
 
@@ -25,6 +25,8 @@ type Happening =
   | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
   /** By the hit, the poison, the lava or the hornets that took its last health. `reward` is the money paid for it. */
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
+  /** It was defeated and bursts. `at` is where. */
+  | { type: 'dinoBurst'; enemy: EnemySource; at: Vec2 }
   /** A plate blocked the whole hit and fell off, so there is no `dinoHit`. */
   | { type: 'plateLost'; enemy: EnemySource; tower: TowerSource }
   /** It was hit for the first time, and runs. */

@@ -5,6 +5,7 @@ import { compyLooks } from './compy';
 import { dilophosaurusLooks } from './dilophosaurus';
 import { dimetrodonLooks } from './dimetrodon';
 import { halszkaraptorLooks } from './halszkaraptor';
+import { kentrosaurusLooks } from './kentrosaurus';
 import { type DinoLook, type DinoLooks, placeholderDino } from './look';
 import { oldSailjawLooks } from './oldSailjaw';
 import { pachycephalosaurusLooks } from './pachycephalosaurus';
@@ -27,6 +28,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['dilophosaurus', dilophosaurusLooks],
   ['ankylosaurus', ankylosaurusLooks],
   ['dimetrodon', dimetrodonLooks],
+  ['kentrosaurus', kentrosaurusLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
 ]);
