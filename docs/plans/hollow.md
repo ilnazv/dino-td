@@ -87,6 +87,9 @@ Tar tends to beat everything, as the jungle taught. If it does here too, what st
 | 9   | No Moon             | Hardly any light but two campfires                       | All of them together                                     |
 | 10  | Nightwing's Roost   | One wide loop that it flies over, campfires at both ends | Nightwing                                                |
 
+Spears and stones alone cannot win against a Leaellynasaura. So in The Quiet Road something that sticks to dinos is offered, and can be paid for, before
+the first one comes.
+
 ## Different from new-worlds.md
 
 - **Mushrooms are limited to one for each wave.** Without a limit the best play is to tap all of them in every wave, which is work and no choice.

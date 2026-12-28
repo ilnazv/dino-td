@@ -484,6 +484,7 @@ together in D20.
 ### D12. The Quiet Road
 
 - [ ] Leaellynasauras come. Lamps do not show them, stronger lights do.
+- [ ] Something that sticks is offered, and can be paid for, before the first one comes.
 - [ ] A mix with something that sticks does clearly better than the same money without.
 
 ### D13. Roots of the Jungle
