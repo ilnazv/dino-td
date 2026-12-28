@@ -2,7 +2,7 @@ import type { LevelDef, MapDef } from '../sim/types';
 import { boulder, skeleton, stones } from './obstacles';
 import { reedBankLevel } from './river';
 
-/** Levels of the Frozen Pass, the fourth world. Developers can open one right away with `/?level=first-snow`. */
+/** Levels of the Frozen Pass, the fourth world. The beta opens one right away with `/beta/?level=first-snow`. */
 
 /** Only for looking at the pass while it is built. It is on no map of levels. */
 const firstSnow: MapDef = {
