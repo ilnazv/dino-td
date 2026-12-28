@@ -64,8 +64,8 @@ describe('a simulated player', { timeout: 60_000 }, () => {
     expect(playAs(name, { ...level, map: { ...map, ledges: undefined } }, 2).onLedges).toBe(0);
   });
 
-  it('who is an expert uses the ledges in the bend', () => {
+  it('who is experienced uses the ledges in the bend', () => {
     const on = withLedges({ x: 6, y: 4 }, { x: 6, y: 5 }, { x: 4, y: 5 });
-    expect(playAs('expert', on, 1).onLedges).toBeGreaterThan(0);
+    expect(playAs('experienced', on, 1).onLedges).toBeGreaterThan(0);
   });
 });

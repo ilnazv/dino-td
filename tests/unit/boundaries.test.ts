@@ -14,9 +14,10 @@ const mayImport: Readonly<Record<string, readonly string[]>> = {
   render2d: ['render2d', 'sim', 'render'],
   input: ['input'],
   ui: ['ui', 'sim'],
-  playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'three'],
+  playground: ['playground', 'sim', 'data', 'render', 'input', 'ui', 'gates', 'three'],
+  'gates.ts': ['sim'],
   'progress.ts': ['sim'],
-  'main.ts': ['progress', 'sim', 'data', 'render', 'render2d', 'input', 'ui', 'sound'],
+  'main.ts': ['progress', 'gates', 'sim', 'data', 'render', 'render2d', 'input', 'ui', 'sound'],
 };
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
