@@ -130,8 +130,9 @@ export class Foliage {
   /**
    * One shape 1 high that reaches 1 from the middle, whose colours already contain the light. Facets that
    * the game's camera never sees are left out, unless it is `whole`. `dark` is how much light is left at the bottom.
+   * Without `fitted` it keeps its size.
    */
-  bake(dark: number, whole = false): Facets {
+  bake(dark: number, whole = false, fitted = true): Facets {
     const shape = this.solid.build();
     const [position, color] = [shape.getAttribute('position'), shape.getAttribute('color')];
     const facets: { corners: Leaf['corners']; tint: Color; normal: Vector3 }[] = [];
@@ -156,6 +157,7 @@ export class Foliage {
     const all = facets.flatMap(({ corners }) => corners);
     const height = Math.max(...all.map(({ y }) => y));
     const radius = Math.max(...all.map(({ x, z }) => Math.hypot(x, z)));
+    const [wide, high] = fitted ? [radius, height] : [1, 1];
     const positions: number[] = [];
     const colors: number[] = [];
     for (const { corners, tint, normal } of facets) {
@@ -163,7 +165,7 @@ export class Foliage {
       const light = bakeLight(tint, normal);
       light.multiplyScalar(mix(dark, 1.08, Math.min(1, Math.max(0, middle))));
       for (const { x, y, z } of corners) {
-        positions.push(x / radius, y / height, z / radius);
+        positions.push(x / wide, y / high, z / wide);
         colors.push(light.r, light.g, light.b);
       }
     }
