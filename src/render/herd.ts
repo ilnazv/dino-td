@@ -1,6 +1,7 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { isSeen } from '../sim/sight';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
@@ -154,6 +155,9 @@ export class Herd {
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      // One that falls or gets through is in plain view.
+      const hidden = !defeated && !escaped && !isSeen(world, enemy);
+      body.hide(hidden);
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
@@ -161,6 +165,7 @@ export class Herd {
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       // Nothing harms it there, and the bar would float on the water.
       if (dino.wading === 'dives' && dino.wet > 0.5) bar.model.visible = false;
+      if (hidden) bar.model.visible = false;
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);

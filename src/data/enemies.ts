@@ -124,6 +124,20 @@ export const troodon = {
   steals: { money: 2, reach: 1.5 },
 } satisfies EnemyDef;
 
+/** Wins against any number of spears and stones alone: something has to stick to it first. */
+export const leaellynasaura = {
+  id: 'leaellynasaura',
+  name: 'Leaellynasaura',
+  description:
+    'Hard to see, so towers cannot aim at it until tar, lava, brew or poison is on it. Stones that hit it by chance harm it',
+  speed: 2.1,
+  health: 60,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  hides: true,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -190,6 +204,7 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   troodon,
+  leaellynasaura,
   broodMother,
   oldSailjaw,
 ];

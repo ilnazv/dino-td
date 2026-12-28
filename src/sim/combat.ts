@@ -3,6 +3,7 @@ import type { GameEvent } from './events';
 import { inWater, isFlooded } from './flood';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
+import { isSeen } from './sight';
 import { dinoStats, towerStats } from './stats';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
@@ -26,9 +27,14 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
   return inWater(world, placeOf(world, enemy));
 }
 
-/** Whether towers can aim at an enemy and harm it. */
+/** Whether towers can harm an enemy. */
 function isInReach(world: WorldView, enemy: EnemyView): boolean {
   return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy);
+}
+
+/** Whether towers can aim at an enemy. */
+function isInSight(world: WorldView, enemy: EnemyView): boolean {
+  return isInReach(world, enemy) && isSeen(world, enemy);
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
@@ -228,7 +234,7 @@ function shoot(
 }
 
 /**
- * The living enemy on the map, not under water and within `reach`, normally the tower's range, that is furthest along.
+ * The living enemy on the map that can be seen, not under water and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
  * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One in the water finds none.
@@ -245,7 +251,7 @@ export function findTarget<E extends EnemyView>(
   const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
-      if (enemy.distance >= limit || !isInReach(world, enemy)) continue;
+      if (enemy.distance >= limit || !isInSight(world, enemy)) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = placeOf(world, enemy);
@@ -283,7 +289,7 @@ function findCrowd<E extends EnemyView>(
 ): E | null {
   const enemies: readonly E[] = world.enemies;
   const walking = enemies
-    .filter((enemy) => isInReach(world, enemy))
+    .filter((enemy) => isInSight(world, enemy))
     .map((enemy) => ({ enemy, at: placeOf(world, enemy) }));
   const near = (one: Vec2, other: Vec2, most: number) =>
     lengthOf(one.x - other.x, one.y - other.y) <= most;

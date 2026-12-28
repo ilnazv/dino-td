@@ -205,6 +205,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 
 ## Next: three new dinos
 

@@ -153,7 +153,14 @@ const stoneNet = {
   range: 3.5,
   branch: {
     name: 'Stone rain',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'halszkaraptor'],
+    goodAgainst: [
+      'compy',
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'halszkaraptor',
+      'leaellynasaura',
+    ],
   },
   attack: {
     kind: 'lobbed',
@@ -276,6 +283,7 @@ const boilingLava = {
       'stegosaurus',
       'baryonyx',
       'halszkaraptor',
+      'leaellynasaura',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
