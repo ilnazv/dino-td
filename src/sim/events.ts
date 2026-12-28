@@ -33,6 +33,12 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** Mud flies at the tower, which sees less far from now on. */
   | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
+  /** Its tail hits the tower, which stands still for a while from now on. */
+  | { type: 'towerClubbed'; enemy: EnemySource; tower: TowerSource }
+  /** It has gone below on soft ground. */
+  | { type: 'dinoDug'; enemy: EnemySource }
+  /** A stone brought its tunnel down, so it is above again. */
+  | { type: 'tunnelFell'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */

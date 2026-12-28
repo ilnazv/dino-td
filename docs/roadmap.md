@@ -206,7 +206,8 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The simulated players and building plans use rock ledges where they are worth their price
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos
 
@@ -313,12 +314,13 @@ The rule of the ledges is done, and the simulated players know it.
 - [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
 - [ ] No herd can be held forever by geysers and Quake trebuchets together.
 
-### H6. Ankylosaurus, and Painted Cliffs
+### H6. Painted Cliffs
 
-- [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
-- [ ] A cheap tower close to the road draws it away from an expensive one.
+- [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
 
-### H7. Oryctodromeus, and The Long Ledge
+### H7. The Long Ledge
+
+The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
@@ -361,6 +363,7 @@ The rule of the ledges is done, and the simulated players know it.
 ### H16. Balance
 
 - [ ] The simulated players are within their targets on all ten levels.
+- [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
 
 ## Next: better sounds
 
