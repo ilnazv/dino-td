@@ -1,5 +1,5 @@
 import { stingHarm } from '../../src/sim/combat';
-import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
+import { type DinoStats, dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
@@ -20,8 +20,11 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
     const reaching = dino.digs ? aboveGround(world, placed) : placed;
-    const slowed = slowsAlong(reaching, dino.speed);
-    let harm = group.count * burnsAlong(reaching, slowed, dino.speed, wave);
+    const slowed = withCharge(reaching, slowsAlong(reaching, dino.speed), dino);
+    let harm =
+      group.count *
+      (burnsAlong(reaching, slowed, dino.speed, wave) +
+        poisonAlong(reaching, slowed, dino.speed, group));
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
     for (const [index, { stats, covered }] of reaching.entries()) {
@@ -67,11 +70,6 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
         const stung = swarmStings(attack, group, dino.speed, hits / seconds);
         harm += stingHarm(swarm, armor / seconds) * (more / seconds) * busy * together * stung;
       }
-      if (attack.kind !== 'direct' || !attack.poison) continue;
-      // Poison works on as many dinos at once as were hit before it wears off.
-      const { harmPerSecond, seconds: lasting } = attack.poison;
-      const share = Math.min(1, (attack.shotsPerSecond * lasting) / present);
-      harm += harmPerSecond * (seconds + lasting) * group.count * share;
     }
     const blocked = Math.min(strikes, group.count * (dino.plates ?? 0));
     if (strikes > 0) harm += harmOfHits * (1 - blocked / strikes);
@@ -159,6 +157,21 @@ function slowsAlong(
   return slows;
 }
 
+/** The same, for a dino that charges when it is first hit, which tar does not slow. There it is below 0, as the dino is faster. */
+function withCharge(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  slowed: readonly number[],
+  { speed, charge }: DinoStats,
+): readonly number[] {
+  if (!charge) return slowed;
+  const hitting = placed.filter(({ stats: { attack } }) => attack.kind !== 'slow' || attack.burns);
+  const first = slowed.findIndex((_, i) => hitting.some(({ covered }) => covered[i]));
+  if (first < 0) return slowed;
+  const length = speed * (1 + charge.fasterPercent / 100) * charge.seconds;
+  const end = first + length / SAMPLE_GAP;
+  return slowed.map((slow, i) => (i >= first && i < end ? -charge.fasterPercent : slow));
+}
+
 /** How much health lava takes from one dino on its way along the path. */
 function burnsAlong(
   placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
@@ -183,6 +196,37 @@ function burnsAlong(
   slowed.forEach((slow, i) => {
     const most = Math.max(0, ...burning.map(({ burns, covered }) => (covered[i] ? burns : 0)));
     harm += (most * SAMPLE_GAP) / (speed * (1 - slow / 100));
+  });
+  return harm;
+}
+
+/** How much health poison takes from one dino on its way along the path. Several doses at once are no better than one. */
+function poisonAlong(
+  placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
+  slowed: readonly number[],
+  speed: number,
+  { count, interval }: EnemyGroup,
+): number {
+  const times = slowed.map((slow) => SAMPLE_GAP / (speed * (1 - slow / 100)));
+  const doses = placed.flatMap(({ stats: { attack }, covered }) => {
+    if (attack.kind !== 'direct' || !attack.poison) return [];
+    const { harmPerSecond, seconds: lasting } = attack.poison;
+    const inside = times.reduce((sum, time, i) => sum + (covered[i] ? time : 0), 0);
+    const present = Math.min(count, 1 + inside / interval);
+    // It works on as many dinos at once as were hit before it wears off.
+    const share = Math.min(1, (attack.shotsPerSecond * lasting) / present);
+    return [{ harmPerSecond, lasting, covered, share, since: Number.POSITIVE_INFINITY }];
+  });
+  let harm = 0;
+  times.forEach((time, i) => {
+    let [strongest, poisoned] = [0, 0];
+    for (const dose of doses) {
+      dose.since = dose.covered[i] ? 0 : dose.since + time;
+      if (dose.since > dose.lasting) continue;
+      strongest = Math.max(strongest, dose.harmPerSecond);
+      poisoned += dose.share;
+    }
+    harm += strongest * time * Math.min(1, poisoned);
   });
   return harm;
 }

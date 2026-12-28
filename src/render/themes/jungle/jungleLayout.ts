@@ -3,14 +3,9 @@ import { tilesFromRiver } from '../../../sim/river';
 import { createRng } from '../../../sim/rng';
 import type { MapDef, Vec2 } from '../../../sim/types';
 import { noise, patches, rand, smooth } from '../../noise';
-import { type Meadow, noMeadow } from './land';
-
-export type TreeKind = 'broad' | 'kapok' | 'golden' | 'blossom' | 'tall' | 'palm' | 'treeFern';
-export type LowKind =
-  'bigLeaf' | 'shrub' | 'fern' | 'flowers' | 'mossyRock' | 'fallenLog' | 'mushrooms' | 'totem';
-/** These grow only near the river. */
-export type RiverKind = 'reeds' | 'horsetail' | 'cycad';
-export type PlantKind = TreeKind | LowKind | RiverKind;
+import { growthOf, type PlantKind, TOTEMS } from './flora';
+import { type Country, landAt, theJungle } from './land';
+import { type Sight, sightsAround } from './sights';
 
 export interface Plant {
   readonly kind: PlantKind;
@@ -23,6 +18,8 @@ export interface Plant {
   readonly shade: number;
   /** Which of the shapes that its kind comes in, from 0 to 1. */
   readonly choice: number;
+  /** The height it stands at, for one on a cliff. */
+  readonly y?: number;
 }
 
 /** How far the jungle goes past the map's edges, in tiles. */
@@ -51,53 +48,7 @@ export interface Area {
 }
 /** Distance between plants before they are shifted at random. */
 const SPACING = 2;
-/** How often a kind grows among its like, its lowest and greatest height, and height per radius. */
-type Growth = readonly [often: number, low: number, high: number, slim: number];
-const trees: Readonly<Record<TreeKind, Growth>> = {
-  kapok: [7, 2.8, 4.6, 1.72],
-  tall: [4, 3.8, 5.6, 2.5],
-  palm: [4, 2.8, 4, 2],
-  treeFern: [2, 2, 2.8, 1.35],
-  golden: [1, 2.8, 3.8, 1.72],
-  blossom: [2, 2.6, 3.2, 1.72],
-  // Only in the meadow.
-  broad: [0, 2.6, 3.4, 1.72],
-};
-const undergrowth: Readonly<Record<Exclude<LowKind, 'totem'>, Growth>> = {
-  bigLeaf: [4, 0.7, 1.2, 0.95],
-  shrub: [2, 0.6, 0.95, 0.8],
-  fern: [4, 0.4, 0.7, 0.65],
-  flowers: [3, 0.5, 0.75, 0.9],
-  mossyRock: [2, 0.4, 0.65, 0.8],
-  fallenLog: [2, 0.5, 0.6, 0.6],
-  mushrooms: [2, 0.4, 0.55, 1.1],
-};
-const riverPlants: Readonly<Record<RiverKind, Growth>> = {
-  reeds: [0, 0.5, 0.85, 1.7],
-  horsetail: [4, 0.9, 1.4, 1.9],
-  cycad: [3, 0.6, 0.9, 0.8],
-};
-/** A kind's lowest and greatest height around a level, and its height per radius. */
-export function growthOf(kind: PlantKind): { low: number; high: number; slim: number } {
-  if (kind === 'totem') return { low: TOTEMS.small, high: TOTEMS.tall, slim: 3.5 };
-  const [, low, high, slim] = { ...trees, ...undergrowth, ...riverPlants }[kind];
-  return { low, high, slim };
-}
-/** Every kind as many times as it should be picked. */
-const pool = <Kind extends PlantKind>(growths: Readonly<Record<Kind, Growth>>) =>
-  (Object.keys(growths) as Kind[]).flatMap((kind) => Array<Kind>(growths[kind][0]).fill(kind));
-const [forest, floor] = [pool(trees), pool(undergrowth)];
-/** What grows in the meadow. Its trees are broad, and stand apart. */
-const meadowTrees: readonly TreeKind[] = [
-  ...pool({ palm: trees.palm, treeFern: trees.treeFern }),
-  ...['broad', 'broad', 'broad', 'broad', 'kapok', 'kapok', 'golden'],
-] as const;
-const meadowFloor: readonly Exclude<PlantKind, TreeKind | 'totem'>[] = [
-  ...pool(riverPlants),
-  ...Array(5).fill('flowers'),
-  ...['fern', 'shrub', 'shrub', 'mossyRock', 'mossyRock', 'bigLeaf'],
-] as const;
-/** Tiles from the map where the trees of the meadow close up again. */
+/** Tiles from the map where the trees of an open land close up again. */
 const CLOSED = { from: 8, to: 14 } as const;
 /** Low plants that are tried where a tree stands, where none may stand near the map, and further out. */
 const CROWD = { tree: 0.4, near: 2.3, far: 0.8 } as const;
@@ -105,8 +56,8 @@ const CROWD = { tree: 0.4, near: 2.3, far: 0.8 } as const;
 const NEAR = 7;
 /** The share of a plant's radius that it keeps from a river, whose water its leaves may hang over. */
 const RIVER_ROOM = 0.5;
-/** How high the two totems behind the map are, how far they reach, and the tiles kept free around them. */
-const TOTEMS = { tall: 1.7, small: 1.3, radius: 0.42 } as const;
+/** How far the two totems behind the map reach, and the tiles kept free around them. */
+const TOTEM_RADIUS = 0.42;
 const TOTEM_ROOM = 0.9;
 /** Trees that lean over the start of the road: tiles before the path, tiles aside, and height. */
 const entranceTrees = [
@@ -120,8 +71,12 @@ const entranceTrees = [
 ] as const;
 const ENTRANCE_TREE_RADIUS = 1.4;
 
-/** Where the jungle's plants stand. The same map always gets the same jungle. */
-export function plantJungle(map: MapDef, meadow = noMeadow): Plant[] {
+/** Where plants stand around a map and its sights. The same map always gets the same. */
+export function plantJungle(
+  map: MapDef,
+  country = theJungle,
+  sights: readonly Sight[] = sightsAround(map, country),
+): Plant[] {
   const rng = createRng([...map.id].reduce((seed, char) => seed * 31 + char.charCodeAt(0), 7));
   const pick = <Kind>(kinds: readonly Kind[]) => kinds[Math.floor(rng() * kinds.length)] as Kind;
   const roads = roadsOut(map);
@@ -130,32 +85,36 @@ export function plantJungle(map: MapDef, meadow = noMeadow): Plant[] {
     const plant = { kind, x, z, height, radius, shade: 0.85 + rng() * 0.25, choice: rng() };
     // Reeds stand in the water.
     const wet = kind !== 'reeds' && tilesFromRiver(map, { x, y: z }) < radius * RIVER_ROOM;
-    const fits = !wet && isClear(map, plant) && !totems.some((totem) => hides(plant, totem));
+    const fits =
+      !wet &&
+      isClear(map, plant) &&
+      !totems.some((totem) => hides(plant, totem)) &&
+      !sights.some((sight) => crowds(plant, sight));
     if (fits) plants.push(plant);
     return fits;
   };
   const fromRoad = (x: number, z: number, room: number) =>
     roads.every((tile) => Math.hypot(x - tile.x, z - tile.y) > room);
 
-  const totems: readonly Vec2[] = totemSpots(map, rng);
+  const totems: readonly Vec2[] = totemSpots(map, rng, sights);
   for (const [i, { x, y }] of totems.entries()) {
     const height = i === 0 ? TOTEMS.tall : TOTEMS.small;
-    plants.push({ kind: 'totem', x, z: y, height, radius: TOTEMS.radius, shade: 1, choice: rng() });
+    plants.push({ kind: 'totem', x, z: y, height, radius: TOTEM_RADIUS, shade: 1, choice: rng() });
   }
 
   for (let gridZ = -REACH; gridZ < map.height + REACH; gridZ += SPACING) {
     for (let gridX = -REACH; gridX < map.width + REACH; gridX += SPACING) {
       const x = gridX + (rng() - 0.5) * 1.1;
       const z = gridZ + (rng() - 0.5) * 1.1;
-      // Plants of both stand among each other where the jungle ends.
-      const open = rand(gridX, gridZ, 72) < meadow(x, z);
+      // Plants of both lands stand among each other where one goes over into the other.
+      const { flora } = landAt(country, x, z, rand(gridX, gridZ, 72));
       const out = tilesOutside(map, x, z);
-      const kind = pick(open ? meadowTrees : forest);
-      const [, low, high, slim] = trees[kind];
+      const kind = pick(flora.trees);
+      const { low, high, slim } = growthOf(kind);
       const height = low + rng() * (high - low);
       // In front of the map, only lower trees leave it in view.
       const planted =
-        (!open || rand(gridX, gridZ, 74) < grove(x, z, out)) &&
+        rand(gridX, gridZ, 74) < grove(flora.groves, x, z, out) &&
         fromRoad(x, z, 1.1) &&
         [1, 0.75, 0.55, 0.4].some((share) =>
           add(kind, x, z, height * share, (height * share) / slim),
@@ -163,7 +122,7 @@ export function plantJungle(map: MapDef, meadow = noMeadow): Plant[] {
       const near = out < NEAR;
       const crowd = planted ? CROWD.tree : near ? CROWD.near : CROWD.far;
       for (let i = 0; i < Math.floor(crowd + rng()); i++) {
-        const small = pick(open ? meadowFloor : floor);
+        const small = pick(flora.low);
         const { low: least, high: most, slim: wide } = growthOf(small);
         const tall = least + rng() * (most - least);
         const [atX, atZ] = [x + (rng() - 0.5) * 2, z + (rng() - 0.5) * 2];
@@ -174,15 +133,16 @@ export function plantJungle(map: MapDef, meadow = noMeadow): Plant[] {
     }
   }
 
-  if (map.river) addReeds(map, meadow, roads, add);
+  if (map.river) addReeds(map, country, roads, add);
 
   const [start, next] = map.path;
   if (start && next) {
+    const { entrance } = landAt(country, start.x, start.y).flora;
     const dx = Math.sign(start.x - next.x);
     const dz = Math.sign(start.y - next.y);
     for (const [before, aside, height] of entranceTrees) {
       add(
-        'kapok',
+        entrance,
         start.x + dx * before - dz * aside,
         start.y + dz * before - dx * aside,
         height,
@@ -193,16 +153,17 @@ export function plantJungle(map: MapDef, meadow = noMeadow): Plant[] {
   return plants;
 }
 
-/** How likely a tree is somewhere in the meadow. They stand in groves near the map, and close up further out. */
-function grove(x: number, z: number, out: number): number {
-  const near = 0.6 * smooth(0.42, 0.58, patches(x * 0.22, z * 0.22, 71));
+/** How likely a tree is somewhere. In an open land they stand in groves near the map, and close up further out. */
+function grove(share: number | null, x: number, z: number, out: number): number {
+  if (share === null) return 1;
+  const near = share * smooth(0.42, 0.58, patches(x * 0.22, z * 0.22, 71));
   return near + 0.5 * smooth(CLOSED.from, CLOSED.to, out);
 }
 
 /** Clumps of reeds along the banks, off the map and away from the road. */
 function addReeds(
   map: MapDef,
-  meadow: Meadow,
+  country: Country,
   roads: readonly Vec2[],
   add: (kind: PlantKind, x: number, z: number, height: number, radius: number) => boolean,
 ): void {
@@ -214,7 +175,8 @@ function addReeds(
     const z = chance(2) * (map.height + 2 * reach) - reach;
     const edge = tilesFromRiver(map, { x, y: z });
     if (edge < -0.25 || edge > 0.1 || tilesOutside(map, x, z) < 0.3) continue;
-    if (chance(3) > meadow(x, z) || noise(x * 0.8, z * 0.8, 76) < 0.45) continue;
+    if (!landAt(country, x, z, chance(3)).flora.reeds || noise(x * 0.8, z * 0.8, 76) < 0.45)
+      continue;
     if (roads.some((tile) => Math.hypot(x - tile.x, z - tile.y) < 1.2)) continue;
     const height = low + chance(4) * (high - low);
     add('reeds', x, z, height, height / slim);
@@ -222,12 +184,16 @@ function addReeds(
 }
 
 /** Two spots next to each other, near the middle of one of the two sides behind the map. */
-function totemSpots(map: MapDef, rng: () => number): Vec2[] {
+function totemSpots(map: MapDef, rng: () => number, sights: readonly Sight[]): Vec2[] {
   const roads = roadsOut(map);
   const village = villageArea(map);
   const free = ({ x, y }: Vec2) =>
     roads.every((tile) => Math.hypot(x - tile.x, y - tile.y) > 3) &&
     tilesFromRiver(map, { x, y }) > 1 &&
+    !sights.some(
+      (sight) =>
+        hides(sight, { x, y }) || Math.hypot(sight.x - x, sight.z - y) < sight.radius + TOTEM_ROOM,
+    ) &&
     (x < village.left - 1 ||
       x > village.right + 1 ||
       y < village.top - 1 ||
@@ -249,8 +215,25 @@ function totemSpots(map: MapDef, rng: () => number): Vec2[] {
   return [];
 }
 
-/** Whether a plant stands too close to a totem or covers it on screen. */
-function hides({ x, z, height, radius }: Plant, totem: Vec2): boolean {
+/** What of something decides what it hides on the screen. */
+export type Bulk = Pick<Plant, 'x' | 'z' | 'height' | 'radius'>;
+
+/**
+ * Whether a plant stands where a sight is, or covers one that should be seen. `solid` is the share of its radius that
+ * hides what is behind it.
+ */
+export function crowds(plant: Bulk, { x, z, radius, shown }: Sight, solid = 0.6): boolean {
+  const { height, radius: wide } = plant;
+  // Leaves may hang over it a little.
+  if (Math.hypot(plant.x - x, plant.z - z) < radius + Math.min(0.5, wide * solid)) return true;
+  if (!shown) return false;
+  // The camera sees it past the plant if none of this is behind the leaves.
+  const ahead = Math.min(height, Math.max(0, (plant.x - x + plant.z - z) / 2));
+  return Math.hypot(plant.x - x - ahead, plant.z - z - ahead) < radius + wide * solid;
+}
+
+/** Whether something stands too close to a totem or covers it on screen. */
+function hides({ x, z, height, radius }: Bulk, totem: Vec2): boolean {
   for (let ahead = 0; ahead < height; ahead += 0.3) {
     const room = ahead === 0 ? Math.max(TOTEM_ROOM, radius * 0.5) : radius + 0.3;
     if (Math.hypot(x - totem.x - ahead, z - totem.y - ahead) < room) return true;
@@ -321,8 +304,8 @@ export function inHut(map: MapDef, x: number, z: number): boolean {
   });
 }
 
-/** Whether a plant leaves every playable tile and the village in view. */
-export function isClear(map: MapDef, { x, z, height, radius }: Plant): boolean {
+/** Whether something leaves every playable tile and the village in view. */
+export function isClear(map: MapDef, { x, z, height, radius }: Bulk): boolean {
   return [playableArea(map), villageArea(map)].every((area) =>
     Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).every(
       (turn) =>
