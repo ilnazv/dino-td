@@ -111,6 +111,18 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Swarm of the highlands. No level brings it yet. */
+export const oryctodromeus = {
+  id: 'oryctodromeus',
+  name: 'Oryctodromeus',
+  description: 'Small, and never without its big family',
+  speed: 2.2,
+  health: 26,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -176,6 +188,7 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  oryctodromeus,
   broodMother,
   oldSailjaw,
 ];
