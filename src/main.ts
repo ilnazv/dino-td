@@ -1,5 +1,7 @@
+import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
 import { levels } from './data/levels';
+import { firstSnowLevel } from './data/pass';
 import { jungle } from './data/regions';
 import { trialLevels } from './data/trials';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
@@ -50,7 +52,9 @@ const isBeta = isBetaPage();
 /** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
 const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...laterLevels, redEarthLevel, ...trialLevels].find(({ id }) => id === asked)
+  ? [...laterLevels, redEarthLevel, firstSnowLevel, cinderFieldLevel, ...trialLevels].find(
+      ({ id }) => id === asked,
+    )
   : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */

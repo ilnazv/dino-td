@@ -416,6 +416,8 @@ The worlds share the painted ground, the road, the water, the village and the pl
 makes one look different is its `Land` (`land.ts` there), which is data:
 
 - colours of the grass, the road, the river and of patches of bare ground, for the map and for the `wild` around it,
+- `cracks` that run through the ground and glow in places, if it has any,
+- the colour of `moss` on the objects of its maps, if it is not green,
 - its `flora`: which trees and low plants grow and how often, the tree that hides where dinos come from, reeds and lilies,
 - `details`, the small things on its maps, unless `mapDetails.ts` has a mix for the map's id,
 - `sights`, a function that puts big things around the map, such as cliffs.
@@ -430,7 +432,9 @@ To add the theme of a world:
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
    table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
-4. Steps 2 to 4 below. `highlands/` has an example of each file.
+4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
+   `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
+   Water that is `frozen` stands still. That is only for looks: the rules know no ice.
 
 To add any other theme:
 

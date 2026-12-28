@@ -221,8 +221,12 @@ and other numbers are in [game-design.md](game-design.md).
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 - Thunder Mesa, the last level of the highlands, where the road goes around a mesa and Thunderfoot comes in the last wave. Only its snow is missing. He
   comes last, so his slabs cannot be cleared there and only take building space
+- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
+  `/beta/?level=cinder-field`
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
+  It can be seen with `/beta/?level=first-snow`
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
@@ -379,12 +383,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 ### P4. Winterclaw's look and walk
 
 - [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
-
-### P5. A look for the pass
-
-- [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
-- [ ] Every dino and its health bar can be told from the snow in a big wave.
-- [ ] The worlds before look as they did.
 
 ### P6. The fourth page, and Snow Line
 
