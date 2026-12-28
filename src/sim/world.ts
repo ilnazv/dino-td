@@ -17,6 +17,7 @@ import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
+import { stealMoney } from './stealing';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -75,6 +76,10 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Money that it carries, if it is one that steals. */
+  loot: number;
+  /** The ids of the towers where it has stolen. */
+  robbed: readonly number[];
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -454,6 +459,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   layEggs(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
+  stealMoney(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
@@ -631,6 +637,8 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      loot: 0,
+      robbed: [],
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,

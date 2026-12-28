@@ -175,6 +175,42 @@ export const swagger = twoLegs(
   }),
 );
 
+/** Creeps along low and fast on the tips of its toes, and keeps looking back over its shoulder. */
+export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
+  const back = max(0, late(m / 6)) ** 2;
+  return {
+    y: -0.06 - 0.024 * wave(2 * m),
+    pitch: -0.1,
+    roll: 0.09 * wave(m),
+    yaw: 0.1 * late(m),
+    neck: -0.12 + 0.3 * back + 0.05 * wave(2 * m),
+    neckYaw: 0.75 * back,
+    head: 0.24 - 0.2 * back,
+    headYaw: 0.7 * back,
+    jaw: 0.08 + 0.3 * burst(m / 6 - 0.25, 10),
+    arms: [-0.6 + 0.2 * late(2 * m), -0.6 - 0.2 * late(2 * m)],
+    tail: (i) => [0.2 * late(m - i * 0.16), 0.16 + 0.04 * wave(2 * m)],
+  };
+});
+
+/** Skips along as light as a feather, and lets its long tail float behind it in slow waves. */
+export const skip = twoLegs({ reach: 0.2, planted: 0.3, lift: 0.16, lands: [0, 0.32] }, (m) => {
+  const air = 0.5 - 0.5 * wave(m - 0.16);
+  return {
+    y: 0.2 * air - 0.05,
+    pitch: 0.06 + 0.07 * late(m - 0.16),
+    roll: 0.1 * wave(m / 2),
+    yaw: 0.14 * late(m / 2),
+    neck: -0.1 * wave(m - 0.2),
+    head: 0.04,
+    headYaw: 0.35 * glance(m / 6),
+    headRoll: 0.18 * wave(m / 2),
+    jaw: 0.3 * burst(m / 4, 8),
+    arms: [-0.5 - 0.7 * air, -0.5 - 0.7 * air],
+    tail: (i) => [0.3 * late(m / 2 - i * 0.16), -0.04 + 0.16 * wave(m - 0.3 - i * 0.17)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,

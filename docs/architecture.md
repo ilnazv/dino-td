@@ -106,6 +106,11 @@ tower has one attack with its own numbers.
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
+  back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
+  `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
+- A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.

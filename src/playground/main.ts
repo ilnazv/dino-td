@@ -14,11 +14,14 @@ import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createFlight, createStalk, createTakeOff } from './flyLoop';
+import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createStealLoop } from './stealLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
 
@@ -46,7 +49,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, lays, plates, dives, swims, floods } = def;
+  const { charge, honk, spit, steals, hides, lays, plates, dives, swims, floods } = def;
   return {
     name,
     height: healthBar.above,
@@ -56,6 +59,8 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
+      ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
+      ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [
@@ -79,6 +84,22 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
   };
 }
 
+/** The boss of the last world. It only has a look so far, and no rules. */
+const nightwing: Exhibit = {
+  id: 'nightwing',
+  label: 'Nightwing',
+  looks: [
+    {
+      name: 'Nightwing',
+      height: 4.4,
+      actions: [
+        { name: 'Walk', create: createStalk },
+        { name: 'Fly', create: createFlight },
+        { name: 'Take off', create: createTakeOff },
+      ],
+    },
+  ],
+};
 const dinos: readonly Exhibit[] = enemies.map((def) => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
@@ -218,7 +239,7 @@ function addButtons(listId: string, exhibits: readonly Exhibit[]): void {
   }
 }
 
-addButtons('dino-list', dinos);
+addButtons('dino-list', [...dinos, nightwing]);
 addButtons('tower-list', towerModels);
 view.onCameraMoved = remember;
 gameCamera.addEventListener('click', () => {
@@ -235,7 +256,7 @@ for (const intro of intros) {
   getElement('film-list', HTMLFieldSetElement).append(button);
 }
 
-const exhibits = [...dinos, ...towerModels];
+const exhibits = [...dinos, nightwing, ...towerModels];
 const first = exhibits.find(({ id }) => id === address.show) ?? exhibits[0];
 const askedFilm = intros.find(({ id }) => id === address.show);
 if (askedFilm) showFilm(askedFilm);

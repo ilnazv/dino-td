@@ -4,6 +4,7 @@ import {
   compy,
   dilophosaurus,
   halszkaraptor,
+  leaellynasaura,
   oldSailjaw,
   oryctodromeus,
   pachycephalosaurus,
@@ -11,6 +12,7 @@ import {
   raptor,
   stegosaurus,
   triceratops,
+  troodon,
 } from '../../src/data/enemies';
 import { horseshoeLevel, valleyLevel } from '../../src/data/levels';
 import type { EnemyDef, EnemyGroup, LevelDef, TowerDef } from '../../src/sim/types';
@@ -39,6 +41,9 @@ export const crowds = {
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
   /** That of the highlands. */
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
+  leaellynasaura: [crowd(leaellynasaura, 130, 0.25)],
+  /** One of the last world, which has nothing to steal here once the money is spent. */
+  troodon: [crowd(troodon, 80, 0.45)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   /** Those that soak up the hits meant for the compys. */

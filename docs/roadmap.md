@@ -207,6 +207,9 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
+- Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 - The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
   into it. Only two test levels show it: `/?level=moss-bed` and `/?level=crater-rim`

@@ -1,10 +1,12 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { isSeen } from '../sim/sight';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
+import { StolenCoins, spilledCoins } from './coins';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
@@ -28,6 +30,8 @@ const ROAR_RINGS = 5;
 /** Seconds in which a dino changes from walking to charging or honking, and back. */
 const GAIT_CHANGE = 0.18;
 const DUST = 9;
+/** Money in a bag that looks full. */
+const FULL_BAG = 16;
 const dust: PuffKind = {
   shape: roundPuff,
   colors: [0xd9c7a2, 0xb9a783],
@@ -76,6 +80,8 @@ interface Dino {
   honk: number;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
+  /** The money in its bag in the previous frame. */
+  loot: number;
   /** Whether brew has broken its armor before. */
   cracked: boolean;
 }
@@ -135,6 +141,7 @@ export class Herd {
       this.charge(dino, seconds);
       this.honk(world, dino, seconds);
       this.lay(world, dino);
+      this.steal(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
     }
@@ -148,6 +155,9 @@ export class Herd {
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      // One that falls or gets through is in plain view.
+      const hidden = !defeated && !escaped && !isSeen(world, enemy);
+      body.hide(hidden);
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
@@ -155,6 +165,7 @@ export class Herd {
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
       // Nothing harms it there, and the bar would float on the water.
       if (dino.wading === 'dives' && dino.wet > 0.5) bar.model.visible = false;
+      if (hidden) bar.model.visible = false;
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
@@ -166,6 +177,7 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
+        if (enemy.loot > 0) this.effects.add(spilledCoins(body.bagAt(), enemy.loot));
         const spreads = enemy.poison?.poison.spreads;
         if (spreads) this.fumes.burst(body.model.position, spreads);
         const { defeats } = body.look;
@@ -231,6 +243,7 @@ export class Herd {
       charge: 0,
       honk: 0,
       crouch: 0,
+      loot: 0,
       cracked: false,
     };
     this.dinos.set(enemy.id, dino);
@@ -280,6 +293,18 @@ export class Herd {
     if (crouch === dino.crouch) return;
     dino.crouch = crouch;
     body.lay(crouch);
+  }
+
+  /** Lets coins fly into its bag from the tower where it has just stolen. */
+  private steal(world: WorldView, dino: Dino): void {
+    const { enemy, body } = dino;
+    if (enemy.loot === dino.loot) return;
+    dino.loot = enemy.loot;
+    body.fillBag(Math.min(1, enemy.loot / FULL_BAG));
+    const tower = world.towers.find(({ id }) => id === enemy.robbed.at(-1));
+    if (!tower) return;
+    const bag = () => (this.dinos.get(enemy.id) === dino ? body.bagAt() : null);
+    this.effects.add(new StolenCoins(tower.tile, bag));
   }
 
   /** Lets the plates fly off that hits have knocked off, and tells whether there were any. */

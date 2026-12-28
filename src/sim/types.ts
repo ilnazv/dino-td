@@ -83,6 +83,14 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Takes money from the player at every tower that it comes past, and loses all of it when it is defeated. */
+export interface Stealing {
+  /** What it takes at each tower, if the player has that much. */
+  readonly money: number;
+  /** Tiles from it to the middle of a tower that it comes past. */
+  readonly reach: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -143,6 +151,9 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly steals?: Stealing;
+  /** Hard to see: no tower aims at it, unless something sticks to it. */
+  readonly hides?: true;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

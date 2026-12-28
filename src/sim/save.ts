@@ -49,6 +49,8 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly loot: number;
+    readonly robbed: readonly number[];
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
