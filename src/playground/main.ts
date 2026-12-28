@@ -17,6 +17,7 @@ import { readAddress, writeAddress } from './address';
 import { createBlizzardLoop } from './blizzardLoop';
 import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
+import { createClawsLoop } from './clawsLoop';
 import { createClubLoop } from './clubLoop';
 import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
@@ -93,6 +94,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     terrifies,
     devours,
     blizzard,
+    claws,
   } = def;
   return {
     name,
@@ -138,6 +140,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(blizzard
         ? [{ name: 'Blizzard', create: () => createBlizzardLoop(def, name, blizzard) }]
         : []),
+      ...(claws ? [{ name: 'Ice claws', create: () => createClawsLoop(def, name, claws) }] : []),
       ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),

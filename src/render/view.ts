@@ -31,6 +31,7 @@ import { canBuild, isFree, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Blast } from './blast';
 import { Blizzard } from './blizzard';
+import { IceSpikes } from './claws';
 import { Darkness } from './darkness';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
@@ -644,10 +645,12 @@ export class GameView implements Renderer {
     this.ice.delete(id);
   }
 
-  /** Lets icy breath stream from the mouths of dinos to the towers they freeze. */
+  /** Lets icy breath stream from the mouths of dinos to the towers they freeze, and spikes run there. */
   private breatheIce(world: WorldView, events: readonly GameEvent[]): void {
     for (const event of events) {
-      if (event.type !== 'towerFrozen') continue;
+      if (event.type === 'spikesSent')
+        this.effects.add(new IceSpikes(event.from, event.to, event.seconds));
+      if (event.type !== 'towerFrozen' || !event.enemy.def.freezes) continue;
       const from = this.herd.mouthOf(event.enemy.id);
       const tower = world.towers.find(({ id }) => id === event.tower.id);
       if (from && tower) this.effects.add(new IceBreath(from, tower.tile));

@@ -384,7 +384,7 @@ export const winterclaw = {
   id: 'winterclaw',
   name: 'Winterclaw',
   description:
-    'Raises blizzards, in which towers in the cold see half as far. A fire helps. Tar slows it half as much, and nothing holds it or throws it back',
+    'Raises blizzards, in which towers in the cold see half as far. A fire helps. Between them its claws send spikes of ice to the two nearest towers. Tar slows it half as much, and nothing holds it or throws it back',
   speed: 0.5,
   health: 7000,
   armor: 6,
@@ -397,6 +397,15 @@ export const winterclaw = {
     standsSeconds: 1.6,
     seconds: 7,
     rangePercent: 50,
+  },
+  claws: {
+    afterSeconds: 10,
+    standsSeconds: 1.6,
+    strikesAfterSeconds: 0.7,
+    reach: 6,
+    towers: 2,
+    tilesPerSecond: 3.5,
+    seconds: 5,
   },
 } satisfies EnemyDef;
 

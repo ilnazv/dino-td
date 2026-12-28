@@ -5,7 +5,7 @@ import { topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Sculpt, v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
-import { reaping, summoning } from './walks';
+import { raking, reaping, summoning } from './walks';
 
 const DARK = 0x35506e;
 const NIGHT = 0x1c2636;
@@ -175,6 +175,7 @@ export const winterclawLooks: DinoLooks = [
     build: winterclaw,
     walk: reaping,
     honk: summoning,
+    rake: raking,
     defeats: [topple(0.5)],
     halfWidth: 0.33,
     healthBar: { width: 1.8, above: 3.95 },
