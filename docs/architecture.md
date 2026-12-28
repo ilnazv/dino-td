@@ -53,7 +53,7 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
-the levels of the second world. In development `/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
+the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -108,7 +108,7 @@ tower has one attack with its own numbers.
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
 - A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires and crystals in `dark.lights`, the lamp of every tower, and lava, and `isSeen` in
   `src/sim/sight.ts` asks it, so all aiming follows. Nothing about light is stored in the world. `src/render/darkness.ts` paints the dark over the ground and
-  only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/?level=dark-trial` shows it.
+  only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
 - Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
@@ -202,6 +202,20 @@ Sessions share nothing that changes, so to run a second game in the background, 
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
 give it to a renderer.
 
+## The game and the beta
+
+The build has two versions of each page, and both use the same code: the game at `/`, and the beta at `/beta/`. A plugin in
+`vite.config.ts` makes the pages of the beta from `index.html` and `playground.html` and marks them with `data-version`, also in the
+development server. `main.ts` and the Playground read that mark once, with `isBetaPage`.
+
+`src/gates.ts` lists the gates: each world by its id, and other chunks of work by a name. `gatesOf` tells whether a version has
+one. The beta has all, the game only those that are `released`. `openWorlds` ends the road at the first world that is closed. For a chunk that is not
+a world, ask its gate in `main.ts` and pass the answer on, as `sim/`, `render/` and `ui/` know nothing about gates.
+
+In the beta every world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
+the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, also one that is on no map, which
+the game ignores. The Playground of the game shows only dinos that come in a released level.
+
 ## Map of levels
 
 `main.ts` shows either a game or the map of levels. Its `game` holds the level, session and renderer on screen, and is
@@ -225,7 +239,7 @@ stands at each place is in `landmarks.ts`, by the level's id, made from the obje
 level has nothing there. A world
 with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
 
-`main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
@@ -388,8 +402,8 @@ To add the theme of a world:
    without any light, and a `light`, the colour that falls on the ground around it. `hollow/plants.ts` has examples.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
-   `ashlands/` does. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/?level=cinder-field`.
-   `src/data/hollow.ts` has two, `/?level=moss-bed` and `/?level=crater-rim`.
+   `ashlands/` does. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
+   `src/data/hollow.ts` has two, `/beta/?level=moss-bed` and `/beta/?level=crater-rim`.
 
 To add any other theme:
 
@@ -513,7 +527,7 @@ thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can la
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
 A raptor runs past the tar sprayer, in and out of its range.
 
-It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, but nothing in
+It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, and with every dino at `/beta/playground.html`, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.
 
 ## Balance
@@ -689,6 +703,8 @@ change on `main`.
 
 GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
 The runs of several commits overlap, so a commit is not published once a newer one has been.
+
+The beta is published with it, at <https://ilnazv.github.io/dino-td/beta/>. To release a world, change its gate in `src/gates.ts`.
 
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.

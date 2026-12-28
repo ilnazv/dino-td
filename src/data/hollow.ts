@@ -2,7 +2,7 @@ import type { LevelDef, LightDef, MapDef, ObstacleDef, PlacedObstacle } from '..
 import { boulder, skeleton, stones } from './obstacles';
 import { reedBankLevel } from './river';
 
-/** Levels of the Hollow, the last world. Developers can open one right away with `/?level=moss-bed`. */
+/** Levels of the Hollow, the last world. The beta opens one right away with `/beta/?level=moss-bed`. */
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 

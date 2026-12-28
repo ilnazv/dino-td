@@ -202,21 +202,33 @@ and other numbers are in [game-design.md](game-design.md).
 - Waves that start by themselves sooner made some levels harder for casual players, above all Stampede, Last of the Jungle, High Water,
   Driftwood Island and Loop, and Crossing and Spiral for experienced ones. Only Valley and Horseshoe are balanced for it: raptors open the last wave of
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
-- `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
-  unlocked before
-- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
-  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
-  `/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
-- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
+  `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
-  into it. Only two test levels show it: `/?level=moss-bed` and `/?level=crater-rim`
+  into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
+- `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
+  unlocked before
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground of the beta. No level brings it yet
+- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
+  `/beta/?level=cinder-field`
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 
