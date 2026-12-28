@@ -159,6 +159,7 @@ const stoneNet = {
       'parasaurolophus',
       'stegosaurus',
       'halszkaraptor',
+      'oryctodromeus',
       'leaellynasaura',
     ],
   },

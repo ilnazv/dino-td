@@ -175,6 +175,38 @@ export const dilophosaurusCalls = [
   }),
 ];
 
+const chirrup = callOf({ volume: 0.25, width: 110, air: 5200, torn: 0.4, strain: 1.7 });
+/** Sharp whistling barks, as marmots warn each other with. */
+export const oryctodromeusCalls = [
+  // One bark that jumps up and falls.
+  chirrup({
+    pitch: '0:410 0.04:640 0.2:350',
+    loud: '0:0 0.01:1 0.12:0.8 0.24:0',
+    throat: '0:1000 0.05:1500 0.2:850',
+    mouth: '0:2400 0.05:2900 0.2:2100',
+    rough: 0.35,
+    breath: 0.4,
+  }),
+  // Three quick ones, the last one lowest.
+  chirrup({
+    pitch: '0:560 0.06:470 0.1:540 0.16:430 0.2:480 0.34:290',
+    loud: '0:0 0.01:1 0.06:0.6 0.08:0 0.1:1 0.16:0.6 0.18:0 0.2:0.9 0.36:0',
+    throat: '0:1350 0.34:850',
+    mouth: '0:2800 0.34:2000',
+    rough: 0.4,
+    breath: 0.45,
+  }),
+  // A chatter that gives out.
+  chirrup({
+    pitch: '0:500 0.4:270',
+    loud: '0:0 0.01:1 0.05:0.2 0.08:0.95 0.13:0.2 0.16:0.8 0.21:0.15 0.25:0.7 0.42:0',
+    throat: '0:1200 0.4:750',
+    mouth: '0:2600 0.4:1800',
+    rough: 0.6,
+    breath: 0.6,
+  }),
+];
+
 const chatter = callOf({ volume: 0.24, width: 140, air: 5200, torn: 0.35, strain: 1.8 });
 /** Chatters like a magpie: a quick row of hard, dry sounds. */
 export const troodonCalls = [

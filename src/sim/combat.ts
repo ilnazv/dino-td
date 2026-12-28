@@ -1,10 +1,11 @@
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
-import { inWater, isFlooded } from './flood';
+import { inWater } from './flood';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { isSeen } from './sight';
 import { dinoStats, towerStats } from './stats';
+import { isStopped, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
 import type { ActiveSwarm, EggPile, Enemy, Shot, Tower, World } from './world';
@@ -122,15 +123,10 @@ function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): 
   return [target, ...others.slice(0, line.most - 1)];
 }
 
-/** The towers that work. Those in the water do nothing. */
-export function dryTowers(world: World): readonly Tower[] {
-  return world.flood > 0 ? world.towers.filter((tower) => !isFlooded(world, tower)) : world.towers;
-}
-
 /** Lets every tower that is ready attack, then removes defeated enemies. */
 export function fireTowers(world: World, events: GameEvent[]): void {
   for (const tower of world.towers) {
-    if (isFlooded(world, tower)) continue;
+    if (isStopped(world, tower)) continue;
     if (tower.cooldown > 0) tower.cooldown--;
     if (tower.cooldown > 0) continue;
     const { attack } = towerStats(world, tower);
@@ -237,14 +233,14 @@ function shoot(
  * The living enemy on the map that can be seen, not under water and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
- * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One in the water finds none.
+ * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One that is stopped finds none.
  */
 export function findTarget<E extends EnemyView>(
   world: WorldView & { readonly enemies: readonly E[] },
   tower: TowerView,
   reach = towerStats(world, tower).range,
 ): E | null {
-  if (isFlooded(world, tower)) return null;
+  if (isStopped(world, tower)) return null;
   const { attack } = towerStats(world, tower);
   // A slowing tower fires nothing, so it works on doomed enemies as on any other.
   const shoots = attack.kind !== 'slow';
@@ -334,7 +330,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
 
 /** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
 export function brewEnemies(world: World): void {
-  const brewing = dryTowers(world).flatMap((tower) => {
+  const brewing = workingTowers(world).flatMap((tower) => {
     const { tile } = tower;
     const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' && attack.brew ? [{ tile, range, brew: attack.brew }] : [];
@@ -436,7 +432,7 @@ const presentOn = (world: World) =>
 
 /** Lets lava harm every enemy and all eggs in its range. All of them feed the fire, also the young in the eggs. */
 export function burnEnemies(world: World, events: GameEvent[]): void {
-  const lava = dryTowers(world).flatMap((tower) => {
+  const lava = workingTowers(world).flatMap((tower) => {
     const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' && attack.burns
       ? [{ tower, range, burns: attack.burns, burnsMore: attack.burnsMore ?? 0 }]
