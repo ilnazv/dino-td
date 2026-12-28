@@ -88,6 +88,10 @@ export class FlatView implements Renderer {
       this.drawCircle(pointAt(world.level.map.path, pile.distance), 0.2 + 0.3 * share, '#e8e4d0');
       this.stroke('#4b1a1c', 0.05);
     }
+    for (const { def, distance } of world.bones) {
+      this.drawCircle(placeOf(world, { def, distance }), 0.12, '#f4ecd6');
+      this.stroke('#3a3034', 0.03);
+    }
     // Between waves no steps are taken, so shots still in the air would hang there.
     if (world.status === 'wave') this.drawShots(world, blend);
   }

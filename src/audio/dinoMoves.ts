@@ -112,6 +112,30 @@ export const loot: Effect = {
   },
 };
 
+/** Bones crack between teeth, three bites long, with a greedy growl under it. */
+export const feed: Effect = {
+  seconds: 0.85,
+  play: (rng) => {
+    const bites = [0.06, 0.32, 0.58].map((at, i) => ({
+      at,
+      crack: crackOf(rng, [420 + 90 * i, 1010 - 120 * i, 1730, 2600], 48, 60),
+    }));
+    const growl = voiceOf(rng, {
+      pitch: '0:130 0.3:105 0.5:125 0.8:85',
+      loud: '0:0 0.05:0.6 0.12:0.25 0.3:0.7 0.4:0.25 0.58:0.7 0.82:0',
+      throat: '0:560 0.3:680 0.8:420',
+      mouth: '0:1500 0.8:1100',
+      rough: 1,
+      under: 0.5,
+      drive: 3,
+      breath: 1,
+      flutter: [29, 0.6],
+    });
+    return (t) =>
+      0.13 * (0.6 * growl(t) + bites.reduce((sum, { at, crack }) => sum + crack(t - at), 0));
+  },
+};
+
 /** A blow on a dented gong, and a short growl under it. */
 export const plate: Effect = {
   seconds: 1.1,

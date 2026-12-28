@@ -1,3 +1,4 @@
+import { leaveBones } from './bones';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
@@ -542,6 +543,7 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
       money: enemy.loot,
     });
   }
+  leaveBones(world, enemy);
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
   const { x, y } = placeOf(world, enemy);

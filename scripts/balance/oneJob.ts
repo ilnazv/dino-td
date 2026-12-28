@@ -1,6 +1,7 @@
 import {
   baryonyx,
   broodMother,
+  coelophysis,
   compy,
   dilophosaurus,
   halszkaraptor,
@@ -43,6 +44,8 @@ export const crowds = {
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   /** One of the last world, which has nothing to steal here once the money is spent. */
   troodon: [crowd(troodon, 80, 0.45)],
+  /** With others among them, whose bones they eat. */
+  coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
   /** Each with some beside it that it guards, which is what it is for. */
   pachyrhinosaurus: [crowd(pachyrhinosaurus, 14, 2.4), crowd(raptor, 40, 0.84)],
   broodMother: [crowd(broodMother, 1, 0)],

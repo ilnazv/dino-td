@@ -104,6 +104,9 @@ tower has one attack with its own numbers.
   `moveEnemies` makes it faster meanwhile and lets nothing slow it. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A dino can have a `honk`. `src/sim/honk.ts` counts down to it, unless the dino is held or stung, and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
+- A dino can have `scavenges`. `src/sim/bones.ts` leaves `world.bones` where others fall, but only on levels with such a dino, and lets it eat them.
+  `dinoStats` adds what its `meals` give to its health, so pass it the dino and not only its definition. `src/render/bones.ts` draws the bones, and
+  `DinoModel.grow` makes the dino bigger. It eats in the pose `eat` of its `DinoLook`.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it

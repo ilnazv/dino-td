@@ -35,7 +35,7 @@ export class DefeatShow implements Effect {
     this.side = side;
     this.start = dino.model.position.clone();
     this.heading = dino.model.quaternion.clone();
-    const { scale } = dino.look;
+    const { scale } = dino;
     this.dust = defeat.dust.map(([at, size, ahead]) => {
       const from = new Vector3(ahead * scale, 0.05, 0).applyQuaternion(this.heading);
       return new Dust(from.add(this.start), at, size, scale);
@@ -56,7 +56,7 @@ export class DefeatShow implements Effect {
   private place(): void {
     const { age, defeat, dino, heading, start } = this;
     const { model, size } = dino;
-    const { scale } = dino.look;
+    const { scale } = dino;
     const frame = defeat.frame(age, size, this.side);
     const { x = 0, up = 0, roll = 0, pitch = 0, yaw = 0, squash = [1, 1] } = frame;
     dino.pose(frame.pose);

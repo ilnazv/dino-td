@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 
 ## Next: three new dinos
