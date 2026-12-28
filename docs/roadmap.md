@@ -207,7 +207,6 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   Developers can see it with `/?level=first-snow`
@@ -218,6 +217,10 @@ and other numbers are in [game-design.md](game-design.md).
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
+- The simulated players and building plans use rock ledges where they are worth their price
+- Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos
 
@@ -306,10 +309,9 @@ and are balanced together in H16.
 
 ### H3. Creek Bed
 
-The rule of the ledges is done.
+The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-- [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
 
@@ -317,15 +319,17 @@ The rule of the ledges is done.
 
 ### H5. Geysers, and Geyser Road
 
-- [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
-- [ ] No herd can be held forever by geysers and Quake trebuchets together.
+The rule of the geysers is done.
 
-### H6. Ankylosaurus, and Painted Cliffs
+- [ ] Its long road leads over two geysers.
 
-- [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
-- [ ] A cheap tower close to the road draws it away from an expensive one.
+### H6. Painted Cliffs
 
-### H7. Oryctodromeus, and The Long Ledge
+- [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
+
+### H7. The Long Ledge
+
+The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
@@ -368,6 +372,7 @@ The rule of the ledges is done.
 ### H16. Balance
 
 - [ ] The simulated players are within their targets on all ten levels.
+- [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
 
 ## Next: better sounds
 

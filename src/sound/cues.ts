@@ -18,6 +18,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   cryolophosaurus: 'cryolophosaurusDefeat',
   sinosauropteryx: 'sinosauropteryxDefeat',
   pachyrhinosaurus: 'pachyrhinosaurusDefeat',
+  ankylosaurus: 'ankylosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   winterclaw: 'winterclawDefeat',
@@ -61,12 +62,20 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'scatter';
     case 'towerFrozen':
       return 'freeze';
+    case 'towerClubbed':
+      return 'club';
+    case 'dinoDug':
+      return 'dig';
+    case 'tunnelFell':
+      return 'tunnelFalls';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'geyserBlew':
+      return 'geyser';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

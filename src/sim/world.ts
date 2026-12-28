@@ -1,4 +1,5 @@
 import { type Bones, eatBones } from './bones';
+import { swingClubs } from './club';
 import { warmthAt } from './cold';
 import {
   ageShots,
@@ -9,10 +10,12 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
 import { freezeTowers } from './freeze';
+import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { huddleEnemies } from './huddle';
 import { spitMud } from './mud';
@@ -92,6 +95,16 @@ export interface Enemy {
   huddled: boolean;
   /** Steps that it still runs alone. */
   scattered: number;
+  /** Steps until it may swing its club again, if it has one. */
+  swingIn: number;
+  /** Steps that it still stands and swings. */
+  swinging: number;
+  /** The id of the tower that it swings at, or did last. */
+  clubbed: number | null;
+  /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
+  dugOut: number;
+  /** Steps that it still stands still after that. */
+  stunned: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -104,6 +117,8 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
+  /** Steps in which no geyser throws it back. */
+  firm: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. For a swimmer see `swimmerAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -472,10 +487,13 @@ export function stepWorld(world: World): readonly GameEvent[] {
   wakeTowers(world);
   freezeTowers(world, events);
   eatBones(world, events);
+  swingClubs(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
+  blowGeysers(world, events);
   moveEnemies(world, events);
+  digTunnels(world, events);
   removeEscaped(world, events);
   stealMoney(world, events);
   huddleEnemies(world);
@@ -662,12 +680,18 @@ function spawnDueEnemies(world: World): void {
       meals: 0,
       huddled: false,
       scattered: 0,
+      swingIn: 0,
+      swinging: 0,
+      clubbed: null,
+      dugOut: 0,
+      stunned: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
       laid: 0,
       hurry: null,
       thrownBack: 0,
+      firm: 0,
       distance,
       previousDistance: distance,
     });
@@ -691,7 +715,9 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.eating > 0;
+    const { honking, laying, aiming, eating, swinging, stunned } = enemy;
+    const isBusy = honking > 0 || laying > 0 || aiming > 0 || eating > 0;
+    const stands = isBusy || swinging > 0 || stunned > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
@@ -745,7 +771,7 @@ function strongestSlow(
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
-  if (inWater(world, { x, y })) {
+  if (isBelow(world, enemy) || inWater(world, { x, y })) {
     enemy.tar = null;
     return 0;
   }

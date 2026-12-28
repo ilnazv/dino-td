@@ -27,6 +27,7 @@ test('every model can be shown', async ({ page }) => {
     'Cryolophosaurus',
     'Sinosauropteryx',
     'Pachyrhinosaurus',
+    'Ankylosaurus',
     'Brood Mother',
     'Old Sailjaw',
     'Winterclaw',

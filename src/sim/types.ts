@@ -13,8 +13,11 @@ export interface MapDef {
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
+  /** Stretches of the road where dinos that dig go below. Each starts and ends in the middle of the road, and none overlap. */
+  readonly softGround?: readonly SoftGround[];
   readonly ledges?: LedgesDef;
   readonly cold?: ColdDef;
+  readonly geysers?: GeysersDef;
 }
 
 /** Ground under snow, on which towers that throw are slower. */
@@ -28,6 +31,34 @@ export interface ColdDef {
 export interface WarmthDef {
   readonly kind: 'fire' | 'spring';
   readonly tile: Vec2;
+}
+
+/** One hot spring in the road. */
+export interface GeyserDef {
+  readonly tile: Vec2;
+  /** Seconds from when the first dinos of a wave start until it blows for the first time, so that two can take turns. */
+  readonly firstAfterSeconds: number;
+}
+
+/** Springs that blow again and again during a wave, and throw back the dinos on them. */
+export interface GeysersDef {
+  readonly places: readonly GeyserDef[];
+  readonly everySeconds: number;
+  /** How long it bubbles, and then steams, before it blows. */
+  readonly bubblesSeconds: number;
+  readonly steamsSeconds: number;
+  /** Tiles around its middle in which dinos are thrown back. */
+  readonly radius: number;
+  /** How many tiles it throws them. */
+  readonly throwsBack: number;
+  /** How long no geyser moves a dino that a geyser or a quake has thrown back. */
+  readonly firmSeconds: number;
+}
+
+/** Dinos go below at `from`, and come up at `to`. */
+export interface SoftGround {
+  readonly from: Vec2;
+  readonly to: Vec2;
 }
 
 /** Rocks that lift the tower on them above the others. */
@@ -142,6 +173,19 @@ export interface Scavenging {
   readonly lastSeconds: number;
 }
 
+/** Stops beside the nearest tower and hits it with its tail, again and again. The tower then stands still for a while. */
+export interface Club {
+  /** From one swing to the next at least, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and when the blow lands. */
+  readonly standsSeconds: number;
+  readonly hitsAfterSeconds: number;
+  /** Tiles to the furthest tower that it hits. */
+  readonly reach: number;
+  /** How long the tower does nothing. */
+  readonly stopsSeconds: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -151,6 +195,12 @@ export interface Flooding {
   readonly standsSeconds: number;
   /** From the roar until the water falls again. */
   readonly seconds: number;
+}
+
+/** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
+export interface Digging {
+  /** How long it stands still when that happens. */
+  readonly stunnedSeconds: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -215,6 +265,7 @@ export interface EnemyDef {
   readonly honk?: Honk;
   readonly spit?: Spit;
   readonly steals?: Stealing;
+  readonly club?: Club;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */
@@ -226,6 +277,7 @@ export interface EnemyDef {
   readonly guards?: number;
   readonly huddles?: Huddle;
   readonly freezes?: Freeze;
+  readonly digs?: Digging;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

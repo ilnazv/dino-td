@@ -70,6 +70,13 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. No level has it yet: it is for the Frozen
   Pass.
+- An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
+  lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
+  same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
+  reach before it hits does no harm, and one that is held or stung does not start. No level has it yet, and it is not balanced yet.
+- An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
+  there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
+  comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. No level has any yet, and it is not balanced yet.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
@@ -108,6 +115,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
   their own fire and work as always. The 8 tiles around a campfire, a hot spring or a tower with lava are warm: the snow there has melted, and the
   grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring. No level is cold yet.
+- A map of the third world can have geysers in its road. During a wave each blows every 8 seconds, after it has bubbled for 2.5 seconds and
+  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss. For 10 seconds after a geyser or a Quake
+  trebuchet has thrown a dino back, no geyser moves it, so no herd is held forever. The count starts again with the first dinos after a quiet
+  moment. Not balanced yet, and no level has any geysers yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already
@@ -231,7 +242,8 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford        | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers             | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers             | 150    | 1.3             | 1     | 1      | 1          |
-| Oryctodromeus      | Swarm, not in any level yet              | 26     | 2.2             | 0     | 1      | 1          |
+| Oryctodromeus      | Swarm that digs, in no level yet         | 26     | 2.2             | 0     | 1      | 1          |
+| Ankylosaurus       | Stops towers with its tail club          | 650    | 0.9             | 9     | 2      | 3          |
 | Troodon            | Thief, steals at towers by the road      | 130    | 1.9             | 1     | 1      | 1          |
 | Coelophysis        | Eats bones and grows. No level yet       | 45     | 2.2             | 0     | 1      | 1          |
 | Cryolophosaurus    | Covers towers in ice                     | 170    | 1.4             | 2     | 2      | 1          |
@@ -330,6 +342,8 @@ compared with the best basic towers. Those of the tar sprayer are tried next to 
 counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
 proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
+<<<<<<< HEAD
+
 | Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                         | No better than basic towers against                                    |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%). The second also helps against Pachycephalosaurus (60%)                                                         | Compy, raptor, Stegosaurus                                             |
@@ -341,6 +355,19 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                       | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
 | Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%), Coelophysis (48%, 53%)   | Triceratops one at a time, Brood Mother                                |
 | Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%), Pachyrhinosaurus (67%, 64%)                                          | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
+| =======        |
+| Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                         | No better than basic towers against                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                     | ---------------------------------------------------------------------- |
+| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%). The second also helps against Pachycephalosaurus (60%)                                                         | Compy, raptor, Stegosaurus                                             |
+| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Old Sailjaw (45%, 40%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%)                                              | Triceratops, Pachycephalosaurus                                        |
+| Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                                                   | Compy, raptor, Brood Mother, and nearly for triceratops                |
+| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Ankylosaurus (56%, 32%), Old Sailjaw (67%, 43%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                     | Compy, raptor                                                          |
+| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%)                                                                                    | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%)                                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                       | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%)                           | Triceratops one at a time, Brood Mother                                |
+| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                                                       | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
+> > > > > > > origin/hl-ground-3
 
 The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
 a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%).
@@ -451,10 +478,12 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
+  <<<<<<< HEAD
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. A Troodon chatters like a
   magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. Winterclaw screams hoarsely in a howling wind, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
-  like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
-  when she lays them and when they hatch, which makes her scream.
+  \=======
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. Its claws scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+> > > > > > > origin/hl-ground-3 like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
   tar, crackling lava or sparkling brew. The volcano rumbles, the witch doctor dances with a rattle, and the tar idol
   stamps.

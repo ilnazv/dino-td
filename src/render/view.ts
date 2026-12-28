@@ -27,8 +27,9 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
-import { Dazed } from './dazed';
+import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
+import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import { IceBlock, IceBreath } from './ice';
@@ -37,6 +38,7 @@ import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
 import { Ring } from './puffs';
 import type { PagePoint, Pointing, Renderer } from './renderer';
+import { createSoftGround } from './softGround';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer, viewHeight } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
@@ -82,6 +84,7 @@ export class GameView implements Renderer {
   /** How far a picked tower would reach if it did not stand on a rock. */
   private readonly usualMarker = createUsualRange();
   private readonly ledges: readonly Mesh[];
+  private readonly geysers: Geysers;
   private readonly mapGround: Ground;
   private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -143,6 +146,8 @@ export class GameView implements Renderer {
     );
     this.ledges = createLedges(map);
     for (const ledge of this.ledges) this.scene.add(ledge);
+    this.geysers = new Geysers(map, this.effects);
+    this.scene.add(this.geysers.model);
     this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
@@ -159,6 +164,8 @@ export class GameView implements Renderer {
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
     this.scene.add(this.herd.model, this.herd.fumes.model, this.herd.bones.model, this.piles.model);
+    this.scene.add(this.herd.earth.model);
+    if (map.softGround) this.scene.add(createSoftGround(map));
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -208,6 +215,7 @@ export class GameView implements Renderer {
   reset(): void {
     this.herd.clear();
     this.piles.clear();
+    this.geysers.clear();
     this.swarms.clear();
     this.roadEnd.reset();
     this.crew.reset();
@@ -256,6 +264,7 @@ export class GameView implements Renderer {
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
+    this.geysers.update(world, seconds, events);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.shots.update(seconds);
@@ -264,6 +273,7 @@ export class GameView implements Renderer {
     this.strikeShields(world, events);
     this.spitMud(world, events);
     this.breatheIce(world, events);
+    this.showBlows(world, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -549,6 +559,14 @@ export class GameView implements Renderer {
       const from = this.herd.mouthOf(event.enemy.id);
       const tower = world.towers.find(({ id }) => id === event.tower.id);
       if (from && tower) this.effects.add(new IceBreath(from, tower.tile));
+    }
+  }
+
+  private showBlows(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'towerClubbed') continue;
+      const tower = world.towers.find(({ id }) => id === event.tower.id);
+      if (tower) this.effects.add(new Blow(tower.tile, groundHeight(this.map, tower.tile)));
     }
   }
 
