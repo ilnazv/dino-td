@@ -213,7 +213,7 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
-/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+/** The boss of the highlands, as old as the cliffs. Not balanced yet. */
 export const thunderfoot = {
   id: 'thunderfoot',
   name: 'Thunderfoot',

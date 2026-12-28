@@ -214,11 +214,13 @@ and other numbers are in [game-design.md](game-design.md).
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
-- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
-- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
-- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus
-- Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground of the beta shows him
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down.
+- The Ankylosaurus, which stops towers with the club on its tail.
+- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus.
+- Thunderfoot's look and walk, with five slabs of cliff that fall off his back.
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
+- Thunder Mesa, the last level of the highlands, where the road goes around a mesa and Thunderfoot comes in the last wave. Only its snow is missing. He
+  comes last, so his slabs cannot be cleared there and only take building space
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
@@ -336,13 +338,7 @@ The rule of the geysers is done.
 
 ### H10. First Frost
 
-- [ ] All dinos of the highlands come, and the first snow lies on the ledges.
-
-### H13. Thunder Mesa
-
-His slabs only take building space there. The crew's work counts once a wave has ended, and he comes in the last one.
-
-- [ ] The last level can be won, with Thunderfoot in its last wave and in no other level.
+- [ ] All dinos of the highlands come, and the first snow lies on the ledges, there and on Thunder Mesa.
 
 ### H14. The highlands' intro
 
