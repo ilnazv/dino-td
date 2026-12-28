@@ -6,6 +6,7 @@ import {
   dilophosaurus,
   halszkaraptor,
   oldSailjaw,
+  oryctodromeus,
   pachycephalosaurus,
   parasaurolophus,
   raptor,
@@ -37,7 +38,8 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
-  /** Of the highlands. */
+  /** Those of the highlands. */
+  oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
