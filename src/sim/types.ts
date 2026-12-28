@@ -83,6 +83,14 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Takes money from the player at every tower that it comes past, and loses all of it when it is defeated. */
+export interface Stealing {
+  /** What it takes at each tower, if the player has that much. */
+  readonly money: number;
+  /** Tiles from it to the middle of a tower that it comes past. */
+  readonly reach: number;
+}
+
 /** Stops at the bones of dinos that fell and eats them, which makes it bigger and tougher. */
 export interface Scavenging {
   /** Tiles to bones that it stops for. */
@@ -161,6 +169,7 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly steals?: Stealing;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

@@ -204,6 +204,8 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
 

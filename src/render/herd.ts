@@ -7,6 +7,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { BonesOnRoad, bonesAside, peckAt } from './bones';
+import { StolenCoins, spilledCoins } from './coins';
 import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
@@ -35,6 +36,8 @@ const FOOD_AHEAD = 0.4;
 /** Seconds in which one that eats bones grows from one size to the next. */
 const GROWS = 0.35;
 const DUST = 9;
+/** Money in a bag that looks full. */
+const FULL_BAG = 16;
 const dust: PuffKind = {
   shape: roundPuff,
   colors: [0xd9c7a2, 0xb9a783],
@@ -83,6 +86,8 @@ interface Dino {
   honk: number;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
+  /** The money in its bag in the previous frame. */
+  loot: number;
   /** How far its head is down at its food, from 0 to 1, and how far to the side that is. */
   pecks: number;
   foodAside: number;
@@ -149,6 +154,7 @@ export class Herd {
       this.charge(dino, seconds);
       this.honk(world, dino, seconds);
       this.lay(world, dino);
+      this.steal(world, dino);
       this.eat(world, dino, seconds);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
@@ -185,6 +191,7 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
+        if (enemy.loot > 0) this.effects.add(spilledCoins(body.bagAt(), enemy.loot));
         const spreads = enemy.poison?.poison.spreads;
         if (spreads) this.fumes.burst(body.model.position, spreads);
         const { defeats } = body.look;
@@ -252,6 +259,7 @@ export class Herd {
       charge: 0,
       honk: 0,
       crouch: 0,
+      loot: 0,
       pecks: 0,
       foodAside: 0,
       size: 1,
@@ -304,6 +312,18 @@ export class Herd {
     if (crouch === dino.crouch) return;
     dino.crouch = crouch;
     body.lay(crouch);
+  }
+
+  /** Lets coins fly into its bag from the tower where it has just stolen. */
+  private steal(world: WorldView, dino: Dino): void {
+    const { enemy, body } = dino;
+    if (enemy.loot === dino.loot) return;
+    dino.loot = enemy.loot;
+    body.fillBag(Math.min(1, enemy.loot / FULL_BAG));
+    const tower = world.towers.find(({ id }) => id === enemy.robbed.at(-1));
+    if (!tower) return;
+    const bag = () => (this.dinos.get(enemy.id) === dino ? body.bagAt() : null);
+    this.effects.add(new StolenCoins(tower.tile, bag));
   }
 
   /** Lets it peck at bones, and grow with each meal. */
