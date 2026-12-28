@@ -618,6 +618,8 @@ first four waves need upgrades, or if on a level for skilled players (`isForSkil
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
+Levels in `notBalancedYet`, whose numbers are a first guess, may be too easy for now: one kind of tower may win there, and so may little
+money. Everything else is tested there too. The list must be empty after the complete balancing.
 
 ## Tunes
 

@@ -358,6 +358,7 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] The simulated players are within their targets on all ten levels.
 - [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
+- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: better sounds
 
