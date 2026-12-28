@@ -36,7 +36,6 @@ describe('a building plan', () => {
 });
 
 describe('simulated players', () => {
-  // The expert tries out many ideas, which takes seconds on a busy computer.
   it.each(playerNames)(
     'the %s buys upgrades and still builds towers',
     (name) => {
