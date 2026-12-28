@@ -31,6 +31,8 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   pachyrhinosaurusDefeat: { gap: 0.2, most: 2 },
   broodMotherDefeat: { gap: 0.5, most: 1 },
   sailjawDefeat: { gap: 0.5, most: 1 },
+  winterclawDefeat: { gap: 0.5, most: 1 },
+  winterclawArrives: { gap: 0.5, most: 1 },
   sailjawArrives: { gap: 0.5, most: 1 },
   sailjawRoars: { gap: 0.5, most: 1 },
   broodMotherArrives: { gap: 0.5, most: 1 },

@@ -233,6 +233,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Pachyrhinosaurus   | Bodyguard, its shield takes spears       | 480    | 1               | 6     | 2      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down        | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives         | 6000   | 0.55            | 5     | 0      | 10         |
+| Winterclaw | Boss with claws of ice, no skills yet | 7000 | 0.5 | 6 | 0 | 10 |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -445,7 +446,7 @@ little on the first two, and 45% on the others.
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. Winterclaw screams hoarsely in a howling wind, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

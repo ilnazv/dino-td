@@ -23,6 +23,7 @@ import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
+import * as winterclaw from './winterclawCalls';
 
 export interface Effect {
   readonly seconds: number;
@@ -95,8 +96,10 @@ export const effects = {
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
+  winterclawDefeat: winterclaw.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
+  winterclawArrives: winterclaw.arrives,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,

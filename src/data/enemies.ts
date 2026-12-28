@@ -250,6 +250,20 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the pass. Its look comes first: it has no skills yet, and no level brings it. */
+export const winterclaw = {
+  id: 'winterclaw',
+  name: 'Winterclaw',
+  description:
+    'Six long claws of ice. Tar slows it half as much, and nothing holds it or throws it back',
+  speed: 0.5,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -269,4 +283,5 @@ export const enemies: readonly EnemyDef[] = [
   pachyrhinosaurus,
   broodMother,
   oldSailjaw,
+  winterclaw,
 ];

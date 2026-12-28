@@ -210,6 +210,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
 
 ## Next: three new dinos
 
