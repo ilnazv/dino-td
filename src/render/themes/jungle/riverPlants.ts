@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { rand } from '../../noise';
+import type { RiverKind } from './flora';
 import { type Foliage, type Species, tones } from './foliage';
-import type { RiverKind } from './jungleLayout';
 
 const { PI, cos, sin, sqrt } = Math;
 

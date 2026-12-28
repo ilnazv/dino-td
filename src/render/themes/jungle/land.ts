@@ -1,10 +1,37 @@
 import type { MapDef } from '../../../sim/types';
 import { patches, smooth } from '../../noise';
+import { type Flora, jungleFlora, meadowFlora } from './flora';
+import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
+import type { Site } from './sights';
 
 type Shades = readonly [dark: Rgb, middle: Rgb, pale: Rgb];
 
-/** The colours of a kind of land. `wild` ones are for the floor around the map. */
+/** Patches of bare ground between the grass, such as sand. */
+interface Bare {
+  /** The colour goes from one to the other. */
+  readonly colors: readonly [Rgb, Rgb];
+  /** Two levels of a noise around a half, between which it begins. Lower ones give more of it. */
+  readonly from: number;
+  readonly to: number;
+  /** How much of it shows on the map, and out in the wild. */
+  readonly near: number;
+  readonly wild: number;
+}
+
+/** The colours of a river. */
+export interface WaterColors {
+  readonly deep: Rgb;
+  readonly shallow: Rgb;
+  /** Patches that catch the light, and the line along the banks. */
+  readonly pale: Rgb;
+  readonly foam: Rgb;
+  readonly beach: Rgb;
+  /** Where it is no longer painted. */
+  readonly far: Rgb;
+}
+
+/** Everything that makes a kind of land look the way it does. `wild` colours are for the floor around the map. */
 export interface Land {
   readonly grass: Shades;
   readonly wild: Shades;
@@ -14,7 +41,33 @@ export interface Land {
   readonly roadEdge: Rgb;
   /** The floor so far out that it is no longer painted. */
   readonly plain: Rgb;
+  readonly bare?: Bare;
+  readonly water: WaterColors;
+  /** The shade below plants. */
+  readonly shade: Rgb;
+  /** How much brighter it is than under the trees of the jungle, from 0 to 1. */
+  readonly sun: number;
+  readonly tufts: readonly number[];
+  readonly pebbles: readonly number[];
+  /** The share of the ferns and fallen leaves of the jungle that lie around the map. */
+  readonly litter: { readonly fern: number; readonly leaf: number };
+  readonly flora: Flora;
+  /** Small things on a map that has no mix of its own in `mapDetails.ts`. */
+  readonly details?: Mix;
+  /** Puts cliffs and other big things around a map. */
+  readonly sights?: (site: Site) => void;
 }
+
+const riverWater: WaterColors = {
+  deep: [38, 134, 160],
+  shallow: [84, 186, 196],
+  pale: [126, 210, 212],
+  foam: [232, 247, 240],
+  beach: [226, 205, 150],
+  far: [58, 155, 176],
+};
+const greenTufts = [0x5f9640, 0x79ad4e, 0x9cbf60];
+const greyPebbles = [0x9a958a, 0xb0a998, 0x857f78, 0xb99f7c];
 
 export const jungleLand: Land = {
   grass: [
@@ -43,6 +96,13 @@ export const jungleLand: Land = {
   ],
   roadEdge: [141, 122, 69],
   plain: [71, 118, 61],
+  water: riverWater,
+  shade: [18, 42, 20],
+  sun: 0,
+  tufts: greenTufts,
+  pebbles: greyPebbles,
+  litter: { fern: 1, leaf: 1 },
+  flora: jungleFlora,
 };
 
 /** Along the river: sunny, yellower grass and pale sand. */
@@ -73,36 +133,90 @@ export const meadowLand: Land = {
   ],
   roadEdge: [176, 156, 90],
   plain: [112, 156, 68],
+  bare: {
+    colors: [
+      [220, 201, 144],
+      [220, 201, 144],
+    ],
+    from: 0.55,
+    to: 0.68,
+    near: 0.22,
+    wild: 0.72,
+  },
+  water: riverWater,
+  shade: [18, 42, 20],
+  sun: 1,
+  tufts: greenTufts,
+  pebbles: greyPebbles,
+  // Few trees, few leaves.
+  litter: { fern: 1, leaf: 0 },
+  flora: meadowFlora,
 };
-const SAND: Rgb = [220, 201, 144];
 
-/** How much of a spot belongs to the meadow, from 0 in the jungle to 1. */
-export type Meadow = (x: number, y: number) => number;
+/** What lies around a map: one land, or one that goes over into another. */
+export interface Country {
+  readonly from: Land;
+  readonly to: Land;
+  /** How much of a spot belongs to `to`, from 0 to 1. */
+  readonly share: (x: number, y: number) => number;
+}
 
-export const noMeadow: Meadow = () => 0;
-export const allMeadow: Meadow = () => 1;
+export const allOf = (land: Land): Country => ({ from: land, to: land, share: () => 1 });
+export const theJungle = allOf(jungleLand);
+export const theMeadow = allOf(meadowLand);
 
-/** Forest where the road comes from, which ends raggedly before the middle of the map. */
-export function forestEdge({ path }: MapDef): Meadow {
+/** One land where the road comes from, which ends raggedly before the middle of the map, and then another. */
+export function goingOver(from: Land, to: Land, { path }: MapDef): Country {
   const [start, end] = [path[0], path.at(-1)];
-  if (!start || !end) return noMeadow;
+  if (!start || !end) return allOf(from);
   const [dx, dy] = [end.x - start.x, end.y - start.y];
-  return (x, y) => {
+  const share = (x: number, y: number) => {
     const along = ((x - start.x) * dx + (y - start.y) * dy) / (dx * dx + dy * dy);
     return smooth(0.2, 0.42, along + (patches(x * 0.5, y * 0.5, 73) - 0.5) * 0.3);
   };
+  return { from, to, share };
 }
 
-/** A colour of the land somewhere, where `meadow` of it is meadow. */
-export function landColor(meadow: number, colorOf: (land: Land) => Rgb): Rgb {
-  if (meadow <= 0) return colorOf(jungleLand);
-  if (meadow >= 1) return colorOf(meadowLand);
-  return blend(colorOf(jungleLand), colorOf(meadowLand), meadow);
+export const forestEdge = (map: MapDef): Country => goingOver(jungleLand, meadowLand, map);
+
+/** The land of a single thing somewhere. Where two meet, `chance` from 0 to 1 decides, so that things of both mingle. */
+export function landAt({ from, to, share }: Country, x: number, y: number, chance = 0.5): Land {
+  return from === to || chance < share(x, y) ? to : from;
 }
 
-/** Patches of sand between the grass of the meadow, more of them out in the wild. */
-export function withSand(grass: Rgb, meadow: number, wild: number, x: number, y: number): Rgb {
-  if (meadow <= 0) return grass;
-  const bare = smooth(0.55, 0.68, patches(x * 0.55, y * 0.55, 77));
-  return blend(grass, SAND, bare * meadow * (0.22 + 0.5 * wild));
+/** A colour of the country where `share` of it is the second land. */
+export function landColor({ from, to }: Country, share: number, colorOf: (land: Land) => Rgb): Rgb {
+  if (share <= 0) return colorOf(from);
+  if (share >= 1 || from === to) return colorOf(to);
+  return blend(colorOf(from), colorOf(to), share);
+}
+
+/** Adds the patches of bare ground, more of them out in the wild. */
+export function withBare(
+  grass: Rgb,
+  { from, to }: Country,
+  share: number,
+  wild: number,
+  x: number,
+  y: number,
+): Rgb {
+  const first = share < 1 ? addBare(grass, from.bare, 1 - share, wild, x, y) : grass;
+  return share > 0 ? addBare(first, to.bare, share, wild, x, y) : first;
+}
+
+function addBare(
+  grass: Rgb,
+  bare: Bare | undefined,
+  share: number,
+  wild: number,
+  x: number,
+  y: number,
+) {
+  if (!bare) return grass;
+  const { colors, from, to, near } = bare;
+  const much = smooth(from, to, patches(x * 0.55, y * 0.55, 77));
+  if (much === 0) return grass;
+  const [one, other] = colors;
+  const color = one === other ? one : blend(one, other, patches(x * 1.7, y * 1.7, 78));
+  return blend(grass, color, much * share * (near + (bare.wild - near) * wild));
 }
