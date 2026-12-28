@@ -53,6 +53,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
+- A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
+  coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. No
+  level has one yet: it is for the last world, and its numbers are a first guess.
 - Where a Coelophysis can come, every other dino that falls leaves its bones on the road for 8 seconds, unless it falls into water. The first
   Coelophysis within 0.4 tiles stops for 0.8 seconds to eat them, and then has 60 more health, also at most, and is 15% bigger. After 4 meals it
   is full. Bones can be eaten a second after the dino fell. A Coelophysis that is stung does not start, and one that is thrown back or defeated
@@ -213,6 +216,8 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford   | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
+| Oryctodromeus      | Swarm, not in any level yet         | 26     | 2.2             | 0     | 1      | 1          |
+| Troodon            | Thief, steals at towers by the road | 130    | 1.9             | 1     | 1      | 1          |
 | Coelophysis        | Eats bones and grows. No level yet  | 45     | 2.2             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
@@ -306,20 +311,23 @@ compared with the best basic towers. Those of the tar sprayer are tried next to 
 counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
 proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
-| Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                       | No better than basic towers against                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%). The second also helps against Pachycephalosaurus (60%)                                                       | Compy, raptor, Stegosaurus                                             |
-| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Old Sailjaw (45%, 40%), Coelophysis (57%, 43%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%)                    | Triceratops, Pachycephalosaurus                                        |
-| Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                                                 | Compy, raptor, Brood Mother, and nearly for triceratops                |
-| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Old Sailjaw (67%, 43%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                                            | Compy, raptor                                                          |
-| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%), Coelophysis (67%, 53%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%), Coelophysis (38%, 38%)                                                | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                     | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
-| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%), Coelophysis (48%, 53%) | Triceratops one at a time, Brood Mother                                |
-| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                                                     | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
+| Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                        | No better than basic towers against                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%). The second also helps against Pachycephalosaurus (60%)                                                        | Compy, raptor, Stegosaurus                                             |
+| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Old Sailjaw (45%, 40%), Troodon (53%, 48%), Coelophysis (57%, 43%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%) | Triceratops, Pachycephalosaurus                                        |
+| Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                                                  | Compy, raptor, Brood Mother, and nearly for triceratops                |
+| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Old Sailjaw (67%, 43%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                                             | Compy, raptor                                                          |
+| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%), Coelophysis (67%, 53%)                                                           | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%), Troodon (43%, 43%), Coelophysis (38%, 38%)                             | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                      | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%), Coelophysis (48%, 53%)  | Triceratops one at a time, Brood Mother                                |
+| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                                                      | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
 
 The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
 a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%).
+Stone rain is also good against an Oryctodromeus, which no level brings and nobody has balanced yet.
+Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava
+(60%, 60%) help against a Troodon too, but the tooltips name only the two best.
 The Coelophysis is measured among compys, whose bones it eats.
 
 No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that
@@ -422,7 +430,8 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and a Coelophysis croaks like a vulture and cracks bones. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. A Troodon chatters like a
+  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

@@ -49,6 +49,8 @@ export interface Build {
   readonly legs: readonly Leg[];
   /** On its body, those that fall off first come first. Each one stands for a hit that it blocks. */
   readonly plates?: readonly Joint[];
+  /** On its body, for a kind that steals. It hangs from its pivot and gets bigger with what is in it. */
+  readonly bag?: Joint;
 }
 
 /** A kind of thing in the village. */

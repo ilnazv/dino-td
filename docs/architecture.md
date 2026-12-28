@@ -109,6 +109,8 @@ tower has one attack with its own numbers.
   `DinoModel.grow` makes the dino bigger. It eats in the pose `eat` of its `DinoLook`.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
+  back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -134,6 +136,19 @@ tower has one attack with its own numbers.
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
   script's choice of tiles.
+
+### Stopped towers
+
+There is one way to keep a tower from working, in `src/sim/stopped.ts`. Whatever stops towers uses it, so that shooting, tar, brew, sounds and the
+drawing all follow by themselves.
+
+- `isStopped(world, tower)` says whether a tower does nothing right now, be it for its `stopped` or because it stands in the water, which has no time
+  that runs out. `workingTowers(world)` lists the others. A stopped tower finds no target and does not reload.
+- `stopTower(tower, by, seconds)` stops one. Stops do not add up: the one that lasts longer stays. `wakeTowers` counts them down in each step.
+  Setting `tower.stopped` to null sets a tower free early.
+- `by` is a `StopCause`. The rules do not care about it, but it decides how the tower looks and what the player reads. For a new cause, such as ice, add it
+  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, as `daze` does for a `blow`.
+- Shots that are already in the air still land.
 
 ### Upgrades
 

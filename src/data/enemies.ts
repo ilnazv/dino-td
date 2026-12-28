@@ -111,6 +111,31 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Swarm of the highlands. No level brings it yet. */
+export const oryctodromeus = {
+  id: 'oryctodromeus',
+  name: 'Oryctodromeus',
+  description: 'Small, and never without its big family',
+  speed: 2.2,
+  health: 26,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+} satisfies EnemyDef;
+
+/** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
+export const troodon = {
+  id: 'troodon',
+  name: 'Troodon',
+  description: 'Steals 2 money at every tower next to its way. Defeat it, and all of it comes back',
+  speed: 1.9,
+  health: 130,
+  armor: 1,
+  reward: 1,
+  livesLost: 1,
+  steals: { money: 2, reach: 1.5 },
+} satisfies EnemyDef;
+
 /** Easy to hurt at first. Bones that lie on the road behind the others turn it into a problem. */
 export const coelophysis = {
   id: 'coelophysis',
@@ -197,6 +222,8 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  oryctodromeus,
+  troodon,
   coelophysis,
   broodMother,
   oldSailjaw,
