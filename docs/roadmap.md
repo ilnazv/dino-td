@@ -379,6 +379,111 @@ and are balanced together in H16.
 
 - [ ] The simulated players are within their targets on all ten levels.
 
+## Next: the Frozen Pass
+
+The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
+approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
+
+### P1. Pachyrhinosaurus
+
+- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
+- [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
+- [ ] Its colours and its shield can be changed for another world without a new model.
+
+### P2. Sinosauropteryx
+
+- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
+- [ ] Three or more that are close press together, which can be seen, and take less harm. A stone scatters them.
+
+### P3. Cryolophosaurus
+
+- [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
+- [ ] It breathes ice over the nearest tower. The tower stands still in a block of ice, and works again once that has melted.
+
+### P4. Winterclaw's look and walk
+
+- [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
+
+### P5. A look for the pass
+
+- [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
+- [ ] Every dino and its health bar can be told from the snow in a big wave.
+- [ ] The worlds before look as they did.
+
+### P6. The fourth page, and Snow Line
+
+- [ ] When every level of the highlands is won, the road leads on to a fourth page of the map, and back.
+- [ ] Its first level can be played, with red cliffs on the side that players come from.
+- [ ] Ankylosaurus, Triceratops, Stegosaurus and Pteranodon have their new looks there, and the same numbers.
+
+### P7. Cold and campfires, and White Creek
+
+- [ ] A tower that throws needs a third longer between shots on cold ground, and not next to a fire, a spring or a tower with lava.
+- [ ] The ground shows what is warm, also before building, and the sign of a cold tower says so.
+- [ ] The simulated players know the cold.
+
+### P8. Warm Springs
+
+- [ ] A plan that uses warm tiles does clearly better than the same plan on cold ones.
+
+### P9. Ice on the road, and The Ice Bridge
+
+- [ ] Dinos slide over ice: tar slows them half as much, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far.
+- [ ] No dino uses a skill there for which it stands still.
+- [ ] No herd can be held forever by Quake trebuchets next to ice.
+
+### P10. Whistling Pines
+
+- [ ] Pachyrhinosaurus come with others beside them, and spears alone clearly do worse than a mix with stones.
+
+### P11. Fire pits, and Lost Camp
+
+- [ ] The crew lights a burned-out fire within one wave, and the ground around it gets warm.
+- [ ] Sinosauropteryx come in crowds that huddle.
+
+### P12. Avalanche Gap
+
+- [ ] Cryolophosaurus come, and a frozen tower on warm ground is free in half the time.
+- [ ] An Ankylosaurus that hits a frozen tower breaks its ice.
+
+### P13. Breaking ice by hand
+
+- [ ] Three clicks on a frozen tower free it, and each one shows and is heard.
+- [ ] Every level can be won without it.
+
+### P14. Blue Cave
+
+- [ ] Pteranodons drop Sinosauropteryx behind the ice, unless they are defeated first.
+
+### P15. Grey Snow
+
+- [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
+
+### P16. Winterclaw's blizzard
+
+- [ ] It spreads its arms, snow blows over the map, and towers in the cold see half as far for 7 seconds. Warm ones see as always.
+
+### P17. Winterclaw's ice claws
+
+- [ ] Spikes of ice run to the two nearest towers and freeze them. A player can see them coming.
+
+### P18. Winterclaw's Peak
+
+- [ ] The last level can be won, with Winterclaw in its last wave and in no other level.
+
+### P19. The pass's intro
+
+- [ ] It plays when the first level is started for the first time, and from the button on the map.
+- [ ] Small dinos warm themselves at a fire until something calls them. A tall shape stands in the snow. Nothing tells who it is.
+
+### P20. Sound for the pass's intro
+
+- [ ] It has music and sounds of its own, and a person agrees that they fit.
+
+### P21. Balance
+
+- [ ] The simulated players are within their targets on all ten levels.
+
 ## Next: better sounds
 
 Brings the sounds of the game to the level of the intros. What each step is for, what was measured and the rules for all of them are in
@@ -587,7 +692,7 @@ Split these into pull requests with acceptance criteria before starting them.
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
-- Three more worlds after the Red Highlands, each with its own map of ten levels, dinos, rule and boss, planned in
+- Two more worlds after the Frozen Pass, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md)
 - Saving a game to continue later
