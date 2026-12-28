@@ -388,9 +388,9 @@ little on the first two, and 45% on the others.
 The third world opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
 of the river came along in new looks, with the same numbers: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
 
-| Level                    | Map     | What is special                                                                       |
-| ------------------------ | ------- | ------------------------------------------------------------------------------------- |
-| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it |
+| Level                    | Map     | What is special                                                                         |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it   |
 | 2. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there |
 
 ## Map of levels
