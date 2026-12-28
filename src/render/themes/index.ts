@@ -1,3 +1,4 @@
+import { goldenEdgeTheme, highlandsTheme } from './highlands/theme';
 import { forestEdgeTheme, jungleTheme, riverTheme } from './jungle/theme';
 import type { Theme } from './look';
 import { plainTheme } from './plain';
@@ -8,6 +9,8 @@ const themes: ReadonlyMap<string, Theme> = new Map([
   ['jungle', jungleTheme],
   ['river', riverTheme],
   ['forest-edge', forestEdgeTheme],
+  ['highlands', highlandsTheme],
+  ['golden-edge', goldenEdgeTheme],
 ]);
 
 export function themeLook(id: string): Theme {

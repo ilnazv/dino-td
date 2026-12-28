@@ -2,8 +2,8 @@ import { Vector3 } from 'three';
 import type { Triple } from '../../dinos/look';
 import { rand } from '../../noise';
 import { colors } from '../../towers/kit';
+import type { LowKind } from './flora';
 import { type Foliage, type Species, TO_FRONT, tones } from './foliage';
-import type { LowKind } from './jungleLayout';
 import { totem } from './totem';
 
 const { PI, cos, sin } = Math;
