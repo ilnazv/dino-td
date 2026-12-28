@@ -2,7 +2,7 @@ import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types
 import { boulder, skeleton, stones } from './obstacles';
 import { reedBankLevel } from './river';
 
-/** Levels of the Ashlands, the fifth world. Developers can open one right away with `/?level=cinder-field`. */
+/** Levels of the Ashlands, the fifth world. The beta opens one right away with `/beta/?level=cinder-field`. */
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
