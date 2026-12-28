@@ -91,6 +91,9 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  /** Each with its arm and its hand. */
+  private readonly wings: readonly (readonly [Group, Group])[];
+  private readonly grip = new Group();
   private readonly meshes: Mesh[] = [];
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
@@ -105,7 +108,11 @@ export class DinoModel {
     this.gait = this.look.walk;
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
-    this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
+    this.size = {
+      halfWidth: this.look.halfWidth,
+      middle: build.middle,
+      flies: build.wings !== undefined,
+    };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
@@ -119,6 +126,12 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.wings = (build.wings ?? []).map(({ arm, hand }) => {
+      const upper = this.createJoint(this.body, arm);
+      return [upper, this.createJoint(upper, hand, arm)] as const;
+    });
+    this.grip.position.set(...(build.grip ?? [0, 0, 0]));
+    this.body.add(this.grip);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -214,6 +227,17 @@ export class DinoModel {
     this.head.add(load);
   }
 
+  /** Lets another dino hang from its feet, or nothing. */
+  hold(load: DinoModel | null): void {
+    this.grip.clear();
+    if (!load) return;
+    const { scale, healthBar } = load.look;
+    // That one stays as big as it is on the ground.
+    load.model.scale.setScalar(scale / this.look.scale);
+    load.model.position.set(-0.02, (-0.82 * healthBar.above) / this.look.scale, 0);
+    this.grip.add(load.model);
+  }
+
   /** Jerks the body back just after a hit. The feet keep walking. */
   flinch(sinceHit: number): void {
     const progress = Math.min(1, sinceHit / FLINCH_SECONDS);
@@ -243,6 +267,12 @@ export class DinoModel {
     });
     this.arms.forEach((arm, i) => {
       arm.rotation.z = pose.arms?.[i] ?? 0;
+    });
+    const [raised, bent] = pose.wings ?? [0, 0];
+    this.wings.forEach(([arm, hand], i) => {
+      const side = i === 0 ? -1 : 1;
+      arm.rotation.x = side * raised;
+      hand.rotation.x = side * bent;
     });
   }
 

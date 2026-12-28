@@ -10,11 +10,12 @@ import {
   oryctodromeusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
+  pteranodonCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, club, dig, honk, plate, spit, tunnelFalls } from './dinoMoves';
+import { charge, club, dig, drop, honk, plate, spit, tunnelFalls } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -86,6 +87,7 @@ export const effects = {
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
+  pteranodonDefeat: pteranodonCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
@@ -111,6 +113,8 @@ export const effects = {
   dig,
   /** A stone brings its tunnel down. */
   tunnelFalls,
+  /** A dino lets go of the one it carried. */
+  drop,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

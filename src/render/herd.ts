@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
+import { isInAir } from '../sim/air';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
@@ -17,13 +18,14 @@ import { besideDino, FallingSlab } from './fallingSlab';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { laneOf, roadSpot, swimSpot } from './lanes';
+import { laneOf, waySpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
+import type { Aim } from './towers/look';
 import { type FromWater, Wader, type Wading } from './wade';
 
 /** Sums of small numbers are not exact. */
@@ -42,6 +44,9 @@ const dust: PuffKind = {
   size: 0.1,
   life: 0.6,
 };
+
+/** How high a dino is when it is dropped, in tiles. */
+export const DROP_HEIGHT = 0.7;
 
 const PLATES = 16;
 const plates: PuffKind = {
@@ -66,6 +71,10 @@ interface Dino {
   readonly burrower: Burrower | null;
   /** How far it is below ground, from 0 to 1. */
   below: number;
+  /** The dino that hangs from its feet. */
+  load: DinoModel | null;
+  /** Steps that it falls in all, if it was dropped. */
+  readonly falls: number;
   /** How far to the side of the middle of the road it walks. Only for show. */
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
@@ -102,6 +111,25 @@ function coatOf({ poison, burning, brew, slowPercent }: EnemyView): Coat | null 
   return slowPercent > 0 ? 'tar' : null;
 }
 
+/** How high its middle is while it is in the air, in tiles, or else 0. */
+function heightOf({ model, look, size }: DinoModel): number {
+  const isAbove = size.flies || model.position.y > 0;
+  return isAbove ? model.position.y + size.middle * look.scale : 0;
+}
+
+/** Poses a dino that hangs from the feet of another one, which has flown this far. */
+export function hang(load: DinoModel, distance: number): void {
+  const kick = Math.sin(distance * 7);
+  load.model.rotation.z = -0.12 + 0.1 * Math.sin(distance * 3);
+  load.pose({
+    neckYaw: 0.5 * Math.sin(distance * 2),
+    jaw: 0.2,
+    arms: [0.5 * kick, -0.5 * kick],
+    tail: () => [0.2 * kick, -0.3],
+  });
+  load.dangle((leg) => [0.35 + (leg === 0 ? 0.35 : -0.35) * kick, 0.8, -0.6]);
+}
+
 /**
  * Draws the dinos. When one loses health, it flinches and its health bar drops. One that leaves the
  * world goes down, if it was defeated, or else goes on into what stands at the end of the road.
@@ -117,7 +145,7 @@ export class Herd {
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
-  private readonly land: Pick<MapDef, 'river' | 'softGround'>;
+  private readonly land: Pick<MapDef, 'river' | 'softGround' | 'flight'>;
   /** As it is in the latest frame. */
   private fromWater: FromWater = () => Number.POSITIVE_INFINITY;
 
@@ -128,7 +156,7 @@ export class Herd {
     facing: Quaternion,
     roadEnd: RoadEnd,
     looks: DinoChoice = {},
-    land: Pick<MapDef, 'river' | 'softGround'> = {},
+    land: Pick<MapDef, 'river' | 'softGround' | 'flight'> = {},
   ) {
     this.path = path;
     this.effects = effects;
@@ -151,8 +179,9 @@ export class Herd {
       this.honk(world, dino, seconds);
       this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
-      this.place(dino);
-      this.swing(world, dino, blend);
+      this.place(world, dino, blend);
+      this.swingClub(world, dino, blend);
+      this.swing(dino);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -173,7 +202,7 @@ export class Herd {
       // Nothing harms it there, and the bar would float on the water or the ground.
       if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
         bar.model.visible = false;
-      const at = body.model.position;
+      const at = new Vector3(x, heightOf(body) * 0.75, z);
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
       if (enemy.brew) dino.magic = this.fumes.rise('magic', at, dino.magic, seconds);
@@ -185,7 +214,7 @@ export class Herd {
       this.model.remove(body.model, bar.model);
       if (defeated) {
         const spreads = enemy.poison?.poison.spreads;
-        if (spreads) this.fumes.burst(body.model.position, spreads);
+        if (spreads) this.fumes.burst(at, spreads);
         const { defeats } = body.look;
         const defeat = defeats[id % defeats.length] ?? defeats[0];
         this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
@@ -199,10 +228,13 @@ export class Herd {
     this.earth.update(seconds);
   }
 
-  /** Where a dino is, or null once it is gone. */
-  positionOf(id: number): Vec2 | null {
-    const at = this.dinos.get(id)?.body.model.position;
-    return at ? { x: at.x, y: at.z } : null;
+  /** Where a dino is, and how high its middle is if it is in the air, or null once it is gone. */
+  positionOf(id: number): Aim | null {
+    const body = this.dinos.get(id)?.body;
+    if (!body) return null;
+    const { x, z } = body.model.position;
+    const height = heightOf(body);
+    return height > 0 ? { x, y: z, height } : { x, y: z };
   }
 
   /** Where the mouth of a dino is as it is drawn now, or null once it is gone. */
@@ -228,9 +260,14 @@ export class Herd {
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
-    const { dives, swims, digs, health } = dinoStats(world, enemy);
+    const { dives, swims, digs, carries, health } = dinoStats(world, enemy);
     const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
+    const load =
+      carries && enemy.loaded
+        ? new DinoModel(carries.enemy.id, this.looks[carries.enemy.id])
+        : null;
+    body.hold(load);
     const dino: Dino = {
       enemy,
       body,
@@ -242,6 +279,8 @@ export class Herd {
         ? new Burrower(tunnelsOf({ path: this.path, ...this.land }), body.look.scale)
         : null,
       below: 0,
+      load,
+      falls: enemy.falling,
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
       wet: 0,
       distance: 0,
@@ -261,6 +300,17 @@ export class Herd {
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
     return dino;
+  }
+
+  /** Lets what it carries kick and look around, until it lets go. */
+  private swing(dino: Dino): void {
+    const { enemy, body, load, distance } = dino;
+    if (!load) return;
+    if (enemy.loaded) hang(load, distance);
+    else {
+      body.hold(null);
+      dino.load = null;
+    }
   }
 
   /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */
@@ -295,7 +345,7 @@ export class Herd {
   }
 
   /** Lets it turn and swing its tail at a tower. */
-  private swing(world: WorldView, dino: Dino, blend: number): void {
+  private swingClub(world: WorldView, dino: Dino, blend: number): void {
     const { enemy, body, distance } = dino;
     const { club } = dinoStats(world, enemy);
     if (!club) return;
@@ -379,22 +429,30 @@ export class Herd {
     this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
   }
 
-  private place(dino: Dino): void {
-    const { enemy, body, dripper, wader, wading, aside, distance } = dino;
+  private place(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body, dripper, wader, aside, distance } = dino;
     const { path, land } = this;
-    const point =
-      wading === 'swims'
-        ? swimSpot({ path, ...land }, distance, aside)
-        : roadSpot(path, distance, aside);
+    const point = waySpot({ path, ...land }, dinoStats(world, enemy), distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading, 0);
     body.walk(distance);
+    if (isInAir(world, enemy)) {
+      this.fall(dino, blend);
+      return;
+    }
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
     const wet = wader.update(body.model, this.fromWater, distance, halfWidth * scale, this.effects);
     if (wet === dino.wet) return;
     dino.wet = wet;
     body.swim(wet);
+  }
+
+  /** Lets one that was dropped fall faster and faster. */
+  private fall({ enemy, body, falls }: Dino, blend: number): void {
+    if (falls === 0) return;
+    const gone = 1 - Math.max(0, enemy.falling - blend) / falls;
+    body.model.position.y = DROP_HEIGHT * (1 - Math.min(1, gone) ** 2);
   }
 }

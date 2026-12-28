@@ -30,6 +30,7 @@ type SavedSpawn = Saved<
     readonly step: number;
     readonly from: number | null;
     readonly wave: number;
+    readonly falls: number;
   }
 >;
 
@@ -54,6 +55,8 @@ type SavedEnemy = Saved<
     readonly clubbed: number | null;
     readonly dugOut: number;
     readonly stunned: number;
+    readonly falling: number;
+    readonly loaded: boolean;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;

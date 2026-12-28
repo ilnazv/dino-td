@@ -7,7 +7,7 @@ export type Triple = readonly [number, number, number];
 
 /** A part that turns around a point, such as a head around the end of its neck. */
 export interface Joint {
-  /** In the coordinates of the whole dino, which faces +x and stands on y = 0. */
+  /** In the coordinates of the whole dino, which faces +x and stands on y = 0, or flies above it. */
   readonly pivot: Triple;
   /** Coloured, and placed around the pivot. */
   readonly shape: BufferGeometry;
@@ -33,6 +33,12 @@ export interface Leg {
   };
 }
 
+/** A wing that bends at the shoulder and at the wrist. */
+export interface Wing {
+  readonly arm: Joint;
+  readonly hand: Joint;
+}
+
 export interface Build {
   readonly body: BufferGeometry;
   /** The height the body turns around. */
@@ -49,6 +55,10 @@ export interface Build {
   readonly legs: readonly Leg[];
   /** On its body, those that fall off first come first. Each one stands for a hit that it blocks. */
   readonly plates?: readonly Joint[];
+  /** Left and right, for one that flies. */
+  readonly wings?: readonly Wing[];
+  /** Where its feet hold what it carries, in the coordinates of the whole dino. */
+  readonly grip?: Triple;
 }
 
 /** A kind of thing in the village. */
