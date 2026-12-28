@@ -45,7 +45,7 @@ class Pellet implements Effect {
   constructor(effects: Effects, shot: Launch) {
     this.effects = effects;
     this.shot = shot;
-    this.start = new Vector3(shot.from.x, SHOT_HEIGHT, shot.from.y);
+    this.start = new Vector3(shot.from.x, SHOT_HEIGHT + (shot.from.height ?? 0), shot.from.y);
     this.end = new Vector3(shot.to.x, 0.4, shot.to.y);
     this.update(0);
   }
