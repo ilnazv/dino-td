@@ -1,0 +1,73 @@
+import { allOf, type Land } from '../jungle/land';
+import { ashSights } from './sights';
+
+/** Grey ash on black rock, with cracks in it that glow. */
+export const ashLand: Land = {
+  grass: [
+    [104, 88, 88],
+    [128, 110, 106],
+    [156, 138, 128],
+  ],
+  wild: [
+    [70, 58, 64],
+    [90, 76, 78],
+    [112, 96, 94],
+  ],
+  blades: [
+    [84, 70, 72],
+    [142, 122, 114],
+    [182, 160, 144],
+  ],
+  wildBlades: [
+    [54, 45, 51],
+    [100, 85, 85],
+    [136, 117, 110],
+  ],
+  dirt: [
+    [190, 142, 116],
+    [140, 98, 84],
+  ],
+  roadEdge: [90, 66, 62],
+  plain: [90, 76, 78],
+  bare: {
+    colors: [
+      [58, 48, 54],
+      [76, 62, 66],
+    ],
+    from: 0.46,
+    to: 0.58,
+    near: 0.3,
+    wild: 0.85,
+  },
+  cracks: { dark: [46, 35, 40], glow: [255, 112, 30] },
+  // Ash that has settled.
+  moss: 0xc4b9b2,
+  water: {
+    deep: [58, 82, 92],
+    shallow: [98, 122, 126],
+    pale: [142, 160, 158],
+    foam: [206, 204, 196],
+    beach: [92, 76, 76],
+    far: [74, 98, 106],
+  },
+  shade: [26, 18, 22],
+  sun: 1,
+  tufts: [0x7c6c62, 0x988578, 0xb09c8c],
+  pebbles: [0x4b4350, 0x5d5560, 0x39333f, 0x847b86],
+  litter: { fern: 0, leaf: 0 },
+  flora: {
+    trees: ['burntTree', 'burntTree', 'burntTree', 'ashPine', 'basalt', 'basalt'],
+    low: [
+      ...(['obsidian', 'obsidian', 'basalt', 'basalt', 'vent'] as const),
+      ...(['greyGrass', 'greyGrass', 'greyGrass'] as const),
+    ],
+    groves: 0.5,
+    entrance: 'burntTree',
+    reeds: false,
+    lilies: false,
+  },
+  details: { tuft: 2.2, pebble: 3.2, twig: 0.25, bone: 0.1 },
+  sights: ashSights,
+};
+
+export const theAshlands = allOf(ashLand);

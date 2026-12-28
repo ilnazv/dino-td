@@ -19,7 +19,10 @@
 /* Planks of the village's dark wood, with leaves from the trees around it. */
 [data-theme="jungle"],
 [data-theme="river"],
-[data-theme="forest-edge"] {
+[data-theme="forest-edge"],
+[data-theme="golden-edge"],
+[data-theme="highlands"],
+[data-theme="ashlands"] {
   --button-face:
     repeating-linear-gradient(
       178deg,
@@ -39,4 +42,24 @@
   --title-edge: #3a281c;
   --vine: #5aa045;
   --loading: radial-gradient(#35602f, #1d3a1f);
+}
+
+/* The same planks on red earth, with dry grass instead of leaves. */
+[data-theme="golden-edge"],
+[data-theme="highlands"] {
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M20 36Q14 20 2 12Q12 14 23 36Z' fill='%23b07c2c'/%3E%3Cpath d='M21 36Q17 14 10 3Q22 12 25 36Z' fill='%23d2a040'/%3E%3Cpath d='M22 36Q22 12 27 1Q31 14 27 36Z' fill='%23f0cf74'/%3E%3Cpath d='M24 36Q29 14 40 5Q33 18 28 36Z' fill='%23dcb350'/%3E%3Cpath d='M26 36Q34 20 47 14Q36 23 30 36Z' fill='%23b88a34'/%3E%3C/svg%3E");
+  --panel: rgb(48 30 22 / 86%);
+  --vine: #d2a040;
+  --loading: radial-gradient(#9a5430, #4e2616);
+}
+
+/* Charred planks, with a flame between black stones. */
+[data-theme="ashlands"] {
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M12 36Q8 20 18 14Q18 20 22 18Q20 8 28 2Q28 12 34 16Q40 24 36 36Z' fill='%23e8501c'/%3E%3Cpath d='M17 36Q15 26 22 22Q24 26 26 16Q34 26 31 36Z' fill='%23ffb03a'/%3E%3Cpath d='M2 38L8 28L18 30L20 38Z' fill='%234a4148'/%3E%3Cpath d='M28 38L32 29L42 30L47 38Z' fill='%23372f37'/%3E%3C/svg%3E");
+  --button-edge: #241a1a;
+  --panel: rgb(38 28 32 / 88%);
+  --title: #ffb84a;
+  --title-edge: #2a1c1c;
+  --vine: #8a7a7c;
+  --loading: radial-gradient(#5a3a36, #241a20);
 }

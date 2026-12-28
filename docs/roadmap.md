@@ -206,7 +206,10 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - Lava beds that erupt and send dinos to a side track, on a small map for developers, drawn only by the flat renderer
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 
 ## Next: three new dinos
 
@@ -286,11 +289,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
-
-### H1. A look for the highlands
-
-- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
-- [ ] The jungle and the river look as before.
 
 ### H2. The third page, and Where the Grass Dries
 

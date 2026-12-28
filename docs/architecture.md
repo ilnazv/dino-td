@@ -371,7 +371,30 @@ same in every theme.
 A dino can have several looks, and `dinos` in a theme names the one that each kind has there. All dinos of a kind
 on a map therefore look the same. The jungle has Sunny, Tiger and Classic. The Playground shows every look.
 
-To add a theme:
+The worlds share the painted ground, the road, the water, the village and the plants of `src/render/themes/jungle/`. What
+makes one look different is its `Land` (`land.ts` there), which is data:
+
+- colours of the grass, the road, the river and of patches of bare ground, for the map and for the `wild` around it,
+- `cracks` that run through the ground and glow in places, if it has any,
+- the colour of `moss` on the objects of its maps, if it is not green,
+- its `flora`: which trees and low plants grow and how often, the tree that hides where dinos come from, reeds and lilies,
+- `details`, the small things on its maps, unless `mapDetails.ts` has a mix for the map's id,
+- `sights`, a function that puts big things around the map, such as cliffs.
+
+A `Sight` says how much room it needs and builds itself around its own middle. `Site.add` in `sights.ts` finds a spot for it
+that hides no tile, road, water or village. Plants then keep out of it, and do not hide one that is `shown`. A `Country`
+is one land, or two that go over into each other along the road, as `goingOver` makes it. `landTheme` makes a theme of it.
+
+To add the theme of a world:
+
+1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
+2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
+4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
+   `ashlands/` does. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/?level=cinder-field`.
+
+To add any other theme:
 
 1. `src/render/themes/<id>/theme.ts`: its `Theme`, with what only it uses beside it.
 2. `src/render/themes/index.ts`: add it to the table.
@@ -414,9 +437,9 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
   roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
-- `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
-  themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow
-  at its end. Colours blend, while each plant is of one or the other.
+- `land.ts` has the jungle and the meadow along the river. The themes `jungle`, `river` and `forest-edge` differ only in
+  their `Country`: one, the other, or from forest at the start of the road to meadow at its end. Colours blend, while each
+  plant is of one or the other.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.
