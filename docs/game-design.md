@@ -211,6 +211,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford   | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
+| Oryctodromeus      | Swarm, not in any level yet         | 26     | 2.2             | 0     | 1      | 1          |
 | Troodon            | Thief, steals at towers by the road | 130    | 1.9             | 1     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
@@ -317,7 +318,9 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                              | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
 
 The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
-a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%). Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava
+a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%).
+Stone rain is also good against an Oryctodromeus, which no level brings and nobody has balanced yet.
+Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava
 (60%, 60%) help against a Troodon too, but the tooltips name only the two best.
 
 No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that
@@ -420,7 +423,7 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. A Troodon chatters like a
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. A Troodon chatters like a
   magpie, and coins clink when it steals and when it loses them. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.

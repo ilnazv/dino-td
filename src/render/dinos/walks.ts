@@ -326,6 +326,19 @@ export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) =>
   tail: (i) => [0.14 * late(m - i * 0.14), 0.12 + 0.09 * wave(2 * m - 0.1 - i * 0.12)],
 }));
 
+/** Trots low over the ground with its snout down, sniffing for soft earth, and holds its big claws ready. */
+export const sniffingTrot = twoLegs({ reach: 0.19, planted: 0.44, lift: 0.11 }, (m) => ({
+  y: -0.035 - 0.014 * wave(2 * m),
+  pitch: -0.2,
+  roll: 0.05 * wave(m),
+  neck: -0.3 + 0.12 * late(m / 5),
+  neckYaw: 0.22 * glance(m / 6),
+  head: 0.12 + 0.1 * wave(2 * m),
+  headYaw: 0.15 * glance(m / 6 - 0.03),
+  arms: [0.35 + 0.2 * wave(m), 0.35 - 0.2 * wave(m)],
+  tail: (i) => [0.12 * late(m - i * 0.12), 0.14],
+}));
+
 /** Stands with its feet together, its head up and its mouth wide open. */
 export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   pitch: 0.2,

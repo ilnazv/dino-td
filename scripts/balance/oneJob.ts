@@ -5,6 +5,7 @@ import {
   dilophosaurus,
   halszkaraptor,
   oldSailjaw,
+  oryctodromeus,
   pachycephalosaurus,
   parasaurolophus,
   raptor,
@@ -37,6 +38,8 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
+  /** That of the highlands. */
+  oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   /** One of the last world, which has nothing to steal here once the money is spent. */
   troodon: [crowd(troodon, 80, 0.45)],
   broodMother: [crowd(broodMother, 1, 0)],
