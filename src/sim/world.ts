@@ -1,8 +1,8 @@
+import { type Bones, eatBones } from './bones';
 import {
   ageShots,
   brewEnemies,
   burnEnemies,
-  dryTowers,
   fireTowers,
   isOnMap,
   moveSwarms,
@@ -19,6 +19,8 @@ import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
+import { stealMoney } from './stealing';
+import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
   Brew,
@@ -76,6 +78,14 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Money that it carries, if it is one that steals. */
+  loot: number;
+  /** The ids of the towers where it has stolen. */
+  robbed: readonly number[];
+  /** Steps that it still stands and eats bones. */
+  eating: number;
+  /** How many bones it has eaten. */
+  meals: number;
   /** Whether it presses together with others in the latest step. */
   huddled: boolean;
   /** Steps that it still runs alone. */
@@ -153,6 +163,8 @@ export interface Tower {
   thrower: number;
   /** What shortens its range for a while. */
   mud: { readonly rangePercent: number; stepsLeft: number } | null;
+  /** What keeps it from working for a while. The water does too, so ask `isStopped`. */
+  stopped: Stop | null;
 }
 
 /** A shot in flight, which does its damage when it lands. */
@@ -255,6 +267,8 @@ export interface World {
   nextSwarmId: number;
   /** The wave goes on until they have hatched or are smashed. */
   piles: EggPile[];
+  /** What is left of dinos that fell, for those that eat bones. Gone once no dino is left. */
+  bones: Bones[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
   /** Null while they are in the village. */
@@ -302,6 +316,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     swarms: [],
     nextSwarmId: 1,
     piles: [],
+    bones: [],
     obstacles: (level.map.obstacles ?? []).map(({ def, tile }, i) => ({
       id: i + 1,
       def,
@@ -451,11 +466,14 @@ export function stepWorld(world: World): readonly GameEvent[] {
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
   honkEnemies(world, events);
   spitMud(world, events);
+  wakeTowers(world);
+  eatBones(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
+  stealMoney(world, events);
   huddleEnemies(world);
   brewEnemies(world);
   sufferPoison(world, events);
@@ -468,7 +486,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') world.swarms = [];
+  if (world.status !== 'wave') [world.swarms, world.bones] = [[], []];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
@@ -531,7 +549,17 @@ function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
-  world.towers.push({ id, def, tile, spent: cost, fullRefund, cooldown: 0, thrower: 0, mud: null });
+  world.towers.push({
+    id,
+    def,
+    tile,
+    spent: cost,
+    fullRefund,
+    cooldown: 0,
+    thrower: 0,
+    mud: null,
+    stopped: null,
+  });
   events.push({ type: 'towerBuilt', tower: { id, def } });
 }
 
@@ -624,6 +652,10 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      loot: 0,
+      robbed: [],
+      eating: 0,
+      meals: 0,
       huddled: false,
       scattered: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
@@ -639,7 +671,7 @@ function spawnDueEnemies(world: World): void {
 }
 
 function moveEnemies(world: World, events: GameEvent[]): void {
-  const slowing = dryTowers(world).flatMap((tower): Slowing[] => {
+  const slowing = workingTowers(world).flatMap((tower): Slowing[] => {
     const { tile } = tower;
     const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
@@ -655,7 +687,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0;
+    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

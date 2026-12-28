@@ -3,6 +3,7 @@ import { isDiving, isOnMap } from '../sim/combat';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { dinoStats, towerStats } from '../sim/stats';
+import { isStopped } from '../sim/stopped';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
 import type { EnemyView, WorldView } from '../sim/worldView';
@@ -70,7 +71,12 @@ export class FlatView implements Renderer {
     this.clear();
     this.drawMap(world);
     this.drawPointing(world, pointing);
-    for (const { def, tile } of world.towers) this.drawTower(def, tile);
+    for (const tower of world.towers) {
+      // Faded while it does nothing.
+      this.context.globalAlpha = isStopped(world, tower) ? 0.4 : 1;
+      this.drawTower(tower.def, tower.tile);
+      this.context.globalAlpha = 1;
+    }
     for (const enemy of world.enemies) this.drawDino(world, enemy, blend);
     for (const { at, swarm } of world.swarms) {
       this.drawCircle(at, swarm.radius, '#ffc81f40');
@@ -81,6 +87,10 @@ export class FlatView implements Renderer {
       const share = lays ? pile.health / lays.pileHealth : 1;
       this.drawCircle(pointAt(world.level.map.path, pile.distance), 0.2 + 0.3 * share, '#e8e4d0');
       this.stroke('#4b1a1c', 0.05);
+    }
+    for (const { def, distance } of world.bones) {
+      this.drawCircle(placeOf(world, { def, distance }), 0.12, '#f4ecd6');
+      this.stroke('#3a3034', 0.03);
     }
     // Between waves no steps are taken, so shots still in the air would hang there.
     if (world.status === 'wave') this.drawShots(world, blend);

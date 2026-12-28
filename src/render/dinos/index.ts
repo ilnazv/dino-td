@@ -1,10 +1,12 @@
 import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
+import { coelophysisLooks } from './coelophysis';
 import { compyLooks } from './compy';
 import { dilophosaurusLooks } from './dilophosaurus';
 import { halszkaraptorLooks } from './halszkaraptor';
 import { type DinoLook, type DinoLooks, placeholderDino } from './look';
 import { oldSailjawLooks } from './oldSailjaw';
+import { oryctodromeusLooks } from './oryctodromeus';
 import { pachycephalosaurusLooks } from './pachycephalosaurus';
 import { pachyrhinosaurusLooks } from './pachyrhinosaurus';
 import { parasaurolophusLooks } from './parasaurolophus';
@@ -12,6 +14,7 @@ import { raptorLooks } from './raptor';
 import { sinosauropteryxLooks } from './sinosauropteryx';
 import { stegosaurusLooks } from './stegosaurus';
 import { triceratopsLooks } from './triceratops';
+import { troodonLooks } from './troodon';
 
 export { placeholderDino };
 
@@ -25,6 +28,9 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['baryonyx', baryonyxLooks],
   ['halszkaraptor', halszkaraptorLooks],
   ['dilophosaurus', dilophosaurusLooks],
+  ['oryctodromeus', oryctodromeusLooks],
+  ['troodon', troodonLooks],
+  ['coelophysis', coelophysisLooks],
   ['sinosauropteryx', sinosauropteryxLooks],
   ['pachyrhinosaurus', pachyrhinosaurusLooks],
   ['broodMother', broodMotherLooks],

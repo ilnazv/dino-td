@@ -23,6 +23,9 @@ const FLINCH_SECONDS = 0.25;
 const PUSH_OFF = 0.55;
 const TOES_DOWN = 0.9;
 
+/** How big an empty bag is, compared with a full one. */
+const EMPTY_BAG = 0.5;
+
 /** Shared by all dinos, whose shapes have the colours. */
 const paint = { vertexColors: true, flatShading: true } as const;
 const clean = new MeshStandardMaterial(paint);
@@ -91,7 +94,10 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
+  /** How big it is now, compared with how it was shaped. */
+  scale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
@@ -103,6 +109,7 @@ export class DinoModel {
   constructor(id: string, look?: string) {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
+    this.scale = this.look.scale;
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
     this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
@@ -119,10 +126,12 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
+    this.fillBag(0);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
-    this.model.scale.setScalar(this.look.scale);
+    this.model.scale.setScalar(this.scale);
     this.walk(0);
   }
 
@@ -160,6 +169,20 @@ export class DinoModel {
     this.changeGait(this.look.lay, share);
   }
 
+  /** How far its head is down at its food from now on, in the same way. */
+  eat(share: number): void {
+    this.changeGait(this.look.eat, share);
+  }
+
+  /** Makes it bigger than its look says, where 1 is the same. */
+  grow(times: number): void {
+    const cycles = this.cyclesAt(this.distance);
+    this.scale = this.look.scale * times;
+    this.model.scale.setScalar(this.scale);
+    // Its legs go on from where they are.
+    this.ahead += cycles - this.cyclesAt(this.distance);
+  }
+
   private changeGait(to: Walk | undefined, share: number): void {
     if (!to) return;
     const cycles = this.cyclesAt(this.distance);
@@ -171,7 +194,7 @@ export class DinoModel {
   /** How many times its legs have gone round after this distance. */
   private cyclesAt(distance: number): number {
     const { planted, reach } = this.gait;
-    return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
+    return this.ahead + (distance * planted) / (2 * reach * this.scale);
   }
 
   /**
@@ -207,6 +230,21 @@ export class DinoModel {
   carry(load: Object3D): void {
     load.position.set(0.4, -0.05, 0);
     this.head.add(load);
+  }
+
+  /** How full its bag is, from 0 to 1, if it has one. */
+  fillBag(share: number): void {
+    this.bag?.scale.setScalar(EMPTY_BAG + (1 - EMPTY_BAG) * share);
+  }
+
+  /** Where its bag is, seen from what the dino's model is in. */
+  bagAt(): Vector3 {
+    this.model.updateMatrix();
+    this.body.updateMatrix();
+    return (this.bag?.position ?? this.middle)
+      .clone()
+      .applyMatrix4(this.body.matrix)
+      .applyMatrix4(this.model.matrix);
   }
 
   /** Jerks the body back just after a hit. The feet keep walking. */

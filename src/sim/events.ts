@@ -33,6 +33,12 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** Mud flies at the tower, which sees less far from now on. */
   | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
+  /** It came past the tower and took money from the player. */
+  | { type: 'moneyStolen'; enemy: EnemySource; tower: TowerSource; money: number }
+  /** It was defeated, and the player got back all that it had stolen. */
+  | { type: 'lootDropped'; enemy: EnemySource; money: number }
+  /** It stands still to eat the bones of a dino that fell. */
+  | { type: 'mealStarted'; enemy: EnemySource }
   /** A stone hit one that pressed together with others, and now it runs alone. */
   | { type: 'huddleBroken'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */

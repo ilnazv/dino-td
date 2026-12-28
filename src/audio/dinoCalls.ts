@@ -175,6 +175,102 @@ export const dilophosaurusCalls = [
   }),
 ];
 
+const chirrup = callOf({ volume: 0.25, width: 110, air: 5200, torn: 0.4, strain: 1.7 });
+/** Sharp whistling barks, as marmots warn each other with. */
+export const oryctodromeusCalls = [
+  // One bark that jumps up and falls.
+  chirrup({
+    pitch: '0:410 0.04:640 0.2:350',
+    loud: '0:0 0.01:1 0.12:0.8 0.24:0',
+    throat: '0:1000 0.05:1500 0.2:850',
+    mouth: '0:2400 0.05:2900 0.2:2100',
+    rough: 0.35,
+    breath: 0.4,
+  }),
+  // Three quick ones, the last one lowest.
+  chirrup({
+    pitch: '0:560 0.06:470 0.1:540 0.16:430 0.2:480 0.34:290',
+    loud: '0:0 0.01:1 0.06:0.6 0.08:0 0.1:1 0.16:0.6 0.18:0 0.2:0.9 0.36:0',
+    throat: '0:1350 0.34:850',
+    mouth: '0:2800 0.34:2000',
+    rough: 0.4,
+    breath: 0.45,
+  }),
+  // A chatter that gives out.
+  chirrup({
+    pitch: '0:500 0.4:270',
+    loud: '0:0 0.01:1 0.05:0.2 0.08:0.95 0.13:0.2 0.16:0.8 0.21:0.15 0.25:0.7 0.42:0',
+    throat: '0:1200 0.4:750',
+    mouth: '0:2600 0.4:1800',
+    rough: 0.6,
+    breath: 0.6,
+  }),
+];
+
+const chatter = callOf({ volume: 0.24, width: 140, air: 5200, torn: 0.35, strain: 1.8 });
+/** Chatters like a magpie: a quick row of hard, dry sounds. */
+export const troodonCalls = [
+  // Five in a row, each lower.
+  chatter({
+    pitch: '0:520 0.06:470 0.08:500 0.14:440 0.16:470 0.22:410 0.24:440 0.3:380 0.32:400 0.42:300',
+    loud: '0:0 0.008:1 0.05:0.5 0.07:0 0.088:1 0.13:0.5 0.15:0 0.168:1 0.21:0.5 0.23:0 0.248:0.9 0.29:0.4 0.31:0 0.328:0.9 0.44:0',
+    throat: '0:1150 0.42:850',
+    mouth: '0:2700 0.42:2100',
+    rough: 0.75,
+    breath: 0.55,
+  }),
+  // Three, and a long one that sinks.
+  chatter({
+    pitch: '0:470 0.07:430 0.1:480 0.17:430 0.2:560 0.28:480 0.52:260',
+    loud: '0:0 0.008:1 0.06:0.5 0.085:0 0.105:1 0.16:0.5 0.185:0 0.21:1 0.36:0.7 0.54:0',
+    throat: '0:1050 0.22:1400 0.52:800',
+    mouth: '0:2500 0.22:3000 0.52:1900',
+    rough: 0.8,
+    breath: 0.6,
+  }),
+  // A cry that breaks into a rattle.
+  chatter({
+    pitch: '0:380 0.1:620 0.2:500 0.24:440 0.42:330',
+    loud: '0:0 0.03:0.9 0.16:1 0.2:0.2 0.22:0.9 0.25:0.2 0.27:0.8 0.3:0.2 0.32:0.7 0.35:0.15 0.37:0.5 0.44:0',
+    throat: '0:900 0.12:1500 0.42:850',
+    mouth: '0:2200 0.12:3100 0.42:2000',
+    rough: 0.65,
+    breath: 0.5,
+  }),
+];
+
+const croak = callOf({ volume: 0.23, width: 170, air: 5200, torn: 0.7, strain: 1.8 });
+/** Hoarse croaks and hisses, like those of vultures that fight over food. */
+export const coelophysisCalls = [
+  // A croak that runs out of air.
+  croak({
+    pitch: '0:240 0.06:300 0.2:210 0.46:130',
+    loud: '0:0 0.015:1 0.18:0.7 0.5:0',
+    throat: '0:820 0.07:1150 0.46:620',
+    mouth: '0:1900 0.2:2300 0.46:2700',
+    rough: 1,
+    breath: 1.2,
+  }),
+  // Three quick ones that sink.
+  croak({
+    pitch: '0:310 0.08:250 0.13:280 0.21:220 0.26:240 0.42:140',
+    loud: '0:0 0.01:1 0.07:0.7 0.1:0 0.13:0.9 0.2:0.6 0.23:0 0.26:0.8 0.45:0',
+    throat: '0:1050 0.42:650',
+    mouth: '0:2200 0.42:1700',
+    rough: 0.85,
+    breath: 0.8,
+  }),
+  // A hiss that breaks into a croak.
+  croak({
+    pitch: '0:150 0.16:180 0.2:330 0.42:170',
+    loud: '0:0 0.05:0.5 0.16:0.6 0.2:1 0.46:0',
+    throat: '0:600 0.2:1250 0.42:700',
+    mouth: '0:2900 0.2:2300 0.42:1800',
+    rough: 0.95,
+    breath: 1.6,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

@@ -3,9 +3,11 @@ import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
+  coelophysisCalls,
   compyCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
+  oryctodromeusCalls,
   pachycephalosaurusCalls,
   pachyrhinosaurusCalls,
   parasaurolophusCalls,
@@ -13,8 +15,9 @@ import {
   sinosauropteryxCalls,
   stegosaurusCalls,
   triceratopsCalls,
+  troodonCalls,
 } from './dinoCalls';
-import { charge, honk, plate, scatter, spit } from './dinoMoves';
+import { charge, feed, honk, loot, plate, scatter, spit, steal } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -83,6 +86,9 @@ export const effects = {
   baryonyxDefeat: baryonyxCalls,
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
+  oryctodromeusDefeat: oryctodromeusCalls,
+  troodonDefeat: troodonCalls,
+  coelophysisDefeat: coelophysisCalls,
   sinosauropteryxDefeat: sinosauropteryxCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
@@ -102,6 +108,11 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino takes money, and loses it again when it is defeated. */
+  steal,
+  loot,
+  /** A dino eats bones. */
+  feed,
   scatter,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
