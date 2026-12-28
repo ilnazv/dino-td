@@ -97,7 +97,7 @@ export function routeIn(level: LevelDef, wave: number): readonly Vec2[] {
 }
 
 /** A way that takes the side track of this bed. */
-function goAround(path: readonly Vec2[], { sideTrack }: LavaBedDef): readonly Vec2[] {
+export function goAround(path: readonly Vec2[], { sideTrack }: LavaBedDef): readonly Vec2[] {
   const { leaves, returns } = detourOf(path, sideTrack);
   const walked = path.map((_, i) => pathLength(path.slice(0, i + 1)));
   return [

@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
+import { bedInWave } from '../sim/eruptions';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
 import { dinoStats } from '../sim/stats';
@@ -13,7 +14,7 @@ import { crouchAt } from './eggs';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { laneOf, roadSpot, swimSpot } from './lanes';
+import { CORNER, laneOf, roadSpot, type SideWay, sideWayOf, swimSpot, walkedOn } from './lanes';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { TarHands } from './tarHands';
@@ -58,6 +59,10 @@ interface Dino {
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
   distance: number;
+  /** The way around a lava bed that it takes now. */
+  sideWay: SideWay | null;
+  /** Tiles that it has walked more than its distance says, on earlier side tracks. */
+  further: number;
   /** Its health in the previous frame, with what it lost to harm over time, to notice when a hit takes some. */
   health: number;
   /** Seconds since that last happened. */
@@ -136,6 +141,7 @@ export class Herd {
       this.honk(world, dino, seconds);
       this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
+      this.takeSideWay(world, dino);
       this.place(dino);
     }
     for (const [id, dino] of this.dinos) {
@@ -221,6 +227,8 @@ export class Herd {
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
       wet: 0,
       distance: 0,
+      sideWay: null,
+      further: 0,
       health,
       sinceHit: Number.POSITIVE_INFINITY,
       sincePlate: Number.POSITIVE_INFINITY,
@@ -236,6 +244,25 @@ export class Herd {
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
     return dino;
+  }
+
+  /** Finds out whether it walks around a lava bed, from the bend before the fork to the one after the way back. */
+  private takeSideWay({ level, wave }: WorldView, dino: Dino): void {
+    const { path, lavaBeds } = level.map;
+    if (!lavaBeds || dino.wading === 'swims') return;
+    const { distance, enemy } = dino;
+    const taken = lavaBeds.find((bed, i) => {
+      const way = sideWayOf(path, bed);
+      const { leaves, returns } = way.detour;
+      if (distance <= leaves - CORNER || distance >= returns + CORNER) return false;
+      if (distance <= leaves) return bedInWave(level, i, wave) === 'lava';
+      return enemy.sideTrack === i || (distance >= returns && dino.sideWay === way);
+    });
+    const way = taken ? sideWayOf(path, taken) : null;
+    if (way === dino.sideWay) return;
+    // Its legs must not jump when it is back on the road.
+    if (dino.sideWay) dino.further += walkedOn(dino.sideWay, distance) - distance;
+    dino.sideWay = way;
   }
 
   /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */
@@ -312,16 +339,18 @@ export class Herd {
   }
 
   private place(dino: Dino): void {
-    const { enemy, body, dripper, wader, wading, aside, distance } = dino;
+    const { enemy, body, dripper, wader, wading, aside, distance, sideWay } = dino;
     const { path, water } = this;
     const point =
       wading === 'swims'
         ? swimSpot({ path, ...water }, distance, aside)
-        : roadSpot(path, distance, aside);
+        : sideWay
+          ? roadSpot(sideWay.path, walkedOn(sideWay, distance), aside)
+          : roadSpot(path, distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading, 0);
-    body.walk(distance);
+    body.walk(dino.further + (sideWay ? walkedOn(sideWay, distance) : distance));
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
     const wet = wader.update(body.model, this.fromWater, distance, halfWidth * scale, this.effects);

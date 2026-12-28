@@ -1,5 +1,6 @@
-import type { PathPoint } from '../../../sim/path';
-import type { MapDef, Vec2 } from '../../../sim/types';
+import { type PathPoint, pointAt } from '../../../sim/path';
+import { detourOf } from '../../../sim/shortcut';
+import type { LavaBedDef, MapDef, Vec2 } from '../../../sim/types';
 import { CORNER } from '../../lanes';
 import { patches } from '../../noise';
 import { ENTRY_ROAD, EXIT_WALK, exitOf } from './jungleLayout';
@@ -8,6 +9,8 @@ import { ENTRY_ROAD, EXIT_WALK, exitOf } from './jungleLayout';
 const YARD = { ahead: 5.4, long: 2.7, wide: 2.3 } as const;
 /** How uneven its edges are, in tiles. */
 const UNEVEN = 0.3;
+/** How much narrower a side track is than the road, on each side. */
+const NARROWER = 0.1;
 /** Distances from the road further than this are not worked out. */
 const FAR = 1.5;
 /** What counts as the distance from a road that is further away. */
@@ -25,22 +28,40 @@ export function dirtRoad(map: MapDef): DirtRoad {
   const line = roundedLine(map.path);
   const exit = exitOf(map);
   const nearby = piecesByTile(line);
+  const tracks = (map.lavaBeds ?? []).map((bed) => piecesByTile(sideTrackOf(map, bed)));
   const yardEdge = yardOf(exit);
   // The paintings ask this for each of their spots while the player waits, so it avoids needless work.
-  const middle = (x: number, y: number) => {
+  const middleOf = (pieces: ReadonlyMap<number, readonly Piece[]>, x: number, y: number) => {
     let least = NOWHERE;
-    for (const piece of nearby.get(spotKey(Math.round(x), Math.round(y))) ?? [])
+    for (const piece of pieces.get(spotKey(Math.round(x), Math.round(y))) ?? [])
       least = Math.min(least, distanceTo(piece[0], piece[1], x, y));
     return least;
   };
   return {
-    middle,
+    middle: (x, y) => {
+      let least = middleOf(nearby, x, y);
+      for (const track of tracks) least = Math.min(least, middleOf(track, x, y));
+      return least;
+    },
     edge: (x, y) => {
-      const road = middle(x, y);
-      const yard = yardEdge(x, y);
-      return road === NOWHERE ? yard : Math.min(road - halfWidth(x, y), yard);
+      let edge = yardEdge(x, y);
+      const road = middleOf(nearby, x, y);
+      if (road !== NOWHERE) edge = Math.min(edge, road - halfWidth(x, y));
+      for (const track of tracks) {
+        const aside = middleOf(track, x, y);
+        if (aside !== NOWHERE) edge = Math.min(edge, aside - halfWidth(x, y) + NARROWER);
+      }
+      return edge;
     },
   };
+}
+
+/** The side track around a lava bed, with round corners also where it leaves the road and comes back. */
+function sideTrackOf({ path }: MapDef, { sideTrack }: LavaBedDef): Vec2[] {
+  const { leaves, returns } = detourOf(path, sideTrack);
+  const [before, after] = [pointAt(path, leaves - 1), pointAt(path, returns + 1)];
+  // Both ends are only there for the bends.
+  return roundedLine([before, ...sideTrack, after]).slice(1, -1);
 }
 
 function halfWidth(x: number, y: number): number {

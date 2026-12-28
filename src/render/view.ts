@@ -16,6 +16,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { findTarget } from '../sim/combat';
+import { isOnOpenBed } from '../sim/eruptions';
 import type { GameEvent } from '../sim/events';
 import { isFlooded } from '../sim/flood';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
@@ -29,6 +30,7 @@ import { Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { LavaBeds } from './lavaBeds';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
@@ -96,6 +98,9 @@ export class GameView implements Renderer {
   private readonly dazed = new Map<number, Dazed>();
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
+  /** The latest wave when it was made, which decides on which lava beds a tower can stand. */
+  private gridWave = 0;
+  private readonly lavaBeds: LavaBeds;
   /** Seconds since the last rings around a tower in the water. */
   private sinceRings = 0;
   private readonly shots = new Shots();
@@ -134,6 +139,8 @@ export class GameView implements Renderer {
       this.reachMarker,
       this.usualMarker,
     );
+    this.lavaBeds = new LavaBeds(map);
+    this.scene.add(this.lavaBeds.model);
     this.ledges = createLedges(map);
     for (const ledge of this.ledges) this.scene.add(ledge);
     this.coverGround([]);
@@ -200,6 +207,7 @@ export class GameView implements Renderer {
 
   reset(): void {
     this.herd.clear();
+    this.lavaBeds.reset();
     this.piles.clear();
     this.swarms.clear();
     this.roadEnd.reset();
@@ -242,6 +250,7 @@ export class GameView implements Renderer {
     // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.mapGround.update(seconds, world.flood);
+    this.lavaBeds.update(world, seconds);
     this.updateObstacles(world);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
@@ -366,14 +375,16 @@ export class GameView implements Renderer {
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
+    if (this.map.lavaBeds && world.wave !== this.gridWave) changed = true;
     if (!changed && world.flood === this.gridFlood) return;
     this.gridFlood = world.flood;
+    this.gridWave = world.wave;
     // The outlined tiles are those that a tower can stand on.
     this.scene.remove(this.grid);
     this.grid.geometry.dispose();
     this.grid.material.dispose();
     this.grid.dispose();
-    this.grid = createGrid(this.map, obstacles, world.flood);
+    this.grid = createGrid(this.map, obstacles, world.flood, (tile) => isOnOpenBed(world, tile));
     this.scene.add(this.grid);
   }
 
@@ -419,9 +430,11 @@ export class GameView implements Renderer {
     if (changed) this.coverGround(world.towers.map(({ tile }) => tile));
   }
 
-  /** Clears small things off the ground under towers on these tiles, and under rocks. */
+  /** Clears small things off the ground under towers on these tiles, under rocks and in lava beds. */
   private coverGround(tiles: readonly Vec2[]): void {
-    this.mapGround.cover([...tiles, ...(this.map.ledges?.tiles ?? [])]);
+    const { ledges, lavaBeds = [] } = this.map;
+    const always = [ledges, ...lavaBeds].flatMap((each) => each?.tiles ?? []);
+    this.mapGround.cover([...tiles, ...always]);
   }
 
   /** Lets a tower that stands in the water sink in a little, with rings around it, and rise again once it is dry. */

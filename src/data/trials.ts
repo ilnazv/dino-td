@@ -50,6 +50,7 @@ export const eruptionTrial: LevelDef = {
   ...firstFordLevel,
   id: 'eruption-trial',
   name: 'Eruptions',
+  theme: 'ashlands',
   startingMoney: 1000,
   eruptions: [2, 4],
   map: {

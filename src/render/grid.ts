@@ -7,11 +7,11 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three';
-import { roadTiles } from '../sim/eruptions';
+import { bedAt, roadTiles } from '../sim/eruptions';
 import { obstacleAt } from '../sim/obstacles';
 import { tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
-import type { MapDef, PlacedObstacle } from '../sim/types';
+import type { MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { groundHeight } from './ledges';
 
 const LINE_WIDTH = 0.035;
@@ -22,12 +22,14 @@ export type Grid = InstancedMesh<ShapeGeometry, MeshBasicMaterial>;
 
 /**
  * An outline of every tile that is not on the path, under an object or in a river, to show while a tower is being placed.
- * `flood` is how many tiles the river covers beyond its banks.
+ * `flood` is how many tiles the river covers beyond its banks, and `isOpenBed` says which tiles are in a lava bed that
+ * has not cooled.
  */
 export function createGrid(
   map: MapDef,
   obstacles: readonly PlacedObstacle[] = map.obstacles ?? [],
   flood = 0,
+  isOpenBed: (tile: Vec2) => boolean = (tile) => bedAt(map, tile) !== null,
 ): Grid {
   const onPath = roadTiles(map);
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
@@ -36,6 +38,7 @@ export function createGrid(
   })).filter(
     (tile) =>
       !onPath.has(tileKey(tile)) &&
+      !isOpenBed(tile) &&
       !obstacleAt({ obstacles }, tile) &&
       tilesFromRiver(map, tile) >= flood,
   );

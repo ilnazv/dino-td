@@ -1,7 +1,8 @@
 import { MathUtils } from 'three';
+import { goAround } from '../sim/eruptions';
 import { type PathPoint, pointAt } from '../sim/path';
-import { shortcutOf, swimmerAt } from '../sim/shortcut';
-import type { MapDef, Vec2 } from '../sim/types';
+import { type Detour, detourOf, shortcutOf, swimmerAt } from '../sim/shortcut';
+import type { LavaBedDef, MapDef, Vec2 } from '../sim/types';
 import { rand } from './noise';
 
 /** How far the corners of the road are rounded, in tiles. */
@@ -44,6 +45,32 @@ export function swimSpot(
   const middle = swimmerAt(map, distance);
   const [x, y] = [(back.x + 2 * middle.x + ahead.x) / 4, (back.y + 2 * middle.y + ahead.y) / 4];
   return { x: x - aside * Math.sin(heading), y: y + aside * Math.cos(heading), heading };
+}
+
+/** How a dino gets past a lava bed on its side track. */
+export interface SideWay {
+  /** The road, but with the side track in it. */
+  readonly path: readonly Vec2[];
+  readonly detour: Detour;
+}
+
+const sideWays = new WeakMap<LavaBedDef, SideWay>();
+
+/** Worked out once for each bed. */
+export function sideWayOf(path: readonly Vec2[], bed: LavaBedDef): SideWay {
+  const known = sideWays.get(bed);
+  if (known) return known;
+  const way = { path: goAround(path, bed), detour: detourOf(path, bed.sideTrack) };
+  sideWays.set(bed, way);
+  return way;
+}
+
+/** How many tiles a dino that takes this side track has walked when it is `distance` tiles along the road. */
+export function walkedOn({ detour }: SideWay, distance: number): number {
+  const { leaves, returns, length } = detour;
+  if (distance <= leaves) return distance;
+  if (distance >= returns) return distance - returns + leaves + length;
+  return leaves + ((distance - leaves) / (returns - leaves)) * length;
 }
 
 /** The spot in the round corner at this distance, or null if the road is straight there. */
