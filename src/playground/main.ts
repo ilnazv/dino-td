@@ -21,6 +21,7 @@ import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
 
@@ -48,7 +49,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, club, lays, plates, dives, swims, digs, floods, sheds } = def;
+  const { charge, honk, spit, club, lays, plates, dives, swims, digs, floods, sheds, stomps } = def;
   return {
     name,
     height: healthBar.above,
@@ -71,6 +72,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
+      ...(stomps ? [{ name: 'Stomp', create: () => createStompLoop(def, name, stomps) }] : []),
       ...(sheds
         ? [{ name: 'Lose slabs', create: () => createPlateLoop(def, name, sheds.slabs) }]
         : []),

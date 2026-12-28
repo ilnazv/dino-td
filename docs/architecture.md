@@ -121,8 +121,10 @@ tower has one attack with its own numbers.
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
 - A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
   id of the tower as `clubbed`. `src/render/swing.ts` turns the dino so that its tail hits the tower, and `src/render/dazed.ts` draws the stars.
-- A dino can have slabs of cliff on its back, as `sheds`. `src/sim/slabs.ts` works out from its health how many are left, and `Herd` lets the
-  others fall as a `FallingSlab`.
+- A dino can `stomp`. `src/sim/stomp.ts` lets it lift a foot, and calls `stopTower` for every tower near it once that lands.
+  `src/render/stomp.ts` draws the shadow, which is as large as the reach. It can also have slabs of cliff on its back, as `sheds`.
+  `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
+  other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.

@@ -5,7 +5,7 @@ import { type FourLeggedParts, type FourLeggedShape, fourLegged } from './fourLe
 import type { DinoLooks, Joint } from './look';
 import { Sculpt, Tube, v } from './sculpt';
 import { both } from './theropod';
-import { ponderous } from './walks';
+import { ponderous, rearing } from './walks';
 
 const { PI, abs, cos, sin } = Math;
 
@@ -139,6 +139,8 @@ export const thunderfootLooks: DinoLooks = [
         Array.from({ length: SLABS }, (_, i) => slab(i)),
       ),
     walk: ponderous,
+    // The front leg that the camera sees.
+    stomp: { stance: rearing, leg: 1, up: 0.5 },
     defeats: [topple(0.95)],
     halfWidth: 0.34,
     healthBar: { width: 1.5, above: 4.4 },

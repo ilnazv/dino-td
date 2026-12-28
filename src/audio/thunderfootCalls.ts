@@ -35,6 +35,18 @@ export const arrives = sound(
   }),
 );
 
+/** A foot as heavy as a hut, and pebbles that jump. */
+export const stomps = sound(1.8, 0.15, weight(0, 1.7), weight(0.05, 0.8), pebbles(0.08, 0.35));
+
+/** Rock breaks off, and lands a moment later. */
+export const slab = sound(
+  1.9,
+  0.14,
+  cracks([0, 0.05, 0.09], 0.9),
+  weight(0.74, 1.1),
+  pebbles(0.76, 0.6),
+);
+
 /** A last call, and then as much as a hill falls down. */
 const dies = (pitch: string, loud: string) =>
   sound(

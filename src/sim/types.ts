@@ -129,6 +129,20 @@ export interface Flooding {
 export interface Shedding {
   /** One falls off with each equal share of its health that it loses. */
   readonly slabs: number;
+  /** What each of them is once it lies on a tile. */
+  readonly leaves: ObstacleDef;
+}
+
+/** Lifts a foot again and again, and stamps. That stops all towers near it for a while. */
+export interface Stomp {
+  /** From when it comes onto the map until it first lifts a foot. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still with its foot up, until that lands. */
+  readonly raisesSeconds: number;
+  /** Tiles around it in which towers stop. */
+  readonly radius: number;
+  readonly stopsSeconds: number;
 }
 
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
@@ -198,6 +212,7 @@ export interface EnemyDef {
   readonly lays?: Laying;
   readonly floods?: Flooding;
   readonly sheds?: Shedding;
+  readonly stomps?: Stomp;
 }
 
 /** What towers that shoot have in common. */

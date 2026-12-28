@@ -208,6 +208,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
+- Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 
 ## Next: three new dinos
 
@@ -338,11 +339,6 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 ### H10. First Frost
 
 - [ ] All dinos of the highlands come, and the first snow lies on the ledges.
-
-### H12. Thunderfoot's skills
-
-- [ ] He lifts a foot, a shadow shows how far it will reach, and towers in it stop for 2 seconds.
-- [ ] With each fifth of his health a slab blocks a free tile, and the crew can clear it.
 
 ### H13. Thunder Mesa
 

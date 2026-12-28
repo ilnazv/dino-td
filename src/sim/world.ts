@@ -18,7 +18,9 @@ import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
+import { dropSlabs } from './slabs';
 import { dinoStats, towerStats } from './stats';
+import { stompEnemies } from './stomp';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -83,6 +85,12 @@ export interface Enemy {
   swinging: number;
   /** The id of the tower that it swings at, or did last. */
   clubbed: number | null;
+  /** Steps until it may lift a foot again, if it stomps. */
+  stompIn: number;
+  /** Steps until the foot that it has lifted lands. */
+  stomping: number;
+  /** Slabs on its back that have not fallen yet. */
+  slabs: number;
   /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
   dugOut: number;
   /** Steps that it still stands still after that. */
@@ -266,6 +274,7 @@ export interface World {
   piles: EggPile[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
+  nextObstacleId: number;
   /** Null while they are in the village. */
   crew: Crew | null;
   /** Tiles that the river covers beyond its banks right now. */
@@ -317,6 +326,7 @@ export function createWorld(level: LevelDef, seed: number): World {
       tile,
       wavesLeft: wavesToClear(def),
     })),
+    nextObstacleId: (level.map.obstacles ?? []).length + 1,
     crew: null,
     flood: 0,
     floodLeft: 0,
@@ -462,18 +472,22 @@ export function stepWorld(world: World): readonly GameEvent[] {
   spitMud(world, events);
   wakeTowers(world);
   swingClubs(world, events);
+  stompEnemies(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
   digTunnels(world, events);
   removeEscaped(world, events);
+  // Also those that are defeated in this step.
+  const { enemies } = world;
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
   fireTowers(world, events);
+  dropSlabs(world, enemies, events);
   if (world.lives === 0) {
     world.status = 'lost';
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
@@ -622,7 +636,16 @@ function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
     const { def, from, wave } = world.spawns[0];
     const distance = from ?? -world.level.approach;
-    const { speed, health, honk, lays, floods, plates = 0 } = dinoStats(world, world.spawns[0]);
+    const {
+      speed,
+      health,
+      honk,
+      lays,
+      floods,
+      sheds,
+      stomps,
+      plates = 0,
+    } = dinoStats(world, world.spawns[0]);
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -648,6 +671,9 @@ function spawnDueEnemies(world: World): void {
       swingIn: 0,
       swinging: 0,
       clubbed: null,
+      stompIn: stomps ? toSteps(stomps.firstAfterSeconds) : 0,
+      stomping: 0,
+      slabs: sheds?.slabs ?? 0,
       dugOut: 0,
       stunned: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
@@ -679,8 +705,9 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, swinging, stunned } = enemy;
-    const stands = honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stunned > 0;
+    const { honking, laying, aiming, swinging, stunned, stomping } = enemy;
+    const stands =
+      honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stunned > 0 || stomping > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

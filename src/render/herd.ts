@@ -21,6 +21,7 @@ import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { footAt, StompShadow, stompEffects } from './stomp';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
@@ -88,6 +89,10 @@ interface Dino {
   honk: number;
   /** How much it stands to swing its tail, from 0 to 1. */
   stance: number;
+  /** How far its foot is up to stamp, from 0 to 1. */
+  foot: number;
+  /** Whether a shadow shows where it will stamp. */
+  stomping: boolean;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
   /** Whether brew has broken its armor before. */
@@ -112,6 +117,8 @@ export class Herd {
   readonly fumes = new Fumes();
   readonly earth = new LooseEarth();
   private readonly dinos = new Map<number, Dino>();
+  /** The tiles on which slabs land that have just come off, by the id of the dino. Null for one that lands nowhere. */
+  private readonly landings = new Map<number, (Vec2 | null)[]>();
   private readonly path: readonly Vec2[];
   private readonly effects: Effects;
   private readonly facing: Quaternion;
@@ -153,6 +160,7 @@ export class Herd {
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
       this.swing(world, dino, blend);
+      this.stomp(world, dino, blend);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -199,6 +207,11 @@ export class Herd {
     this.earth.update(seconds);
   }
 
+  /** Lets the next slab of a dino fly to this tile. */
+  expectSlab(id: number, tile: Vec2 | null): void {
+    this.landings.set(id, [...(this.landings.get(id) ?? []), tile]);
+  }
+
   /** Where a dino is, or null once it is gone. */
   positionOf(id: number): Vec2 | null {
     const at = this.dinos.get(id)?.body.model.position;
@@ -221,6 +234,7 @@ export class Herd {
 
   clear(): void {
     this.dinos.clear();
+    this.landings.clear();
     this.model.clear();
     this.fumes.clear();
     this.earth.clear();
@@ -255,6 +269,8 @@ export class Herd {
       charge: 0,
       honk: 0,
       stance: 0,
+      foot: 0,
+      stomping: false,
       crouch: 0,
       cracked: false,
     };
@@ -330,6 +346,32 @@ export class Herd {
     body.swim(below);
   }
 
+  /** Lets it lift a foot, with a shadow as large as what it will reach, and stamp. */
+  private stomp(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body } = dino;
+    const { stomps } = dinoStats(world, enemy);
+    if (!stomps) return;
+    const { raisesSeconds, radius } = stomps;
+    const { position } = body.model;
+    const stomping = enemy.stomping > 0;
+    if (stomping && !dino.stomping) {
+      const shareLeft = () =>
+        enemy.stomping > 0 && this.dinos.has(enemy.id)
+          ? (enemy.stomping * STEP_SECONDS) / raisesSeconds
+          : null;
+      this.effects.add(new StompShadow(position, radius, shareLeft));
+    } else if (!stomping && dino.stomping) {
+      for (const effect of stompEffects(position, radius)) this.effects.add(effect);
+    }
+    dino.stomping = stomping;
+    const since = raisesSeconds - (enemy.stomping + 1 - blend) * STEP_SECONDS;
+    const foot = stomping ? footAt(since, raisesSeconds) : 0;
+    if (foot === dino.foot) return;
+    dino.foot = foot;
+    body.stomp(foot);
+    body.walk(dino.distance);
+  }
+
   /** Lets it crouch while it lays eggs. */
   private lay(world: WorldView, dino: Dino): void {
     const { enemy, body } = dino;
@@ -351,10 +393,10 @@ export class Herd {
     const lost = body.keepPlates(left);
     lost.forEach((plate, i) => {
       const side = (left + i) % 2 === 0 ? 1 : -1;
+      const tile = this.landings.get(enemy.id)?.shift();
+      const to = tile ? new Vector3(tile.x, 0.2, tile.y) : besideDino(plate, quaternion, side);
       this.effects.add(
-        sheds
-          ? new FallingSlab(plate, besideDino(plate, quaternion, side))
-          : new LoosePlate(plate, quaternion, side),
+        sheds ? new FallingSlab(plate, to, Boolean(tile)) : new LoosePlate(plate, quaternion, side),
       );
     });
     return lost.length > 0;

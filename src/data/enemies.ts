@@ -1,4 +1,5 @@
 import type { EnemyDef } from '../sim/types';
+import { rubble } from './obstacles';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -203,14 +204,21 @@ export const thunderfoot = {
   id: 'thunderfoot',
   name: 'Thunderfoot',
   description:
-    'The slowest of all. Carries slabs of cliff on his back, and one falls off with each fifth of his health that he loses. Tar slows him half as much, and nothing holds him or throws him back',
+    'Lifts a foot and stamps, which stops the towers in its shadow. Each fifth of his health that he loses drops a slab of cliff, which blocks a tile. Tar slows him half as much, and nothing holds him or throws him back',
   speed: 0.4,
   health: 8000,
   armor: 6,
   reward: 0,
   livesLost: 10,
   boss: { slowedPercent: 50 },
-  sheds: { slabs: 5 },
+  sheds: { slabs: 5, leaves: rubble },
+  stomps: {
+    firstAfterSeconds: 6,
+    everySeconds: 9,
+    raisesSeconds: 1.5,
+    radius: 2.5,
+    stopsSeconds: 2,
+  },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */

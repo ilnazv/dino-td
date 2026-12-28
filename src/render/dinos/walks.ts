@@ -469,6 +469,20 @@ export const ponderous: Walk = {
   }),
 };
 
+/** Leans back and raises its head, before its foot comes down. */
+export const rearing: Walk = {
+  ...ponderous,
+  pose: () => ({
+    x: -0.03,
+    y: 0.01,
+    pitch: 0.06,
+    neck: 0.16,
+    head: -0.1,
+    jaw: 0.3,
+    tail: (i) => [0, i === 0 ? -0.06 : 0.05],
+  }),
+};
+
 /** Stamps along with its tail raised, and whips it around every other step. */
 export const tailWhip: Walk = {
   reach: 0.13,

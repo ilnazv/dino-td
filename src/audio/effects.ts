@@ -92,6 +92,10 @@ export const effects = {
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,
+  /** A huge foot lands. */
+  stomp: thunderfoot.stomps,
+  /** A slab of cliff breaks off and lands. */
+  slab: thunderfoot.slab,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,

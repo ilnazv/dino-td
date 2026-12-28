@@ -29,10 +29,13 @@ export class FallingSlab implements Effect {
   private readonly size: number;
   private readonly axis: Vector3;
   private readonly effects = new Effects();
+  private readonly breaks: boolean;
   private age = 0;
   private landed = false;
 
-  constructor(slab: Object3D, to: Vector3) {
+  /** One that `breaks` is gone as it lands, as something else lies there then. */
+  constructor(slab: Object3D, to: Vector3, breaks = false) {
+    this.breaks = breaks;
     this.slab = slab;
     this.from = slab.position.clone();
     this.to = to.clone();
@@ -56,6 +59,7 @@ export class FallingSlab implements Effect {
     const end = FALL_SECONDS + LIES;
     slab.scale.setScalar(size * (1 - MathUtils.smoothstep(age, end - SHRINKS, end)));
     if (share === 1 && !this.landed) this.land();
+    if (this.landed && this.breaks) slab.visible = false;
     this.effects.update(seconds);
     return age < end;
   }
