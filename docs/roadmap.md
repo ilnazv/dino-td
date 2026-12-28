@@ -208,6 +208,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
+- The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 
 ## Next: three new dinos
 
