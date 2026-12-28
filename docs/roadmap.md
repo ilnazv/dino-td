@@ -467,6 +467,7 @@ together in D20.
 - [ ] While a tower is picked, its lamp and the part of the road where it could aim show before it is built.
 - [ ] Crystals light up two bends, and the light of a Glowcap and of the place where a Sporeback burst counts too.
 - [ ] The simulated players know the light. A plan that uses it does clearly better than the same towers in the dark.
+- [ ] Villagers on their way to clear an object walk around campfires and crystals.
 
 ### D9. Mushrooms, and Mushroom Hall
 
