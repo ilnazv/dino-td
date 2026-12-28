@@ -204,6 +204,8 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 
 ## Next: three new dinos
@@ -284,11 +286,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
-
-### H1. A look for the highlands
-
-- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
-- [ ] The jungle and the river look as before.
 
 ### H2. The third page, and Where the Grass Dries
 
