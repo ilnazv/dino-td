@@ -356,6 +356,7 @@ and are balanced together in H16.
 ### H16. Balance
 
 - [ ] The simulated players are within their targets on all ten levels.
+- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: better sounds
 
