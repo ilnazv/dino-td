@@ -18,7 +18,7 @@ interface Fact {
 function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
   const facts: Fact[] = [
     { name: 'Cost', value: cost },
-    { name: 'Range', value: range, unit: 'tiles' },
+    { name: 'Range', value: Math.round(range * 100) / 100, unit: 'tiles' },
   ];
   if (attack.kind === 'slow') {
     const {
@@ -161,7 +161,7 @@ export class TowerCard {
     tower: {
       readonly def: TowerDef;
       readonly spent?: number;
-      readonly tile?: Vec2;
+      readonly tile: Vec2;
       readonly mud?: TowerView['mud'];
     },
     before?: TowerDef | null,
@@ -169,7 +169,7 @@ export class TowerCard {
     const { name, description } = tower.def;
     const stats = towerStats(world, tower);
     const facts: readonly Change[] = before
-      ? compareTowers(towerStats(world, { def: before }), stats)
+      ? compareTowers(towerStats(world, { ...tower, def: before }), stats)
       : towerFacts({ ...stats, cost: tower.spent ?? stats.cost }).map(([fact, after]) => ({
           name: fact,
           before: null,
@@ -178,7 +178,7 @@ export class TowerCard {
         }));
     const dinos = goodAgainst(world.level, tower.def);
     const { tile, mud } = tower;
-    const wet = tile !== undefined && isFlooded(world, { tile });
+    const wet = isFlooded(world, { tile });
     const trouble = wet
       ? 'It stands in the water and does nothing until the river falls.'
       : mud
