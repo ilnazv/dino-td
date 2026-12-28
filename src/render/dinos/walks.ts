@@ -629,8 +629,8 @@ export const summoning = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => (
   neck: 0.12,
   head: 0.3,
   jaw: 0.8,
-  arms: [-1.1, -1.1],
-  spread: 1.05,
+  arms: [-0.45, -0.45],
+  spread: 1.95,
   tail: () => [0, 0.05],
 }));
 

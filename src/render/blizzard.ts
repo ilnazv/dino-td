@@ -24,7 +24,7 @@ const COMES = 0.7;
 const FLAKES_PER_TILE = 2;
 const HIGH = 5;
 /** Tiles per second that the wind drives them, and how they lie in it. */
-const WIND = new Vector3(-11, -2.6, 4.5);
+const WIND = new Vector3(-10, -5, 6);
 const LIES = new Quaternion().setFromEuler(
   new Euler(0, Math.atan2(-WIND.z, WIND.x), Math.atan2(WIND.y, Math.hypot(WIND.x, WIND.z)), 'YXZ'),
 );

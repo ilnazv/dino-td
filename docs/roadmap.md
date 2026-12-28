@@ -236,7 +236,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
-- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. No level has it yet
+- Winterclaw's blizzard, in which towers in the cold see half as far, on a small map at `/beta/?level=winterclaw-trial`
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -434,10 +435,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 ### P15. Grey Snow
 
 - [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
-
-### P16. Winterclaw's blizzard
-
-- [ ] It spreads its arms, snow blows over the map, and towers in the cold see half as far for 7 seconds. Warm ones see as always.
 
 ### P17. Winterclaw's ice claws
 
