@@ -88,6 +88,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
   The range and the price on the rock show before building, with a dashed ring for the usual range. No level has any ledges yet.
+- The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
+  their own fire and work as always. The 8 tiles around a campfire, a hot spring or a tower with lava are warm: the snow there has melted, and the
+  grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring. No level is cold yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already

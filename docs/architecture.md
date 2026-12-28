@@ -61,6 +61,10 @@ the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `
 and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
 `/?level=ledge-trial` opens in development.
 
+A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
+a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
+`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/?level=cold-trial` shows it.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask

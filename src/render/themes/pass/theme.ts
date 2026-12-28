@@ -1,5 +1,5 @@
 import { landTheme } from '../jungle/landTheme';
 import { riverDinos } from '../jungle/theme';
-import { passLand, thePass } from './land';
+import { passLand, passOf } from './land';
 
-export const passTheme = landTheme(passLand, () => thePass, riverDinos);
+export const passTheme = landTheme(passLand, passOf, riverDinos);

@@ -1,4 +1,5 @@
 import {
+  Color,
   InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
@@ -7,12 +8,16 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three';
+import { warmthAt } from '../sim/cold';
 import { obstacleAt } from '../sim/obstacles';
 import { pathTiles, tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
-import type { MapDef, PlacedObstacle } from '../sim/types';
+import type { MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { groundHeight } from './ledges';
 
+/** The outline of a tile, and of a warm one on a map that is cold. */
+const USUAL = new Color(0xffffff);
+const WARM = new Color(0xff9a3c);
 const LINE_WIDTH = 0.035;
 /** Above the ground, and below the markers for single tiles. */
 const HEIGHT = 0.012;
@@ -21,12 +26,13 @@ export type Grid = InstancedMesh<ShapeGeometry, MeshBasicMaterial>;
 
 /**
  * An outline of every tile that is not on the path, under an object or in a river, to show while a tower is being placed.
- * `flood` is how many tiles the river covers beyond its banks.
+ * `flood` is how many tiles the river covers beyond its banks. Tiles that are warm where others are cold have another colour.
  */
 export function createGrid(
   map: MapDef,
   obstacles: readonly PlacedObstacle[] = map.obstacles ?? [],
   flood = 0,
+  isWarm: (tile: Vec2) => boolean = () => false,
 ): Grid {
   const onPath = pathTiles(map.path);
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
@@ -36,6 +42,7 @@ export function createGrid(
     (tile) =>
       !onPath.has(tileKey(tile)) &&
       !obstacleAt({ obstacles }, tile) &&
+      !warmthAt(map, tile) &&
       tilesFromRiver(map, tile) >= flood,
   );
   const outline = new Shape(square(0.47));
@@ -48,6 +55,7 @@ export function createGrid(
   tiles.forEach((tile, i) => {
     const height = groundHeight(map, tile) + HEIGHT;
     grid.setMatrixAt(i, new Matrix4().makeTranslation(tile.x, height, tile.y));
+    if (map.cold) grid.setColorAt(i, isWarm(tile) ? WARM : USUAL);
   });
   grid.visible = false;
   return grid;

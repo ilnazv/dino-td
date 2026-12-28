@@ -1,3 +1,4 @@
+import { coldAt, feelsCold } from '../../src/sim/cold';
 import { tideOf } from '../../src/sim/flood';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
@@ -68,7 +69,8 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
       if (isCovered) score += values[i] ?? 0;
     });
-    if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) });
+    if (score > 0)
+      ranked.push({ tile, score: score * dryShare(world, tile) * warmShare(world, tower, tile) });
   };
   if (!world.level.towers.includes(tower)) {
     world.towers.forEach(({ def, tile }, i) => {
@@ -86,6 +88,12 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** The share of its shots that a tower still throws on a tile, which is less than all of them where it is cold. */
+function warmShare(world: WorldView, tower: TowerDef, tile: Vec2): number {
+  const cold = feelsCold(tower) ? coldAt(world, tile) : null;
+  return cold ? 1 / (1 + cold.longerPercent / 100) : 1;
 }
 
 /** The share of the waves in which the river does not cover a tile. */

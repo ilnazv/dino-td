@@ -211,6 +211,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   Developers can see it with `/?level=first-snow`
+- Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
 
 ## Next: three new dinos
 

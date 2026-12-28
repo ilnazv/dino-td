@@ -1,5 +1,18 @@
-import { allOf, type Land } from '../jungle/land';
+import type { MapDef } from '../../../sim/types';
+import { allOf, type Country, type Land } from '../jungle/land';
 import { passSights } from './sights';
+
+/** Red earth that shows between the snow. */
+const bare = {
+  colors: [
+    [190, 122, 92],
+    [164, 104, 80],
+  ],
+  from: 0.6,
+  to: 0.68,
+  near: 0.62,
+  wild: 0.75,
+} as const;
 
 /** Blue-white snow with red earth between it, a frozen stream, and dark conifers. The road is darker, so that dinos stand out. */
 export const passLand: Land = {
@@ -29,16 +42,7 @@ export const passLand: Land = {
   ],
   roadEdge: [150, 146, 164],
   plain: [170, 197, 224],
-  bare: {
-    colors: [
-      [190, 122, 92],
-      [164, 104, 80],
-    ],
-    from: 0.6,
-    to: 0.68,
-    near: 0.62,
-    wild: 0.75,
-  },
+  bare,
   // Snow.
   moss: 0xf2f7fd,
   water: {
@@ -71,3 +75,6 @@ export const passLand: Land = {
 };
 
 export const thePass = allOf(passLand);
+const snowedIn = allOf({ ...passLand, bare: { ...bare, near: 0 } });
+/** Where it is cold, only warm ground has no snow on it. */
+export const passOf = ({ cold }: MapDef): Country => (cold ? snowedIn : thePass);

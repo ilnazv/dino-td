@@ -1,3 +1,4 @@
+import { warmthAt } from './cold';
 import {
   ageShots,
   brewEnemies,
@@ -371,6 +372,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
     !inWater(world, tile) &&
+    !warmthAt(world.level.map, tile) &&
     !towerAt(world, tile)
   );
 }

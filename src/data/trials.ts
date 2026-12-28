@@ -1,4 +1,5 @@
 import type { LevelDef } from '../sim/types';
+import { coldWith, fireAt, springAt } from './cold';
 import { ledgesOn } from './ledges';
 import { boulder, stump } from './obstacles';
 import { firstFordLevel } from './river';
@@ -38,4 +39,18 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [ledgeTrial];
+/** Good but cold tiles in the bends, and warm ones a little further off. */
+export const coldTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'cold-trial',
+  name: 'Cold ground',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'cold-trial',
+    ledges: undefined,
+    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [ledgeTrial, coldTrial];
