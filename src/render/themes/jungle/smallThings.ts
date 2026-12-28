@@ -14,11 +14,12 @@ import { tilesFromRiver } from '../../../sim/river';
 import type { MapDef } from '../../../sim/types';
 import type { Facets, Part } from '../../bake';
 import { Blocks } from '../../blocks';
-import { rand } from '../../noise';
+import { mix as mixed, rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import type { DirtRoad } from './dirtRoad';
 import { inHut, playableArea, tilesOutside } from './jungleLayout';
-import { noMeadow } from './land';
+import { type Land, landAt, theJungle } from './land';
+import type { Sight } from './sights';
 
 export type SmallThing =
   'tuft' | 'pebble' | 'fern' | 'leaf' | 'daisy' | 'bloom' | 'clover' | 'twig' | 'mushroom' | 'bone';
@@ -83,12 +84,16 @@ const layers = [
 const BRIGHTNESS = 0.8;
 
 /** Small plants, stones and leaves on the ground around a map, but not on the road or in the village. */
-export function createUndergrowth(map: MapDef, road: DirtRoad, meadow = noMeadow): Group {
+export function createUndergrowth(
+  map: MapDef,
+  road: DirtRoad,
+  country = theJungle,
+  sights: readonly Sight[] = [],
+): Group {
   const { left, right, top, bottom } = playableArea(map);
   const blocks = new Blocks();
   const names = ['tuft', 'pebble', 'fern', 'leaf'] as const;
   for (const [kind, name] of names.entries()) {
-    const { colors } = looks[name];
     const shape = lit(looks[name]);
     for (const [layer, { mix, near, far, scale }] of layers.entries()) {
       const [width, height] = [right - left + 2 * far, bottom - top + 2 * far];
@@ -100,9 +105,11 @@ export function createUndergrowth(map: MapDef, road: DirtRoad, meadow = noMeadow
         const out = tilesOutside(map, x, z);
         if (out < near || out > far || road.edge(x, z) < 0.15 || inHut(map, x, z)) continue;
         if (tilesFromRiver(map, { x, y: z }) < 0.25) continue;
-        const open = meadow(x, z);
-        // Few trees, few leaves.
-        if (name === 'leaf' && chance(7) < open) continue;
+        if (sights.some((sight) => Math.hypot(x - sight.x, z - sight.z) < sight.radius)) continue;
+        const land = landAt(country, x, z, chance(7));
+        if ((name === 'leaf' || name === 'fern') && chance(9) >= land.litter[name]) continue;
+        const colors = colorsOf(name, land);
+        const sun = mixed(country.from.sun, country.to.sun, country.share(x, z));
         const size = (0.8 + chance(4) * 0.6) * scale;
         const color = colors[Math.floor(chance(6) * colors.length)];
         blocks.add(shape, {
@@ -111,12 +118,18 @@ export function createUndergrowth(map: MapDef, road: DirtRoad, meadow = noMeadow
           width: size,
           height: size,
           turn: chance(5) * Math.PI * 2,
-          tint: new Color(color).multiplyScalar(BRIGHTNESS + (1 - BRIGHTNESS) * open),
+          tint: new Color(color).multiplyScalar(BRIGHTNESS + (1 - BRIGHTNESS) * sun),
         });
       }
     }
   }
   return new Group().add(...blocks.build({ flat: true }));
+}
+
+/** The colours that a small thing can have in a land. */
+export function colorsOf(name: SmallThing, { tufts, pebbles }: Land): readonly number[] {
+  if (name === 'tuft') return tufts;
+  return name === 'pebble' ? pebbles : looks[name].colors;
 }
 
 /** Its shape with the light worked in. Copies are turned later, but that hardly shows. */

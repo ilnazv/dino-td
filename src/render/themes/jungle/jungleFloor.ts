@@ -12,7 +12,7 @@ import {
   playableArea,
   tilesOutside,
 } from './jungleLayout';
-import { jungleLand, landColor, noMeadow } from './land';
+import { jungleLand, landAt, landColor, theJungle } from './land';
 import { addStrokes, DRY, groundColor } from './paintedGround';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 import { bankOf, soaked, waterColor } from './water';
@@ -27,11 +27,16 @@ const STROKES = 8;
 const LEVEL = -0.006;
 const PIXELS_PER_TILE = 44;
 const SPOTS_PER_TILE = 22;
-const FAR_RIVER: Rgb = [58, 155, 176];
-const SHADE: Rgb = [18, 42, 20];
+
+/** What casts soft shade around its foot. */
+type Shady = Pick<Plant, 'x' | 'z' | 'radius' | 'height'>;
 
 /** The floor of the jungle, with a clearing around the map, and the road and the village's yard. */
-export function createJungleFloor(map: MapDef, plants: readonly Plant[], meadow = noMeadow): Group {
+export function createJungleFloor(
+  map: MapDef,
+  plants: readonly Shady[],
+  country = theJungle,
+): Group {
   const { left, right, top, bottom } = playableArea(map);
   const area = {
     left: left - MARGIN,
@@ -48,23 +53,23 @@ export function createJungleFloor(map: MapDef, plants: readonly Plant[], meadow 
       const out = tilesOutside(map, x, y);
       // The map covers this, but not quite at its edge. Far out the floor is plain.
       if (out === 0 && tilesInside(map, x, y) > 0.5) return jungleLand.plain;
-      const share = meadow(x, y);
-      const plain = landColor(share, (land) => land.plain);
-      const color = groundColor(road, x, y, wildness(out, x, y), share);
+      const color = groundColor(road, x, y, wildness(out, x, y), country);
       const edge = bank(x, y);
-      const far = edge < 0 ? FAR_RIVER : plain;
-      return blend(
-        waterColor(soaked(color, edge, floods, x, y), edge, road, x, y),
-        far,
-        smooth(MARGIN - 4, MARGIN - 0.5, out),
+      const near = waterColor(soaked(color, edge, floods, x, y), edge, road, x, y, country);
+      const far = smooth(MARGIN - 4, MARGIN - 0.5, out);
+      if (far === 0) return near;
+      const plain = landColor(country, country.share(x, y), (land) =>
+        edge < 0 ? land.water.far : land.plain,
       );
+      return blend(near, plain, far);
     });
-    addShade(painting, area, map, plants);
+    const { shade } = landAt(country, map.width / 2, map.height / 2);
+    addShade(painting, area, map, plants, shade);
     addStrokes(painting, area, road, {
       perTile: 60,
       width: 0.028,
       seed: 170,
-      meadow,
+      country,
       wildAt: (x, y) => {
         const out = tilesOutside(map, x, y);
         if (out === 0 || out > STROKES || bank(x, y) < DRY) return null;
@@ -127,11 +132,12 @@ function addShade(
   painting: CanvasRenderingContext2D,
   area: Area,
   map: MapDef,
-  plants: readonly Plant[],
+  plants: readonly Shady[],
+  color: Rgb,
 ): void {
   const shade = createPainting(area, PIXELS_PER_TILE / 4);
   if (!shade) return;
-  const rgba = (solid: number) => `rgba(${SHADE.join()}, ${solid})`;
+  const rgba = (solid: number) => `rgba(${color.join()}, ${solid})`;
   for (const { x, z, radius, height } of plants) {
     if (tilesOutside(map, x, z) > MARGIN) continue;
     const reach = radius * 1.15;
