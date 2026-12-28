@@ -11,7 +11,7 @@ const { radius, damage, stopsSeconds } = kentrosaurus.bursts;
 /** One spear defeats whoever has one health left. */
 const spears: TowerDef = {
   ...spearThrower,
-  range: 4,
+  range: 2.1,
   attack: { ...spearThrower.attack, damage: 50, ignoresArmor: true },
 };
 
@@ -50,7 +50,7 @@ describe('a Kentrosaurus', () => {
   it('stops a tower close to it for a while', () => {
     const world = start([
       [kentrosaurus, 3],
-      [triceratops, 5.5],
+      [triceratops, 9],
     ]);
     expect(burstsIn(untilBurst(world))).toBe(1);
     const [tower] = world.towers;
@@ -94,7 +94,7 @@ describe('a Kentrosaurus', () => {
   it('does not burst when it reaches the village', () => {
     const world = start([[kentrosaurus, 3]], { x: 3, y: 1 }, { ...spears, range: 0.1 });
     const { lives } = world;
-    for (const enemy of world.enemies) Object.assign(enemy, { def: { ...kentrosaurus, speed: 9 } });
+    for (const enemy of world.enemies) Object.assign(enemy, { speed: 2 });
     const events: GameEvent[] = [];
     for (let i = 0; i < toSteps(20); i++) events.push(...stepWorld(world));
     expect(world.lives).toBe(lives - kentrosaurus.livesLost);
