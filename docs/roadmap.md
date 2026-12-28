@@ -208,7 +208,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Lava beds that erupt and send dinos to a side track, on a small map for developers, drawn only by the flat renderer
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 
 ## Next: three new dinos
@@ -317,12 +318,16 @@ The rule of the ledges is done.
 - [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
 - [ ] A cheap tower close to the road draws it away from an expensive one.
 
-### H7. Oryctodromeus, and The Long Ledge
+### H7. The Long Ledge
+
+The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
 
-### H8. Pteranodon, and Bone Valley
+### H8. Bone Valley
+
+The Pteranodon and its line are done. What is left is the level.
 
 - [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
 - [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.

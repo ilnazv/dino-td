@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankTiles, samplePath } from '../../scripts/balance/tiles';
-import { compy } from '../../src/data/enemies';
+import { baryonyx, compy, halszkaraptor, pteranodon } from '../../src/data/enemies';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { spearThrower } from '../../src/data/towers';
@@ -17,7 +17,7 @@ import {
 import { obstacleAt } from '../../src/sim/obstacles';
 import { pathLength, pathTiles, tileKey } from '../../src/sim/path';
 import { loadWorld, saveWorld } from '../../src/sim/save';
-import { detourOf, placeOf } from '../../src/sim/shortcut';
+import { placeOf, shortcutOf } from '../../src/sim/shortcut';
 import { STEP_SECONDS } from '../../src/sim/time';
 import type { EnemyDef, LevelDef } from '../../src/sim/types';
 import {
@@ -40,7 +40,11 @@ const levelOf = (enemy: EnemyDef = compy): LevelDef => {
     startingLives: 100,
   };
 };
-const track = detourOf(eruptionTrial.map.path, eruptionTrial.map.lavaBeds?.[0]?.sideTrack ?? []);
+const track = shortcutOf(eruptionTrial.map, { sideTrack: 0 }) ?? {
+  leaves: 0,
+  returns: 0,
+  length: 0,
+};
 const onBed = { x: 5, y: 2 };
 
 const startWave = (world: World) => applyCommand(world, { type: 'startWave' });
@@ -176,6 +180,36 @@ describe('a dino at the fork', () => {
   });
 });
 
+describe('one with a way of its own', () => {
+  it('flies straight over the lava, which stays where it is', () => {
+    const world = createWorld(levelOf(pteranodon), 1);
+    startWave(world);
+    startWave(world);
+    stepUntil(world, () => (world.enemies.at(-1)?.distance ?? 0) > track.leaves + 1);
+    const flyer = world.enemies.at(-1);
+    expect(flyer?.sideTrack).toBeNull();
+    expect(flyer && placeOf(world, flyer).y).toBe(4);
+    expect(isUnderLava(world, { x: 5, y: 4 })).toBe(true);
+    expect(flyer?.health).toBe(pteranodon.health);
+  });
+
+  it('keeps to its line through the air', () => {
+    const level = levelOf(pteranodon);
+    const flight = [
+      { x: 1, y: 4 },
+      { x: 9, y: 4 },
+    ];
+    const seen = walk(createWorld({ ...level, map: { ...level.map, flight } }, 1), 2);
+    expect(seen).toContain('5,4');
+    expect(seen).not.toContain('4,7');
+  });
+
+  it('walks around lava if it could swim, but there is no river', () => {
+    expect(walk(createWorld(levelOf(halszkaraptor), 1), 2)).toContain('4,7');
+    expect(walk(createWorld(levelOf(baryonyx), 1), 2)).toContain('4,7');
+  });
+});
+
 describe('building', () => {
   const canStand = (world: World, tile = onBed) => canBuild(world, spearThrower.id, tile);
 
@@ -272,8 +306,9 @@ describe.each(withBeds)('$name', (level) => {
     }
   });
 
-  it('brings no dino that lays eggs, as they lie on the road', () => {
+  it('has no eggs, tunnels or flights, which do not know side tracks', () => {
     expect(dinosOf(level).filter(({ lays }) => lays)).toEqual([]);
+    expect(map.softGround ?? map.flight).toBeUndefined();
   });
 });
 

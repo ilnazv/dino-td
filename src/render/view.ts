@@ -36,6 +36,7 @@ import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
 import { Ring } from './puffs';
 import type { PagePoint, Pointing, Renderer } from './renderer';
+import { createSoftGround } from './softGround';
 import { createStage, free, GAME_CAMERA_OFFSET, resizeRenderer, viewHeight } from './stage';
 import { Swarms } from './swarms';
 import { themeLook } from './themes';
@@ -159,6 +160,8 @@ export class GameView implements Renderer {
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
     this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
+    this.scene.add(this.herd.earth.model);
+    if (map.softGround) this.scene.add(createSoftGround(map));
     this.resize();
     this.resizing.observe(this.canvas);
   }

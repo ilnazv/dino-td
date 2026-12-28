@@ -1,6 +1,7 @@
+import { sideTracksOf } from '../../../sim/eruptions';
 import { type PathPoint, pointAt } from '../../../sim/path';
-import { detourOf } from '../../../sim/shortcut';
-import type { LavaBedDef, MapDef, Vec2 } from '../../../sim/types';
+import type { Shortcut } from '../../../sim/shortcut';
+import type { MapDef, Vec2 } from '../../../sim/types';
 import { CORNER } from '../../lanes';
 import { patches } from '../../noise';
 import { ENTRY_ROAD, EXIT_WALK, exitOf } from './jungleLayout';
@@ -28,7 +29,7 @@ export function dirtRoad(map: MapDef): DirtRoad {
   const line = roundedLine(map.path);
   const exit = exitOf(map);
   const nearby = piecesByTile(line);
-  const tracks = (map.lavaBeds ?? []).map((bed) => piecesByTile(sideTrackOf(map, bed)));
+  const tracks = sideTracksOf(map).map((track) => piecesByTile(bentTrack(map, track)));
   const yardEdge = yardOf(exit);
   // The paintings ask this for each of their spots while the player waits, so it avoids needless work.
   const middleOf = (pieces: ReadonlyMap<number, readonly Piece[]>, x: number, y: number) => {
@@ -57,11 +58,10 @@ export function dirtRoad(map: MapDef): DirtRoad {
 }
 
 /** The side track around a lava bed, with round corners also where it leaves the road and comes back. */
-function sideTrackOf({ path }: MapDef, { sideTrack }: LavaBedDef): Vec2[] {
-  const { leaves, returns } = detourOf(path, sideTrack);
+function bentTrack({ path }: MapDef, { line, leaves, returns }: Shortcut): Vec2[] {
   const [before, after] = [pointAt(path, leaves - 1), pointAt(path, returns + 1)];
   // Both ends are only there for the bends.
-  return roundedLine([before, ...sideTrack, after]).slice(1, -1);
+  return roundedLine([before, ...line, after]).slice(1, -1);
 }
 
 function halfWidth(x: number, y: number): number {

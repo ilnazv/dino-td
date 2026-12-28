@@ -54,6 +54,27 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
 the levels of the second world. In development `/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
+`src/data/trials.ts` has small levels for developers to try a rule on before a real level uses it. They open in the same way, such as
+`/?level=tunnel-trial`, and are left out of the built game.
+
+A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
+`src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which
+the dino stays above until the end of that stretch, which it keeps in `dugOut`. `src/render/softGround.ts` draws the ground on top of any theme's road, `Burrower`
+in `src/render/burrow.ts` lets a dino go in and come out, and `LooseEarth` in `src/render/looseEarth.ts` holds the clods of all ridges.
+
+A dino can be in the air. `isInAir` in `src/sim/air.ts` says so, for one that `flies` and for one that was dropped and still falls. It is one rule for all
+of them, bosses too:
+
+- Only a `direct` attack reaches it: spears, harpoons and frogs, also those that go on through a line of dinos. `isInReach` in `combat.ts` asks for that, so
+  stones, hornets, lava, tar, brew, stamps and poison that spreads leave it out. Poison from a frog works on in the air, also over water.
+- It takes the `flight` of the map, a line that starts and ends on the road. A map without one lets it follow the road. As for a swimmer, `distance` counts
+  tiles of the road, so ask `placeOf` where it is. `shortcutOf` has the line for either.
+- One that `carries` another dino drops it where the line ends (`dropLoads`), through `world.spawns`. `falling` counts the steps until that one lands.
+- Its look has `wings` and no `legs`, and its shapes are built high above y = 0. So the shadow, health bar and defeat need nothing special.
+  `Herd.positionOf` gives a `height` for it, which shots fly up to. The defeats `spinDown` and `nosedive` bring it to the ground.
+
+To add another one, such as a boss, give its definition `flies` and its look `wings`. A dino that is only sometimes in the air needs a state of its own that
+`isInAir` asks for, and its model raised in `Herd`.
 
 A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
@@ -64,8 +85,8 @@ and rings of the range stay on the ground. No level has any yet: `src/data/trial
 A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
 erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
 when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
-`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, so a test keeps dinos that
-lay out of these levels. `world.pathTiles` has the side tracks too. No level has any yet: `/?level=eruption-trial&renderer=2d` shows
+`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/?level=eruption-trial&renderer=2d` shows
 them. The 3D view does not draw beds or dinos on side tracks yet.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
@@ -433,7 +454,7 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `src/render/wade.ts` lets dinos sink in and splash. One that `dives` or `swims` does so with the walk `swim` of its look, and
   `isDiving` in `combat.ts` keeps everything from reaching one that dives.
 - A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
-  `src/sim/shortcut.ts` where a dino is, never the path alone.
+  `src/sim/shortcut.ts` where a dino is, never the path alone. One that `flies` takes the `flight` of the map in the same way.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
   roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
@@ -514,7 +535,7 @@ address holds the model, angle and zoom, so a link or a reload gives the same pi
 move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, and a spear
 thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
-A raptor runs past the tar sprayer, in and out of its range.
+A dino that digs goes below ground and comes up, and the next time a stone brings it up halfway. One that carries another dino drops it. A raptor runs past the tar sprayer, in and out of its range.
 
 It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.
@@ -553,6 +574,9 @@ soonest, the casual player often and less carefully, and the beginner now and th
 
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
+
+On soft ground a tile is worth less, by the share of the kinds of dinos that are below there (`tiles.ts`). The forecast leaves it out for those kinds.
+The line of dinos that fly counts only for towers that throw straight, in both.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
 random numbers, so it cannot see the future. The players are guesses at how people play, not measured.

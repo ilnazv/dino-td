@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, thud } from './waves';
+import { crackOf, rise, softNoise, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -82,6 +82,57 @@ export const spit: Effect = {
     const LANDS = 0.3;
     return (t) =>
       0.12 * (0.8 * hawk(t) + (t < LANDS ? 0 : slap(t - LANDS) + 0.7 * thud(t - LANDS)));
+  },
+};
+
+/** Claws that shovel earth aside, quicker and quicker. */
+export const dig: Effect = {
+  seconds: 0.5,
+  play: (rng) => {
+    const earth = softNoise(rng);
+    const scoops = [0, 0.13, 0.24, 0.33];
+    return (t) => {
+      let loud = 0;
+      for (const at of scoops) if (t >= at) loud += rise(t - at, 0.012) * Math.exp(-20 * (t - at));
+      const scrape = earth(1500 + 900 * loud) * loud * rise(0.5 - t, 0.06);
+      return 1.25 * scrape + 0.08 * thud(t - 0.02);
+    };
+  },
+};
+
+/** One beat of big wings, a small shriek, and feet that land. */
+export const drop: Effect = {
+  seconds: 0.75,
+  play: (rng) => {
+    const air = softNoise(rng);
+    const shriek = voiceOf(rng, {
+      pitch: '0:700 0.08:820 0.32:520',
+      loud: '0:0 0.02:0.9 0.2:0.7 0.36:0',
+      throat: '0:1500 0.32:1000',
+      mouth: '0:2900 0.32:2300',
+      rough: 0.4,
+      under: 0.1,
+      drive: 2.5,
+      breath: 0.6,
+    });
+    const LANDS = 0.45;
+    return (t) =>
+      0.9 * air(500 + 500 * Math.exp(-8 * t)) * rise(t, 0.05) * Math.exp(-9 * t) +
+      0.045 * shriek(t) +
+      0.14 * thud(t - LANDS);
+  },
+};
+
+/** The ground gives way with a dull thump, and earth and small stones run after it. */
+export const tunnelFalls: Effect = {
+  seconds: 0.8,
+  play: (rng) => {
+    const [earth, stones] = [softNoise(rng), crackOf(rng, [640, 910], 60, 70)];
+    return (t) =>
+      0.34 * thud(t) +
+      0.2 * thud(t - 0.09) +
+      0.05 * (stones(t - 0.16) + stones(t - 0.27)) +
+      1.1 * earth(700 * Math.exp(-4 * t) + 180) * rise(t, 0.01) * Math.exp(-6 * t);
   },
 };
 

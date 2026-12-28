@@ -111,16 +111,31 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
-/** Swarm of the highlands. No level brings it yet. */
+/** Swarm of the highlands: gets past towers below ground. */
 export const oryctodromeus = {
   id: 'oryctodromeus',
   name: 'Oryctodromeus',
-  description: 'Small, and never without its big family',
+  description: 'Digs in at soft ground, out of reach. A stone brings its tunnel down',
   speed: 2.2,
   health: 26,
   armor: 0,
   reward: 1,
   livesLost: 1,
+  digs: { stunnedSeconds: 1.2 },
+} satisfies EnemyDef;
+
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
+export const pteranodon = {
+  id: 'pteranodon',
+  name: 'Pteranodon',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
+  speed: 1.7,
+  health: 130,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
 /** The boss of the jungle: slow, and very hard to bring down. */
@@ -189,6 +204,7 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   oryctodromeus,
+  pteranodon,
   broodMother,
   oldSailjaw,
 ];
