@@ -3,6 +3,7 @@
 A tower defense game with dinosaurs, played in the browser.
 
 **[Play it](https://ilnazv.github.io/dino-td/)** ·
+[Try what is being built](https://ilnazv.github.io/dino-td/beta/) ·
 [Look at the dinos and towers one at a time](https://ilnazv.github.io/dino-td/playground.html)
 
 It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. Spear
