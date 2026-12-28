@@ -70,8 +70,10 @@ export function createTrail(region: RegionDef): Trail {
   model.add(ground, ...strips, ...createForest(layout));
 
   const { river } = layout;
-  const [red, green, blue] = layout.country.to.water.far;
-  const ripples = river && new Ripples(river, 1, new Color(`rgb(${red}, ${green}, ${blue})`));
+  const { far, frozen } = layout.country.to.water;
+  const [red, green, blue] = far;
+  const ripples =
+    river && new Ripples(river, frozen ? 0 : 1, new Color(`rgb(${red}, ${green}, ${blue})`));
   if (ripples)
     model.add(
       ripples.model,

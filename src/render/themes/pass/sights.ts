@@ -2,7 +2,7 @@ import { type CliffLook, cliffsAround, hotSpring } from '../highlands/sights';
 import type { Site } from '../jungle/sights';
 
 /** The rock of the highlands, cold and grey, with snow on top. */
-const coldCliffs: CliffLook = {
+export const coldCliffs: CliffLook = {
   layers: [0x9c7468, 0xb38d80, 0x8a7580, 0xbf9f96, 0x957c88],
   ledge: 0xc3cbdc,
   top: [0xe6f0f9, 0xffffff],

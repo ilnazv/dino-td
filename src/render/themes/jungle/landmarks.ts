@@ -3,6 +3,7 @@ import { Blocks } from '../../blocks';
 import { colors, Kit, once } from '../../towers/kit';
 import { frogKit } from '../../towers/poisonFrogs';
 import { highlandLandmarks } from '../highlands/landmarks';
+import { passLandmarks } from '../pass/landmarks';
 import { growthOf, type PlantKind } from './flora';
 import { hut } from './huts';
 import { createJungleObstacle } from './obstacles';
@@ -34,6 +35,7 @@ const TO_FRONT = Math.PI / 4;
 /** What stands at each level's place, by the level's id. Others have an empty clearing. */
 const landmarks: Readonly<Record<string, Landmark>> = {
   ...highlandLandmarks,
+  ...passLandmarks,
   valley: {
     things: [
       ['pond', 0.1, 0.1, 0.8],

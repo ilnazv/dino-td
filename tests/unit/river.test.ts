@@ -269,6 +269,7 @@ describe('the levels of the Great River', () => {
     'bone-valley': 0,
     'thunder-mesa': 0,
     'painted-cliffs': 0,
+    'snow-line': 0,
   };
 
   it.each(laterLevels)(

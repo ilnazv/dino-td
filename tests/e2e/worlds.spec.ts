@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { redHighlands } from '../../src/data/highlands';
 import { levels } from '../../src/data/levels';
+import { frozenPass } from '../../src/data/pass';
 import { riverLevels } from '../../src/data/river';
 import { expectRoomForPlaces } from './helpers/map';
 
@@ -51,13 +52,25 @@ test('every place of the river fits in a small window', async ({ page }) => {
   await expectRoomForPlaces(page, 10);
 });
 
-// The highlands are not released, so these tests play the beta, where every world is open.
-test('the road leads from the river to the highlands and back, and their first level opens', async ({
-  page,
-}) => {
+// The worlds after the river are not released, so these tests play the beta, where every world is open. It begins with
+// the last one.
+async function openBetaAt(page: Page, first: string): Promise<void> {
   // Then no intro comes before the first level, with or without a graphics card.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/beta/');
+  const start = page.locator('#places button').first();
+  for (let i = 0; i < 5 && !(await start.textContent())?.includes(first); i++) {
+    const before = await start.textContent();
+    await page.locator('#world-before').click();
+    await expect(start).not.toHaveText(before ?? '');
+    await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
+  }
+}
+
+test('the road leads from the river to the highlands and back, and their first level opens', async ({
+  page,
+}) => {
+  await openBetaAt(page, 'Where the Grass Dries');
   const places = page.locator('#places button');
   await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
@@ -75,6 +88,29 @@ test('the road leads from the river to the highlands and back, and their first l
 
 test('every place of the highlands fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await page.goto('/beta/');
+  await openBetaAt(page, 'Where the Grass Dries');
   await expectRoomForPlaces(page, redHighlands.places.length);
+});
+
+test('the road leads from the highlands to the pass and back, and its first level opens', async ({
+  page,
+}) => {
+  await openBetaAt(page, 'Snow Line');
+  const places = page.locator('#places button');
+  await expect(places).toHaveCount(frozenPass.places.length);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'pass');
+  await page.getByRole('button', { name: '← The Red Highlands' }).click();
+  await expect(places).toHaveCount(redHighlands.places.length);
+  await page.getByRole('button', { name: 'The Frozen Pass' }).click();
+  await expect(places).toHaveCount(frozenPass.places.length);
+  await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
+  await places.first().click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'snow-line');
+});
+
+test('every place of the pass fits in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openBetaAt(page, 'Snow Line');
+  await expectRoomForPlaces(page, frozenPass.places.length);
 });

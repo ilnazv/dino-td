@@ -1,5 +1,16 @@
+import { highlandDinos } from '../highlands/theme';
 import { landTheme } from '../jungle/landTheme';
-import { riverDinos } from '../jungle/theme';
-import { passLand, passOf } from './land';
+import type { DinoChoice } from '../look';
+import { passLand, passOf, snowLine } from './land';
 
-export const passTheme = landTheme(passLand, passOf, riverDinos);
+/** Three of the highlands went on up into the snow, which has changed them. */
+export const passDinos: DinoChoice = {
+  ...highlandDinos,
+  triceratops: 'Woolly',
+  stegosaurus: 'Icicle',
+  ankylosaurus: 'Icebreaker',
+};
+
+export const passTheme = landTheme(passLand, passOf, passDinos);
+/** Golden grass and red cliffs at the start of the road, and snow at its end. */
+export const snowLineTheme = landTheme(passLand, snowLine, passDinos);
