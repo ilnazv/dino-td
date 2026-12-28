@@ -176,7 +176,7 @@ export const sinosauropteryx = {
   name: 'Sinosauropteryx',
   description: 'Three or more press into a ball that only stones harm fully, and break up',
   speed: 1.9,
-  health: 50,
+  health: 80,
   armor: 0,
   reward: 1,
   livesLost: 1,
