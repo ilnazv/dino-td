@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
