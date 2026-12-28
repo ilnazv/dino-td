@@ -4,6 +4,7 @@ import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { spearThrower } from '../../src/data/towers';
 import type { GameEvent } from '../../src/sim/events';
+import { isTimeToClear } from '../../src/sim/obstacles';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { toSteps } from '../../src/sim/time';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
@@ -139,6 +140,9 @@ describe('the slabs on his back', () => {
     expect(slab.wavesLeft).toBe(1);
     applyCommand(world, { type: 'sendCrew', obstacle: slab.id });
     expect(world.crew?.obstacle).toBe(slab.id);
+    // He comes in the last wave, and only later ones would count.
+    expect(isTimeToClear(world)).toBe(false);
+    expect(isTimeToClear({ ...world, wave: 0 })).toBe(true);
   });
 
   it('are saved, together with his stomp', () => {

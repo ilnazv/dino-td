@@ -345,6 +345,8 @@ The Pteranodon and its line are done. What is left is the level.
 
 ### H13. Thunder Mesa
 
+His slabs only take building space there. The crew's work counts once a wave has ended, and he comes in the last one.
+
 - [ ] The last level can be won, with Thunderfoot in its last wave and in no other level.
 
 ### H14. The highlands' intro
