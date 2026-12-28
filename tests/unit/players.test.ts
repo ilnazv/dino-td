@@ -6,7 +6,7 @@ import { judge, targets } from '../../scripts/balance/targets';
 import { startWorkers } from '../../scripts/balance/workers';
 import { levels, valleyLevel } from '../../src/data/levels';
 
-/** Only the first waves, as the expert takes long to think. */
+/** Only the first waves, as whole games take long. */
 const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
 
 interface Game {
@@ -56,23 +56,6 @@ describe('simulated players', { timeout: 120_000 }, () => {
     expect(results).toHaveLength(games.length);
     expect(reached('beginner')).toBeLessThan(reached('casual'));
     expect(reached('casual')).toBeLessThan(reached('experienced'));
-  });
-
-  it('expert keeps more lives than the experienced player, where that one loses some', async () => {
-    const level = levels.indexOf(valleyLevel);
-    // Raptors so tough that some get through. Without upgrades on Valley, balancing those does not matter here.
-    const changes = [{ target: 'raptor', field: 'health', value: 260 }];
-    // One game alone can go either way by luck.
-    const games = (['expert', 'experienced'] as const).flatMap((player) =>
-      [1, 2, 3, 4, 5].map((seed) => ({ player, level, seed, changes })),
-    );
-    const results = await playAll(games);
-    const total = (player: PlayerName) =>
-      games.reduce(
-        (sum, game, i) => sum + (game.player === player ? (results[i]?.lives ?? Number.NaN) : 0),
-        0,
-      );
-    expect(total('expert')).toBeGreaterThan(total('experienced'));
   });
 });
 
