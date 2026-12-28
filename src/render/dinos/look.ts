@@ -70,6 +70,9 @@ export interface DinoLook {
   readonly charge?: Walk;
   /** How it stands when it honks, aims to spit, or was dug out of its tunnel, if it is a kind that does. */
   readonly honk?: Walk;
+  /** How it stands when it draws breath to roar at towers, and when it roars, if it is a kind that does. */
+  readonly breath?: Walk;
+  readonly roar?: Walk;
   /** How it stands with its head down at its food, if it is a kind that eats bones. */
   readonly eat?: Walk;
   /** How it stands when it swings its tail at a tower, if it is a kind that does. */

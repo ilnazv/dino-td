@@ -61,8 +61,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   is full. Bones can be eaten a second after the dino fell. A Coelophysis that is stung does not start, and one that is thrown back or defeated
   leaves its meal to the next. They leave no bones themselves. So they are best brought down first, or away from where the others fall. No level
   has them yet, and their numbers are not balanced yet.
-- The Tyrant King, the boss of the Ashlands, so far only walks. Below half his health the crust of cooled lava falls off him, and he glows. That is
-  only for show. No level has him yet, and his numbers are not balanced yet.
+- The Tyrant King, the boss of the Ashlands, roars from 7 seconds after he came, and then every 14 seconds. He stops, turns to the side of the road with
+  more people who throw, and draws breath for 1.5 seconds. Glowing ground shows how far the roar will reach: 3.4 tiles, in half a circle to that
+  side. Then all towers there with people on them do nothing for 5 seconds. Catapults, pots and the Bone ballista have no people who throw, and
+  go on. With nobody in reach he walks on and roars later. So a mix of towers helps, and throwers on both sides of the road. Below half his health the
+  crust of cooled lava falls off him, and he glows, which is only for show. No level has him yet, and his numbers are not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -234,7 +237,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Coelophysis        | Eats bones and grows. No level yet  | 45     | 2.2             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
-| Tyrant King        | Boss, no level and no skills yet    | 7000   | 0.55            | 6     | 0      | 10         |
+| Tyrant King        | Boss, stops people with his roar    | 7000   | 0.55            | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -445,7 +448,7 @@ little on the first two, and 45% on the others.
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. Its claws scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

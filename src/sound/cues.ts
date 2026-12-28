@@ -25,6 +25,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
 const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
+  tyrantKing: 'tyrantBreath',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -66,6 +67,10 @@ export function cueOf(event: GameEvent): EffectName | null {
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'breathTaken':
+      return 'tyrantBreath';
+    case 'terrorRoared':
+      return 'tyrantRoars';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

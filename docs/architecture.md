@@ -126,6 +126,9 @@ tower has one attack with its own numbers.
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
 - A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
   id of the tower as `clubbed`. `src/render/swing.ts` turns the dino so that its tail hits the tower, and `src/render/dazed.ts` draws the stars.
+- A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it
+  is `roaring`, and then stops the towers there that are `byHand` in their `TowerDef`. `src/render/roar.ts` turns the dino and draws the ground and the waves, and
+  `src/render/fright.ts` the marks over the towers, whose people `duck` if their `TowerModel` can. Its look has the poses `breath` and `roar`.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -164,7 +167,7 @@ drawing all follow by themselves.
 - `stopTower(tower, by, seconds)` stops one. Stops do not add up: the one that lasts longer stays. `wakeTowers` counts them down in each step.
   Setting `tower.stopped` to null sets a tower free early.
 - `by` is a `StopCause`. The rules do not care about it, but it decides how the tower looks and what the player reads. For a new cause, such as ice, add it
-  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, as `daze` does for a `blow`.
+  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, where `daze` chooses what shows each cause.
 - Shots that are already in the air still land.
 
 ### Upgrades

@@ -40,6 +40,11 @@ const LUNGE = 0.46;
 const WIND_UP = -0.14;
 const HOP_HEIGHT = 0.11;
 const STEP_FORWARD = 0.09;
+/** How a frightened hunter leans forwards, how much lower he gets, and where his arms go: over his head. */
+const CROUCH = 0.34;
+const LOWER = 0.38;
+const HANDS_UP = -0.12;
+const ARM_IN = 0.42;
 /** The hunter is a little larger than life, to be seen from the game's camera. */
 const HUNTER_SCALE = 1.12;
 
@@ -55,6 +60,7 @@ export class Hunter implements TowerModel {
   private sinceThrow = Number.POSITIVE_INFINITY;
   /** Runs on, for small movements while there is nothing to do. */
   private clock = 0;
+  private ducks = 0;
 
   /** `load` lies in the hand. `pace` is how many times longer than usual a throw takes. */
   constructor(
@@ -91,6 +97,11 @@ export class Hunter implements TowerModel {
     this.pose();
   }
 
+  duck(share: number): void {
+    this.ducks = share;
+    this.pose();
+  }
+
   /** Where the hand is now, as seen from the middle of the tower. */
   hand(): Vector3 {
     this.model.updateMatrixWorld(true);
@@ -98,7 +109,7 @@ export class Hunter implements TowerModel {
   }
 
   private pose(): void {
-    const { body, head, throwing, aiming, spear, clock } = this;
+    const { body, head, throwing, aiming, spear, clock, ducks } = this;
     const time = this.sinceThrow / this.pace;
     // How far the arm is drawn back: 1 is ready, 0 is thrown.
     const drawn =
@@ -106,24 +117,26 @@ export class Hunter implements TowerModel {
     const lunge = smoothstep(time, 0, SWUNG) - smoothstep(time, 0.16, ARMED);
     const windUp =
       time < LEAN_BACK ? 1 - smoothstep(time, 0, SWUNG) : smoothstep(time, LEAN_BACK, READY);
-    const lean = LUNGE * lunge + WIND_UP * windUp;
+    const lean = lerp(LUNGE * lunge + WIND_UP * windUp, CROUCH, ducks);
 
     body.rotation.z = -lean;
     body.position.x = STEP_FORWARD * lunge;
     body.position.y = HOP_HEIGHT * Math.sin(Math.PI * clamp(time / LANDED, 0, 1));
     // Gives way when landing, and breathes.
-    const height = 1 - 0.12 * wobble(time - LANDED) + 0.02 * Math.sin(clock * 3);
+    const height =
+      (1 - 0.12 * wobble(time - LANDED) + 0.02 * Math.sin(clock * 3)) * (1 - LOWER * ducks);
     body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
 
-    throwing.rotation.set(ARM_ASIDE, 0, lerp(THROWN, COCKED, drawn), 'ZXY');
-    aiming.rotation.z = lerp(-1.4, 0.24, drawn);
+    const arm = lerp(lerp(THROWN, COCKED, drawn), HANDS_UP, ducks);
+    throwing.rotation.set(lerp(ARM_ASIDE, -ARM_IN, ducks), 0, arm, 'ZXY');
+    aiming.rotation.set(ARM_IN * ducks, 0, lerp(lerp(-1.4, 0.24, drawn), HANDS_UP, ducks), 'ZXY');
     head.rotation.set(0.05 * Math.sin(clock * 1.3), 0.12 * Math.sin(clock * 0.9), lean * 0.7);
 
     // Keeps the spear level while body and arm lean.
     spear.quaternion.setFromEuler(throwing.rotation).invert();
     spear.quaternion.multiply(body.quaternion.clone().invert());
     const grown = overshoot(smoothstep(time, NEW_SPEAR, ARMED));
-    spear.visible = grown > 0.01;
+    spear.visible = grown > 0.01 && ducks < 0.5;
     spear.scale.setScalar(Math.max(0.01, grown));
   }
 }

@@ -18,6 +18,7 @@ const boneBallista = {
 
 const harpooner = {
   id: 'harpooner',
+  byHand: true,
   name: 'Harpooner',
   description: 'Throws one heavy harpoon at a time, straight through armor.',
   cost: 80,
@@ -38,6 +39,7 @@ const harpooner = {
 
 const huntingParty = {
   id: 'huntingParty',
+  byHand: true,
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 35,
@@ -47,6 +49,7 @@ const huntingParty = {
 
 const huntingPair = {
   id: 'huntingPair',
+  byHand: true,
   name: 'Hunting pair',
   description:
     'Two hunters throw many light spears. That soon breaks plates, but armor stops them.',
@@ -70,6 +73,7 @@ const huntingPair = {
 
 const frogRider = {
   id: 'frogRider',
+  byHand: true,
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
   cost: 70,
@@ -85,6 +89,7 @@ const frogRider = {
 
 const poisonSpears = {
   id: 'poisonSpears',
+  byHand: true,
   name: 'Poison spears',
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
@@ -102,6 +107,7 @@ const poisonSpears = {
 
 export const spearThrower = {
   id: 'spear',
+  byHand: true,
   name: 'Spear thrower',
   description: 'Throws fast and never misses. Good against raptors, weak against armor.',
   cost: 25,

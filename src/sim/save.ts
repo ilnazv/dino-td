@@ -60,6 +60,8 @@ type SavedEnemy = Saved<
     readonly dugOut: number;
     readonly stunned: number;
     readonly roarIn: number;
+    readonly roaring: number;
+    readonly roarsTo: number;
     readonly layIn: number;
     readonly laying: number;
     readonly laid: number;

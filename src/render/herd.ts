@@ -3,6 +3,7 @@ import { sizeOf } from '../sim/bones';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { placeOf } from '../sim/shortcut';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
@@ -23,6 +24,7 @@ import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { RoarShadow, RoarWaves, roarAt, turnToRoar } from './roar';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
@@ -41,6 +43,8 @@ const FOOD_AHEAD = 0.4;
 const GROWS = 0.35;
 /** Tiles that its feet step for each radian that it turns on the spot. */
 const TURN_STEPS = 0.25;
+/** How far a roar shakes a dino up and down, in tiles. */
+const SHAKES = 0.018;
 const DUST = 9;
 /** Money in a bag that looks full. */
 const FULL_BAG = 16;
@@ -96,6 +100,8 @@ interface Dino {
   honk: number;
   /** How much it stands to swing its tail, from 0 to 1. */
   stance: number;
+  /** Whether it was about to roar at towers in the previous frame, or did. */
+  roars: 'no' | 'soon' | 'now';
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
   /** The money in its bag in the previous frame. */
@@ -172,6 +178,7 @@ export class Herd {
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
       this.swing(world, dino, blend);
+      this.roar(world, dino, blend);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -281,6 +288,7 @@ export class Herd {
       charge: 0,
       honk: 0,
       stance: 0,
+      roars: 'no',
       crouch: 0,
       loot: 0,
       pecks: 0,
@@ -340,6 +348,34 @@ export class Herd {
       tower && stance > 0 ? swingTail(model, -model.rotation.y, tower.tile, since, club) : 0;
     // Its feet step as it turns.
     body.walk(distance + TURN_STEPS * turned);
+  }
+
+  /** Lets it turn to the towers, draw breath and roar, and shows on the ground how far that reaches. */
+  private roar(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body, distance } = dino;
+    const { terrifies } = dinoStats(world, enemy);
+    if (!terrifies || (enemy.roaring === 0 && dino.roars === 'no')) return;
+    const { standsSeconds, warnsSeconds } = terrifies;
+    const passed = () => standsSeconds - enemy.roaring * STEP_SECONDS;
+    const way = { from: placeOf(world, enemy), heading: enemy.roarsTo };
+    const before = dino.roars;
+    dino.roars = enemy.roaring === 0 ? 'no' : passed() < warnsSeconds - ROUNDING ? 'soon' : 'now';
+    if (dino.roars === 'soon' && before !== 'soon') {
+      const shareLeft = () =>
+        dino.roars === 'soon' && this.dinos.has(enemy.id) ? 1 - passed() / warnsSeconds : null;
+      this.effects.add(new RoarShadow(way, terrifies, shareLeft));
+    } else if (dino.roars === 'now' && before === 'soon') {
+      this.effects.add(new RoarWaves(way, terrifies));
+    }
+    const since = passed() - (1 - blend) * STEP_SECONDS;
+    const { turned, breath, roar } = roarAt(dino.roars === 'no' ? 0 : since, terrifies);
+    const { model } = body;
+    const turn = turnToRoar(-model.rotation.y, enemy.roarsTo, turned);
+    model.rotation.y -= turn;
+    // His whole body shakes with it.
+    model.position.y += roar * SHAKES * Math.sin(since * 70);
+    body.roar(breath, roar);
+    body.walk(distance + TURN_STEPS * turn);
   }
 
   /** Lets one that digs go below where the ground is soft, and come up again. */

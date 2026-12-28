@@ -93,6 +93,9 @@ export const effects = {
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   tyrantDefeat: tyrant.defeats,
+  /** He draws breath, and then his roar stops the people on towers. */
+  tyrantBreath: tyrant.breath,
+  tyrantRoars: tyrant.roars,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   /** The river comes over its banks. */

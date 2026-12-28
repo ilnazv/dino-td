@@ -232,18 +232,27 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
-/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+/** The boss of the Ashlands. His numbers are only a first guess. */
 export const tyrantKing = {
   id: 'tyrantKing',
   name: 'Tyrant King',
   description:
-    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+    'Turns to the side of the road with more people who throw, and roars. Their towers stop for a while, but catapults and pots go on. Tar slows him half as much, and nothing holds him or throws him back',
   speed: 0.55,
   health: 7000,
   armor: 6,
   reward: 0,
   livesLost: 10,
   boss: { slowedPercent: 50 },
+  terrifies: {
+    firstAfterSeconds: 7,
+    everySeconds: 14,
+    standsSeconds: 2.8,
+    warnsSeconds: 1.5,
+    radius: 3.4,
+    spreadDegrees: 150,
+    stopsSeconds: 5,
+  },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */

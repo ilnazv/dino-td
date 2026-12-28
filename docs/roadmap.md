@@ -204,7 +204,8 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
-- The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
+- The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
+- The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches. He eats nobody yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers

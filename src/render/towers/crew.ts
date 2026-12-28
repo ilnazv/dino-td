@@ -50,6 +50,10 @@ export class Crew implements TowerModel {
       tower.update(sinceShot < looksOn ? null : heading, seconds);
   }
 
+  duck(share: number): void {
+    for (const { tower } of this.members) tower.duck?.(share);
+  }
+
   fire(heading: number, thrower = 0): void {
     const member = this.members[thrower];
     if (!member) return;

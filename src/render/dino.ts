@@ -205,10 +205,20 @@ export class DinoModel {
     this.ahead += cycles - this.cyclesAt(this.distance);
   }
 
+  /** How deep a breath it takes and how wide it roars from now on, in the same way. */
+  roar(breath: number, roar: number): void {
+    const { look } = this;
+    if (look.breath && look.roar)
+      this.setGait(between(between(look.walk, look.breath, breath), look.roar, roar));
+  }
+
   private changeGait(to: Walk | undefined, share: number): void {
-    if (!to) return;
+    if (to) this.setGait(between(this.look.walk, to, share));
+  }
+
+  private setGait(gait: Walk): void {
     const cycles = this.cyclesAt(this.distance);
-    this.gait = between(this.look.walk, to, share);
+    this.gait = gait;
     // Its legs go on from where they are.
     this.ahead += cycles - this.cyclesAt(this.distance);
   }

@@ -47,6 +47,10 @@ type Happening =
   | { type: 'tunnelFell'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
+  /** It stands still and turns to the towers that it is going to roar at. */
+  | { type: 'breathTaken'; enemy: EnemySource }
+  /** It roars, and all towers with people in front of it stop. */
+  | { type: 'terrorRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

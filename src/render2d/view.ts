@@ -6,6 +6,7 @@ import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { dinoStats, towerStats } from '../sim/stats';
 import { isStopped } from '../sim/stopped';
+import { toSteps } from '../sim/time';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
 import type { EnemyView, WorldView } from '../sim/worldView';
@@ -79,7 +80,10 @@ export class FlatView implements Renderer {
       this.drawTower(tower.def, tower.tile);
       this.context.globalAlpha = 1;
     }
-    for (const enemy of world.enemies) this.drawDino(world, enemy, blend);
+    for (const enemy of world.enemies) {
+      this.drawRoar(world, enemy);
+      this.drawDino(world, enemy, blend);
+    }
     for (const { at, swarm } of world.swarms) {
       this.drawCircle(at, swarm.radius, '#ffc81f40');
       this.stroke('#ffc81f', 0.04);
@@ -229,6 +233,23 @@ export class FlatView implements Renderer {
     context.fillStyle = '#4ade80';
     context.fillRect(left, top, 2 * radius * Math.max(0, enemy.health / health), 0.09);
     context.globalAlpha = 1;
+  }
+
+  /** Where a dino is about to roar. */
+  private drawRoar(world: WorldView, enemy: EnemyView): void {
+    const { terrifies } = dinoStats(world, enemy);
+    if (!terrifies || enemy.roaring <= toSteps(terrifies.standsSeconds - terrifies.warnsSeconds))
+      return;
+    const { x, y } = placeOf(world, enemy);
+    const half = (terrifies.spreadDegrees * Math.PI) / 360;
+    const { context } = this;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.arc(x, y, terrifies.radius, enemy.roarsTo - half, enemy.roarsTo + half);
+    context.closePath();
+    context.fillStyle = '#ff5a1a40';
+    context.fill();
+    this.stroke('#ff5a1a', 0.05);
   }
 
   /** A dot on its way. A shot with a splash also shows the ground it will hit. */
