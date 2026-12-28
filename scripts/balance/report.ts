@@ -25,8 +25,6 @@ import { type Trial, workTrial } from './trials';
 /** Works on what the main thread sends. This runs in the workers. */
 export const work = (job: Job | Trial) => ('tweak' in job ? workTrial(job) : workJob(job));
 
-/** The expert tries out so much that fewer games have to do. */
-const EXPERT_SEEDS = 10;
 /** A wave is survived if it costs no more lives than this on average. */
 const FEW_LIVES = 1;
 const CHOICE_SEEDS = 6;
@@ -177,7 +175,7 @@ async function reportTaught(shown: Shown, versions: Versions, workAll: WorkAll):
     .filter(({ choices }) => choices.length > 0);
   const strengthOf = await measure(measured, versions, workAll);
   console.log(
-    'Taught upgrades: how many steps of ever tougher dinos an expert beats with only these upgrades.',
+    'Taught upgrades: how many steps of ever tougher dinos an experienced player beats with only these upgrades.',
   );
   console.log(`An average of ${CHOICE_SEEDS} games each.`);
   for (const { def, level, choices } of measured) {
@@ -209,7 +207,7 @@ async function reportBranches(
   const strengthOf = await measure(measured, versions, workAll);
 
   console.log(
-    'Branches: how many steps of ever tougher dinos an expert beats who may only upgrade one',
+    'Branches: how many steps of ever tougher dinos an experienced player beats who may only upgrade one',
   );
   console.log(
     `tower, along one branch. An average of ${CHOICE_SEEDS} games each. A star marks the tower's best.`,
@@ -240,20 +238,19 @@ async function reportBranches(
 }
 
 async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll): Promise<void> {
-  const seedsOf = (player: PlayerName) => (player === 'expert' ? EXPERT_SEEDS : SEEDS);
-  // The expert's games take longest, so they come first to keep every processor core busy to the end.
+  // The experienced player's games take longest, so they come first to keep every processor core busy to the end.
   const jobs = [...playerNames]
     .reverse()
     .flatMap((player) =>
       shown.flatMap(({ level }) =>
         versions.flatMap((changes) =>
-          Array.from({ length: seedsOf(player) }, (_, seed) => ({ player, level, changes, seed })),
+          Array.from({ length: SEEDS }, (_, seed) => ({ player, level, changes, seed })),
         ),
       ),
     );
   const results = await workAll(jobs);
 
-  console.log(`Players: share of ${SEEDS} games won, or ${EXPERT_SEEDS} for the expert.`);
+  console.log(`Players: share of ${SEEDS} games won.`);
   console.table(
     shown.map(({ def: { id, name }, level }) => {
       const cell = (player: PlayerName) => {

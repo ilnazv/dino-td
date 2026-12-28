@@ -26,11 +26,10 @@ const TRIES = 12;
 /** So many of them get a closer look. */
 const FINALISTS = 3;
 type Counts = Readonly<Partial<Record<PlayerName, number>>>;
-/** Games for each player at first sight, in the closer look, and to check the result. The expert takes long to think. */
+/** Games for each player at first sight, in the closer look, and to check the result. */
 const FIRST_GAMES: Counts = { beginner: 20, casual: 20, experienced: 10 };
 const CLOSER_GAMES: Counts = { beginner: 60, casual: 60, experienced: 40 };
-const EXPERT_GAMES: Counts = { expert: 10 };
-const FINAL_GAMES: Counts = { expert: 20, experienced: 100, casual: 100, beginner: 100 };
+const FINAL_GAMES: Counts = { experienced: 100, casual: 100, beginner: 100 };
 /** Percentage points from either end of a range that it should keep away, as other games may go worse. */
 const CLOSE = 5;
 /** The checks use the seeds of `balance.test.ts`, which the suggested numbers have to pass. */
@@ -263,7 +262,7 @@ async function search(level: Level, minutes: number, workers: Workers): Promise<
   const refresh = async () => {
     seed += 1000;
     best = new Candidate(best.tweak, level);
-    await examine(level, [best], seed, { ...EXPERT_GAMES, ...CLOSER_GAMES }, workers, true);
+    await examine(level, [best], seed, CLOSER_GAMES, workers, true);
   };
   /** Moves on to the best of the tweaks, if it is better than the best so far by more than this. */
   const advance = async (tweaks: readonly Tweak[], by: number): Promise<boolean> => {
@@ -276,15 +275,10 @@ async function search(level: Level, minutes: number, workers: Workers): Promise<
       .slice(0, FINALISTS);
     await examine(level, finalists, seed, CLOSER_GAMES, workers, true);
     const limit = best.loss() - by;
-    // More games only add to the loss, so the expert need not play with the others.
-    for (const one of finalists.sort((a, b) => a.loss() - b.loss())) {
-      if (one.loss() >= limit) break;
-      await examine(level, [one], seed, EXPERT_GAMES, workers);
-      if (one.loss() >= limit) continue;
-      best = one;
-      return true;
-    }
-    return false;
+    const [closest] = finalists.sort((a, b) => a.loss() - b.loss());
+    if (!closest || closest.loss() >= limit) return false;
+    best = closest;
+    return true;
   };
 
   await refresh();
