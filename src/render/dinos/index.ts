@@ -1,16 +1,22 @@
 import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
+import { coelophysisLooks } from './coelophysis';
 import { compyLooks } from './compy';
+import { cryolophosaurusLooks } from './cryolophosaurus';
 import { dilophosaurusLooks } from './dilophosaurus';
 import { halszkaraptorLooks } from './halszkaraptor';
 import { type DinoLook, type DinoLooks, placeholderDino } from './look';
 import { oldSailjawLooks } from './oldSailjaw';
 import { oryctodromeusLooks } from './oryctodromeus';
 import { pachycephalosaurusLooks } from './pachycephalosaurus';
+import { pachyrhinosaurusLooks } from './pachyrhinosaurus';
 import { parasaurolophusLooks } from './parasaurolophus';
 import { raptorLooks } from './raptor';
+import { sinosauropteryxLooks } from './sinosauropteryx';
 import { stegosaurusLooks } from './stegosaurus';
 import { triceratopsLooks } from './triceratops';
+import { troodonLooks } from './troodon';
+import { winterclawLooks } from './winterclaw';
 
 export { placeholderDino };
 
@@ -25,8 +31,14 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['halszkaraptor', halszkaraptorLooks],
   ['dilophosaurus', dilophosaurusLooks],
   ['oryctodromeus', oryctodromeusLooks],
+  ['troodon', troodonLooks],
+  ['coelophysis', coelophysisLooks],
+  ['cryolophosaurus', cryolophosaurusLooks],
+  ['sinosauropteryx', sinosauropteryxLooks],
+  ['pachyrhinosaurus', pachyrhinosaurusLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
+  ['winterclaw', winterclawLooks],
 ]);
 
 /** Every look of a kind of dino. */

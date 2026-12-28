@@ -212,6 +212,12 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   Developers can see it with `/?level=first-snow`
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
+- The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
+- The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
+- The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
 
 ## Next: three new dinos
 

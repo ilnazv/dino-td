@@ -13,14 +13,21 @@ const defeats: Readonly<Record<string, EffectName>> = {
   halszkaraptor: 'halszkaraptorDefeat',
   dilophosaurus: 'dilophosaurusDefeat',
   oryctodromeus: 'oryctodromeusDefeat',
+  troodon: 'troodonDefeat',
+  coelophysis: 'coelophysisDefeat',
+  cryolophosaurus: 'cryolophosaurusDefeat',
+  sinosauropteryx: 'sinosauropteryxDefeat',
+  pachyrhinosaurus: 'pachyrhinosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
+  winterclaw: 'winterclawDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
 const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
+  winterclaw: 'winterclawArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -44,6 +51,16 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'honk';
     case 'mudSpat':
       return 'spit';
+    case 'moneyStolen':
+      return 'steal';
+    case 'lootDropped':
+      return 'loot';
+    case 'mealStarted':
+      return 'feed';
+    case 'huddleBroken':
+      return 'scatter';
+    case 'towerFrozen':
+      return 'freeze';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

@@ -1,3 +1,4 @@
+import { type Bones, eatBones } from './bones';
 import { warmthAt } from './cold';
 import {
   ageShots,
@@ -11,13 +12,16 @@ import {
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { freezeTowers } from './freeze';
 import { honkEnemies } from './honk';
+import { huddleEnemies } from './huddle';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
+import { stealMoney } from './stealing';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -72,10 +76,22 @@ export interface Enemy {
   honkIn: number;
   /** Steps that it still stands and honks. */
   honking: number;
-  /** Steps until it may spit again, if it is one that does. */
+  /** Steps until it may spit or breathe ice again, if it is one that does. */
   spitIn: number;
-  /** Steps that it still stands and aims before it spits. */
+  /** Steps that it still stands and aims before it does. */
   aiming: number;
+  /** Money that it carries, if it is one that steals. */
+  loot: number;
+  /** The ids of the towers where it has stolen. */
+  robbed: readonly number[];
+  /** Steps that it still stands and eats bones. */
+  eating: number;
+  /** How many bones it has eaten. */
+  meals: number;
+  /** Whether it presses together with others in the latest step. */
+  huddled: boolean;
+  /** Steps that it still runs alone. */
+  scattered: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -253,6 +269,8 @@ export interface World {
   nextSwarmId: number;
   /** The wave goes on until they have hatched or are smashed. */
   piles: EggPile[];
+  /** What is left of dinos that fell, for those that eat bones. Gone once no dino is left. */
+  bones: Bones[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
   /** Null while they are in the village. */
@@ -300,6 +318,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     swarms: [],
     nextSwarmId: 1,
     piles: [],
+    bones: [],
     obstacles: (level.map.obstacles ?? []).map(({ def, tile }, i) => ({
       id: i + 1,
       def,
@@ -451,11 +470,15 @@ export function stepWorld(world: World): readonly GameEvent[] {
   honkEnemies(world, events);
   spitMud(world, events);
   wakeTowers(world);
+  freezeTowers(world, events);
+  eatBones(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
+  stealMoney(world, events);
+  huddleEnemies(world);
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
@@ -467,7 +490,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') world.swarms = [];
+  if (world.status !== 'wave') [world.swarms, world.bones] = [[], []];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
@@ -633,6 +656,12 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      loot: 0,
+      robbed: [],
+      eating: 0,
+      meals: 0,
+      huddled: false,
+      scattered: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -662,7 +691,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0;
+    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

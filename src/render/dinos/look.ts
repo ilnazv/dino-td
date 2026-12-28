@@ -49,6 +49,8 @@ export interface Build {
   readonly legs: readonly Leg[];
   /** On its body, those that fall off first come first. Each one stands for a hit that it blocks. */
   readonly plates?: readonly Joint[];
+  /** On its body, for a kind that steals. It hangs from its pivot and gets bigger with what is in it. */
+  readonly bag?: Joint;
 }
 
 /** A kind of thing in the village. */
@@ -64,12 +66,16 @@ export interface DinoLook {
   readonly walk: Walk;
   /** How it runs when it charges, if it is a kind that does. */
   readonly charge?: Walk;
-  /** How it stands when it honks, or when it aims to spit, if it is a kind that does. */
+  /** How it stands when it honks, or when it aims to spit or breathe ice, if it is a kind that does. */
   readonly honk?: Walk;
+  /** How it stands with its head down at its food, if it is a kind that eats bones. */
+  readonly eat?: Walk;
   /** How it swims, on the water or under it, if it is a kind that does. */
   readonly swim?: Walk;
   /** How it crouches when it lays eggs, if it is a kind that does. */
   readonly lay?: Walk;
+  /** Colours of the splinters that fly off its shield, if it is a kind that has one. */
+  readonly shield?: readonly number[];
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */
   readonly defeats: readonly [Defeat, ...Defeat[]];
   /** Half its thickness when it lies on its side, in tiles before scaling. */

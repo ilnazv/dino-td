@@ -51,7 +51,14 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
+    goodAgainst: [
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'troodon',
+      'oldSailjaw',
+      'coelophysis',
+    ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -160,6 +167,7 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
+      'coelophysis',
     ],
   },
   attack: {
@@ -206,6 +214,9 @@ const hornetNest = {
       'baryonyx',
       'halszkaraptor',
       'dilophosaurus',
+      'troodon',
+      'coelophysis',
+      'pachyrhinosaurus',
     ],
   },
   attack: {
@@ -282,6 +293,7 @@ const boilingLava = {
       'stegosaurus',
       'baryonyx',
       'halszkaraptor',
+      'coelophysis',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
@@ -303,7 +315,10 @@ const bitterBrew = {
   description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
   cost: 50,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: "Witch's brew",
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'pachyrhinosaurus'],
+  },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

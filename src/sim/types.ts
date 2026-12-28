@@ -94,17 +94,52 @@ export interface Honk extends Call {
   readonly everySeconds: number;
 }
 
-/** Covers the nearest tower in mud, again and again. */
-export interface Spit {
+/** Stops to aim at the nearest tower, again and again. */
+export interface Aims {
   /** From one to the next, while it is on the map and nothing holds or stings it. */
   readonly everySeconds: number;
-  /** How long it stands still before the mud flies. */
+  /** How long it stands still before something flies. */
   readonly aimsSeconds: number;
-  /** Tiles to the furthest tower that it spits at. */
+  /** Tiles to the furthest tower that it aims at. */
   readonly reach: number;
+}
+
+/** Breathes ice over the tower, which stops it for a while. */
+export interface Freeze extends Aims {
+  readonly seconds: number;
+}
+
+/** Covers the tower in mud. */
+export interface Spit extends Aims {
   /** What is left of the tower's range, in percent, and for how long. */
   readonly rangePercent: number;
   readonly seconds: number;
+}
+
+/** Takes money from the player at every tower that it comes past, and loses all of it when it is defeated. */
+export interface Stealing {
+  /** What it takes at each tower, if the player has that much. */
+  readonly money: number;
+  /** Tiles from it to the middle of a tower that it comes past. */
+  readonly reach: number;
+}
+
+/** Stops at the bones of dinos that fell and eats them, which makes it bigger and tougher. */
+export interface Scavenging {
+  /** Tiles to bones that it stops for. */
+  readonly reach: number;
+  /** How long it stands still for one meal. */
+  readonly eatsSeconds: number;
+  /** Health that a meal adds, also to what it can have at most. */
+  readonly healthMore: number;
+  /** How much a meal adds to its size, in percent of what it was at first. Only for show. */
+  readonly biggerPercent: number;
+  /** Meals until it is full. */
+  readonly most: number;
+  /** From when a dino falls until its bones can be eaten. */
+  readonly bareAfterSeconds: number;
+  /** From when a dino falls until bones that nobody eats are gone. */
+  readonly lastSeconds: number;
 }
 
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
@@ -149,6 +184,18 @@ export interface Laying {
 
 export type Brood = readonly { readonly enemy: EnemyDef; readonly count: number }[];
 
+/** Pressing together into a ball with others of its kind. */
+export interface Huddle {
+  /** Tiles around it in which the others have to be. */
+  readonly radius: number;
+  /** How many it takes, with itself. */
+  readonly least: number;
+  /** How much less harm each takes from all but stones. */
+  readonly lessHarmPercent: number;
+  /** Seconds that one runs alone after a stone has hit it. */
+  readonly scatteredSeconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -167,12 +214,18 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly steals?: Stealing;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  readonly scavenges?: Scavenging;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
+  readonly huddles?: Huddle;
+  readonly freezes?: Freeze;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

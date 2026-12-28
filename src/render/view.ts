@@ -31,6 +31,7 @@ import { Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { IceBlock, IceBreath } from './ice';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
@@ -98,6 +99,8 @@ export class GameView implements Renderer {
   private readonly dazed = new Map<number, Dazed>();
   /** The warm places when the grid was made, as text. */
   private gridWarmth = '';
+  /** The ice around towers that are frozen, by the id of the tower. */
+  private readonly ice = new Map<number, IceBlock>();
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
   /** Seconds since the last rings around a tower in the water. */
@@ -155,7 +158,7 @@ export class GameView implements Renderer {
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
-    this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
+    this.scene.add(this.herd.model, this.herd.fumes.model, this.herd.bones.model, this.piles.model);
     this.resize();
     this.resizing.observe(this.canvas);
   }
@@ -212,6 +215,7 @@ export class GameView implements Renderer {
       this.scene.remove(model);
       this.uncover(id);
       this.wake(id);
+      this.melt(id);
     }
     this.towers.clear();
     this.coverGround([]);
@@ -257,7 +261,9 @@ export class GameView implements Renderer {
     this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
+    this.strikeShields(world, events);
     this.spitMud(world, events);
+    this.breatheIce(world, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -422,6 +428,7 @@ export class GameView implements Renderer {
       this.soak(world, tower, drawn.model, seconds);
       this.cover(world, tower, seconds);
       this.daze(tower, drawn.model, seconds);
+      this.encase(tower, seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
@@ -430,6 +437,7 @@ export class GameView implements Renderer {
       this.forms.delete(id);
       this.uncover(id);
       this.wake(id);
+      this.melt(id);
       changed = true;
     }
     if (changed) this.coverGround(world.towers.map(({ tile }) => tile));
@@ -500,6 +508,48 @@ export class GameView implements Renderer {
     this.dazed.delete(id);
     const tower = this.towers.get(id);
     if (tower) tower.model.rotation.z = 0;
+  }
+
+  /** Shows what is thrown straight breaking on the shields of dinos that guard others. */
+  private strikeShields(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'dinoHit') continue;
+      if (towerStats(world, { def: event.tower.def, tile: null }).attack.kind !== 'direct')
+        continue;
+      this.herd.strikeShield(event.enemy.id);
+    }
+  }
+
+  /** Shows the ice around a tower that is frozen, which breaks when it is free again. */
+  private encase({ id, stopped, tile }: TowerView, seconds: number): void {
+    let ice = this.ice.get(id);
+    if (stopped?.by !== 'ice') {
+      if (ice) this.effects.add(ice.breaks());
+      this.melt(id);
+      return;
+    }
+    if (!ice) {
+      ice = new IceBlock(tile);
+      this.ice.set(id, ice);
+      this.scene.add(ice.model);
+    }
+    ice.update(seconds, stopped.stepsLeft * STEP_SECONDS);
+  }
+
+  private melt(id: number): void {
+    const ice = this.ice.get(id);
+    if (ice) this.scene.remove(ice.model);
+    this.ice.delete(id);
+  }
+
+  /** Lets icy breath stream from the mouths of dinos to the towers they freeze. */
+  private breatheIce(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'towerFrozen') continue;
+      const from = this.herd.mouthOf(event.enemy.id);
+      const tower = world.towers.find(({ id }) => id === event.tower.id);
+      if (from && tower) this.effects.add(new IceBreath(from, tower.tile));
+    }
   }
 
   /** Lets new mud fly from the mouths of dinos to towers. */

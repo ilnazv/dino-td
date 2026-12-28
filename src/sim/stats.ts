@@ -1,7 +1,7 @@
 import { chilled, coldAt } from './cold';
 import { ledgeAt } from './ledges';
 import type { EnemyDef, TowerDef, Vec2 } from './types';
-import type { TowerView, WorldView } from './worldView';
+import type { EnemyView, TowerView, WorldView } from './worldView';
 
 /**
  * The numbers of towers and dinos in one game. The rules, the renderer and the interface read them only
@@ -19,9 +19,14 @@ export type DinoStats = Pick<
   | 'charge'
   | 'honk'
   | 'spit'
+  | 'steals'
   | 'plates'
   | 'dives'
   | 'swims'
+  | 'scavenges'
+  | 'guards'
+  | 'huddles'
+  | 'freezes'
   | 'boss'
   | 'lays'
   | 'floods'
@@ -55,7 +60,11 @@ export function towerStats(
   return { cost, range, attack: cold ? chilled(def.attack, cold) : def.attack };
 }
 
-/** For a dino that is on the map, or one still to come. `health` is what it starts with. */
-export function dinoStats(_world: WorldView, { def }: { readonly def: EnemyDef }): DinoStats {
-  return def;
+/** For a dino that is on the map, or one still to come. `health` is what it starts with, and what meals of bones added. */
+export function dinoStats(
+  _world: WorldView,
+  { def, meals = 0 }: { readonly def: EnemyDef; readonly meals?: EnemyView['meals'] },
+): DinoStats {
+  if (!def.scavenges || meals === 0) return def;
+  return { ...def, health: def.health + meals * def.scavenges.healthMore };
 }

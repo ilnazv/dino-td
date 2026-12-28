@@ -175,6 +175,24 @@ export const swagger = twoLegs(
   }),
 );
 
+/** Creeps along low and fast on the tips of its toes, and keeps looking back over its shoulder. */
+export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
+  const back = max(0, late(m / 6)) ** 2;
+  return {
+    y: -0.06 - 0.024 * wave(2 * m),
+    pitch: -0.1,
+    roll: 0.09 * wave(m),
+    yaw: 0.1 * late(m),
+    neck: -0.12 + 0.3 * back + 0.05 * wave(2 * m),
+    neckYaw: 0.75 * back,
+    head: 0.24 - 0.2 * back,
+    headYaw: 0.7 * back,
+    jaw: 0.08 + 0.3 * burst(m / 6 - 0.25, 10),
+    arms: [-0.6 + 0.2 * late(2 * m), -0.6 - 0.2 * late(2 * m)],
+    tail: (i) => [0.2 * late(m - i * 0.16), 0.16 + 0.04 * wave(2 * m)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,
@@ -192,6 +210,25 @@ export const heavyPlod: Walk = {
     headRoll: -0.06 * wave(c - 0.3),
     jaw: 0.22 * burst(c / 2, 4),
     tail: (i) => [0.24 * late(c - i * 0.13), 0.03 * wave(2 * c)],
+  }),
+};
+
+/** Heavy steps under a shield that it holds up and hardly moves, turning it now and then to look around. */
+export const shieldWall: Walk = {
+  reach: 0.13,
+  planted: 0.62,
+  lift: 0.1,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.022 * wave(2 * c - 0.3),
+    roll: 0.05 * wave(c - 0.3),
+    yaw: 0.04 * late(c),
+    pitch: 0.03 + 0.02 * wave(2 * c),
+    neck: 0.06 - 0.02 * wave(2 * c - 0.1),
+    neckYaw: 0.22 * glance(c / 6),
+    headRoll: 0.03 * wave(c - 0.3),
+    jaw: 0.3 * burst(c / 6 - 0.2, 10),
+    tail: (i) => [0.16 * late(c - i * 0.13), 0.05],
   }),
 };
 
@@ -295,6 +332,24 @@ export const stately = twoLegs({ reach: 0.25, planted: 0.52, lift: 0.13 }, (m) =
   tail: (i) => [0.17 * late(m - i * 0.13), 0.04 * wave(2 * m - i * 0.1)],
 }));
 
+/** Slow heavy steps, upright, with its scythes held ready. Every few steps one arm sweeps, as if it mowed grass. */
+export const reaping = twoLegs({ reach: 0.22, planted: 0.6, lift: 0.15 }, (m) => {
+  const [left, right] = [burst(m / 4, 6), burst(m / 4 - 0.5, 6)];
+  return {
+    y: -0.02 - 0.028 * wave(2 * m),
+    pitch: 0.05 + 0.02 * late(2 * m),
+    roll: 0.08 * wave(m),
+    yaw: 0.05 * late(m) + 0.12 * (right - left),
+    neck: -0.03 + 0.08 * wave(2 * m + 0.1),
+    neckYaw: 0.16 * glance(m / 6),
+    head: 0.04 - 0.07 * wave(2 * m + 0.1),
+    headYaw: 0.14 * glance(m / 6 - 0.03),
+    jaw: 0.4 * burst(m / 4 - 0.25, 10),
+    arms: [-0.12 + 0.12 * wave(m) - 0.75 * left, -0.12 - 0.12 * wave(m) - 0.75 * right],
+    tail: (i) => [0.14 * late(m - i * 0.13), 0.03 * wave(2 * m - i * 0.1)],
+  };
+});
+
 /** Prances like a horse in a parade: high knees, a high head and a proud bounce. */
 export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) => ({
   y: 0.01 - 0.035 * wave(2 * m),
@@ -339,6 +394,42 @@ export const aiming = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
   jaw: 0.12,
   arms: [-0.7, -0.7],
   tail: () => [0, -0.16],
+}));
+
+/** Sneaks along bent low, with its nose near the ground, and swings its head from side to side to sniff for food. */
+export const prowl = twoLegs({ reach: 0.23, planted: 0.5, lift: 0.17 }, (m) => ({
+  y: -0.05 - 0.02 * wave(2 * m),
+  pitch: -0.2 + 0.03 * late(2 * m),
+  roll: 0.06 * wave(m),
+  neck: -0.42 + 0.08 * late(m / 3),
+  neckYaw: 0.3 * late(m / 4),
+  head: 0.36 - 0.06 * wave(2 * m),
+  headYaw: 0.25 * late(m / 4 - 0.06),
+  jaw: 0.05 + 0.3 * burst(m / 4 - 0.25, 12),
+  arms: [-0.3 + 0.12 * wave(m), -0.3 - 0.12 * wave(m)],
+  tail: (i) => [0.16 * late(m - i * 0.12), 0.16 + 0.03 * wave(2 * m - i * 0.1)],
+}));
+
+/** Stands with its mouth in its food and its tail up. */
+export const pecking = twoLegs({ reach: 0.08, planted: 0.9, lift: 0 }, () => ({
+  y: -0.09,
+  pitch: -0.42,
+  neck: -0.72,
+  head: 0.1,
+  jaw: 0.4,
+  arms: [-0.8, -0.8],
+  tail: () => [0, 0.14],
+}));
+
+/** Rears up with its chest out and its beak to the sky, to blow the moment it goes on. */
+export const breathingIn = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
+  y: 0.03,
+  pitch: 0.34,
+  neck: 0.35,
+  head: 0.1,
+  jaw: 0.6,
+  arms: [-1, -1],
+  tail: () => [0, -0.2],
 }));
 
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */

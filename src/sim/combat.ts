@@ -1,6 +1,9 @@
+import { leaveBones } from './bones';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
+import { guardOf } from './guard';
+import { scatter, shareOfHarm } from './huddle';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
@@ -199,8 +202,12 @@ function shoot(
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
-  const target = findTarget(world, tower);
-  if (!target) return;
+  const wanted = findTarget(world, tower);
+  if (!wanted) return;
+  const isAbleTo = (guard: Enemy) => isInReach(world, guard) && !isDoomed(world, guard);
+  // What is thrown in a high arc comes down behind a shield.
+  const guard = attack.kind === 'direct' ? guardOf(world, wanted, isAbleTo) : null;
+  const target = guard ?? wanted;
   // They take turns, evenly spread.
   tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
   const { x, y } = placeOf(world, target);
@@ -345,14 +352,15 @@ export function brewEnemies(world: World): void {
   }
 }
 
-/** The health a hit takes, which is none if the enemy's armor absorbs all the damage. */
+/** The health a hit takes, which is none if the enemy's armor absorbs all the damage. A huddle is no help against what is lobbed. */
 function harmOf(
   world: WorldView,
   enemy: EnemyView,
-  { damage, ignoresArmor }: Pick<Shot, 'damage' | 'ignoresArmor'>,
+  { damage, ignoresArmor, splashRadius }: Pick<Shot, 'damage' | 'ignoresArmor' | 'splashRadius'>,
 ): number {
   const armor = ignoresArmor ? 0 : armorOf(world, enemy);
-  return weakened(enemy, Math.max(0, damage - armor));
+  const share = splashRadius === null ? shareOfHarm(world, enemy) : 1;
+  return share * weakened(enemy, Math.max(0, damage - armor));
 }
 
 /** Takes the health from a living enemy, and poisons it if the shot does that. */
@@ -372,7 +380,11 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   // Two at once throw it no further than one.
   if (!dinoStats(world, enemy).boss) enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
-  else if (harm > 0) startCharge(world, enemy, events);
+  else {
+    if (harm > 0) startCharge(world, enemy, events);
+    // A nest breaks among them, but only a stone drives them apart.
+    if (shot.splashRadius !== null && !shot.swarm) scatter(world, enemy, events);
+  }
 }
 
 /** Only the first hit that harms it makes a dino charge, if it is one that does. */
@@ -412,7 +424,8 @@ function suffer(
   tower: Source,
   events: GameEvent[],
 ): void {
-  const harm = Math.min(enemy.health, weakened(enemy, harmPerSecond) * STEP_SECONDS);
+  const share = shareOfHarm(world, enemy);
+  const harm = Math.min(enemy.health, share * weakened(enemy, harmPerSecond) * STEP_SECONDS);
   enemy.health -= harm;
   enemy.suffered += harm;
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
@@ -524,11 +537,20 @@ function chase(active: ActiveSwarm, present: readonly { place: Vec2 }[], reach: 
   active.at = { x: x + (goal.x - x) * share, y: y + (goal.y - y) * share };
 }
 
-/** Pays for an enemy that has just lost its last health. Poison that spreads goes on to those near it. */
+/** Pays for an enemy that has just lost its last health, and gives back what it stole. Poison that spreads goes on to those near it. */
 function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]): void {
   const { reward } = dinoStats(world, enemy);
   world.money += reward;
   events.push({ type: 'dinoDefeated', enemy: { id: enemy.id, def: enemy.def }, tower, reward });
+  if (enemy.loot > 0) {
+    world.money += enemy.loot;
+    events.push({
+      type: 'lootDropped',
+      enemy: { id: enemy.id, def: enemy.def },
+      money: enemy.loot,
+    });
+  }
+  leaveBones(world, enemy);
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
   const { x, y } = placeOf(world, enemy);

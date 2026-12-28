@@ -3,21 +3,27 @@ import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
+  coelophysisCalls,
   compyCalls,
+  cryolophosaurusCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
   oryctodromeusCalls,
   pachycephalosaurusCalls,
+  pachyrhinosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
+  sinosauropteryxCalls,
   stegosaurusCalls,
   triceratopsCalls,
+  troodonCalls,
 } from './dinoCalls';
-import { charge, honk, plate, spit } from './dinoMoves';
+import { charge, feed, freeze, honk, loot, plate, scatter, spit, steal } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
+import * as winterclaw from './winterclawCalls';
 
 export interface Effect {
   readonly seconds: number;
@@ -83,10 +89,17 @@ export const effects = {
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
+  troodonDefeat: troodonCalls,
+  coelophysisDefeat: coelophysisCalls,
+  cryolophosaurusDefeat: cryolophosaurusCalls,
+  sinosauropteryxDefeat: sinosauropteryxCalls,
+  pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
+  winterclawDefeat: winterclaw.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
+  winterclawArrives: winterclaw.arrives,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
@@ -100,6 +113,13 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino takes money, and loses it again when it is defeated. */
+  steal,
+  loot,
+  /** A dino eats bones. */
+  feed,
+  scatter,
+  freeze,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */
