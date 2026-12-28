@@ -369,11 +369,6 @@ and are balanced together in H16.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P3. Cryolophosaurus
-
-- [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
-- [ ] It breathes ice over the nearest tower. The tower stands still in a block of ice, and works again once that has melted.
-
 ### P4. Winterclaw's look and walk
 
 - [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
