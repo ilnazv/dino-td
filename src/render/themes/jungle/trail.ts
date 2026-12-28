@@ -21,6 +21,7 @@ import { addStrokes, DRY, groundColor } from './paintedGround';
 import { createPainting, fill, layDown, toTexture } from './painting';
 import { plantShape } from './plants';
 import { createRiverStones } from './riverStones';
+import { sightShape } from './sights';
 import { layTrail, type RoadPiece, type TrailLayout } from './trailLayout';
 import { bankOf, waterColor } from './water';
 
@@ -38,6 +39,9 @@ const LANDMARK_AT = new Vector3(-0.15, 0, -0.15);
 /** Over the roof of a hut, from the middle of the village. */
 const SMOKE_AT = new Vector3(-0.8, 1.1, -0.6);
 
+/** A thing in the size it was built in. */
+const WHOLE = { width: 1, height: 1, tint: 1 } as const;
+
 /** The map of a world's levels. */
 export interface Trail {
   readonly model: Group;
@@ -49,7 +53,7 @@ export interface Trail {
   move(seconds: number): void;
 }
 
-/** A road through the rainforest, or along the river if the world has one, with a clearing for each level. */
+/** A road through a world, with a clearing for each level. */
 export function createTrail(region: RegionDef): Trail {
   const layout = layTrail(region);
   const paintings = paint(layout);
@@ -66,11 +70,12 @@ export function createTrail(region: RegionDef): Trail {
   model.add(ground, ...strips, ...createForest(layout));
 
   const { river } = layout;
-  const ripples = river && new Ripples(river);
+  const [red, green, blue] = layout.country.to.water.far;
+  const ripples = river && new Ripples(river, 1, new Color(`rgb(${red}, ${green}, ${blue})`));
   if (ripples)
     model.add(
       ripples.model,
-      createRiverStones(AREA, bankOf({ river }), layout.road, layout.meadow),
+      createRiverStones(AREA, bankOf({ river }), layout.road, layout.country),
     );
 
   const marks = layout.clearings.map((clearing, i) => {
@@ -128,18 +133,19 @@ export function createTrail(region: RegionDef): Trail {
 }
 
 /** The grass, and the road on its own, so that parts of it can be left out. */
-function paint({ road, wildness, river, meadow }: TrailLayout) {
+function paint({ road, wildness, river, country }: TrailLayout) {
   const bank = bankOf({ river });
   const nowhere: DirtRoad = { middle: () => 9, edge: () => 9 };
   const grass = createPainting(AREA, PIXELS_PER_TILE);
   if (grass) {
     fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) =>
       waterColor(
-        groundColor(nowhere, x, y, wildness(x, y), meadow(x, y)),
+        groundColor(nowhere, x, y, wildness(x, y), country),
         bank(x, y),
         nowhere,
         x,
         y,
+        country,
       ),
     );
     const blades = {
@@ -147,7 +153,7 @@ function paint({ road, wildness, river, meadow }: TrailLayout) {
       width: 0.03,
       seed: 170,
       wildAt: (x: number, y: number) => (bank(x, y) < DRY ? null : wildness(x, y)),
-      meadow,
+      country,
     };
     addStrokes(grass, AREA, nowhere, blades);
   }
@@ -155,9 +161,9 @@ function paint({ road, wildness, river, meadow }: TrailLayout) {
   if (dirt) {
     fill(dirt, AREA, SPOTS_PER_TILE.road, (x, y) => {
       if (road.middle(x, y) > HALF_STRIP) return [0, 0, 0, 0];
-      const ground = groundColor(road, x, y, 0.6, meadow(x, y));
+      const ground = groundColor(road, x, y, 0.6, country);
       return [
-        ...waterColor(ground, bank(x, y), road, x, y),
+        ...waterColor(ground, bank(x, y), road, x, y, country),
         255 * smooth(0.12, 0, road.edge(x, y)),
       ];
     });
@@ -198,13 +204,15 @@ function createStrip(road: RoadPiece, material: Material): Mesh {
   return strip;
 }
 
-function createForest({ plants }: TrailLayout): Mesh[] {
+function createForest({ plants, sights }: TrailLayout): Mesh[] {
   const blocks = new Blocks();
+  for (const { x, z, build } of sights) blocks.add(sightShape(build), { ...WHOLE, x, z });
+  const standing = [...plants, ...sights.flatMap((sight) => sight.plants ?? [])];
   // Those nearest the camera first, so that what they hide is skipped quickly.
-  for (const plant of [...plants].sort((a, b) => b.x + b.z - a.x - a.z)) {
-    const { kind, x, z, height, radius, shade, choice } = plant;
+  for (const plant of standing.sort((a, b) => b.x + b.z - a.x - a.z)) {
+    const { kind, x, z, height, radius, shade, choice, y } = plant;
     const tint = new Color(shade, shade, shade);
-    blocks.add(plantShape(kind, choice), { x, z, width: radius, height, tint });
+    blocks.add(plantShape(kind, choice), { x, z, width: radius, height, tint, y });
   }
   return blocks.build();
 }

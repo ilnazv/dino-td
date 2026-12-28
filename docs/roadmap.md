@@ -209,6 +209,12 @@ and other numbers are in [game-design.md](game-design.md).
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
+- The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
+  meadow on the side that players come from
+- New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
+  Dilophosaurus Dustcrest, with the same numbers
 
 ## Next: three new dinos
 
@@ -288,17 +294,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
-
-### H1. A look for the highlands
-
-- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
-- [ ] The jungle and the river look as before.
-
-### H2. The third page, and Where the Grass Dries
-
-- [ ] When every level of the river is won, the road leads on to a third page of the map, and back.
-- [ ] Its first level can be played, with green meadow on the side that players come from.
-- [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
 ### H3. Creek Bed
 

@@ -1,11 +1,11 @@
 import { Group, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { valleyLevel } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import { Effects } from '../../src/render/effects';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { plantJungle } from '../../src/render/themes/jungle/jungleLayout';
-import { allMeadow } from '../../src/render/themes/jungle/land';
+import { theMeadow } from '../../src/render/themes/jungle/land';
 import { createRiverStones, stonyArea } from '../../src/render/themes/jungle/riverStones';
 import { bankOf, waterColor } from '../../src/render/themes/jungle/water';
 import { Wader } from '../../src/render/wade';
@@ -14,7 +14,7 @@ import { tilesFromRiver } from '../../src/sim/river';
 
 const GRASS = [100, 150, 70] as const;
 
-describe.each(riverLevels)('the river of $name', ({ map }) => {
+describe.each(laterLevels)('the river of $name', ({ map }) => {
   const bank = bankOf(map);
   const road = dirtRoad(map);
 
@@ -41,7 +41,7 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
   });
 
   it('has no plants in it but reeds', () => {
-    for (const plants of [plantJungle(map), plantJungle(map, allMeadow)]) {
+    for (const plants of [plantJungle(map), plantJungle(map, theMeadow)]) {
       expect(plants.length).toBeGreaterThan(100);
       const wet = plants.filter(({ x, z }) => tilesFromRiver(map, { x, y: z }) < 0);
       expect(wet.filter(({ kind }) => kind !== 'reeds')).toEqual([]);

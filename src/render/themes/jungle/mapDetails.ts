@@ -6,14 +6,15 @@ import { noise, rand } from '../../noise';
 import { OBSTACLE_SIZE } from '../../sizes';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { playableArea } from './jungleLayout';
+import { type Country, landAt, theJungle } from './land';
 import { DRY, grassLight } from './paintedGround';
-import { lit, looks, type SmallThing } from './smallThings';
+import { colorsOf, lit, looks, type SmallThing } from './smallThings';
 import { bankOf } from './water';
 
 /** How many of each small thing there are to a tile, on average. */
-type Mix = Partial<Record<SmallThing, number>>;
+export type Mix = Partial<Record<SmallThing, number>>;
 
-/** By the map's id. Later levels look wilder. Other maps stay bare. */
+/** By the map's id. Later levels look wilder. Other maps have what their land names. */
 export const mixes: Readonly<Record<string, Mix>> = {
   valley: { tuft: 3, pebble: 1.3, daisy: 0.7, clover: 0.5 },
   horseshoe: { tuft: 6, pebble: 1.2, daisy: 2.6, bloom: 3, clover: 1.5 },
@@ -58,6 +59,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'the-rapids': { tuft: 5, pebble: 7, daisy: 1.2, bloom: 1.2, clover: 0.6 },
   'driftwood-island': { tuft: 5, pebble: 4, daisy: 1.6, bloom: 1.8, clover: 0.6 },
   'high-water': { tuft: 5.5, pebble: 3, daisy: 1.4, bloom: 1.4, clover: 0.8 },
+  // Flowers that will not last.
+  'where-the-grass-dries': { tuft: 6, pebble: 1.4, twig: 0.08, bone: 0.05, daisy: 0.4 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 
@@ -86,8 +89,8 @@ export class MapDetails {
   readonly model = new Group();
   private readonly details: readonly Detail[];
 
-  constructor(map: MapDef) {
-    this.details = placeDetails(map);
+  constructor(map: MapDef, country = theJungle) {
+    this.details = placeDetails(map, country);
     this.cover([]);
   }
 
@@ -111,12 +114,12 @@ const shapes = Object.fromEntries(
 ) as Record<SmallThing, ReturnType<typeof lit>>;
 
 /** Where everything is. The same map always gets the same. */
-export function placeDetails(map: MapDef): Detail[] {
+export function placeDetails(map: MapDef, country = theJungle): Detail[] {
   const road = dirtRoad(map);
   const { left, right, top, bottom } = playableArea(map);
   const details: Detail[] = [];
   for (const [kind, [name, perTile]] of (
-    Object.entries(mixes[map.id] ?? {}) as [SmallThing, number][]
+    Object.entries(mixes[map.id] ?? country.to.details ?? {}) as [SmallThing, number][]
   ).entries()) {
     const seed = 100 + kind;
     const wanted = Math.round(perTile * map.width * map.height);
@@ -134,7 +137,9 @@ export function placeDetails(map: MapDef): Detail[] {
         z,
         size: 0.75 + chance(4) * 0.6,
         turn: chance(5) * Math.PI * 2,
-        tint: new Color(colorAt(name, x, z, chance(6))).multiplyScalar(0.88 + chance(7) * 0.24),
+        tint: new Color(colorAt(name, country, x, z, chance(6))).multiplyScalar(
+          0.88 + chance(7) * 0.24,
+        ),
       });
     }
   }
@@ -164,8 +169,8 @@ function inDrift(name: SmallThing, x: number, z: number, seed: number): boolean 
 }
 
 /** Flowers of one colour grow together, and tufts match the painted grass. The rest is mixed. */
-function colorAt(name: SmallThing, x: number, z: number, chance: number): number {
-  const { colors } = looks[name];
+function colorAt(name: SmallThing, country: Country, x: number, z: number, chance: number): number {
+  const colors = colorsOf(name, landAt(country, x, z));
   let pick = chance;
   if (name === 'bloom') pick = noise(x * 0.8, z * 0.8, 300) * 1.4 - 0.2;
   if (name === 'tuft') pick = (grassLight(x, z) - 0.3) * 2.4;
