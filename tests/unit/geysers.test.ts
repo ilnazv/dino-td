@@ -140,7 +140,7 @@ describe('a geyser', () => {
     expect(thrown).toEqual([true, false]);
   });
 
-  it('does not reach a dino that flies over it', () => {
+  it('does not reach a dino in the air', () => {
     const world = start(still(pteranodon));
     run(world, 1);
     place(world, [5]);
