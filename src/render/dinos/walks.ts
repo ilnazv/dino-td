@@ -18,6 +18,8 @@ export interface Pose {
   readonly jaw?: number;
   /** How far each arm swings back. */
   readonly arms?: readonly [number, number];
+  /** How far the wings are raised at the shoulder, and from there at the wrist. */
+  readonly wings?: readonly [number, number];
   /** For each part of the tail, how far it bends sideways and up. */
   readonly tail?: (part: number) => readonly [number, number];
 }
@@ -319,6 +321,54 @@ export const sniffingTrot = twoLegs({ reach: 0.19, planted: 0.44, lift: 0.11 }, 
   headYaw: 0.15 * glance(m / 6 - 0.03),
   arms: [0.35 + 0.2 * wave(m), 0.35 - 0.2 * wave(m)],
   tail: (i) => [0.12 * late(m - i * 0.12), 0.14],
+}));
+
+/**
+ * Beats its wings a few times and then glides for a moment. It has no legs that walk, so `reach` and `planted` only say how
+ * far it gets with each beat.
+ */
+export const flap: Walk = {
+  reach: 0.26,
+  planted: 0.5,
+  lift: 0,
+  lands: [],
+  pose: (m) => {
+    const beats = 0.6 + 0.4 * tanh(4 * (wave(m / 5) + 0.45));
+    return {
+      y: -0.07 * late(m) * beats,
+      pitch: 0.06 + 0.04 * wave(m) * beats,
+      roll: 0.05 * late(m / 5),
+      neck: -0.08 + 0.05 * late(m / 3),
+      head: -0.06 - 0.04 * wave(m) * beats,
+      headYaw: 0.25 * glance(m / 9),
+      jaw: 0.4 * burst(m / 9, 20),
+      wings: [0.18 + 0.5 * late(m) * beats, -0.14 + 0.42 * late(m - 0.16) * beats],
+      tail: () => [0, 0.1 * wave(m)],
+    };
+  },
+};
+
+/** Digs with both arms, one after the other, behind its stretched out snout. */
+export const digging = twoLegs({ reach: 0.2, planted: 0.5, lift: 0.08 }, (m) => ({
+  pitch: -0.12,
+  roll: 0.1 * wave(m),
+  neck: -0.45,
+  head: 0.25,
+  arms: [1.1 * wave(m), -1.1 * wave(m)],
+  tail: (i) => [0.2 * late(m - i * 0.15), 0.2],
+}));
+
+/** Sits back with its head askew and does not know where it is. */
+export const dazed = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
+  y: -0.07,
+  pitch: 0.34,
+  neck: 0.25,
+  neckYaw: 0.35,
+  head: -0.15,
+  headRoll: 0.55,
+  jaw: 0.35,
+  arms: [-0.9, -0.5],
+  tail: () => [0.12, -0.2],
 }));
 
 /** Stands with its feet together, its head up and its mouth wide open. */

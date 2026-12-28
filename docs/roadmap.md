@@ -207,7 +207,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground of the beta. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Pteranodon of the Red Highlands, which flies where only what is thrown straight hits it. No level brings it yet
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
@@ -326,12 +327,16 @@ The rule of the ledges is done.
 - [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
 - [ ] A cheap tower close to the road draws it away from an expensive one.
 
-### H7. Oryctodromeus, and The Long Ledge
+### H7. The Long Ledge
+
+The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
 
-### H8. Pteranodon, and Bone Valley
+### H8. The Pteranodon's line and load, and Bone Valley
+
+The Pteranodon itself is done. What is left is its way across the bend with an Oryctodromeus, and the level.
 
 - [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
 - [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.
