@@ -51,7 +51,8 @@ export class Flock implements Shot {
     // Its beak reaches into the picture.
     if (self) {
       place(self, [eye.x - cos * 0.62, eye.y - 2.02, eye.z - sin * 0.62], turn);
-      self.walk(seconds * 0.9);
+      // A part of its flight in which it does not look round. That would bring its whole head into the picture.
+      self.walk(1.4 + seconds * 0.45);
     }
     others.forEach((mate, i) => {
       const [ahead, aside, up] = mates[i] ?? mates[0];
