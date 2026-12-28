@@ -376,7 +376,8 @@ To add the theme of a world:
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
    table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
-4. Steps 2 to 4 below. `highlands/` has an example of each file.
+4. Steps 2 to 4 below. `highlands/` has an example of each file. `pass/` shows how to use the cliffs, springs and conifers
+   of another world in other colours, and `frozen` water, which stands still. It is only for looks: the rules know no ice.
 
 To add any other theme:
 

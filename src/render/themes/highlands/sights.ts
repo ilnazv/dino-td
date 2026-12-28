@@ -8,10 +8,19 @@ import type { Sight, Site } from '../jungle/sights';
 
 const { PI, cos, sin, round } = Math;
 
-/** Layers of rock, from the ground up, and the grass on top. */
-const LAYERS = [0xe86a38, 0xff9a5c, 0xc04a26, 0xffb888, 0xf57f46, 0xa83c22, 0xff9460];
-const LEDGE = 0xeba268;
-const GRASS = [0xc99a3e, 0xdcb350] as const;
+/** What cliffs are made of: layers of rock from the ground up, their edges, and what covers them and grows there. */
+export interface Rock {
+  readonly layers: readonly number[];
+  readonly ledge: number;
+  readonly cover: readonly [number, number];
+  readonly plants: readonly PlantKind[];
+}
+const redRock: Rock = {
+  layers: [0xe86a38, 0xff9a5c, 0xc04a26, 0xffb888, 0xf57f46, 0xa83c22, 0xff9460],
+  ledge: 0xeba268,
+  cover: [0xc99a3e, 0xdcb350],
+  plants: ['umbrella', 'dryGrass', 'cycad', 'redRock', 'conifer'],
+};
 const LAYER = 0.36;
 const CORNERS = 11;
 /** How far their foot reaches, for a radius of 1. */
@@ -44,7 +53,14 @@ export function highlandSights(site: Site): void {
 }
 
 /** A flat-topped rock in striped layers. Wide ones carry a smaller one, and all have something growing on top. */
-export function cliff(x: number, z: number, radius: number, height: number, seed: number): Sight {
+export function cliff(
+  x: number,
+  z: number,
+  radius: number,
+  height: number,
+  seed: number,
+  rock = redRock,
+): Sight {
   const layers = Math.max(2, round(height / LAYER));
   const top = layers * LAYER;
   const upper = radius > 1.7 ? 2 : 0;
@@ -54,15 +70,22 @@ export function cliff(x: number, z: number, radius: number, height: number, seed
     radius: radius * BASE,
     height: top + upper * LAYER,
     build: (shape) => {
-      mesa(shape, [0, 0, 0], radius, layers, seed);
-      if (upper) mesa(shape, [-0.28, top, -0.28], radius * 0.58, upper, seed + 40);
+      mesa(shape, [0, 0, 0], radius, layers, seed, rock);
+      if (upper) mesa(shape, [-0.28, top, -0.28], radius * 0.58, upper, seed + 40, rock);
     },
-    plants: onTop(x, z, radius, top, seed),
+    plants: onTop(x, z, radius, top, seed, rock),
   };
 }
 
-function onTop(x: number, z: number, radius: number, top: number, seed: number): Plant[] {
-  const kinds: readonly PlantKind[] = ['umbrella', 'dryGrass', 'cycad', 'redRock', 'conifer'];
+function onTop(
+  x: number,
+  z: number,
+  radius: number,
+  top: number,
+  seed: number,
+  rock: Rock,
+): Plant[] {
+  const kinds = rock.plants;
   const count = 1 + Math.floor(radius);
   return Array.from({ length: count }, (_, i): Plant => {
     const chance = (choice: number) => rand(i, choice, seed);
@@ -84,14 +107,16 @@ function onTop(x: number, z: number, radius: number, top: number, seed: number):
   });
 }
 
-/** Layers of rock that jut out and step back, with grass that hangs over the edge. */
+/** Layers of rock that jut out and step back, with grass or snow that hangs over the edge. */
 function mesa(
   { solid }: Foliage,
   [x, foot, z]: Triple,
   radius: number,
   layers: number,
   seed: number,
+  rock: Rock,
 ): void {
+  const { ledge: edgeColor, cover } = rock;
   const outline = Array.from({ length: CORNERS }, (_, i) => 0.8 + rand(i, 1, seed) * 0.32);
   const ring = (y: number, grow: number): Triple[] =>
     outline.map((out, i) => {
@@ -106,7 +131,7 @@ function mesa(
       if (b && c && d) solid.face([a, b, c, d], colorAt(i));
     }
   };
-  const first = round(rand(3, 3, seed) * LAYERS.length);
+  const first = round(rand(3, 3, seed) * rock.layers.length);
   let below = ring(foot, 1.1);
   for (let k = 0; k < layers; k++) {
     const share = (k + 1) / layers;
@@ -116,18 +141,18 @@ function mesa(
     const ledge = ring(y + 0.02, grow - 0.035);
     band(below, face, (i) => {
       const other = rand(i, k, seed) > 0.82 ? 1 : 0;
-      return LAYERS[(first + k + other) % LAYERS.length] ?? LEDGE;
+      return rock.layers[(first + k + other) % rock.layers.length] ?? edgeColor;
     });
-    band(face, ledge, () => LEDGE);
+    band(face, ledge, () => edgeColor);
     below = ledge;
   }
   const top = foot + layers * LAYER;
   const [edge, inner] = [ring(top + 0.07, 1.02), ring(top + 0.1, 0.55)];
-  band(edge, inner, (i) => GRASS[i % 2] ?? GRASS[0]);
+  band(edge, inner, (i) => cover[i % 2] ?? cover[0]);
   for (const [i, from] of edge.entries()) {
     const to = edge[(i + 1) % CORNERS] ?? from;
     const [a, b] = [inner[i], inner[(i + 1) % CORNERS]];
-    if (a && b) solid.face([a, b, [x, top + 0.12, z]], GRASS[1]);
+    if (a && b) solid.face([a, b, [x, top + 0.12, z]], cover[1]);
     const along = (t: number, down = 0): Triple => [
       mix(from[0], to[0], t),
       from[1] - down,
@@ -135,7 +160,7 @@ function mesa(
     ];
     for (let q = 0; q < FRINGE; q++) {
       const tip = along((q + 0.5) / FRINGE, 0.14 + rand(i, q, seed) * 0.2);
-      solid.face([along(q / FRINGE), tip, along((q + 1) / FRINGE)], GRASS[q % 2] ?? GRASS[0]);
+      solid.face([along(q / FRINGE), tip, along((q + 1) / FRINGE)], cover[q % 2] ?? cover[0]);
     }
   }
 }

@@ -14,7 +14,13 @@ const bark = [0x8f6148, 0xa3735a] as const;
 /** What grows and lies in the Red Highlands. */
 export const highlandPlants = {
   umbrella: { low: 2.7, high: 3.8, slim: 2.1, dark: 0.55, grow: umbrella },
-  conifer: { low: 1.9, high: 3.2, slim: 2.3, dark: 0.5, grow: conifer },
+  conifer: {
+    low: 1.9,
+    high: 3.2,
+    slim: 2.3,
+    dark: 0.5,
+    grow: (tree, seed) => conifer(tree, seed, needles, 0x80543a),
+  },
   dryGrass: { low: 0.4, high: 0.75, slim: 1.15, dark: 0.7, grow: dryGrass },
   redRock: { low: 0.3, high: 0.85, slim: 1, dark: 0.6, grow: redRock },
 } as const satisfies Record<string, WorldPlant>;
@@ -62,8 +68,8 @@ function roots(tree: Foliage, seed: number): void {
 }
 
 /** Branches in seven storeys that get shorter towards the top. */
-function conifer(tree: Foliage, seed: number): void {
-  tree.solid.log([0, 0, 0], [0, 2.2, 0], 0.12, 0x80543a, { r2: 0.04, sides: 7 });
+export function conifer(tree: Foliage, seed: number, needles: Tones, bark: number): void {
+  tree.solid.log([0, 0, 0], [0, 2.2, 0], 0.12, bark, { r2: 0.04, sides: 7 });
   const storeys = 7;
   for (let storey = 0; storey < storeys; storey++) {
     const t = storey / (storeys - 1);

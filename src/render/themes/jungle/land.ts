@@ -29,6 +29,8 @@ export interface WaterColors {
   readonly beach: Rgb;
   /** Where it is no longer painted. */
   readonly far: Rgb;
+  /** Whether it is ice, which does not flow. */
+  readonly frozen?: boolean;
 }
 
 /** Everything that makes a kind of land look the way it does. `wild` colours are for the floor around the map. */
