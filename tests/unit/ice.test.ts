@@ -56,6 +56,8 @@ function start(enemy: EnemyDef, count = 1, frozen: IceDef | null = ice, more = c
     ...iceTrial,
     approach: 0,
     startingMoney: 100_000,
+    // So that the game goes on until all of them are through.
+    startingLives: 1000,
     towers: forms,
     waves,
     waveRewards: [],
@@ -218,4 +220,5 @@ it('holds no herd forever, however many Quake trebuchets and Tar idols stand nex
   expect(world.towers).toHaveLength(13);
   for (let i = 0; i < toSteps(240) && !isOver(world); i++) stepWorld(world);
   expect(world.enemies).toHaveLength(0);
+  expect(world.lives).toBe(1000 - 12 * triceratops.livesLost);
 });
