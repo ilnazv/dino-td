@@ -1,6 +1,7 @@
 import { isFlooded } from '../sim/flood';
 import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
+import type { StopCause } from '../sim/stopped';
 import type { EnemyDef, LevelDef, TowerDef, Vec2 } from '../sim/types';
 import type { TowerView, WorldView } from '../sim/worldView';
 import { createPicture, type Pictures } from './icons';
@@ -143,6 +144,11 @@ export function goodAgainst({ towers, waves }: LevelDef, def: TowerDef): readonl
   return ids.flatMap((id) => dinos.find((dino) => dino.id === id) ?? []);
 }
 
+/** What the player is told about a tower that is stopped. */
+const stopNotes: Readonly<Record<StopCause, string>> = {
+  blow: 'A heavy blow has stopped it. It does nothing for a few seconds.',
+};
+
 /** Describes a tower in an element of the page: its name, what it is good at, and its numbers in this game. */
 export class TowerCard {
   /** What is on the page, to change it only when it would look different. */
@@ -163,6 +169,7 @@ export class TowerCard {
       readonly spent?: number;
       readonly tile: Vec2;
       readonly mud?: TowerView['mud'];
+      readonly stopped?: TowerView['stopped'];
     },
     before?: TowerDef | null,
   ): void {
@@ -177,13 +184,15 @@ export class TowerCard {
           effect: 'same',
         }));
     const dinos = goodAgainst(world.level, tower.def);
-    const { tile, mud } = tower;
+    const { tile, mud, stopped } = tower;
     const wet = isFlooded(world, { tile });
     const trouble = wet
       ? 'It stands in the water and does nothing until the river falls.'
-      : mud
-        ? 'It is covered in mud and sees less far until that dries.'
-        : null;
+      : stopped
+        ? stopNotes[stopped.by]
+        : mud
+          ? 'It is covered in mud and sees less far until that dries.'
+          : null;
     const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), trouble]);
     if (content === this.shown) return;
     this.shown = content;
