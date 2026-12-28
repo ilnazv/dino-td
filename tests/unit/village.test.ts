@@ -73,6 +73,7 @@ function start(map = valley) {
       thrownBack: 0,
       brew: null,
       burning: 0,
+      warmed: 0,
       tar: null,
       held: 0,
       holdable: 0,

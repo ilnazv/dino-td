@@ -7,6 +7,7 @@ import { dinoStats, towerStats } from './stats';
 import { isStopped, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import { heal } from './warmth';
 import type { ActiveSwarm, EggPile, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
@@ -451,7 +452,12 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
       enemy.burning = harm;
       source = tower;
     }
-    if (source) suffer(world, enemy, enemy.burning, source, events);
+    if (!source) continue;
+    const { warms } = dinoStats(world, enemy);
+    if (warms) {
+      enemy.burning = 0;
+      heal(world, enemy, warms.healthPerSecond);
+    } else suffer(world, enemy, enemy.burning, source, events);
   }
   if (burning.length === 0) return;
   for (const { pile, place } of piles) {

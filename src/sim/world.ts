@@ -34,6 +34,7 @@ import type {
   Vec2,
 } from './types';
 import { lockOf } from './unlocks';
+import { warmEnemies } from './warmth';
 import type { ObstacleView, TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -58,6 +59,8 @@ export interface Enemy {
   brew: Brew | null;
   /** Health it lost to lava in the latest step, per second. */
   burning: number;
+  /** Health it got from warmth in the latest step, per second. */
+  warmed: number;
   /** Tar that sticks to it after it has left. */
   tar: StickingTar | null;
   /** Steps that it is still held in place. */
@@ -453,6 +456,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   spawnDueEnemies(world);
   world.waveStep++;
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
+  warmEnemies(world);
   honkEnemies(world, events);
   spitMud(world, events);
   wakeTowers(world);
@@ -630,6 +634,7 @@ function spawnDueEnemies(world: World): void {
       poison: null,
       brew: null,
       burning: 0,
+      warmed: 0,
       tar: null,
       held: 0,
       holdable: 0,

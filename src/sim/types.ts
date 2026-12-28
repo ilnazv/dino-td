@@ -96,6 +96,13 @@ export interface Club {
   readonly stopsSeconds: number;
 }
 
+/** Gives off warmth, which heals others. Lava does not burn it, but heals it as fast. */
+export interface Warming {
+  /** Tiles around it. */
+  readonly radius: number;
+  readonly healthPerSecond: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -163,6 +170,7 @@ export interface EnemyDef {
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  readonly warms?: Warming;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

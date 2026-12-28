@@ -4,6 +4,7 @@ import {
   broodMother,
   compy,
   dilophosaurus,
+  dimetrodon,
   halszkaraptor,
   oldSailjaw,
   pachycephalosaurus,
@@ -39,6 +40,8 @@ export const crowds = {
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
   /** Of the highlands. */
   ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
+  /** With others around them, whom they heal. */
+  dimetrodon: [crowd(dimetrodon, 16, 1.8), crowd(raptor, 60, 0.48)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   /** Those that soak up the hits meant for the compys. */

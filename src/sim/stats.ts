@@ -21,6 +21,7 @@ export type DinoStats = Pick<
   | 'plates'
   | 'dives'
   | 'swims'
+  | 'warms'
   | 'boss'
   | 'lays'
   | 'floods'

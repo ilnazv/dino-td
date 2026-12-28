@@ -113,6 +113,8 @@ tower has one attack with its own numbers.
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
 - A dino can be a `boss`. Then `moveEnemies` slows it less, `hold` and `hit` do not hold it or throw it back, and
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
+- A dino that `warms` heals others: `sim/warmth.ts` runs once a step, before the honks. `Enemy.warmed` is what a dino got in this step, so that several sources never add up:
+  every source calls `heal`, also the lava. `Herd` draws a `WarmGround` under those that warm, and `Fumes` lets crosses rise from those it heals.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
   with the distance where they come `from`, and their mother makes a `call`, like a honk, which gives `hurry` to those near her. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every

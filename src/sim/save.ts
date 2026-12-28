@@ -61,6 +61,7 @@ type SavedEnemy = Saved<
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
     readonly burning: number;
+    readonly warmed: number;
     readonly held: number;
     readonly holdable: number;
     readonly poison: {

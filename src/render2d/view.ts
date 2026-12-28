@@ -190,11 +190,12 @@ export class FlatView implements Renderer {
     const { def, previousDistance, distance } = enemy;
     const walked = previousDistance + (distance - previousDistance) * blend;
     const { x, y } = placeOf(world, { def, distance: walked });
-    const { health } = dinoStats(world, enemy);
+    const { health, warms } = dinoStats(world, enemy);
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
 
     // Faded where no tower can reach it: before the map and under water.
+    if (warms) this.drawCircle({ x, y }, warms.radius, '#ff9a3a30');
     context.globalAlpha = isOnMap(enemy) && !isDiving(world, enemy) ? 1 : 0.4;
     this.drawCircle({ x, y }, radius, colorOf(def.id));
     // Tar leaves a thick black rim.

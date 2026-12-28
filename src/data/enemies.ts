@@ -131,6 +131,19 @@ export const ankylosaurus = {
   },
 } satisfies EnemyDef;
 
+/** Heals those around it, so it should go first. Lava does it good. */
+export const dimetrodon = {
+  id: 'dimetrodon',
+  name: 'Dimetrodon',
+  description: 'Its warmth heals the dinos near it. Lava does not burn it, but heals it',
+  speed: 1.1,
+  health: 380,
+  armor: 2,
+  reward: 1,
+  livesLost: 2,
+  warms: { radius: 1.8, healthPerSecond: 12 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -197,6 +210,7 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   ankylosaurus,
+  dimetrodon,
   broodMother,
   oldSailjaw,
 ];
