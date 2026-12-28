@@ -207,6 +207,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 
 ## Next: three new dinos
 

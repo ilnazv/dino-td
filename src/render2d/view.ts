@@ -5,6 +5,7 @@ import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { dinoStats, towerStats } from '../sim/stats';
+import { isStopped } from '../sim/stopped';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
 import { canBuild, towerAt } from '../sim/world';
 import type { EnemyView, WorldView } from '../sim/worldView';
@@ -73,7 +74,12 @@ export class FlatView implements Renderer {
     this.drawMap(world);
     this.drawGeysers(world);
     this.drawPointing(world, pointing);
-    for (const { def, tile } of world.towers) this.drawTower(def, tile);
+    for (const tower of world.towers) {
+      // Faded while it does nothing.
+      this.context.globalAlpha = isStopped(world, tower) ? 0.4 : 1;
+      this.drawTower(tower.def, tower.tile);
+      this.context.globalAlpha = 1;
+    }
     for (const enemy of world.enemies) this.drawDino(world, enemy, blend);
     for (const { at, swarm } of world.swarms) {
       this.drawCircle(at, swarm.radius, '#ffc81f40');
