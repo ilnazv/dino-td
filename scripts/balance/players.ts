@@ -1,6 +1,5 @@
 import { formsOf, pathTo } from '../../src/sim/forms';
 import { createRng, type Rng } from '../../src/sim/rng';
-import { loadWorld, saveWorld } from '../../src/sim/save';
 import { towerStats } from '../../src/sim/stats';
 import type { EnemyDef, LevelDef, TowerDef, WaveDef } from '../../src/sim/types';
 import { taughtUpgrades } from '../../src/sim/unlocks';
@@ -17,7 +16,7 @@ import { clearedIn, isAlmostOver, type Result, type Start, type WaveResult } fro
 import { nextUpgrades, type Placed, place, rankObjects, rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
-export const playerNames = ['beginner', 'casual', 'experienced', 'expert'] as const;
+export const playerNames = ['beginner', 'casual', 'experienced'] as const;
 export type PlayerName = (typeof playerNames)[number];
 
 /** What a player remembers during one game. */
@@ -90,13 +89,7 @@ const experienced: Habits = {
   choose: (world, mind) => towerToLearnWith(world) ?? bestAtHand(world, mind),
 };
 
-const habits: Record<PlayerName, Habits> = {
-  beginner,
-  casual,
-  experienced,
-  // Between waves the expert tries things out instead, see `planAhead`.
-  expert: { ...experienced, tileShare: 1, objectShare: 1, choose: bestAtHand },
-};
+const habits: Record<PlayerName, Habits> = { beginner, casual, experienced };
 
 /** Whatever helps most in the coming wave. */
 function bestAtHand(world: World, { rng }: Mind): TowerDef {
@@ -129,8 +122,7 @@ export function playAs(
   let earned = world.money;
   const goesOn = () => start === 'early' && isAlmostOver(world);
   while (!isOver(world)) {
-    if (name === 'expert') planAhead(world, mind);
-    else spend(world, player, mind);
+    spend(world, player, mind);
     const before = { earned, lives: world.lives };
     earned += playWave(world, player, mind, goesOn);
     waves.push({ earned: before.earned, livesLost: before.lives - world.lives });
@@ -225,109 +217,17 @@ function towersWith(world: World, placed: Placed): readonly Placed[] {
 
 /** The tower or upgrade that helps most against a wave for its price, on its best tile. */
 function bestFor(world: World, towers: readonly TowerDef[], wave: WaveDef): TowerDef | undefined {
-  return ranked(world, towers, wave)[0];
-}
-
-/** Those towers and upgrades that help against a wave, by how much they help for their price. */
-function ranked(world: World, towers: readonly TowerDef[], wave: WaveDef): readonly TowerDef[] {
   const now = forecast(world, world.towers, wave);
-  return towers
+  const helpful = towers
     .flatMap((def) => {
       const tile = rankTiles(world, def)[0]?.tile;
       if (!tile) return [];
       const gain = forecast(world, towersWith(world, { def, tile }), wave) - now;
-      return [{ def, worth: gain / towerStats(world, { def }).cost }];
+      return [{ def, worth: gain / towerStats(world, { def, tile }).cost }];
     })
     .filter(({ worth }) => worth > 0)
-    .sort((a, b) => b.worth - a.worth)
-    .map(({ def }) => def);
-}
-
-/** How many waves the expert looks ahead when comparing ideas. */
-const LOOK_AHEAD = 2;
-/** How many upgrades the expert tries out, the most promising ones. */
-const IDEAS_TO_UPGRADE = 3;
-
-/**
- * The expert tries out each idea on a copy of the game, plays the next waves with it, and carries out the
- * one that ended best. The copies have their own chance, so the expert does not know what will happen.
- */
-function planAhead(world: World, mind: Mind): void {
-  const seed = Math.floor(mind.rng() * 2 ** 32);
-  let best: { readonly idea: Idea; readonly score: number } | undefined;
-  const tried = new Set<string>();
-  for (const idea of ideas(world)) {
-    const copy = loadWorld(world.level, saveWorld(world));
-    copy.rng.state = seed;
-    const trying = createMind(world.level, seed);
-    carryOut(copy, trying, idea);
-    // With little money, many ideas come down to the same.
-    const outcome = copy.towers.map(({ def, tile }) => `${def.id} ${tile.x},${tile.y}`).join();
-    if (tried.has(outcome)) continue;
-    tried.add(outcome);
-    for (let i = 0; i < LOOK_AHEAD && !isOver(copy); i++) {
-      if (i > 0) spend(copy, habits.expert, trying);
-      // Lives never come back, and what the player owns only counts among equal lives.
-      const isHopeless = () => best !== undefined && copy.lives < Math.floor(best.score);
-      playWave(copy, habits.expert, trying, isHopeless);
-    }
-    const score = promiseOf(copy);
-    if (!best || score > best.score) best = { idea, score };
-  }
-  mind.next = null;
-  if (best) carryOut(world, mind, best.idea);
-}
-
-/** Something to do between two waves: sell a tower or not, then buy these in turn while there is money. */
-interface Idea {
-  readonly sell: number | null;
-  /** Towers and upgrades. */
-  readonly purchases: readonly TowerDef[];
-}
-
-function ideas(world: World): Idea[] {
-  const { towers } = world.level;
-  // Trying them all would take too long.
-  const upgrades = ranked(world, nextUpgrades(world), waveAtHand(world)).slice(0, IDEAS_TO_UPGRADE);
-  const lists = [
-    [],
-    ...[...towers, ...upgrades].map((one) => [one]),
-    ...towers.flatMap((one) =>
-      [...towers, ...upgrades].filter((other) => other !== one).map((other) => [one, other]),
-    ),
-  ];
-  const useless = leastUseful(world);
-  return [
-    ...lists.map((purchases) => ({ sell: null, purchases })),
-    ...(useless === null ? [] : towers.map((tower) => ({ sell: useless, purchases: [tower] }))),
-  ];
-}
-
-function carryOut(world: World, mind: Mind, { sell, purchases }: Idea): void {
-  if (sell !== null) applyCommand(world, { type: 'sellTower', id: sell });
-  for (let i = 0; purchases.length > 0; i++) {
-    const def = purchases[i % purchases.length];
-    const tile = def && rankTiles(world, def)[0]?.tile;
-    if (!tile || !buy(world, mind, { def, tile })) return;
-  }
-}
-
-/** The id of the tower that would be missed least in the coming wave. */
-function leastUseful(world: World): number | null {
-  const wave = waveAtHand(world);
-  let least: { readonly id: number; readonly left: number } | null = null;
-  for (const { id } of world.towers) {
-    const others = world.towers.filter((tower) => tower.id !== id);
-    const left = forecast(world, others, wave);
-    if (!least || left > least.left) least = { id, left };
-  }
-  return least?.id ?? null;
-}
-
-/** How good a game looks: first of all lives, then what the player owns. */
-function promiseOf(world: World): number {
-  const owned = world.towers.reduce((sum, { spent }) => sum + spent, 0);
-  return world.lives + (world.money + owned) / 10_000;
+    .sort((a, b) => b.worth - a.worth);
+  return helpful[0]?.def;
 }
 
 /** The wave that is running, or else the one that is announced. */

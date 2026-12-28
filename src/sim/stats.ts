@@ -1,4 +1,5 @@
-import type { EnemyDef, TowerDef } from './types';
+import { ledgeAt } from './ledges';
+import type { EnemyDef, TowerDef, Vec2 } from './types';
 import type { TowerView, WorldView } from './worldView';
 
 /**
@@ -21,6 +22,7 @@ export type DinoStats = Pick<
   | 'plates'
   | 'dives'
   | 'swims'
+  | 'digs'
   | 'warms'
   | 'bursts'
   | 'boss'
@@ -28,14 +30,29 @@ export type DinoStats = Pick<
   | 'floods'
 >;
 
-/** For a tower that is built, or one that is only picked. Mud on it shortens its range. */
+/**
+ * For a tower that is built, or one that is only picked. `tile` is where it stands or would stand, or null for a tower
+ * anywhere. On a rock ledge it reaches further, and building it costs more. Mud on it shortens its range.
+ */
 export function towerStats(
-  _world: WorldView,
-  { def, mud }: { readonly def: TowerDef; readonly mud?: TowerView['mud'] },
+  { level }: WorldView,
+  {
+    def,
+    tile,
+    mud,
+  }: { readonly def: TowerDef; readonly tile: Vec2 | null; readonly mud?: TowerView['mud'] },
 ): TowerStats {
-  if (!mud) return def;
-  const { cost, range, attack } = def;
-  return { cost, range: (range * mud.rangePercent) / 100, attack };
+  const ledge = tile && ledgeAt(level.map, tile);
+  if (!ledge && !mud) return def;
+  let { cost, range } = def;
+  if (ledge) {
+    range = (range * (100 + ledge.furtherPercent)) / 100;
+    // An upgrade is not one of the towers that can be built.
+    if (level.towers.some(({ id }) => id === def.id))
+      cost = Math.round((cost * (100 + ledge.dearerPercent)) / 100);
+  }
+  if (mud) range = (range * mud.rangePercent) / 100;
+  return { cost, range, attack: def.attack };
 }
 
 /** For a dino that is on the map, or one still to come. `health` is what it starts with. */

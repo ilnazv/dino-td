@@ -51,6 +51,10 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'spit';
     case 'towerClubbed':
       return 'club';
+    case 'dinoDug':
+      return 'dig';
+    case 'tunnelFell':
+      return 'tunnelFalls';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

@@ -2,10 +2,13 @@ import { enemies } from '../data/enemies';
 import { levels } from '../data/levels';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
+import { worlds } from '../data/worlds';
+import { gatesOf, isBetaPage, openWorlds } from '../gates';
 import { DinoModel } from '../render/dino';
 import { dinoLooks } from '../render/dinos';
 import type { DinoLook } from '../render/dinos/look';
 import { films } from '../render/films/films';
+import { dinosOf } from '../sim/eggs';
 import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
@@ -14,6 +17,7 @@ import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDigLoop } from './digLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -49,7 +53,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, club, lays, plates, dives, swims, floods, warms, bursts } = def;
+  const { charge, honk, spit, club, lays, plates, dives, swims, digs, floods, warms, bursts } = def;
   return {
     name,
     height: healthBar.above,
@@ -76,6 +80,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
         : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
@@ -85,7 +90,15 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
   };
 }
 
-const dinos: readonly Exhibit[] = enemies.map((def) => {
+const isBeta = isBetaPage();
+const isOpen = gatesOf(isBeta);
+const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
+  places.map(({ level }) => level),
+);
+const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
+/** Dinos that no player can meet yet are only in the beta. */
+const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
+const dinos: readonly Exhibit[] = shownDinos.map((def) => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
@@ -111,15 +124,17 @@ const lookList = getElement('look-list', HTMLFieldSetElement);
 const actionList = getElement('actions', HTMLFieldSetElement);
 const film = new FilmLoop(getElement('game', HTMLCanvasElement));
 /** The intros of the worlds. Their ids name them in the page's address, like those of the models. */
-const intros = [
-  { id: 'intro', label: 'The intro', level: levels[0], create: films.get('jungle') },
+const allIntros = [
+  { id: 'intro', of: 'jungle', label: 'The intro', level: levels[0], create: films.get('jungle') },
   {
     id: 'river-intro',
+    of: 'great-river',
     label: "The river's intro",
     level: riverLevels[0],
     create: films.get('great-river'),
   },
 ] as const;
+const intros = allIntros.filter(({ of }) => isOpen(of));
 type Intro = (typeof intros)[number];
 const filmButtons = new Map<string, HTMLButtonElement>();
 

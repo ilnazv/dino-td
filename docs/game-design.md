@@ -61,6 +61,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
   reach before it hits does no harm, and one that is held or stung does not start. No level has it yet, and it is not balanced yet.
+- An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
+  there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
+  comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. No level has any yet, and it is not balanced yet.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
@@ -93,6 +96,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   medallion over it that sends the villagers there or calls them back.
 - A river can flow through a map of the second world. No tower stands in it. Where the road crosses it, dinos lose
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
+- A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
+  upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
+  The range and the price on the rock show before building, with a dashed ring for the usual range. No level has any ledges yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already
@@ -168,25 +174,25 @@ is, whichever upgrades are bought: 30% is too little on Valley and Horseshoe, 40
 Crossing and 50% on Spiral.
 
 All levels are for everyone, and can be won without the two upgrades that they teach. Narrows, Crossing and Spiral need
-some upgrades, as an expert who buys none loses there. Casual players win about every third game on Crossing and
+some upgrades, as an experienced player who buys none loses there. Casual players win about every third game on Crossing and
 Spiral. What makes these two harder is how long their waves go on and how many tough dinos come, and never the number of
 dinos at once or the dinos themselves. The first four waves of every level can be won without upgrades.
 
 This is the share of games that players of different skill should win. Anywhere in a range is as good. They are goals to
 balance towards, and `npm run balance` shows how far simulated players are from them:
 
-| Level         | Beginner | Casual  | Experienced | Expert  |
-| ------------- | -------- | ------- | ----------- | ------- |
-| 1. Valley     | 45–75%   | 70–100% | 95–100%     | 95–100% |
-| 2. Horseshoe  | 25–60%   | 55–85%  | 95–100%     | 95–100% |
-| 3. Switchback | 10–40%   | 40–70%  | 95–100%     | 95–100% |
-| 4. Stampede   | 10–35%   | 38–68%  | 95–100%     | 95–100% |
-| 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     | 95–100% |
-| 6. Narrows    | 5–30%    | 34–60%  | 95–100%     | 95–100% |
-| 7. Loop       | 0–25%    | 32–56%  | 95–100%     | 95–100% |
-| 8. Serpent    | 0–25%    | 30–50%  | 95–100%     | 95–100% |
-| 9. Crossing   | 0–20%    | 25–45%  | 95–100%     | 95–100% |
-| 10. Spiral    | 0–15%    | 20–40%  | 95–100%     | 95–100% |
+| Level         | Beginner | Casual  | Experienced |
+| ------------- | -------- | ------- | ----------- |
+| 1. Valley     | 45–75%   | 70–100% | 95–100%     |
+| 2. Horseshoe  | 25–60%   | 55–85%  | 95–100%     |
+| 3. Switchback | 10–40%   | 40–70%  | 95–100%     |
+| 4. Stampede   | 10–35%   | 38–68%  | 95–100%     |
+| 5. Waterhole  | 5–30%    | 36–64%  | 95–100%     |
+| 6. Narrows    | 5–30%    | 34–60%  | 95–100%     |
+| 7. Loop       | 0–25%    | 32–56%  | 95–100%     |
+| 8. Serpent    | 0–25%    | 30–50%  | 95–100%     |
+| 9. Crossing   | 0–20%    | 25–45%  | 95–100%     |
+| 10. Spiral    | 0–15%    | 20–40%  | 95–100%     |
 
 ### Dinos
 
@@ -216,7 +222,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford   | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
-| Oryctodromeus      | Swarm, not in any level yet         | 26     | 2.2             | 0     | 1      | 1          |
+| Oryctodromeus      | Swarm that digs, in no level yet    | 26     | 2.2             | 0     | 1      | 1          |
 | Ankylosaurus       | Stops towers with its tail club     | 650    | 0.9             | 9     | 2      | 3          |
 | Dimetrodon         | Heals those near it, likes lava     | 380    | 1.1             | 2     | 1      | 2          |
 | Kentrosaurus       | Bursts where it falls               | 260    | 1.15            | 3     | 1      | 2          |
@@ -336,23 +342,23 @@ A huge boulder is in the air for over a second, so everything faster than a tric
 The light spears of the Hunting pair do next to nothing to a triceratops, as its armor takes nearly all of their damage.
 
 Every level should reward both upgrades that it teaches. This is how `npm run balance -- branches taught` sees it, which lets an
-expert play with only these upgrades against ever tougher dinos. The numbers are the steps beaten. A second upgrade comes
+experienced player play with only these upgrades against ever tougher dinos. The numbers are the steps beaten. A second upgrade comes
 with its first one, so it has to beat that one alone:
 
 | Level      | Without upgrades | With the one                           | With the other                          | With both |
 | ---------- | ---------------- | -------------------------------------- | --------------------------------------- | --------- |
-| Horseshoe  | 8.6              | Net of stones: 11.3                    | Tar pool: 9.4                           | 12.1      |
-| Switchback | 9.0              | Hunting pair: 10.2                     | Big boulder: 11.8                       | 14.0      |
-| Stampede   | 5.4              | Harpooner: 6.9                         | Bitter brew: 12.2                       | 12.0      |
-| Waterhole  | 7.8              | Poison spears: 9.1                     | Boiling lava: 8.7                       | 10.7      |
-| Narrows    | 3.3              | Hunting pair: 6.8, party: 7.2          | Hornet nest: 7.8                        | 9.3       |
-| Loop       | 5.6              | Boiling lava: 5.9, Volcano: 6.3        | Net of stones: 5.8, Twin rockslide: 6.3 | 7.7       |
-| Serpent    | 5.8              | Hornet nest: 9.6, Queen's palm: 9.8    | Tar pool: 6.2, Tar idol: 7.0            | 10.3      |
-| Crossing   | 3.0              | Big boulder: 7.4, Quake trebuchet: 7.5 | Harpooner: 3.5, Bone ballista: 3.8      | 11.1      |
-| Spiral     | 4.2              | Bitter brew: 8.5, Witch doctor: 11.3   | Poison spears: 6.1, Frog rider: 6.4     | 10.0      |
+| Horseshoe  | 9.6              | Net of stones: 11.6                    | Tar pool: 12.3                          | 12.5      |
+| Switchback | 8.8              | Hunting pair: 10.1                     | Big boulder: 10.0                       | 13.0      |
+| Stampede   | 5.2              | Harpooner: 7.0                         | Bitter brew: 12.2                       | 12.2      |
+| Waterhole  | 8.4              | Poison spears: 8.8                     | Boiling lava: 9.6                       | 10.1      |
+| Narrows    | 3.0              | Hunting pair: 6.0, party: 7.0          | Hornet nest: 7.4                        | 9.3       |
+| Loop       | 4.9              | Boiling lava: 5.5, Volcano: 4.4        | Net of stones: 5.5, Twin rockslide: 5.8 | 6.7       |
+| Serpent    | 5.0              | Hornet nest: 10.0, Queen's palm: 10.2  | Tar pool: 5.6, Tar idol: 6.8            | 10.8      |
+| Crossing   | 2.0              | Big boulder: 2.0, Quake trebuchet: 4.3 | Harpooner: 2.0, Bone ballista: 1.9      | 2.0       |
+| Spiral     | 2.8              | Bitter brew: 5.2, Witch doctor: 7.6    | Poison spears: 5.3, Frog rider: 5.7     | 10.1      |
 
-Some second upgrades are only a little better than their first one. On Stampede and Spiral both together are no better than
-Bitter brew and Witch doctor alone. From Narrows on, a player who uses everything unlocked before does better than with only the two.
+These are from 2026-12-28, after waves started to come sooner and before the balancing for that. Stampede needs only Bitter brew, and on
+Crossing Bone ballista does not help. The Volcano is better than it looks here, see [plans/faster-balancing.md](plans/faster-balancing.md#the-expert-went).
 
 The catapult aims at where a dino is when it fires, so fast dinos outrun the shot. Tar slows them
 enough to be hit. Spear throwers beat raptors, catapults beat swarms and tanks, and tar makes both
@@ -363,18 +369,18 @@ better.
 The second world opens when every level of the jungle is won. Everything new about it is in [plans/great-river.md](plans/great-river.md). Only the
 four hardest dinos of the jungle came along, in new looks, and no compys or raptors. The Baryonyx joins them from Lily Pools on, the Halszkaraptor from Heron Bend on, and the Dilophosaurus from Driftwood Island on. All branches are unlocked. Old Sailjaw waits at the end of the last level.
 
-| Level                 | Map     | What is special                                                                                              | Beginner | Casual | Experienced and expert |
-| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------ | -------- | ------ | ---------------------- |
-| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                                           | 0–25%    | 30–55% | 95–100%                |
-| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                                   | 0–25%    | 28–50% | 95–100%                |
-| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it                    | 0–20%    | 25–45% | 95–100%                |
-| 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them                     | 0–20%    | 25–45% | 95–100%                |
-| 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords            | 0–20%    | 22–42% | 95–100%                |
-| 6. Heron Bend         | 18 × 11 | Flocks swim along the river and cut off half of the road                                                     | 0–20%    | 22–42% | 95–100%                |
-| 7. High Water         | 18 × 10 | The river rises over the best places, on both sides of the ford                                              | 0–20%    | 20–40% | 95–100%                |
-| 8. Driftwood Island   | 18 × 11 | Two fords, with a winding road on the island between them. Dilophosaurus come                                | 0–20%    | 20–40% | 95–100%                |
-| 9. The Rapids         | 18 × 11 | Three fords. All dinos of the river come, flocks ride it from the first ford to the last, and it rises       | 0–15%    | 15–35% | 95–100%                |
-| 10. Sailjaw's Deep    | 19 × 11 | Two fords far apart with a long dry road between them, red cliffs upstream, and Old Sailjaw in the last wave | 0–15%    | 15–35% | 95–100%                |
+| Level                 | Map     | What is special                                                                                              | Beginner | Casual | Experienced |
+| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------ | -------- | ------ | ----------- |
+| 1. Last of the Jungle | 16 × 10 | The river only comes into view, as the forest ends                                                           | 0–25%    | 30–55% | 95–100%     |
+| 2. Reed Bank          | 17 × 10 | A ford shortly before the village, where it matters little                                                   | 0–25%    | 28–50% | 95–100%     |
+| 3. The First Ford     | 18 × 10 | A ford in the middle. Tar behind it holds dinos up clearly longer than tar just before it                    | 0–20%    | 25–45% | 95–100%     |
+| 4. Lily Pools         | 18 × 10 | Baryonyx come. The road is long and dry before its one ford, which is where to stop them                     | 0–20%    | 25–45% | 95–100%     |
+| 5. Twin Fords         | 18 × 10 | The river bends around the meadow, and the road crosses it twice. Towers belong between the fords            | 0–20%    | 22–42% | 95–100%     |
+| 6. Heron Bend         | 18 × 11 | Flocks swim along the river and cut off half of the road                                                     | 0–20%    | 22–42% | 95–100%     |
+| 7. High Water         | 18 × 10 | The river rises over the best places, on both sides of the ford                                              | 0–20%    | 20–40% | 95–100%     |
+| 8. Driftwood Island   | 18 × 11 | Two fords, with a winding road on the island between them. Dilophosaurus come                                | 0–20%    | 20–40% | 95–100%     |
+| 9. The Rapids         | 18 × 11 | Three fords. All dinos of the river come, flocks ride it from the first ford to the last, and it rises       | 0–15%    | 15–35% | 95–100%     |
+| 10. Sailjaw's Deep    | 19 × 11 | Two fords far apart with a long dry road between them, red cliffs upstream, and Old Sailjaw in the last wave | 0–15%    | 15–35% | 95–100%     |
 
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
 little on the first two, and 45% on the others.
@@ -428,7 +434,7 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. An Ankylosaurus bellows like a bull, and its club cracks wood. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. Its claws scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

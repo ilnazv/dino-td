@@ -16,7 +16,7 @@ import {
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { burst, charge, club, honk, plate, spit } from './dinoMoves';
+import { burst, charge, club, dig, honk, plate, spit, tunnelFalls } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -110,6 +110,10 @@ export const effects = {
   burst,
   /** A tail with a club hits a tower. */
   club,
+  /** A dino goes below. */
+  dig,
+  /** A stone brings its tunnel down. */
+  tunnelFalls,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */
