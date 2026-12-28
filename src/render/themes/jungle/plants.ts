@@ -1,6 +1,6 @@
 import type { Facets } from '../../bake';
+import type { PlantKind } from './flora';
 import { Foliage } from './foliage';
-import type { PlantKind } from './jungleLayout';
 import { lowPlants } from './lowPlants';
 import { riverPlants } from './riverPlants';
 import { trees } from './trees';
