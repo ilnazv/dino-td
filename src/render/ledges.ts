@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ledgeAt } from '../sim/ledges';
 import type { MapDef, Vec2 } from '../sim/types';
 import { rand } from './noise';
+import type { LedgeTops } from './themes/look';
 import { Kit, once } from './towers/kit';
 
 /** How high a tower on a rock stands, in tiles. A higher one would hide the road behind it. */
@@ -10,15 +11,14 @@ const HEIGHT = 0.5;
 const SIDES = 9;
 /** From the ground up. */
 const LAYERS = [0x9c4a30, 0xc9794a, 0xb0573a, 0xd99a62] as const;
-const TOP = 0xdcb862;
-const PALE_TOP = 0xe6c878;
+const DRY_GRASS: LedgeTops = [0xdcb862, 0xe6c878];
 const DASHES = 24;
 
 /** How high the ground is that a tower on this tile stands on. */
 export const groundHeight = (map: MapDef, tile: Vec2) => (ledgeAt(map, tile) ? HEIGHT : 0);
 
-/** A low rock in layers, with dry grass on its flat top. */
-const rockLike = (seed: number) =>
+/** A low rock in layers, with something on its flat top. */
+const rockLike = (seed: number, [rimColor, middle]: LedgeTops) =>
   once(
     () => {
       const kit = new Kit();
@@ -47,20 +47,28 @@ const rockLike = (seed: number) =>
       });
       const rim = ring(HEIGHT, 0.94);
       const inner = ring(HEIGHT, 0.6);
-      wall(below, rim, TOP);
-      wall(rim, inner, TOP);
-      kit.face(inner, PALE_TOP);
+      wall(below, rim, rimColor);
+      wall(rim, inner, rimColor);
+      kit.face(inner, middle);
       return kit;
     },
     { grounded: true },
   );
-const rocks = [rockLike(1), rockLike(2), rockLike(3)] as const;
+type Rocks = readonly ReturnType<typeof rockLike>[];
+/** By what lies on them. Their shapes are kept, as all levels share them. */
+const rocksWith = new Map<LedgeTops, Rocks>();
+function rocksUnder(tops: LedgeTops): Rocks {
+  const rocks = rocksWith.get(tops) ?? [1, 2, 3].map((seed) => rockLike(seed, tops));
+  rocksWith.set(tops, rocks);
+  return rocks;
+}
 
 /** The rocks of a map, each in the middle of its tile. */
-export function createLedges({ ledges }: MapDef): readonly Mesh[] {
-  return (ledges?.tiles ?? []).map(({ x, y }) => {
-    const rock = rocks[(x * 7 + y * 3) % rocks.length] ?? rocks[0];
-    const mesh = rock();
+export function createLedges({ ledges }: MapDef, tops = DRY_GRASS): readonly Mesh[] {
+  const rocks = rocksUnder(tops);
+  return (ledges?.tiles ?? []).flatMap(({ x, y }) => {
+    const mesh = rocks[(x * 7 + y * 3) % rocks.length]?.();
+    if (!mesh) return [];
     mesh.position.set(x, 0, y);
     return mesh;
   });

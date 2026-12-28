@@ -140,7 +140,7 @@ export class GameView implements Renderer {
       this.reachMarker,
       this.usualMarker,
     );
-    this.ledges = createLedges(map);
+    this.ledges = createLedges(map, look.ledgeTops);
     for (const ledge of this.ledges) this.scene.add(ledge);
     this.geysers = new Geysers(map, this.effects);
     this.scene.add(this.geysers.model);

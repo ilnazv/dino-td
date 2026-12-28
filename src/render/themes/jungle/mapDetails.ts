@@ -61,6 +61,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'high-water': { tuft: 5.5, pebble: 3, daisy: 1.4, bloom: 1.4, clover: 0.8 },
   // Flowers that will not last.
   'where-the-grass-dries': { tuft: 6, pebble: 1.4, twig: 0.08, bone: 0.05, daisy: 0.4 },
+  'first-frost': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.05 },
   'thunder-mesa': { tuft: 4, pebble: 4, twig: 0.12, bone: 0.08 },
   'red-steps': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.08 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },

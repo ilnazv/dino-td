@@ -52,6 +52,8 @@ export interface ClearingCrew {
 export type DinoChoice = Readonly<Record<string, string>>;
 
 /** How a world around a map looks. It is only for show: the rules know nothing about it. */
+export type LedgeTops = readonly [rim: number, middle: number];
+
 export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
@@ -63,6 +65,8 @@ export interface Theme {
   readonly createObstacle: (obstacle: ObstacleDef, left: number) => Object3D;
   /** What stands around the map. If it is `whole`, it can be looked at from all sides, and not only by the game's camera. */
   readonly createScenery: (map: MapDef, whole?: boolean) => Object3D;
+  /** What lies on top of rock ledges, at the rim and in the middle, if it is not dry grass. */
+  readonly ledgeTops?: LedgeTops;
   /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */
   readonly dinos: DinoChoice;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;

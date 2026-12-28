@@ -60,7 +60,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
-  reach before it hits does no harm, and one that is held or stung does not start. It comes on Thunder Mesa, and is not balanced yet.
+  reach before it hits does no harm, and one that is held or stung does not start. It comes from First Frost on, and is not balanced yet.
 - An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
   there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
@@ -397,13 +397,14 @@ little on the first two, and 45% on the others.
 The third world is only in the beta until it is released. It opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
 of the river came along in new looks, with the same numbers: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
 
-| Level                    | Map     | What is special                                                                                                                 |
-| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                                           |
-| 2. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                                         |
-| 3. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                         |
-| 4. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                  |
-| 10. Thunder Mesa         | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave |
+| Level                    | Map     | What is special                                                                                                                   |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                                             |
+| 2. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                                           |
+| 3. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
+| 4. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
+| 9. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
+| 10. Thunder Mesa         | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
 
 ## Map of levels
 

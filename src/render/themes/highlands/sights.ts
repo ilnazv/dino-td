@@ -35,8 +35,19 @@ const FRINGE = 4;
 const BONES_REACH = 2.95;
 const BONE = [0xf3ead2, 0xdccfae] as const;
 
+/** The same rock higher up, with the snow of the Frozen Pass on top. */
+const snowyCliffs: CliffLook = {
+  ...redCliffs,
+  top: [0xe6f0f9, 0xffffff],
+  plants: ['snowyConifer', 'conifer', 'snowdrift', 'snowyRock', 'redRock'],
+};
+
 /** Cliffs all around, hot springs, and the bones of a giant. */
-export function highlandSights(site: Site): void {
+export const highlandSights = (site: Site): void => sightsWith(site, redCliffs);
+/** The same with snow on the cliffs. */
+export const firstSnowSights = (site: Site): void => sightsWith(site, snowyCliffs);
+
+function sightsWith(site: Site, look: CliffLook): void {
   // Those worth a look come first and get the best spots.
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   for (const [i, size] of [1.05, 0.75].entries())
@@ -45,7 +56,7 @@ export function highlandSights(site: Site): void {
       from: 0.1,
       near: true,
     });
-  cliffsAround(site, redCliffs);
+  cliffsAround(site, look);
 }
 
 /** Many cliffs of all sizes, with their feet off the map. */
