@@ -9,7 +9,7 @@ import type { RoadPoint } from '../filmSet';
 import { createHome } from '../river/travellers';
 
 /** The far rock, beyond the map and higher than what is around it. */
-export const ROCK = { at: [-13.5, 0, -12.5] as RoadPoint, radius: 1.6, height: 5.4 } as const;
+export const ROCK = { at: [-13.5, 0, -12.5] as RoadPoint, radius: 1.7, height: 5.2 } as const;
 
 /** Too far away to tell what it is: only that it is tall, dark, and was not there before. */
 const createShape = once(() => {
@@ -29,8 +29,9 @@ const createShape = once(() => {
     .ball([0.13, 1.45, 0.02], 0.15, dark, [1, 1.15, 1]);
 });
 
+const { build, height: ROCK_TOP } = cliff(0, 0, ROCK.radius, ROCK.height, 5);
+
 function createRock(): Group {
-  const { build } = cliff(0, 0, ROCK.radius, ROCK.height, 5);
   const blocks = new Blocks();
   blocks.add(sightShape(build, true), { x: 0, z: 0, width: 1, height: 1, tint: 1 });
   return new Group().add(...blocks.build());
@@ -50,21 +51,24 @@ export class Wanderers {
     new DinoModel('baryonyx', 'Redfin'),
   ] as const;
   readonly shape = createShape();
-  private readonly rock = createRock();
+  /** The level has no such rock, so it is only there while someone looks at it. */
+  readonly rock = createRock();
   private readonly models = [
     ...[...this.people, ...this.flock, ...this.herd].map(({ model }) => model),
     this.shape,
+    this.rock,
   ];
 
   constructor(road: Group) {
     for (const { model } of this.people) model.add(createHome());
     this.rock.position.set(...ROCK.at);
-    this.shape.position.set(ROCK.at[0], ROCK.height + 0.05, ROCK.at[2]);
-    road.add(...this.models, this.rock);
+    // Not in the middle, or it would look like a part of the rock.
+    this.shape.position.set(ROCK.at[0] - 0.55, ROCK_TOP + 0.08, ROCK.at[2] + 0.5);
+    this.shape.scale.setScalar(1.2);
+    road.add(...this.models);
     this.hide();
   }
 
-  /** The rock stays, as it is part of the land. */
   hide(): void {
     for (const model of this.models) model.visible = false;
   }

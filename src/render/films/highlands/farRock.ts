@@ -10,7 +10,9 @@ export const WATCHER = {
   to: [ROCK.at[0], ROCK.height - 0.4, ROCK.at[2]] as RoadPoint,
   angle: 36,
 } as const;
+/** The air is full of dust, which also hides the blue of the sky. */
 export const DUST = 0.85;
+export const AIR = { color: 0xffd9a6, share: 0.22 } as const;
 /** When one of the flock flies past, right in front of the eyes, and how far away. */
 const PASS = { from: 1.9, to: 3.3, near: 1.9 } as const;
 /** When it covers the rock. After that, nothing stands there. */
@@ -28,14 +30,15 @@ export class FarRock implements Shot {
   show(seconds: number): void {
     const { set, cast } = this;
     const { eye, to } = WATCHER;
-    const { shape } = cast;
+    const { shape, rock } = cast;
+    rock.visible = true;
     shape.visible = seconds < GONE;
     shape.rotation.set(Math.sin(seconds * 1.1) * 0.03, 2.2, 0);
     const [dx, dy, dz] = [to[0] - eye[0], to[1] - eye[1], to[2] - eye[2]];
     const away = Math.hypot(dx, dy, dz);
     const aside = mix(-3.4, 3.4, part(seconds, PASS.from, PASS.to));
     const flat = Math.hypot(dx, dz);
-    const [x, y, z] = [dx, dy + 1.1, dz].map((d, i) => (eye[i] ?? 0) + (d / away) * PASS.near) as [
+    const [x, y, z] = [dx, dy + 1.4, dz].map((d, i) => (eye[i] ?? 0) + (d / away) * PASS.near) as [
       number,
       number,
       number,
@@ -43,12 +46,13 @@ export class FarRock implements Shot {
     const [passing] = cast.flock;
     if (passing && Math.abs(aside) < 3.4) {
       const turn = Math.atan2(dx, -dz);
-      place(passing, [x - (dz / flat) * aside, y - 1.5, z + (dx / flat) * aside], turn);
+      place(passing, [x - (dz / flat) * aside, y - 1.36, z + (dx / flat) * aside], turn);
       passing.walk(seconds * 1.3);
     }
     const breath = Math.sin(seconds * 1.6) * 0.012;
     const angle = mix(WATCHER.angle + 3, WATCHER.angle - 3, smooth(0, this.seconds, seconds));
     set.look([eye[0], eye[1] + breath, eye[2]], to, angle, 0, DUST);
+    set.veil(AIR.color, AIR.share);
     set.drift(seconds * 2.5);
   }
 }

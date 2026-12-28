@@ -5,7 +5,7 @@ import type { FilmSet, RoadPoint } from '../filmSet';
 import { hop } from '../ride';
 import { homeward } from '../rise';
 import { part, type Shot } from '../shot';
-import { DUST, WATCHER } from './farRock';
+import { AIR, DUST, WATCHER } from './farRock';
 import type { Wanderers } from './wanderers';
 
 /** When the one who looked back has turned to the gate, and when the camera has flown up. */
@@ -38,6 +38,8 @@ export class Settle implements Shot {
     const { eye, to, angle } = WATCHER;
     if (seconds < TURNED) {
       const share = smooth(0, TURNED, seconds);
+      cast.rock.visible = share < 0.5;
+      set.veil(AIR.color, AIR.share * (1 - share));
       const [back, home] = [to, GATE].map((at) => ({
         turn: Math.atan2(at[2] - eye[2], at[0] - eye[0]),
         up: Math.atan2(at[1] - eye[1], Math.hypot(at[0] - eye[0], at[2] - eye[2])),
