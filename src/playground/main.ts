@@ -12,6 +12,7 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDigLoop } from './digLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -46,7 +47,7 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, lays, plates, dives, swims, floods } = def;
+  const { charge, honk, spit, lays, plates, dives, swims, digs, floods } = def;
   return {
     name,
     height: healthBar.above,
@@ -70,6 +71,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
         : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,

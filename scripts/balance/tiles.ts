@@ -1,10 +1,12 @@
+import { tunnelsOf } from '../../src/sim/dig';
+import { dinosOf } from '../../src/sim/eggs';
 import { tideOf } from '../../src/sim/flood';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
 import { shortcutOf } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
-import type { TowerDef, Vec2 } from '../../src/sim/types';
+import type { MapDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { lockOf } from '../../src/sim/unlocks';
 import { applyCommand, canBuild, canUpgrade, type World } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
@@ -48,6 +50,7 @@ export interface RankedTile {
 export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
+  const open = openShares(world, ways.length);
   const stats = towerStats(world, { def: tower });
   const built = world.towers.map(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def });
@@ -66,7 +69,7 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const rank = (tile: Vec2, values: readonly number[]) => {
     let score = 0;
     coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
-      if (isCovered) score += values[i] ?? 0;
+      if (isCovered) score += (values[i] ?? 0) * (open[i] ?? 1);
     });
     if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) });
   };
@@ -86,6 +89,20 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** For each of the first points of the ways, the share of the kinds of dinos that are not below ground there. */
+function openShares({ level }: WorldView, count: number): readonly number[] {
+  const tunnels = tunnelsOf(level.map);
+  const dinos = tunnels.length > 0 ? dinosOf(level) : [];
+  const above = dinos.filter(({ digs }) => !digs).length / Math.max(1, dinos.length);
+  return Array.from({ length: count }, (_, i) => (isSoftAt(level.map, i) ? above : 1));
+}
+
+/** Whether the ground is soft at one of the points of `samplePath`. */
+export function isSoftAt(map: MapDef, point: number): boolean {
+  const along = point * SAMPLE_GAP;
+  return tunnelsOf(map).some(({ starts, ends }) => along > starts && along < ends);
 }
 
 /** The share of the waves in which the river does not cover a tile. */

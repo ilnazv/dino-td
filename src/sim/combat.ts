@@ -1,3 +1,4 @@
+import { bringDownTunnels, isBelow } from './dig';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, isFlooded } from './flood';
@@ -28,7 +29,7 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
 
 /** Whether towers can aim at an enemy and harm it. */
 function isInReach(world: WorldView, enemy: EnemyView): boolean {
-  return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy);
+  return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy) && !isBelow(world, enemy);
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
@@ -50,6 +51,7 @@ function land(world: World, shot: Shot, events: GameEvent[]): void {
   }
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
   if (shot.splashRadius !== null) {
+    bringDownTunnels(world, shot.to, shot.splashRadius, events);
     const tower = { id: shot.towerId, def: shot.def };
     for (const { pile, place } of pilesOf(world)) {
       if (lengthOf(place.x - shot.to.x, place.y - shot.to.y) > shot.splashRadius) continue;
@@ -228,7 +230,7 @@ function shoot(
 }
 
 /**
- * The living enemy on the map, not under water and within `reach`, normally the tower's range, that is furthest along.
+ * The living enemy on the map, not under water or below ground, and within `reach`, normally the tower's range, that is furthest along.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
  * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One in the water finds none.
@@ -326,7 +328,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
   return harm * (1 + (brew?.harmPercent ?? 0) / 100);
 }
 
-/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
+/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water or below ground. */
 export function brewEnemies(world: World): void {
   const brewing = dryTowers(world).flatMap((tower) => {
     const { tile } = tower;
@@ -337,7 +339,7 @@ export function brewEnemies(world: World): void {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = placeOf(world, enemy);
-    if (inWater(world, { x, y })) continue;
+    if (inWater(world, { x, y }) || isBelow(world, enemy)) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
@@ -393,12 +395,12 @@ function givePoison(enemy: Enemy, poison: Poison, tower: Source): void {
   enemy.poison = { poison, tower, stepsLeft: toSteps(poison.seconds) };
 }
 
-/** Lets poison harm every enemy that has some, unless water washes it off. */
+/** Lets poison harm every enemy that has some, unless water washes it off, or earth rubs it off. */
 export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
-    if (inWater(world, placeOf(world, enemy))) {
+    if (isBelow(world, enemy) || inWater(world, placeOf(world, enemy))) {
       enemy.poison = null;
       continue;
     }

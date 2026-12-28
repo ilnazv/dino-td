@@ -204,7 +204,7 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 
 ## Next: three new dinos
 
@@ -316,7 +316,9 @@ and are balanced together in H16.
 - [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
 - [ ] A cheap tower close to the road draws it away from an expensive one.
 
-### H7. Oryctodromeus, and The Long Ledge
+### H7. The Long Ledge
+
+The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
