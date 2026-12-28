@@ -14,7 +14,7 @@ Answer balance questions in seconds, without playing or drawing the game:
 
 ## What we have
 
-`npm run balance` plays all ten waves of every level as four simulated players, from beginner to expert, and with
+`npm run balance` plays all ten waves of every level as three simulated players, from beginner to experienced, and with
 nine fixed building plans, on the real game rules. It shows how far the players are from their targets, and for
 the plans the wins, lives left, last wave and money needed. It compares them before and after changing numbers. See
 [architecture.md](../architecture.md#balance).
