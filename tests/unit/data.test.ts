@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as enemyData from '../../src/data/enemies';
+import { highlandLevels } from '../../src/data/highlands';
 import * as levelData from '../../src/data/levels';
 import * as obstacleData from '../../src/data/obstacles';
 import { jungle } from '../../src/data/regions';
@@ -75,6 +76,7 @@ describe('ids in the data', () => {
     expect(bosses).toEqual([
       { level: jungle.places.at(-1)?.level.id, wave: 10, boss: 'broodMother', count: 1 },
       { level: riverLevels.at(-1)?.id, wave: 10, boss: 'oldSailjaw', count: 1 },
+      { level: highlandLevels.at(-1)?.id, wave: 10, boss: 'thunderfoot', count: 1 },
     ]);
   });
 

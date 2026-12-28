@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { broodMother, enemies, oryctodromeus, triceratops } from '../../src/data/enemies';
+import {
+  broodMother,
+  enemies,
+  oryctodromeus,
+  pteranodon,
+  triceratops,
+} from '../../src/data/enemies';
 import { geysersAt } from '../../src/data/geysers';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, towers } from '../../src/data/towers';
@@ -132,6 +138,14 @@ describe('a geyser', () => {
       return (world.enemies[0]?.thrownBack ?? 0) > 0;
     });
     expect(thrown).toEqual([true, false]);
+  });
+
+  it('does not reach a dino that flies over it', () => {
+    const world = start(still(pteranodon));
+    run(world, 1);
+    place(world, [5]);
+    untilItBlows(world);
+    expect(world.enemies[0]?.thrownBack).toBe(0);
   });
 
   it('leaves alone what it has just thrown back, but only for a while', () => {
