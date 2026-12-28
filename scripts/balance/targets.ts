@@ -44,6 +44,12 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
     experienced: [95, 100],
     expert: [95, 100],
   },
+  'where-the-grass-dries': {
+    beginner: [0, 25],
+    casual: [28, 50],
+    experienced: [95, 100],
+    expert: [95, 100],
+  },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -58,6 +64,13 @@ export const describeRange = ([least, most]: Range): string => `${least}–${mos
 /** Levels that only skilled players should win. They cannot be won with few towers or without upgrades. */
 const skilledLevels: readonly string[] = [];
 export const isForSkilled = (level: string): boolean => skilledLevels.includes(level);
+
+/**
+ * Levels whose numbers are a first guess, by their ids. The balance test lets them be too easy, but still proves that they
+ * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle and the
+ * river are balanced and never belong here.
+ */
+export const notBalancedYet: readonly string[] = ['where-the-grass-dries'];
 
 /**
  * How many dinos may be on the map at once, as `mostAtOnce` counts them. More are hard to tell apart. A level may have
@@ -92,4 +105,5 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'driftwood-island': 0.45,
   'the-rapids': 0.45,
   'sailjaws-deep': 0.45,
+  'where-the-grass-dries': 0.4,
 };
