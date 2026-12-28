@@ -66,8 +66,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
-  and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. No level has any
-  yet, and it is not balanced yet.
+  and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
+  in Bone Valley, and are not balanced yet.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
@@ -232,7 +232,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
 | Oryctodromeus      | Swarm that digs past towers         | 26     | 2.2             | 0     | 1      | 1          |
 | Ankylosaurus       | Stops towers with its tail club     | 650    | 0.9             | 9     | 2      | 3          |
-| Pteranodon         | Flies over bends, in no level yet   | 130    | 1.7             | 0     | 1      | 1          |
+| Pteranodon         | Flies over bends and drops a digger | 130    | 1.7             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
 | Thunderfoot        | Boss, stops towers, blocks tiles    | 8000   | 0.4             | 6     | 0      | 10         |
@@ -403,6 +403,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it   |
 | 2. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there |
 | 3. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                 |
+| 4. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way          |
 
 ## Map of levels
 

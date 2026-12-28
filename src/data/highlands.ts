@@ -7,7 +7,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { oryctodromeus } from './enemies';
+import { oryctodromeus, pteranodon } from './enemies';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -242,10 +242,72 @@ const longLedgeLevel: LevelDef = {
   ],
 };
 
+/** The road goes a long way around the bones of a giant, and Pteranodons fly straight over them. */
+const boneValley: MapDef = {
+  id: 'bone-valley',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 3, y: 2 },
+    { x: 3, y: 9 },
+    { x: 11, y: 9 },
+    { x: 11, y: 2 },
+    { x: 15, y: 2 },
+    { x: 15, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  flight: [
+    { x: 3, y: 3 },
+    { x: 11, y: 3 },
+  ],
+  // One below their way, and one behind the bend, where what they drop runs past twice.
+  ledges: ledgesOn({ x: 7, y: 5 }, { x: 13, y: 4 }),
+  obstacles: [
+    at(skeleton, 5, 7),
+    at(skeleton, 6, 6),
+    at(skeleton, 8, 7),
+    at(boulder, 9, 1),
+    at(stones, 1, 5),
+    at(mound, 13, 9),
+    at(bush, 17, 3),
+  ],
+};
+/** Each brings an Oryctodromeus. */
+const flyers = (count: number, start = 0, interval = 2): EnemyGroup => ({
+  enemy: pteranodon,
+  count,
+  start,
+  interval,
+});
+/** Pteranodons alone first, and then above the travellers. */
+const boneValleyLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'bone-valley',
+  name: 'Bone Valley',
+  theme: 'highlands',
+  map: boneValley,
+  startingMoney: 320,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [flyers(2, 0, 4)],
+    [tanks(1), flyers(3, 3, 2.5)],
+    [shields(1), divers(2, 2, 3), flyers(3, 3, 2.5)],
+    [...travellers(4, 7.5), flyers(4, 2, 6)],
+    [...travellers(6, 7), flyers(7, 2, 5)],
+    [...travellers(8, 6), flyers(10, 1, 4)],
+    [...travellers(10, 5.4), flyers(14, 1, 3.4)],
+    [...travellers(13, 4.8), flyers(18, 1, 3)],
+    [...travellers(17, 4.2), flyers(24, 1, 2.6)],
+  ],
+};
+
 export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
   redStepsLevel,
   longLedgeLevel,
+  boneValleyLevel,
 ];
 
 export const highlandSpots: readonly Spot[] = [

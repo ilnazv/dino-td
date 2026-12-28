@@ -216,13 +216,14 @@ and other numbers are in [game-design.md](game-design.md).
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
-- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
+- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground of the beta shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
+- Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 
 ## Releasing worlds
 
@@ -328,13 +329,6 @@ The rule of the geysers is done.
 ### H6. Painted Cliffs
 
 - [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
-
-### H8. Bone Valley
-
-The Pteranodon and its line are done. What is left is the level.
-
-- [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
-- [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.
 
 ### H9. Echo Canyon
 
