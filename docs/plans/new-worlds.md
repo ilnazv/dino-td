@@ -8,6 +8,9 @@ The pictures and models are throwaway code on the branch `prototype/new-worlds`,
 the branch. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
 the border, `boss=1` or `act=flood` for a skill, and `/lineup.html?world=river` for the dinos.
 
+Until a world is complete and the user releases it, players cannot get to it. It is only in the beta, see
+[decision 10](../decisions/0010-beta-and-gates.md).
+
 ## One journey
 
 Each world is close to the one before, so the change is gradual: jungle, river, highlands, pass, ashlands, hollow. A map of levels
