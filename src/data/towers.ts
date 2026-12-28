@@ -163,6 +163,7 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'dimetrodon',
+      'oryctodromeus',
     ],
   },
   attack: {
