@@ -57,7 +57,7 @@ describe('remembered results', () => {
     await ask([job]);
     const others: Job[] = [
       { ...job, seed: 2 },
-      { ...job, player: 'expert' },
+      { ...job, player: 'experienced' },
       { ...job, level: 1 },
       { ...job, changes: [{ target: 'raptor', field: 'speed', value: 9 }] },
     ];

@@ -2,7 +2,8 @@
 
 **Status:** the five worlds and their bosses were chosen on 2026-12-26. The regular dinos, the new rules and the ideas are still to choose.
 The Great River is built, as planned in [great-river.md](great-river.md). The Red Highlands are split into steps in
-[red-highlands.md](red-highlands.md), and the Ashlands in [ashlands.md](ashlands.md), which was approved on 2026-12-28 and says what is different from here. Nothing else is built.
+[red-highlands.md](red-highlands.md), the Frozen Pass in [frozen-pass.md](frozen-pass.md), and the Ashlands in [ashlands.md](ashlands.md), which says what is
+different from here. All were approved on 2026-12-28. Nothing else is built.
 
 The pictures and models are throwaway code on the branch `prototype/new-worlds`, in the worktree `new-worlds`. Do not delete
 the branch. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
