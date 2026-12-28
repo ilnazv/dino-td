@@ -1,3 +1,4 @@
+import { isInAir } from './air';
 import { isOnMap } from './combat';
 import { isBelow } from './dig';
 import type { GameEvent } from './events';
@@ -39,7 +40,7 @@ export function geyserState(world: WorldView, geyser: GeyserDef): GeyserState {
 }
 
 /**
- * Lets every geyser blow when it is time, which throws back the dinos on it, but never a boss or one in its tunnel. One
+ * Lets every geyser blow when it is time, which throws back the dinos on it, but never a boss, one in its tunnel or one in the air. One
  * that a geyser or a quake has just thrown back stands firm for a while, so that no herd is held forever.
  */
 export function blowGeysers(world: World, events: GameEvent[]): void {
@@ -52,7 +53,7 @@ export function blowGeysers(world: World, events: GameEvent[]): void {
     events.push({ type: 'geyserBlew', tile });
     for (const enemy of world.enemies) {
       if (enemy.firm > 0 || !isOnMap(enemy) || dinoStats(world, enemy).boss) continue;
-      if (isBelow(world, enemy)) continue;
+      if (isBelow(world, enemy) || isInAir(world, enemy)) continue;
       const { x, y } = placeOf(world, enemy);
       if (lengthOf(x - tile.x, y - tile.y) > geysers.radius) continue;
       enemy.thrownBack = Math.max(enemy.thrownBack, geysers.throwsBack);
