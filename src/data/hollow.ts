@@ -1,4 +1,4 @@
-import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
+import type { LevelDef, LightDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
 import { boulder, skeleton, stones } from './obstacles';
 import { reedBankLevel } from './river';
 
@@ -66,11 +66,14 @@ export const craterRimLevel: LevelDef = {
   theme: 'crater-rim',
 };
 
-/** How far the lamp of a tower lights up the dark, and how far a campfire does. */
+/** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
 const LAMP = 1.6;
-const FIRE = 2;
-const fires = (...tiles: readonly (readonly [x: number, y: number])[]) =>
-  tiles.map(([x, y]) => ({ at: { x, y }, radius: FIRE }));
+const REACH = { campfire: 2, crystal: 2 } as const;
+const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
+  kind,
+  at: { x, y },
+  radius: REACH[kind],
+});
 
 /** To try out the dark. */
 export const darkTrial: LevelDef = {
@@ -78,5 +81,12 @@ export const darkTrial: LevelDef = {
   id: 'dark-trial',
   name: 'In the Dark',
   startingMoney: 2000,
-  map: { ...craterRim, id: 'dark-trial', dark: { lamp: LAMP, lights: fires([5, 4], [10, 4]) } },
+  map: {
+    ...craterRim,
+    id: 'dark-trial',
+    dark: {
+      lamp: LAMP,
+      lights: [light('campfire', 5, 6), light('crystal', 5, 3), light('crystal', 10, 5)],
+    },
+  },
 };

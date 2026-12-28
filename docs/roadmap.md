@@ -210,8 +210,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- Maps can be dark: towers aim only at what campfires, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
-  `/?level=dark-trial`
+- Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
+  `/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 - The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
   into it. Only two test levels show it: `/?level=moss-bed` and `/?level=crater-rim`

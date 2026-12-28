@@ -16,5 +16,5 @@ function isMarked({ slowPercent, tar, poison, brew, burning }: EnemyView): boole
 export function isSeen(world: WorldView, enemy: EnemyView): boolean {
   const { hides } = dinoStats(world, enemy);
   if ((!hides && !world.level.map.dark) || isMarked(enemy)) return true;
-  return isLit(world, placeOf(world, enemy), hides);
+  return isLit(world, placeOf(world, enemy), { strongly: hides === true });
 }
