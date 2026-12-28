@@ -49,9 +49,9 @@ export class Spittle implements Effect {
   private age = 0;
   private landed = false;
 
-  constructor(from: Vector3, tower: { readonly x: number; readonly y: number }) {
+  constructor(from: Vector3, tower: { readonly x: number; readonly y: number }, height = 0) {
     this.from = from.clone();
-    this.to = new Vector3(tower.x, LANDS, tower.y);
+    this.to = new Vector3(tower.x, height + LANDS, tower.y);
     this.model.add(this.lump, this.drops.model);
     this.drops.burst(this.from, 5, 0.8, 0.4);
     this.update(0);
@@ -84,7 +84,8 @@ export class MudCover {
   /** Below 0 while it still flies there. */
   private age = -MUD_FLIES;
 
-  constructor(tower: { readonly x: number; readonly y: number }) {
+  /** `height` is that of the ground under the tower. */
+  constructor(tower: { readonly x: number; readonly y: number }, height = 0) {
     for (let i = 0; i < BLOBS; i++) {
       const mesh = new Mesh(blob, paints[i % 2]);
       const [turn, high] = [i * 2.4, rand(i, 3, 61)];
@@ -95,6 +96,7 @@ export class MudCover {
       mesh.castShadow = true;
       this.lumps.add(mesh);
     }
+    this.lumps.position.y = height;
     this.ring.position.y = 0.022;
     this.model.add(this.lumps, this.ring);
     this.model.position.set(tower.x, 0, tower.y);

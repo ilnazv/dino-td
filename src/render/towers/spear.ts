@@ -16,7 +16,7 @@ import {
   PLATFORM,
 } from './hunter';
 import { colors, Kit } from './kit';
-import { headingTo, type Launch, overshoot, type TowerLook } from './look';
+import { type Foot, headingTo, type Launch, overshoot, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -136,7 +136,7 @@ function wobble(time: number): number {
 let hand: Vector3 | undefined;
 
 /** Where the spear leaves the hand of a hunter on this tile. */
-export function releasePoint(tile: Vec2, heading: number): Vector3 {
+export function releasePoint(tile: Foot, heading: number): Vector3 {
   if (!hand) {
     const hunter = new Hunter();
     hunter.fire(0);
@@ -146,7 +146,7 @@ export function releasePoint(tile: Vec2, heading: number): Vector3 {
   return hand
     .clone()
     .applyAxisAngle(up, -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
+    .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
 }
 
 /** Roughly the middle of a dino, which does not get smaller with the towers and their shots. */
@@ -292,7 +292,7 @@ export function launchSpear(
   effects.add(
     new SpearFlight({
       model: ammo.create(),
-      start: hand.add(place.at).add(new Vector3(from.x, 0, from.y)),
+      start: hand.add(place.at).add(new Vector3(from.x, from.height ?? 0, from.y)),
       to,
       delay,
       duration: duration - delay,

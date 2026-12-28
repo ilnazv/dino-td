@@ -13,7 +13,7 @@ import { GAME_CAMERA_OFFSET } from './stage';
 
 const STARS = 5;
 const STAR_SIZE = 0.15;
-/** How high they circle above the ground, how far out, and how fast, in radians per second. */
+/** How high they circle above the ground of the tower, how far out, and how fast, in radians per second. */
 const HIGH = 1.3;
 const OUT = 0.44;
 const SPEED = 2.6;
@@ -45,8 +45,9 @@ export class Dazed {
   readonly model = new Group();
   private age = 0;
 
-  constructor(tower: Vec2) {
-    this.model.position.set(tower.x, HIGH, tower.y);
+  /** `ground` is how high the ground is that the tower stands on. */
+  constructor(tower: Vec2, ground: number) {
+    this.model.position.set(tower.x, ground + HIGH, tower.y);
     for (let i = 0; i < STARS; i++) {
       const each = new Group().add(new Mesh(rim, dark), new Mesh(star, yellow));
       each.lookAt(GAME_CAMERA_OFFSET);
