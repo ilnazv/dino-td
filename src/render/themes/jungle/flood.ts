@@ -2,6 +2,7 @@ import { Group, type Mesh, MeshLambertMaterial } from 'three';
 import type { MapDef } from '../../../sim/types';
 import { dirtRoad } from './dirtRoad';
 import { type Area, playableArea } from './jungleLayout';
+import { theMeadow } from './land';
 import { groundColor } from './paintedGround';
 import { createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 import { type Bank, bankOf, waterColor } from './water';
@@ -40,7 +41,7 @@ export class Flood {
     };
     const [road, bank] = [dirtRoad(map), bankOf(map)];
     const water = this.layer(area, bank, -OVERLAP, (x, y, edge) =>
-      waterColor(groundColor(road, x, y, 0, 1), edge - highest - 2 * FOAM, road, x, y),
+      waterColor(groundColor(road, x, y, 0, theMeadow), edge - highest - 2 * FOAM, road, x, y),
     );
     // Starts further out than the water, which covers its inner edge.
     const foam = this.layer(area, bank, 0, () => WHITE);
