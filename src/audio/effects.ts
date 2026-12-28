@@ -6,6 +6,7 @@ import {
   compyCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
+  oryctodromeusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
@@ -81,6 +82,7 @@ export const effects = {
   baryonyxDefeat: baryonyxCalls,
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
+  oryctodromeusDefeat: oryctodromeusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   /** A boss comes onto the map. */
