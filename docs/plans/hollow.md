@@ -1,7 +1,9 @@
 # Plan: building the Hollow
 
 **Status:** split into steps and approved on 2026-12-28, with the rule of the light as recommended. The end of the story is still open, points 3 to 8 at the
-end of this plan: nothing of it is built or split before it is decided.
+end of this plan: nothing of it is built or split before it is decided. What the world is, its dinos and its boss
+are in [new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
+[roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
 
 ## How players get there
 
