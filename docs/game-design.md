@@ -385,7 +385,7 @@ little on the first two, and 45% on the others.
 
 ## The Red Highlands
 
-The third world opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
+The third world is only in the beta until it is released. It opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
 of the river came along in new looks, with the same numbers: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
 
 | Level                    | Map     | What is special                                                                         |

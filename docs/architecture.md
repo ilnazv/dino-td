@@ -251,8 +251,9 @@ stands at each place is in `landmarks.ts`, by the level's id, made from the obje
 level has nothing there. `src/render/themes/worldMaps.ts` says for each world's theme which country its map shows, and which big things
 stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
-`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with `comesFrom`, give the one before it `goesOn`, and add
-it to `worlds`, `worldMaps`, the gates and the tests of maps in `trail.test.ts`. A world without a film in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with
+`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps`, the gates and the tests of maps in `trail.test.ts`. A world without a film
+in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
