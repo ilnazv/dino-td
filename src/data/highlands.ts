@@ -1,4 +1,5 @@
 import type {
+  EnemyGroup,
   LevelDef,
   MapDef,
   ObstacleDef,
@@ -6,6 +7,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
+import { ankylosaurus } from './enemies';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -245,10 +247,67 @@ const redStepsLevel: LevelDef = {
   ],
 };
 
+/** Bends so tight that a tower next to the road is close to it on several sides, which also puts it in reach of a club. */
+const paintedCliffs: MapDef = {
+  id: 'painted-cliffs',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 7 },
+    { x: 3, y: 7 },
+    { x: 3, y: 4 },
+    { x: 6, y: 4 },
+    { x: 6, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 2 },
+    { x: 12, y: 2 },
+    { x: 12, y: 6 },
+    { x: 15, y: 6 },
+    { x: 15, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  ledges: ledgesOn({ x: 4, y: 6 }, { x: 11, y: 4 }, { x: 13, y: 4 }),
+  obstacles: [
+    at(boulder, 5, 6),
+    at(mound, 1, 2),
+    at(log, 6, 1),
+    at(skeleton, 11, 8),
+    at(boulder, 14, 1),
+  ],
+};
+/** One after the other, so that two at most are on the road at a time. More could keep the towers stopped all the time. */
+const clubs = (count: number, start = 0): EnemyGroup => ({
+  enemy: ankylosaurus,
+  count,
+  start,
+  interval: 20,
+});
+const paintedCliffsLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'painted-cliffs',
+  name: 'Painted Cliffs',
+  theme: 'highlands',
+  map: paintedCliffs,
+  startingMoney: 320,
+  waves: [
+    [spitters(3, 0, 2)],
+    [tanks(1), divers(2, 3, 3)],
+    [clubs(1)],
+    [shields(2, 0, 3), clubs(1, 5)],
+    travellers(4, 6.5),
+    [...travellers(5, 6.4), clubs(1, 8)],
+    [...travellers(8, 5.8), clubs(2, 6)],
+    [...travellers(11, 5.2), clubs(2, 10)],
+    [...travellers(14, 4.6), clubs(3, 8)],
+    [...travellers(18, 4), clubs(4, 6)],
+  ],
+};
+
 export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
   creekBedLevel,
   redStepsLevel,
+  paintedCliffsLevel,
 ];
 
 export const highlandSpots: readonly Spot[] = [
