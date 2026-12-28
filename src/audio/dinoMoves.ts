@@ -85,6 +85,29 @@ export const spit: Effect = {
   },
 };
 
+/** A flurry of frightened cheeps, one over the other. */
+export const scatter: Effect = {
+  seconds: 0.7,
+  play: (rng) => {
+    const cheeps = Array.from({ length: 6 }, (_, i) => {
+      const high = 620 + 360 * rng();
+      const cheep = voiceOf(rng, {
+        pitch: `0:${high} 0.03:${high * 1.5} 0.12:${high * 0.8}`,
+        loud: '0:0 0.01:1 0.05:0.8 0.13:0',
+        throat: '0:1500 0.12:1000',
+        mouth: '0:3000 0.12:2300',
+        rough: 0.3,
+        under: 0.1,
+        drive: 2,
+        breath: 0.8,
+      });
+      const at = i * 0.085 + 0.03 * rng();
+      return (t: number) => (t < at ? 0 : cheep(t - at));
+    });
+    return (t) => 0.1 * cheeps.reduce((sum, cheep) => sum + cheep(t), 0);
+  },
+};
+
 /** A blow on a dented gong, and a short growl under it. */
 export const plate: Effect = {
   seconds: 1.1,

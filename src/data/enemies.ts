@@ -111,6 +111,19 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Small, and hard to harm in a crowd until a stone drives it apart. */
+export const sinosauropteryx = {
+  id: 'sinosauropteryx',
+  name: 'Sinosauropteryx',
+  description: 'Three or more press into a ball that only stones harm fully, and break up',
+  speed: 1.9,
+  health: 50,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  huddles: { radius: 0.8, least: 3, lessHarmPercent: 50, scatteredSeconds: 3 },
+} satisfies EnemyDef;
+
 /** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
 export const pachyrhinosaurus = {
   id: 'pachyrhinosaurus',
@@ -189,6 +202,7 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  sinosauropteryx,
   pachyrhinosaurus,
   broodMother,
   oldSailjaw,

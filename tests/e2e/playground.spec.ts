@@ -21,6 +21,7 @@ test('every model can be shown', async ({ page }) => {
     'Baryonyx',
     'Halszkaraptor',
     'Dilophosaurus',
+    'Sinosauropteryx',
     'Pachyrhinosaurus',
     'Brood Mother',
     'Old Sailjaw',

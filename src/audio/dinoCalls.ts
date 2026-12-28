@@ -310,6 +310,43 @@ export const pachycephalosaurusCalls = [
   }),
 ];
 
+/** Thin squeals of something small, that crack and sink into a hiss. */
+export const sinosauropteryxCalls = [
+  torn(0.12, 0.3, {
+    pitch: '0:520 0.05:880 0.18:640 0.42:260',
+    loud: '0:0 0.02:1 0.2:0.8 0.45:0',
+    throat: '0:1100 0.1:1500 0.42:700',
+    mouth: '0:2700 0.42:1800',
+    rough: 0.5,
+    under: 0.3,
+    drive: 3,
+    breath: 1.2,
+    flutter: [34, 0.5],
+  }),
+  torn(0.12, 0.34, {
+    pitch: '0:760 0.06:600 0.12:900 0.45:300',
+    loud: '0:0 0.015:1 0.07:0.3 0.12:1 0.48:0',
+    throat: '0:1400 0.12:1300 0.45:650',
+    mouth: '0:3000 0.45:1700',
+    rough: 0.55,
+    under: 0.3,
+    drive: 3,
+    breath: 1.1,
+    flutter: [27, 0.5],
+  }),
+  torn(0.12, 0.28, {
+    pitch: '0:900 0.1:560 0.36:240',
+    loud: '0:0 0.012:1 0.15:0.7 0.4:0',
+    throat: '0:1600 0.36:680',
+    mouth: '0:3200 0.36:1600',
+    rough: 0.6,
+    under: 0.35,
+    drive: 3.2,
+    breath: 1.4,
+    flutter: [41, 0.4],
+  }),
+];
+
 /** Low bellows with a shiver in them, as of a musk ox in the cold. */
 export const pachyrhinosaurusCalls = [
   // One long bellow that sinks.

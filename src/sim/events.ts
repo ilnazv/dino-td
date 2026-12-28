@@ -33,6 +33,8 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** Mud flies at the tower, which sees less far from now on. */
   | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
+  /** A stone hit one that pressed together with others, and now it runs alone. */
+  | { type: 'huddleBroken'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */
