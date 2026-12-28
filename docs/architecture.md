@@ -55,7 +55,7 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 `src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
-`/beta/?level=tunnel-trial`.
+`/beta/?level=tunnel-trial`, and the game leaves them out.
 
 A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
 `src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which

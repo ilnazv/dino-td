@@ -7,7 +7,7 @@ import { firstFordLevel } from './river';
 
 /**
  * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
- * `/beta/?level=ledge-trial`.
+ * `/beta/?level=tunnel-trial`.
  */
 
 const tunnels: MapDef = {
