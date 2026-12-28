@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, thud } from './waves';
+import { crackOf, softNoise, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -82,6 +82,22 @@ export const spit: Effect = {
     const LANDS = 0.3;
     return (t) =>
       0.12 * (0.8 * hawk(t) + (t < LANDS ? 0 : slap(t - LANDS) + 0.7 * thud(t - LANDS)));
+  },
+};
+
+/** A dull blow on wood that cracks, and splinters that rain down. */
+export const club: Effect = {
+  seconds: 0.9,
+  play: (rng) => {
+    const wood = crackOf(rng, [118, 203, 337, 512], 16, 30);
+    const creak = crackOf(rng, [171, 389], 22, 60);
+    const rain = softNoise(rng);
+    return (t) =>
+      0.2 * wood(t) +
+      0.36 * thud(t) +
+      0.06 * creak(t - 0.17) +
+      0.05 * creak(t - 0.31) +
+      0.5 * rain(1800) * Math.min(1, t / 0.05) * Math.exp(-6 * t);
   },
 };
 

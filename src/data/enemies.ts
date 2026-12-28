@@ -111,6 +111,26 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Stops towers one after the other, so a cheap one close to the road is a bait. */
+export const ankylosaurus = {
+  id: 'ankylosaurus',
+  name: 'Ankylosaurus',
+  description:
+    'Stops beside the nearest tower and hits it with its tail. The tower then stands still for a while',
+  speed: 0.9,
+  health: 650,
+  armor: 9,
+  reward: 2,
+  livesLost: 3,
+  club: {
+    everySeconds: 6,
+    standsSeconds: 1.4,
+    hitsAfterSeconds: 0.7,
+    reach: 2.1,
+    stopsSeconds: 4,
+  },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -176,6 +196,7 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  ankylosaurus,
   broodMother,
   oldSailjaw,
 ];
