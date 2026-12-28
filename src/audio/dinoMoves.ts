@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, ping, thud } from './waves';
+import { crackOf, ping, rise, softNoise, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -133,6 +133,50 @@ export const feed: Effect = {
     });
     return (t) =>
       0.13 * (0.6 * growl(t) + bites.reduce((sum, { at, crack }) => sum + crack(t - at), 0));
+  },
+};
+
+/** Claws that shovel earth aside, quicker and quicker. */
+export const dig: Effect = {
+  seconds: 0.5,
+  play: (rng) => {
+    const earth = softNoise(rng);
+    const scoops = [0, 0.13, 0.24, 0.33];
+    return (t) => {
+      let loud = 0;
+      for (const at of scoops) if (t >= at) loud += rise(t - at, 0.012) * Math.exp(-20 * (t - at));
+      const scrape = earth(1500 + 900 * loud) * loud * rise(0.5 - t, 0.06);
+      return 1.25 * scrape + 0.08 * thud(t - 0.02);
+    };
+  },
+};
+
+/** The ground gives way with a dull thump, and earth and small stones run after it. */
+export const tunnelFalls: Effect = {
+  seconds: 0.8,
+  play: (rng) => {
+    const [earth, stones] = [softNoise(rng), crackOf(rng, [640, 910], 60, 70)];
+    return (t) =>
+      0.34 * thud(t) +
+      0.2 * thud(t - 0.09) +
+      0.05 * (stones(t - 0.16) + stones(t - 0.27)) +
+      1.1 * earth(700 * Math.exp(-4 * t) + 180) * rise(t, 0.01) * Math.exp(-6 * t);
+  },
+};
+
+/** A dull blow on wood that cracks, and splinters that rain down. */
+export const club: Effect = {
+  seconds: 0.9,
+  play: (rng) => {
+    const wood = crackOf(rng, [118, 203, 337, 512], 16, 30);
+    const creak = crackOf(rng, [171, 389], 22, 60);
+    const rain = softNoise(rng);
+    return (t) =>
+      0.2 * wood(t) +
+      0.36 * thud(t) +
+      0.06 * creak(t - 0.17) +
+      0.05 * creak(t - 0.31) +
+      0.5 * rain(1800) * Math.min(1, t / 0.05) * Math.exp(-6 * t);
   },
 };
 

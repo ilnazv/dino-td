@@ -1,4 +1,5 @@
 import {
+  ankylosaurus,
   baryonyx,
   broodMother,
   coelophysis,
@@ -40,12 +41,13 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
-  /** That of the highlands. */
+  /** Those of the highlands, on roads without soft ground. */
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   /** One of the last world, which has nothing to steal here once the money is spent. */
   troodon: [crowd(troodon, 80, 0.45)],
   /** With others among them, whose bones they eat. */
   coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
+  ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   tyrantKing: [crowd(tyrantKing, 1, 0)],

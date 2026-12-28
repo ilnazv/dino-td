@@ -111,16 +111,37 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
-/** Swarm of the highlands. No level brings it yet. */
+/** Swarm of the highlands: gets past towers below ground. */
 export const oryctodromeus = {
   id: 'oryctodromeus',
   name: 'Oryctodromeus',
-  description: 'Small, and never without its big family',
+  description: 'Digs in at soft ground, out of reach. A stone brings its tunnel down',
   speed: 2.2,
   health: 26,
   armor: 0,
   reward: 1,
   livesLost: 1,
+  digs: { stunnedSeconds: 1.2 },
+} satisfies EnemyDef;
+
+/** Stops towers one after the other, so a cheap one close to the road is a bait. */
+export const ankylosaurus = {
+  id: 'ankylosaurus',
+  name: 'Ankylosaurus',
+  description:
+    'Stops beside the nearest tower and hits it with its tail. The tower then stands still for a while',
+  speed: 0.9,
+  health: 650,
+  armor: 9,
+  reward: 2,
+  livesLost: 3,
+  club: {
+    everySeconds: 6,
+    standsSeconds: 1.4,
+    hitsAfterSeconds: 0.7,
+    reach: 2.1,
+    stopsSeconds: 4,
+  },
 } satisfies EnemyDef;
 
 /** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
@@ -239,6 +260,7 @@ export const enemies: readonly EnemyDef[] = [
   oryctodromeus,
   troodon,
   coelophysis,
+  ankylosaurus,
   broodMother,
   oldSailjaw,
   tyrantKing,

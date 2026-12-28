@@ -39,6 +39,12 @@ type Happening =
   | { type: 'lootDropped'; enemy: EnemySource; money: number }
   /** It stands still to eat the bones of a dino that fell. */
   | { type: 'mealStarted'; enemy: EnemySource }
+  /** Its tail hits the tower, which stands still for a while from now on. */
+  | { type: 'towerClubbed'; enemy: EnemySource; tower: TowerSource }
+  /** It has gone below on soft ground. */
+  | { type: 'dinoDug'; enemy: EnemySource }
+  /** A stone brought its tunnel down, so it is above again. */
+  | { type: 'tunnelFell'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */

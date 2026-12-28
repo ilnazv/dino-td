@@ -15,7 +15,10 @@ describe('numbers to try', () => {
     const [spear, catapult] = level.towers;
     if (!spear) throw new Error('The level offers no spear thrower');
     const world = createWorld(level, 1);
-    expect(towerStats(world, { def: spear })).toMatchObject({ cost: 60, attack: { damage: 15 } });
+    expect(towerStats(world, { def: spear, tile: null })).toMatchObject({
+      cost: 60,
+      attack: { damage: 15 },
+    });
     expect(world.money).toBe(500);
     expect(catapult).toEqual(valleyLevel.towers[1]);
     const armors = level.waves.flat().map(({ enemy }) => [enemy.id, enemy.armor]);

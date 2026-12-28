@@ -54,6 +54,11 @@ type SavedEnemy = Saved<
     readonly robbed: readonly number[];
     readonly eating: number;
     readonly meals: number;
+    readonly swingIn: number;
+    readonly swinging: number;
+    readonly clubbed: number | null;
+    readonly dugOut: number;
+    readonly stunned: number;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;

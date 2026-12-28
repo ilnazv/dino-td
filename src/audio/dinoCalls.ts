@@ -552,3 +552,43 @@ export const baryonyxCalls = [
     flutter: [14, 0.8],
   }),
 ];
+
+/** Deep bellows from a wide chest, as of a bull, and then a heavy fall. */
+export const ankylosaurusCalls = [
+  // One bellow that sinks.
+  torn(0.13, 0.7, {
+    pitch: '0:78 0.18:96 0.6:64 1.1:36',
+    loud: '0:0 0.06:1 0.55:0.85 1.15:0',
+    throat: '0:300 0.2:430 1.1:210',
+    mouth: '0:820 0.2:1050 1.1:620',
+    rough: 0.5,
+    under: 0.5,
+    drive: 3.8,
+    breath: 0.6,
+    flutter: [12, 0.35],
+  }),
+  // Snorts, and bellows once more.
+  torn(0.13, 0.75, {
+    pitch: '0:120 0.12:84 0.24:70 0.45:92 1.15:38',
+    loud: '0:0 0.02:0.9 0.14:0.1 0.26:0.5 0.45:1 1.2:0',
+    throat: '0:520 0.14:340 0.45:440 1.15:210',
+    mouth: '0:1350 0.14:900 0.45:1080 1.15:640',
+    rough: 0.65,
+    under: 0.5,
+    drive: 3.8,
+    breath: 1.1,
+    flutter: [15, 0.3],
+  }),
+  // Groans louder and louder, and is cut off.
+  torn(0.13, 0.55, {
+    pitch: '0:52 0.35:80 0.55:88 0.8:46',
+    loud: '0:0 0.1:0.6 0.5:1 0.62:0.5 0.85:0',
+    throat: '0:260 0.5:460 0.8:240',
+    mouth: '0:760 0.5:1120 0.8:680',
+    rough: 0.6,
+    under: 0.6,
+    drive: 4.2,
+    breath: 0.7,
+    flutter: [10, 0.4],
+  }),
+];

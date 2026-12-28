@@ -91,13 +91,24 @@ export class Wader {
 
 /** Lowers a dino into the water, head first, and out of it again. Returns how far it is under, from 0 to 1. */
 function dive(dino: Group, fromWater: FromWater, scale: number): number {
-  const [depth, half] = [DIVE_DEPTH * scale, HALF_LENGTH * scale];
   const { position, rotation } = dino;
-  const deepAt = (ahead: number) => {
+  return tilt(dino, DIVE_DEPTH * scale, HALF_LENGTH * scale, (ahead) => {
     const x = position.x + ahead * Math.cos(rotation.y);
     const y = position.z - ahead * Math.sin(rotation.y);
     return smooth(0.05, -DIVE_SLOPE, fromWater({ x, y }));
-  };
+  });
+}
+
+/**
+ * Lowers a dino by up to `depth`, tilted to go in head first. `deepAt` says how far in it is some tiles ahead of its
+ * middle, from 0 to 1, and `half` how many tiles its ends are from there. Returns how far all of it is in.
+ */
+export function tilt(
+  { position, rotation }: Group,
+  depth: number,
+  half: number,
+  deepAt: (ahead: number) => number,
+): number {
   const [front, rear] = [deepAt(half), deepAt(-half)];
   const under = (front + rear) / 2;
   position.y = -depth * under;

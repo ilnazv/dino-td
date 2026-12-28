@@ -75,7 +75,7 @@ export class Album {
     return [
       ...formsIn(world).map((def) => ({
         key: keyOf(world, 'tower', def.id),
-        create: () => createTower(def.id, towerStats(world, { def })).model,
+        create: () => createTower(def.id, towerStats(world, { def, tile: null })).model,
       })),
       ...dinosIn(world).map((id) => ({
         key: keyOf(world, 'dino', id),
