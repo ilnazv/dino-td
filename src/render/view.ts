@@ -132,7 +132,7 @@ export class GameView implements Renderer {
       this.usualMarker,
     );
     this.ledges = createLedges(map);
-    this.scene.add(...this.ledges);
+    for (const ledge of this.ledges) this.scene.add(ledge);
     this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
