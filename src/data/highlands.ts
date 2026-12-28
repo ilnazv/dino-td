@@ -12,7 +12,7 @@ import { placesFor, type Spot, spot } from './regions';
 import { divers, reedBankLevel, shields, spitters, tanks } from './river';
 
 /**
- * The Red Highlands, the third world. Developers can open one of its levels right away with `/?level=where-the-grass-dries`.
+ * The Red Highlands, the third world. The beta opens one of its levels right away with `/beta/?level=where-the-grass-dries`.
  * The numbers are a first guess, as the levels are balanced together once all of them are there.
  */
 
