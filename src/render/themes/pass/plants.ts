@@ -7,7 +7,6 @@ const { cos, sin } = Math;
 
 /** Dark needles, with snow on the upper side of each branch. */
 const snowy: Tones = [0x1f4048, 0x2c5a60, 0x4c7f80, 0xf4f9ff];
-const BARK = 0x5e4a48;
 const SNOW = [0xf6faff, 0xdce8f5] as const;
 const ICE = [0x8fd3ee, 0xb9e8f7, 0x6fbde2, 0xdff6fd] as const;
 
@@ -21,7 +20,7 @@ export const passPlants = {
 } as const satisfies Record<string, WorldPlant>;
 
 function snowyConifer(tree: Foliage, seed: number): void {
-  conifer(tree, seed, snowy, BARK);
+  conifer(tree, seed, snowy);
 }
 
 /** Grey rocks, the largest under a cap of snow. */

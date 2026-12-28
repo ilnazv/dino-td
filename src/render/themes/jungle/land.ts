@@ -1,5 +1,5 @@
 import type { MapDef } from '../../../sim/types';
-import { patches, smooth } from '../../noise';
+import { noise, patches, smooth } from '../../noise';
 import { type Flora, jungleFlora, meadowFlora } from './flora';
 import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
@@ -17,6 +17,13 @@ interface Bare {
   /** How much of it shows on the map, and out in the wild. */
   readonly near: number;
   readonly wild: number;
+}
+
+/** Cracks that run through the ground. */
+interface Cracks {
+  readonly dark: Rgb;
+  /** In some places something glows in them, less of it on the map. */
+  readonly glow: Rgb;
 }
 
 /** The colours of a river. */
@@ -44,6 +51,9 @@ export interface Land {
   /** The floor so far out that it is no longer painted. */
   readonly plain: Rgb;
   readonly bare?: Bare;
+  readonly cracks?: Cracks;
+  /** What lies on the objects of the map instead of green moss. */
+  readonly moss?: number;
   readonly water: WaterColors;
   /** The shade below plants. */
   readonly shade: Rgb;
@@ -221,4 +231,23 @@ function addBare(
   const [one, other] = colors;
   const color = one === other ? one : blend(one, other, patches(x * 1.7, y * 1.7, 78));
   return blend(grass, color, much * share * (near + (bare.wild - near) * wild));
+}
+
+/** Adds the cracks of the ground, which are thinner where they glow. */
+export function withCracks(
+  ground: Rgb,
+  { from, to }: Country,
+  share: number,
+  wild: number,
+  x: number,
+  y: number,
+): Rgb {
+  const { cracks } = share < 0.5 ? from : to;
+  if (!cracks) return ground;
+  const [bentX, bentY] = [8, 9].map((seed) => 0.8 * noise(x * 1.7, y * 1.7, seed));
+  const away = Math.abs(noise((x + (bentX ?? 0)) * 0.75, (y + (bentY ?? 0)) * 0.75, 51) - 0.5);
+  if (away > 0.05) return ground;
+  const cracked = blend(ground, cracks.dark, 0.8 * smooth(0.05, 0.02, away));
+  const hot = smooth(0.5, 0.62, patches(x * 0.4, y * 0.4, 14)) * (0.15 + 0.85 * wild);
+  return blend(cracked, cracks.glow, hot * smooth(0.024, 0.006, away));
 }

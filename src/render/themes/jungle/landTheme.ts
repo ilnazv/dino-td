@@ -58,7 +58,8 @@ export const landTheme = (
     };
   },
   createObstacle: (def, left) =>
-    createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
+    createJungleObstacle(def.id, left, OBSTACLE_SIZE, land.moss) ??
+    plainTheme.createObstacle(def, left),
   createScenery: (map, whole) => createJungle(map, countryOf(map), whole),
   dinos,
   createRoadEnd: (map, effects) => new Village(map, effects),

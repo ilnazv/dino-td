@@ -14,13 +14,7 @@ const bark = [0x8f6148, 0xa3735a] as const;
 /** What grows and lies in the Red Highlands. */
 export const highlandPlants = {
   umbrella: { low: 2.7, high: 3.8, slim: 2.1, dark: 0.55, grow: umbrella },
-  conifer: {
-    low: 1.9,
-    high: 3.2,
-    slim: 2.3,
-    dark: 0.5,
-    grow: (tree, seed) => conifer(tree, seed, needles, 0x80543a),
-  },
+  conifer: { low: 1.9, high: 3.2, slim: 2.3, dark: 0.5, grow: conifer },
   dryGrass: { low: 0.4, high: 0.75, slim: 1.15, dark: 0.7, grow: dryGrass },
   redRock: { low: 0.3, high: 0.85, slim: 1, dark: 0.6, grow: redRock },
 } as const satisfies Record<string, WorldPlant>;
@@ -68,8 +62,8 @@ function roots(tree: Foliage, seed: number): void {
 }
 
 /** Branches in seven storeys that get shorter towards the top. */
-export function conifer(tree: Foliage, seed: number, needles: Tones, bark: number): void {
-  tree.solid.log([0, 0, 0], [0, 2.2, 0], 0.12, bark, { r2: 0.04, sides: 7 });
+export function conifer(tree: Foliage, seed: number, colors = needles): void {
+  tree.solid.log([0, 0, 0], [0, 2.2, 0], 0.12, 0x80543a, { r2: 0.04, sides: 7 });
   const storeys = 7;
   for (let storey = 0; storey < storeys; storey++) {
     const t = storey / (storeys - 1);
@@ -78,19 +72,19 @@ export function conifer(tree: Foliage, seed: number, needles: Tones, bark: numbe
       const turn = (i / count) * 2 * PI + storey * 0.7 + seed;
       const long = mix(0.98, 0.26, t) * (0.9 + rand(i, storey, seed) * 0.2);
       const shape = { rise: 0.12 + t * 0.2, droop: 0.5, steps: 4, gap: 0.8 };
-      tree.frond([0, 0.62 + t * 1.65, 0], turn, long, mix(0.25, 0.11, t), needles, shape);
+      tree.frond([0, 0.62 + t * 1.65, 0], turn, long, mix(0.25, 0.11, t), colors, shape);
     }
   }
 }
 
-/** A tuft of long golden blades that lean outwards. */
-function dryGrass(plant: Foliage, seed: number): void {
+/** A tuft of long blades that lean outwards. */
+export function dryGrass(plant: Foliage, seed: number, colors = straw): void {
   for (let i = 0; i < 34; i++) {
     const [turn, far] = [i * 2.4 + seed, 0.1 * sqrt(i)];
     const [x, z] = [cos(turn) * far, sin(turn) * far];
     const high = 0.5 + rand(i, 1, seed) * 0.5;
     const [left, right] = [new Vector3(x - 0.03, 0, z + 0.03), new Vector3(x + 0.03, 0, z - 0.03)];
-    plant.leaf(left, right, new Vector3(x * 1.7, high, z * 1.7), straw[i % 4] ?? straw[0]);
+    plant.leaf(left, right, new Vector3(x * 1.7, high, z * 1.7), colors[i % 4] ?? colors[0]);
   }
 }
 

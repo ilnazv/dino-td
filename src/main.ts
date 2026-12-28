@@ -1,3 +1,4 @@
+import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
 import { levels } from './data/levels';
 import { firstSnowLevel } from './data/pass';
@@ -48,7 +49,7 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 /** A level of a later world that a developer wants to open right away. The built game leaves this out. */
 const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...riverLevels, redEarthLevel, firstSnowLevel].find(({ id }) => id === asked)
+  ? [...riverLevels, redEarthLevel, firstSnowLevel, cinderFieldLevel].find(({ id }) => id === asked)
   : undefined;
 const progress = new Progress(() => localStorage);
 /** In the order in which the road leads through them. */

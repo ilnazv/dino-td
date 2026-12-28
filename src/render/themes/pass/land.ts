@@ -39,6 +39,8 @@ export const passLand: Land = {
     near: 0.62,
     wild: 0.75,
   },
+  // Snow.
+  moss: 0xf2f7fd,
   water: {
     deep: [138, 188, 218],
     shallow: [180, 218, 236],
