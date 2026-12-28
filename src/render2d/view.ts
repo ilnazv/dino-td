@@ -1,5 +1,6 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isDiving, isOnMap } from '../sim/combat';
+import { type BedState, bedAt, bedInWave, isUnderLava, routeIn } from '../sim/eruptions';
 import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
@@ -112,10 +113,15 @@ export class FlatView implements Renderer {
     context.textBaseline = 'middle';
   }
 
-  private drawMap({ level, pathTiles, obstacles, crew, flood }: WorldView): void {
+  private drawMap(world: WorldView): void {
+    const { level, pathTiles, obstacles, crew, flood } = world;
     const { width, height, path, river } = level.map;
     const tileColor = (tile: Vec2) =>
-      pathTiles.has(tileKey(tile)) ? '#d9bd8b' : ledgeAt(level.map, tile) ? '#b0573a' : '#7fae62';
+      isUnderLava(world, tile)
+        ? '#ff7a1f'
+        : pathTiles.has(tileKey(tile))
+          ? '#d9bd8b'
+          : (bedColor(world, tile) ?? (ledgeAt(level.map, tile) ? '#b0573a' : '#7fae62'));
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
         this.drawSquare({ x, y }, 0.96, tileColor({ x, y }));
@@ -130,13 +136,20 @@ export class FlatView implements Renderer {
       this.drawLetter(def.name, middle, 0.5);
       this.drawLetter(String(wavesLeft), { x: middle.x + 0.3, y: middle.y + 0.3 }, 0.25);
     }
-    // The route, from where dinos first appear.
-    const start = pointAt(path, -level.approach);
+    // The ways that no dino takes now are faint.
+    for (const { sideTrack } of level.map.lavaBeds ?? []) this.drawWay(sideTrack, '#8a6f4550');
+    this.drawWay([pointAt(path, -level.approach), ...path], '#8a6f4550');
+    // From where dinos first appear.
+    const route = routeIn(level, world.wave);
+    this.drawWay([pointAt(route, -level.approach), ...route], '#8a6f45');
+  }
+
+  private drawWay(corners: readonly Vec2[], color: string): void {
+    const { context } = this;
     context.beginPath();
-    context.moveTo(start.x, start.y);
-    for (const corner of path) context.lineTo(corner.x, corner.y);
+    for (const { x, y } of corners) context.lineTo(x, y);
     context.setLineDash([0.15, 0.15]);
-    this.stroke('#8a6f45', 0.05);
+    this.stroke(color, 0.05);
     context.setLineDash([]);
   }
 
@@ -195,9 +208,9 @@ export class FlatView implements Renderer {
 
   private drawDino(world: WorldView, enemy: EnemyView, blend: number): void {
     const { context } = this;
-    const { def, previousDistance, distance } = enemy;
+    const { def, previousDistance, distance, sideTrack } = enemy;
     const walked = previousDistance + (distance - previousDistance) * blend;
-    const { x, y } = placeOf(world, { def, distance: walked });
+    const { x, y } = placeOf(world, { def, sideTrack, distance: walked });
     const { health } = dinoStats(world, enemy);
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
@@ -269,6 +282,19 @@ export class FlatView implements Renderer {
     this.context.fillStyle = '#ffffff';
     this.context.fillText(word.charAt(0).toUpperCase(), x, y);
   }
+}
+
+const bedColors: Readonly<Record<BedState, string>> = {
+  quiet: '#7d6a62',
+  glows: '#a8532a',
+  lava: '#ff7a1f',
+  rock: '#4a4346',
+};
+
+/** The colour of a tile in a lava bed, or null for others. */
+function bedColor({ level, wave }: WorldView, tile: Vec2): string | null {
+  const bed = bedAt(level.map, tile);
+  return bed === null ? null : bedColors[bedInWave(level, bed, wave)];
 }
 
 /** A colour of its own for any id, so that a new dino or tower needs nothing here. */

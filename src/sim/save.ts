@@ -67,6 +67,7 @@ type SavedEnemy = Saved<
     } | null;
     readonly distance: number;
     readonly previousDistance: number;
+    readonly sideTrack: number | null;
   }
 >;
 

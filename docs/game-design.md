@@ -88,6 +88,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
   The range and the price on the rock show before building, with a dashed ring for the usual range. No level has any ledges yet.
+- A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
+  the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
+  bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
+  track. Each bed erupts once. No level has any beds yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already

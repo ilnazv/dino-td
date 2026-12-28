@@ -1,5 +1,6 @@
+import { roadTiles } from '../../../../sim/eruptions';
 import { tilesOf } from '../../../../sim/obstacles';
-import { pathTiles, tileKey } from '../../../../sim/path';
+import { tileKey } from '../../../../sim/path';
 import type { MapDef, Vec2 } from '../../../../sim/types';
 import type { ObstacleView, WorldView } from '../../../../sim/worldView';
 import { besideRoad, exitOf } from '../jungleLayout';
@@ -43,7 +44,7 @@ export class Footing {
 
   constructor(map: MapDef) {
     this.map = map;
-    this.road = pathTiles(map.path);
+    this.road = roadTiles(map);
     const exit = exitOf(map);
     this.lane = LANE.map(([along, aside]) => {
       const { x, y } = besideRoad(exit, along, aside);

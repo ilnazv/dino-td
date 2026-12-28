@@ -7,8 +7,9 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three';
+import { roadTiles } from '../sim/eruptions';
 import { obstacleAt } from '../sim/obstacles';
-import { pathTiles, tileKey } from '../sim/path';
+import { tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
 import type { MapDef, PlacedObstacle } from '../sim/types';
 import { groundHeight } from './ledges';
@@ -28,7 +29,7 @@ export function createGrid(
   obstacles: readonly PlacedObstacle[] = map.obstacles ?? [],
   flood = 0,
 ): Grid {
-  const onPath = pathTiles(map.path);
+  const onPath = roadTiles(map);
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
     x: i % map.width,
     y: Math.floor(i / map.width),

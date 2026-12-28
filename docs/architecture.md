@@ -61,6 +61,13 @@ the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `
 and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
 `/?level=ledge-trial` opens in development.
 
+A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
+erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
+when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
+`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, so a test keeps dinos that
+lay out of these levels. `world.pathTiles` has the side tracks too. No level has any yet: `/?level=eruption-trial&renderer=2d` shows
+them. The 3D view does not draw beds or dinos on side tracks yet.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask

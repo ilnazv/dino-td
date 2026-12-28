@@ -14,6 +14,15 @@ export interface MapDef {
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
   readonly ledges?: LedgesDef;
+  readonly lavaBeds?: readonly LavaBedDef[];
+}
+
+/** Cracked ground across the road that lava fills for some waves. The rules are in `eruptions.ts`. */
+export interface LavaBedDef {
+  /** Every tile that it covers, with those of the road. */
+  readonly tiles: readonly Vec2[];
+  /** Corner tiles of the way around it, which starts and ends on the road and does not touch the bed. */
+  readonly sideTrack: readonly Vec2[];
 }
 
 /** Rocks that lift the tower on them above the others. */
@@ -329,6 +338,8 @@ export interface LevelDef {
   readonly locks?: readonly LockDef[];
   /** How high the river stands in each wave, from 0 for within its banks to 1 for all that it floods. */
   readonly tides?: readonly number[];
+  /** For each lava bed of the map, the wave in which it erupts, counted from 1. */
+  readonly eruptions?: readonly number[];
   readonly waves: readonly WaveDef[];
   /** Money paid for getting through each wave, in order. Nothing for a wave without a number. */
   readonly waveRewards: readonly number[];
