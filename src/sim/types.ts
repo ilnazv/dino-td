@@ -13,6 +13,22 @@ export interface MapDef {
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
+  /** On a map that has this, towers aim only at what is lit. */
+  readonly dark?: DarkDef;
+}
+
+/** What gives light on a dark map. Lava does as well, as far as it reaches. */
+export interface DarkDef {
+  /** Tiles around every tower that its lamp lights up. Too weak to show dinos that hide. */
+  readonly lamp: number;
+  readonly lights: readonly LightDef[];
+}
+
+/** A campfire, on a tile where no tower can stand. */
+export interface LightDef {
+  readonly at: Vec2;
+  /** Tiles that it lights up around it. */
+  readonly radius: number;
 }
 
 /** A river that flows through a map. It does not follow the tiles. */

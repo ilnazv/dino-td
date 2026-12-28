@@ -106,6 +106,9 @@ tower has one attack with its own numbers.
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires in `dark.lights`, the lamp of every tower, and lava, and `isSeen` in
+  `src/sim/sight.ts` asks it, so all aiming follows. Nothing about light is stored in the world. `src/render/darkness.ts` paints the dark over the ground and
+  only when a light comes or goes, and `Herd` darkens the dinos that no tower sees. `/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
 - Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and

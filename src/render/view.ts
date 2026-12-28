@@ -25,6 +25,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
+import { Darkness } from './darkness';
 import { Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
@@ -98,6 +99,7 @@ export class GameView implements Renderer {
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
   private readonly piles: Piles;
+  private readonly darkness: Darkness | null;
   private readonly roadEnd: RoadEnd;
   private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
@@ -143,6 +145,8 @@ export class GameView implements Renderer {
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
+    this.darkness = map.dark ? new Darkness(map, map.dark) : null;
+    if (this.darkness) this.scene.add(this.darkness.model);
     this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
     this.resize();
     this.resizing.observe(this.canvas);
@@ -235,6 +239,7 @@ export class GameView implements Renderer {
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
+    this.darkness?.update(world, seconds);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
     this.swarms.update(world, seconds);

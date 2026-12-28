@@ -1,3 +1,5 @@
+import { isLit } from './light';
+import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
 import type { EnemyView, WorldView } from './worldView';
 
@@ -9,10 +11,10 @@ function isMarked({ slowPercent, tar, poison, brew, burning }: EnemyView): boole
 /**
  * Whether towers can see a dino well enough to aim at it. What lands on one that they do not see harms it anyway, and so
  * do hornets.
- *
- * This is the place for the light of the last world: there every dino has to be in some light to be seen, and one that hides
- * in a strong light, or marked.
+ * On a dark map it has to be in some light, and one that hides in a strong one. What sticks to a dino always gives it away.
  */
 export function isSeen(world: WorldView, enemy: EnemyView): boolean {
-  return !dinoStats(world, enemy).hides || isMarked(enemy);
+  const { hides } = dinoStats(world, enemy);
+  if ((!hides && !world.level.map.dark) || isMarked(enemy)) return true;
+  return isLit(world, placeOf(world, enemy), hides);
 }

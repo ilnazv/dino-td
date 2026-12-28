@@ -61,6 +61,8 @@ const faint = new MeshStandardMaterial({
   transparent: true,
   opacity: 0.3,
 });
+/** One in the dark, at which no tower can aim. */
+const dim = new MeshStandardMaterial({ ...paint, color: 0x5560a8 });
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
@@ -110,6 +112,7 @@ export class DinoModel {
   private gait: Walk;
   /** Whether it is hard to see. */
   private hidden = false;
+  private dimmed = false;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
 
@@ -220,9 +223,14 @@ export class DinoModel {
     for (const mesh of this.meshes) mesh.castShadow = !hidden;
   }
 
+  /** Lets it look dark, as one that stands in no light. Shows the next time that it is painted. */
+  dim(dimmed: boolean): void {
+    this.dimmed = dimmed;
+  }
+
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
-    const bare = this.hidden ? faint : clean;
+    const bare = this.hidden ? faint : this.dimmed ? dim : clean;
     const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : bare;
     for (const mesh of this.meshes) mesh.material = material;
   }

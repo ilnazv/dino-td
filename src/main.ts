@@ -1,6 +1,6 @@
 import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
-import { craterRimLevel, mossBedLevel } from './data/hollow';
+import { craterRimLevel, darkTrial, mossBedLevel } from './data/hollow';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { greatRiver, riverLevels } from './data/river';
@@ -49,7 +49,7 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 /** A level of a later world that a developer wants to open right away. The built game leaves this out. */
 const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...riverLevels, redEarthLevel, cinderFieldLevel, mossBedLevel, craterRimLevel].find(
+  ? [...riverLevels, redEarthLevel, cinderFieldLevel, mossBedLevel, craterRimLevel, darkTrial].find(
       ({ id }) => id === asked,
     )
   : undefined;

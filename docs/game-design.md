@@ -56,6 +56,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. No
   level has one yet: it is for the last world, and its numbers are a first guess.
+- Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire 2 tiles around it, the lamp of
+  any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
+  something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on a campfire. No level has this yet
 - No tower aims at a Leaellynasaura until tar, lava, brew or poison is on it. It can only be seen as a faint shimmer until then. Stones and
   hornets that were meant for others harm it anyway. No level has one yet either, and its numbers are a first guess too.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
