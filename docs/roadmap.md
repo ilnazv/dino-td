@@ -269,21 +269,95 @@ The sound is built.
 
 ## Next: the Great River
 
-The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R14, all ten
-levels, its three new dinos and Old Sailjaw, and the intro are done. Levels from the
+The second world. The rule of the fords, the ten levels and what each step is for are in [plans/great-river.md](plans/great-river.md). R1 to R15, all ten
+levels, its three new dinos, Old Sailjaw and the intro with its sound, are done. Levels from the
 fourth on were balanced together once the last one was built.
-
-### R15. Sound for the intro of the river
-
-The sound is built.
-
-- [ ] A person has watched it with sound, and agreed that it fits.
 
 ### R16. Balance
 
 The numbers are done: the simulated players are within their targets on all ten levels.
 
 - [ ] A person has played the river and agrees with how hard it is.
+
+## Next: the Red Highlands
+
+The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
+and are balanced together in H16.
+
+### H1. A look for the highlands
+
+- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
+- [ ] The jungle and the river look as before.
+
+### H2. The third page, and Where the Grass Dries
+
+- [ ] When every level of the river is won, the road leads on to a third page of the map, and back.
+- [ ] Its first level can be played, with green meadow on the side that players come from.
+- [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
+
+### H3. High ground, and Creek Bed
+
+- [ ] A tower on a ledge stands on the rock, reaches 30% further and costs 50% more.
+- [ ] The longer range and the price show before building, and selling pays back a share of what was paid.
+- [ ] The simulated players use ledges when it is worth it.
+
+### H4. Red Steps
+
+- [ ] A plan that uses the ledges does clearly better than the same plan without them.
+
+### H5. Geysers, and Geyser Road
+
+- [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
+- [ ] No herd can be held forever by geysers and Quake trebuchets together.
+
+### H6. Ankylosaurus, and Painted Cliffs
+
+- [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
+- [ ] A cheap tower close to the road draws it away from an expensive one.
+
+### H7. Oryctodromeus, and The Long Ledge
+
+- [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
+- [ ] Nothing aims at it below. A stone that lands on it brings it up early.
+
+### H8. Pteranodon, and Bone Valley
+
+- [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
+- [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.
+
+### H9. Echo Canyon
+
+- [ ] The three new kinds and a geyser come together, and a mix of towers wins.
+
+### H10. First Frost
+
+- [ ] All dinos of the highlands come, and the first snow lies on the ledges.
+
+### H11. Thunderfoot's look and walk
+
+- [ ] He can be seen in the Playground, with stripes and five slabs of cliff on his back that fall off one by one.
+
+### H12. Thunderfoot's skills
+
+- [ ] He lifts a foot, a shadow shows how far it will reach, and towers in it stop for 2 seconds.
+- [ ] With each fifth of his health a slab blocks a free tile, and the crew can clear it.
+
+### H13. Thunder Mesa
+
+- [ ] The last level can be won, with Thunderfoot in its last wave and in no other level.
+
+### H14. The highlands' intro
+
+- [ ] It plays when the first level is started for the first time, and from the button on the map.
+- [ ] Something stands on a far rock and is gone after a bird has passed. Nothing tells what it was.
+
+### H15. Sound for the highlands' intro
+
+- [ ] It has music and sounds of its own, and a person agrees that they fit.
+
+### H16. Balance
+
+- [ ] The simulated players are within their targets on all ten levels.
 
 ## Next: better sounds
 
@@ -492,7 +566,7 @@ Split these into pull requests with acceptance criteria before starting them.
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
-- Four more worlds after the Great River, each with its own map of ten levels, dinos, rule and boss, planned in
+- Three more worlds after the Red Highlands, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md)
 - Saving a game to continue later
