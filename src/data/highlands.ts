@@ -237,9 +237,9 @@ const thunderMesaLevel: LevelDef = {
   startingMoney: 340,
   waves: [
     [divers(3, 0, 2.5)],
-    [diggers(10, 0, 0.5)],
-    [shields(2, 0, 3), flyers(2, 5, 2)],
-    [tanks(2, 0, 3), clubs(1, 6), spitters(2, 8, 2)],
+    [diggers(6, 0, 0.8)],
+    [shields(2, 0, 3), flyers(1, 5)],
+    [tanks(1), clubs(1, 5), spitters(2, 9, 2)],
     [travellers(4, 7), diggers(12, 8, 0.4)].flat(),
     [travellers(6, 6.4), flyers(5, 4, 5)].flat(),
     [travellers(8, 5.8), clubs(2, 10, 18), diggers(12, 14, 0.35)].flat(),
