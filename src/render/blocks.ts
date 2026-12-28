@@ -17,6 +17,8 @@ export interface Placing {
   readonly z: number;
   readonly width: number;
   readonly height: number;
+  /** Where it stands above the ground. */
+  readonly y?: number | undefined;
   /** Radians. */
   readonly turn?: number;
   /** Multiplies its colours. */
@@ -27,6 +29,7 @@ export interface Placing {
 interface Copy {
   readonly shape: Facets;
   readonly x: number;
+  readonly y: number;
   readonly z: number;
   readonly height: number;
   readonly cos: number;
@@ -43,13 +46,13 @@ interface Copy {
 export class Blocks {
   private readonly blocks = new Map<string, Copy[]>();
 
-  add(shape: Facets, { x, z, width, height, turn = 0, tint }: Placing): void {
+  add(shape: Facets, { x, y = 0, z, width, height, turn = 0, tint }: Placing): void {
     const key = `${Math.floor(x / SIZE)},${Math.floor(z / SIZE)}`;
     const block = this.blocks.get(key) ?? [];
     this.blocks.set(key, block);
     const { r, g, b } = typeof tint === 'number' ? { r: tint, g: tint, b: tint } : tint;
     const [cos, sin] = [Math.cos(turn) * width, Math.sin(turn) * width];
-    block.push({ shape, x, z, height, cos, sin, red: r, green: g, blue: b });
+    block.push({ shape, x, y, z, height, cos, sin, red: r, green: g, blue: b });
   }
 
   /** `flat` things are seen from both sides. */
@@ -66,13 +69,13 @@ function join(copies: readonly Copy[]): BufferGeometry {
   const positions = new Float32Array(length);
   const colors = new Float32Array(length);
   let to = 0;
-  for (const { shape, x, z, height, cos, sin, red, green, blue } of copies) {
+  for (const { shape, x, y, z, height, cos, sin, red, green, blue } of copies) {
     const { positions: from, colors: paint } = shape;
     for (let i = 0; i < from.length; i += 3, to += 3) {
       const px = from[i] ?? 0;
       const pz = from[i + 2] ?? 0;
       positions[to] = x + px * cos + pz * sin;
-      positions[to + 1] = (from[i + 1] ?? 0) * height;
+      positions[to + 1] = y + (from[i + 1] ?? 0) * height;
       positions[to + 2] = z + pz * cos - px * sin;
       colors[to] = (paint[i] ?? 0) * red;
       colors[to + 1] = (paint[i + 1] ?? 0) * green;

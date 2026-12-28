@@ -1,13 +1,14 @@
 import type { Facets } from '../../bake';
+import { worldPlants } from '../worldPlants';
+import type { PlantKind } from './flora';
 import { Foliage } from './foliage';
-import type { PlantKind } from './jungleLayout';
 import { lowPlants } from './lowPlants';
 import { riverPlants } from './riverPlants';
 import { trees } from './trees';
 
 /** Light can not be worked out for a plant that is turned later, so each kind comes in a few shapes. */
 const VARIANTS = 3;
-const species = { ...trees, ...lowPlants, ...riverPlants };
+const species = { ...trees, ...lowPlants, ...riverPlants, ...worldPlants };
 const shapes = new Map<string, Facets>();
 
 /**

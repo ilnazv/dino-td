@@ -58,7 +58,7 @@ describe('comparing branches', () => {
   });
 
   it('gives the same strength when sure wins are skipped', { timeout: 60_000 }, () => {
-    // Only the first waves, as the expert takes long to think.
+    // Only the first waves, as whole games take long.
     const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
     const whole = strengthOn(short, 2);
     expect(whole.sureWins).toBeGreaterThan(1);
