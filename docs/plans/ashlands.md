@@ -23,7 +23,7 @@ narrow **side track** that leaves the road before the bed and comes back to it b
 What makes it clear:
 
 - **Lava harms no dino and no tower.** Nobody can build on a bed before it has cooled, so nothing is lost to it. It changes where dinos walk, and nothing else.
-- **A dino decides at the fork,** once. Lava waits at the edge of the road until the last one that had already passed the fork is across. One that is on the side track when the bed cools
+- **A dino decides at the fork,** once. Only one that is thrown back to before the fork chooses again when it comes there. Lava waits at the edge of the road until the last one that had already passed the fork is across. One that is on the side track when the bed cools
   walks it to its end.
 - **Each bed erupts once.** So what is built on black rock is safe for good.
 - **The side track is a road:** no tower stands on it, also before it is used.

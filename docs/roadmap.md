@@ -398,6 +398,7 @@ approved on 2026-12-28. The map page and the levels start once the world before 
 ### A7. Burnt Pines
 
 - [ ] Coelophysis come, and a plan that brings them down first does better than the same towers further back.
+- [ ] Bones of a dino that fell on a side track lie there, and are eaten by a Coelophysis that comes along it. Until then no level may have both.
 
 ### A8. Eruptions in the rules
 
@@ -406,6 +407,8 @@ approved on 2026-12-28. The map page and the levels start once the world before 
 - [ ] The flat renderer shows the bed, the side track and where the dinos walk, and the simulated players count both ways.
 
 ### A9. Eruptions to look at, and First Lava
+
+Two PRs: the look on a trial level first, and First Lava once the fifth page is there.
 
 - [ ] The cracks glow a wave ahead, lava runs in, cools and turns into black rock, and the button for the next wave says what comes.
 - [ ] Pointing at the bed shows the side track and the wave in which it erupts.
