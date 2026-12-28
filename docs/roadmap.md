@@ -206,7 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
-- The Pteranodon of the Red Highlands, which flies where only what is thrown straight hits it. No level brings it yet
+- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 
 ## Next: three new dinos
 
@@ -326,9 +326,9 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 - [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
 - [ ] Nothing aims at it below. A stone that lands on it brings it up early.
 
-### H8. The Pteranodon's line and load, and Bone Valley
+### H8. Bone Valley
 
-The Pteranodon itself is done. What is left is its way across the bend with an Oryctodromeus, and the level.
+The Pteranodon and its line are done. What is left is the level.
 
 - [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
 - [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.

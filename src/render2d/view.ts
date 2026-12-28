@@ -137,6 +137,7 @@ export class FlatView implements Renderer {
       for (let along = starts; along <= ends; along += 0.25)
         this.drawCircle(pointAt(path, along), 0.12, '#7a4a2a');
     // The route, from where dinos first appear.
+    for (const { x, y } of level.map.flight ?? []) this.drawCircle({ x, y }, 0.12, '#ffffff');
     const start = pointAt(path, -level.approach);
     context.beginPath();
     context.moveTo(start.x, start.y);

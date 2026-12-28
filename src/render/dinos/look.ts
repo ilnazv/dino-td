@@ -57,6 +57,8 @@ export interface Build {
   readonly plates?: readonly Joint[];
   /** Left and right, for one that flies. */
   readonly wings?: readonly Wing[];
+  /** Where its feet hold what it carries, in the coordinates of the whole dino. */
+  readonly grip?: Triple;
 }
 
 /** A kind of thing in the village. */

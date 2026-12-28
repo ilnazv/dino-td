@@ -42,6 +42,7 @@ const tunnelTrial: LevelDef = {
   ],
 };
 
+/** The road goes around a wide bend, and the line leaves it out. */
 const flight: MapDef = {
   id: 'flight-trial',
   width: 15,
@@ -52,6 +53,10 @@ const flight: MapDef = {
     { x: 11, y: 8 },
     { x: 3, y: 8 },
     { x: 3, y: 10 },
+  ],
+  flight: [
+    { x: 4, y: 2 },
+    { x: 7, y: 8 },
   ],
 };
 

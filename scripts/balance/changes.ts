@@ -51,12 +51,16 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
     const values = valuesFor(changes, def.id);
     const own = Object.entries(values).filter(([field]) => field in def);
     const changed = withParts({ ...def, ...Object.fromEntries(own) }, values);
-    if (!changed.lays) return changed;
-    // The same dino hatches as comes in the waves.
-    const broods = changed.lays.broods.map((brood) =>
+    const { lays, carries } = changed;
+    // The same dino hatches or is carried as comes in the waves.
+    const broods = lays?.broods.map((brood) =>
       brood.map((group) => ({ ...group, enemy: dino(group.enemy) })),
     );
-    return { ...changed, lays: { ...changed.lays, broods } };
+    return {
+      ...changed,
+      ...(lays && broods && { lays: { ...lays, broods } }),
+      ...(carries && { carries: { ...carries, enemy: dino(carries.enemy) } }),
+    };
   };
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);
