@@ -55,8 +55,8 @@ const shape: FourLeggedShape = {
   jawAt: [0.95, 1.58],
   eye: { at: [1.04, 1.69, 0.07], radius: 0.036 },
   headScale: 1.25,
-  rear: { hip: [-0.34, 0.76, 0.2], long: 1.72, thick: 1.45 },
-  front: { hip: [0.24, 0.78, 0.19], long: 1.77, thick: 1.4 },
+  rear: { hip: [-0.34, 0.76, 0.2], long: 1.74, thick: 1.45 },
+  front: { hip: [0.24, 0.78, 0.19], long: 1.79, thick: 1.4 },
   middle: 0.85,
 };
 
