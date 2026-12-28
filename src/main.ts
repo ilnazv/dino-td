@@ -2,7 +2,8 @@ import { redEarthLevel } from './data/highlands';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
-import { laterLevels, worlds } from './data/worlds';
+import { worlds as allWorlds, laterLevels } from './data/worlds';
+import { gatesOf, isBetaPage, openWorlds } from './gates';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
 import { films } from './render/films/films';
@@ -44,10 +45,13 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
   import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
     ? (await import('./render2d/view')).FlatView
     : GameView;
-/** A level of a later world that a developer wants to open right away. The built game leaves this out. */
-const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
+const isBeta = isBetaPage();
+/** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
+const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
 const trial = asked ? [...laterLevels, redEarthLevel].find(({ id }) => id === asked) : undefined;
-const progress = new Progress(() => localStorage);
+const progress = new Progress(() => localStorage, { isBeta });
+/** In the order in which the road leads through them, without those that are not released yet. */
+const worlds = openWorlds(allWorlds, gatesOf(isBeta));
 /** The world on the map: at first the last one that the road leads to. */
 let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
@@ -419,7 +423,8 @@ if (trial) play(trial);
 else if (progress.shouldOfferNewStart()) {
   openMenu();
   newStart.ask();
-} else if (canGreet() && progress.shouldGreet(jungle)) openIntro(jungle, true);
+} // The beta opens where the newest work is.
+else if (!isBeta && canGreet() && progress.shouldGreet(jungle)) openIntro(jungle, true);
 else openMenu();
 
 // A click or a key skips a level opening. The click still counts, so it can start that level.

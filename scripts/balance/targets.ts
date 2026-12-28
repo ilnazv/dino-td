@@ -45,7 +45,6 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
     beginner: [0, 25],
     casual: [28, 50],
     experienced: [95, 100],
-    expert: [95, 100],
   },
 };
 
