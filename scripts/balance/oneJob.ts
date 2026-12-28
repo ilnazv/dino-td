@@ -1,6 +1,7 @@
 import {
   baryonyx,
   broodMother,
+  coelophysis,
   compy,
   dilophosaurus,
   halszkaraptor,
@@ -36,6 +37,8 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
+  /** With others among them, whose bones they eat. */
+  coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   /** Those that soak up the hits meant for the compys. */

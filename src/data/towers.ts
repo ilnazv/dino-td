@@ -51,7 +51,7 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw', 'coelophysis'],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -153,7 +153,14 @@ const stoneNet = {
   range: 3.5,
   branch: {
     name: 'Stone rain',
-    goodAgainst: ['compy', 'raptor', 'parasaurolophus', 'stegosaurus', 'halszkaraptor'],
+    goodAgainst: [
+      'compy',
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'halszkaraptor',
+      'coelophysis',
+    ],
   },
   attack: {
     kind: 'lobbed',
@@ -199,6 +206,7 @@ const hornetNest = {
       'baryonyx',
       'halszkaraptor',
       'dilophosaurus',
+      'coelophysis',
     ],
   },
   attack: {
@@ -275,6 +283,7 @@ const boilingLava = {
       'stegosaurus',
       'baryonyx',
       'halszkaraptor',
+      'coelophysis',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
