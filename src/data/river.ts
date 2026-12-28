@@ -524,7 +524,7 @@ const lastOfTheJungleLevel: LevelDef = {
   ]),
 };
 
-const reedBankLevel: LevelDef = {
+export const reedBankLevel: LevelDef = {
   ...lastOfTheJungleLevel,
   id: 'reed-bank',
   name: 'Reed Bank',
