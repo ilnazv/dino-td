@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/data/levels';
 import { valley } from '../../src/data/maps';
+import type { PlantKind } from '../../src/render/themes/jungle/flora';
 import {
   clearHeight,
   isClear,
-  type PlantKind,
   plantJungle,
   playableArea,
   roadsOut,

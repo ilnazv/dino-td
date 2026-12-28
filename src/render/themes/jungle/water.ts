@@ -2,15 +2,11 @@ import { tilesFromRiver } from '../../../sim/river';
 import type { MapDef } from '../../../sim/types';
 import { noise, patches, smooth } from '../../noise';
 import type { DirtRoad } from './dirtRoad';
+import { landColor, theJungle } from './land';
 import { blend, type Rgb } from './painting';
 
-const SAND: Rgb = [226, 205, 150];
 const MUD: Rgb = [128, 112, 74];
 const WRACK: Rgb = [92, 74, 46];
-const FOAM: Rgb = [232, 247, 240];
-const SHALLOW: Rgb = [84, 186, 196];
-const DEEP: Rgb = [38, 134, 160];
-const PALE: Rgb = [126, 210, 212];
 /** How uneven the banks are, in tiles. Little, as they show where towers can stand. */
 const UNEVEN = 0.16;
 /** Tiles of sand along the water. */
@@ -40,16 +36,29 @@ export function soaked(ground: Rgb, edge: number, floods: number, x: number, y: 
 }
 
 /** The colour of a spot this far from the water, with sand and water over the colour of the ground. */
-export function waterColor(ground: Rgb, edge: number, road: DirtRoad, x: number, y: number): Rgb {
+export function waterColor(
+  ground: Rgb,
+  edge: number,
+  road: DirtRoad,
+  x: number,
+  y: number,
+  country = theJungle,
+): Rgb {
   if (edge > BEACH) return ground;
+  const share = country.share(x, y);
+  const sand = landColor(country, share, ({ water }) => water.beach);
   const beside = road.edge(x, y);
-  const beach = beside < 0 ? ground : blend(SAND, ground, smooth(0.06, BEACH, edge));
+  const beach = beside < 0 ? ground : blend(sand, ground, smooth(0.06, BEACH, edge));
   if (edge > 0.03) return beach;
+  const deepest = landColor(country, share, ({ water }) => water.deep);
+  const shallow = landColor(country, share, ({ water }) => water.shallow);
+  const lit = landColor(country, share, ({ water }) => water.pale);
+  const foam = landColor(country, share, ({ water }) => water.foam);
   const deep = smooth(-0.12, -0.6, edge) * (0.55 + 0.45 * noise(x * 1.3, y * 1.3, 52));
-  const calm = blend(SHALLOW, DEEP, deep);
+  const calm = blend(shallow, deepest, deep);
   const pale = 0.55 * smooth(0.56, 0.64, patches(x * 1.1, y * 1.1, 53));
-  const water = blend(calm, PALE, pale);
+  const water = blend(calm, lit, pale);
   const ford = blend(water, ground, FORD * smooth(0.05, -0.15, beside));
-  const foamy = blend(ford, FOAM, 0.75 * smooth(-0.11, -0.02, edge));
+  const foamy = blend(ford, foam, 0.75 * smooth(-0.11, -0.02, edge));
   return blend(foamy, beach, smooth(-0.02, 0.03, edge));
 }
