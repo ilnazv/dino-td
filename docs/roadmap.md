@@ -205,14 +205,25 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
-  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+  narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground of the beta. No level brings it yet
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 

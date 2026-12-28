@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test';
+import { levels } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
+import { worlds } from '../../src/data/worlds';
+import { gates } from '../../src/gates';
+
+const closed = worlds.find(({ id }) => gates[id] !== 'released');
+const lastOpen = worlds[(closed ? worlds.indexOf(closed) : worlds.length) - 1];
+
+test('the beta says what it is, and every world and level in it is open', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/beta');
+  const places = page.locator('#places button');
+  const last = worlds.at(-1);
+  await expect(page).toHaveTitle('Beta: Dino TD');
+  await expect(places).toHaveCount(last?.places.length ?? 0);
+  await expect(places.first()).toContainText(last?.places[0]?.level.name ?? '');
+  for (const place of await places.all())
+    await expect(place).toHaveAttribute('aria-disabled', 'false');
+  await places.last().click();
+  await expect(page.locator('#wave')).toHaveText(/^0 \/ \d+$/);
+  expect(errors).toEqual([]);
+});
+
+test('the game ends at the last world that is released, for someone who has won all', async ({
+  page,
+}) => {
+  const won = [
+    ...levels,
+    ...riverLevels,
+    ...worlds.flatMap(({ places }) => places.map((p) => p.level)),
+  ];
+  await page.addInitScript(
+    (ids) => localStorage.setItem('dino-td.finished-levels', JSON.stringify(ids)),
+    won.map(({ id }) => id),
+  );
+  await page.goto('/');
+  const places = page.locator('#places button');
+  await expect(page).toHaveTitle('Dino TD');
+  await expect(places.first()).toContainText(lastOpen?.places[0]?.level.name ?? '');
+  await expect(page.locator('#world-after')).toBeHidden();
+});
+
+test('only the beta opens the level that the address asks for', async ({ page }) => {
+  await page.goto('/beta/?level=red-earth');
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
+  await page.goto('/?level=red-earth');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+});
+
+test('the Playground shows dinos that nobody can meet yet only in the beta', async ({ page }) => {
+  const dinos = page.locator('#dino-list');
+  await page.goto('/beta/playground.html?show=oryctodromeus');
+  await expect(dinos.getByRole('button', { name: 'Oryctodromeus' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.goto('/playground.html?show=oryctodromeus');
+  await expect(dinos.getByRole('button', { name: 'Compy' })).toBeVisible();
+  await expect(dinos.getByRole('button', { name: 'Oryctodromeus' })).toHaveCount(0);
+});
