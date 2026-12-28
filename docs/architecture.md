@@ -41,12 +41,14 @@ starting money and lives, and which theme it is drawn in. The simulation reaches
 and has no list of its own, so a level with changed numbers plays by them. Dinos, towers and levels have ids.
 A new dino needs no new type, only data, though the renderer still needs a look for its id. The `buildTower`
 command names a tower by its id, and a tower the level does not offer cannot be built. A world's `status`
-moves from `ready` to `wave` and back until the game is `won` or `lost`. `waveRewards` are paid on the way back, for
-all waves that ended together, and `waveEnded` says how much that was. Playing again makes a new world.
+moves from `ready` to `wave` and back until the game is `won` or `lost`, and `ready` means that no dino is left. Dinos, those still to
+come and piles of eggs know the number of their wave. Once none of a wave is left, and those before it have ended too, `wavesEnded` counts it, its part of
+`waveRewards` is paid, and `waveEnded` says how much that was. Playing again makes a new world.
 
-After each wave, `breakLeft` counts the steps of the break down, and then `stepWorld` starts the next wave. It is null
-before the first wave, which waits for the `startWave` command. The same command starts a wave while others are running
-or during a break, and pays `earlyStartBonus`, which `waveStarted` reports. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
+`startWave` sets `nextWaveIn` to the steps until the last dino has come out plus `waveBreakSeconds`. `stepWorld` counts it down, whatever
+happens to the dinos, and then starts the next wave. It is null before the first wave, which waits for the `startWave` command, and
+after the last one. `waitShare` is the part of it that is left. The same command starts a wave while others are running
+or once the map is clear, and pays `earlyStartBonus`, which `waveStarted` reports. A paused world ignores every command but `togglePause`. The button for it is HTML (`src/ui/waveButton.ts`) and stands on the map:
 each frame `Renderer.pageAt` says where the road starts on the page, and the button stays inside the window.
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
@@ -57,7 +59,7 @@ A map lists the objects that block building, from `src/data/obstacles.ts`, each 
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
 the world, not the map, what blocks building. `crew` says which object the villagers are at, and which waves still
-count for it: work is only counted at the moment when no dino is left. The recorded
+count for it: work is only counted at the moment when a wave ends. The recorded
 games in the tests are played on Valley without objects.
 
 Fixed steps and seeded randomness mean that the same seed and commands always give the same game.
@@ -521,6 +523,9 @@ there (`branches.ts`). Steps that are won without any upgrades and without losin
 some. Fixed plans cannot tell this, as they do not make the most of a branch. Results that are close are partly luck. It can be combined
 with changed numbers, and `tower=tar` compares the branches of one tower.
 
+`npm run balance -- branches taught` does the same for the two upgrades that each level teaches: each of them alone, both, and
+all that again with everything that was unlocked before. An upgrade that comes second is compared with its first one too.
+
 `scripts/balance/crowd.ts` counts the most dinos of a wave that are on the map at once if nobody stops them, which the
 balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it too.
 
@@ -531,10 +536,10 @@ which its upgrades stop a crowd of one kind of dino on two roads, and compares i
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
 `frogRider.poison.seconds=5` for a part of an attack, `pachycephalosaurus.charge.seconds=3` for a part of a dino, and `level.startingMoney`,
-`level.startingLives`, `level.waveBreakSeconds`, `level.startWaitSeconds`, `level.earlyStartBonus`, `level.lateStartBonus` and
-`level.bonusFadeShare`. Simulated players
+`level.startingLives`, `level.waveBreakSeconds`, `level.startWaitSeconds`, `level.earlyStartBonus` and `level.lateStartBonus`. Simulated players
 let every wave after the first start by itself, so the bonus does not show in the report. `play` and `playAs` can also
-start `early`, when one dino is left, which a test uses. A dino's number is changed on every level, as a dino is the
+start `early`, when one dino is left, which a test uses. All of them have one turn to build for each wave: when the map is clear, or when the
+next wave starts if that comes first. Experienced players and experts also build during waves. A dino's number is changed on every level, as a dino is the
 same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the

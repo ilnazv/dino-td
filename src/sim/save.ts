@@ -24,7 +24,12 @@ type Saved<Running, Shape extends Record<keyof Running, unknown>> = Shape;
 /** Definitions are saved by their ids. */
 type SavedSpawn = Saved<
   Spawn,
-  { readonly def: string; readonly step: number; readonly from: number | null }
+  {
+    readonly def: string;
+    readonly step: number;
+    readonly from: number | null;
+    readonly wave: number;
+  }
 >;
 
 type SavedEnemy = Saved<
@@ -32,6 +37,7 @@ type SavedEnemy = Saved<
   {
     readonly id: number;
     readonly def: string;
+    readonly wave: number;
     readonly speed: number;
     readonly slowPercent: number;
     readonly health: number;
@@ -116,6 +122,7 @@ type SavedPile = Saved<
   {
     readonly mother: number;
     readonly def: string;
+    readonly wave: number;
     readonly number: number;
     readonly distance: number;
     readonly health: number;
@@ -147,10 +154,10 @@ export type SavedWorld = Saved<
     readonly money: number;
     readonly lives: number;
     readonly wave: number;
-    readonly breakLeft: number | null;
+    readonly nextWaveIn: number | null;
+    readonly nextWaveAfter: number;
     readonly wavesEnded: number;
     readonly startWait: number;
-    readonly waveSeconds: number;
     readonly waveStep: number;
     readonly spawns: readonly SavedSpawn[];
     readonly enemies: readonly SavedEnemy[];

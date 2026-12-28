@@ -330,16 +330,14 @@ export interface LevelDef {
   readonly refundPercent: number;
   /** Seconds of game time after building a tower in which selling it pays back everything, in case it was a mistake. */
   readonly fullRefundSeconds: number;
-  /** Seconds of game time after a wave until the next one starts by itself. The first one waits for the player. */
+  /** Seconds of game time after the last dino of a wave came out until the next one starts by itself. The first one waits for the player. */
   readonly waveBreakSeconds: number;
   /** Seconds of game time after a wave starts until the player is offered the next one. */
   readonly startWaitSeconds: number;
-  /** Money paid for starting a wave right after the one before it. It gets less as that one goes on. */
+  /** Money paid for starting a wave right after the one before it. It falls evenly. */
   readonly earlyStartBonus: number;
-  /** Money paid for starting a wave once the bonus has run out, also during the break. */
+  /** Money paid for starting a wave just before it starts by itself. */
   readonly lateStartBonus: number;
-  /** The share of a wave's time in which the bonus runs out, above 0 and up to 1. */
-  readonly bonusFadeShare: number;
 }
 
 /** A level's place on the map where the player chooses one. */

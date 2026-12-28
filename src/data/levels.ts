@@ -86,8 +86,8 @@ const valleyWaves: readonly WaveDef[] = [
   [tanks(1), pack(5, 6)],
   [compys(15), compys(11, 6), pack(10, 8)],
   [herd(3), raptors(12, 6, 0.6)],
-  // In a clump, as spear throwers alone would win against a line.
-  [tanks(7, 0, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
+  // Raptors in a line keep catapults from the herd. It is in a clump, as spear throwers alone would win against a line.
+  [pack(12), tanks(8, 4, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
 ];
 
 /** Compys in a stream. */
@@ -97,14 +97,17 @@ const stream = (count: number, start: number, interval: number): EnemyGroup => (
 });
 
 /** Compys all at once, with raptors behind that run through them. The next swarm comes when most of the last one is through. */
-const swarm = (small: number, fast: number, start = 0): readonly EnemyGroup[] => [
+const swarm = (small: number, fast: number, start = 0, interval = 0.2): readonly EnemyGroup[] => [
   stream(small, start, 0.12),
-  raptors(fast, start + 1.2, 0.2),
+  raptors(fast, start + 1.2, interval),
 ];
+/** Its raptors run so close together that spear throwers do not win alone, even with every bonus for starting early. */
+const denseSwarm = (small: number, fast: number, start = 0) => swarm(small, fast, start, 0.14);
 
 /**
  * Swarms, and nothing with much armor, as it stops the small stones of stone rain. They are so dense that spear throwers do not
- * win alone, and the raptors keep catapults from it. A swarm pays for itself, so the waves pay little.
+ * win alone, and the raptors keep catapults from it. The net of stones is for the swarms. The tar pool holds the raptors that
+ * run between them. A swarm pays for itself, so the waves pay little.
  */
 const horseshoeWaves: readonly WaveDef[] = [
   [compys(5)],
@@ -114,14 +117,18 @@ const horseshoeWaves: readonly WaveDef[] = [
   swarm(7, 5),
   swarm(9, 8),
   [...swarm(13, 10), ...swarm(13, 10, 15)],
-  [...swarm(18, 15), ...swarm(18, 15, 14)],
-  [...swarm(26, 22), ...swarm(26, 22, 12.5), ...swarm(26, 22, 25)],
-  [0, 12, 24, 36, 48, 60].flatMap((start) => swarm(33, 27, start)),
+  [...denseSwarm(18, 15), ...denseSwarm(18, 15, 14)],
+  [...denseSwarm(26, 22), ...denseSwarm(26, 22, 12.5), ...denseSwarm(26, 22, 25)],
+  [
+    ...[0, 27, 54, 81].flatMap((start) => denseSwarm(33, 27, start)),
+    ...[13, 40, 67].map((start) => raptors(18, start, 0.315)),
+  ],
 ];
 
 /**
- * Raptors in ever closer packs, which deep tar holds. The herd in the last wave draws the spears while raptors run past, and
- * its armor stops stone rain. It comes only then, as a single triceratops does the same to beginners.
+ * Raptors in a long stream for the hunting pair, so far apart that a stone hits few of them, and herds for the big boulder.
+ * The herds come only in the last wave, as they draw the spears while raptors run past, which is hard on beginners. Raptors
+ * pay for themselves, so the waves pay little.
  */
 const switchbackWaves: readonly WaveDef[] = [
   [compys(5)],
@@ -130,10 +137,10 @@ const switchbackWaves: readonly WaveDef[] = [
   [compys(10), raptors(2, 6)],
   [raptors(10, 0, 0.98)],
   [raptors(19, 0, 0.74)],
-  [raptors(31, 0, 0.59)],
-  [raptors(53, 0, 0.45)],
-  [raptors(104, 0, 0.35)],
-  [herd(8), raptors(237, 0, 0.29)],
+  [raptors(28, 0, 0.75)],
+  [raptors(50, 0, 0.65)],
+  [raptors(95, 0, 0.55)],
+  [raptors(300, 0, 0.4), herd(7, 50), herd(7, 105)],
 ];
 
 /** So far apart that a stone never hits two, and single heavy throws are worth the most. */
@@ -151,17 +158,24 @@ const stampedeWaves: readonly WaveDef[] = [
   [compys(6), raptors(2, 6)],
   [stragglers(1), compys(6, 6)],
   [stragglers(2, 0, 7), raptors(2, 5)],
-  [stragglers(3, 0, 5.5), compys(5, 6)],
-  [stragglers(8, 0, 4), compys(5, 5)],
-  [stragglers(18), raptors(6, 3)],
-  [stragglers(42, 0, 2.6), raptors(18, 2)],
+  [stragglers(4, 0, 5), compys(5, 6)],
+  [stragglers(10, 0, 3.6), compys(5, 5)],
+  [stragglers(26, 0, 2.7), raptors(8, 3)],
+  [stragglers(62, 0, 2.2), raptors(24, 2)],
 ];
 
 /** One after the other, raptors outrun every stone, so catapults do not win alone. Closer together they reward deep tar. */
 const line = (count: number, start: number, interval: number): EnemyGroup =>
   raptors(count, start, interval);
 
-/** Hardly anything but Pachycephalosaurus. Their armor stops light hits, and charging they run through tar. */
+/** Pachycephalosaurus all at once, and again some seconds later. */
+const clumps = (counts: readonly number[], every: number, interval: number) =>
+  counts.map((count, i) => brawlers(count, i * every, interval));
+
+/**
+ * Hardly anything but Pachycephalosaurus. Their armor stops light hits, and charging they run through tar. They come in clumps,
+ * in which boiling lava gets hot, while poison spears pick them off one by one.
+ */
 const waterholeWaves: readonly WaveDef[] = [
   [compys(5)],
   [compys(5), compys(5, 6)],
@@ -169,10 +183,10 @@ const waterholeWaves: readonly WaveDef[] = [
   [compys(6), brawlers(1, 6)],
   [brawlers(3, 0, 2), compys(5, 5)],
   [brawlers(9, 0, 1.3), line(3, 4, 1.2)],
-  [brawlers(18, 0, 0.95), line(5, 3, 2.4)],
-  [brawlers(48, 0, 0.5), line(16, 3, 1.4)],
-  [brawlers(110, 0, 0.5), line(36, 2, 1.3)],
-  [brawlers(245, 0, 0.35), line(66, 1, 1.4)],
+  [...clumps([9, 9], 9, 0.3), line(5, 3, 2.4)],
+  [...clumps([24, 24], 14, 0.25), line(16, 3, 1.4)],
+  [...clumps([36, 36, 38], 15, 0.2), line(36, 2, 1.3)],
+  [...clumps([48, 48, 48, 48, 48], 16, 0.2), line(60, 1, 1.4)],
 ];
 
 /**
@@ -193,60 +207,49 @@ const narrowsWaves: readonly WaveDef[] = [
 ];
 
 /**
- * One long stream of dinos of several kinds, hurried by Parasaurolophus. The triceratops keep spear throwers from winning
- * alone, and the raptors keep catapults from it.
+ * A stream of raptors for the tar idol, and behind them Parasaurolophus for the queen's palm. They have to come last, as tar
+ * does not hold the raptors that they hurry. The herd at the end keeps spear throwers from winning alone.
  */
 const serpentWaves: readonly WaveDef[] = [
   [compys(5)],
   [compys(5), compys(5, 6)],
   [raptors(3)],
-  [compys(8), trumpeters(1, 3)],
-  [trumpeters(1), stream(6, 1, 1.14), tanks(1, 3), raptors(1, 2)],
-  [trumpeters(2, 0, 5.94), stream(10, 1, 0.99), tanks(1, 3), line(2, 2, 6.6)],
-  [trumpeters(3, 0, 5.04), stream(17, 1, 0.84), tanks(2, 3, 8.12), line(2, 2, 5.6)],
-  [trumpeters(5, 0, 4.32), stream(28, 1, 0.72), tanks(3, 3, 6.96), line(4, 2, 4.8)],
-  [trumpeters(10, 0, 3.42), stream(60, 1, 0.57), tanks(6, 3, 5.51), line(9, 2, 3.8)],
-  [trumpeters(50, 0, 1.8), stream(300, 1, 0.3), tanks(31, 3, 2.9), line(45, 2, 2)],
+  [compys(8), trumpeters(1, 4)],
+  [raptors(10, 0, 0.98), trumpeters(1, 8)],
+  [raptors(19, 0, 0.74), trumpeters(2, 13, 2)],
+  [raptors(31, 0, 0.59), trumpeters(4, 18, 1.6)],
+  [raptors(57, 0, 0.42), trumpeters(9, 25, 1.3)],
+  [raptors(130, 0, 0.3), trumpeters(24, 42, 1), tanks(3, 5, 9)],
+  [raptors(300, 0, 0.26), trumpeters(90, 82, 0.8), herd(10, 75), stream(40, 84, 0.5)],
 ];
 
+/** Compys all at once, and again some seconds later. */
+const crowds = (count: number, starts: readonly number[]): readonly EnemyGroup[] =>
+  starts.map((start) => stream(count, start, 0.15));
+
 /**
- * All that lava reaches at once: compys between the shields of Stegosaurus, and armor. The raptors keep catapults from winning
- * alone.
+ * Crowds of compys between the shields of Stegosaurus, for both the volcano and the rockslide. The raptors keep catapults from
+ * winning alone, and a few triceratops far apart keep spear throwers from it, as do waves that pay little. More armor would
+ * stop the small stones of the rockslide.
  */
 const loopWaves: readonly WaveDef[] = [
   [compys(5)],
   [compys(5), compys(5, 6)],
   [raptors(3)],
   [compys(8), shields(1, 4)],
-  [shields(1), stream(5, 1, 1.35), brawlers(1, 2), tanks(1, 3), raptors(1, 2)],
-  [shields(2, 0, 4.16), stream(9, 1, 1.17), brawlers(2, 2, 6.24), tanks(1, 3), line(2, 2, 4.16)],
+  [shields(2, 0, 3), stream(8, 2, 0.3), raptors(1, 6)],
+  [shields(4, 0, 3), stream(14, 1, 0.4), line(3, 2, 3)],
+  [shields(12, 0, 2), stream(22, 1, 0.4), line(6, 2, 3)],
+  [shields(28, 0, 1.6), ...crowds(24, [1, 12]), line(14, 2, 2.4)],
+  [shields(62, 0, 1.4), ...crowds(30, [1, 13, 25, 37, 49, 61]), line(40, 2, 1.9), tanks(8, 6, 9)],
   [
-    shields(4, 0, 3.52),
-    stream(14, 1, 0.99),
-    brawlers(3, 2, 5.28),
-    tanks(2, 3, 8.58),
-    line(4, 2, 3.52),
-  ],
-  [
-    shields(7, 0, 2.88),
-    stream(25, 1, 0.81),
-    brawlers(5, 2, 4.32),
-    tanks(3, 3, 7.02),
-    line(7, 2, 2.88),
-  ],
-  [
-    shields(15, 0, 2.24),
-    stream(54, 1, 0.63),
-    brawlers(10, 2, 3.36),
-    tanks(6, 3, 5.46),
-    line(15, 2, 2.24),
-  ],
-  [
-    shields(56, 0, 1.6),
-    stream(180, 1, 0.5),
-    brawlers(38, 2, 2.4),
-    tanks(30, 3, 3),
-    line(56, 2, 1.6),
+    shields(185, 0, 1.4),
+    ...crowds(
+      30,
+      Array.from({ length: 17 }, (_, i) => 1 + 13 * i),
+    ),
+    line(135, 2, 1.7),
+    tanks(34, 8, 6.5),
   ],
 ];
 
@@ -269,11 +272,11 @@ const herds = (sizes: readonly number[], gap: number): readonly EnemyGroup[] =>
 const crossingWaves: readonly WaveDef[] = [
   ...calmStart,
   [...herds([1], 0), raptors(2, 2, 7.5)],
-  [...herds([3], 0), raptors(3, 2, 5.5), shields(1, 6)],
-  [...herds([4, 4], 9.8), raptors(6, 2, 4.25)],
-  [...herds([6, 6, 5], 8.8), raptors(9, 2, 3.5), shields(2, 6, 6)],
-  [...herds([7, 7, 7, 7, 7, 7], 7.7), raptors(17, 2, 2.9), shields(3, 8, 9)],
-  [...herds([7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 3], 7), raptors(35, 2, 2.5), shields(3, 14, 20)],
+  [...herds([3, 3], 9), raptors(3, 2, 5.5)],
+  [...herds([6, 6, 6, 6], 9), raptors(8, 2, 4)],
+  [...herds(Array(7).fill(7), 7.6), raptors(14, 2, 3.6), shields(3, 6, 8)],
+  [...herds(Array(13).fill(7), 7.4), raptors(36, 2, 2.6), shields(5, 8, 9)],
+  [...herds(Array(28).fill(7), 7), raptors(78, 2, 2.5), shields(6, 14, 20)],
 ];
 
 /** The longest path of all, so the most triceratops and raptors. */
@@ -281,22 +284,24 @@ const spiralWaves: readonly WaveDef[] = [
   ...calmStart,
   [herd(1), raptors(4, 3)],
   [raptors(5), brawlers(2, 4), compys(18, 5), herd(2, 6), trumpeters(1, 7)],
-  [herd(4), shields(1, 4), compys(20, 6), pack(9, 12)],
+  [herd(4), shields(1, 4), compys(20, 6), pack(9, 12), brawlers(6, 8, 0.8)],
   [
     compys(13),
     compys(13, 12),
     pack(9, 22),
-    brawlers(4, 14),
+    brawlers(12, 14),
     herd(10, 6),
     shields(3, 9),
     trumpeters(2, 8),
   ],
   [
-    tanks(46, 0, 1.05),
+    tanks(32, 0, 1.6),
     shields(5, 3, 7),
-    raptors(16, 2, 0.6),
-    raptors(12, 40, 0.6),
+    raptors(8, 2, 0.6),
+    raptors(8, 40, 0.6),
     trumpeters(3, 5, 14),
+    brawlers(10, 14, 0.9),
+    brawlers(10, 38, 0.9),
   ],
   [
     // First, so that the others soon overtake her and draw the shots.
@@ -305,7 +310,7 @@ const spiralWaves: readonly WaveDef[] = [
     shields(10, 4, 12),
     pack(30, 20),
     trumpeters(6, 6, 24),
-    brawlers(12, 24, 10),
+    brawlers(24, 24, 5),
   ],
 ];
 
@@ -322,7 +327,6 @@ const common = {
   startWaitSeconds: 2,
   earlyStartBonus: 10,
   lateStartBonus: 1,
-  bonusFadeShare: 0.5,
 } satisfies Partial<LevelDef>;
 
 export const valleyLevel: LevelDef = {
@@ -352,8 +356,8 @@ export const switchbackLevel: LevelDef = {
   name: 'Switchback',
   map: switchback,
   teaches: ['huntingPair', 'bigBoulder'],
-  startingMoney: 255,
-  waveRewards: [33, 33, 33, 33, 33, 33, 33, 33, 33],
+  startingMoney: 265,
+  waveRewards: [15, 15, 15, 15, 15, 15, 15, 15, 15],
   waves: switchbackWaves,
 };
 
@@ -364,7 +368,7 @@ export const stampedeLevel: LevelDef = {
   map: stampede,
   teaches: ['harpooner', 'bitterBrew'],
   startingMoney: 245,
-  waveRewards: [41, 46, 61, 76, 76, 76, 76, 76, 81],
+  waveRewards: [32, 37, 52, 67, 67, 67, 67, 67, 72],
   waves: stampedeWaves,
 };
 
@@ -386,7 +390,7 @@ export const narrowsLevel: LevelDef = {
   map: narrows,
   teaches: ['huntingParty', 'hornetNest'],
   startingMoney: 190,
-  waveRewards: [34, 34, 39, 44, 39, 39, 29, 29, 29],
+  waveRewards: [23, 23, 28, 33, 28, 28, 18, 18, 18],
   waves: narrowsWaves,
 };
 
@@ -396,8 +400,8 @@ export const loopLevel: LevelDef = {
   name: 'Loop',
   map: loop,
   teaches: ['volcano', 'rockslide'],
-  startingMoney: 190,
-  waveRewards: [34, 39, 44, 49, 49, 49, 44, 39, 39],
+  startingMoney: 140,
+  waveRewards: [9, 11, 16, 21, 21, 21, 16, 11, 11],
   waves: loopWaves,
 };
 
@@ -407,8 +411,8 @@ export const serpentLevel: LevelDef = {
   name: 'Serpent',
   map: serpent,
   teaches: ['queensPalm', 'tarIdol'],
-  startingMoney: 180,
-  waveRewards: [36, 41, 46, 56, 56, 56, 51, 46, 46],
+  startingMoney: 200,
+  waveRewards: [3, 7, 12, 22, 22, 22, 17, 12, 12],
   waves: serpentWaves,
 };
 
@@ -418,8 +422,8 @@ export const crossingLevel: LevelDef = {
   name: 'Crossing',
   map: crossing,
   teaches: ['quakeTrebuchet', 'boneBallista'],
-  startingMoney: 150,
-  waveRewards: [24, 24, 29, 29, 34, 34, 39, 39, 44],
+  startingMoney: 140,
+  waveRewards: [31, 31, 36, 36, 41, 41, 46, 46, 51],
   waves: crossingWaves,
 };
 
@@ -429,8 +433,8 @@ export const spiralLevel: LevelDef = {
   name: 'Spiral',
   map: spiral,
   teaches: ['witchDoctor', 'frogRider'],
-  startingMoney: 155,
-  waveRewards: [23, 23, 28, 28, 33, 38, 43, 43, 48],
+  startingMoney: 170,
+  waveRewards: [16, 16, 21, 21, 26, 31, 24, 21, 22],
   waves: spiralWaves,
 };
 

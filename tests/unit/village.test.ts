@@ -48,6 +48,7 @@ function start(map = valley) {
     const enemy: Enemy = {
       id: 1,
       def,
+      wave: 1,
       speed: 2,
       health: 1,
       distance: 20,

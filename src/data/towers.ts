@@ -3,16 +3,16 @@ import type { TowerDef } from '../sim/types';
 const boneBallista = {
   id: 'boneBallista',
   name: 'Bone ballista',
-  description: 'A crossbow of tusks. Its harpoon flies on and hits up to three dinos in a line.',
-  cost: 170,
+  description: 'A crossbow of tusks. Its harpoon flies on and hits up to five dinos in a line.',
+  cost: 110,
   range: 3.5,
   attack: {
     kind: 'direct',
-    damage: 220,
+    damage: 250,
     shotsPerSecond: 0.5,
     flightTime: 0.2,
     ignoresArmor: true,
-    line: { most: 3, length: 4.5, reach: 0.5 },
+    line: { most: 5, length: 6, reach: 0.5 },
   },
 } as const satisfies TowerDef;
 
@@ -37,9 +37,9 @@ const huntingParty = {
   id: 'huntingParty',
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
-  cost: 60,
+  cost: 35,
   range: 2.5,
-  attack: { kind: 'direct', damage: 10, shotsPerSecond: 6.6, flightTime: 0.15, throwers: 3 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 10, flightTime: 0.15, throwers: 3 },
 } as const satisfies TowerDef;
 
 const huntingPair = {
@@ -47,13 +47,13 @@ const huntingPair = {
   name: 'Hunting pair',
   description:
     'Two hunters throw many light spears. That soon breaks plates, but armor stops them.',
-  cost: 35,
+  cost: 30,
   range: 2.5,
   branch: {
     name: 'Hunting party',
     goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
   },
-  attack: { kind: 'direct', damage: 8, shotsPerSecond: 6, flightTime: 0.15, throwers: 2 },
+  attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
 } as const satisfies TowerDef;
 
@@ -61,7 +61,7 @@ const frogRider = {
   id: 'frogRider',
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
-  cost: 90,
+  cost: 70,
   range: 2.5,
   attack: {
     kind: 'direct',
@@ -103,12 +103,12 @@ const quakeTrebuchet = {
   id: 'quakeTrebuchet',
   name: 'Quake trebuchet',
   description: 'The ground cracks where its boulder lands, and dinos are thrown back.',
-  cost: 150,
+  cost: 75,
   range: 4.5,
   attack: {
     kind: 'lobbed',
     damage: 180,
-    shotsPerSecond: 0.35,
+    shotsPerSecond: 0.45,
     splashRadius: 1.6,
     flightTime: 1.1,
     throwsBack: 0.6,
@@ -131,7 +131,7 @@ const rockslide = {
   id: 'rockslide',
   name: 'Twin rockslide',
   description: 'Two arms rain small stones on the two biggest crowds.',
-  cost: 90,
+  cost: 55,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -170,7 +170,7 @@ const queensPalm = {
   id: 'queensPalm',
   name: "Queen's palm",
   description: 'A living palm throws bigger nests. The swarm chases the nearest dino.',
-  cost: 100,
+  cost: 60,
   range: 3.5,
   attack: {
     kind: 'lobbed',
@@ -178,7 +178,7 @@ const queensPalm = {
     shotsPerSecond: 0.4,
     splashRadius: 1,
     flightTime: 0.5,
-    swarm: { sting: 13, harmPerSecond: 115, radius: 2, seconds: 4, chases: 2.6 },
+    swarm: { sting: 10, harmPerSecond: 170, radius: 2, seconds: 4, chases: 2.6 },
   },
 } as const satisfies TowerDef;
 
@@ -226,7 +226,7 @@ const tarIdol = {
   id: 'tarIdol',
   name: 'Tar idol',
   description: 'Stamps, and a wave of tar holds on to all dinos around it for a moment.',
-  cost: 65,
+  cost: 30,
   range: 2.4,
   attack: {
     kind: 'slow',
@@ -242,7 +242,7 @@ const tarPool = {
   name: 'Tar pool',
   description:
     'Deep puddles in which nobody can run, except a dino that charges. Slow ones do not mind.',
-  cost: 45,
+  cost: 35,
   range: 2.2,
   branch: { name: 'Deep tar', goodAgainst: ['compy', 'raptor'] },
   attack: { kind: 'slow', slowPercent: 40, fastest: 0.9, lingers: 1 },
@@ -254,7 +254,7 @@ const volcano = {
   name: 'Volcano',
   description:
     'Lava wells up all around it, and burns through armor and plates. A crowd makes it far hotter.',
-  cost: 80,
+  cost: 95,
   range: 2.4,
   attack: { kind: 'slow', slowPercent: 40, burns: 3, burnsMore: 3.6 },
 } as const satisfies TowerDef;
@@ -264,7 +264,7 @@ const boilingLava = {
   name: 'Boiling lava',
   description:
     'Burns all in range, through armor and plates. The more dinos are in it, the hotter it gets.',
-  cost: 60,
+  cost: 45,
   range: 2,
   branch: {
     name: 'Lava',
@@ -287,7 +287,7 @@ const witchDoctor = {
   description: 'Dances, and all towers do more than twice the harm to dinos in the brew.',
   cost: 70,
   range: 2.4,
-  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 130 } },
+  attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 170 } },
 } as const satisfies TowerDef;
 
 const bitterBrew = {

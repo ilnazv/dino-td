@@ -52,7 +52,7 @@ export class ObstaclePanel {
     const waves = `${wavesLeft} ${wavesLeft === 1 ? 'wave' : 'waves'}`;
     let work = `Blocks building. Villagers can clear it in ${waves}`;
     if (this.crewIsHere) {
-      // The work of the running waves counts once no dino is left.
+      // The work of a running wave counts once none of its dinos is left.
       const waits = crew?.since === world.wave;
       work = `Villagers clear it: ${waves} left${waits ? ', from the next wave on' : ''}`;
     }

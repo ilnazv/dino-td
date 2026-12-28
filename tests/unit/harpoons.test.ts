@@ -37,9 +37,11 @@ describe('harpoons', () => {
     expect(world.shots).toHaveLength(1);
   });
 
-  it('of a ballista go through up to three dinos in a line', () => {
+  it('of a ballista go through up to five dinos in a line', () => {
     const at = { x: 7, y: 0 };
-    expect(firstShot(fight(boneBallista, at, [5.8, 5, 4.2, 3.4]))).toEqual([BONE, BONE, BONE, 0]);
+    const line = [5.8, 5.2, 4.6, 4, 3.4, 2.8];
+    const hits = [BONE, BONE, BONE, BONE, BONE, 0];
+    expect(firstShot(fight(boneBallista, at, line))).toEqual(hits);
     // The harpooner's stop at the first.
     expect(firstShot(fight(harpooner, at, [5.8, 5]))).toEqual([HARPOON, 0]);
   });
@@ -58,10 +60,10 @@ describe('harpoons', () => {
     expect(firstShot(world)).toEqual([BONE, 0, 0, 0]);
   });
 
-  it('always hit the target, even behind three others', () => {
-    // Around the corner from (3, 1), all four are in a line. The first one is the target, and furthest away.
-    const world = fight(boneBallista, { x: 3, y: 1 }, [6.3, 5.7, 5.5, 5.3]);
-    expect(firstShot(world)).toEqual([BONE, 0, BONE, BONE]);
+  it('always hit the target, even behind five others', () => {
+    // Around the corner from (3, 1), all six are in a line. The first one is the target, and furthest away.
+    const world = fight(boneBallista, { x: 3, y: 1 }, [6.3, 5.7, 5.6, 5.5, 5.4, 5.3]);
+    expect(firstShot(world)).toEqual([BONE, 0, BONE, BONE, BONE, BONE]);
   });
 });
 

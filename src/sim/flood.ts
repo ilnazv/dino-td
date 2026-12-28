@@ -33,12 +33,15 @@ export function tideOf({ tides, map }: LevelDef, wave: number): number {
 }
 
 /**
- * Lets the river rise and fall to where it stands in the latest wave, or in the next one during the break before it. After a
+ * Lets the river rise and fall to where it stands in the latest wave, or in the next one while the map is clear before it. After a
  * roar it stands as high as it gets.
  */
 export function moveWater(world: World): void {
   const { level, floodLeft } = world;
-  const tide = tideOf(level, world.breakLeft === null ? world.wave : world.wave + 1);
+  const tide = tideOf(
+    level,
+    world.status === 'ready' && world.wave > 0 ? world.wave + 1 : world.wave,
+  );
   if (floodLeft > 0) world.floodLeft--;
   const goal = floodLeft > 0 ? (level.map.river?.floods ?? 0) : tide;
   const step = (floodLeft > 0 ? RUSHES : RISES) * STEP_SECONDS;

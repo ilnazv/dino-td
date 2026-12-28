@@ -40,10 +40,10 @@ step 7800: fingerprint 0356bbfc
 step 8400: fingerprint 0d989417
 step 9000: fingerprint b3dc22ef
 step 9023: wave 9 ended, lives 14, money 706
-step 9600: fingerprint 6f8f0898
-step 10200: fingerprint 3fb8b2a1
-step 10800: fingerprint 5b6c5b9c
-step 10921: wave 10 ended, lives 0, money 750
-result: lost, wave 10, lives 0, money 750
-steps: 10921
-fingerprint: 320d687f
+step 9600: fingerprint ca82456c
+step 10200: fingerprint a1eb5880
+step 10800: fingerprint e8ebe81d
+step 11067: wave 10 ended, lives 0, money 758
+result: lost, wave 10, lives 0, money 758
+steps: 11067
+fingerprint: 043f5eb2

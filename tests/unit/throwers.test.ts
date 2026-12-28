@@ -47,7 +47,7 @@ function shotsOf(world: World, seconds: number): (readonly [thrower: number, tar
 
 describe('a tower with several throwers', () => {
   it('lets them throw in turn, each at another dino', () => {
-    const shots = shotsOf(fight(party, 5, 0.1), 0.3);
+    const shots = shotsOf(fight(party, 5, 0.1), 0.2);
     expect(shots).toEqual([
       [0, 1],
       [1, 2],
@@ -59,7 +59,7 @@ describe('a tower with several throwers', () => {
   });
 
   it('lets them share a dino when there are fewer', () => {
-    const shots = shotsOf(fight(party, 2, 0.1), 0.15);
+    const shots = shotsOf(fight(party, 2, 0.1), 0.1);
     expect(shots).toEqual([
       [0, 1],
       [1, 2],
@@ -69,9 +69,8 @@ describe('a tower with several throwers', () => {
 
   it('throws as often as that many single ones', () => {
     expect(shotsOf(fight(spearThrower, 1, 0), 10)).toHaveLength(20);
-    expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(120);
-    // Every third step of the game, which is as close to 3 times 6.6 as it gets.
-    expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(200);
+    expect(shotsOf(fight(pair, 1, 0), 10)).toHaveLength(150);
+    expect(shotsOf(fight(party, 1, 0), 10)).toHaveLength(300);
     expect(shotsOf(fight(rockslide, 1, 0), 10)).toHaveLength(55);
   });
 

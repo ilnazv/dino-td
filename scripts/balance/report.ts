@@ -1,9 +1,8 @@
 import { formsOf } from '../../src/sim/forms';
-import type { Strength } from './branches';
+import { branchesOf, type Choice, type Strength, taughtChoices } from './branches';
 import { type Change, parseChanges } from './changes';
 import {
-  type BranchJob,
-  branches,
+  type ChoiceJob,
   isAlwaysWon,
   type Job,
   type PlanJob,
@@ -30,9 +29,11 @@ export const work = (job: Job | Trial) => ('tweak' in job ? workTrial(job) : wor
 const EXPERT_SEEDS = 10;
 /** A wave is survived if it costs no more lives than this on average. */
 const FEW_LIVES = 1;
-const BRANCH_SEEDS = 6;
+const CHOICE_SEEDS = 6;
 /** Asks for the report on branches. */
 const BRANCHES = 'branches';
+/** Asks, after `branches`, for only the upgrades that each level teaches. */
+const TAUGHT = 'taught';
 /** Asks for numbers that bring a level closer to its targets. */
 const SUGGEST = 'suggest';
 /** Asks to play every game, also those whose results are remembered. */
@@ -42,7 +43,7 @@ const FRESH = 'fresh';
 interface WorkAll {
   (jobs: readonly PlayerJob[]): Promise<Result[]>;
   (jobs: readonly PlanJob[]): Promise<(readonly Tried[])[]>;
-  (jobs: readonly BranchJob[]): Promise<Strength[]>;
+  (jobs: readonly ChoiceJob[]): Promise<Strength[]>;
 }
 type Versions = readonly (readonly Change[])[];
 /** The levels to report on, with their places in the list of all levels. */
@@ -78,7 +79,7 @@ function take(args: string[], word: string): boolean {
 /**
  * Prints how each simulated player and each building plan does over several games of every level. With
  * changed numbers, such as `triceratops.health=200`, it shows the results before and after the change. With
- * `branches` it compares the branches of each tower instead. `level=spiral` picks a level, and `tower=tarSprayer` a tower
+ * `branches` it compares the branches of each tower instead, and with `branches taught` the upgrades that each level teaches. `level=spiral` picks a level, and `tower=tarSprayer` a tower
  * whose branches to compare. With `suggest` it looks for better numbers for the levels.
  */
 export async function report(texts: readonly string[], workers: Workers): Promise<void> {
@@ -94,6 +95,7 @@ export async function report(texts: readonly string[], workers: Workers): Promis
     ids.includes(def.id) ? [{ def, level }] : [],
   );
   const compares = take(args, BRANCHES);
+  const onlyTaught = compares && take(args, TAUGHT);
   const towers = compares
     ? pick(
         args,
@@ -112,12 +114,81 @@ export async function report(texts: readonly string[], workers: Workers): Promis
   }
   const versions = changes.length > 0 ? [[], changes] : [[]];
   if (changes.length > 0) console.log('Results are shown before → after the changes.\n');
-  if (compares) await reportBranches(shown, towers, versions, workAll);
+  if (onlyTaught) await reportTaught(shown, versions, workAll);
+  else if (compares) await reportBranches(shown, towers, versions, workAll);
   else {
     await reportPlayers(shown, versions, workAll);
     await reportPlans(shown, versions, workAll);
   }
   console.log(`\n${memory.summary}`);
+}
+
+/** What to measure on a level. The first choice should have no upgrades. */
+interface Measured {
+  readonly level: number;
+  readonly choices: readonly Choice[];
+}
+/** The steps beaten on average. */
+type StrengthOf = (level: number, choice: Choice, changes: readonly Change[]) => number;
+
+async function measure(
+  measured: readonly Measured[],
+  versions: Versions,
+  workAll: WorkAll,
+): Promise<StrengthOf> {
+  const jobsFor = (pick: (choices: readonly Choice[]) => readonly Choice[]) =>
+    measured.flatMap(({ level, choices }) =>
+      versions.flatMap((changes) =>
+        pick(choices).flatMap((choice) =>
+          Array.from(
+            { length: CHOICE_SEEDS },
+            (_, seed): ChoiceJob => ({ choice, level, changes, seed, skipped: 0 }),
+          ),
+        ),
+      ),
+    );
+  const without = jobsFor((choices) => choices.slice(0, 1));
+  const base = await workAll(without);
+  // What is won without losing a life and without upgrades is a sure win with some. One step less, to be safe.
+  const skipped = ({ level, changes, seed }: ChoiceJob) => {
+    const same = without.findIndex(
+      (job) => job.level === level && job.changes === changes && job.seed === seed,
+    );
+    return Math.max(0, (base[same]?.sureWins ?? 0) - 1);
+  };
+  const upgraded = jobsFor((choices) => choices.slice(1)).map((job) => ({
+    ...job,
+    skipped: skipped(job),
+  }));
+  const jobs = [...without, ...upgraded];
+  const results = [...base, ...(await workAll(upgraded))];
+  return (level, choice, changes) => {
+    const own = results.filter((_, i) => {
+      const job = jobs[i];
+      return job?.choice === choice && job.level === level && job.changes === changes;
+    });
+    return own.reduce((sum, { steps }) => sum + steps, 0) / own.length;
+  };
+}
+
+async function reportTaught(shown: Shown, versions: Versions, workAll: WorkAll): Promise<void> {
+  const measured = shown
+    .map(({ def, level }) => ({ def, level, choices: taughtChoices(def) }))
+    .filter(({ choices }) => choices.length > 0);
+  const strengthOf = await measure(measured, versions, workAll);
+  console.log(
+    'Taught upgrades: how many steps of ever tougher dinos an expert beats with only these upgrades.',
+  );
+  console.log(`An average of ${CHOICE_SEEDS} games each.`);
+  for (const { def, level, choices } of measured) {
+    console.log(`\n${def.name}`);
+    console.table(
+      choices.map((choice) => ({
+        upgrades: choice.name,
+        steps: versions.map((changes) => strengthOf(level, choice, changes).toFixed(1)).join(' → '),
+      })),
+    );
+  }
 }
 
 async function reportBranches(
@@ -126,58 +197,35 @@ async function reportBranches(
   versions: Versions,
   workAll: WorkAll,
 ): Promise<void> {
-  const without = shown.flatMap(({ level }) =>
-    versions.flatMap((changes) =>
-      Array.from(
-        { length: BRANCH_SEEDS },
-        (_, seed): BranchJob => ({ branch: 0, level, changes, seed, skipped: 0 }),
-      ),
-    ),
+  const branches = branchesOf(levelsAtFirst[0].towers).filter(
+    ({ tower }) => tower === null || towers.includes(tower),
   );
-  const base = await workAll(without);
-  // What is won without losing a life and without upgrades is a sure win with some. One step less, to be safe.
-  const compared = branches.flatMap((def, branch) =>
-    def.tower !== null && towers.includes(def.tower) ? [branch] : [],
-  );
-  const isLocked = (branch: number, level: number) => {
-    const { first = null } = branches[branch] ?? {};
-    return levelsAtFirst[level]?.locks?.some(({ upgrade }) => upgrade === first) ?? false;
-  };
-  const upgraded = compared.flatMap((branch) =>
-    without.flatMap((job, k): BranchJob[] =>
-      isLocked(branch, job.level)
-        ? []
-        : [{ ...job, branch, skipped: Math.max(0, (base[k]?.sureWins ?? 0) - 1) }],
-    ),
-  );
-  const jobs = [...without, ...upgraded];
-  const results = [...base, ...(await workAll(upgraded))];
-  const strengthOf = (branch: number, level: number, changes: readonly Change[]) => {
-    const own = results.filter((_, i) => {
-      const job = jobs[i];
-      return job?.branch === branch && job.level === level && job.changes === changes;
-    });
-    return own.reduce((sum, { steps }) => sum + steps, 0) / own.length;
-  };
+  const isLocked = ({ upgrades: [first = ''] }: Choice, level: number) =>
+    levelsAtFirst[level]?.locks?.some(({ upgrade }) => upgrade === first) ?? false;
+  const measured = shown.map(({ level }) => ({
+    level,
+    choices: branches.filter((branch) => !isLocked(branch, level)),
+  }));
+  const strengthOf = await measure(measured, versions, workAll);
 
   console.log(
     'Branches: how many steps of ever tougher dinos an expert beats who may only upgrade one',
   );
   console.log(
-    `tower, along one branch. An average of ${BRANCH_SEEDS} games each. A star marks the tower's best.`,
+    `tower, along one branch. An average of ${CHOICE_SEEDS} games each. A star marks the tower's best.`,
   );
   console.table(
-    [0, ...compared].map((branch) => {
-      const { tower = null, name = '' } = branches[branch] ?? {};
+    branches.map((branch) => {
+      const { tower, name } = branch;
       const cell = (level: number) => {
         if (isLocked(branch, level)) return 'locked';
         return versions
           .map((changes) => {
-            const strength = strengthOf(branch, level, changes);
-            const beats = (i: number) =>
-              isLocked(i, level) || strengthOf(i, level, changes) <= strength;
+            const strength = strengthOf(level, branch, changes);
+            const beats = (rival: Choice) =>
+              isLocked(rival, level) || strengthOf(level, rival, changes) <= strength;
             const isBest =
-              tower !== null && branches.every((rival, i) => rival.tower !== tower || beats(i));
+              tower !== null && branches.every((rival) => rival.tower !== tower || beats(rival));
             return `${strength.toFixed(1)}${isBest ? ' *' : ''}`;
           })
           .join(' → ');

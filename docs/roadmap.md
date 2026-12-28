@@ -75,9 +75,9 @@ and other numbers are in [game-design.md](game-design.md).
 - Buttons run the game at normal, double or triple speed
 - Icons on the buttons and for lives, money and wave during a game, and pictures of the towers and of the dinos in the next wave
 - Each tower says what it is good at and shows its numbers, before and after it is built
-- After the first wave, each next one starts by itself 10 seconds after the map is clear, or earlier when the player wants
-- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running or during the break. Its
-  ring runs out through the wave and the break, the bonus falls from 10 to 1 money, and pointing at it shows how many dinos of each kind come
+- After the first wave, each next one starts by itself 10 seconds after the last dino came out, or earlier when the player wants
+- A wooden medallion on the map, where the road comes in, starts the next wave while others are still running or once the map is clear. Its
+  ring runs out evenly until the next wave comes, the bonus falls with it from 10 to 1 money, and pointing at it shows how many dinos of each kind come
 - Pausing stops the game completely and opens a menu, and restarting or leaving a level asks first
 - Why the towers look as they do is in [plans/tower-looks.md](plans/tower-looks.md)
 - Dragging the map with the left or middle mouse button moves the camera
@@ -191,7 +191,19 @@ and other numbers are in [game-design.md](game-design.md).
 - Driftwood Island, where Dilophosaurus spit mud at towers, which then see half as far
 - High Water, where the river rises over its banks in some waves and stops the towers there
 - Each win unlocks an upgrade for each of two different towers, and the next level teaches both. A locked second upgrade is
-  shown with the level to win. The levels still have the dinos of before and are not balanced for it
+  shown with the level to win
+- Horseshoe to Waterhole have dinos for both upgrades that they teach: raptors between the swarms for the Tar pool, raptors
+  further apart for the Hunting pair, herds for the Big boulder, and clumps for Boiling lava. Hunting pair and Hunting party
+  are stronger, Tar pool and Boiling lava cheaper, and the Volcano dearer
+- Narrows to Spiral have dinos for both upgrades too: crowds of compys between Stegosaurus on Loop, bursts of raptors after
+  the hurried stream on Serpent, and clumps of Pachycephalosaurus on Spiral. Most second upgrades were worth less than one more
+  tower with the first, so they are cheaper or stronger, and the Brood Mother has a little more armor
+- All ten levels are balanced for the upgrades that they teach: all four simulated players win as often as planned
+- Waves that start by themselves sooner made some levels harder for casual players, above all Stampede, Last of the Jungle, High Water,
+  Driftwood Island and Loop, and Crossing and Spiral for experienced ones. Only Valley and Horseshoe are balanced for it: raptors open the last wave of
+  Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
+- `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
+  unlocked before
 
 ## Next: three new dinos
 
@@ -203,35 +215,9 @@ What they look like, what they do and why is in [plans/new-dinos.md](plans/new-d
 - [ ] A person has played the levels where they come and agreed that each new dino is a problem of its own. With the ten
       levels below, these are Waterhole, Narrows and Serpent.
 
-## Next: each win unlocks two upgrades
-
-A win unlocks one upgrade for each of two different towers, in place of both upgrades of one branch, and the next level teaches
-the two. First upgrades come first. Which level teaches what, and what may be hard, is in
-[plans/unlock-pairs.md](plans/unlock-pairs.md). It is built before T15, so that a person plays the levels as they stay.
-
-U1, unlocking them, is done. The numbers of U1 to U3 are rough. All ten levels are balanced together in U4.
-
-### U2. Horseshoe to Waterhole teach two first upgrades
-
-- [ ] Horseshoe, Switchback, Stampede and Waterhole have dinos for both upgrades that they teach.
-- [ ] `npm run balance -- branches` can try single upgrades, also with everything that was unlocked before them.
-
-### U3. Narrows to Spiral teach the rest
-
-- [ ] Narrows, Loop, Serpent, Crossing and Spiral have dinos for both upgrades that they teach.
-- [ ] Where a level teaches a second upgrade, its last waves are easier with it than with more of its first one.
-
-### U4. Balance all ten levels
-
-- [ ] On each level that teaches, an expert does clearly better with either of its two upgrades than without upgrades. For a second
-      upgrade that means better than with its first one alone.
-- [ ] Both together do better than one of them alone, and no upgrade unlocked before does better than the two.
-- [ ] Each level can be won without the two, and no kind of basic tower wins alone.
-- [ ] All four players win as often as `targets.ts` says, and at most 60 dinos are on the map at once.
-
 ## Next: ten levels that teach the upgrades
 
-Level 1 has only basic towers. Each win unlocks one branch of upgrades, and the next level teaches it. The levels, their
+Level 1 has only basic towers. Each win unlocks two upgrades, and the next level teaches them. The levels, their
 roads, the job of each branch and the first numbers are in [plans/ten-levels.md](plans/ten-levels.md). Built in this order,
 the game works after every step. T1 to T14 are done, and only a person's test is left: one job for each branch, unlocking them and
 showing it, room for ten levels on the map, Stampede, Waterhole, Narrows, Loop and Serpent, and
@@ -253,9 +239,9 @@ Each level that teaches a branch also meets these:
 
 ### T15. A person plays all ten
 
-After U4.
+Look out for second upgrades that hardly seem worth their price: Quake trebuchet, Bone ballista, Queen's palm and Frog rider.
 
-- [ ] A person has played all ten levels in order and agreed that each one teaches its branch and is harder than the one
+- [ ] A person has played all ten levels in order and agreed that each one teaches its two upgrades and is harder than the one
       before.
 
 ## Next: the Brood Mother
@@ -455,6 +441,53 @@ better, and the limits in `effects.test.ts` still hold.
 - [ ] The balance report shows, for each player and level, the wave in which they usually lose.
 - [ ] It shows the lives they have left when they win, and the money they have left unspent.
 
+## Next: faster balancing
+
+Checking what the levels teach takes about half an hour, and finding good numbers takes many rounds by hand. Where the time
+goes, why the expert goes and why it does not use the graphics card is in [plans/faster-balancing.md](plans/faster-balancing.md).
+Build it after U4, which changes the same files.
+
+### F1. No more expert
+
+- [ ] The balance command plays as three players: beginner, casual and experienced. The expert is gone from the targets, reports,
+      `suggest`, tests and docs.
+- [ ] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
+- [ ] Before the expert is removed, both check the levels as U4 left them. They agree on which upgrades help, or the plan says
+      for each difference who is right and why. Where the experienced player misjudges an upgrade, its estimate is fixed.
+- [ ] The experienced player still wins 95 to 100% on every level.
+
+### F2. How close a game was
+
+- [ ] The balance report shows for each player how much tougher or weaker dinos would have to be for them to win half of the games.
+- [ ] From this it estimates the share of wins, which is within 5 points of 300 plain games on all ten levels.
+- [ ] It needs at most a third of those games.
+
+### F3. Suggest numbers that teach
+
+- [ ] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
+      suggestion.
+- [ ] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
+- [ ] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
+
+### F4. Suggest changes to single waves
+
+- [ ] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
+- [ ] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
+- [ ] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
+
+### F5. The experienced player thinks less often
+
+Only if balancing is still too slow after F4. The same goes for F6.
+
+- [ ] It works out what to buy only when something has changed, and buys the same as before in every game.
+- [ ] Its games take at most two thirds of the time.
+
+### F6. Faster rules
+
+- [ ] Where a dino is, and which dinos a tower reaches, is not worked out anew each time it is asked for in a step.
+- [ ] The recorded games are the same, without recording them again.
+- [ ] A casual player's games take at most half the time.
+
 ## Next: balancing screen
 
 The goal for balancing: a development page, `/balance.html`, where a person tunes the game by hand with sliders
@@ -532,9 +565,6 @@ Split these into pull requests with acceptance criteria before starting them.
   - Snapping plant: bites dinos that pass while it stands next to the road
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
-- Change how dinos appear on the map, so that the ring of the next wave no longer jumps when a wave is cleared. Today all
-  dinos of a wave come soon after its start, and the ring counts on the last one walking the whole road. When towers
-  defeat it sooner, the break begins at once and the ring skips the rest
 - Perks
 - Three more worlds after the Red Highlands, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)

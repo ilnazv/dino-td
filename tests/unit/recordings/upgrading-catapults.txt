@@ -40,9 +40,10 @@ step 7000: build tar at 10,5: done
 step 7200: fingerprint 7758ca4d
 step 7800: fingerprint 43a56228
 step 7927: wave 9 ended, lives 17, money 531
-step 8400: fingerprint 7d7d755e
-step 9000: fingerprint 5613fd2f
-step 9430: wave 10 ended, lives 17, money 589
-result: won, wave 10, lives 17, money 589
-steps: 9430
-fingerprint: 05252d1f
+step 8400: fingerprint bce47264
+step 9000: fingerprint 1b528279
+step 9600: fingerprint 2e0001d5
+step 9675: wave 10 ended, lives 17, money 603
+result: won, wave 10, lives 17, money 603
+steps: 9675
+fingerprint: b31254e6
