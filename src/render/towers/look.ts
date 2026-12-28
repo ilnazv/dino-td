@@ -3,11 +3,20 @@ import type { Vec2 } from '../../sim/types';
 import type { Effects } from '../effects';
 import type { TowerModel } from '../tower';
 
+/** Where a tower stands. */
+export interface Foot extends Vec2 {
+  /** Tiles above the ground, for one on a rock. */
+  readonly height?: number;
+}
+
+/** The numbers of a tower, and what its looks need to know about where it stands. */
+export interface DrawnStats extends TowerStats, Pick<Foot, 'height'> {}
+
 /** What needs to be known about a shot to draw it. */
 export interface Launch {
   /** Which of the tower's throwers threw it, counted from 0. */
   readonly thrower: number;
-  readonly from: Vec2;
+  readonly from: Foot;
   readonly to: Vec2;
   /** Seconds until it lands. */
   readonly duration: number;
@@ -31,7 +40,7 @@ export function overshoot(share: number): number {
 
 /** Everything about how one kind of tower is drawn. */
 export interface TowerLook {
-  readonly create: (stats: TowerStats) => TowerModel;
+  readonly create: (stats: DrawnStats) => TowerModel;
   /** Sends one of its shots on its way, and shows it landing. */
   readonly launch: (effects: Effects, shot: Launch) => void;
 }

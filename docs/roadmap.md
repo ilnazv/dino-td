@@ -205,10 +205,24 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
-  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
-- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
+  narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground of the beta. No level brings it yet
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
+  once or a level that one kind of tower wins alone
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 
@@ -295,10 +309,11 @@ and are balanced together in H16.
 - [ ] Its first level can be played, with green meadow on the side that players come from.
 - [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
-### H3. High ground, and Creek Bed
+### H3. Creek Bed
 
-- [ ] A tower on a ledge stands on the rock, reaches 30% further and costs 50% more.
-- [ ] The longer range and the price show before building, and selling pays back a share of what was paid.
+The rule of the ledges is done.
+
+- [ ] Its one ledge is near the village.
 - [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
@@ -660,18 +675,14 @@ Build it after U4, which changes the same files.
 - [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
       sooner, not because of F1, and wait for the round of balancing at the end.
 
-### F2. How close a game was
-
-- [ ] The balance report shows for each player how much tougher or weaker dinos would have to be for them to win half of the games.
-- [ ] From this it estimates the share of wins, which is within 5 points of 300 plain games on all ten levels.
-- [ ] It needs at most a third of those games.
+F2, estimating the share of wins from fewer games, was dropped: a test showed that nothing beats plain games.
 
 ### F3. Suggest numbers that teach
 
-- [ ] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
+- [x] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
       suggestion.
-- [ ] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
-- [ ] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
+- [x] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
+- [x] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
 
 ### F4. Suggest changes to single waves
 

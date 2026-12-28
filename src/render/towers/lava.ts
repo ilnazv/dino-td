@@ -1,10 +1,9 @@
 import { Group, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
-import type { TowerStats } from '../../sim/stats';
 import { fireMotes, Motes } from '../motes';
 import type { TowerModel } from '../tower';
 import { createCauldron, potOf, runs } from './cauldron';
 import { colors, glow, Kit, once } from './kit';
-import type { TowerLook } from './look';
+import type { DrawnStats, TowerLook } from './look';
 import { type Liquid, Sprayer, type SprayRig } from './sprayer';
 
 const lava: Liquid = {
@@ -118,7 +117,7 @@ class Volcano implements TowerModel {
   private readonly sparks = new Motes(fireMotes);
   private due = 0;
 
-  constructor(stats: TowerStats) {
+  constructor(stats: DrawnStats) {
     const drops = { dropsPerSecond: 24, dropRadius: 0.07, arc: 1.2 };
     const puddles = { count: 11, size: 0.17, crust };
     this.sprayer = new Sprayer(

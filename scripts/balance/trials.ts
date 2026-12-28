@@ -1,4 +1,5 @@
 import type { LevelDef } from '../../src/sim/types';
+import { type Choice, strengthOn, withOnly } from './branches';
 import { type Change, withChanges } from './changes';
 import { mostAtOnce } from './crowd';
 import { levelsAtFirst } from './levels';
@@ -71,12 +72,15 @@ const checks: readonly Check[] = [
 /** The first waves, which must not need upgrades. */
 const START = 4;
 
-/** A game of a player, or a check of the building plans in a few games, on a level with a tweak. */
+/** A game of a player, a measure of what some upgrades are worth, or a check of the building plans in a few games, on a level with a tweak. */
 export interface Trial {
   readonly level: number;
   readonly changes: readonly Change[];
   readonly tweak: Tweak;
-  readonly test: { readonly player: PlayerName } | { readonly check: number };
+  readonly test:
+    | { readonly player: PlayerName }
+    | { readonly choice: Choice }
+    | { readonly check: number };
   readonly seed: number;
 }
 
@@ -91,6 +95,8 @@ export interface TrialResult {
   readonly won: boolean;
   /** From 0 for a loss in the first wave, over 0.5 for a narrow win or loss, to 1 for a win with all lives. */
   readonly ease: number;
+  /** For a measure of some upgrades, how many steps of ever tougher dinos were beaten with them. */
+  readonly steps?: number;
 }
 
 /** This runs in the workers. */
@@ -102,6 +108,10 @@ export function workTrial({ level: index, changes, tweak, test, seed }: Trial): 
     const { won, lives, wave } = playAs(test.player, level, seed);
     const share = won ? 1 + lives / level.startingLives : (wave - 1) / level.waves.length;
     return { won, ease: share / 2 };
+  }
+  if ('choice' in test) {
+    const { steps } = strengthOn(withOnly(level, test.choice), seed);
+    return { won: false, ease: 0, steps };
   }
   const check = checks[test.check];
   if (!check) throw new Error(`No check ${test.check}`);
@@ -127,6 +137,8 @@ export interface Problem {
   readonly text: string;
   /** How many of the plans show it, from 0 to 1. */
   readonly size: number;
+  /** Whether it must never be suggested, however well the players do. */
+  readonly isForbidden?: boolean;
 }
 
 /** What is wrong with a level, from the results of `checksOf`. */
@@ -147,7 +159,11 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
   const share = Math.round(100 * (tooLittle[id] ?? 0.5));
   const isHard = isForSkilled(id);
   return [
-    { text: `one kind of tower can win: ${names.join(', ')}`, size: single.size },
+    {
+      text: `one kind of tower can win: ${names.join(', ')}`,
+      size: single.size,
+      isForbidden: true,
+    },
     {
       text: `${few.did.length} plans can win with only a few towers`,
       size: isHard ? few.size : 0,
@@ -157,7 +173,7 @@ export function problemsOf(level: number, results: readonly boolean[]): Problem[
       text: 'it can be won without upgrades',
       size: isHard && basic.did.length > 1 ? basic.size : 0,
     },
-    { text: 'too many dinos are on the map at once', size: of('crowd').size },
+    { text: 'too many dinos are on the map at once', size: of('crowd').size, isForbidden: true },
     { text: 'no mix of towers always wins', size: of('mix').did.length > 0 ? 0 : 1 },
     { text: `the first ${START} waves need upgrades`, size: of('start').did.length > 0 ? 0 : 1 },
   ].filter(({ size }) => size > 0);
