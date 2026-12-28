@@ -363,6 +363,7 @@ makes one look different is its `Land` (`land.ts` there), which is data:
 
 - colours of the grass, the road, the river and of patches of bare ground, for the map and for the `wild` around it,
 - `cracks` that run through the ground and glow in places, if it has any,
+- the colour of `moss` on the objects of its maps, if it is not green,
 - its `flora`: which trees and low plants grow and how often, the tree that hides where dinos come from, reeds and lilies,
 - `details`, the small things on its maps, unless `mapDetails.ts` has a mix for the map's id,
 - `sights`, a function that puts big things around the map, such as cliffs.

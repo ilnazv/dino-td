@@ -50,6 +50,8 @@ export interface Land {
   readonly plain: Rgb;
   readonly bare?: Bare;
   readonly cracks?: Cracks;
+  /** What lies on the objects of the map instead of green moss. */
+  readonly moss?: number;
   readonly water: WaterColors;
   /** The shade below plants. */
   readonly shade: Rgb;
