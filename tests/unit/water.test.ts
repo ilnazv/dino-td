@@ -5,7 +5,7 @@ import { riverLevels } from '../../src/data/river';
 import { Effects } from '../../src/render/effects';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { plantJungle } from '../../src/render/themes/jungle/jungleLayout';
-import { allMeadow } from '../../src/render/themes/jungle/land';
+import { theMeadow } from '../../src/render/themes/jungle/land';
 import { createRiverStones, stonyArea } from '../../src/render/themes/jungle/riverStones';
 import { bankOf, waterColor } from '../../src/render/themes/jungle/water';
 import { Wader } from '../../src/render/wade';
@@ -41,7 +41,7 @@ describe.each(riverLevels)('the river of $name', ({ map }) => {
   });
 
   it('has no plants in it but reeds', () => {
-    for (const plants of [plantJungle(map), plantJungle(map, allMeadow)]) {
+    for (const plants of [plantJungle(map), plantJungle(map, theMeadow)]) {
       expect(plants.length).toBeGreaterThan(100);
       const wet = plants.filter(({ x, z }) => tilesFromRiver(map, { x, y: z }) < 0);
       expect(wet.filter(({ kind }) => kind !== 'reeds')).toEqual([]);
