@@ -393,26 +393,6 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P1. Pachyrhinosaurus
-
-- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
-- [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
-- [ ] Its colours and its shield can be changed for another world without a new model.
-
-### P2. Sinosauropteryx
-
-- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
-- [ ] Three or more that are close press together, which can be seen, and take less harm. A stone scatters them.
-
-### P3. Cryolophosaurus
-
-- [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
-- [ ] It breathes ice over the nearest tower. The tower stands still in a block of ice, and works again once that has melted.
-
-### P4. Winterclaw's look and walk
-
-- [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
-
 ### P6. The fourth page, and Snow Line
 
 - [ ] When every level of the highlands is won, the road leads on to a fourth page of the map, and back.
@@ -421,9 +401,9 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P7. Cold and campfires, and White Creek
 
-- [ ] A tower that throws needs a third longer between shots on cold ground, and not next to a fire, a spring or a tower with lava.
-- [ ] The ground shows what is warm, also before building, and the sign of a cold tower says so.
-- [ ] The simulated players know the cold.
+The rule of the cold is done. What is left is the level.
+
+- [ ] Its good tiles are cold, and the warm ones by its fires are a little further off.
 
 ### P8. Warm Springs
 
@@ -431,9 +411,9 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P9. Ice on the road, and The Ice Bridge
 
-- [ ] Dinos slide over ice: tar slows them half as much, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far.
-- [ ] No dino uses a skill there for which it stands still.
-- [ ] No herd can be held forever by Quake trebuchets next to ice.
+The rule of the ice is done. What is left is the level.
+
+- [ ] One long stretch of ice is in the middle of its road.
 
 ### P10. Whistling Pines
 
