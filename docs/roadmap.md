@@ -212,6 +212,7 @@ and other numbers are in [game-design.md](game-design.md).
   meadow on the side that players come from
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
+- Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village. Not balanced yet
 
 ## Next: three new dinos
 
@@ -296,7 +297,6 @@ and are balanced together in H16.
 
 The rule of the ledges is done.
 
-- [ ] Its one ledge is near the village.
 - [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps

@@ -87,7 +87,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
-  The range and the price on the rock show before building, with a dashed ring for the usual range. No level has any ledges yet.
+  The range and the price on the rock show before building, with a dashed ring for the usual range.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already
@@ -376,9 +376,10 @@ little on the first two, and 45% on the others.
 The third world opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
 of the river came along in new looks, with the same numbers: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
 
-| Level                    | Map     | What is special                                                                       |
-| ------------------------ | ------- | ------------------------------------------------------------------------------------- |
-| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it |
+| Level                    | Map     | What is special                                                                                                   |
+| ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                             |
+| 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little |
 
 ## Map of levels
 

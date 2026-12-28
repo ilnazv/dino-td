@@ -6,6 +6,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
+import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { divers, reedBankLevel, shields, spitters, tanks } from './river';
@@ -129,7 +130,69 @@ const whereTheGrassDriesLevel: LevelDef = {
   ],
 };
 
-export const highlandLevels: readonly LevelDef[] = [whereTheGrassDriesLevel];
+/** The road follows the creek, goes through it once, and ends below the one rock, where a longer reach helps only a little. */
+const creekBed: MapDef = {
+  id: 'creek-bed',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 3 },
+    { x: 2, y: 3 },
+    { x: 2, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 3 },
+    { x: 9, y: 3 },
+    { x: 9, y: 8 },
+    { x: 14, y: 8 },
+    { x: 14, y: 5 },
+    { x: 17, y: 5 },
+  ],
+  river: {
+    line: [
+      { x: 22, y: -40 },
+      { x: 17, y: -18 },
+      { x: 15.6, y: -6 },
+      { x: 14.2, y: 0 },
+      { x: 12.2, y: 3.8 },
+      { x: 9, y: 5.5 },
+      { x: 5, y: 5.2 },
+      { x: 0, y: 6 },
+      { x: -6, y: 6.8 },
+      { x: -18, y: 8 },
+      { x: -36, y: 11 },
+    ],
+    width: 1.1,
+  },
+  ledges: ledgesOn({ x: 15, y: 7 }),
+  obstacles: [
+    at(boulder, 4, 3),
+    at(mound, 2, 8),
+    at(skeleton, 11, 6),
+    at(log, 7, 0),
+    at(boulder, 6, 8),
+  ],
+};
+const creekBedLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'creek-bed',
+  name: 'Creek Bed',
+  theme: 'highlands',
+  map: creekBed,
+  waves: [
+    [spitters(2, 0, 3)],
+    [divers(3, 0, 2)],
+    [tanks(1), spitters(2, 3, 3)],
+    [shields(1), divers(3, 3, 2), spitters(1, 8)],
+    travellers(3, 7),
+    travellers(5, 6.5),
+    travellers(8, 5.8),
+    travellers(11, 5.2),
+    travellers(14, 4.6),
+    travellers(19, 4),
+  ],
+};
+
+export const highlandLevels: readonly LevelDef[] = [whereTheGrassDriesLevel, creekBedLevel];
 
 export const highlandSpots: readonly Spot[] = [
   // Over the creek along the top,
