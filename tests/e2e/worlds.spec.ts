@@ -51,10 +51,11 @@ test('every place of the river fits in a small window', async ({ page }) => {
   await expectRoomForPlaces(page, 10);
 });
 
-test('the road leads on to the highlands once the river is won, and their first level opens', async ({
+// The highlands are not released, so these tests play the beta, where every world is open.
+test('the road leads from the river to the highlands and back, and their first level opens', async ({
   page,
 }) => {
-  await openMap(page, [...all, ...riverLevels.map(({ id }) => id)]);
+  await page.goto('/beta/');
   const places = page.locator('#places button');
   await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
@@ -71,16 +72,8 @@ test('the road leads on to the highlands once the river is won, and their first 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'golden-edge');
 });
 
-test('there is no way to the highlands before every level of the river is won', async ({
-  page,
-}) => {
-  await openMap(page, [...all, ...riverLevels.slice(0, -1).map(({ id }) => id)]);
-  await expect(page.locator('#places button')).toHaveCount(riverLevels.length);
-  await expect(page.getByRole('button', { name: 'The Red Highlands' })).toBeHidden();
-});
-
 test('every place of the highlands fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await openMap(page, [...all, ...riverLevels.map(({ id }) => id)]);
+  await page.goto('/beta/');
   await expectRoomForPlaces(page, redHighlands.places.length);
 });
