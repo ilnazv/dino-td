@@ -368,11 +368,6 @@ and are balanced together in H16.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P2. Sinosauropteryx
-
-- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
-- [ ] Three or more that are close press together, which can be seen, and take less harm. A stone scatters them.
-
 ### P3. Cryolophosaurus
 
 - [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
