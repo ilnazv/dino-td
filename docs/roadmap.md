@@ -427,15 +427,9 @@ better, and the limits in `effects.test.ts` still hold.
 
 ## Next: the Hollow
 
-The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split is not
-approved yet: only D1 to D3 may be built before that. D4 and all after it also need the Ashlands. All levels get rough numbers first and are balanced
+The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
+approved on 2026-12-28, but not the end of the story, which no step has. The map page and the levels wait for the Ashlands. All levels get rough numbers first and are balanced
 together in D20.
-
-### D1. Troodon
-
-- [ ] It can be seen in the Playground, with a bag that gets fuller, and has a walk, defeats and calls of its own.
-- [ ] It takes money at each tower that it walks past close by, once at each, and never more than there is.
-- [ ] When it is defeated, all that it took comes back, and coins fall out of the bag. If it gets through, the money is gone.
 
 ### D2. Leaellynasaura
 

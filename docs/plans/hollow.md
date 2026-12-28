@@ -1,9 +1,7 @@
 # Plan: building the Hollow
 
-**Status:** split into steps on 2026-12-28, and not approved yet. Until then only the looks and skills of the two new dinos and the look of the boss are
-built, for the Playground. The rules of the ground, the levels and the boss's skills wait. What the world is, its dinos and its boss are in
-[new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
-[roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
+**Status:** split into steps and approved on 2026-12-28, with the rule of the light as recommended. The end of the story is still open, points 3 to 8 at the
+end of this plan: nothing of it is built or split before it is decided.
 
 ## How players get there
 
@@ -112,12 +110,12 @@ crystals, glowing ferns, fireflies and the dark itself. The prototype's drawings
 
 ## To decide
 
-The rule:
+Decided on 2026-12-28, as recommended:
 
-1. **One mushroom for each wave?** Recommended: yes, as above. The other way is one tap for each mushroom and wave.
-2. **May tar, lava and brew work in the dark?** Recommended: yes, as it gives them a job of their own here.
+1. **One mushroom for each wave.** The other way was one tap for each mushroom and wave.
+2. **Tar, lava and brew work in the dark**, as it gives them a job of their own here.
 
-The end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
+Still open is the end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
 
 3. **Is there an extra level below the Hollow?** Decision 7 gives every map of levels one boss. Recommended: yes, as an eleventh level with a new decision
    record. It is not on the map, not even as a locked place, until Nightwing is defeated.
