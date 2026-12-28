@@ -1,6 +1,7 @@
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
 import type { RngState } from './rng';
+import type { Stop } from './stopped';
 import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
 import {
   type ActiveSwarm,
@@ -48,6 +49,8 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly loot: number;
+    readonly robbed: readonly number[];
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
@@ -80,6 +83,7 @@ type SavedTower = Saved<
     readonly cooldown: number;
     readonly thrower: number;
     readonly mud: { readonly rangePercent: number; readonly stepsLeft: number } | null;
+    readonly stopped: Readonly<Stop> | null;
   }
 >;
 
@@ -196,9 +200,10 @@ export function saveWorld(world: World): SavedWorld {
         tower: { id: poison.tower.id, def: poison.tower.def.id },
       },
     })),
-    towers: state.towers.map(({ mud, ...tower }) => ({
+    towers: state.towers.map(({ mud, stopped, ...tower }) => ({
       ...tower,
       mud: mud && { ...mud },
+      stopped: stopped && { ...stopped },
       def: tower.def.id,
     })),
     shots: state.shots.map((shot) => ({ ...shot, def: shot.def.id })),
@@ -249,9 +254,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
         tower: { id: poison.tower.id, def: towerDef(poison.tower.def) },
       },
     })),
-    towers: saved.towers.map(({ mud, ...tower }) => ({
+    towers: saved.towers.map(({ mud, stopped, ...tower }) => ({
       ...tower,
       mud: mud && { ...mud },
+      stopped: stopped && { ...stopped },
       def: towerDef(tower.def),
     })),
     shots: saved.shots.map((shot) => ({ ...shot, def: towerDef(shot.def) })),

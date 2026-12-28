@@ -5,12 +5,14 @@ import {
   dilophosaurus,
   halszkaraptor,
   oldSailjaw,
+  oryctodromeus,
   pachycephalosaurus,
   pachyrhinosaurus,
   parasaurolophus,
   raptor,
   stegosaurus,
   triceratops,
+  troodon,
 } from '../../src/data/enemies';
 import { horseshoeLevel, valleyLevel } from '../../src/data/levels';
 import type { EnemyDef, EnemyGroup, LevelDef, TowerDef } from '../../src/sim/types';
@@ -37,6 +39,10 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
+  /** That of the highlands. */
+  oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
+  /** One of the last world, which has nothing to steal here once the money is spent. */
+  troodon: [crowd(troodon, 80, 0.45)],
   /** Each with some beside it that it guards, which is what it is for. */
   pachyrhinosaurus: [crowd(pachyrhinosaurus, 14, 2.4), crowd(raptor, 40, 0.84)],
   broodMother: [crowd(broodMother, 1, 0)],

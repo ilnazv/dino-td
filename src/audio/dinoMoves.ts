@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, thud } from './waves';
+import { crackOf, ping, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -82,6 +82,33 @@ export const spit: Effect = {
     const LANDS = 0.3;
     return (t) =>
       0.12 * (0.8 * hawk(t) + (t < LANDS ? 0 : slap(t - LANDS) + 0.7 * thud(t - LANDS)));
+  },
+};
+
+/** A few coins that slip into a bag, quieter than when the player sells something. */
+export const steal: Effect = {
+  seconds: 0.4,
+  play: (rng) => {
+    const cloth = crackOf(rng, [240], 40, 30);
+    return (t) =>
+      0.075 * (ping(t, 2093, 26) + ping(t - 0.06, 1865, 26) + ping(t - 0.13, 1568, 22)) +
+      0.05 * cloth(t - 0.15);
+  },
+};
+
+/** A bag bursts, and all its coins fall on the road. */
+export const loot: Effect = {
+  seconds: 1,
+  play: (rng) => {
+    const burst = crackOf(rng, [180, 410], 30, 20);
+    const coins = Array.from({ length: 11 }, (_, i) => ({
+      at: 0.05 + 0.6 * (i / 11) ** 1.3 + 0.03 * rng(),
+      hertz: [2093, 2637, 3136, 2349][i % 4] ?? 2093,
+      loud: 1 - 0.06 * i,
+    }));
+    return (t) =>
+      0.07 * coins.reduce((sum, { at, hertz, loud }) => sum + loud * ping(t - at, hertz, 15), 0) +
+      0.08 * burst(t);
   },
 };
 

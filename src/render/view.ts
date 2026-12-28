@@ -25,6 +25,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
+import { Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
@@ -87,6 +88,8 @@ export class GameView implements Renderer {
   private readonly effects = new Effects();
   /** What sticks to towers, by the id of the tower. */
   private readonly mud = new Map<number, MudCover>();
+  /** The stars over towers that a blow has stopped, by the id of the tower. */
+  private readonly dazed = new Map<number, Dazed>();
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
   /** Seconds since the last rings around a tower in the water. */
@@ -190,7 +193,11 @@ export class GameView implements Renderer {
     this.swarms.clear();
     this.roadEnd.reset();
     this.crew.reset();
-    for (const { model } of this.towers.values()) this.scene.remove(model);
+    for (const [id, { model }] of this.towers) {
+      this.scene.remove(model);
+      this.uncover(id);
+      this.wake(id);
+    }
     this.towers.clear();
     this.mapGround.cover([]);
     for (const model of this.obstacles.values()) {
@@ -376,9 +383,11 @@ export class GameView implements Renderer {
       // Without one, it turns to a dino that is about to come in range.
       const next = target ?? findTarget(world, tower, towerStats(world, tower).range + LOOK_AHEAD);
       const heading = next && headingTo(tile, placeOf(world, next));
-      drawn.update(heading, seconds, target !== null);
+      // Nothing on a tower moves while it is stopped.
+      drawn.update(heading, tower.stopped ? 0 : seconds, target !== null);
       this.soak(world, tower, drawn.model, seconds);
       this.cover(world, tower, seconds);
+      this.daze(tower, drawn.model, seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
@@ -386,6 +395,7 @@ export class GameView implements Renderer {
       this.towers.delete(id);
       this.forms.delete(id);
       this.uncover(id);
+      this.wake(id);
       changed = true;
     }
     if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));
@@ -426,6 +436,30 @@ export class GameView implements Renderer {
     const cover = this.mud.get(id);
     if (cover) this.scene.remove(cover.model);
     this.mud.delete(id);
+  }
+
+  /** Lets a tower that a blow has stopped lean, with stars over it. */
+  private daze({ id, stopped, tile }: TowerView, model: Object3D, seconds: number): void {
+    if (stopped?.by !== 'blow') {
+      this.wake(id);
+      return;
+    }
+    let dazed = this.dazed.get(id);
+    if (!dazed) {
+      dazed = new Dazed(tile);
+      this.dazed.set(id, dazed);
+      this.scene.add(dazed.model);
+    }
+    dazed.update(seconds, model, stopped.stepsLeft * STEP_SECONDS);
+  }
+
+  private wake(id: number): void {
+    const dazed = this.dazed.get(id);
+    if (!dazed) return;
+    this.scene.remove(dazed.model);
+    this.dazed.delete(id);
+    const tower = this.towers.get(id);
+    if (tower) tower.model.rotation.z = 0;
   }
 
   /** Shows what is thrown straight breaking on the shields of dinos that guard others. */

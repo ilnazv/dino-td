@@ -6,14 +6,16 @@ import {
   compyCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
+  oryctodromeusCalls,
   pachycephalosaurusCalls,
   pachyrhinosaurusCalls,
   parasaurolophusCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
+  troodonCalls,
 } from './dinoCalls';
-import { charge, honk, plate, spit } from './dinoMoves';
+import { charge, honk, loot, plate, spit, steal } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -82,6 +84,8 @@ export const effects = {
   baryonyxDefeat: baryonyxCalls,
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
+  oryctodromeusDefeat: oryctodromeusCalls,
+  troodonDefeat: troodonCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
@@ -100,6 +104,9 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino takes money, and loses it again when it is defeated. */
+  steal,
+  loot,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

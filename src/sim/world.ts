@@ -2,7 +2,6 @@ import {
   ageShots,
   brewEnemies,
   burnEnemies,
-  dryTowers,
   fireTowers,
   isOnMap,
   moveSwarms,
@@ -18,6 +17,8 @@ import { lengthOf, pathLength, pathTiles, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
+import { stealMoney } from './stealing';
+import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
   Brew,
@@ -75,6 +76,10 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Money that it carries, if it is one that steals. */
+  loot: number;
+  /** The ids of the towers where it has stolen. */
+  robbed: readonly number[];
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -148,6 +153,8 @@ export interface Tower {
   thrower: number;
   /** What shortens its range for a while. */
   mud: { readonly rangePercent: number; stepsLeft: number } | null;
+  /** What keeps it from working for a while. The water does too, so ask `isStopped`. */
+  stopped: Stop | null;
 }
 
 /** A shot in flight, which does its damage when it lands. */
@@ -446,11 +453,13 @@ export function stepWorld(world: World): readonly GameEvent[] {
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
   honkEnemies(world, events);
   spitMud(world, events);
+  wakeTowers(world);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
   removeEscaped(world, events);
+  stealMoney(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
@@ -525,7 +534,17 @@ function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
-  world.towers.push({ id, def, tile, spent: cost, fullRefund, cooldown: 0, thrower: 0, mud: null });
+  world.towers.push({
+    id,
+    def,
+    tile,
+    spent: cost,
+    fullRefund,
+    cooldown: 0,
+    thrower: 0,
+    mud: null,
+    stopped: null,
+  });
   events.push({ type: 'towerBuilt', tower: { id, def } });
 }
 
@@ -618,6 +637,8 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      loot: 0,
+      robbed: [],
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -631,7 +652,7 @@ function spawnDueEnemies(world: World): void {
 }
 
 function moveEnemies(world: World, events: GameEvent[]): void {
-  const slowing = dryTowers(world).flatMap((tower): Slowing[] => {
+  const slowing = workingTowers(world).flatMap((tower): Slowing[] => {
     const { tile } = tower;
     const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];

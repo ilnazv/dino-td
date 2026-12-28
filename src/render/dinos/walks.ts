@@ -175,6 +175,24 @@ export const swagger = twoLegs(
   }),
 );
 
+/** Creeps along low and fast on the tips of its toes, and keeps looking back over its shoulder. */
+export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
+  const back = max(0, late(m / 6)) ** 2;
+  return {
+    y: -0.06 - 0.024 * wave(2 * m),
+    pitch: -0.1,
+    roll: 0.09 * wave(m),
+    yaw: 0.1 * late(m),
+    neck: -0.12 + 0.3 * back + 0.05 * wave(2 * m),
+    neckYaw: 0.75 * back,
+    head: 0.24 - 0.2 * back,
+    headYaw: 0.7 * back,
+    jaw: 0.08 + 0.3 * burst(m / 6 - 0.25, 10),
+    arms: [-0.6 + 0.2 * late(2 * m), -0.6 - 0.2 * late(2 * m)],
+    tail: (i) => [0.2 * late(m - i * 0.16), 0.16 + 0.04 * wave(2 * m)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,
@@ -325,6 +343,19 @@ export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) =>
   jaw: 0.35 * burst(m / 2 - 0.5, 6),
   arms: [-0.7 + 0.4 * wave(m), -0.7 - 0.4 * wave(m)],
   tail: (i) => [0.14 * late(m - i * 0.14), 0.12 + 0.09 * wave(2 * m - 0.1 - i * 0.12)],
+}));
+
+/** Trots low over the ground with its snout down, sniffing for soft earth, and holds its big claws ready. */
+export const sniffingTrot = twoLegs({ reach: 0.19, planted: 0.44, lift: 0.11 }, (m) => ({
+  y: -0.035 - 0.014 * wave(2 * m),
+  pitch: -0.2,
+  roll: 0.05 * wave(m),
+  neck: -0.3 + 0.12 * late(m / 5),
+  neckYaw: 0.22 * glance(m / 6),
+  head: 0.12 + 0.1 * wave(2 * m),
+  headYaw: 0.15 * glance(m / 6 - 0.03),
+  arms: [0.35 + 0.2 * wave(m), 0.35 - 0.2 * wave(m)],
+  tail: (i) => [0.12 * late(m - i * 0.12), 0.14],
 }));
 
 /** Stands with its feet together, its head up and its mouth wide open. */
