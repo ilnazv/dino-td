@@ -186,6 +186,20 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+export const tyrantKing = {
+  id: 'tyrantKing',
+  name: 'Tyrant King',
+  description:
+    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -200,4 +214,5 @@ export const enemies: readonly EnemyDef[] = [
   coelophysis,
   broodMother,
   oldSailjaw,
+  tyrantKing,
 ];

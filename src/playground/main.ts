@@ -11,6 +11,7 @@ import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
+import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
@@ -46,7 +47,7 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }: DinoLook): Look {
   const { charge, honk, spit, lays, plates, dives, swims, floods, scavenges } = def;
   return {
     name,
@@ -72,6 +73,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
         : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,

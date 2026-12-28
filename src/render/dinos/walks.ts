@@ -366,6 +366,22 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
 }));
 
+/** Puts one heavy foot before the other as if everything belonged to him. The head stays high and sways over his prey. */
+export const tyrantTread = twoLegs({ reach: 0.25, planted: 0.64, lift: 0.19 }, (m) => ({
+  y: -0.015 - 0.03 * wave(2 * m),
+  pitch: 0.06 + 0.02 * late(2 * m),
+  roll: 0.075 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.02 + 0.07 * late(2 * m),
+  neckYaw: 0.12 * late(m / 2) - 0.05 * late(m),
+  head: -0.04 - 0.08 * late(2 * m),
+  headYaw: 0.1 * late(m / 2 - 0.05),
+  headRoll: -0.05 * wave(m),
+  jaw: 0.1 + 0.42 * burst(m / 4, 10),
+  arms: [0.15 * wave(m), -0.15 * wave(m)],
+  tail: (i) => [0.13 * late(m - i * 0.13), 0.08 + 0.03 * wave(2 * m - i * 0.1)],
+}));
+
 /** Swims with its neck stretched out and its arms against its body, and its tail does the work. */
 export const swim = twoLegs({ reach: 0.3, planted: 0.5, lift: 0.1 }, (m) => ({
   y: -0.05,

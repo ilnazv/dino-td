@@ -57,6 +57,9 @@ const flashing = new MeshStandardMaterial({
   emissiveIntensity: 0.18,
 });
 
+/** A dino that has lost its crust shines by itself, even when nothing covers it. */
+const glowing = new MeshStandardMaterial({ ...paint, emissive: 0xff4a10, emissiveIntensity: 0.2 });
+
 /** What a dino can be covered with. */
 export type Coat = 'tar' | 'poison' | 'hot' | 'brewed';
 const coats: Readonly<Record<Coat, MeshStandardMaterial>> = {
@@ -75,7 +78,20 @@ interface LegModel {
 }
 
 /** Made once for each look, and shared by all its dinos. */
-const builds = new Map<DinoLook, Build>();
+const builds = new Map<object, Build>();
+
+function buildOf(key: object, { build }: Pick<DinoLook, 'build'>): Build {
+  const known = builds.get(key) ?? build();
+  builds.set(key, known);
+  return known;
+}
+
+/** Every shape of a dino, in the order in which `DinoModel` makes its parts. */
+const shapesOf = ({ body, neck, head, jaw, tail, arms = [], plates = [], legs }: Build) => [
+  body,
+  ...[neck, head, jaw, ...tail, ...arms, ...plates].map(({ shape }) => shape),
+  ...legs.flatMap(({ shapes }) => [shapes.thigh, shapes.shin, shapes.foot]),
+];
 
 /** A dino with bending legs, neck, jaw, arms and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
@@ -92,6 +108,8 @@ export class DinoModel {
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
   private readonly meshes: Mesh[] = [];
+  /** Whether it has lost its crust. */
+  isBare = false;
   /** How big it is now, compared with how it was shaped. */
   scale: number;
   private distance = 0;
@@ -106,8 +124,7 @@ export class DinoModel {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
     this.scale = this.look.scale;
-    const build = builds.get(this.look) ?? this.look.build();
-    builds.set(this.look, build);
+    const build = buildOf(this.look, this.look);
     this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
@@ -216,8 +233,21 @@ export class DinoModel {
 
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
-    const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : clean;
+    const material =
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : clean;
     for (const mesh of this.meshes) mesh.material = material;
+  }
+
+  /** Shows what is under its crust from now on, if its look has something there. */
+  shed(): void {
+    const { under } = this.look;
+    if (!under || this.isBare) return;
+    this.isBare = true;
+    const shapes = shapesOf(buildOf(under, under));
+    this.meshes.forEach((mesh, i) => {
+      mesh.geometry = shapes[i] ?? mesh.geometry;
+    });
+    this.paint(null);
   }
 
   /** Puts something in its mouth. */

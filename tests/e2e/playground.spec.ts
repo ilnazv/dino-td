@@ -24,6 +24,7 @@ test('every model can be shown', async ({ page }) => {
     'Coelophysis',
     'Brood Mother',
     'Old Sailjaw',
+    'Tyrant King',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',

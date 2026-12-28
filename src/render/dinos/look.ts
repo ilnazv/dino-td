@@ -61,6 +61,8 @@ export interface DinoLook {
   readonly scale: number;
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
+  /** What comes out from under its crust once it has less than this share of its health. It has the same joints, and glows. */
+  readonly under?: { readonly health: number; readonly build: () => Build };
   readonly walk: Walk;
   /** How it runs when it charges, if it is a kind that does. */
   readonly charge?: Walk;

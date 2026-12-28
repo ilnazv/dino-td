@@ -7,6 +7,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { BonesOnRoad, bonesAside, peckAt } from './bones';
+import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
@@ -165,8 +166,12 @@ export class Herd {
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
+      const share = enemy.health / dinoStats(world, enemy).health;
+      const { under } = body.look;
+      if (under && share < under.health && !defeated && !body.isBare)
+        breakCrust(body, this.effects);
       const { x, z } = body.model.position;
-      bar.update(x, z, enemy.health / dinoStats(world, enemy).health, dino.size);
+      bar.update(x, z, share, dino.size);
       // Nothing harms it there, and the bar would float on the water.
       if (dino.wading === 'dives' && dino.wet > 0.5) bar.model.visible = false;
       const at = body.model.position;
