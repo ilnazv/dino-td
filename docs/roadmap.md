@@ -362,8 +362,8 @@ and are balanced together in H16.
 
 ## Next: the Frozen Pass
 
-The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split is not approved yet: until
-then only P1 to P4 may be built, which no level uses. All levels get rough numbers first and are balanced together in P21.
+The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
+approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
 ### P1. Pachyrhinosaurus
 

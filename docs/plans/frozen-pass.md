@@ -1,7 +1,6 @@
 # Plan: building the Frozen Pass
 
-**Status:** split into steps on 2026-12-28, and not approved yet. The three new dinos (P1 to P3) and the look of the boss (P4) may be built already, as no
-level uses them. The rules of the ground, the levels and the boss's skills wait for approval. What the world is, its dinos and its boss are in
+**Status:** split into steps and approved on 2026-12-28. What the world is, its dinos and its boss are in
 [new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
 [roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
 
