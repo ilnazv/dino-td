@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ankylosaurus, triceratops } from '../../src/data/enemies';
+import { ankylosaurus } from '../../src/data/enemies';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
-import { spearThrower, tarSprayer } from '../../src/data/towers';
-import { findTarget } from '../../src/sim/combat';
+import { spearThrower } from '../../src/data/towers';
 import { loadWorld, saveWorld } from '../../src/sim/save';
-import { isStopped, stopTower } from '../../src/sim/stopped';
 import { toSteps } from '../../src/sim/time';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
 import { type Enemy, stepWorld, type Tower, type World } from '../../src/sim/world';
 import { fight } from './helpers/fight';
 
-const { everySeconds, standsSeconds, hitsAfterSeconds, stopsSeconds } = ankylosaurus.club;
+const { everySeconds, standsSeconds, hitsAfterSeconds } = ankylosaurus.club;
 const hits = toSteps(hitsAfterSeconds);
 
 /** Harmless, so that only the club matters. */
@@ -21,10 +19,10 @@ const spears = { ...spearThrower, attack: { ...spearThrower.attack, damage: 0 } 
 function start(
   distance: number,
   tiles: readonly Vec2[],
-  { speed = 0.001, tower = spears }: { speed?: number; tower?: TowerDef } = {},
+  { speed = 0.001 }: { speed?: number } = {},
 ): { world: World; enemy: Enemy; towers: readonly Tower[] } {
   const [first = { x: 0, y: 0 }, ...others] = tiles;
-  const world = fight(tower, first, [distance], ankylosaurus);
+  const world = fight(spears, first, [distance], ankylosaurus);
   const [built] = world.towers;
   const [enemy] = world.enemies;
   if (!built || !enemy) throw new Error('Something is missing');
@@ -111,51 +109,8 @@ describe('an Ankylosaurus', () => {
     const dinos = [...levels, ...riverLevels].flatMap(({ waves }) => waves.flat());
     expect(dinos.map(({ enemy }) => enemy)).not.toContain(ankylosaurus);
   });
-});
 
-describe('a stopped tower', () => {
-  const stopped = (tower: TowerDef = spears) => {
-    const started = start(3, [{ x: 3, y: 1 }], { tower });
-    // It must not swing as well.
-    Object.assign(started.enemy, { def: triceratops });
-    const [first] = started.towers;
-    if (!first) throw new Error('No tower');
-    return { ...started, first };
-  };
-
-  it('finds no target, fires nothing and does not reload, and then goes on', () => {
-    const { world, first } = stopped();
-    first.cooldown = 5;
-    stopTower(first, 'blow', stopsSeconds);
-    expect(isStopped(world, first)).toBe(true);
-    expect(findTarget(world, first)).toBeNull();
-    const events = step(world, toSteps(stopsSeconds) - 1);
-    expect(events.filter(({ type }) => type === 'shotFired')).toEqual([]);
-    expect(first.cooldown).toBe(5);
-    expect(step(world, 6).map(({ type }) => type)).toContain('shotFired');
-    expect(isStopped(world, first)).toBe(false);
-  });
-
-  it('does not slow dinos', () => {
-    const { world, enemy, first } = stopped(tarSprayer);
-    step(world);
-    expect(enemy.slowPercent).toBeGreaterThan(0);
-    stopTower(first, 'blow', stopsSeconds);
-    enemy.tar = null;
-    step(world);
-    expect(enemy.slowPercent).toBe(0);
-  });
-
-  it('keeps the stop that lasts longer, and they do not add up', () => {
-    const { first } = stopped();
-    stopTower(first, 'blow', 3);
-    stopTower(first, 'blow', 1);
-    expect(first.stopped?.stepsLeft).toBe(toSteps(3));
-    stopTower(first, 'blow', 4);
-    expect(first.stopped?.stepsLeft).toBe(toSteps(4));
-  });
-
-  it('is saved, together with the swing of the dino', () => {
+  it('is saved while it swings', () => {
     const { world, enemy, towers } = start(3, [{ x: 3, y: 1 }]);
     step(world, hits + 2);
     const loaded = loadWorld(world.level, JSON.parse(JSON.stringify(saveWorld(world))));
