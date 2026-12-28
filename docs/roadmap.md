@@ -208,6 +208,8 @@ and other numbers are in [game-design.md](game-design.md).
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
+- New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
+  Dilophosaurus Dustcrest, with the same numbers
 
 ## Next: three new dinos
 
@@ -287,10 +289,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
-
-### H2. The travellers' looks
-
-- [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
 ### H3. High ground, and Creek Bed
 
