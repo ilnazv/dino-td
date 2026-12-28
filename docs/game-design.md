@@ -233,7 +233,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Pachyrhinosaurus   | Bodyguard, its shield takes spears       | 480    | 1               | 6     | 2      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down        | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives         | 6000   | 0.55            | 5     | 0      | 10         |
-| Winterclaw | Boss with claws of ice, no skills yet | 7000 | 0.5 | 6 | 0 | 10 |
+| Winterclaw         | Boss with claws of ice, no skills yet    | 7000   | 0.5             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.

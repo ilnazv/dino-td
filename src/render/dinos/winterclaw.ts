@@ -176,7 +176,7 @@ export const winterclawLooks: DinoLooks = [
     walk: reaping,
     defeats: [topple(0.5)],
     halfWidth: 0.33,
-    healthBar: { width: 1.8, above: 2.15 },
+    healthBar: { width: 1.8, above: 3.95 },
     raid: { favorite: 'homes', carriesOff: false },
   },
 ];
