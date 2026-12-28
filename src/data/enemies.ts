@@ -197,6 +197,21 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+export const thunderfoot = {
+  id: 'thunderfoot',
+  name: 'Thunderfoot',
+  description:
+    'The slowest of all. Carries slabs of cliff on his back, and one falls off with each fifth of his health that he loses. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.4,
+  health: 8000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+  sheds: { slabs: 5 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -212,4 +227,5 @@ export const enemies: readonly EnemyDef[] = [
   ankylosaurus,
   broodMother,
   oldSailjaw,
+  thunderfoot,
 ];

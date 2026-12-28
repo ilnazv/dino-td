@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
+- Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 
 ## Next: three new dinos
 
@@ -333,10 +334,6 @@ and are balanced together in H16.
 ### H10. First Frost
 
 - [ ] All dinos of the highlands come, and the first snow lies on the ledges.
-
-### H11. Thunderfoot's look and walk
-
-- [ ] He can be seen in the Playground, with stripes and five slabs of cliff on his back that fall off one by one.
 
 ### H12. Thunderfoot's skills
 

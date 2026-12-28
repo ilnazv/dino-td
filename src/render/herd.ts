@@ -1,6 +1,7 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { slabsLeft } from '../sim/slabs';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
@@ -10,6 +11,7 @@ import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { crouchAt } from './eggs';
+import { besideDino, FallingSlab } from './fallingSlab';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
@@ -149,7 +151,7 @@ export class Herd {
       const health = enemy.health + enemy.suffered;
       dino.sinceHit = health < dino.health - ROUNDING ? 0 : dino.sinceHit + seconds;
       dino.health = health;
-      dino.sincePlate = this.losePlates(dino) ? 0 : dino.sincePlate + seconds;
+      dino.sincePlate = this.losePlates(world, dino) ? 0 : dino.sincePlate + seconds;
       const defeated = enemy.health <= 0;
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
@@ -307,12 +309,19 @@ export class Herd {
     body.lay(crouch);
   }
 
-  /** Lets the plates fly off that hits have knocked off, and tells whether there were any. */
-  private losePlates({ enemy, body }: Dino): boolean {
-    const lost = body.keepPlates(enemy.plates);
+  /** Lets the plates or slabs fall that hits have knocked off, and tells whether there were any. */
+  private losePlates(world: WorldView, { enemy, body }: Dino): boolean {
+    const { sheds } = dinoStats(world, enemy);
+    const left = sheds ? slabsLeft(world, enemy) : enemy.plates;
+    const { quaternion } = body.model;
+    const lost = body.keepPlates(left);
     lost.forEach((plate, i) => {
-      const side = (enemy.plates + i) % 2 === 0 ? 1 : -1;
-      this.effects.add(new LoosePlate(plate, body.model.quaternion, side));
+      const side = (left + i) % 2 === 0 ? 1 : -1;
+      this.effects.add(
+        sheds
+          ? new FallingSlab(plate, besideDino(plate, quaternion, side))
+          : new LoosePlate(plate, quaternion, side),
+      );
     });
     return lost.length > 0;
   }

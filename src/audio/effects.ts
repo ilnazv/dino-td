@@ -18,6 +18,7 @@ import { charge, club, honk, plate, spit } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
+import * as thunderfoot from './thunderfootCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
 export interface Effect {
@@ -87,8 +88,10 @@ export const effects = {
   ankylosaurusDefeat: ankylosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
+  thunderfootDefeat: thunderfoot.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
+  thunderfootArrives: thunderfoot.arrives,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
