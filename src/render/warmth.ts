@@ -6,6 +6,8 @@ import {
   type Vector3,
 } from 'three';
 
+/** The name of its models, to tell them from the dinos. */
+export const WARM_GROUND = 'warm ground';
 const SIDES = 48;
 /** How much the ground glows from the middle to the edge, where a line shows how far the warmth reaches. */
 const GLOW = [
@@ -53,6 +55,7 @@ export class WarmGround {
       depthWrite: false,
     });
     this.model = new Mesh(shape, material);
+    this.model.name = WARM_GROUND;
     this.model.scale.set(radius, 1, radius);
   }
 
