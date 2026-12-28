@@ -214,7 +214,7 @@ and other numbers are in [game-design.md](game-design.md).
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
-- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground of the beta shows him
@@ -222,6 +222,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+- The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 
 ## Releasing worlds
 
@@ -327,13 +328,6 @@ The rule of the geysers is done.
 ### H6. Painted Cliffs
 
 - [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
-
-### H7. The Long Ledge
-
-The Oryctodromeus and soft ground are done. What is left is the level.
-
-- [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
-- [ ] Nothing aims at it below. A stone that lands on it brings it up early.
 
 ### H8. Bone Valley
 

@@ -25,6 +25,19 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(steps),
   },
+  'the-long-ledge': {
+    things: [
+      ['mound', -0.3, 0.55, 0.75],
+      ['mound', 0.75, 0.35, 0.6],
+    ],
+    plants: [
+      ['redRock', -1, -0.55, 0.8, 0.1],
+      ['redRock', -0.35, -0.75, 0.95, 0.5],
+      ['redRock', 0.35, -0.8, 0.85, 0.9],
+      ['umbrella', 1.1, -0.75, 1.7, 0.3],
+      ['dryGrass', -1.1, 0.5, 0.5, 0.6],
+    ],
+  },
 };
 
 /** Rocks in layers, each higher than the one before it, like stairs for a giant. */
