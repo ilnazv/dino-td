@@ -6,6 +6,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
+import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -182,7 +183,61 @@ const redStepsLevel: LevelDef = {
   ],
 };
 
-export const highlandLevels: readonly LevelDef[] = [whereTheGrassDriesLevel, redStepsLevel];
+/** A long road back and forth. Its two geysers take turns, and each can be reached from the ledge between them. */
+const geyserRoad: MapDef = {
+  id: 'geyser-road',
+  width: 19,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 9, y: 1 },
+    { x: 9, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 9 },
+    { x: 14, y: 9 },
+    { x: 14, y: 4 },
+    { x: 18, y: 4 },
+  ],
+  geysers: geysersAt(
+    { tile: { x: 6, y: 5 }, firstAfterSeconds: 12 },
+    { tile: { x: 9, y: 9 }, firstAfterSeconds: 8 },
+  ),
+  ledges: ledgesOn({ x: 7, y: 7 }, { x: 12, y: 6 }),
+  obstacles: [
+    at(boulder, 6, 3),
+    at(log, 0, 3),
+    at(mound, 12, 2),
+    at(bush, 5, 7),
+    at(stones, 16, 7),
+    at(boulder, 1, 7),
+  ],
+};
+const geyserRoadLevel: LevelDef = {
+  ...redStepsLevel,
+  id: 'geyser-road',
+  name: 'Geyser Road',
+  map: geyserRoad,
+  startingMoney: 300,
+  waves: [
+    // One after the other, so that a geyser throws one of them back for sure.
+    [divers(5, 0, 1)],
+    [spitters(4, 0, 1.6)],
+    [shields(3, 0, 1.5), divers(2, 5, 2)],
+    [tanks(3, 0, 1.5), spitters(3, 5, 2)],
+    travellers(4, 6.5),
+    travellers(7, 6),
+    travellers(10, 5.2),
+    travellers(13, 4.6),
+    travellers(17, 4),
+    travellers(23, 3.4),
+  ],
+};
+
+export const highlandLevels: readonly LevelDef[] = [
+  whereTheGrassDriesLevel,
+  redStepsLevel,
+  geyserRoadLevel,
+];
 
 export const highlandSpots: readonly Spot[] = [
   // Over the creek along the top,

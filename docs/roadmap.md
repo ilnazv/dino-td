@@ -205,6 +205,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
+- Geyser Road, a level of the highlands with a long road over two geysers
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
@@ -301,12 +302,6 @@ and are balanced together in H16.
 The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-
-### H5. Geysers, and Geyser Road
-
-The rule of the geysers is done.
-
-- [ ] Its long road leads over two geysers.
 
 ### H6. Painted Cliffs
 
