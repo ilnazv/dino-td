@@ -59,7 +59,7 @@ A map can mark tiles as `ledges`, rocks on which a tower reaches further and cos
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
 the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
 and rings of the range stay on the ground. `src/data/trials.ts` has small levels to try out such rules, which
-`/?level=ledge-trial` opens in development.
+`/beta/?level=ledge-trial` opens.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
