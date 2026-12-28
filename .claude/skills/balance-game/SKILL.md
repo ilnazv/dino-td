@@ -44,7 +44,7 @@ Do not reverse one without asking. Add new ones here, with the reason.
 | Money is tight from start to end. Waves pay, dinos pay little                             | Players should have to choose. More dinos must not mean much more money         |
 | All levels are for everyone. Casual players win about 30% on the last two                 | At 5% the step up from Switchback was very steep                                |
 | Targets are ranges, as wide as 40 points for beginners and casual players                 | A level is hard to balance for several players at once                          |
-| Experienced players and experts always win. 95% counts, as a few games are luck           | Whoever plays well should not lose                                              |
+| Experienced players always win. 95% counts, as a few games are luck                       | Whoever plays well should not lose                                              |
 | Each level is harder than the one before, but never by a big step                         | The road through the map should feel like progress                              |
 | An upgrade is clearly better than basic towers against some dinos, and never against all  | Otherwise there is nothing to choose, or only one good choice ([decision 8][8]) |
 | An upgrade may be strong against several kinds of dino                                    | One kind each was too narrow                                                    |
@@ -82,8 +82,7 @@ them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both
 
 ## What we learned
 
-- 5 to 10 games say little: a player at 50% wins anything from 2 to 8 of 10. Compare with at least 40, and the expert,
-  who is slow, with 8 or more.
+- 5 to 10 games say little: a player at 50% wins anything from 2 to 8 of 10. Compare with at least 40.
 - When a level is too hard, first see in which wave players lose their lives, and compare the money and dinos up to there
   with the level before. Smaller last waves do not help players who fall in wave 8, and a bit of money does not either.
 - When a level gets easier, catapults alone may win. Raptors in a line, ahead of a herd, stop them. Dense packs do not.
