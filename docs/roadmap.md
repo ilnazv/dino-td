@@ -209,6 +209,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
+- The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 
 ## Next: three new dinos
 

@@ -70,14 +70,23 @@ export interface Honk extends Call {
   readonly everySeconds: number;
 }
 
-/** Covers the nearest tower in mud, again and again. */
-export interface Spit {
+/** Stops to aim at the nearest tower, again and again. */
+export interface Aims {
   /** From one to the next, while it is on the map and nothing holds or stings it. */
   readonly everySeconds: number;
-  /** How long it stands still before the mud flies. */
+  /** How long it stands still before something flies. */
   readonly aimsSeconds: number;
-  /** Tiles to the furthest tower that it spits at. */
+  /** Tiles to the furthest tower that it aims at. */
   readonly reach: number;
+}
+
+/** Breathes ice over the tower, which stops it for a while. */
+export interface Freeze extends Aims {
+  readonly seconds: number;
+}
+
+/** Covers the tower in mud. */
+export interface Spit extends Aims {
   /** What is left of the tower's range, in percent, and for how long. */
   readonly rangePercent: number;
   readonly seconds: number;
@@ -192,6 +201,7 @@ export interface EnemyDef {
   /** Tiles around it in which it takes what is thrown straight at others. */
   readonly guards?: number;
   readonly huddles?: Huddle;
+  readonly freezes?: Freeze;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

@@ -3,6 +3,7 @@ import {
   broodMother,
   coelophysis,
   compy,
+  cryolophosaurus,
   dilophosaurus,
   halszkaraptor,
   oldSailjaw,
@@ -47,6 +48,7 @@ export const crowds = {
   troodon: [crowd(troodon, 80, 0.45)],
   /** With others among them, whose bones they eat. */
   coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
+  cryolophosaurus: [crowd(cryolophosaurus, 30, 1)],
   /** Close enough to press together. */
   sinosauropteryx: [crowd(sinosauropteryx, 100, 0.25)],
   /** Each with some beside it that it guards, which is what it is for. */

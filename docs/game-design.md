@@ -61,6 +61,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   is full. Bones can be eaten a second after the dino fell. A Coelophysis that is stung does not start, and one that is thrown back or defeated
   leaves its meal to the next. They leave no bones themselves. So they are best brought down first, or away from where the others fall. No level
   has them yet, and their numbers are not balanced yet.
+- A Cryolophosaurus stops every 7 seconds to breathe in for 1.2 seconds, and then covers the nearest tower within 2.6 tiles in ice. That tower does
+  nothing for 5 seconds. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
+  not start. A cheap tower by the road is a bait. No level has it yet: it is for the Frozen Pass.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
   yet: they are for the Frozen Pass.
@@ -225,6 +228,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Oryctodromeus      | Swarm, not in any level yet              | 26     | 2.2             | 0     | 1      | 1          |
 | Troodon            | Thief, steals at towers by the road      | 130    | 1.9             | 1     | 1      | 1          |
 | Coelophysis        | Eats bones and grows. No level yet       | 45     | 2.2             | 0     | 1      | 1          |
+| Cryolophosaurus    | Covers towers in ice                     | 170    | 1.4             | 2     | 2      | 1          |
 | Sinosauropteryx    | Presses into a ball that stones break up | 50     | 1.9             | 0     | 1      | 1          |
 | Pachyrhinosaurus   | Bodyguard, its shield takes spears       | 480    | 1               | 6     | 2      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down        | 5000   | 0.5             | 7     | 0      | 10         |
@@ -441,7 +445,7 @@ little on the first two, and 45% on the others.
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them. A Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

@@ -5,6 +5,7 @@ import {
   baryonyxCalls,
   coelophysisCalls,
   compyCalls,
+  cryolophosaurusCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
   oryctodromeusCalls,
@@ -17,7 +18,7 @@ import {
   triceratopsCalls,
   troodonCalls,
 } from './dinoCalls';
-import { charge, feed, honk, loot, plate, scatter, spit, steal } from './dinoMoves';
+import { charge, feed, freeze, honk, loot, plate, scatter, spit, steal } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -89,6 +90,7 @@ export const effects = {
   oryctodromeusDefeat: oryctodromeusCalls,
   troodonDefeat: troodonCalls,
   coelophysisDefeat: coelophysisCalls,
+  cryolophosaurusDefeat: cryolophosaurusCalls,
   sinosauropteryxDefeat: sinosauropteryxCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
@@ -114,6 +116,7 @@ export const effects = {
   /** A dino eats bones. */
   feed,
   scatter,
+  freeze,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

@@ -15,6 +15,7 @@ import { createDefeatLoop } from './defeatLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createFreezeLoop } from './freezeLoop';
 import { createGuardLoop } from './guardLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
@@ -63,6 +64,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
     scavenges,
     guards,
     huddles,
+    freezes,
   } = def;
   return {
     name,
@@ -89,6 +91,9 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
         : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(freezes
+        ? [{ name: 'Breathe ice', create: () => createFreezeLoop(def, name, freezes) }]
+        : []),
       ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),

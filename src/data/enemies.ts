@@ -157,6 +157,19 @@ export const coelophysis = {
   },
 } satisfies EnemyDef;
 
+/** Freezes towers, unless they defeat it while it still breathes in. */
+export const cryolophosaurus = {
+  id: 'cryolophosaurus',
+  name: 'Cryolophosaurus',
+  description: 'Stops, breathes in and covers the nearest tower in ice, which stops it for a while',
+  speed: 1.4,
+  health: 170,
+  armor: 2,
+  reward: 2,
+  livesLost: 1,
+  freezes: { reach: 2.6, everySeconds: 7, aimsSeconds: 1.2, seconds: 5 },
+} satisfies EnemyDef;
+
 /** Small, and hard to harm in a crowd until a stone drives it apart. */
 export const sinosauropteryx = {
   id: 'sinosauropteryx',
@@ -251,6 +264,7 @@ export const enemies: readonly EnemyDef[] = [
   oryctodromeus,
   troodon,
   coelophysis,
+  cryolophosaurus,
   sinosauropteryx,
   pachyrhinosaurus,
   broodMother,

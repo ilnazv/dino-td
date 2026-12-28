@@ -41,6 +41,8 @@ type Happening =
   | { type: 'mealStarted'; enemy: EnemySource }
   /** A stone hit one that pressed together with others, and now it runs alone. */
   | { type: 'huddleBroken'; enemy: EnemySource }
+  /** Its breath covers the tower in ice, which stops it. */
+  | { type: 'towerFrozen'; enemy: EnemySource; tower: TowerSource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */

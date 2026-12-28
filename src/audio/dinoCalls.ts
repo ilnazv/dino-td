@@ -406,6 +406,43 @@ export const pachycephalosaurusCalls = [
   }),
 ];
 
+/** Shrill cries with a whistle of wind in them. */
+export const cryolophosaurusCalls = [
+  torn(0.14, 0.5, {
+    pitch: '0:240 0.12:430 0.45:330 0.9:120',
+    loud: '0:0 0.04:1 0.45:0.85 0.95:0',
+    throat: '0:700 0.15:1100 0.9:420',
+    mouth: '0:1900 0.15:2500 0.9:1200',
+    rough: 0.55,
+    under: 0.4,
+    drive: 3.6,
+    breath: 1.5,
+    flutter: [19, 0.6],
+  }),
+  torn(0.14, 0.58, {
+    pitch: '0:380 0.08:300 0.2:460 0.55:300 1:110',
+    loud: '0:0 0.02:1 0.1:0.3 0.2:1 0.6:0.75 1.05:0',
+    throat: '0:1000 0.2:1150 1:400',
+    mouth: '0:2300 0.2:2600 1:1100',
+    rough: 0.6,
+    under: 0.4,
+    drive: 3.8,
+    breath: 1.4,
+    flutter: [24, 0.5],
+  }),
+  torn(0.14, 0.42, {
+    pitch: '0:480 0.1:350 0.4:210 0.8:100',
+    loud: '0:0 0.02:1 0.35:0.8 0.85:0',
+    throat: '0:1150 0.8:380',
+    mouth: '0:2700 0.8:1050',
+    rough: 0.7,
+    under: 0.5,
+    drive: 4,
+    breath: 1.7,
+    flutter: [15, 0.7],
+  }),
+];
+
 /** Thin squeals of something small, that crack and sink into a hiss. */
 export const sinosauropteryxCalls = [
   torn(0.12, 0.3, {
