@@ -106,6 +106,8 @@ tower has one attack with its own numbers.
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
+  id of the tower as `clubbed`. `src/render/swing.ts` turns the dino so that its tail hits the tower, and `src/render/dazed.ts` draws the stars.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -131,6 +133,19 @@ tower has one attack with its own numbers.
   `src/sim/combat.ts` handles it. Also check the places that single out one kind: `strongestSlow` in
   `src/sim/world.ts`, `findTarget`, the drawing of shots, the Playground's choice of action and the balance
   script's choice of tiles.
+
+### Stopped towers
+
+There is one way to keep a tower from working, in `src/sim/stopped.ts`. Whatever stops towers uses it, so that shooting, tar, brew, sounds and the
+drawing all follow by themselves.
+
+- `isStopped(world, tower)` says whether a tower does nothing right now, be it for its `stopped` or because it stands in the water, which has no time
+  that runs out. `workingTowers(world)` lists the others. A stopped tower finds no target and does not reload.
+- `stopTower(tower, by, seconds)` stops one. Stops do not add up: the one that lasts longer stays. `wakeTowers` counts them down in each step.
+  Setting `tower.stopped` to null sets a tower free early.
+- `by` is a `StopCause`. The rules do not care about it, but it decides how the tower looks and what the player reads. For a new cause, such as ice, add it
+  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, as `daze` does for a `blow`.
+- Shots that are already in the air still land.
 
 ### Upgrades
 
@@ -275,7 +290,7 @@ all dinos share a few materials: clean, flashing, and one for each `Coat`, such 
 
 Detailed dinos are made of small facets. `src/render/dinos/sculpt.ts` has a `Sculpt`, which collects them, and
 a `Tube`, a round shape along a line that can be given stripes, spots and crests. `theropod.ts` builds a dino
-on two legs from its proportions and colours, and `horned.ts` one with horns and a frill. Each look then adds
+on two legs from its proportions and colours, `fourLegged.ts` one on four, and `horned.ts` one with horns and a frill. Each look then adds
 its own details.
 
 Detailed towers are made of the same facets, in the colours of the map's village and boulders. The `Kit` in
@@ -462,7 +477,7 @@ game leaves it out. It takes only the interface from `src/render/`.
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so what
 looks right there looks right in the game. Its camera can circle the model or take the game's angle. The page's
 address holds the model, angle and zoom, so a link or a reload gives the same picture. Buttons make the model
-move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, and a spear
+move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, one with a club swings it at a tower, and a spear
 thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
 A raptor runs past the tar sprayer, in and out of its range.

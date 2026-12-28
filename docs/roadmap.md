@@ -204,6 +204,7 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos
 
@@ -310,10 +311,9 @@ and are balanced together in H16.
 - [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
 - [ ] No herd can be held forever by geysers and Quake trebuchets together.
 
-### H6. Ankylosaurus, and Painted Cliffs
+### H6. Painted Cliffs
 
-- [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
-- [ ] A cheap tower close to the road draws it away from an expensive one.
+- [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
 
 ### H7. Oryctodromeus, and The Long Ledge
 
