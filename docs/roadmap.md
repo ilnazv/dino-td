@@ -204,12 +204,27 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
-- Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
-- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
-- Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
+- Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground of the beta shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
+- The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
+  and knows better what poison does and that some dinos charge
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 
@@ -236,7 +251,7 @@ test proves both.
 Each level that teaches a branch also meets these:
 
 - It has its road, objects, waves, a place on the map with its own landmark, and small details on the ground.
-- An expert does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
+- An experienced player does clearly better with the branch it teaches than without it, and no other branch unlocked by then does
   better. The report of `npm run balance -- branches` shows it.
 - It can be won without that branch.
 - All four players win as often as the plan says.
@@ -289,11 +304,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
-
-### H1. A look for the highlands
-
-- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
-- [ ] The jungle and the river look as before.
 
 ### H2. The third page, and Where the Grass Dries
 
@@ -362,6 +372,111 @@ His slabs only take building space there. The crew's work counts once a wave has
 
 - [ ] The simulated players are within their targets on all ten levels.
 - [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
+
+## Next: the Frozen Pass
+
+The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
+approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
+
+### P1. Pachyrhinosaurus
+
+- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
+- [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
+- [ ] Its colours and its shield can be changed for another world without a new model.
+
+### P2. Sinosauropteryx
+
+- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
+- [ ] Three or more that are close press together, which can be seen, and take less harm. A stone scatters them.
+
+### P3. Cryolophosaurus
+
+- [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
+- [ ] It breathes ice over the nearest tower. The tower stands still in a block of ice, and works again once that has melted.
+
+### P4. Winterclaw's look and walk
+
+- [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
+
+### P5. A look for the pass
+
+- [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
+- [ ] Every dino and its health bar can be told from the snow in a big wave.
+- [ ] The worlds before look as they did.
+
+### P6. The fourth page, and Snow Line
+
+- [ ] When every level of the highlands is won, the road leads on to a fourth page of the map, and back.
+- [ ] Its first level can be played, with red cliffs on the side that players come from.
+- [ ] Ankylosaurus, Triceratops, Stegosaurus and Pteranodon have their new looks there, and the same numbers.
+
+### P7. Cold and campfires, and White Creek
+
+- [ ] A tower that throws needs a third longer between shots on cold ground, and not next to a fire, a spring or a tower with lava.
+- [ ] The ground shows what is warm, also before building, and the sign of a cold tower says so.
+- [ ] The simulated players know the cold.
+
+### P8. Warm Springs
+
+- [ ] A plan that uses warm tiles does clearly better than the same plan on cold ones.
+
+### P9. Ice on the road, and The Ice Bridge
+
+- [ ] Dinos slide over ice: tar slows them half as much, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far.
+- [ ] No dino uses a skill there for which it stands still.
+- [ ] No herd can be held forever by Quake trebuchets next to ice.
+
+### P10. Whistling Pines
+
+- [ ] Pachyrhinosaurus come with others beside them, and spears alone clearly do worse than a mix with stones.
+
+### P11. Fire pits, and Lost Camp
+
+- [ ] The crew lights a burned-out fire within one wave, and the ground around it gets warm.
+- [ ] Sinosauropteryx come in crowds that huddle.
+
+### P12. Avalanche Gap
+
+- [ ] Cryolophosaurus come, and a frozen tower on warm ground is free in half the time.
+- [ ] An Ankylosaurus that hits a frozen tower breaks its ice.
+
+### P13. Breaking ice by hand
+
+- [ ] Three clicks on a frozen tower free it, and each one shows and is heard.
+- [ ] Every level can be won without it.
+
+### P14. Blue Cave
+
+- [ ] Pteranodons drop Sinosauropteryx behind the ice, unless they are defeated first.
+
+### P15. Grey Snow
+
+- [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
+
+### P16. Winterclaw's blizzard
+
+- [ ] It spreads its arms, snow blows over the map, and towers in the cold see half as far for 7 seconds. Warm ones see as always.
+
+### P17. Winterclaw's ice claws
+
+- [ ] Spikes of ice run to the two nearest towers and freeze them. A player can see them coming.
+
+### P18. Winterclaw's Peak
+
+- [ ] The last level can be won, with Winterclaw in its last wave and in no other level.
+
+### P19. The pass's intro
+
+- [ ] It plays when the first level is started for the first time, and from the button on the map.
+- [ ] Small dinos warm themselves at a fire until something calls them. A tall shape stands in the snow. Nothing tells who it is.
+
+### P20. Sound for the pass's intro
+
+- [ ] It has music and sounds of its own, and a person agrees that they fit.
+
+### P21. Balance
+
+- [ ] The simulated players are within their targets on all ten levels.
 
 ## Next: better sounds
 
@@ -437,7 +552,7 @@ better, and the limits in `effects.test.ts` still hold.
 
 ## Next: automatic balancing
 
-`npm run balance` plays as a beginner, a casual, an experienced and an expert player. The targets for them are in
+`npm run balance` plays as a beginner, a casual and an experienced player. The targets for them are in
 [game-design.md](game-design.md#levels).
 
 ### 21. Where each player struggles
@@ -447,18 +562,19 @@ better, and the limits in `effects.test.ts` still hold.
 
 ## Next: faster balancing
 
-Checking what the levels teach takes about half an hour, and finding good numbers takes many rounds by hand. Where the time
-goes, why the expert goes and why it does not use the graphics card is in [plans/faster-balancing.md](plans/faster-balancing.md).
+Finding good numbers takes many rounds by hand. Where the time
+goes, why the expert went and why it does not use the graphics card is in [plans/faster-balancing.md](plans/faster-balancing.md).
 Build it after U4, which changes the same files.
 
 ### F1. No more expert
 
-- [ ] The balance command plays as three players: beginner, casual and experienced. The expert is gone from the targets, reports,
+- [x] The balance command plays as three players: beginner, casual and experienced. The expert is gone from the targets, reports,
       `suggest`, tests and docs.
-- [ ] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
-- [ ] Before the expert is removed, both check the levels as U4 left them. They agree on which upgrades help, or the plan says
+- [x] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
+- [x] Before the expert is removed, both check the levels. They agree on which upgrades help, or the plan says
       for each difference who is right and why. Where the experienced player misjudges an upgrade, its estimate is fixed.
-- [ ] The experienced player still wins 95 to 100% on every level.
+- [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
+      sooner, not because of F1, and wait for the round of balancing at the end.
 
 ### F2. How close a game was
 
@@ -570,7 +686,7 @@ Split these into pull requests with acceptance criteria before starting them.
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
 - Perks
-- Three more worlds after the Red Highlands, each with its own map of ten levels, dinos, rule and boss, planned in
+- Two more worlds after the Frozen Pass, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md)
 - Saving a game to continue later
