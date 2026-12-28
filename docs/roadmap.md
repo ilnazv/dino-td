@@ -370,10 +370,6 @@ and are balanced together in H16.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P4. Winterclaw's look and walk
-
-- [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
-
 ### P5. A look for the pass
 
 - [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
