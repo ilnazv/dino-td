@@ -21,6 +21,8 @@ node .claude/skills/record-gif/record.js --page "/playground.html?show=raptor" \
   --scene test-results/walk.js --out test-results/raptor.gif --crop 190,100,560,480
 ```
 
+Work that is not released, such as the dinos of a new world, is only at `/beta/`: `--page "/beta/playground.html?show=thunderfoot"`.
+
 A scene prepares the page before recording starts. Save it in `test-results/`, which Git ignores. This one
 presses a button:
 
