@@ -61,8 +61,13 @@ const faint = new MeshStandardMaterial({
   transparent: true,
   opacity: 0.3,
 });
-/** One in the dark, at which no tower can aim. */
-const dim = new MeshStandardMaterial({ ...paint, color: 0x5560a8 });
+/** One in the dark, at which no tower can aim. Pale, as in the light of the moon, it still stands out from dark ground, also on a bad screen. */
+const dim = new MeshStandardMaterial({
+  ...paint,
+  color: 0x9fb4e0,
+  emissive: 0x5fa0e8,
+  emissiveIntensity: 0.4,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
@@ -223,7 +228,7 @@ export class DinoModel {
     for (const mesh of this.meshes) mesh.castShadow = !hidden;
   }
 
-  /** Lets it look dark, as one that stands in no light. Shows the next time that it is painted. */
+  /** Lets it look pale and blue, as one that stands in no light. Shows the next time that it is painted. */
   dim(dimmed: boolean): void {
     this.dimmed = dimmed;
   }

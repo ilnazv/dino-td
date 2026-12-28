@@ -18,9 +18,9 @@ const MARGIN = 3.5;
 const PIXELS_PER_TILE = 40;
 /** It lies as high as grass, so that this is dark as well. */
 const HEIGHT = 0.12;
-const DARK = 'rgba(9, 8, 40, 0.58)';
+const DARK = 'rgba(9, 8, 40, 0.52)';
 /** The edge of lit ground, and what the light adds to it. */
-const EDGE = 'rgba(255, 214, 140, 0.55)';
+const EDGE = 'rgba(255, 214, 140, 0.7)';
 const EDGE_WIDTH = 0.05;
 /** From the middle of a tower to its lamp, which stands to the right of it on the screen. */
 const LAMP_ASIDE = { x: 0.44, z: -0.28 } as const;
