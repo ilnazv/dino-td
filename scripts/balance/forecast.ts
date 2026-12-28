@@ -11,7 +11,7 @@ import { coverage, isSoftAt, type Placed, SAMPLE_GAP } from './tiles';
  */
 export function forecast(world: WorldView, towers: readonly Placed[], wave: WaveDef): number {
   const placed = towers.map(({ def, tile }) => {
-    const stats = towerStats(world, { def });
+    const stats = towerStats(world, { def, tile });
     return { stats, covered: coverage(world, stats.range, tile) };
   });
   const brews = brewsAlong(placed);

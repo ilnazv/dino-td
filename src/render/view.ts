@@ -29,6 +29,7 @@ import { Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
 import { Ring } from './puffs';
@@ -76,6 +77,9 @@ export class GameView implements Renderer {
   private readonly rangeMarker = createMarker(new CircleGeometry(1, 48), HOVER_COLOR, 0.25);
   /** How far the selected tower would reach with an upgrade. */
   private readonly reachMarker = createMarker(new RingGeometry(0.975, 1, 72), 0xffd84a, 0.95);
+  /** How far a picked tower would reach if it did not stand on a rock. */
+  private readonly usualMarker = createUsualRange();
+  private readonly ledges: readonly Mesh[];
   private readonly mapGround: Ground;
   private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -129,7 +133,11 @@ export class GameView implements Renderer {
       this.selectionMarker,
       this.rangeMarker,
       this.reachMarker,
+      this.usualMarker,
     );
+    this.ledges = createLedges(map);
+    for (const ledge of this.ledges) this.scene.add(ledge);
+    this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
     this.herd = new Herd(
@@ -169,6 +177,8 @@ export class GameView implements Renderer {
 
   tileAt(clientX: number, clientY: number): Vec2 | null {
     const hit = this.groundAt(clientX, clientY);
+    const ledge = ledgeUnder(this.ledges, this.raycaster);
+    if (ledge) return ledge;
     if (!hit) return null;
     const x = Math.round(hit.x);
     const y = Math.round(hit.z);
@@ -182,6 +192,7 @@ export class GameView implements Renderer {
     const models = [
       ...[...this.towers.values()].map(({ model }) => model),
       ...this.obstacles.values(),
+      ...this.ledges,
     ];
     let part = this.raycaster.intersectObjects(models)[0]?.object;
     while (part?.parent && part.parent !== this.scene) part = part.parent;
@@ -202,7 +213,7 @@ export class GameView implements Renderer {
       this.wake(id);
     }
     this.towers.clear();
-    this.mapGround.cover([]);
+    this.coverGround([]);
     for (const model of this.obstacles.values()) {
       this.scene.remove(model);
       freeShapes(model);
@@ -249,9 +260,10 @@ export class GameView implements Renderer {
     this.renderer.render(this.scene, this.camera);
   }
 
-  pageAt({ x, y }: Vec2): PagePoint {
+  pageAt(spot: Vec2): PagePoint {
+    const { x, y } = spot;
     const bounds = this.canvas.getBoundingClientRect();
-    const shown = new Vector3(x, 0, y).project(this.camera);
+    const shown = new Vector3(x, groundHeight(this.map, spot), y).project(this.camera);
     return {
       clientX: bounds.left + ((shown.x + 1) / 2) * bounds.width,
       clientY: bounds.top + ((1 - shown.y) / 2) * bounds.height,
@@ -284,13 +296,19 @@ export class GameView implements Renderer {
     this.hoverMarker.material.depthTest = !(picked && obstacle);
     const tower = selected && towerAt(world, selected);
     placeMarker(this.rangeMarker, picked ? hovered : (tower?.tile ?? null));
+    const onLedge = picked && hovered && groundHeight(this.map, hovered) > 0;
+    placeMarker(this.usualMarker, onLedge ? hovered : null);
     if (tower) this.rangeMarker.scale.setScalar(towerStats(world, tower).range);
     placeMarker(this.reachMarker, (upgrade && tower?.tile) ?? null);
-    if (upgrade) this.reachMarker.scale.setScalar(towerStats(world, { def: upgrade }).range);
+    if (upgrade && tower) {
+      const { range } = towerStats(world, { def: upgrade, tile: tower.tile });
+      this.reachMarker.scale.setScalar(range);
+    }
     let color = HOVER_COLOR;
     if (picked && hovered) {
       color = canBuild(world, picked.id, hovered) ? ALLOWED_COLOR : BLOCKED_COLOR;
-      this.rangeMarker.scale.setScalar(towerStats(world, { def: picked }).range);
+      this.rangeMarker.scale.setScalar(towerStats(world, { def: picked, tile: hovered }).range);
+      this.usualMarker.scale.setScalar(towerStats(world, { def: picked, tile: null }).range);
     }
     this.hoverMarker.material.color.set(color);
     this.hoverMarker.material.opacity = picked ? 0.7 : 0.35;
@@ -302,7 +320,7 @@ export class GameView implements Renderer {
     const { x, y, width, depth } = obstacle
       ? areaOf(obstacle)
       : { x: tile?.x ?? 0, y: tile?.y ?? 0, width: 1, depth: 1 };
-    placeMarker(marker, tile && { x, y });
+    placeMarker(marker, tile && { x, y }, tile ? groundHeight(this.map, tile) : 0);
     marker.scale.set(width, depth, 1);
   }
 
@@ -367,16 +385,17 @@ export class GameView implements Renderer {
     let changed = false;
     for (const tower of world.towers) {
       const { id, def, tile } = tower;
+      const height = groundHeight(this.map, tile);
       standing.add(id);
       let drawn = this.towers.get(id);
       if (!drawn || this.forms.get(id) !== def.id) {
         if (drawn) {
           this.scene.remove(drawn.model);
-          this.effects.add(new DustCloud(new Vector3(tile.x, 0, tile.y), UPGRADE_DUST));
+          this.effects.add(new DustCloud(new Vector3(tile.x, height, tile.y), UPGRADE_DUST));
         }
         this.forms.set(id, def.id);
-        drawn = createTower(def.id, towerStats(world, { def }));
-        drawn.model.position.set(tile.x, 0, tile.y);
+        drawn = createTower(def.id, { ...towerStats(world, { def, tile }), height });
+        drawn.model.position.set(tile.x, height, tile.y);
         this.towers.set(id, drawn);
         this.scene.add(drawn.model);
         changed = true;
@@ -400,14 +419,20 @@ export class GameView implements Renderer {
       this.wake(id);
       changed = true;
     }
-    if (changed) this.mapGround.cover(world.towers.map(({ tile }) => tile));
+    if (changed) this.coverGround(world.towers.map(({ tile }) => tile));
+  }
+
+  /** Clears small things off the ground under towers on these tiles, and under rocks. */
+  private coverGround(tiles: readonly Vec2[]): void {
+    this.mapGround.cover([...tiles, ...(this.map.ledges?.tiles ?? [])]);
   }
 
   /** Lets a tower that stands in the water sink in a little, with rings around it, and rise again once it is dry. */
   private soak(world: WorldView, tower: TowerView, model: Object3D, seconds: number): void {
     const wet = isFlooded(world, tower);
-    if (!wet && model.position.y === 0) return;
-    const goal = wet ? -SOAKED_DEPTH : 0;
+    const dry = groundHeight(this.map, tower.tile);
+    if (!wet && model.position.y === dry) return;
+    const goal = wet ? dry - SOAKED_DEPTH : dry;
     const before = model.position.y;
     const step = seconds * SOAKED_DEPTH;
     model.position.y = wet ? Math.max(goal, before - step) : Math.min(goal, before + step);
@@ -427,7 +452,7 @@ export class GameView implements Renderer {
     }
     let cover = this.mud.get(id);
     if (!cover) {
-      cover = new MudCover(tile);
+      cover = new MudCover(tile, groundHeight(this.map, tile));
       this.mud.set(id, cover);
       this.scene.add(cover.model);
     }
@@ -448,7 +473,7 @@ export class GameView implements Renderer {
     }
     let dazed = this.dazed.get(id);
     if (!dazed) {
-      dazed = new Dazed(tile);
+      dazed = new Dazed(tile, groundHeight(this.map, tile));
       this.dazed.set(id, dazed);
       this.scene.add(dazed.model);
     }
@@ -470,7 +495,8 @@ export class GameView implements Renderer {
       if (event.type !== 'mudSpat') continue;
       const from = this.herd.mouthOf(event.enemy.id);
       const tower = world.towers.find(({ id }) => id === event.tower.id);
-      if (from && tower) this.effects.add(new Spittle(from, tower.tile));
+      if (from && tower)
+        this.effects.add(new Spittle(from, tower.tile, groundHeight(this.map, tower.tile)));
     }
   }
 
@@ -483,7 +509,7 @@ export class GameView implements Renderer {
       this.towers.get(towerId)?.fire(headingTo(from, to), thrower);
       this.shots.launch(def.id, {
         thrower,
-        from,
+        from: { ...from, height: groundHeight(this.map, from) },
         to,
         duration: secondsToLand(world, event.shot, blend),
         splashRadius: splashRadius ?? 0,
@@ -555,7 +581,7 @@ function createMarker(shape: BufferGeometry, color: number, opacity: number): Ma
   return marker;
 }
 
-function placeMarker(marker: Mesh, tile: Vec2 | null): void {
+function placeMarker(marker: Mesh, tile: Vec2 | null, height = 0): void {
   marker.visible = tile !== null;
-  if (tile) marker.position.set(tile.x, 0.02, tile.y);
+  if (tile) marker.position.set(tile.x, height + 0.02, tile.y);
 }

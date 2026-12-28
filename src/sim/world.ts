@@ -386,19 +386,19 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   return (
     tower !== undefined &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: tower }).cost &&
+    world.money >= towerStats(world, { def: tower, tile }).cost &&
     isFree(world, tile)
   );
 }
 
 /** Whether the player can turn this tower into the upgrade with this id right now: it is unlocked and there is money. */
-export function canUpgrade(world: WorldView, { def }: TowerView, to: string): boolean {
+export function canUpgrade(world: WorldView, { def, tile }: TowerView, to: string): boolean {
   const upgrade = def.upgrades?.find(({ id }) => id === to);
   return (
     upgrade !== undefined &&
     !lockOf(world.level, upgrade) &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: upgrade }).cost
+    world.money >= towerStats(world, { def: upgrade, tile }).cost
   );
 }
 
@@ -530,7 +530,7 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
 function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent[]): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile });
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
@@ -553,7 +553,7 @@ function upgradeTower(world: World, id: number, to: string, events: GameEvent[])
   const tower = world.towers.find((built) => built.id === id);
   const def = tower?.def.upgrades?.find((upgrade) => upgrade.id === to);
   if (!tower || !def || !canUpgrade(world, tower, to)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile: tower.tile });
   world.money -= cost;
   tower.spent += cost;
   tower.def = def;

@@ -204,6 +204,7 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 
 ## Next: three new dinos
@@ -296,10 +297,11 @@ and are balanced together in H16.
 - [ ] Its first level can be played, with green meadow on the side that players come from.
 - [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
-### H3. High ground, and Creek Bed
+### H3. Creek Bed
 
-- [ ] A tower on a ledge stands on the rock, reaches 30% further and costs 50% more.
-- [ ] The longer range and the price show before building, and selling pays back a share of what was paid.
+The rule of the ledges is done.
+
+- [ ] Its one ledge is near the village.
 - [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
