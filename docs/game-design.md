@@ -402,7 +402,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it   |
 | 2. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there |
-| 3. Geyser Road           | 19 × 11 | Two geysers that take turns on the longest road so far                                  |
+| 3. Geyser Road           | 19 × 11 | Two geysers that take turns on a long road back and forth                               |
 
 ## Map of levels
 
