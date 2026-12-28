@@ -204,6 +204,7 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
