@@ -44,7 +44,7 @@ chooses which corner of the map gets warm first.
 | Dino             | What the rules need                                                                                                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Travellers       | Ankylosaurus, Triceratops, Stegosaurus and Pteranodon in new looks, with the same numbers. The Pteranodon carries a Sinosauropteryx here. When an Ankylosaurus hits a frozen tower, the ice breaks and the tower is free                     |
-| Pachyrhinosaurus | What is thrown straight at a dino within 1.2 tiles of it goes to its shield instead. It does not guard others of its kind or a boss. Stones, hornets, tar and lava reach everyone. A Bone ballista still hits those behind the shield       |
+| Pachyrhinosaurus | What is thrown straight at a dino within 1.2 tiles of it goes to its shield instead. It does not guard others of its kind or a boss. Stones, hornets, tar and lava reach everyone. A Bone ballista still hits those behind the shield        |
 | Sinosauropteryx  | Three or more that are close press into one ball, and each takes half the harm from everything that is thrown straight, from poison, hornets and lava. A stone does full harm and scatters those it hits, which then run alone for 3 seconds |
 | Cryolophosaurus  | Stops, breathes in, and covers the nearest tower in ice, which then stands still for 5 seconds. One that is defeated while it breathes in freezes nothing, and one that is held or stung does not start. A cheap tower by the road is a bait |
 
@@ -57,16 +57,16 @@ The two take turns, always after the same time, and it stands still for each one
 
 ## What it does to the branches
 
-| Branch                    | In the pass                                                                                                                         |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Hunting party             | Loses the most in the cold, so it belongs at a fire. A Pachyrhinosaurus takes all its spears                                        |
-| Harpoons                  | Best against Pteranodons. A harpoon that hits a shield is not wasted, and a Bone ballista goes through                              |
-| Poison frogs              | The poison lands on the shield. It works on ice, where tar does not                                                                 |
-| Giant boulders, Stone rain | The answer to a Pachyrhinosaurus and to Puffballs. A Quake trebuchet is at its best next to ice                                     |
-| Hornets                   | Pass every shield, but huddled Puffballs mind them less                                                                             |
-| Deep tar                  | Weak on ice, strong before and after it, and does not mind the cold                                                                 |
-| Lava                      | Warms the towers around it, so one in the middle of a group replaces a campfire                                                     |
-| Witch's brew              | Does not mind the cold or the ice. It weakens the shield, and all harm goes there                                                   |
+| Branch                     | In the pass                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Hunting party              | Loses the most in the cold, so it belongs at a fire. A Pachyrhinosaurus takes all its spears           |
+| Harpoons                   | Best against Pteranodons. A harpoon that hits a shield is not wasted, and a Bone ballista goes through |
+| Poison frogs               | The poison lands on the shield. It works on ice, where tar does not                                    |
+| Giant boulders, Stone rain | The answer to a Pachyrhinosaurus and to Puffballs. A Quake trebuchet is at its best next to ice        |
+| Hornets                    | Pass every shield, but huddled Puffballs mind them less                                                |
+| Deep tar                   | Weak on ice, strong before and after it, and does not mind the cold                                    |
+| Lava                       | Warms the towers around it, so one in the middle of a group replaces a campfire                        |
+| Witch's brew               | Does not mind the cold or the ice. It weakens the shield, and all harm goes there                      |
 
 A Quake trebuchet by the ice must not hold a herd forever, so what was just thrown back is safe for a while. The highlands need the same rule for
 their geysers, and build it first.
