@@ -51,7 +51,14 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'dimetrodon', 'oldSailjaw'],
+    goodAgainst: [
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'dimetrodon',
+      'kentrosaurus',
+      'oldSailjaw',
+    ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -78,7 +85,10 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'dilophosaurus'] },
+  branch: {
+    name: 'Poison frogs',
+    goodAgainst: ['pachycephalosaurus', 'dilophosaurus', 'kentrosaurus'],
+  },
   attack: {
     kind: 'direct',
     damage: 3,
@@ -211,6 +221,7 @@ const hornetNest = {
       'halszkaraptor',
       'dilophosaurus',
       'dimetrodon',
+      'kentrosaurus',
     ],
   },
   attack: {
