@@ -4,6 +4,7 @@ import { levels } from './data/levels';
 import { firstSnowLevel } from './data/pass';
 import { jungle } from './data/regions';
 import { greatRiver, riverLevels } from './data/river';
+import { trialLevels } from './data/trials';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
@@ -46,10 +47,12 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
   import.meta.env.DEV && new URLSearchParams(location.search).get('renderer') === '2d'
     ? (await import('./render2d/view')).FlatView
     : GameView;
-/** A level of a later world that a developer wants to open right away. The built game leaves this out. */
+/** A level of a later world, or one to try out a rule, that a developer wants to open right away. The built game leaves this out. */
 const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...riverLevels, redEarthLevel, firstSnowLevel, cinderFieldLevel].find(({ id }) => id === asked)
+  ? [...riverLevels, redEarthLevel, firstSnowLevel, cinderFieldLevel, ...trialLevels].find(
+      ({ id }) => id === asked,
+    )
   : undefined;
 const progress = new Progress(() => localStorage);
 /** In the order in which the road leads through them. */

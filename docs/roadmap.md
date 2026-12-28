@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground. No level brings it yet
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
@@ -296,10 +297,11 @@ and are balanced together in H16.
 - [ ] Its first level can be played, with green meadow on the side that players come from.
 - [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
-### H3. High ground, and Creek Bed
+### H3. Creek Bed
 
-- [ ] A tower on a ledge stands on the rock, reaches 30% further and costs 50% more.
-- [ ] The longer range and the price show before building, and selling pays back a share of what was paid.
+The rule of the ledges is done.
+
+- [ ] Its one ledge is near the village.
 - [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
