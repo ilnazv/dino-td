@@ -210,6 +210,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Oryctodromeus, the small digger of the Red Highlands, can be seen in the Playground of the beta. No level brings it yet
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
+  once or a level that one kind of tower wins alone
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 
 ## Releasing worlds
@@ -575,18 +577,14 @@ Build it after U4, which changes the same files.
 - [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
       sooner, not because of F1, and wait for the round of balancing at the end.
 
-### F2. How close a game was
-
-- [ ] The balance report shows for each player how much tougher or weaker dinos would have to be for them to win half of the games.
-- [ ] From this it estimates the share of wins, which is within 5 points of 300 plain games on all ten levels.
-- [ ] It needs at most a third of those games.
+F2, estimating the share of wins from fewer games, was dropped: a test showed that nothing beats plain games.
 
 ### F3. Suggest numbers that teach
 
-- [ ] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
+- [x] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
       suggestion.
-- [ ] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
-- [ ] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
+- [x] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
+- [x] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
 
 ### F4. Suggest changes to single waves
 

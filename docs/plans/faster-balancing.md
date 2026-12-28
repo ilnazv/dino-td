@@ -1,6 +1,6 @@
 # Plan: faster balancing
 
-**Status:** F1 is built. The steps F1 to F6 are in [roadmap.md](../roadmap.md).
+**Status:** F1 and F3 are built, and F2 is dropped. The steps F1 to F6 are in [roadmap.md](../roadmap.md).
 
 Balancing all ten levels for the pairs of upgrades took about 25 rounds of guessing numbers, waiting and guessing again.
 `npm run balance -- branches taught`, which shows whether levels teach their upgrades, took about half an hour on a processor
@@ -74,9 +74,24 @@ The gains are estimates, apart from the first.
 | Steps  | Idea                                                                   | Gain                             |
 | ------ | ---------------------------------------------------------------------- | -------------------------------- |
 | F1     | The experienced player does the expert's work                          | About 20 times, measured         |
-| F2     | Measure how close games are, and not only who wins                     | 3 to 5 times fewer games         |
+| F2     | Measure how close games are, and not only who wins                     | None, dropped after a test       |
 | F3, F4 | `suggest` also looks at what a level teaches, and changes single waves | Replaces most rounds of guessing |
 | F5, F6 | Less thinking for the experienced player, and faster rules             | 2 to 4 times                     |
+
+## Why F2 was dropped
+
+F2 was to estimate the share of games won within 5 points of 300 games, from at most 100. On 2026-12-28 four ways were tried on about
+12,000 games of beginners and casual players on the ten levels of the jungle:
+
+| 100 games each                                     | Typical error | Within 5 points |
+| -------------------------------------------------- | ------------- | --------------- |
+| Play the level as it is                            | 3.1 points    | 89%             |
+| Play it with tougher and weaker dinos, fit a curve | 5.5 points    | 71%             |
+| Judge by the lives left and the wave reached       | 8.1 points    | 60%             |
+| The mean of the first and the third                | 4.8 points    | 73%             |
+
+Nothing beats plain games. A game with other dinos says less about the level than one with its own, and how clearly a game is won means
+something else on each level.
 
 ## Limits
 
