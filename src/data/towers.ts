@@ -51,7 +51,7 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'pteranodon', 'oldSailjaw'],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
