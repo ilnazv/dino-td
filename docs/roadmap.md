@@ -208,13 +208,24 @@ and other numbers are in [game-design.md](game-design.md).
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches. He eats nobody yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
-- Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
-- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
-- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
-  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
+  narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 
