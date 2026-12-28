@@ -32,10 +32,11 @@ export class Ripples {
   readonly model = new Group();
   private readonly texture: CanvasTexture;
 
-  /** `speed` is how much faster than usual the water flows. */
+  /** `speed` is how much faster than usual the water flows, and `far` its colour where the ground is not painted. */
   constructor(
     { line, arm, width }: RiverDef,
     private readonly speed = 1,
+    far: Color | number = FAR_WATER,
   ) {
     this.texture = new CanvasTexture(paintRipples());
     this.texture.wrapT = RepeatWrapping;
@@ -44,14 +45,14 @@ export class Ripples {
       transparent: true,
       depthWrite: false,
     });
-    const color = bakeLight(new Color(FAR_WATER), new Vector3(0, 1, 0));
+    const color = bakeLight(new Color(far), new Vector3(0, 1, 0));
     const water = new MeshBasicMaterial({ color });
     for (const way of arm ? [line, arm] : [line]) {
       const ripples = new Mesh(ribbon(way, width * SHARE), material);
       ripples.position.y = HEIGHT;
-      const far = new Mesh(ribbon(way, width), water);
-      far.position.y = FAR_HEIGHT;
-      this.model.add(ripples, far);
+      const plain = new Mesh(ribbon(way, width), water);
+      plain.position.y = FAR_HEIGHT;
+      this.model.add(ripples, plain);
     }
   }
 
