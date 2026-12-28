@@ -58,6 +58,7 @@ const huntingPair = {
       'troodon',
       'oldSailjaw',
       'coelophysis',
+      'cryolophosaurus',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -217,6 +218,7 @@ const hornetNest = {
       'troodon',
       'coelophysis',
       'pachyrhinosaurus',
+      'cryolophosaurus',
     ],
   },
   attack: {
