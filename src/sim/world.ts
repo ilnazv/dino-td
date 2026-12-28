@@ -18,6 +18,7 @@ import { freezeTowers } from './freeze';
 import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { huddleEnemies } from './huddle';
+import { iceAt, iceUnder } from './ice';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, pathTiles, tileKey } from './path';
@@ -406,6 +407,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
     !inWater(world, tile) &&
+    !iceAt(world.level.map, tile) &&
     !warmthAt(world.level.map, tile) &&
     !towerAt(world, tile)
   );
@@ -791,7 +793,7 @@ function strongestSlow(
     strongest = Math.max(strongest, enemy.tar.slowPercent);
     if (--enemy.tar.stepsLeft === 0) enemy.tar = null;
   }
-  return strongest;
+  return (strongest * (iceUnder(world, enemy)?.slowsPercent ?? 100)) / 100;
 }
 
 function removeEscaped(world: World, events: GameEvent[]): void {

@@ -11,8 +11,9 @@ const WRACK: Rgb = [92, 74, 46];
 const UNEVEN = 0.16;
 /** Tiles of sand along the water. */
 const BEACH = 0.34;
-/** How much of the road shows through the water of a ford. */
+/** How much of the road shows through the water of a ford, and through ice. */
 const FORD = 0.72;
+const ICY_FORD = 0.24;
 
 /** Tiles from the water's edge as it is painted. Negative in the water, and Infinity without a river. */
 export type Bank = (x: number, y: number) => number;
@@ -58,7 +59,8 @@ export function waterColor(
   const calm = blend(shallow, deepest, deep);
   const pale = 0.55 * smooth(0.56, 0.64, patches(x * 1.1, y * 1.1, 53));
   const water = blend(calm, lit, pale);
-  const ford = blend(water, ground, FORD * smooth(0.05, -0.15, beside));
+  const clear = country.to.water.frozen ? ICY_FORD : FORD;
+  const ford = blend(water, ground, clear * smooth(0.05, -0.15, beside));
   const foamy = blend(ford, foam, 0.75 * smooth(-0.11, -0.02, edge));
   return blend(foamy, beach, smooth(-0.02, 0.03, edge));
 }

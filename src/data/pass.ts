@@ -1,4 +1,5 @@
 import type { LevelDef, MapDef } from '../sim/types';
+import { ice } from './ice';
 import { boulder, skeleton, stones } from './obstacles';
 import { reedBankLevel } from './river';
 
@@ -32,6 +33,7 @@ const firstSnow: MapDef = {
       { x: 40, y: 9 },
     ],
     width: 1.1,
+    ice,
   },
   obstacles: [
     { def: boulder, tile: { x: 2, y: 5 } },

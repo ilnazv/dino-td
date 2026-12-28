@@ -220,6 +220,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos

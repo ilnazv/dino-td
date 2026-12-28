@@ -1,4 +1,5 @@
 import type { GameEvent } from './events';
+import { iceUnder } from './ice';
 import { tilesFromRiver } from './river';
 import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
@@ -12,8 +13,10 @@ const RISES = 0.3;
 /** The same while a roar drives it. */
 const RUSHES = 0.9;
 
-/** Tiles between a spot and the water as it is now. Negative in it, and Infinity on a map without a river. */
+/** Tiles between a spot and the water as it is now. Negative in it, and Infinity on a map without a river or with a
+ * frozen one. */
 export function tilesFromWater({ level, flood }: WorldView, spot: Vec2): number {
+  if (level.map.river?.ice) return Number.POSITIVE_INFINITY;
   return tilesFromRiver(level.map, spot) - flood;
 }
 
@@ -55,7 +58,8 @@ export function roarFloods(world: World, events: GameEvent[]): void {
     const { floods } = dinoStats(world, enemy);
     if (!floods || enemy.distance < 0) continue;
     if (enemy.roarIn > 0) enemy.roarIn--;
-    if (enemy.roarIn > 0 || inWater(world, placeOf(world, enemy))) continue;
+    if (enemy.roarIn > 0 || inWater(world, placeOf(world, enemy)) || iceUnder(world, enemy))
+      continue;
     enemy.roarIn = toSteps(floods.everySeconds);
     enemy.honking = toSteps(floods.standsSeconds);
     world.floodLeft = toSteps(floods.seconds);

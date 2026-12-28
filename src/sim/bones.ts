@@ -2,6 +2,7 @@ import { isOnMap, isStung } from './combat';
 import { dinosOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
+import { iceUnder } from './ice';
 import { lengthOf } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
@@ -74,7 +75,7 @@ export function eatBones(world: World, events: GameEvent[]): void {
       continue;
     }
     if (enemy.meals >= scavenges.most || enemy.thrownBack > 0) continue;
-    if (!isOnMap(enemy) || isStung(world, enemy)) continue;
+    if (!isOnMap(enemy) || isStung(world, enemy) || iceUnder(world, enemy)) continue;
     const bones = bonesAt(world, enemy, scavenges.reach);
     if (!bones) continue;
     bones.eater = enemy.id;

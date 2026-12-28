@@ -2,6 +2,7 @@ import type { LevelDef, MapDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
 import { compy, oryctodromeus, triceratops } from './enemies';
 import { geysersAt } from './geysers';
+import { ice } from './ice';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
 import { boulder, stump } from './obstacles';
@@ -107,4 +108,38 @@ export const geyserTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, ledgeTrial, geyserTrial, coldTrial];
+/** The road crosses a frozen stream, runs along it for a while, and has room for towers before and after both. */
+export const iceTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'ice-trial',
+  name: 'Ice',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'ice-trial',
+    ledges: undefined,
+    river: {
+      line: [
+        { x: 6, y: -34 },
+        { x: 3, y: -8 },
+        { x: 2.6, y: 0 },
+        { x: 3, y: 3.4 },
+        { x: 6, y: 5.6 },
+        { x: 9.6, y: 6.1 },
+        { x: 11, y: 8.6 },
+        { x: 12, y: 22 },
+        { x: 10, y: 40 },
+      ],
+      width: 1.5,
+      ice,
+    },
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [
+  tunnelTrial,
+  ledgeTrial,
+  geyserTrial,
+  coldTrial,
+  iceTrial,
+];

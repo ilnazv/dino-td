@@ -5,6 +5,7 @@ import type { GameEvent } from './events';
 import { inWater } from './flood';
 import { guardOf } from './guard';
 import { scatter, shareOfHarm } from './huddle';
+import { iceUnder } from './ice';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
@@ -180,7 +181,7 @@ function stamp(world: World, tower: Tower, holds: Hold, events: GameEvent[]): vo
 /** Does nothing to a boss, or to an enemy that was held a short while ago, or many towers could hold it forever. */
 function hold(world: World, enemy: Enemy, { seconds, everySeconds }: Hold): void {
   if (enemy.holdable > 0 || dinoStats(world, enemy).boss) return;
-  enemy.held = toSteps(seconds);
+  enemy.held = toSteps((seconds * (iceUnder(world, enemy)?.holdsPercent ?? 100)) / 100);
   enemy.holdable = toSteps(everySeconds);
 }
 
@@ -381,8 +382,7 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   if (shot.poison) givePoison(enemy, shot.poison, tower);
   // Two at once throw it no further than one.
   if (shot.throwsBack > 0 && !dinoStats(world, enemy).boss) {
-    enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
-    enemy.firm = toSteps(world.level.map.geysers?.firmSeconds ?? 0);
+    throwBack(world, enemy, shot.throwsBack);
   }
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
   else {
@@ -390,6 +390,18 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
     // A nest breaks among them, but only a stone drives them apart.
     if (shot.splashRadius !== null && !shot.swarm) scatter(world, enemy, events);
   }
+}
+
+/**
+ * Lets a stone throw it back, further on ice. It then stands firm for a while: no geyser moves it, and on a map with ice no
+ * other stone does either, or many towers could hold a herd forever.
+ */
+function throwBack(world: World, enemy: Enemy, tiles: number): void {
+  const { geysers, river } = world.level.map;
+  if (river?.ice && enemy.firm > 0) return;
+  const thrown = (tiles * (iceUnder(world, enemy)?.throwsPercent ?? 100)) / 100;
+  enemy.thrownBack = Math.max(enemy.thrownBack, thrown);
+  enemy.firm = toSteps(Math.max(geysers?.firmSeconds ?? 0, river?.ice?.firmSeconds ?? 0));
 }
 
 /** Only the first hit that harms it makes a dino charge, if it is one that does. */

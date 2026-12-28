@@ -1,6 +1,7 @@
 import { isOnMap } from './combat';
 import type { GameEvent } from './events';
 import { call } from './honk';
+import { iceUnder } from './ice';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
 import type { EnemyDef, LevelDef } from './types';
@@ -29,6 +30,7 @@ export function layEggs(world: World, events: GameEvent[]): void {
       continue;
     }
     const isLate = enemy.distance > world.pathLength - lays.stopsBefore;
+    if (iceUnder(world, enemy)) continue;
     if (enemy.layIn > 0 || isLate || !isOnMap({ distance })) continue;
     enemy.layIn = toSteps(lays.everySeconds);
     enemy.laying = toSteps(lays.standsSeconds);

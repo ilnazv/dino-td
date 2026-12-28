@@ -3,6 +3,7 @@ import { sizeOf } from '../sim/bones';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { tilesFromRiver } from '../sim/river';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
@@ -40,6 +41,8 @@ const GAIT_CHANGE = 0.18;
 const FOOD_AHEAD = 0.4;
 /** Seconds in which one that eats bones grows from one size to the next. */
 const GROWS = 0.35;
+/** The part of the way over ice that a dino slides, without steps. */
+const SLIDES = 0.65;
 /** Tiles that its feet step for each radian that it turns on the spot. */
 const TURN_STEPS = 0.25;
 const DUST = 9;
@@ -80,6 +83,9 @@ interface Dino {
   readonly pressing: Pressing;
   /** Tiles walked along the path, as drawn. */
   distance: number;
+  /** The same when it was last put in its place, and how much of it the dino has slid over ice. */
+  placedAt: number;
+  slid: number;
   /** Its health in the previous frame, with what it lost to harm over time, to notice when a hit takes some. */
   health: number;
   /** Seconds since that last happened. */
@@ -278,6 +284,8 @@ export class Herd {
       pressing: new Pressing(),
       wet: 0,
       distance: 0,
+      placedAt: 0,
+      slid: 0,
       health,
       sinceHit: Number.POSITIVE_INFINITY,
       sincePlate: Number.POSITIVE_INFINITY,
@@ -463,7 +471,10 @@ export class Herd {
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading - Math.atan2(0.5 * beside, FOOD_AHEAD), 0);
-    body.walk(distance);
+    if (land.river?.ice && tilesFromRiver(land, { x: point.x, y: point.y }) < 0)
+      dino.slid += SLIDES * (distance - dino.placedAt);
+    dino.placedAt = distance;
+    body.walk(distance - dino.slid);
     dripper.update(body.model, distance, drips, this.effects);
     const { look, scale } = body;
     const wet = wader.update(
