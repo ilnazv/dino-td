@@ -1,4 +1,5 @@
 import { tideOf } from '../../src/sim/flood';
+import { isLit } from '../../src/sim/light';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
@@ -63,10 +64,16 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
       return tarred ? 1.5 : 1;
     });
   const ranked: RankedTile[] = [];
+  const seen = seenAlong(world, world.towers, false, ways);
+  const aiming = built.filter(({ attack }) => attack.kind !== 'slow');
   const rank = (tile: Vec2, values: readonly number[]) => {
     let score = 0;
+    const seenWith = seen && seenAlong(world, [...world.towers, { def: tower, tile }], false, ways);
     coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
-      if (isCovered) score += values[i] ?? 0;
+      const works = stats.attack.kind === 'slow' || !seenWith || seenWith[i];
+      if (isCovered && works) score += values[i] ?? 0;
+      // What it shows to the others.
+      if (seenWith?.[i] && !seen?.[i]) score += aiming.filter(({ covered }) => covered[i]).length;
     });
     if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) });
   };
@@ -157,6 +164,26 @@ function sampleWays(world: WorldView): readonly Vec2[] {
   const points = count > 0 ? [...road, ...swims] : road;
   ways.set(map, points);
   return points;
+}
+
+/**
+ * For each of these points of a dark map, whether these towers would see a dino there, or one that `hides`: in the light,
+ * also of their own lamps, or with tar, lava or brew on it. Null on a map that is not dark.
+ */
+export function seenAlong(
+  world: WorldView,
+  towers: readonly Placed[],
+  hides = false,
+  points = samplePath(world),
+): readonly boolean[] | null {
+  if (!world.level.map.dark) return null;
+  const pouring = towers.flatMap(({ def, tile }) => {
+    const { attack, range } = towerStats(world, { def });
+    return attack.kind === 'slow' ? [coverage(world, range, tile, points)] : [];
+  });
+  return points.map(
+    (point, i) => pouring.some((covered) => covered[i]) || isLit(world, point, hides, towers),
+  );
 }
 
 const coverages = new WeakMap<object, Map<string, readonly boolean[]>>();

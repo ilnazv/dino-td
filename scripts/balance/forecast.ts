@@ -3,7 +3,7 @@ import { dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
 import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { coverage, type Placed, SAMPLE_GAP } from './tiles';
+import { coverage, type Placed, SAMPLE_GAP, seenAlong } from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for
@@ -16,10 +16,12 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   });
   const brews = brewsAlong(placed);
   const alone = swarmsAlone(placed);
+  const seen = seenAlong(world, towers);
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
     const slowed = slowsAlong(placed, dino.speed);
+    const inSight = dino.hides ? seenAlong(world, towers, true) : seen;
     let harm = group.count * burnsAlong(placed, slowed, dino.speed, wave);
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
@@ -33,7 +35,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       let more = 0;
       let piercing = 0;
       covered.forEach((inRange, i) => {
-        if (!inRange) return;
+        if (!inRange || (inSight && !inSight[i])) return;
         const speed = dino.speed * (1 - (slowed[i] ?? 0) / 100);
         const time = SAMPLE_GAP / speed;
         seconds += time;

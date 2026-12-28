@@ -553,6 +553,7 @@ builds on a free tile and upgrades the tower on a taken one.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
 random numbers, so it cannot see the future. The players are guesses at how people play, not measured.
+On a dark map, all players and plans choose tiles and judge towers by what can be seen from there (`seenAlong` in `tiles.ts`).
 
 Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
