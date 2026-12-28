@@ -4,9 +4,9 @@ import { tideOf } from '../../src/sim/flood';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
-import { shortcutOf } from '../../src/sim/shortcut';
+import { type Shortcut, shortcutOf, wayAt } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
-import type { MapDef, TowerDef, Vec2 } from '../../src/sim/types';
+import type { EnemyDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { lockOf } from '../../src/sim/unlocks';
 import { applyCommand, canBuild, canUpgrade, type World } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
@@ -50,7 +50,7 @@ export interface RankedTile {
 export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
-  const open = openShares(world, ways.length);
+  const open = openShares(world, tower, ways.length);
   const stats = towerStats(world, { def: tower, tile: null });
   const built = world.towers.map(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def, tile });
@@ -91,12 +91,22 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   return ranked.sort((a, b) => b.score - a.score);
 }
 
-/** For each of the first points of the ways, the share of the kinds of dinos that are not below ground there. */
-function openShares({ level }: WorldView, count: number): readonly number[] {
-  const tunnels = tunnelsOf(level.map);
-  const dinos = tunnels.length > 0 ? dinosOf(level) : [];
-  const above = dinos.filter(({ digs }) => !digs).length / Math.max(1, dinos.length);
-  return Array.from({ length: count }, (_, i) => (isSoftAt(level.map, i) ? above : 1));
+/**
+ * For each point of the ways, the share of the kinds of dinos that a tower can reach there. On soft ground those that dig are
+ * out of reach. Only towers that throw straight reach those that fly.
+ */
+function openShares(world: WorldView, { attack }: TowerDef, count: number): readonly number[] {
+  const { level } = world;
+  const { map } = level;
+  const dinos = map.softGround || map.flight ? dinosOf(level) : [];
+  const shareOf = (isOut: (dino: EnemyDef) => boolean | undefined) =>
+    dinos.filter((dino) => !isOut(dino)).length / Math.max(1, dinos.length);
+  const above = shareOf(({ digs }) => digs !== undefined);
+  const flying = attack.kind === 'direct' ? shareOf(({ flies }) => !flies) : 0;
+  const flights = count - flightPoints(map).length;
+  return Array.from({ length: count }, (_, i) =>
+    i >= flights ? flying : isSoftAt(map, i) ? above : 1,
+  );
 }
 
 /** Whether the ground is soft at one of the points of `samplePath`. */
@@ -162,17 +172,36 @@ export function samplePath({ level, pathLength }: WorldView): readonly Vec2[] {
 
 const ways = new WeakMap<object, readonly Vec2[]>();
 
-/** The same, followed by those along the way of swimmers, if the map has one. */
+/** The same, followed by those along the ways of swimmers and of flyers, if the map has them. */
 function sampleWays(world: WorldView): readonly Vec2[] {
   const { map } = world.level;
   const known = ways.get(map);
   if (known) return known;
   const road = samplePath(world);
-  const { line, length } = shortcutOf(map) ?? { line: [], length: 0 };
-  const count = Math.floor(length / SAMPLE_GAP);
-  const swims = Array.from({ length: count }, (_, i) => pointAt(line, (i + 0.5) * SAMPLE_GAP));
-  const points = count > 0 ? [...road, ...swims] : road;
+  const others = [...pointsOf(shortcutOf(map, { swims: true })), ...flightPoints(map)];
+  const points = others.length > 0 ? [...road, ...others] : road;
   ways.set(map, points);
+  return points;
+}
+
+function pointsOf(shortcut: Shortcut | null): readonly Vec2[] {
+  const { line, length } = shortcut ?? { line: [], length: 0 };
+  const count = Math.floor(length / SAMPLE_GAP);
+  return Array.from({ length: count }, (_, i) => pointAt(line, (i + 0.5) * SAMPLE_GAP));
+}
+
+const flightPoints = (map: MapDef) => pointsOf(shortcutOf(map, { flies: true }));
+
+const flown = new WeakMap<object, readonly Vec2[]>();
+
+/** Where dinos that fly are when others are at the points of `samplePath`. */
+export function sampleFlight(world: WorldView): readonly Vec2[] {
+  const { map } = world.level;
+  if (!map.flight) return samplePath(world);
+  const known = flown.get(map);
+  if (known) return known;
+  const points = samplePath(world).map((_, i) => wayAt(map, { flies: true }, i * SAMPLE_GAP));
+  flown.set(map, points);
   return points;
 }
 

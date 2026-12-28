@@ -69,6 +69,8 @@ function start(map = valley) {
       slabs: 0,
       dugOut: 0,
       stunned: 0,
+      falling: 0,
+      loaded: false,
       roarIn: 0,
       layIn: 0,
       laying: 0,

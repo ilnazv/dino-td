@@ -43,6 +43,8 @@ type Happening =
   | { type: 'stomped'; enemy: EnemySource }
   /** It has lost a slab, which now blocks a tile, or nothing if none was free. */
   | { type: 'slabFell'; enemy: EnemySource; obstacle: Obstacle | null }
+  /** A dino that carried another one has let go of it. */
+  | { type: 'loadDropped'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */
