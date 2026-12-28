@@ -136,7 +136,14 @@ const bigBoulder = {
   range: 3.5,
   branch: {
     name: 'Giant boulders',
-    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'winterclaw'],
+    goodAgainst: [
+      'triceratops',
+      'baryonyx',
+      'ankylosaurus',
+      'oldSailjaw',
+      'winterclaw',
+      'sinosauropteryx',
+    ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
@@ -176,6 +183,7 @@ const stoneNet = {
       'halszkaraptor',
       'oryctodromeus',
       'coelophysis',
+      'sinosauropteryx',
     ],
   },
   attack: {
@@ -226,6 +234,7 @@ const hornetNest = {
       'coelophysis',
       'pachyrhinosaurus',
       'cryolophosaurus',
+      'sinosauropteryx',
     ],
   },
   attack: {
