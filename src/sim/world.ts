@@ -13,6 +13,7 @@ import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -112,6 +113,8 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
+  /** Steps in which no geyser throws it back. */
+  firm: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. For one that swims or flies see `wayAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -483,6 +486,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
+  blowGeysers(world, events);
   moveEnemies(world, events);
   digTunnels(world, events);
   dropLoads(world, events);
@@ -685,6 +689,7 @@ function spawnDueEnemies(world: World): void {
       laid: 0,
       hurry: null,
       thrownBack: 0,
+      firm: 0,
       distance,
       previousDistance: distance,
     });

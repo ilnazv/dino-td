@@ -66,6 +66,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'geyserBlew':
+      return 'geyser';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

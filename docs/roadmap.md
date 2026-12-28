@@ -205,11 +205,20 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
+- Red Steps, a level of the highlands where rock ledges between three lanes decide
+- The simulated players and building plans use rock ledges where they are worth their price
+- Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground shows it
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
+- The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
+  narrow creek, and a theme where the river's meadow goes over into it. Developers can see it with `/?level=red-earth`
+- The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
+  meadow on the side that players come from
+- New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
+  Dilophosaurus Dustcrest, with the same numbers
 
 ## Next: three new dinos
 
@@ -290,32 +299,17 @@ The numbers are done: the simulated players are within their targets on all ten 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
 
-### H1. A look for the highlands
-
-- [ ] A test level has golden grass on red earth, layered cliffs, umbrella trees and the creek.
-- [ ] The jungle and the river look as before.
-
-### H2. The third page, and Where the Grass Dries
-
-- [ ] When every level of the river is won, the road leads on to a third page of the map, and back.
-- [ ] Its first level can be played, with green meadow on the side that players come from.
-- [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
-
 ### H3. Creek Bed
 
-The rule of the ledges is done.
+The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-- [ ] The simulated players use ledges when it is worth it.
-
-### H4. Red Steps
-
-- [ ] A plan that uses the ledges does clearly better than the same plan without them.
 
 ### H5. Geysers, and Geyser Road
 
-- [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
-- [ ] No herd can be held forever by geysers and Quake trebuchets together.
+The rule of the geysers is done.
+
+- [ ] Its long road leads over two geysers.
 
 ### H6. Painted Cliffs
 
@@ -362,6 +356,7 @@ His slabs only take building space there. The crew's work counts once a wave has
 
 - [ ] The simulated players are within their targets on all ten levels.
 - [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
+- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: better sounds
 

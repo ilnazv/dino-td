@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Change } from '../../scripts/balance/changes';
 import type { Result } from '../../scripts/balance/play';
 import { type PlayerName, playAs, playerNames } from '../../scripts/balance/players';
-import { judge, targets } from '../../scripts/balance/targets';
+import { judge, notBalancedYet, targets, tooLittle } from '../../scripts/balance/targets';
 import { startWorkers } from '../../scripts/balance/workers';
 import { levels, valleyLevel } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 
 /** Only the first waves, as the expert takes long to think. */
 const short = { ...valleyLevel, waves: valleyLevel.waves.slice(0, 5) };
@@ -77,6 +79,20 @@ describe('simulated players', { timeout: 120_000 }, () => {
 });
 
 describe('targets', () => {
+  it('are waived for no level of the jungle and the river, only for known levels of later worlds', () => {
+    const balanced = [...levels, ...riverLevels].map(({ id }) => id);
+    expect(notBalancedYet.filter((id) => balanced.includes(id))).toEqual([]);
+    const ids = laterLevels.map(({ id }) => id);
+    for (const id of notBalancedYet) expect(ids).toContain(id);
+  });
+
+  it('are set for every level of the later worlds too, with a share of money that is too little', () => {
+    for (const { id } of laterLevels) {
+      expect(targets).toHaveProperty(id);
+      expect(tooLittle).toHaveProperty(id);
+    }
+  });
+
   it('are set for every level, fall from level to level and rise with skill', () => {
     const rows = levels.map(({ id }) => {
       const row = targets[id];

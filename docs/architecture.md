@@ -79,8 +79,13 @@ To add another one, such as a boss, give its definition `flies` and its look `wi
 A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
 the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
-and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
+and rings of the range stay on the ground. `src/data/trials.ts` has small levels to try out such rules, which
 `/?level=ledge-trial` opens in development.
+
+A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
+`world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
+dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
+`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/?level=geyser-trial` tries them out.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -243,14 +248,15 @@ place. The view tells where the places are on the page whenever the window chang
 place from `src/progress.ts`: won, next, open or locked. Flags, clouds and smoke move, but not
 without a graphics card or for players who ask for less motion. There it is drawn only when something changed. It stays in memory during a game, so that it is back at once.
 
-The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
+All maps of levels are drawn by the code in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
 from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
 stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
-level has nothing there. A world
-with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
+level has nothing there. `src/render/themes/worldMaps.ts` says for each world's theme which country its map shows, and which big things
+stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
-`main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order. To add one, give it a `RegionDef` with `comesFrom`, give the one before it `goesOn`, and add
+it to `worlds`, `worldMaps` and the tests of maps in `trail.test.ts`. A world without a film in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
@@ -391,7 +397,27 @@ same in every theme.
 A dino can have several looks, and `dinos` in a theme names the one that each kind has there. All dinos of a kind
 on a map therefore look the same. The jungle has Sunny, Tiger and Classic. The Playground shows every look.
 
-To add a theme:
+The worlds share the painted ground, the road, the water, the village and the plants of `src/render/themes/jungle/`. What
+makes one look different is its `Land` (`land.ts` there), which is data:
+
+- colours of the grass, the road, the river and of patches of bare ground, for the map and for the `wild` around it,
+- its `flora`: which trees and low plants grow and how often, the tree that hides where dinos come from, reeds and lilies,
+- `details`, the small things on its maps, unless `mapDetails.ts` has a mix for the map's id,
+- `sights`, a function that puts big things around the map, such as cliffs.
+
+A `Sight` says how much room it needs and builds itself around its own middle. `Site.add` in `sights.ts` finds a spot for it
+that hides no tile, road, water or village. Plants then keep out of it, and do not hide one that is `shown`. A `Country`
+is one land, or two that go over into each other along the road, as `goingOver` makes it. `landTheme` makes a theme of it.
+
+To add the theme of a world:
+
+1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
+2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
+4. Steps 2 to 4 below. `highlands/` has an example of each file.
+
+To add any other theme:
 
 1. `src/render/themes/<id>/theme.ts`: its `Theme`, with what only it uses beside it.
 2. `src/render/themes/index.ts`: add it to the table.
@@ -434,9 +460,9 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
   roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
-- `land.ts` has the colours of the jungle and of the meadow along the river. A `Meadow` says how much of each spot is meadow. The
-  themes `jungle`, `river` and `forest-edge` differ only in that: none, all, or from forest at the start of the road to meadow
-  at its end. Colours blend, while each plant is of one or the other.
+- `land.ts` has the jungle and the meadow along the river. The themes `jungle`, `river` and `forest-edge` differ only in
+  their `Country`: one, the other, or from forest at the start of the road to meadow at its end. Colours blend, while each
+  plant is of one or the other.
 - `dirtRoad.ts` works out the road's shape from the path, with the round corners that dinos walk
   too. All chance comes from `src/render/noise.ts`, which always gives the same numbers for the
   same place.
@@ -548,6 +574,11 @@ They also have the villagers clear objects: the experienced player and the exper
 soonest, the casual player often and less carefully, and the beginner now and then, anything (`rankObjects` in
 `tiles.ts`). The building plans clear like the expert. A table shows how many objects each player clears on each level.
 
+A rock ledge costs more, so `rankTiles` lowers its score by how much more all the money for that tower is. The upgrades that
+will follow count too, as they cost the same everywhere: the plans know theirs, and the players reckon with one. They save for a
+ledge that is worth it, and only the expert takes the next best tile instead when there is no money for it. A plan with `offLedges` keeps
+off them, which shows what ledges are worth. On levels with ledges a table shows how many towers of each player stand on one.
+
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
 
@@ -606,6 +637,8 @@ first four waves need upgrades, or if on a level for skilled players (`isForSkil
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
+Levels in `notBalancedYet`, whose numbers are a first guess, may be too easy for now: one kind of tower may win there, and so may little
+money. Everything else is tested there too. The list must be empty after the complete balancing.
 
 ## Tunes
 

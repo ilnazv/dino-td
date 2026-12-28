@@ -13,8 +13,15 @@ import {
   type World,
 } from '../../src/sim/world';
 import { forecast } from './forecast';
-import { clearedIn, isAlmostOver, type Result, type Start, type WaveResult } from './play';
-import { nextUpgrades, type Placed, place, rankObjects, rankTiles } from './tiles';
+import {
+  clearedIn,
+  isAlmostOver,
+  onLedgesIn,
+  type Result,
+  type Start,
+  type WaveResult,
+} from './play';
+import { nextUpgrades, type Placed, place, type RankedTile, rankObjects, rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
 export const playerNames = ['beginner', 'casual', 'experienced', 'expert'] as const;
@@ -140,6 +147,7 @@ export function playAs(
     lives: world.lives,
     wave: world.wave,
     towers: world.towers.length,
+    onLedges: onLedgesIn(world),
     upgrades: mind.upgrades,
     cleared: clearedIn(world),
     waves,
@@ -307,7 +315,10 @@ function carryOut(world: World, mind: Mind, { sell, purchases }: Idea): void {
   if (sell !== null) applyCommand(world, { type: 'sellTower', id: sell });
   for (let i = 0; purchases.length > 0; i++) {
     const def = purchases[i % purchases.length];
-    const tile = def && rankTiles(world, def)[0]?.tile;
+    if (!def) return;
+    // Without the money for a rock ledge, the ground is good enough.
+    const canPay = ({ tile }: RankedTile) => towerStats(world, { def, tile }).cost <= world.money;
+    const tile = rankTiles(world, def).find(canPay)?.tile;
     if (!tile || !buy(world, mind, { def, tile })) return;
   }
 }

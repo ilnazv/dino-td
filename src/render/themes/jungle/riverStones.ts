@@ -5,7 +5,7 @@ import { Blocks } from '../../blocks';
 import { noise, rand } from '../../noise';
 import type { DirtRoad } from './dirtRoad';
 import { type Area, playableArea } from './jungleLayout';
-import { noMeadow } from './land';
+import { landAt, theJungle } from './land';
 import { lit, looks } from './smallThings';
 import type { Bank } from './water';
 
@@ -38,14 +38,13 @@ export function createRiverStones(
   area: Area,
   bank: Bank,
   road: DirtRoad,
-  meadow = noMeadow,
+  country = theJungle,
   wild = false,
 ): Group {
   const stones = new Group();
   const { left, top } = area;
   const [width, height] = [area.right - left, area.bottom - top];
   const shape = lit(looks.pebble);
-  const { colors } = looks.pebble;
   const blocks = new Blocks();
   for (let i = 0; i < width * height * TRIES_PER_TILE; i++) {
     const chance = (choice: number) => rand(i, choice, SEED);
@@ -58,6 +57,7 @@ export function createRiverStones(
     const alongFord = beside > 0.02 && beside < 0.13;
     const inStream = wild && edge < -0.2 && beside > 0.5 && chance(6) < 0.02;
     if (!onBank && !alongFord && !inStream) continue;
+    const { pebbles } = landAt(country, x, z, chance(7));
     // Few are large, but for those in the stream.
     const size = inStream ? 1.8 + 2 * chance(3) : 0.8 + 2.2 * chance(3) ** 3;
     if (inStream) blocks.add(foam, { x, z, width: size, height: 1, turn: chance(4) * 6, tint: 1 });
@@ -67,14 +67,15 @@ export function createRiverStones(
       width: size,
       height: size,
       turn: chance(4) * Math.PI * 2,
-      tint: new Color(colors[Math.floor(chance(5) * colors.length)]),
+      tint: new Color(pebbles[Math.floor(chance(5) * pebbles.length)]),
     });
   }
   for (let i = 0; i < (wild ? 0 : width * height * LILIES_PER_TILE); i++) {
     const chance = (choice: number) => rand(i, choice, SEED + 1);
     const x = left + chance(1) * width;
     const z = top + chance(2) * height;
-    if (bank(x, z) > -0.42 || road.edge(x, z) < 0.5 || chance(3) > meadow(x, z)) continue;
+    if (bank(x, z) > -0.42 || road.edge(x, z) < 0.5) continue;
+    if (!landAt(country, x, z, chance(3)).flora.lilies) continue;
     // They grow in groups, and some are in bloom.
     if (noise(x * 0.9, z * 0.9, SEED + 2) < 0.6) continue;
     const size = 0.7 + 0.7 * chance(4);
