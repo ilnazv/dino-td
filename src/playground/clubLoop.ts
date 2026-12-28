@@ -38,8 +38,8 @@ export function createClubLoop(def: EnemyDef, look: string, club: Club): Figure 
     dino.walk(walked + turned * 0.25);
     const stopped = since - hitsAfterSeconds;
     if (stopped >= 0 && before - WALK < hitsAfterSeconds) {
-      effects.add(new Blow(TOWER));
-      dazed = new Dazed(TOWER);
+      effects.add(new Blow(TOWER, 0));
+      dazed = new Dazed(TOWER, 0);
       model.add(dazed.model);
     }
     const left = stopsSeconds - stopped;
