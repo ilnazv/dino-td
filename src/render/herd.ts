@@ -1,11 +1,13 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { isDiving } from '../sim/combat';
+import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
+import { Burrower } from './burrow';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
@@ -15,6 +17,7 @@ import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
 import { laneOf, roadSpot, swimSpot } from './lanes';
+import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { stanceAt, swingTail } from './swing';
@@ -59,6 +62,10 @@ interface Dino {
   /** How much it dives or swims, from 0 to 1. */
   wet: number;
   readonly wading: Wading;
+  /** Only if it is one that digs. */
+  readonly burrower: Burrower | null;
+  /** How far it is below ground, from 0 to 1. */
+  below: number;
   /** How far to the side of the middle of the road it walks. Only for show. */
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
@@ -106,13 +113,14 @@ export class Herd {
   readonly model = new Group();
   /** Drawn on its own, next to the dinos. */
   readonly fumes = new Fumes();
+  readonly earth = new LooseEarth();
   private readonly dinos = new Map<number, Dino>();
   private readonly path: readonly Vec2[];
   private readonly effects: Effects;
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
-  private readonly water: Pick<MapDef, 'river'>;
+  private readonly land: Pick<MapDef, 'river' | 'softGround'>;
   /** As it is in the latest frame. */
   private fromWater: FromWater = () => Number.POSITIVE_INFINITY;
 
@@ -123,14 +131,14 @@ export class Herd {
     facing: Quaternion,
     roadEnd: RoadEnd,
     looks: DinoChoice = {},
-    water: Pick<MapDef, 'river'> = {},
+    land: Pick<MapDef, 'river' | 'softGround'> = {},
   ) {
     this.path = path;
     this.effects = effects;
     this.facing = facing;
     this.roadEnd = roadEnd;
     this.looks = looks;
-    this.water = water;
+    this.land = land;
   }
 
   /**
@@ -148,6 +156,7 @@ export class Herd {
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
       this.swing(world, dino, blend);
+      this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
       const { enemy, body, bar, distance } = dino;
@@ -164,8 +173,9 @@ export class Herd {
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
       const { x, z } = body.model.position;
       bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
-      // Nothing harms it there, and the bar would float on the water.
-      if (dino.wading === 'dives' && dino.wet > 0.5) bar.model.visible = false;
+      // Nothing harms it there, and the bar would float on the water or the ground.
+      if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
+        bar.model.visible = false;
       const at = body.model.position;
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
@@ -192,6 +202,7 @@ export class Herd {
       }
     }
     this.fumes.update(seconds);
+    this.earth.update(seconds);
   }
 
   /** Where a dino is, or null once it is gone. */
@@ -219,6 +230,7 @@ export class Herd {
     this.dinos.clear();
     this.model.clear();
     this.fumes.clear();
+    this.earth.clear();
   }
 
   /** Takes away the ground that it warmed. */
@@ -230,7 +242,7 @@ export class Herd {
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
-    const { dives, swims, health, warms } = dinoStats(world, enemy);
+    const { dives, swims, digs, health, warms } = dinoStats(world, enemy);
     const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
     const dino: Dino = {
@@ -240,6 +252,10 @@ export class Herd {
       dripper: new Dripper(),
       wader: new Wader(wading, body.look.scale),
       wading,
+      burrower: digs
+        ? new Burrower(tunnelsOf({ path: this.path, ...this.land }), body.look.scale)
+        : null,
+      below: 0,
       aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
       wet: 0,
       distance: 0,
@@ -280,10 +296,10 @@ export class Herd {
     body.charge(dino.charge);
   }
 
-  /** Lets it raise its head to honk, with rings of sound, or to spit, and lower it again. */
+  /** Lets it raise its head to honk, with rings of sound, or to spit, and lower it again. One that was dug out is dazed. */
   private honk(world: WorldView, dino: Dino, seconds: number): void {
     const { enemy, body } = dino;
-    const until = enemy.honking > 0 || enemy.aiming > 0 ? 1 : 0;
+    const until = enemy.honking > 0 || enemy.aiming > 0 || enemy.stunned > 0 ? 1 : 0;
     if (dino.honk === until || seconds === 0) return;
     const { honk, lays, floods } = dinoStats(world, enemy);
     const radius = floods ? ROAR_RINGS : (honk ?? lays?.scream)?.radius;
@@ -311,6 +327,24 @@ export class Herd {
       tower && stance > 0 ? swingTail(model, -model.rotation.y, tower.tile, since, club) : 0;
     // Its feet step as it turns.
     body.walk(distance + TURN_STEPS * turned);
+  }
+
+  /** Lets one that digs go below where the ground is soft, and come up again. */
+  private dig(world: WorldView, dino: Dino, seconds: number): void {
+    const { enemy, body, burrower, distance } = dino;
+    if (!burrower) return;
+    const { earth, effects } = this;
+    const below = burrower.update(
+      body.model,
+      distance,
+      isBelow(world, enemy),
+      seconds,
+      earth,
+      effects,
+    );
+    if (below === dino.below) return;
+    dino.below = below;
+    body.swim(below);
   }
 
   /** Lets it crouch while it lays eggs. */
@@ -357,10 +391,10 @@ export class Herd {
 
   private place(dino: Dino): void {
     const { enemy, body, dripper, wader, wading, aside, distance } = dino;
-    const { path, water } = this;
+    const { path, land } = this;
     const point =
       wading === 'swims'
-        ? swimSpot({ path, ...water }, distance, aside)
+        ? swimSpot({ path, ...land }, distance, aside)
         : roadSpot(path, distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);

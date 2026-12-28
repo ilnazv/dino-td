@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, softNoise, thud } from './waves';
+import { crackOf, rise, softNoise, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -82,6 +82,34 @@ export const spit: Effect = {
     const LANDS = 0.3;
     return (t) =>
       0.12 * (0.8 * hawk(t) + (t < LANDS ? 0 : slap(t - LANDS) + 0.7 * thud(t - LANDS)));
+  },
+};
+
+/** Claws that shovel earth aside, quicker and quicker. */
+export const dig: Effect = {
+  seconds: 0.5,
+  play: (rng) => {
+    const earth = softNoise(rng);
+    const scoops = [0, 0.13, 0.24, 0.33];
+    return (t) => {
+      let loud = 0;
+      for (const at of scoops) if (t >= at) loud += rise(t - at, 0.012) * Math.exp(-20 * (t - at));
+      const scrape = earth(1500 + 900 * loud) * loud * rise(0.5 - t, 0.06);
+      return 1.25 * scrape + 0.08 * thud(t - 0.02);
+    };
+  },
+};
+
+/** The ground gives way with a dull thump, and earth and small stones run after it. */
+export const tunnelFalls: Effect = {
+  seconds: 0.8,
+  play: (rng) => {
+    const [earth, stones] = [softNoise(rng), crackOf(rng, [640, 910], 60, 70)];
+    return (t) =>
+      0.34 * thud(t) +
+      0.2 * thud(t - 0.09) +
+      0.05 * (stones(t - 0.16) + stones(t - 0.27)) +
+      1.1 * earth(700 * Math.exp(-4 * t) + 180) * rise(t, 0.01) * Math.exp(-6 * t);
   },
 };
 

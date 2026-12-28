@@ -8,6 +8,7 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
@@ -85,6 +86,10 @@ export interface Enemy {
   swinging: number;
   /** The id of the tower that it swings at, or did last. */
   clubbed: number | null;
+  /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
+  dugOut: number;
+  /** Steps that it still stands still after that. */
+  stunned: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -391,19 +396,19 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   return (
     tower !== undefined &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: tower }).cost &&
+    world.money >= towerStats(world, { def: tower, tile }).cost &&
     isFree(world, tile)
   );
 }
 
 /** Whether the player can turn this tower into the upgrade with this id right now: it is unlocked and there is money. */
-export function canUpgrade(world: WorldView, { def }: TowerView, to: string): boolean {
+export function canUpgrade(world: WorldView, { def, tile }: TowerView, to: string): boolean {
   const upgrade = def.upgrades?.find(({ id }) => id === to);
   return (
     upgrade !== undefined &&
     !lockOf(world.level, upgrade) &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: upgrade }).cost
+    world.money >= towerStats(world, { def: upgrade, tile }).cost
   );
 }
 
@@ -465,6 +470,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
+  digTunnels(world, events);
   removeEscaped(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
@@ -536,7 +542,7 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
 function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent[]): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile });
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
@@ -559,7 +565,7 @@ function upgradeTower(world: World, id: number, to: string, events: GameEvent[])
   const tower = world.towers.find((built) => built.id === id);
   const def = tower?.def.upgrades?.find((upgrade) => upgrade.id === to);
   if (!tower || !def || !canUpgrade(world, tower, to)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile: tower.tile });
   world.money -= cost;
   tower.spent += cost;
   tower.def = def;
@@ -647,6 +653,8 @@ function spawnDueEnemies(world: World): void {
       swingIn: 0,
       swinging: 0,
       clubbed: null,
+      dugOut: 0,
+      stunned: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -676,8 +684,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, swinging } = enemy;
-    const stands = honking > 0 || laying > 0 || aiming > 0 || swinging > 0;
+    const { honking, laying, aiming, swinging, stunned } = enemy;
+    const stands = honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stunned > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
@@ -731,7 +739,7 @@ function strongestSlow(
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
-  if (inWater(world, { x, y })) {
+  if (isBelow(world, enemy) || inWater(world, { x, y })) {
     enemy.tar = null;
     return 0;
   }

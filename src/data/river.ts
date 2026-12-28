@@ -524,7 +524,7 @@ const lastOfTheJungleLevel: LevelDef = {
   ]),
 };
 
-const reedBankLevel: LevelDef = {
+export const reedBankLevel: LevelDef = {
   ...lastOfTheJungleLevel,
   id: 'reed-bank',
   name: 'Reed Bank',
@@ -541,7 +541,7 @@ const reedBankLevel: LevelDef = {
   ]),
 };
 
-const firstFordLevel: LevelDef = {
+export const firstFordLevel: LevelDef = {
   ...lastOfTheJungleLevel,
   id: 'first-ford',
   name: 'The First Ford',

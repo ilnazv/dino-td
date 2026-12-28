@@ -64,6 +64,8 @@ function start(map = valley) {
       swingIn: 0,
       swinging: 0,
       clubbed: null,
+      dugOut: 0,
+      stunned: 0,
       roarIn: 0,
       layIn: 0,
       laying: 0,
