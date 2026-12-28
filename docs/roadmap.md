@@ -223,8 +223,6 @@ and other numbers are in [game-design.md](game-design.md).
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
-- The simulated players and building plans use rock ledges where they are worth their price
-- Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map at `/beta/?level=geyser-trial`
 - Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map at `/beta/?level=ice-trial`
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 
@@ -414,12 +412,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 ### P4. Winterclaw's look and walk
 
 - [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
-
-### P5. A look for the pass
-
-- [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
-- [ ] Every dino and its health bar can be told from the snow in a big wave.
-- [ ] The worlds before look as they did.
 
 ### P6. The fourth page, and Snow Line
 
