@@ -199,6 +199,7 @@ const hornetNest = {
       'baryonyx',
       'halszkaraptor',
       'dilophosaurus',
+      'pachyrhinosaurus',
     ],
   },
   attack: {
@@ -296,7 +297,10 @@ const bitterBrew = {
   description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
   cost: 50,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: "Witch's brew",
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'pachyrhinosaurus'],
+  },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

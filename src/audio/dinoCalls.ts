@@ -310,6 +310,46 @@ export const pachycephalosaurusCalls = [
   }),
 ];
 
+/** Low bellows with a shiver in them, as of a musk ox in the cold. */
+export const pachyrhinosaurusCalls = [
+  // One long bellow that sinks.
+  torn(0.14, 0.62, {
+    pitch: '0:78 0.15:96 0.5:80 1.1:40',
+    loud: '0:0 0.05:1 0.5:0.9 1.15:0',
+    throat: '0:300 0.2:460 1.1:230',
+    mouth: '0:900 0.2:1150 1.1:650',
+    rough: 0.5,
+    under: 0.45,
+    drive: 3.6,
+    breath: 1,
+    flutter: [11, 0.6],
+  }),
+  // Snorts, and then bellows.
+  torn(0.14, 0.7, {
+    pitch: '0:140 0.09:100 0.24:86 0.4:104 1.15:42',
+    loud: '0:0 0.015:0.9 0.09:0.5 0.14:0 0.22:0 0.32:1 0.7:0.8 1.2:0',
+    throat: '0:620 0.1:420 0.4:480 1.15:240',
+    mouth: '0:1900 0.1:1200 0.4:1100 1.15:650',
+    rough: 0.6,
+    under: 0.4,
+    drive: 3.8,
+    breath: 1.5,
+    flutter: [9, 0.5],
+  }),
+  // Rises against the weight, and gives out.
+  torn(0.14, 0.6, {
+    pitch: '0:60 0.35:112 0.5:98 1:44',
+    loud: '0:0 0.1:0.7 0.35:1 0.6:0.75 1.05:0',
+    throat: '0:280 0.35:540 1:240',
+    mouth: '0:800 0.35:1300 1:680',
+    rough: 0.55,
+    under: 0.5,
+    drive: 3.8,
+    breath: 0.9,
+    flutter: [13, 0.6],
+  }),
+];
+
 /** Blasts of a huge horn that sink and break. */
 export const parasaurolophusCalls = [
   // Sinks until it gives out.

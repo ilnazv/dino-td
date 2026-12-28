@@ -53,6 +53,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
+- A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
+  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. No level has it yet: it is for the Frozen
+  Pass.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
@@ -208,6 +211,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford   | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
+| Pachyrhinosaurus   | Bodyguard, its shield takes spears  | 480    | 1               | 6     | 2      | 2          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
 
@@ -307,13 +311,15 @@ proves this for all dinos that the tooltip names, and that each upgrade is no be
 | Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                         | Compy, raptor, Brood Mother, and nearly for triceratops                |
 | Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Old Sailjaw (67%, 43%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                    | Compy, raptor                                                          |
 | Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%)                                                | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%), Pachyrhinosaurus (51%, 48%)                   | Triceratops, Pachycephalosaurus, Brood Mother                          |
 | Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                             | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
 | Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%) | Triceratops one at a time, Brood Mother                                |
-| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%)                                             | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
+| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%), Pachyrhinosaurus (67%, 64%)                | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
 
 The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
-a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%).
+a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%). A Pachyrhinosaurus is
+measured with raptors beside it. The Hunting party counts there too (71%, 63%), which its tooltip leaves out,
+as its spears cannot reach what the shield covers.
 
 No branch helps more against the Brood Mother than Witch's brew, which a test proves too. It takes the thick armor that
 weakens the light spears of a Hunting pair.
@@ -415,7 +421,7 @@ little on the first two, and 45% on the others.
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, and a Dilophosaurus rattles and hisses. A Pachyrhinosaurus bellows like a musk ox. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

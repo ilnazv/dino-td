@@ -111,6 +111,19 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
+export const pachyrhinosaurus = {
+  id: 'pachyrhinosaurus',
+  name: 'Pachyrhinosaurus',
+  description: 'Its shield catches spears and harpoons meant for dinos beside it, but not stones',
+  speed: 1,
+  health: 480,
+  armor: 6,
+  reward: 2,
+  livesLost: 2,
+  guards: 1.2,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -176,6 +189,7 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  pachyrhinosaurus,
   broodMother,
   oldSailjaw,
 ];

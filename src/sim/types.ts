@@ -149,6 +149,8 @@ export interface EnemyDef {
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

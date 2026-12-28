@@ -16,6 +16,7 @@ import { HonkRings } from './honkRings';
 import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { shieldHit } from './shieldHit';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 import { type FromWater, Wader, type Wading } from './wade';
@@ -192,6 +193,12 @@ export class Herd {
     if (!body) return null;
     const { healthBar } = body.look;
     return body.model.localToWorld(new Vector3(0.5, healthBar.above * 0.72, 0));
+  }
+
+  /** Lets splinters fly off the shield of a dino, if it has one and is still there. */
+  strikeShield(id: number): void {
+    const body = this.dinos.get(id)?.body;
+    if (body?.look.shield) this.effects.add(shieldHit(body.model, body.look.shield));
   }
 
   /** Tiles between the end of the path and the dino closest to it, or Infinity if there is none. */

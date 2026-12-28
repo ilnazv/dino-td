@@ -1,6 +1,7 @@
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, isFlooded } from './flood';
+import { guardOf } from './guard';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats, towerStats } from './stats';
@@ -203,8 +204,12 @@ function shoot(
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
-  const target = findTarget(world, tower);
-  if (!target) return;
+  const wanted = findTarget(world, tower);
+  if (!wanted) return;
+  const isAbleTo = (guard: Enemy) => isInReach(world, guard) && !isDoomed(world, guard);
+  // What is thrown in a high arc comes down behind a shield.
+  const guard = attack.kind === 'direct' ? guardOf(world, wanted, isAbleTo) : null;
+  const target = guard ?? wanted;
   // They take turns, evenly spread.
   tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
   const { x, y } = placeOf(world, target);

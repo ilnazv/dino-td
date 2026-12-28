@@ -195,6 +195,25 @@ export const heavyPlod: Walk = {
   }),
 };
 
+/** Heavy steps under a shield that it holds up and hardly moves, turning it now and then to look around. */
+export const shieldWall: Walk = {
+  reach: 0.13,
+  planted: 0.62,
+  lift: 0.1,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.022 * wave(2 * c - 0.3),
+    roll: 0.05 * wave(c - 0.3),
+    yaw: 0.04 * late(c),
+    pitch: 0.03 + 0.02 * wave(2 * c),
+    neck: 0.06 - 0.02 * wave(2 * c - 0.1),
+    neckYaw: 0.22 * glance(c / 6),
+    headRoll: 0.03 * wave(c - 0.3),
+    jaw: 0.3 * burst(c / 6 - 0.2, 10),
+    tail: (i) => [0.16 * late(c - i * 0.13), 0.05],
+  }),
+};
+
 /** Head down and horns first, bouncing from one pair of feet to the other. */
 export const chargingTrot: Walk = {
   reach: 0.16,

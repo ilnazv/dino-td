@@ -235,6 +235,7 @@ export class GameView implements Renderer {
     this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
+    this.strikeShields(world, events);
     this.spitMud(world, events);
     this.renderer.render(this.scene, this.camera);
   }
@@ -425,6 +426,15 @@ export class GameView implements Renderer {
     const cover = this.mud.get(id);
     if (cover) this.scene.remove(cover.model);
     this.mud.delete(id);
+  }
+
+  /** Shows what is thrown straight breaking on the shields of dinos that guard others. */
+  private strikeShields(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'dinoHit') continue;
+      if (towerStats(world, event.tower).attack.kind !== 'direct') continue;
+      this.herd.strikeShield(event.enemy.id);
+    }
   }
 
   /** Lets new mud fly from the mouths of dinos to towers. */
