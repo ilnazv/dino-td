@@ -51,6 +51,7 @@ export const highlandLand: Land = {
   shade: [74, 36, 18],
   sun: 1,
   tufts: [0xb88a34, 0xd2a648, 0xe8c66c],
+  hills: { colors: [0xb8694a, 0xc98458, 0xa85c44], top: 0.72 },
   pebbles: [0xb98a68, 0xcb9468, 0xdab08a, 0xa8765a],
   litter: { fern: 0, leaf: 0.12 },
   flora: {

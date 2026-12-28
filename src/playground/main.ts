@@ -1,4 +1,5 @@
 import { enemies } from '../data/enemies';
+import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
@@ -124,6 +125,13 @@ const allIntros = [
     label: "The river's intro",
     level: riverLevels[0],
     create: films.get('great-river'),
+  },
+  {
+    id: 'highlands-intro',
+    of: 'red-highlands',
+    label: "The highlands' intro",
+    level: highlandLevels[0],
+    create: films.get('red-highlands'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));
