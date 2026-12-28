@@ -374,7 +374,10 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   enemy.health -= harm;
   if (shot.poison) givePoison(enemy, shot.poison, tower);
   // Two at once throw it no further than one.
-  if (!dinoStats(world, enemy).boss) enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
+  if (shot.throwsBack > 0 && !dinoStats(world, enemy).boss) {
+    enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
+    enemy.firm = toSteps(world.level.map.geysers?.firmSeconds ?? 0);
+  }
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
   else if (harm > 0) startCharge(world, enemy, events);
 }

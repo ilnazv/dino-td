@@ -1,4 +1,6 @@
 import type { LevelDef } from '../sim/types';
+import { compy } from './enemies';
+import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { boulder, stump } from './obstacles';
 import { firstFordLevel } from './river';
@@ -38,4 +40,23 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [ledgeTrial];
+/** Two geysers that take turns on a road with room for towers, and one more in a bend. */
+export const geyserTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'geyser-trial',
+  name: 'Geysers',
+  // So many at first that some are on a geyser whenever one blows.
+  waves: [[{ enemy: compy, count: 40, start: 0, interval: 0.5 }], ...ledgeTrial.waves.slice(1)],
+  map: {
+    ...ledgeTrial.map,
+    id: 'geyser-trial',
+    ledges: undefined,
+    geysers: geysersAt(
+      { tile: { x: 3, y: 2 }, firstAfterSeconds: 8 },
+      { tile: { x: 5, y: 6 }, firstAfterSeconds: 12 },
+      { tile: { x: 9, y: 6 }, firstAfterSeconds: 8 },
+    ),
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [ledgeTrial, geyserTrial];

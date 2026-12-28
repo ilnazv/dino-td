@@ -206,6 +206,7 @@ and other numbers are in [game-design.md](game-design.md).
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
 - The simulated players and building plans use rock ledges where they are worth their price
+- Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
 
 ## Next: three new dinos
 
@@ -309,8 +310,9 @@ The rule of the ledges is done, and the simulated players know it.
 
 ### H5. Geysers, and Geyser Road
 
-- [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
-- [ ] No herd can be held forever by geysers and Quake trebuchets together.
+The rule of the geysers is done.
+
+- [ ] Its long road leads over two geysers.
 
 ### H6. Ankylosaurus, and Painted Cliffs
 
