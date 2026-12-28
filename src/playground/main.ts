@@ -14,6 +14,7 @@ import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createBlizzardLoop } from './blizzardLoop';
 import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
@@ -91,6 +92,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     freezes,
     terrifies,
     devours,
+    blizzard,
   } = def;
   return {
     name,
@@ -132,6 +134,9 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
       ...(freezes
         ? [{ name: 'Breathe ice', create: () => createFreezeLoop(def, name, freezes) }]
+        : []),
+      ...(blizzard
+        ? [{ name: 'Blizzard', create: () => createBlizzardLoop(def, name, blizzard) }]
         : []),
       ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),

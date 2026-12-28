@@ -20,6 +20,8 @@ export interface Pose {
   readonly arms?: readonly [number, number];
   /** How far the wings are raised at the shoulder, and from there at the wrist. */
   readonly wings?: readonly [number, number];
+  /** How far it holds both arms away from its body. */
+  readonly spread?: number;
   /** For each part of the tail, how far it bends sideways and up. */
   readonly tail?: (part: number) => readonly [number, number];
 }
@@ -620,6 +622,18 @@ export const roaring = twoLegs({ reach: 0.06, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, 0.14],
 }));
 
+/** Rears up, spreads its long arms wide and high, and screams at the sky. */
+export const summoning = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
+  y: 0.02,
+  pitch: 0.26,
+  neck: 0.12,
+  head: 0.3,
+  jaw: 0.8,
+  arms: [-1.1, -1.1],
+  spread: 1.05,
+  tail: () => [0, 0.05],
+}));
+
 /** Crouches with its tail up and its beak open, to lay eggs. */
 export const laying = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   y: -0.15,
@@ -743,6 +757,7 @@ export function between(from: Walk, to: Walk, share: number): Walk {
         headRoll: mix(a.headRoll, b.headRoll),
         jaw: mix(a.jaw, b.jaw),
         arms: [mix(a.arms?.[0], b.arms?.[0]), mix(a.arms?.[1], b.arms?.[1])],
+        spread: mix(a.spread, b.spread),
         tail: (part) => {
           const [one, other] = [a.tail?.(part), b.tail?.(part)];
           return [mix(one?.[0], other?.[0]), mix(one?.[1], other?.[1])];

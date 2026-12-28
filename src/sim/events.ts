@@ -59,6 +59,8 @@ type Happening =
   | { type: 'towerFrozen'; enemy: EnemySource; tower: TowerSource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
+  /** It stands still, and snow blows over the map. */
+  | { type: 'blizzardRaised'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */
   | { type: 'geyserBlew'; tile: Vec2 }
   /** It stands still and turns to the towers that it is going to roar at. */

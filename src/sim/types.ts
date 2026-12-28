@@ -305,6 +305,18 @@ export interface Devouring {
   readonly healsTimes: number;
 }
 
+/** Spreads its arms again and again, and for a while towers on cold ground see less far. */
+export interface Blizzard {
+  /** From when it comes onto the map until its first one. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still for one. */
+  readonly standsSeconds: number;
+  readonly seconds: number;
+  /** What is left of the range of towers in the cold. */
+  readonly rangePercent: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -401,6 +413,7 @@ export interface EnemyDef {
   readonly bursts?: Bursting;
   readonly huddles?: Huddle;
   readonly freezes?: Freeze;
+  readonly blizzard?: Blizzard;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
