@@ -8,7 +8,8 @@ import { Herd } from '../../src/render/herd';
 import { LavaBeds } from '../../src/render/lavaBeds';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { Village } from '../../src/render/themes/jungle/village';
-import { isOnOpenBed } from '../../src/sim/eruptions';
+import { TrackArrows } from '../../src/render/trackArrows';
+import { isOnOpenBed, lavaWaves, openBedAt } from '../../src/sim/eruptions';
 import { shortcutOf } from '../../src/sim/shortcut';
 import type { LevelDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
@@ -113,6 +114,24 @@ describe('a dino that walks around lava', () => {
     }
     expect(furthest).toBeGreaterThan(6.5);
     expect(last?.y).toBeLessThan(4.6);
+  });
+});
+
+describe('pointing at a lava bed', () => {
+  it('shows arrows along its side track, and none for a bed that has cooled', () => {
+    const arrows = new TrackArrows(map);
+    const shown = () => arrows.model.children.map(({ visible }) => visible);
+    expect(shown()).toEqual([false, false]);
+    arrows.update(openBedAt(worldIn(1), { x: 5, y: 2 }), 0.1);
+    expect(shown()).toEqual([true, false]);
+    arrows.update(openBedAt(worldIn(4), { x: 5, y: 2 }), 0.1);
+    expect(shown()).toEqual([false, false]);
+  });
+
+  it('knows in which waves the lava lies there, and nothing beside it', () => {
+    expect(lavaWaves(eruptionTrial, 0)).toEqual({ from: 2, until: 4 });
+    expect(openBedAt(worldIn(1), { x: 8, y: 2 })).toBeNull();
+    expect(openBedAt(worldIn(1), null)).toBeNull();
   });
 });
 

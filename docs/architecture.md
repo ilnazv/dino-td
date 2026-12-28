@@ -88,7 +88,8 @@ when it passes the fork, and `sideTrack` on it says which one it is on. Its `dis
 `placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
 them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/?level=eruption-trial` shows
 them. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
-dinos walk around round corners. `dirtRoad` paints the side tracks in every theme.
+dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` shows where one leads while
+a player points at its bed.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with

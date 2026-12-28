@@ -87,6 +87,7 @@ export class WaveButton {
       if (after === 'rock') news.push('Lava cools to rock that you can build on');
     }
     this.tipGround.hidden = news.length === 0;
+    this.tipGround.classList.toggle('lava', level.map.lavaBeds !== undefined);
     setText(this.tipGround, news.join('. '));
   }
 
