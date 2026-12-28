@@ -1,5 +1,5 @@
 import type { LevelDef, MapDef } from '../sim/types';
-import { oryctodromeus, triceratops } from './enemies';
+import { oryctodromeus, pteranodon, triceratops } from './enemies';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
 import { boulder, stump } from './obstacles';
@@ -42,6 +42,37 @@ const tunnelTrial: LevelDef = {
   ],
 };
 
+const flight: MapDef = {
+  id: 'flight-trial',
+  width: 15,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 11, y: 2 },
+    { x: 11, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 10 },
+  ],
+};
+
+const flightTrial: LevelDef = {
+  ...valleyLevel,
+  id: 'flight-trial',
+  name: 'Trial: flight',
+  theme: 'river',
+  map: flight,
+  startingMoney: 500,
+  waveRewards: [100, 100],
+  waves: [
+    [{ enemy: pteranodon, count: 3, start: 0, interval: 1.5 }],
+    [
+      { enemy: triceratops, count: 2, start: 0, interval: 4 },
+      { enemy: pteranodon, count: 6, start: 2, interval: 1.2 },
+    ],
+    [{ enemy: pteranodon, count: 24, start: 0, interval: 0.5 }],
+  ],
+};
+
 /** Rocks by the road, further off and next to each other, to compare with the ground around them. */
 export const ledgeTrial: LevelDef = {
   ...firstFordLevel,
@@ -72,4 +103,4 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, ledgeTrial];
+export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial];

@@ -14,12 +14,17 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     const stats = towerStats(world, { def, tile });
     return { stats, covered: coverage(world, stats.range, tile) };
   });
-  const brews = brewsAlong(placed);
+  const allBrews = brewsAlong(placed);
   const alone = swarmsAlone(placed);
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
-    const reaching = dino.digs ? aboveGround(world, placed) : placed;
+    const reaching = dino.flies
+      ? placed.filter(({ stats }) => stats.attack.kind === 'direct')
+      : dino.digs
+        ? aboveGround(world, placed)
+        : placed;
+    const brews = dino.flies ? [] : allBrews;
     const slowed = slowsAlong(reaching, dino.speed);
     let harm = group.count * burnsAlong(reaching, slowed, dino.speed, wave);
     // What hits do, and how many there are. The first ones only cost a dino its plates.

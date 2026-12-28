@@ -1,3 +1,4 @@
+import { isInAir } from './air';
 import { bringDownTunnels, isBelow } from './dig';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
@@ -28,9 +29,10 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
   return inWater(world, placeOf(world, enemy));
 }
 
-/** Whether towers can aim at an enemy and harm it. */
-function isInReach(world: WorldView, enemy: EnemyView): boolean {
-  return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy) && !isBelow(world, enemy);
+/** Whether towers can aim at an enemy and harm it. In the air only what is thrown `straight` can. */
+function isInReach(world: WorldView, enemy: EnemyView, straight = false): boolean {
+  if (enemy.health <= 0 || !isOnMap(enemy) || isDiving(world, enemy)) return false;
+  return isInAir(world, enemy) ? straight : !isBelow(world, enemy);
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
@@ -92,7 +94,7 @@ function smash(
 
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
 function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): readonly Enemy[] {
-  const enemies = world.enemies.filter((enemy) => isInReach(world, enemy));
+  const enemies = world.enemies.filter((enemy) => isInReach(world, enemy, splashRadius === null));
   if (splashRadius !== null) {
     return enemies.filter((enemy) => {
       const { x, y } = placeOf(world, enemy);
@@ -226,7 +228,8 @@ function shoot(
 }
 
 /**
- * The living enemy on the map, not under water or below ground, and within `reach`, normally the tower's range, that is furthest along.
+ * The living enemy that the tower can reach, within `reach`, normally its range, that is furthest along. None can be reached under
+ * water or below ground, and only those that throw straight reach one in the air.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
  * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One that is stopped finds none.
@@ -243,7 +246,7 @@ export function findTarget<E extends EnemyView>(
   const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
-      if (enemy.distance >= limit || !isInReach(world, enemy)) continue;
+      if (enemy.distance >= limit || !isInReach(world, enemy, attack.kind === 'direct')) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = placeOf(world, enemy);
@@ -324,7 +327,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
   return harm * (1 + (brew?.harmPercent ?? 0) / 100);
 }
 
-/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water or below ground. */
+/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water, below ground or in the air. */
 export function brewEnemies(world: World): void {
   const brewing = workingTowers(world).flatMap((tower) => {
     const { tile } = tower;
@@ -335,7 +338,7 @@ export function brewEnemies(world: World): void {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = placeOf(world, enemy);
-    if (inWater(world, { x, y }) || isBelow(world, enemy)) continue;
+    if (inWater(world, { x, y }) || isBelow(world, enemy) || isInAir(world, enemy)) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
@@ -396,7 +399,8 @@ export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
-    if (isBelow(world, enemy) || inWater(world, placeOf(world, enemy))) {
+    const isWashed = !isInAir(world, enemy) && inWater(world, placeOf(world, enemy));
+    if (isWashed || isBelow(world, enemy)) {
       enemy.poison = null;
       continue;
     }

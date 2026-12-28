@@ -62,6 +62,16 @@ A map can also have `softGround`: stretches of the road, each from one spot on i
 the dino stays above until the end of that stretch, which it keeps in `dugOut`. `src/render/softGround.ts` draws the ground on top of any theme's road, `Burrower`
 in `src/render/burrow.ts` lets a dino go in and come out, and `LooseEarth` in `src/render/looseEarth.ts` holds the clods of all ridges.
 
+A dino can be in the air. `isInAir` in `src/sim/air.ts` says so. It is one rule for all of them, bosses too:
+
+- Only a `direct` attack reaches it: spears, harpoons and frogs, also those that go on through a line of dinos. `isInReach` in `combat.ts` asks for that, so
+  stones, hornets, lava, tar, brew, stamps and poison that spreads leave it out. Poison from a frog works on in the air, also over water.
+- Its look has `wings` and no `legs`, and its shapes are built high above y = 0. So the shadow, health bar and defeat need nothing special.
+  `Herd.positionOf` gives a `height` for it, which shots fly up to. The defeats `spinDown` and `nosedive` bring it to the ground.
+
+To add another one, such as a boss, give its definition `flies` and its look `wings`. A dino that is only sometimes in the air needs a state of its own that
+`isInAir` asks for, and its model raised in `Herd`.
+
 A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
 the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
@@ -532,6 +542,7 @@ A table shows how often each player buys each upgrade. All of them spend money t
 builds on a free tile and upgrades the tower on a taken one.
 
 On soft ground a tile is worth less, by the share of the kinds of dinos that are below there (`tiles.ts`). The forecast leaves it out for those kinds.
+For dinos that fly it counts only the towers that throw straight.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The expert's copies have their own
 random numbers, so it cannot see the future. The players are guesses at how people play, not measured.

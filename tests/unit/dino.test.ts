@@ -19,6 +19,8 @@ function walkTo(dino: DinoModel, distance: number): void {
 }
 
 const legsOf = (id: string, name: string) => dinoLook(id, name).build().legs;
+/** Those that fly tuck their legs away. */
+const walkers = all.filter(({ id, name }) => legsOf(id, name).length > 0);
 const partsOf = (dino: DinoModel, name: string) => dino.model.getObjectsByProperty('name', name);
 
 /** Where the tips of its toes are in the scene. */
@@ -43,7 +45,7 @@ function meshIn(part: { children: unknown[] } | undefined): Mesh {
   return mesh;
 }
 
-describe.each(all)('a walking $id, $name', ({ id, name }) => {
+describe.each(walkers)('a walking $id, $name', ({ id, name }) => {
   test('lifts every foot, and never slides one that is on the ground', () => {
     const dino = new DinoModel(id, name);
     const legs = legsOf(id, name);

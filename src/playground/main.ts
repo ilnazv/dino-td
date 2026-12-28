@@ -47,12 +47,12 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, lays, plates, dives, swims, digs, floods } = def;
+  const { charge, honk, spit, lays, plates, dives, swims, digs, flies, floods } = def;
   return {
     name,
     height: healthBar.above,
     actions: [
-      { name: 'Walk', create: () => createWalker(def, name) },
+      { name: flies ? 'Fly' : 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),

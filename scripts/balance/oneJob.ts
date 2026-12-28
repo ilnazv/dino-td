@@ -8,6 +8,7 @@ import {
   oryctodromeus,
   pachycephalosaurus,
   parasaurolophus,
+  pteranodon,
   raptor,
   stegosaurus,
   triceratops,
@@ -39,6 +40,7 @@ export const crowds = {
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
   /** That of the highlands, on roads without soft ground. */
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
+  pteranodon: [crowd(pteranodon, 60, 0.4)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
