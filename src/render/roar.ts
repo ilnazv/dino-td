@@ -44,8 +44,8 @@ export function roarAt(since: number, { standsSeconds, warnsSeconds }: Terror): 
   };
 }
 
-/** Turns a dino from its heading on the road towards where it roars. Returns how far, for its feet. */
-export function turnToRoar(heading: number, to: number, turned: number): number {
+/** How far a dino turns from its heading on the road towards another direction, in radians. */
+export function turnTowards(heading: number, to: number, turned: number): number {
   return turned * Math.atan2(Math.sin(to - heading), Math.cos(to - heading));
 }
 

@@ -69,6 +69,33 @@ export const roars = sound(
   cracks([0.12, 0.3, 0.52, 0.8, 1.15], 0.3),
 );
 
+/** Jaws that slam shut, a gulp from deep down, and a grunt that is content. */
+export const eats = sound(
+  1.8,
+  0.13,
+  cracks([0, 0.02, 0.05], 1),
+  weight(0.01, 0.6),
+  voice({
+    ...deep,
+    at: 0.62,
+    pitch: '0:78 0.16:34',
+    loud: '0:0 0.03:0.9 0.12:0.6 0.2:0',
+    rough: 0.2,
+    breath: 0.2,
+    drive: 5,
+  }),
+  voice({
+    ...deep,
+    at: 0.95,
+    pitch: '0:46 0.2:58 0.7:33',
+    loud: '0:0 0.08:0.7 0.45:0.5 0.75:0',
+    rough: 0.6,
+    breath: 0.6,
+    drive: 5,
+    flutter: ['0:19 0.7:10', 0.5],
+  }),
+);
+
 export const defeats = [
   // One long roar that gives out.
   dies('0:84 0.3:124 1:80 2.1:28', '0:0 0.05:1 1.2:0.85 2.2:0', [1.72, 1.8, 1.95, 2.2]),

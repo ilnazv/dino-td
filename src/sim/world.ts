@@ -9,6 +9,7 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { caughtPrey, devourOthers } from './devour';
 import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
@@ -103,6 +104,12 @@ export interface Enemy {
   /** Steps that it still stands to frighten people, and the direction in which it does or last did, in radians. */
   roaring: number;
   roarsTo: number;
+  /** Steps until it may devour another dino, if it is one that does. */
+  devourIn: number;
+  /** Steps that it still stands to do so. */
+  devouring: number;
+  /** The id of the dino that it snaps at, or did last. */
+  prey: number | null;
   /** Steps until it may lay eggs, if it is one that does. */
   layIn: number;
   /** Steps that it still stands and lays. */
@@ -482,6 +489,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   swingClubs(world, events);
   roarFloods(world, events);
   roarAtTowers(world, events);
+  devourOthers(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
@@ -649,6 +657,7 @@ function spawnDueEnemies(world: World): void {
       lays,
       floods,
       terrifies,
+      devours,
       plates = 0,
     } = dinoStats(world, world.spawns[0]);
     const roars = floods ?? terrifies;
@@ -686,6 +695,9 @@ function spawnDueEnemies(world: World): void {
       roarIn: roars ? toSteps(roars.firstAfterSeconds) : 0,
       roaring: 0,
       roarsTo: 0,
+      devourIn: devours ? toSteps(devours.firstAfterSeconds) : 0,
+      devouring: 0,
+      prey: null,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
       laid: 0,
@@ -703,6 +715,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     const { attack, range } = towerStats(world, tower);
     return attack.kind === 'slow' ? [{ tile, range, attack }] : [];
   });
+  const caught = caughtPrey(world);
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
     const { boss } = dinoStats(world, enemy);
@@ -714,9 +727,9 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, eating, swinging, stunned, roaring } = enemy;
-    const busy = [honking, laying, aiming, eating, swinging, stunned, roaring];
-    const stands = busy.some((steps) => steps > 0);
+    const { honking, laying, aiming, eating, swinging, stunned, roaring, devouring } = enemy;
+    const busy = [honking, laying, aiming, eating, swinging, stunned, roaring, devouring];
+    const stands = busy.some((steps) => steps > 0) || caught.has(enemy.id);
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

@@ -73,6 +73,9 @@ export interface DinoLook {
   /** How it stands when it draws breath to roar at towers, and when it roars, if it is a kind that does. */
   readonly breath?: Walk;
   readonly roar?: Walk;
+  /** How it stands when it snaps at another dino, and when it swallows it, if it is a kind that does. */
+  readonly lunge?: Walk;
+  readonly gulp?: Walk;
   /** How it stands with its head down at its food, if it is a kind that eats bones. */
   readonly eat?: Walk;
   /** How it stands when it swings its tail at a tower, if it is a kind that does. */

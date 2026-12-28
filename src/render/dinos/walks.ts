@@ -431,6 +431,28 @@ export const bellowing = twoLegs({ reach: 0.06, planted: 0.9, lift: 0 }, () => (
   tail: () => [0, 0.16],
 }));
 
+/** Lunges down with its jaws wide open and its tail up. */
+export const snapping = twoLegs({ reach: 0.1, planted: 0.9, lift: 0 }, () => ({
+  y: -0.14,
+  pitch: -0.5,
+  neck: -0.6,
+  head: 0.28,
+  jaw: 0.85,
+  arms: [0.5, 0.5],
+  tail: () => [0, 0.2],
+}));
+
+/** Throws its head back, with its mouth half open, to let what is in it slide down. */
+export const gulping = twoLegs({ reach: 0.1, planted: 0.9, lift: 0 }, () => ({
+  y: -0.03,
+  pitch: 0.24,
+  neck: 0.4,
+  head: 0.45,
+  jaw: 0.38,
+  arms: [-0.5, -0.5],
+  tail: () => [0, -0.12],
+}));
+
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
 export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
   y: -0.02 - 0.026 * wave(2 * m),

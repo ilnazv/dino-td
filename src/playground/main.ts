@@ -17,6 +17,7 @@ import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
 import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDevourLoop } from './devourLoop';
 import { createDigLoop } from './digLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
@@ -69,6 +70,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     floods,
     scavenges,
     terrifies,
+    devours,
   } = def;
   return {
     name,
@@ -92,6 +94,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
           ]
         : []),
       ...(terrifies ? [{ name: 'Roar', create: () => createRoarLoop(def, name, terrifies) }] : []),
+      ...(devours ? [{ name: 'Devour', create: () => createDevourLoop(def, name, devours) }] : []),
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),

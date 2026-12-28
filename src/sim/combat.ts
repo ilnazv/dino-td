@@ -30,7 +30,7 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
 }
 
 /** Whether towers can aim at an enemy and harm it. */
-function isInReach(world: WorldView, enemy: EnemyView): boolean {
+export function isInReach(world: WorldView, enemy: EnemyView): boolean {
   return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy) && !isBelow(world, enemy);
 }
 

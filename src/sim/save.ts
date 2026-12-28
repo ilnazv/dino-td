@@ -62,6 +62,9 @@ type SavedEnemy = Saved<
     readonly roarIn: number;
     readonly roaring: number;
     readonly roarsTo: number;
+    readonly devourIn: number;
+    readonly devouring: number;
+    readonly prey: number | null;
     readonly layIn: number;
     readonly laying: number;
     readonly laid: number;

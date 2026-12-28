@@ -237,7 +237,7 @@ export const tyrantKing = {
   id: 'tyrantKing',
   name: 'Tyrant King',
   description:
-    'Turns to the side of the road with more people who throw, and roars. Their towers stop for a while, but catapults and pots go on. Tar slows him half as much, and nothing holds him or throws him back',
+    'Turns to the side of the road with more people who throw, and roars. Their towers stop for a while, but catapults and pots go on. Eats a smaller dino near him now and then, and gets health back. Tar slows him half as much, and nothing holds him or throws him back',
   speed: 0.55,
   health: 7000,
   armor: 6,
@@ -252,6 +252,14 @@ export const tyrantKing = {
     radius: 3.4,
     spreadDegrees: 150,
     stopsSeconds: 5,
+  },
+  devours: {
+    firstAfterSeconds: 12,
+    everySeconds: 14,
+    reach: 2,
+    standsSeconds: 2,
+    bitesAfterSeconds: 0.6,
+    healsTimes: 2,
   },
 } satisfies EnemyDef;
 

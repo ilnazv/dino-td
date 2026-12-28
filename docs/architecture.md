@@ -129,6 +129,9 @@ tower has one attack with its own numbers.
 - A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it
   is `roaring`, and then stops the towers there that are `byHand` in their `TowerDef`. `src/render/roar.ts` turns the dino and draws the ground and the waves, and
   `src/render/fright.ts` the marks over the towers, whose people `duck` if their `TowerModel` can. Its look has the poses `breath` and `roar`.
+- A dino can have `devours`. `src/sim/devour.ts` keeps the id of its `prey` in the `Enemy` while it is `devouring`, lets both stand still, and takes the
+  prey out of the world at the bite with the event `dinoDevoured`, so that it is neither defeated nor in the village. `Herd` then hands the model of the
+  prey to `Swallowed` in `src/render/devour.ts`. The poses are `lunge` and `gulp`. `src/render/fireSteps.ts` has the fires of a dino without its crust.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.

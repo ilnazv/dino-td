@@ -51,6 +51,8 @@ type Happening =
   | { type: 'breathTaken'; enemy: EnemySource }
   /** It roars, and all towers with people in front of it stop. */
   | { type: 'terrorRoared'; enemy: EnemySource }
+  /** It swallowed the prey, which pays nothing, and got `healed` health back. */
+  | { type: 'dinoDevoured'; enemy: EnemySource; prey: EnemySource; healed: number }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

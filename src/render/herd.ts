@@ -13,10 +13,12 @@ import { Burrower } from './burrow';
 import { StolenCoins, spilledCoins } from './coins';
 import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
+import { devourAt, lungeAt, Swallowed } from './devour';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
 import type { Effects } from './effects';
 import { crouchAt } from './eggs';
+import { FireStep } from './fireSteps';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
@@ -24,7 +26,7 @@ import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
-import { RoarShadow, RoarWaves, roarAt, turnToRoar } from './roar';
+import { RoarShadow, RoarWaves, roarAt, turnTowards } from './roar';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
@@ -102,6 +104,9 @@ interface Dino {
   stance: number;
   /** Whether it was about to roar at towers in the previous frame, or did. */
   roars: 'no' | 'soon' | 'now';
+  /** Whether it stood to devour another dino in the previous frame, and where that was. */
+  devours: boolean;
+  prey: Vec2;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
   /** The money in its bag in the previous frame. */
@@ -179,6 +184,8 @@ export class Herd {
       this.place(dino);
       this.swing(world, dino, blend);
       this.roar(world, dino, blend);
+      this.devour(world, dino, blend);
+      if (dino.body.isBare) for (const at of dino.body.landed()) this.effects.add(new FireStep(at));
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -214,6 +221,11 @@ export class Herd {
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
       if (defeated) {
+        const eater = this.eaterOf(id);
+        if (eater) {
+          this.effects.add(new Swallowed(eater.body, body));
+          continue;
+        }
         if (enemy.loot > 0) this.effects.add(spilledCoins(body.bagAt(), enemy.loot));
         const spreads = enemy.poison?.poison.spreads;
         if (spreads) this.fumes.burst(body.model.position, spreads);
@@ -289,6 +301,8 @@ export class Herd {
       honk: 0,
       stance: 0,
       roars: 'no',
+      devours: false,
+      prey: { x: 0, y: 0 },
       crouch: 0,
       loot: 0,
       pecks: 0,
@@ -370,11 +384,35 @@ export class Herd {
     const since = passed() - (1 - blend) * STEP_SECONDS;
     const { turned, breath, roar } = roarAt(dino.roars === 'no' ? 0 : since, terrifies);
     const { model } = body;
-    const turn = turnToRoar(-model.rotation.y, enemy.roarsTo, turned);
+    const turn = turnTowards(-model.rotation.y, enemy.roarsTo, turned);
     model.rotation.y -= turn;
     // His whole body shakes with it.
     model.position.y += roar * SHAKES * Math.sin(since * 70);
     body.roar(breath, roar);
+    body.walk(distance + TURN_STEPS * turn);
+  }
+
+  /** The one that has just swallowed the dino with this id, or undefined if it fell in another way. */
+  private eaterOf(id: number): Dino | undefined {
+    return [...this.dinos.values()].find(({ enemy }) => enemy.devouring > 0 && enemy.prey === id);
+  }
+
+  /** Lets it turn to its prey, lunge at it, and throw back its head to swallow. */
+  private devour(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body, distance } = dino;
+    const { devours } = dinoStats(world, enemy);
+    if (!devours || (enemy.devouring === 0 && !dino.devours)) return;
+    dino.devours = enemy.devouring > 0;
+    const prey = world.enemies.find(({ id }) => id === enemy.prey);
+    if (prey) dino.prey = placeOf(world, prey);
+    const since = devours.standsSeconds - (enemy.devouring + 1 - blend) * STEP_SECONDS;
+    const { turned, lunge, gulp } = devourAt(dino.devours ? since : 0, devours);
+    const { model } = body;
+    const to = Math.atan2(dino.prey.y - model.position.z, dino.prey.x - model.position.x);
+    const turn = turnTowards(-model.rotation.y, to, turned);
+    model.rotation.y -= turn;
+    lungeAt(body, dino.prey, lunge);
+    body.devour(lunge, gulp);
     body.walk(distance + TURN_STEPS * turn);
   }
 

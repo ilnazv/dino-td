@@ -71,6 +71,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'tyrantBreath';
     case 'terrorRoared':
       return 'tyrantRoars';
+    case 'dinoDevoured':
+      return 'tyrantEats';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

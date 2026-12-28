@@ -3,7 +3,7 @@ import { topple } from './defeats';
 import type { DinoLooks } from './look';
 import { type Sculpt, type Tube, v } from './sculpt';
 import { both, type Shape, type Skin, theropod } from './theropod';
-import { bellowing, drawingBreath, tyrantTread } from './walks';
+import { bellowing, drawingBreath, gulping, snapping, tyrantTread } from './walks';
 
 const { PI, abs, sin } = Math;
 
@@ -174,6 +174,8 @@ export const tyrantKingLooks: DinoLooks = [
     walk: tyrantTread,
     breath: drawingBreath,
     roar: bellowing,
+    lunge: snapping,
+    gulp: gulping,
     defeats: [topple(0.5)],
     halfWidth: 0.32,
     healthBar: { width: 1.8, above: 3.2 },
