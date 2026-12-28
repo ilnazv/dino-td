@@ -7,7 +7,7 @@ import { noise, patches, rand, smooth } from '../../noise';
 import { groundAt, onScreen, RISE } from '../../screen';
 import { worldMaps } from '../worldMaps';
 import type { DirtRoad } from './dirtRoad';
-import { growthOf, type PlantKind } from './flora';
+import { growthOf, mapFlora, type PlantKind } from './flora';
 import type { Plant } from './jungleLayout';
 import { type Country, landAt, theJungle } from './land';
 import type { Sight } from './sights';
@@ -158,7 +158,7 @@ function plantForest(
     };
     const isTree = i % 5 < 2;
     const { x, z } = groundAt(at);
-    const { trees, low: lowPlants, share } = landAt(country, x, z).flora.onMap;
+    const { trees, low: lowPlants, share } = mapFlora(landAt(country, x, z).flora);
     const kinds = isTree ? trees : lowPlants;
     const kind = kinds[Math.floor(rng() * kinds.length)] as PlantKind;
     const { low, high, slim } = growthOf(kind);

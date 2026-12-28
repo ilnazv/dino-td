@@ -366,6 +366,15 @@ four hardest dinos of the jungle came along, in new looks, and no compys or rapt
 The shares are the games that players should win, as for the jungle. A new world starts a little easier than the last one ended. 40% of the money is too
 little on the first two, and 45% on the others.
 
+## The Red Highlands
+
+The third world opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
+of the river came along: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
+
+| Level                    | Map     | What is special                                                                       |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------- |
+| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it |
+
 ## Map of levels
 
 - The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level

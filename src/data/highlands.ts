@@ -1,7 +1,14 @@
-import type { LevelDef, MapDef, ObstacleDef, PlacedObstacle, RegionDef } from '../sim/types';
+import type {
+  LevelDef,
+  MapDef,
+  ObstacleDef,
+  PlacedObstacle,
+  RegionDef,
+  WaveDef,
+} from '../sim/types';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
-import { divers, mixed, reedBankLevel, shields, spitters, tanks, trumpeters } from './river';
+import { divers, reedBankLevel, shields, spitters, tanks } from './river';
 
 /**
  * The Red Highlands, the third world. Developers can open one of its levels right away with `/?level=where-the-grass-dries`.
@@ -93,6 +100,13 @@ const whereTheGrassDries: MapDef = {
     at(stones, 12, 0),
   ],
 };
+/** The four that came along from the river, one after the other in turns, for `rounds` times `gap` seconds. */
+const travellers = (rounds: number, gap: number): WaveDef => [
+  tanks(rounds, 0, gap),
+  divers(rounds, gap * 0.25, gap),
+  shields(rounds, gap * 0.5, gap),
+  spitters(rounds, gap * 0.75, gap),
+];
 const whereTheGrassDriesLevel: LevelDef = {
   ...reedBankLevel,
   id: 'where-the-grass-dries',
@@ -102,16 +116,16 @@ const whereTheGrassDriesLevel: LevelDef = {
   startingMoney: 300,
   waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
   waves: [
-    [trumpeters(3, 0, 2)],
-    [spitters(2, 0, 3)],
+    [divers(2, 0, 3)],
+    [spitters(3, 0, 2)],
     [shields(1), divers(2, 3, 3)],
-    [tanks(1), spitters(2, 3, 3), trumpeters(3, 5)],
-    [mixed(4, 7.5), divers(3, 2, 6)].flat(),
-    [mixed(6, 7), spitters(4, 1, 6)].flat(),
-    [mixed(8, 6), divers(6, 2, 6), spitters(5, 1, 6)].flat(),
-    [mixed(11, 5.4), divers(8, 2, 5.4), spitters(7, 1, 5)].flat(),
-    [mixed(14, 4.8), divers(9, 2, 5), spitters(9, 1, 4.6)].flat(),
-    [mixed(19, 4.2), divers(12, 2, 4.8), spitters(12, 1, 4)].flat(),
+    [tanks(1), spitters(3, 3, 2)],
+    travellers(3, 7.5),
+    travellers(5, 7),
+    travellers(7, 6),
+    travellers(10, 5.4),
+    travellers(13, 4.8),
+    travellers(17, 4.2),
   ],
 };
 

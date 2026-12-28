@@ -474,7 +474,7 @@ const sailjawsDeep: MapDef = {
   ],
 };
 
-export const group =
+const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
 /** The four hardest dinos of the jungle came along, and the others live here. */
@@ -496,7 +496,7 @@ const calmStart: readonly WaveDef[] = [
   [tanks(1), trumpeters(3, 3)],
 ];
 /** Dinos of all four kinds, one after the other in turns, for `seconds`. The closer, the harder. */
-export const mixed = (rounds: number, gap: number): WaveDef => [
+const mixed = (rounds: number, gap: number): WaveDef => [
   tanks(rounds, 0, gap),
   trumpeters(rounds, gap * 0.25, gap),
   shields(rounds, gap * 0.5, gap),

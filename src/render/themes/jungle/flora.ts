@@ -19,7 +19,8 @@ export interface Flora {
   /** Whether reeds stand along the water, and lilies float on it. */
   readonly reeds: boolean;
   readonly lilies: boolean;
-  readonly onMap: MapFlora;
+  /** Without it, the same grows there as around levels. */
+  readonly onMap?: MapFlora;
 }
 
 /** What grows on the map of levels, where plants are smaller and hide less. */
@@ -29,6 +30,10 @@ interface MapFlora {
   /** The share of the spots with room where something grows. Less than 1 lets the ground show. */
   readonly share: { readonly trees: number; readonly low: number };
 }
+
+/** What grows on the map of levels of a land. */
+export const mapFlora = ({ trees, low, onMap }: Flora): MapFlora =>
+  onMap ?? { trees, low, share: { trees: 0.3, low: 0.4 } };
 
 /** How high the two totems behind the map are. */
 export const TOTEMS = { tall: 1.7, small: 1.3 } as const;
