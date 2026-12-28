@@ -59,11 +59,11 @@ A map can mark tiles as `ledges`, rocks on which a tower reaches further and cos
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
 the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
 and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
-`/?level=ledge-trial` opens in development.
+`/beta/?level=ledge-trial` opens.
 
 A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
 a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
-`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/?level=cold-trial` shows it.
+`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/beta/?level=cold-trial` shows it.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with

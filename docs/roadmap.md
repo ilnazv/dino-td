@@ -213,8 +213,8 @@ and other numbers are in [game-design.md](game-design.md).
   and knows better what poison does and that some dinos charge
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   It can be seen with `/beta/?level=first-snow`
-- Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
-- Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
+- Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
+- Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map at `/beta/?level=cold-trial`
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 
 ## Releasing worlds

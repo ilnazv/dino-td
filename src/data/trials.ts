@@ -5,8 +5,8 @@ import { boulder, stump } from './obstacles';
 import { firstFordLevel } from './river';
 
 /**
- * Small levels to try out rules that no level uses yet. Players never see them. Developers open one with
- * `/?level=ledge-trial`.
+ * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
+ * `/beta/?level=ledge-trial`.
  */
 
 /** Rocks by the road, further off and next to each other, to compare with the ground around them. */
