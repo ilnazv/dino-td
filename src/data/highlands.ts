@@ -280,7 +280,7 @@ const clubs = (count: number, start = 0): EnemyGroup => ({
   enemy: ankylosaurus,
   count,
   start,
-  interval: 20,
+  interval: 27,
 });
 const paintedCliffsLevel: LevelDef = {
   ...whereTheGrassDriesLevel,

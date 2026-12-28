@@ -118,7 +118,9 @@ describe('an Ankylosaurus', () => {
     const all = [...levels, ...riverLevels, ...highlandLevels];
     const first = all.find(({ waves }) => waves.flat().some(({ enemy }) => enemy === ankylosaurus));
     expect(first?.id).toBe('painted-cliffs');
-    const takes = pathLength(first?.map.path ?? []) / ankylosaurus.speed;
+    // It also stands still for each blow.
+    const walks = 1 - standsSeconds / everySeconds;
+    const takes = pathLength(first?.map.path ?? []) / ankylosaurus.speed / walks;
     for (const { enemy, interval } of first?.waves.flat() ?? [])
       if (enemy === ankylosaurus) expect(interval * 2).toBeGreaterThan(takes);
   });
