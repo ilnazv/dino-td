@@ -574,12 +574,14 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
 dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
 checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
-for a level, or longer with `minutes=5`.
+and the best three play more. Those of them that would win are then checked for what they teach: how many more steps of ever tougher dinos
+an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops changes that make no
+clear difference, and shows how the players do in many games that the search has not seen. It never suggests numbers that bring
+too many dinos at once or let one kind of tower win alone. It took six to eight minutes for a level when tried: three for the search, and the rest
+to finish its last round, leave out needless changes and check the result. `minutes=5` searches for longer.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
