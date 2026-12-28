@@ -30,6 +30,7 @@ type SavedSpawn = Saved<
     readonly step: number;
     readonly from: number | null;
     readonly wave: number;
+    readonly falls: number;
   }
 >;
 
@@ -52,8 +53,13 @@ type SavedEnemy = Saved<
     readonly swingIn: number;
     readonly swinging: number;
     readonly clubbed: number | null;
+    readonly stompIn: number;
+    readonly stomping: number;
+    readonly slabs: number;
     readonly dugOut: number;
     readonly stunned: number;
+    readonly falling: number;
+    readonly loaded: boolean;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
@@ -178,6 +184,7 @@ export type SavedWorld = Saved<
     readonly nextSwarmId: number;
     readonly piles: readonly SavedPile[];
     readonly obstacles: readonly SavedObstacle[];
+    readonly nextObstacleId: number;
     readonly crew: SavedCrew | null;
     readonly flood: number;
     readonly floodLeft: number;
@@ -233,10 +240,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
   }
   const enemyDef = finder('dino', dinosOf(level));
-  const obstacleDef = finder(
-    'object',
-    (level.map.obstacles ?? []).map(({ def }) => def),
-  );
+  const obstacleDef = finder('object', [
+    ...(level.map.obstacles ?? []).map(({ def }) => def),
+    ...dinosOf(level).flatMap(({ sheds }) => sheds?.leaves ?? []),
+  ]);
   const towerDef = finder('tower', level.towers.flatMap(formsOf));
   return {
     // For what the level decides. The seed does not matter, as the saved state replaces it.

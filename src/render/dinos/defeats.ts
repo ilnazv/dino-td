@@ -13,6 +13,8 @@ const ease = (share: number) => MathUtils.smoothstep(share, 0, 1);
 export interface Size {
   readonly halfWidth: number;
   readonly middle: number;
+  /** Whether it is in the air. */
+  readonly flies: boolean;
 }
 
 /** One moment of a defeat. Lengths are before scaling, and angles are in radians. */
@@ -181,6 +183,57 @@ export const poof: Defeat = {
     };
   },
 };
+
+/** One wing gives out, and it spins down like a leaf until it lies flat on the ground. For dinos that fly. */
+export const spinDown = (seconds: number): Defeat => ({
+  name: 'Spin down',
+  down: seconds + 0.3,
+  dust: [[seconds, 0.5, 0]],
+  frame: (age, { halfWidth, middle }, side) => {
+    const t = min(1, age / seconds);
+    const land = during(age, seconds, seconds + 0.25);
+    const air = sin(PI * t);
+    return {
+      up: (halfWidth - middle) * t ** 1.8 + 0.05 * sin(PI * land),
+      yaw: side * 4.5 * t,
+      roll: side * 0.7 * air,
+      pose: {
+        neck: 0.4 * air - 0.3 * land,
+        head: 0.3 * air,
+        jaw: 0.6 * t,
+        wings: [air - 0.02 - 0.05 * land, 0.5 * air - 0.03 * land],
+        tail: () => [0, 0.5 * air],
+      },
+    };
+  },
+});
+
+/** Folds its wings, falls head first and slides along on its belly. For dinos that fly. */
+export const nosedive = (seconds: number): Defeat => ({
+  name: 'Nosedive',
+  down: seconds + 0.4,
+  dust: [
+    [seconds, 0.45, 0.7],
+    [seconds + 0.15, 0.3, 0.9],
+  ],
+  frame: (age, { halfWidth, middle }, side) => {
+    const t = min(1, age / seconds);
+    const slide = 1 - (1 - during(age, seconds, seconds + 0.4)) ** 2;
+    const dives = max(0, sin(PI * t)) ** 0.7;
+    return {
+      x: 0.6 * t + 0.3 * slide,
+      up: (halfWidth - middle) * t ** 2,
+      pitch: -0.95 * dives,
+      roll: side * 0.25 * dives,
+      pose: {
+        neck: 0.35 * slide,
+        jaw: 0.5 * t,
+        wings: [0.75 * dives - 0.05 * slide, 0.55 * dives - 0.02 * slide],
+        tail: () => [0, -0.3 * dives],
+      },
+    };
+  },
+});
 
 /** The front knees give way, then the back ones, and last its heavy head drops. */
 export const bowOut: Defeat = {

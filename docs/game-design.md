@@ -53,6 +53,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
+- Thunderfoot, the boss of the highlands, lifts a foot 6 seconds after he has come and then every 9 seconds. He stands still for 1.5 seconds, and a shadow
+  shows how far it reaches: 2.5 tiles. When the foot lands, the towers in it do nothing for 2 seconds. With each fifth of his health that he loses, a slab of
+  cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. In
+  his own level that wave is the last one, so slabs cannot be cleared there: they take building space, and that is their point. No
+  level has him yet, and he is not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -60,6 +65,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
   there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. No level has any yet, and it is not balanced yet.
+- A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
+  and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. No level has any
+  yet, and it is not balanced yet.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
   that stands in it does nothing until it falls, and nothing can be built there. The ford gets wider too. Damp ground shows how far it
   comes, and the button for the next wave says when it rises or falls.
@@ -224,8 +232,10 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
 | Oryctodromeus      | Swarm that digs, in no level yet    | 26     | 2.2             | 0     | 1      | 1          |
 | Ankylosaurus       | Stops towers with its tail club     | 650    | 0.9             | 9     | 2      | 3          |
+| Pteranodon         | Flies over bends, in no level yet   | 130    | 1.7             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
+| Thunderfoot        | Boss, stops towers, blocks tiles    | 8000   | 0.4             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -442,7 +452,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, and an Oryctodromeus barks like a marmot. Its claws scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

@@ -15,6 +15,8 @@ export interface MapDef {
   readonly river?: RiverDef;
   /** Stretches of the road where dinos that dig go below. Each starts and ends in the middle of the road, and none overlap. */
   readonly softGround?: readonly SoftGround[];
+  /** The way of dinos that fly, across a bend of the road. It starts and ends on the road, which they follow before and after it. */
+  readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
   readonly geysers?: GeysersDef;
 }
@@ -148,10 +150,37 @@ export interface Flooding {
   readonly seconds: number;
 }
 
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
+  /** What each of them is once it lies on a tile. */
+  readonly leaves: ObstacleDef;
+}
+
+/** Lifts a foot again and again, and stamps. That stops all towers near it for a while. */
+export interface Stomp {
+  /** From when it comes onto the map until it first lifts a foot. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still with its foot up, until that lands. */
+  readonly raisesSeconds: number;
+  /** Tiles around it in which towers stop. */
+  readonly radius: number;
+  readonly stopsSeconds: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
   readonly stunnedSeconds: number;
+}
+
+/** Another dino that it brings. */
+export interface Load {
+  readonly enemy: EnemyDef;
+  /** How long that one falls. It stands still meanwhile. */
+  readonly fallSeconds: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -211,9 +240,15 @@ export interface EnemyDef {
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
   readonly digs?: Digging;
+  /** Is always in the air, where only what is thrown straight hits it, and takes the `flight` of the map. */
+  readonly flies?: boolean;
+  /** Drops it where the `flight` ends, unless it is defeated before. */
+  readonly carries?: Load;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
+  readonly sheds?: Shedding;
+  readonly stomps?: Stomp;
 }
 
 /** What towers that shoot have in common. */

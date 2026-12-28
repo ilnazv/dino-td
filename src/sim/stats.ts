@@ -23,9 +23,13 @@ export type DinoStats = Pick<
   | 'dives'
   | 'swims'
   | 'digs'
+  | 'flies'
+  | 'carries'
   | 'boss'
   | 'lays'
   | 'floods'
+  | 'sheds'
+  | 'stomps'
 >;
 
 /**
