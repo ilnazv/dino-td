@@ -33,7 +33,7 @@ export function shortcutOf({ path, river }: Pick<MapDef, 'path' | 'river'>): Sho
 }
 
 /** How far along the path a spot on it is. */
-function alongPath(path: readonly Vec2[], spot: Vec2): number {
+export function alongPath(path: readonly Vec2[], spot: Vec2): number {
   let walked = 0;
   for (const [i, to] of path.entries()) {
     const from = path[i - 1];
@@ -44,7 +44,7 @@ function alongPath(path: readonly Vec2[], spot: Vec2): number {
     if (Math.abs(before + after - length) < 1e-6) return walked + before;
     walked += length;
   }
-  throw new Error('A shortcut starts and ends on the road');
+  throw new Error('This spot is not on the road');
 }
 
 /** Whether a swimmer that is `distance` tiles along the road takes the shortcut instead. */

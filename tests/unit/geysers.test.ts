@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { broodMother, enemies, triceratops } from '../../src/data/enemies';
+import { broodMother, enemies, oryctodromeus, triceratops } from '../../src/data/enemies';
 import { geysersAt } from '../../src/data/geysers';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, towers } from '../../src/data/towers';
@@ -8,7 +8,7 @@ import { formsOf } from '../../src/sim/forms';
 import { geyserState } from '../../src/sim/geysers';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { toSteps } from '../../src/sim/time';
-import type { EnemyDef, LevelDef, Vec2 } from '../../src/sim/types';
+import type { EnemyDef, LevelDef, MapDef, Vec2 } from '../../src/sim/types';
 import { applyCommand, createWorld, isOver, stepWorld, type World } from '../../src/sim/world';
 
 const [
@@ -21,7 +21,12 @@ const rules = geysersAt({ tile: AT, firstAfterSeconds: 8 });
 const { everySeconds, throwsBack, firmSeconds, bubblesSeconds, steamsSeconds } = rules;
 
 /** One wave of dinos on a straight road over the geyser. */
-function start(enemy: EnemyDef, count = 1, extra: Partial<LevelDef> = {}): World {
+function start(
+  enemy: EnemyDef,
+  count = 1,
+  extra: Partial<LevelDef> = {},
+  softGround?: MapDef['softGround'],
+): World {
   const level: LevelDef = {
     ...valleyLevel,
     approach: 0,
@@ -39,6 +44,7 @@ function start(enemy: EnemyDef, count = 1, extra: Partial<LevelDef> = {}): World
         { x: 13, y: AT.y },
       ],
       geysers: rules,
+      ...(softGround && { softGround }),
     },
   };
   const world = createWorld(level, 1);
@@ -114,6 +120,18 @@ describe('a geyser', () => {
     untilItBlows(world);
     run(world, 1);
     expect(world.enemies[0]?.distance).toBeCloseTo(5, 1);
+  });
+
+  it('does not reach a dino in its tunnel', () => {
+    const ground = [{ from: { x: 4, y: AT.y }, to: { x: 7, y: AT.y } }];
+    const thrown = [undefined, ground].map((soft) => {
+      const world = start(still(oryctodromeus), 1, {}, soft);
+      run(world, 1);
+      place(world, [5]);
+      untilItBlows(world);
+      return (world.enemies[0]?.thrownBack ?? 0) > 0;
+    });
+    expect(thrown).toEqual([true, false]);
   });
 
   it('leaves alone what it has just thrown back, but only for a while', () => {
