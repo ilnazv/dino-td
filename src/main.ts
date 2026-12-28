@@ -2,6 +2,7 @@ import { redEarthLevel } from './data/highlands';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { riverLevels } from './data/river';
+import { trialLevels } from './data/trials';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
 import { worlds as allWorlds } from './data/worlds';
 import { gatesOf, isBetaPage, openWorlds } from './gates';
@@ -49,7 +50,9 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 const isBeta = isBetaPage();
 /** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
 const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
-const trial = asked ? [...riverLevels, redEarthLevel].find(({ id }) => id === asked) : undefined;
+const trial = asked
+  ? [...riverLevels, redEarthLevel, ...trialLevels].find(({ id }) => id === asked)
+  : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */
 const worlds = openWorlds(allWorlds, gatesOf(isBeta));
