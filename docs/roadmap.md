@@ -205,6 +205,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
+- Red Steps, a level of the highlands where rock ledges between three lanes decide
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map for developers
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
@@ -300,10 +301,6 @@ and are balanced together in H16.
 The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-
-### H4. Red Steps
-
-- [ ] A plan that uses the ledges does clearly better than the same plan without them.
 
 ### H5. Geysers, and Geyser Road
 
