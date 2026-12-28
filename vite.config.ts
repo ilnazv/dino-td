@@ -1,11 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
-import type { Plugin } from 'vite';
+import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const pages = ['index.html', 'playground.html'];
 const betaPages = pages.map((page) => `beta/${page}`);
 const fileOf = (page: string) => resolve(import.meta.dirname, page).replaceAll('\\', '/');
+
+function partsOf(url = ''): { path: string; search: string } {
+  const [path = '', query] = url.split('?');
+  return { path, search: query === undefined ? '' : `?${query}` };
+}
+
+/** As GitHub Pages does for folders. */
+const addSlash: Connect.NextHandleFunction = (request, response, next) => {
+  const { path, search } = partsOf(request.url);
+  if (path === '/beta') response.writeHead(302, { location: `/beta/${search}` }).end();
+  else next();
+};
 
 /**
  * Serves the same pages under `/beta/` too, with a mark by which `src/gates.ts` knows them. There are no files for them, so
@@ -22,14 +34,13 @@ const beta: Plugin = {
     betaPages.some((page) => id === fileOf(page))
       ? readFile(fileOf(basename(id)), 'utf8')
       : undefined,
+  configurePreviewServer: ({ middlewares }) => {
+    middlewares.use(addSlash);
+  },
   configureServer: ({ middlewares }) => {
-    middlewares.use((request, response, next) => {
-      const [path = '', query] = (request.url ?? '').split('?');
-      const search = query === undefined ? '' : `?${query}`;
-      if (path === '/beta') {
-        response.writeHead(302, { location: `/beta/${search}` }).end();
-        return;
-      }
+    middlewares.use(addSlash);
+    middlewares.use((request, _, next) => {
+      const { path, search } = partsOf(request.url);
       if (path === '/beta/') request.url = `/index.html${search}`;
       else if (betaPages.includes(path.slice(1))) request.url = path.slice('/beta'.length) + search;
       next();

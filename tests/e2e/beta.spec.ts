@@ -10,7 +10,7 @@ const lastOpen = worlds[(closed ? worlds.indexOf(closed) : worlds.length) - 1];
 test('the beta says what it is, and every world and level in it is open', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/beta/');
+  await page.goto('/beta');
   const places = page.locator('#places button');
   const last = worlds.at(-1);
   await expect(page).toHaveTitle('Beta: Dino TD');
