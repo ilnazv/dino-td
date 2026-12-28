@@ -1,6 +1,6 @@
 import { coat } from './coat';
 import { compyShape } from './compy';
-import { backflip, dizzyFaint, poof } from './defeats';
+import { dizzyFaint, poof, skid } from './defeats';
 import type { DinoLooks } from './look';
 import { v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
@@ -69,7 +69,7 @@ export const leaellynasauraLooks: DinoLooks = [
     scale: 0.68,
     build: willOWisp,
     walk: skip,
-    defeats: [poof, backflip(0.6, 0.6), dizzyFaint(0.3)],
+    defeats: [poof, skid(0.3), dizzyFaint(0.3)],
     halfWidth: 0.16,
     healthBar: { width: 0.5, above: 1.2 },
     raid: { favorite: 'food', carriesOff: true },
