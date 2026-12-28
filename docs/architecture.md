@@ -508,6 +508,11 @@ They also have the villagers clear objects: the experienced player and the exper
 soonest, the casual player often and less carefully, and the beginner now and then, anything (`rankObjects` in
 `tiles.ts`). The building plans clear like the expert. A table shows how many objects each player clears on each level.
 
+A rock ledge costs more, so `rankTiles` lowers its score by how much more all the money for that tower is. The upgrades that
+will follow count too, as they cost the same everywhere: the plans know theirs, and the players reckon with one. They save for a
+ledge that is worth it, and only the expert takes the next best tile instead when there is no money for it. A plan with `offLedges` keeps
+off them, which shows what ledges are worth. On levels with ledges a table shows how many towers of each player stand on one.
+
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
 

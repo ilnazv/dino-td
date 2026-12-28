@@ -205,6 +205,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map for developers
+- The simulated players and building plans use rock ledges where they are worth their price
 
 ## Next: three new dinos
 
@@ -298,10 +299,9 @@ and are balanced together in H16.
 
 ### H3. Creek Bed
 
-The rule of the ledges is done.
+The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-- [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
 
