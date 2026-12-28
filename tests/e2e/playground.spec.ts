@@ -26,6 +26,7 @@ test('every model can be shown', async ({ page }) => {
     'Leaellynasaura',
     'Brood Mother',
     'Old Sailjaw',
+    'Nightwing',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',

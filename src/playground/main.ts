@@ -14,6 +14,7 @@ import { createChargeLoop } from './chargeLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createFlight, createStalk, createTakeOff } from './flyLoop';
 import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
@@ -83,6 +84,22 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
   };
 }
 
+/** The boss of the last world. It only has a look so far, and no rules. */
+const nightwing: Exhibit = {
+  id: 'nightwing',
+  label: 'Nightwing',
+  looks: [
+    {
+      name: 'Nightwing',
+      height: 4.4,
+      actions: [
+        { name: 'Walk', create: createStalk },
+        { name: 'Fly', create: createFlight },
+        { name: 'Take off', create: createTakeOff },
+      ],
+    },
+  ],
+};
 const dinos: readonly Exhibit[] = enemies.map((def) => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
@@ -222,7 +239,7 @@ function addButtons(listId: string, exhibits: readonly Exhibit[]): void {
   }
 }
 
-addButtons('dino-list', dinos);
+addButtons('dino-list', [...dinos, nightwing]);
 addButtons('tower-list', towerModels);
 view.onCameraMoved = remember;
 gameCamera.addEventListener('click', () => {
@@ -239,7 +256,7 @@ for (const intro of intros) {
   getElement('film-list', HTMLFieldSetElement).append(button);
 }
 
-const exhibits = [...dinos, ...towerModels];
+const exhibits = [...dinos, nightwing, ...towerModels];
 const first = exhibits.find(({ id }) => id === address.show) ?? exhibits[0];
 const askedFilm = intros.find(({ id }) => id === address.show);
 if (askedFilm) showFilm(askedFilm);
