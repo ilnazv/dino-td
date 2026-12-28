@@ -78,7 +78,7 @@ export function withOnly(level: LevelDef, { upgrades: ids }: Choice): LevelDef {
  * is too little for the last levels.
  */
 const TOUGHER = [0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.2, 1.4, 1.6, 1.8, 2.1, 2.4, 2.8, 3.2];
-/** The expert may lose one step by bad luck. */
+/** The player may lose one step by bad luck. */
 const LOSSES = 2;
 
 export interface Strength {
@@ -89,7 +89,7 @@ export interface Strength {
 }
 
 /**
- * How well an expert does on this level against ever tougher dinos. The first steps can be skipped, which counts them
+ * How well an experienced player does on this level against ever tougher dinos. The first steps can be skipped, which counts them
  * as won without losing a life.
  */
 export function strengthOn(level: LevelDef, seed: number, skipped = 0): Strength {
@@ -104,7 +104,7 @@ export function strengthOn(level: LevelDef, seed: number, skipped = 0): Strength
         enemy: { ...group.enemy, health: group.enemy.health * times },
       })),
     );
-    const { won, lives } = playAs('expert', { ...level, waves }, seed);
+    const { won, lives } = playAs('experienced', { ...level, waves }, seed);
     if (won && lives === level.startingLives && sureWins === step) sureWins++;
     if (won) strength += 0.5 + (0.5 * lives) / level.startingLives;
     else losses++;
