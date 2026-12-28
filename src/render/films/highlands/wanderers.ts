@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, MeshBasicMaterial } from 'three';
 import { Blocks } from '../../blocks';
 import { DinoModel } from '../../dino';
 import { Person } from '../../person';
@@ -11,10 +11,11 @@ import { createHome } from '../river/travellers';
 /** The far rock, beyond the map and higher than what is around it. */
 export const ROCK = { at: [-13.5, 0, -12.5] as RoadPoint, radius: 1.7, height: 5.2 } as const;
 
-/** Too far away to tell what it is: only that it is tall, dark, and was not there before. */
-const createShape = once(() => {
-  const dark = 0x3b2b2a;
-  return new Kit()
+/** One step darker than the rock through all the dust, so that nobody takes it for a stone. It has no details at all. */
+const dark = new MeshBasicMaterial({ color: 0x6e4438, fog: false });
+/** Too far away to tell what it is: only that it is tall and dark. */
+const createShape = once(() =>
+  new Kit()
     .bend(
       [
         [0, -0.1, 0],
@@ -23,11 +24,11 @@ const createShape = once(() => {
         [0.1, 1.42, 0.02],
       ],
       (t) => 0.3 - 0.17 * t + 0.05 * Math.sin(t * 9),
-      dark,
+      0,
       7,
     )
-    .ball([0.13, 1.45, 0.02], 0.15, dark, [1, 1.15, 1]);
-});
+    .ball([0.13, 1.45, 0.02], 0.15, 0, [1, 1.15, 1]),
+);
 
 const { build, height: ROCK_TOP } = cliff(0, 0, ROCK.radius, ROCK.height, 5);
 
@@ -64,6 +65,7 @@ export class Wanderers {
     this.rock.position.set(...ROCK.at);
     // Not in the middle, or it would look like a part of the rock.
     this.shape.position.set(ROCK.at[0] - 0.55, ROCK_TOP + 0.08, ROCK.at[2] + 0.5);
+    this.shape.material = dark;
     this.shape.scale.setScalar(1.2);
     road.add(...this.models);
     this.hide();
