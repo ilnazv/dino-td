@@ -5,62 +5,56 @@ export type Range = readonly [least: number, most: number];
 
 /**
  * The share of games that each player should win on each level, by the level's id. Anywhere in the range is as good. The
- * ranges are wide, as few games are partly luck and a level is hard to balance for four players at once.
+ * ranges are wide, as few games are partly luck and a level is hard to balance for three players at once.
  */
 export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>>>> = {
-  valley: { beginner: [45, 75], casual: [70, 100], experienced: [95, 100], expert: [95, 100] },
-  horseshoe: { beginner: [25, 60], casual: [55, 85], experienced: [95, 100], expert: [95, 100] },
-  switchback: { beginner: [10, 40], casual: [40, 70], experienced: [95, 100], expert: [95, 100] },
-  stampede: { beginner: [10, 35], casual: [38, 68], experienced: [95, 100], expert: [95, 100] },
-  waterhole: { beginner: [5, 30], casual: [36, 64], experienced: [95, 100], expert: [95, 100] },
-  narrows: { beginner: [5, 30], casual: [34, 60], experienced: [95, 100], expert: [95, 100] },
-  loop: { beginner: [0, 25], casual: [32, 56], experienced: [95, 100], expert: [95, 100] },
-  serpent: { beginner: [0, 25], casual: [30, 50], experienced: [95, 100], expert: [95, 100] },
-  crossing: { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
-  spiral: { beginner: [0, 15], casual: [20, 40], experienced: [95, 100], expert: [95, 100] },
+  valley: { beginner: [45, 75], casual: [70, 100], experienced: [95, 100] },
+  horseshoe: { beginner: [25, 60], casual: [55, 85], experienced: [95, 100] },
+  switchback: { beginner: [10, 40], casual: [40, 70], experienced: [95, 100] },
+  stampede: { beginner: [10, 35], casual: [38, 68], experienced: [95, 100] },
+  waterhole: { beginner: [5, 30], casual: [36, 64], experienced: [95, 100] },
+  narrows: { beginner: [5, 30], casual: [34, 60], experienced: [95, 100] },
+  loop: { beginner: [0, 25], casual: [32, 56], experienced: [95, 100] },
+  serpent: { beginner: [0, 25], casual: [30, 50], experienced: [95, 100] },
+  crossing: { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  spiral: { beginner: [0, 15], casual: [20, 40], experienced: [95, 100] },
   // A new world starts a little easier than the last one ended.
   'last-of-the-jungle': {
     beginner: [0, 25],
     casual: [30, 55],
     experienced: [95, 100],
-    expert: [95, 100],
   },
-  'reed-bank': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100], expert: [95, 100] },
-  'first-ford': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
-  'lily-pools': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100], expert: [95, 100] },
-  'twin-fords': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100], expert: [95, 100] },
-  'heron-bend': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100], expert: [95, 100] },
-  'high-water': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100], expert: [95, 100] },
+  'reed-bank': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100] },
+  'first-ford': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'lily-pools': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'twin-fords': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100] },
+  'heron-bend': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100] },
+  'high-water': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
   'sailjaws-deep': {
     beginner: [0, 15],
     casual: [15, 35],
     experienced: [95, 100],
-    expert: [95, 100],
   },
-  'the-rapids': { beginner: [0, 15], casual: [15, 35], experienced: [95, 100], expert: [95, 100] },
+  'the-rapids': { beginner: [0, 15], casual: [15, 35], experienced: [95, 100] },
   'driftwood-island': {
     beginner: [0, 20],
     casual: [20, 40],
     experienced: [95, 100],
-    expert: [95, 100],
   },
   'where-the-grass-dries': {
     beginner: [0, 25],
     casual: [28, 50],
     experienced: [95, 100],
-    expert: [95, 100],
   },
   'red-steps': {
     beginner: [0, 20],
     casual: [25, 45],
     experienced: [95, 100],
-    expert: [95, 100],
   },
   'geyser-road': {
     beginner: [0, 20],
     casual: [25, 45],
     experienced: [95, 100],
-    expert: [95, 100],
   },
 };
 

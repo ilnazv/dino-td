@@ -51,7 +51,7 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'oldSailjaw'],
+    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'pteranodon', 'oldSailjaw'],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -124,7 +124,7 @@ const bigBoulder = {
   range: 3.5,
   branch: {
     name: 'Giant boulders',
-    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw'],
+    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'thunderfoot'],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],

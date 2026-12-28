@@ -10,14 +10,16 @@ import {
   oryctodromeusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
+  pteranodonCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, club, dig, honk, plate, spit, tunnelFalls } from './dinoMoves';
+import { charge, club, dig, drop, honk, plate, spit, tunnelFalls } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
+import * as thunderfoot from './thunderfootCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
 export interface Effect {
@@ -97,10 +99,17 @@ export const effects = {
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
+  pteranodonDefeat: pteranodonCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
+  thunderfootDefeat: thunderfoot.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
+  thunderfootArrives: thunderfoot.arrives,
+  /** A huge foot lands. */
+  stomp: thunderfoot.stomps,
+  /** A slab of cliff breaks off and lands. */
+  slab: thunderfoot.slab,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
@@ -120,6 +129,8 @@ export const effects = {
   dig,
   /** A stone brings its tunnel down. */
   tunnelFalls,
+  /** A dino lets go of the one it carried. */
+  drop,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

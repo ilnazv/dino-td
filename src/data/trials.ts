@@ -1,5 +1,5 @@
 import type { LevelDef, MapDef } from '../sim/types';
-import { compy, oryctodromeus, triceratops } from './enemies';
+import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
 import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
@@ -7,8 +7,8 @@ import { boulder, stump } from './obstacles';
 import { firstFordLevel } from './river';
 
 /**
- * Small levels to try new rules on. They are on no map of levels, and the built game leaves them out. Developers open
- * one with `/?level=tunnel-trial`.
+ * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
+ * `/beta/?level=tunnel-trial`.
  */
 
 const tunnels: MapDef = {
@@ -40,6 +40,42 @@ const tunnelTrial: LevelDef = {
       { enemy: oryctodromeus, count: 12, start: 9, interval: 0.2 },
     ],
     [{ enemy: oryctodromeus, count: 50, start: 0, interval: 0.12 }],
+  ],
+};
+
+/** The road goes around a wide bend, and the line leaves it out. */
+const flight: MapDef = {
+  id: 'flight-trial',
+  width: 15,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 11, y: 2 },
+    { x: 11, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 10 },
+  ],
+  flight: [
+    { x: 4, y: 2 },
+    { x: 7, y: 8 },
+  ],
+};
+
+const flightTrial: LevelDef = {
+  ...valleyLevel,
+  id: 'flight-trial',
+  name: 'Trial: flight',
+  theme: 'river',
+  map: flight,
+  startingMoney: 500,
+  waveRewards: [100, 100],
+  waves: [
+    [{ enemy: pteranodon, count: 3, start: 0, interval: 1.5 }],
+    [
+      { enemy: triceratops, count: 2, start: 0, interval: 4 },
+      { enemy: pteranodon, count: 6, start: 2, interval: 1.2 },
+    ],
+    [{ enemy: pteranodon, count: 24, start: 0, interval: 0.5 }],
   ],
 };
 
@@ -92,4 +128,4 @@ export const geyserTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, ledgeTrial, geyserTrial];
+export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial, geyserTrial];

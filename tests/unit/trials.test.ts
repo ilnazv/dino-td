@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
 import { CROWD_LIMIT } from '../../scripts/balance/targets';
-import { oryctodromeus } from '../../src/data/enemies';
+import { oryctodromeus, pteranodon } from '../../src/data/enemies';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { trialLevels } from '../../src/data/trials';
 import { dinosOf } from '../../src/sim/eggs';
 
 /** Take one out once a level for players brings it. */
-const unfinished = [oryctodromeus];
+const unfinished = [oryctodromeus, pteranodon];
 
 describe('levels for players', () => {
   it.each([...levels, ...riverLevels])('$name shows no dino before its time', (level) => {

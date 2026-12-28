@@ -100,6 +100,29 @@ export const dig: Effect = {
   },
 };
 
+/** One beat of big wings, a small shriek, and feet that land. */
+export const drop: Effect = {
+  seconds: 0.75,
+  play: (rng) => {
+    const air = softNoise(rng);
+    const shriek = voiceOf(rng, {
+      pitch: '0:700 0.08:820 0.32:520',
+      loud: '0:0 0.02:0.9 0.2:0.7 0.36:0',
+      throat: '0:1500 0.32:1000',
+      mouth: '0:2900 0.32:2300',
+      rough: 0.4,
+      under: 0.1,
+      drive: 2.5,
+      breath: 0.6,
+    });
+    const LANDS = 0.45;
+    return (t) =>
+      0.9 * air(500 + 500 * Math.exp(-8 * t)) * rise(t, 0.05) * Math.exp(-9 * t) +
+      0.045 * shriek(t) +
+      0.14 * thud(t - LANDS);
+  },
+};
+
 /** The ground gives way with a dull thump, and earth and small stones run after it. */
 export const tunnelFalls: Effect = {
   seconds: 0.8,

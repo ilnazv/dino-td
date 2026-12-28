@@ -9,7 +9,8 @@ test('every model can be shown', async ({ page }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/playground.html');
+  // The beta shows those too that no released level brings.
+  await page.goto('/beta/playground.html');
 
   const names = [
     'Compy',
@@ -23,8 +24,10 @@ test('every model can be shown', async ({ page }) => {
     'Dilophosaurus',
     'Oryctodromeus',
     'Ankylosaurus',
+    'Pteranodon',
     'Brood Mother',
     'Old Sailjaw',
+    'Thunderfoot',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',
