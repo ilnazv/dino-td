@@ -1,4 +1,6 @@
-import { allOf, type Land } from '../jungle/land';
+import type { MapDef } from '../../../sim/types';
+import { ashLand } from '../ashlands/land';
+import { allOf, type Country, goingOver, type Land } from '../jungle/land';
 import { hollowSights } from './sights';
 
 /** Blue moss at the bottom of the crater, where the sun does not reach. The plants and the water give their own light. */
@@ -71,3 +73,5 @@ export const hollowLand: Land = {
 };
 
 export const theHollow = allOf(hollowLand);
+/** The way down into the crater: the ashes of its rim, and then the moss. */
+export const craterRim = (map: MapDef): Country => goingOver(ashLand, hollowLand, map);

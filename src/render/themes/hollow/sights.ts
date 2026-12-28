@@ -1,14 +1,21 @@
 import type { Triple } from '../../dinos/look';
 import { rand } from '../../noise';
-import { giantBones } from '../highlands/sights';
+import { type CliffLook, cliffsAround, giantBones } from '../highlands/sights';
 import { growthOf } from '../jungle/flora';
 import type { Plant } from '../jungle/jungleLayout';
 import type { Sight, Site } from '../jungle/sights';
 
 const { PI, cos, sin } = Math;
+/** The foot of the crater's wall, with moss on top. */
+const darkCliffs: CliffLook = {
+  layers: [0x3b3a5e, 0x4a4972, 0x33314f, 0x5a5884],
+  ledge: 0x66649a,
+  top: [0x3a7a94, 0x4a93a4],
+  plants: ['glowcap', 'littleCaps', 'glowFern', 'crystal', 'glowcap'],
+};
 const STONES = [0x3b3a56, 0x4a4968, 0x33314c] as const;
 
-/** Great crystals, and the bones of a giant. */
+/** Great crystals, the bones of a giant, and dark cliffs. */
 export function hollowSights(site: Site): void {
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   for (const [i, high] of [2.5, 1.9].entries())
@@ -17,6 +24,7 @@ export function hollowSights(site: Site): void {
       from: 0.1,
       near: true,
     });
+  cliffsAround(site, darkCliffs);
 }
 
 /** A crystal as high as a tree, in a ring of dark stones. */

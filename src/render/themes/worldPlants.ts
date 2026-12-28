@@ -1,3 +1,4 @@
+import { ashPlants } from './ashlands/plants';
 import { highlandPlants } from './highlands/plants';
 import { hollowPlants } from './hollow/plants';
 import type { Species } from './jungle/foliage';
@@ -13,10 +14,11 @@ export interface WorldPlant extends Species {
 }
 
 /** What the worlds after the river brought along, by its kind. Each has its table in a file of its own. */
-export const worldPlants = { ...highlandPlants, ...hollowPlants } as const satisfies Record<
-  string,
-  WorldPlant
->;
+export const worldPlants = {
+  ...highlandPlants,
+  ...ashPlants,
+  ...hollowPlants,
+} as const satisfies Record<string, WorldPlant>;
 
 export type WorldKind = keyof typeof worldPlants;
 

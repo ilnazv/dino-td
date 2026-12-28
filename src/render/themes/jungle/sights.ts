@@ -132,7 +132,8 @@ export function sightsAround(map: MapDef, { from, to, share }: Country): Sight[]
   const on = (land: Land, belongs: (x: number, z: number) => boolean) => {
     const site = new Site(map, belongs);
     land.sights?.(site);
-    return site.sights;
+    // Some are put there without looking for a spot, such as a stream of lava.
+    return site.sights.filter(({ x, z }) => belongs(x, z));
   };
   if (from === to) return on(to, () => true);
   return [...on(from, (x, z) => share(x, z) < 0.3), ...on(to, (x, z) => share(x, z) > 0.7)];

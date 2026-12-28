@@ -42,3 +42,26 @@ export const mossBedLevel: LevelDef = {
   map: mossBed,
   theme: 'hollow',
 };
+
+/** The same for the way down into the crater. */
+const craterRim: MapDef = {
+  id: 'crater-rim',
+  width: 16,
+  height: 10,
+  path: [
+    { x: 0, y: 7 },
+    { x: 4, y: 7 },
+    { x: 4, y: 2 },
+    { x: 9, y: 2 },
+    { x: 9, y: 6 },
+    { x: 15, y: 6 },
+  ],
+  obstacles: [at(boulder, 1, 3), at(skeleton, 6, 5), at(stones, 12, 2), at(boulder, 12, 8)],
+};
+export const craterRimLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'crater-rim',
+  name: 'Crater Rim',
+  map: craterRim,
+  theme: 'crater-rim',
+};

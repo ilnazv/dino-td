@@ -1,5 +1,6 @@
+import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
-import { mossBedLevel } from './data/hollow';
+import { craterRimLevel, mossBedLevel } from './data/hollow';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { greatRiver, riverLevels } from './data/river';
@@ -48,7 +49,9 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 /** A level of a later world that a developer wants to open right away. The built game leaves this out. */
 const asked = import.meta.env.DEV && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...riverLevels, redEarthLevel, mossBedLevel].find(({ id }) => id === asked)
+  ? [...riverLevels, redEarthLevel, cinderFieldLevel, mossBedLevel, craterRimLevel].find(
+      ({ id }) => id === asked,
+    )
   : undefined;
 const progress = new Progress(() => localStorage);
 /** In the order in which the road leads through them. */
