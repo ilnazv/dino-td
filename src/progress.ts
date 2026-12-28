@@ -6,11 +6,17 @@ import type { LevelDef, PlaceDef, PlaceState, RegionDef } from './sim/types';
  */
 export const GAME_VERSION = 1;
 
-const KEY = 'dino-td.finished-levels';
-const INTRO_KEY = 'dino-td.intro-played';
+const LEVELS_KEY = 'finished-levels';
+const INTRO_KEY = 'intro-played';
 /** Where it is stored that the intro of a world was played. The first world had one before there were others. */
 const introKey = ({ id }: RegionDef) => (id === 'jungle' ? INTRO_KEY : `${INTRO_KEY}.${id}`);
-const VERSION_KEY = 'dino-td.game-version';
+const VERSION_KEY = 'game-version';
+
+interface Options {
+  readonly version?: number;
+  /** In the beta every world and level is open to try, and what is won there does not count in the game. */
+  readonly isBeta?: boolean;
+}
 
 /** The part of the browser's storage that is used, so that tests need no browser. */
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -18,12 +24,16 @@ export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 /** Which levels the player has won, remembered between visits. */
 export class Progress {
   private readonly ids: Set<string>;
+  private readonly version: number;
+  private readonly isBeta: boolean;
 
   /** `openStore` may throw, as browsers can refuse to store anything. Then a visit is all that counts. */
   constructor(
     private readonly openStore: () => Store,
-    private readonly version = GAME_VERSION,
+    { version = GAME_VERSION, isBeta = false }: Options = {},
   ) {
+    this.version = version;
+    this.isBeta = isBeta;
     this.ids = new Set(this.load());
   }
 
@@ -34,7 +44,7 @@ export class Progress {
   finish(level: LevelDef): void {
     if (this.isFinished(level)) return;
     this.ids.add(level.id);
-    this.save(KEY, JSON.stringify([...this.ids]));
+    this.save(LEVELS_KEY, JSON.stringify([...this.ids]));
   }
 
   /**
@@ -56,7 +66,7 @@ export class Progress {
   /** Forgets every win. The intro is shown right away then, and not again on the next visit. */
   startOver(first: RegionDef): void {
     this.ids.clear();
-    this.save(KEY, '[]');
+    this.save(LEVELS_KEY, '[]');
     this.greeted(first);
     this.keep();
   }
@@ -68,7 +78,7 @@ export class Progress {
   shouldGreet(world: RegionDef): boolean {
     if (world.places.some(({ level }) => this.isFinished(level))) return false;
     try {
-      return this.openStore().getItem(introKey(world)) === null;
+      return this.read(introKey(world)) === null;
     } catch {
       return false;
     }
@@ -82,7 +92,7 @@ export class Progress {
   /** Whether the player may choose the level: the first always, the others once the one before is won. */
   isUnlocked(levels: readonly LevelDef[], level: LevelDef): boolean {
     const before = levels[levels.indexOf(level) - 1];
-    return !before || this.isFinished(before) || this.isFinished(level);
+    return this.isBeta || !before || this.isFinished(before) || this.isFinished(level);
   }
 
   /** The level to play next: the first one not won yet, or the first of all once every one is. */
@@ -103,7 +113,7 @@ export class Progress {
    */
   isOpen(worlds: readonly RegionDef[], world: RegionDef): boolean {
     const before = worlds[worlds.indexOf(world) - 1];
-    if (!before) return true;
+    if (!before || this.isBeta) return true;
     const won = ({ level }: PlaceDef) => this.isFinished(level);
     return before.places.every(won) || world.places.some(won);
   }
@@ -125,15 +135,24 @@ export class Progress {
   /** The version played last, or 0 if that was before versions were stored. */
   private playedVersion(): number {
     try {
-      return Number(this.openStore().getItem(VERSION_KEY)) || 0;
+      return Number(this.read(VERSION_KEY)) || 0;
     } catch {
       return 0;
     }
   }
 
+  /** The beta is at the same address as the game, so it shares the browser's storage. */
+  private keyFor(key: string): string {
+    return this.isBeta ? `dino-td.beta.${key}` : `dino-td.${key}`;
+  }
+
+  private read(key: string): string | null {
+    return this.openStore().getItem(this.keyFor(key));
+  }
+
   private save(key: string, value: string): void {
     try {
-      this.openStore().setItem(key, value);
+      this.openStore().setItem(this.keyFor(key), value);
     } catch {
       // Still remembered until the page closes.
     }
@@ -141,7 +160,7 @@ export class Progress {
 
   private load(): string[] {
     try {
-      const saved: unknown = JSON.parse(this.openStore().getItem(KEY) ?? '[]');
+      const saved: unknown = JSON.parse(this.read(LEVELS_KEY) ?? '[]');
       return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
     } catch {
       return [];

@@ -1,8 +1,8 @@
 import { BufferGeometry, Vector3 } from 'three';
 import type { Triple } from '../../dinos/look';
 import { mix, rand } from '../../noise';
+import type { TreeKind } from './flora';
 import { type Foliage, type Species, TO_FRONT, type Tones, tones } from './foliage';
-import type { TreeKind } from './jungleLayout';
 
 const { PI, cos, sin } = Math;
 

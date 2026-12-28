@@ -6,8 +6,8 @@ import { boulder, stump } from './obstacles';
 import { firstFordLevel } from './river';
 
 /**
- * Small levels to try new rules on. They are on no map of levels, and the built game leaves them out. Developers open
- * one with `/?level=tunnel-trial`.
+ * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
+ * `/beta/?level=ledge-trial`.
  */
 
 const tunnels: MapDef = {
