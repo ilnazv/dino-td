@@ -3,6 +3,7 @@ import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
   baryonyxCalls,
+  coelophysisCalls,
   compyCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
@@ -12,7 +13,7 @@ import {
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, honk, plate, spit } from './dinoMoves';
+import { charge, feed, honk, plate, spit } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -81,6 +82,7 @@ export const effects = {
   baryonyxDefeat: baryonyxCalls,
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
+  coelophysisDefeat: coelophysisCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   /** A boss comes onto the map. */
@@ -98,6 +100,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino eats bones. */
+  feed,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

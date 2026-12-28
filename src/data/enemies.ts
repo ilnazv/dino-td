@@ -111,6 +111,27 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
+/** Easy to hurt at first. Bones that lie on the road behind the others turn it into a problem. */
+export const coelophysis = {
+  id: 'coelophysis',
+  name: 'Coelophysis',
+  description: 'Eats the bones of dinos that fell, and gets bigger and tougher with every meal',
+  speed: 2.2,
+  health: 45,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  scavenges: {
+    reach: 0.4,
+    eatsSeconds: 0.8,
+    healthMore: 60,
+    biggerPercent: 15,
+    most: 4,
+    bareAfterSeconds: 1,
+    lastSeconds: 8,
+  },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -176,6 +197,7 @@ export const enemies: readonly EnemyDef[] = [
   baryonyx,
   halszkaraptor,
   dilophosaurus,
+  coelophysis,
   broodMother,
   oldSailjaw,
 ];

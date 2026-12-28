@@ -175,6 +175,38 @@ export const dilophosaurusCalls = [
   }),
 ];
 
+const croak = callOf({ volume: 0.23, width: 170, air: 5200, torn: 0.7, strain: 1.8 });
+/** Hoarse croaks and hisses, like those of vultures that fight over food. */
+export const coelophysisCalls = [
+  // A croak that runs out of air.
+  croak({
+    pitch: '0:240 0.06:300 0.2:210 0.46:130',
+    loud: '0:0 0.015:1 0.18:0.7 0.5:0',
+    throat: '0:820 0.07:1150 0.46:620',
+    mouth: '0:1900 0.2:2300 0.46:2700',
+    rough: 1,
+    breath: 1.2,
+  }),
+  // Three quick ones that sink.
+  croak({
+    pitch: '0:310 0.08:250 0.13:280 0.21:220 0.26:240 0.42:140',
+    loud: '0:0 0.01:1 0.07:0.7 0.1:0 0.13:0.9 0.2:0.6 0.23:0 0.26:0.8 0.45:0',
+    throat: '0:1050 0.42:650',
+    mouth: '0:2200 0.42:1700',
+    rough: 0.85,
+    breath: 0.8,
+  }),
+  // A hiss that breaks into a croak.
+  croak({
+    pitch: '0:150 0.16:180 0.2:330 0.42:170',
+    loud: '0:0 0.05:0.5 0.16:0.6 0.2:1 0.46:0',
+    throat: '0:600 0.2:1250 0.42:700',
+    mouth: '0:2900 0.2:2300 0.42:1800',
+    rough: 0.95,
+    breath: 1.6,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

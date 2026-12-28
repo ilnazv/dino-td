@@ -1,3 +1,4 @@
+import { leaveBones } from './bones';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, isFlooded } from './flood';
@@ -533,6 +534,7 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
   const { reward } = dinoStats(world, enemy);
   world.money += reward;
   events.push({ type: 'dinoDefeated', enemy: { id: enemy.id, def: enemy.def }, tower, reward });
+  leaveBones(world, enemy);
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
   const { x, y } = placeOf(world, enemy);

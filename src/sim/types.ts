@@ -83,6 +83,24 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Stops at the bones of dinos that fell and eats them, which makes it bigger and tougher. */
+export interface Scavenging {
+  /** Tiles to bones that it stops for. */
+  readonly reach: number;
+  /** How long it stands still for one meal. */
+  readonly eatsSeconds: number;
+  /** Health that a meal adds, also to what it can have at most. */
+  readonly healthMore: number;
+  /** How much a meal adds to its size, in percent of what it was at first. Only for show. */
+  readonly biggerPercent: number;
+  /** Meals until it is full. */
+  readonly most: number;
+  /** From when a dino falls until its bones can be eaten. */
+  readonly bareAfterSeconds: number;
+  /** From when a dino falls until bones that nobody eats are gone. */
+  readonly lastSeconds: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -149,6 +167,7 @@ export interface EnemyDef {
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  readonly scavenges?: Scavenging;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
