@@ -70,7 +70,7 @@ export function createTrail(region: RegionDef): Trail {
   if (ripples)
     model.add(
       ripples.model,
-      createRiverStones(AREA, bankOf({ river }), layout.road, layout.meadow),
+      createRiverStones(AREA, bankOf({ river }), layout.road, layout.country),
     );
 
   const marks = layout.clearings.map((clearing, i) => {
@@ -128,18 +128,19 @@ export function createTrail(region: RegionDef): Trail {
 }
 
 /** The grass, and the road on its own, so that parts of it can be left out. */
-function paint({ road, wildness, river, meadow }: TrailLayout) {
+function paint({ road, wildness, river, country }: TrailLayout) {
   const bank = bankOf({ river });
   const nowhere: DirtRoad = { middle: () => 9, edge: () => 9 };
   const grass = createPainting(AREA, PIXELS_PER_TILE);
   if (grass) {
     fill(grass, AREA, SPOTS_PER_TILE.grass, (x, y) =>
       waterColor(
-        groundColor(nowhere, x, y, wildness(x, y), meadow(x, y)),
+        groundColor(nowhere, x, y, wildness(x, y), country),
         bank(x, y),
         nowhere,
         x,
         y,
+        country,
       ),
     );
     const blades = {
@@ -147,7 +148,7 @@ function paint({ road, wildness, river, meadow }: TrailLayout) {
       width: 0.03,
       seed: 170,
       wildAt: (x: number, y: number) => (bank(x, y) < DRY ? null : wildness(x, y)),
-      meadow,
+      country,
     };
     addStrokes(grass, AREA, nowhere, blades);
   }
@@ -155,9 +156,9 @@ function paint({ road, wildness, river, meadow }: TrailLayout) {
   if (dirt) {
     fill(dirt, AREA, SPOTS_PER_TILE.road, (x, y) => {
       if (road.middle(x, y) > HALF_STRIP) return [0, 0, 0, 0];
-      const ground = groundColor(road, x, y, 0.6, meadow(x, y));
+      const ground = groundColor(road, x, y, 0.6, country);
       return [
-        ...waterColor(ground, bank(x, y), road, x, y),
+        ...waterColor(ground, bank(x, y), road, x, y, country),
         255 * smooth(0.12, 0, road.edge(x, y)),
       ];
     });
