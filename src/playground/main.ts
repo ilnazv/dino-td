@@ -14,7 +14,10 @@ import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
+import { createClubLoop } from './clubLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDigLoop } from './digLoop';
+import { createDropLoop } from './dropLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -22,6 +25,7 @@ import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
 
@@ -49,16 +53,32 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, lays, plates, dives, swims, floods } = def;
+  const {
+    charge,
+    honk,
+    spit,
+    club,
+    lays,
+    plates,
+    dives,
+    swims,
+    digs,
+    flies,
+    carries,
+    floods,
+    sheds,
+    stomps,
+  } = def;
   return {
     name,
     height: healthBar.above,
     actions: [
-      { name: 'Walk', create: () => createWalker(def, name) },
+      { name: flies ? 'Fly' : 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
+      ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [
@@ -71,8 +91,14 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
+      ...(stomps ? [{ name: 'Stomp', create: () => createStompLoop(def, name, stomps) }] : []),
+      ...(sheds
+        ? [{ name: 'Lose slabs', create: () => createPlateLoop(def, name, sheds.slabs) }]
+        : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
+      ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,

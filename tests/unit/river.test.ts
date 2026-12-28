@@ -263,6 +263,7 @@ describe('the levels of the Great River', () => {
     'sailjaws-deep': 2,
     'where-the-grass-dries': 1,
     'creek-bed': 1,
+    'red-steps': 0,
   };
 
   it.each(laterLevels)(
@@ -338,7 +339,7 @@ describe('a Halszkaraptor', () => {
   it.each(riverLevels.filter(({ map }) => map.river?.shortcut))(
     'swims past no spot for a tower too closely in $name, and mostly in the water',
     (level) => {
-      const { line, length } = shortcutOf(level.map) ?? { line: [], length: 0 };
+      const { line, length } = shortcutOf(level.map, { swims: true }) ?? { line: [], length: 0 };
       const world = createWorld(level, 1);
       let wet = 0;
       let all = 0;

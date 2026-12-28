@@ -54,12 +54,38 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
+`src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
+`/beta/?level=tunnel-trial`, and the game leaves them out.
+
+A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
+`src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which
+the dino stays above until the end of that stretch, which it keeps in `dugOut`. `src/render/softGround.ts` draws the ground on top of any theme's road, `Burrower`
+in `src/render/burrow.ts` lets a dino go in and come out, and `LooseEarth` in `src/render/looseEarth.ts` holds the clods of all ridges.
+
+A dino can be in the air. `isInAir` in `src/sim/air.ts` says so, for one that `flies` and for one that was dropped and still falls. It is one rule for all
+of them, bosses too:
+
+- Only a `direct` attack reaches it: spears, harpoons and frogs, also those that go on through a line of dinos. `isInReach` in `combat.ts` asks for that, so
+  stones, hornets, lava, tar, brew, stamps and poison that spreads leave it out. Poison from a frog works on in the air, also over water.
+- It takes the `flight` of the map, a line that starts and ends on the road. A map without one lets it follow the road. As for a swimmer, `distance` counts
+  tiles of the road, so ask `placeOf` where it is. `shortcutOf` has the line for either.
+- One that `carries` another dino drops it where the line ends (`dropLoads`), through `world.spawns`. `falling` counts the steps until that one lands.
+- Its look has `wings` and no `legs`, and its shapes are built high above y = 0. So the shadow, health bar and defeat need nothing special.
+  `Herd.positionOf` gives a `height` for it, which shots fly up to. The defeats `spinDown` and `nosedive` bring it to the ground.
+
+To add another one, such as a boss, give its definition `flies` and its look `wings`. A dino that is only sometimes in the air needs a state of its own that
+`isInAir` asks for, and its model raised in `Herd`.
 
 A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
 the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
 and rings of the range stay on the ground. `src/data/trials.ts` has small levels to try out such rules, which
 `/beta/?level=ledge-trial` opens.
+
+A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
+`world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
+dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
+`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -112,6 +138,12 @@ tower has one attack with its own numbers.
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
+  id of the tower as `clubbed`. `src/render/swing.ts` turns the dino so that its tail hits the tower, and `src/render/dazed.ts` draws the stars.
+- A dino can `stomp`. `src/sim/stomp.ts` lets it lift a foot, and calls `stopTower` for every tower near it once that lands.
+  `src/render/stomp.ts` draws the shadow, which is as large as the reach. It can also have slabs of cliff on its back, as `sheds`.
+  `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
+  other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -238,7 +270,7 @@ level has nothing there. `src/render/themes/worldMaps.ts` says for each world's 
 stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
 `src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with
-`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps` and the tests of maps in `trail.test.ts`. A world without a film
+`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps`, the gates and the tests of maps in `trail.test.ts`. A world without a film
 in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
@@ -310,7 +342,7 @@ all dinos share a few materials: clean, flashing, and one for each `Coat`, such 
 
 Detailed dinos are made of small facets. `src/render/dinos/sculpt.ts` has a `Sculpt`, which collects them, and
 a `Tube`, a round shape along a line that can be given stripes, spots and crests. `theropod.ts` builds a dino
-on two legs from its proportions and colours, and `horned.ts` one with horns and a frill. Each look then adds
+on two legs from its proportions and colours, `fourLegged.ts` one on four, and `horned.ts` one with horns and a frill. Each look then adds
 its own details.
 
 Detailed towers are made of the same facets, in the colours of the map's village and boulders. The `Kit` in
@@ -439,7 +471,7 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `src/render/wade.ts` lets dinos sink in and splash. One that `dives` or `swims` does so with the walk `swim` of its look, and
   `isDiving` in `combat.ts` keeps everything from reaching one that dives.
 - A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
-  `src/sim/shortcut.ts` where a dino is, never the path alone.
+  `src/sim/shortcut.ts` where a dino is, never the path alone. One that `flies` takes the `flight` of the map in the same way.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
   roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
@@ -517,10 +549,10 @@ game leaves it out. It takes only the interface from `src/render/`.
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so what
 looks right there looks right in the game. Its camera can circle the model or take the game's angle. The page's
 address holds the model, angle and zoom, so a link or a reload gives the same picture. Buttons make the model
-move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, and a spear
+move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, one with a club swings it at a tower, and a spear
 thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
-A raptor runs past the tar sprayer, in and out of its range.
+A dino that digs goes below ground and comes up, and the next time a stone brings it up halfway. One that carries another dino drops it. A raptor runs past the tar sprayer, in and out of its range.
 
 It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, and with every dino at `/beta/playground.html`, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.
@@ -555,8 +587,16 @@ They also have the villagers clear objects: the experienced player always, whate
 soonest, the casual player often and less carefully, and the beginner now and then, anything (`rankObjects` in
 `tiles.ts`). The building plans clear like the experienced player. A table shows how many objects each player clears on each level.
 
+A rock ledge costs more, so `rankTiles` lowers its score by how much more all the money for that tower is. The upgrades that
+will follow count too, as they cost the same everywhere: the plans know theirs, and the players reckon with one. They save for a
+ledge that is worth it. A plan with `offLedges` keeps
+off them, which shows what ledges are worth. On levels with ledges a table shows how many towers of each player stand on one.
+
 A table shows how often each player buys each upgrade. All of them spend money through `place` in `tiles.ts`, which
 builds on a free tile and upgrades the tower on a taken one.
+
+On soft ground a tile is worth less, by the share of the kinds of dinos that are below there (`tiles.ts`). The forecast leaves it out for those kinds.
+The line of dinos that fly counts only for towers that throw straight, in both.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
 
