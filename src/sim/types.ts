@@ -260,6 +260,8 @@ export interface EnemyDef {
   readonly spit?: Spit;
   readonly club?: Club;
   readonly steals?: Stealing;
+  /** Hard to see: no tower aims at it, unless something sticks to it. */
+  readonly hides?: true;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

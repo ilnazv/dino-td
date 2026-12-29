@@ -28,6 +28,7 @@ test('every model can be shown', async ({ page }) => {
     'Troodon',
     'Coelophysis',
     'Pachyrhinosaurus',
+    'Leaellynasaura',
     'Brood Mother',
     'Old Sailjaw',
     'Thunderfoot',

@@ -182,8 +182,8 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
-
       'coelophysis',
+      'leaellynasaura',
     ],
   },
   attack: {
@@ -310,6 +310,7 @@ const boilingLava = {
       'baryonyx',
       'halszkaraptor',
       'coelophysis',
+      'leaellynasaura',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },

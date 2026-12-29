@@ -53,6 +53,14 @@ const brewed = new MeshStandardMaterial({
   emissive: 0xa018c8,
   emissiveIntensity: 0.35,
 });
+/** One that is hard to see: a faint shimmer in the shape of a dino. */
+const faint = new MeshStandardMaterial({
+  ...paint,
+  emissive: 0x8fc8ff,
+  emissiveIntensity: 0.25,
+  transparent: true,
+  opacity: 0.3,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
@@ -123,6 +131,8 @@ export class DinoModel {
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
   private gait: Walk;
+  /** Whether it is hard to see. */
+  private hidden = false;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
   /** How far the foot is up that it is about to stamp, from 0 to 1. */
@@ -264,10 +274,18 @@ export class DinoModel {
     });
   }
 
+  /** Lets it shimmer without a shadow, or shows it clearly again. Shows the next time that it is painted. */
+  hide(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    for (const mesh of this.meshes) mesh.castShadow = !hidden;
+  }
+
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
+    const bare = this.hidden ? faint : clean;
     const material =
-      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : clean;
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : bare;
     for (const mesh of this.meshes) mesh.material = material;
   }
 

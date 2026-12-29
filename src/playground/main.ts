@@ -24,6 +24,7 @@ import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createGuardLoop } from './guardLoop';
+import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
@@ -64,6 +65,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     spit,
     steals,
     club,
+    hides,
     lays,
     plates,
     dives,
@@ -89,6 +91,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
+      ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

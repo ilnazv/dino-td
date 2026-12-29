@@ -241,6 +241,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
+- The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 
 ## Next: three new dinos
 

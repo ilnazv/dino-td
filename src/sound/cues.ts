@@ -18,6 +18,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   troodon: 'troodonDefeat',
   coelophysis: 'coelophysisDefeat',
   pachyrhinosaurus: 'pachyrhinosaurusDefeat',
+  leaellynasaura: 'leaellynasauraDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',

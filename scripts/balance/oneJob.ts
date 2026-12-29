@@ -6,6 +6,7 @@ import {
   compy,
   dilophosaurus,
   halszkaraptor,
+  leaellynasaura,
   oldSailjaw,
   oryctodromeus,
   pachycephalosaurus,
@@ -48,6 +49,7 @@ export const crowds = {
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
   pteranodon: [crowd(pteranodon, 60, 0.4)],
+  leaellynasaura: [crowd(leaellynasaura, 130, 0.25)],
   /** One of the last world, which has nothing to steal here once the money is spent. */
   troodon: [crowd(troodon, 80, 0.45)],
   /** With others among them, whose bones they eat. */

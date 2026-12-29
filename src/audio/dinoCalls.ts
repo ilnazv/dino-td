@@ -303,6 +303,38 @@ export const coelophysisCalls = [
   }),
 ];
 
+const whisper = callOf({ volume: 0.3, width: 240, air: 2600, strain: 1.3 });
+/** Hollow and mostly breath, like someone who blows over a bone: heard before it is seen. */
+export const leaellynasauraCalls = [
+  // Falls away slowly.
+  whisper({
+    pitch: '0:310 0.12:350 0.6:190',
+    loud: '0:0 0.08:0.9 0.3:0.8 0.64:0',
+    throat: '0:520 0.12:640 0.6:380',
+    mouth: '0:1350 0.6:900',
+    rough: 0.25,
+    breath: 1.3,
+  }),
+  // Two breaths, the second lower.
+  whisper({
+    pitch: '0:340 0.16:300 0.22:280 0.55:200',
+    loud: '0:0 0.05:1 0.15:0.5 0.2:0 0.28:0.9 0.58:0',
+    throat: '0:620 0.16:520 0.24:540 0.55:380',
+    mouth: '0:1500 0.55:950',
+    rough: 0.3,
+    breath: 1.5,
+  }),
+  // Trembles, and is gone.
+  whisper({
+    pitch: '0:260 0.1:330 0.18:270 0.26:320 0.34:250 0.42:290 0.6:180',
+    loud: '0:0 0.06:0.9 0.18:0.5 0.26:0.9 0.34:0.4 0.42:0.7 0.62:0',
+    throat: '0:480 0.26:620 0.6:360',
+    mouth: '0:1250 0.26:1450 0.6:900',
+    rough: 0.2,
+    breath: 1.4,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

@@ -195,6 +195,24 @@ export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
   };
 });
 
+/** Skips along as light as a feather, and lets its long tail float behind it in slow waves. */
+export const skip = twoLegs({ reach: 0.2, planted: 0.3, lift: 0.16, lands: [0, 0.32] }, (m) => {
+  const air = 0.5 - 0.5 * wave(m - 0.16);
+  return {
+    y: 0.2 * air - 0.05,
+    pitch: 0.06 + 0.07 * late(m - 0.16),
+    roll: 0.1 * wave(m / 2),
+    yaw: 0.14 * late(m / 2),
+    neck: -0.1 * wave(m - 0.2),
+    head: 0.04,
+    headYaw: 0.35 * glance(m / 6),
+    headRoll: 0.18 * wave(m / 2),
+    jaw: 0.3 * burst(m / 4, 8),
+    arms: [-0.5 - 0.7 * air, -0.5 - 0.7 * air],
+    tail: (i) => [0.3 * late(m / 2 - i * 0.16), -0.04 + 0.16 * wave(m - 0.3 - i * 0.17)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,
