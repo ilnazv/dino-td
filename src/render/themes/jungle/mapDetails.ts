@@ -97,6 +97,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'avalanche-gap': { tuft: 1.2, pebble: 2.8, twig: 0.3, bone: 0.05 },
   'blue-cave': { tuft: 0.5, pebble: 2.4, twig: 0.1, bone: 0.05 },
   'grey-snow': { tuft: 1.4, pebble: 2.8, twig: 0.3, bone: 0.1 },
+  'winterclaws-peak': { tuft: 0.8, pebble: 3, twig: 0.1, bone: 0.2 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 

@@ -1,5 +1,5 @@
 import { type CliffLook, cliffsAround, hotSpring } from '../highlands/sights';
-import type { Site } from '../jungle/sights';
+import type { Sight, Site } from '../jungle/sights';
 
 /** The rock of the highlands, cold and grey, with snow on top. */
 export const coldCliffs: CliffLook = {
@@ -16,6 +16,56 @@ const blueCliffs: CliffLook = {
   top: [0xe6f0f9, 0xffffff],
   plants: ['iceSpikes', 'iceSpikes', 'snowdrift', 'snowyConifer'],
 };
+
+/** A mountain of the same rock, with snow from halfway up and ice on its ridges. */
+function mountain(x: number, z: number, radius: number, high: number): Sight {
+  const outline = [
+    [1, 0],
+    [0.82, 0.18],
+    [0.62, 0.4],
+    [0.44, 0.62],
+    [0.22, 0.86],
+    [0, 1],
+  ] as const;
+  const [snow, shaded] = [0xffffff, 0xdcebf8];
+  return {
+    x,
+    z,
+    radius: radius * 1.1,
+    height: high,
+    build: ({ solid }) => {
+      solid.lathe(
+        outline.map(([out, up]) => [out * radius, up * high] as const),
+        // The edge of the snow is ragged.
+        (ring, side) =>
+          ring + ((side * 7) % 3) > 2
+            ? side % 2
+              ? snow
+              : shaded
+            : (coldCliffs.layers[(ring * 2 + side) % 5] ?? shaded),
+        11,
+      );
+      for (let i = 0; i < 7; i++) {
+        const turn = i * 0.9;
+        const out = radius * (0.95 - 0.1 * (i % 3));
+        solid.rock(
+          [Math.cos(turn) * out, 0.1, Math.sin(turn) * out],
+          0.3 + 0.08 * (i % 3),
+          0x957c88,
+          {
+            seed: i,
+          },
+        );
+      }
+    },
+  };
+}
+/** The mountain first, as it needs the most room, and cliffs around it. */
+export function peakSights(site: Site): void {
+  site.add((x, z) => mountain(x, z, 3, 5.2), { seed: 9, near: true });
+  site.add((x, z) => mountain(x, z, 2, 3.4), { seed: 11, near: true });
+  cliffsAround(site, coldCliffs);
+}
 
 /** Hot springs near the map. */
 export function springsAround(site: Site): void {

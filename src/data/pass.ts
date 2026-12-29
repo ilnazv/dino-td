@@ -6,6 +6,7 @@ import {
   pachyrhinosaurus,
   pteranodon,
   sinosauropteryx,
+  winterclaw,
 } from './enemies';
 import { ice } from './ice';
 import {
@@ -602,6 +603,65 @@ const greySnowLevel: LevelDef = {
   ],
 };
 
+/** Winds up around the peak. The tiles in its middle see the most of the road, but only its two ends are warm. */
+const peak: MapDef = {
+  id: 'winterclaws-peak',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 9 },
+    { x: 4, y: 9 },
+    { x: 4, y: 1 },
+    { x: 14, y: 1 },
+    { x: 14, y: 5 },
+    { x: 8, y: 5 },
+    { x: 8, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  cold: coldWith(fireAt(2, 7), springAt(13, 7)),
+  // Over the middle, from one side of the road to the other.
+  flight: [
+    { x: 4, y: 5 },
+    { x: 14, y: 3 },
+  ],
+  obstacles: [
+    heapAt(9, 3),
+    heapAt(11, 3),
+    { def: boulder, tile: { x: 6, y: 6 } },
+    { def: skeleton, tile: { x: 1, y: 3 } },
+    { def: stones, tile: { x: 16, y: 3 } },
+    { def: boulder, tile: { x: 10, y: 10 } },
+  ],
+};
+/** Where the boss of the pass lives. In its blizzards the towers in the middle hardly reach the road, but those at the ends do. */
+const peakLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'winterclaws-peak',
+  name: "Winterclaw's Peak",
+  theme: 'pass',
+  map: peak,
+  startingMoney: 320,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [breathers(1)],
+    [shields(2, 0, 4)],
+    [...guarded(2, 8), ...crowds(1, 5, 6)],
+    [...guarded(4, 7.5), ...flocks(1, 8), breathers(2, 6, 9)],
+    [...guarded(5, 7), ...crowds(3, 5, 4, 10), clubs(1, 12)],
+    [...guarded(6, 6.6), ...flocks(3, 5, 10), breathers(5, 3, 7)],
+    [...guarded(8, 6), ...crowds(4, 6, 5, 11), clubs(2, 8, 35), breathers(5, 3, 7)],
+    [
+      { enemy: winterclaw, count: 1, start: 0, interval: 1 },
+      ...guarded(8, 6.6),
+      ...flocks(3, 6, 12),
+      ...crowds(3, 6, 10, 13),
+      clubs(2, 14, 35),
+      breathers(4, 5, 9),
+    ],
+  ],
+};
+
 export const passLevels: readonly LevelDef[] = [
   snowLineLevel,
   whiteCreekLevel,
@@ -612,6 +672,7 @@ export const passLevels: readonly LevelDef[] = [
   avalancheGapLevel,
   blueCaveLevel,
   greySnowLevel,
+  peakLevel,
 ];
 
 export const passSpots: readonly Spot[] = [
