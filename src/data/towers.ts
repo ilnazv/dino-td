@@ -18,11 +18,15 @@ const boneBallista = {
 
 const harpooner = {
   id: 'harpooner',
+  byHand: true,
   name: 'Harpooner',
   description: 'Throws one heavy harpoon at a time, straight through armor.',
   cost: 80,
   range: 3,
-  branch: { name: 'Harpoons', goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: 'Harpoons',
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'winterclaw'],
+  },
   attack: {
     kind: 'direct',
     damage: 80,
@@ -35,6 +39,7 @@ const harpooner = {
 
 const huntingParty = {
   id: 'huntingParty',
+  byHand: true,
   name: 'Hunting party',
   description: 'The leader climbs into a basket on top, and all three throw harder and faster.',
   cost: 35,
@@ -44,6 +49,7 @@ const huntingParty = {
 
 const huntingPair = {
   id: 'huntingPair',
+  byHand: true,
   name: 'Hunting pair',
   description:
     'Two hunters throw many light spears. That soon breaks plates, but armor stops them.',
@@ -51,7 +57,20 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'pteranodon', 'oldSailjaw'],
+    goodAgainst: [
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'pteranodon',
+      'troodon',
+      'oldSailjaw',
+      'coelophysis',
+      'tyrantKing',
+      'dimetrodon',
+      'kentrosaurus',
+      'cryolophosaurus',
+      'winterclaw',
+    ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -59,6 +78,7 @@ const huntingPair = {
 
 const frogRider = {
   id: 'frogRider',
+  byHand: true,
   name: 'Frog rider',
   description: 'Rides a giant frog. A dino that dies poisoned bursts and poisons those next to it.',
   cost: 70,
@@ -74,11 +94,15 @@ const frogRider = {
 
 const poisonSpears = {
   id: 'poisonSpears',
+  byHand: true,
   name: 'Poison spears',
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'dilophosaurus'] },
+  branch: {
+    name: 'Poison frogs',
+    goodAgainst: ['pachycephalosaurus', 'dilophosaurus', 'kentrosaurus'],
+  },
   attack: {
     kind: 'direct',
     damage: 3,
@@ -91,6 +115,7 @@ const poisonSpears = {
 
 export const spearThrower = {
   id: 'spear',
+  byHand: true,
   name: 'Spear thrower',
   description: 'Throws fast and never misses. Good against raptors, weak against armor.',
   cost: 25,
@@ -124,7 +149,16 @@ const bigBoulder = {
   range: 3.5,
   branch: {
     name: 'Giant boulders',
-    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'thunderfoot'],
+    goodAgainst: [
+      'triceratops',
+      'baryonyx',
+      'ankylosaurus',
+      'oldSailjaw',
+      'thunderfoot',
+      'tyrantKing',
+      'sinosauropteryx',
+      'winterclaw',
+    ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
@@ -163,6 +197,10 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
+      'coelophysis',
+      'leaellynasaura',
+      'dimetrodon',
+      'sinosauropteryx',
     ],
   },
   attack: {
@@ -209,6 +247,13 @@ const hornetNest = {
       'baryonyx',
       'halszkaraptor',
       'dilophosaurus',
+      'troodon',
+      'coelophysis',
+      'pachyrhinosaurus',
+      'dimetrodon',
+      'kentrosaurus',
+      'cryolophosaurus',
+      'sinosauropteryx',
     ],
   },
   attack: {
@@ -285,6 +330,8 @@ const boilingLava = {
       'stegosaurus',
       'baryonyx',
       'halszkaraptor',
+      'coelophysis',
+      'leaellynasaura',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
@@ -306,7 +353,17 @@ const bitterBrew = {
   description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
   cost: 50,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: "Witch's brew",
+    goodAgainst: [
+      'triceratops',
+      'broodMother',
+      'oldSailjaw',
+      'tyrantKing',
+      'pachyrhinosaurus',
+      'winterclaw',
+    ],
+  },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

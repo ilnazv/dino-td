@@ -1,5 +1,6 @@
 import { isOnMap, isStung } from './combat';
 import type { GameEvent } from './events';
+import { iceUnder } from './ice';
 import { lengthOf } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
@@ -13,20 +14,20 @@ export function honkEnemies(world: World, events: GameEvent[]): void {
     const { honk } = dinoStats(world, enemy);
     if (!honk || enemy.held > 0 || !isOnMap(enemy) || isStung(world, enemy)) continue;
     enemy.honkIn--;
-    if (enemy.honkIn > 0) continue;
+    if (enemy.honkIn > 0 || iceUnder(world, enemy)) continue;
     enemy.honkIn = toSteps(honk.everySeconds);
     call(world, enemy, honk);
     events.push({ type: 'dinoHonked', enemy: { id: enemy.id, def: enemy.def } });
   }
 }
 
-/** Makes a dino stand still to call, and all others near it hurry. */
+/** Makes a dino stand still to call, unless it slides on ice, and all others near it hurry. */
 export function call(
   world: World,
   enemy: Enemy,
   { standsSeconds, radius, fasterPercent, seconds }: Call,
 ): void {
-  enemy.honking = toSteps(standsSeconds);
+  if (!iceUnder(world, enemy)) enemy.honking = toSteps(standsSeconds);
   const from = placeOf(world, enemy);
   for (const other of world.enemies) {
     if (other === enemy || !isOnMap(other)) continue;

@@ -23,6 +23,9 @@ const FLINCH_SECONDS = 0.25;
 const PUSH_OFF = 0.55;
 const TOES_DOWN = 0.9;
 
+/** How big an empty bag is, compared with a full one. */
+const EMPTY_BAG = 0.5;
+
 /** Shared by all dinos, whose shapes have the colours. */
 const paint = { vertexColors: true, flatShading: true } as const;
 const clean = new MeshStandardMaterial(paint);
@@ -50,12 +53,30 @@ const brewed = new MeshStandardMaterial({
   emissive: 0xa018c8,
   emissiveIntensity: 0.35,
 });
+/** One that is hard to see: a faint shimmer in the shape of a dino. */
+const faint = new MeshStandardMaterial({
+  ...paint,
+  emissive: 0x8fc8ff,
+  emissiveIntensity: 0.25,
+  transparent: true,
+  opacity: 0.3,
+});
+/** One in the dark, at which no tower can aim. Pale, as in the light of the moon, it still stands out from dark ground, also on a bad screen. */
+const dim = new MeshStandardMaterial({
+  ...paint,
+  color: 0x9fb4e0,
+  emissive: 0x5fa0e8,
+  emissiveIntensity: 0.4,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
   emissive: 0xffffff,
   emissiveIntensity: 0.18,
 });
+
+/** A dino that has lost its crust shines by itself, even when nothing covers it. */
+const glowing = new MeshStandardMaterial({ ...paint, emissive: 0xff4a10, emissiveIntensity: 0.2 });
 
 /** What a dino can be covered with. */
 export type Coat = 'tar' | 'poison' | 'hot' | 'brewed';
@@ -75,7 +96,20 @@ interface LegModel {
 }
 
 /** Made once for each look, and shared by all its dinos. */
-const builds = new Map<DinoLook, Build>();
+const builds = new Map<object, Build>();
+
+function buildOf(key: object, { build }: Pick<DinoLook, 'build'>): Build {
+  const known = builds.get(key) ?? build();
+  builds.set(key, known);
+  return known;
+}
+
+/** Every shape of a dino, in the order in which `DinoModel` makes its parts. */
+const shapesOf = ({ body, neck, head, jaw, tail, arms = [], plates = [], legs }: Build) => [
+  body,
+  ...[neck, head, jaw, ...tail, ...arms, ...plates].map(({ shape }) => shape),
+  ...legs.flatMap(({ shapes }) => [shapes.thigh, shapes.shin, shapes.foot]),
+];
 
 /** A dino with bending legs, neck, jaw, arms and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
@@ -94,11 +128,23 @@ export class DinoModel {
   /** Each with its arm and its hand. */
   private readonly wings: readonly (readonly [Group, Group])[];
   private readonly grip = new Group();
+  private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
+  /** Whether it has lost its crust. */
+  isBare = false;
+  /** How big it is now, compared with how it was shaped. */
+  scale: number;
+  /** The same for its head, compared with the rest of it. */
+  readonly headScale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
   private gait: Walk;
+  /** Whether it is hard to see. */
+  private hidden = false;
+  private dimmed = false;
+  /** How many steps each leg had taken when that was last asked. */
+  private steps: readonly number[] = [];
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
   /** How far the foot is up that it is about to stamp, from 0 to 1. */
@@ -108,8 +154,8 @@ export class DinoModel {
   constructor(id: string, look?: string) {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
-    const build = builds.get(this.look) ?? this.look.build();
-    builds.set(this.look, build);
+    this.scale = this.look.scale;
+    const build = buildOf(this.look, this.look);
     this.size = {
       halfWidth: this.look.halfWidth,
       middle: build.middle,
@@ -119,7 +165,8 @@ export class DinoModel {
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
     this.head = this.createJoint(this.neck, build.head, build.neck);
-    this.head.scale.setScalar(build.headScale ?? 1);
+    this.headScale = build.headScale ?? 1;
+    this.head.scale.setScalar(this.headScale);
     this.jaw = this.createJoint(this.head, build.jaw, build.head);
     let parent = this.body;
     this.tail = build.tail.map((part, i) => {
@@ -134,10 +181,12 @@ export class DinoModel {
     });
     this.grip.position.set(...(build.grip ?? [0, 0, 0]));
     this.body.add(this.grip);
+    this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
+    this.fillBag(0);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
-    this.model.scale.setScalar(this.look.scale);
+    this.model.scale.setScalar(this.scale);
     this.walk(0);
   }
 
@@ -154,6 +203,20 @@ export class DinoModel {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
     this.liftFoot();
+  }
+
+  /** Where its feet have come down since the last call, seen from what the dino's model is in. None the first time. */
+  landed(): Vector3[] {
+    const cycles = this.cyclesAt(this.distance);
+    const steps = this.legs.map((_, i) => Math.floor(cycles - (this.gait.lands[i] ?? 0)));
+    const before = this.steps;
+    this.steps = steps;
+    this.model.updateMatrix();
+    return this.legs.flatMap(({ foot }, i) =>
+      (steps[i] ?? 0) > (before[i] ?? Number.POSITIVE_INFINITY)
+        ? [foot.position.clone().setY(0).applyMatrix4(this.model.matrix)]
+        : [],
+    );
   }
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
@@ -187,10 +250,41 @@ export class DinoModel {
     this.changeGait(this.look.lay, share);
   }
 
-  private changeGait(to: Walk | undefined, share: number): void {
-    if (!to) return;
+  /** How far its head is down at its food from now on, in the same way. */
+  eat(share: number): void {
+    this.changeGait(this.look.eat, share);
+  }
+
+  /** Makes it bigger than its look says, where 1 is the same. */
+  grow(times: number): void {
     const cycles = this.cyclesAt(this.distance);
-    this.gait = between(this.look.walk, to, share);
+    this.scale = this.look.scale * times;
+    this.model.scale.setScalar(this.scale);
+    // Its legs go on from where they are.
+    this.ahead += cycles - this.cyclesAt(this.distance);
+  }
+
+  /** How deep a breath it takes and how wide it roars from now on, in the same way. */
+  roar(breath: number, roar: number): void {
+    const { look } = this;
+    if (look.breath && look.roar)
+      this.setGait(between(between(look.walk, look.breath, breath), look.roar, roar));
+  }
+
+  /** How far its head is down to snap at a dino, and up to swallow it, from now on, in the same way. */
+  devour(lunge: number, gulp: number): void {
+    const { look } = this;
+    if (look.lunge && look.gulp)
+      this.setGait(between(between(look.walk, look.lunge, lunge), look.gulp, gulp));
+  }
+
+  private changeGait(to: Walk | undefined, share: number): void {
+    if (to) this.setGait(between(this.look.walk, to, share));
+  }
+
+  private setGait(gait: Walk): void {
+    const cycles = this.cyclesAt(this.distance);
+    this.gait = gait;
     // Its legs go on from where they are.
     this.ahead += cycles - this.cyclesAt(this.distance);
   }
@@ -198,7 +292,7 @@ export class DinoModel {
   /** How many times its legs have gone round after this distance. */
   private cyclesAt(distance: number): number {
     const { planted, reach } = this.gait;
-    return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
+    return this.ahead + (distance * planted) / (2 * reach * this.scale);
   }
 
   /**
@@ -224,10 +318,36 @@ export class DinoModel {
     });
   }
 
+  /** Lets it shimmer without a shadow, or shows it clearly again. Shows the next time that it is painted. */
+  hide(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    for (const mesh of this.meshes) mesh.castShadow = !hidden;
+  }
+
+  /** Lets it look pale and blue, as one that stands in no light. Shows the next time that it is painted. */
+  dim(dimmed: boolean): void {
+    this.dimmed = dimmed;
+  }
+
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
-    const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : clean;
+    const bare = this.hidden ? faint : this.dimmed ? dim : clean;
+    const material =
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : bare;
     for (const mesh of this.meshes) mesh.material = material;
+  }
+
+  /** Shows what is under its crust from now on, if its look has something there. */
+  shed(): void {
+    const { under } = this.look;
+    if (!under || this.isBare) return;
+    this.isBare = true;
+    const shapes = shapesOf(buildOf(under, under));
+    this.meshes.forEach((mesh, i) => {
+      mesh.geometry = shapes[i] ?? mesh.geometry;
+    });
+    this.paint(null);
   }
 
   /** Puts something in its mouth. */
@@ -245,6 +365,21 @@ export class DinoModel {
     load.model.scale.setScalar(scale / this.look.scale);
     load.model.position.set(-0.02, (-0.82 * healthBar.above) / this.look.scale, 0);
     this.grip.add(load.model);
+  }
+
+  /** How full its bag is, from 0 to 1, if it has one. */
+  fillBag(share: number): void {
+    this.bag?.scale.setScalar(EMPTY_BAG + (1 - EMPTY_BAG) * share);
+  }
+
+  /** Where its bag is, seen from what the dino's model is in. */
+  bagAt(): Vector3 {
+    this.model.updateMatrix();
+    this.body.updateMatrix();
+    return (this.bag?.position ?? this.middle)
+      .clone()
+      .applyMatrix4(this.body.matrix)
+      .applyMatrix4(this.model.matrix);
   }
 
   /** Jerks the body back just after a hit. The feet keep walking. */

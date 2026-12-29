@@ -41,12 +41,13 @@ export function geyserState(world: WorldView, geyser: GeyserDef): GeyserState {
 
 /**
  * Lets every geyser blow when it is time, which throws back the dinos on it, but never a boss, one in its tunnel or one in
- * the air. One that a geyser or a quake has just thrown back stands firm for a while, so that no herd is held forever.
+ * the air or one
+ * in the air. One that a geyser or a quake has just thrown back stands firm for a while, so that no herd is held forever.
  */
 export function blowGeysers(world: World, events: GameEvent[]): void {
   const { geysers } = world.level.map;
-  if (!geysers) return;
   for (const enemy of world.enemies) if (enemy.firm > 0) enemy.firm--;
+  if (!geysers) return;
   for (const geyser of geysers.places) {
     if (stepsLeft(world, geyser) > 0) continue;
     const { tile } = geyser;

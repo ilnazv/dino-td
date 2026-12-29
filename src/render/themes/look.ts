@@ -9,6 +9,8 @@ export interface Ground {
   readonly model: Object3D;
   /** Clears small things off these tiles, where towers stand, and puts back all others. */
   cover(tiles: readonly Vec2[]): void;
+  /** Melts the snow around these tiles and puts it back everywhere else, on a map that is cold. */
+  warm(places: readonly Vec2[]): void;
   /** Lets its water flow, if it has any. `flood` is how many tiles it covers beyond its banks. */
   update(seconds: number, flood: number): void;
 }
@@ -51,10 +53,20 @@ export interface ClearingCrew {
 /** The name of the look that each kind of dino has, by the dino's id. */
 export type DinoChoice = Readonly<Record<string, string>>;
 
+/** Hills in the haze behind a land. `top` is how wide they are up there, for each tile at their foot. */
+export interface Hills {
+  readonly colors: readonly number[];
+  readonly top: number;
+}
+
 /** How a world around a map looks. It is only for show: the rules know nothing about it. */
+export type LedgeTops = readonly [rim: number, middle: number];
+
 export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
+  /** What only the camera of a film sees, which is near the ground: far hills, and the colours of the grass next to the road. */
+  readonly nearGround?: { readonly hills: Hills; readonly tufts: readonly number[] };
   readonly createGround: (map: MapDef) => Ground;
   /**
    * An object that blocks building, around the middle of its tiles. `left` is the share of it that is not
@@ -63,6 +75,8 @@ export interface Theme {
   readonly createObstacle: (obstacle: ObstacleDef, left: number) => Object3D;
   /** What stands around the map. If it is `whole`, it can be looked at from all sides, and not only by the game's camera. */
   readonly createScenery: (map: MapDef, whole?: boolean) => Object3D;
+  /** What lies on top of rock ledges, at the rim and in the middle, if it is not dry grass. */
+  readonly ledgeTops?: LedgeTops;
   /** All dinos of a kind on a map look the same. One that is not named here gets its first look. */
   readonly dinos: DinoChoice;
   readonly createRoadEnd: (map: MapDef, effects: Effects) => RoadEnd;
