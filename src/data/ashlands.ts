@@ -492,12 +492,13 @@ const emberNight: MapDef = {
   ],
 };
 /**
- * Dimetrodon among Pachyrhinosaurus, whose shields catch the spears for them, while they heal the shields. Two shields walk
- * ahead, as Dimetrodon are a little faster.
+ * One Pachyrhinosaurus far ahead, as Dimetrodon are a little faster, and then a group in which shields catch the spears for the
+ * Dimetrodon, while those heal the shields.
  */
 const escort = (healers: number, start = 0): WaveDef => [
-  guards(healers + 2, start, 1.5),
-  fans(healers, start + 3.5, 1.5),
+  guards(1, start),
+  guards(healers + 2, start + 4, 1.5),
+  fans(healers, start + 8.5, 1.5),
 ];
 export const emberNightLevel: LevelDef = {
   ...reedBankLevel,
@@ -511,7 +512,7 @@ export const emberNightLevel: LevelDef = {
   waves: [
     [horns(1)],
     [guards(1), pack(5, 5)],
-    [guards(2, 0, 1.5), fans(1, 2.6)],
+    [guards(2, 0, 1.5), fans(1, 5)],
     [horns(2, 0, 6), pack(8, 8)],
     [escort(1), lonely(1, 14), pack(6, 16)].flat(),
     [escort(3), pack(12, 12)].flat(),
