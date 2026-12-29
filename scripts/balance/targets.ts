@@ -46,19 +46,20 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
     casual: [28, 50],
     experienced: [95, 100],
   },
-  'first-frost': { beginner: [0, 15], casual: [18, 38], experienced: [95, 100] },
-  'thunder-mesa': { beginner: [0, 15], casual: [15, 35], experienced: [95, 100] },
-  'red-steps': {
-    beginner: [0, 20],
-    casual: [25, 45],
-    experienced: [95, 100],
-  },
+  'creek-bed': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
+  'red-steps': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'the-long-ledge': {
     beginner: [0, 20],
     casual: [20, 40],
     experienced: [95, 100],
   },
   'bone-valley': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
+  'thunder-mesa': {
+    beginner: [0, 15],
+    casual: [15, 35],
+    experienced: [95, 100],
+  },
+  'first-frost': { beginner: [0, 15], casual: [18, 38], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -81,11 +82,12 @@ export const isForSkilled = (level: string): boolean => skilledLevels.includes(l
  */
 export const notBalancedYet: readonly string[] = [
   'where-the-grass-dries',
+  'creek-bed',
   'red-steps',
   'the-long-ledge',
   'bone-valley',
-  'first-frost',
   'thunder-mesa',
+  'first-frost',
 ];
 
 /**
@@ -122,9 +124,10 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'the-rapids': 0.45,
   'sailjaws-deep': 0.45,
   'where-the-grass-dries': 0.4,
+  'creek-bed': 0.4,
   'red-steps': 0.4,
   'the-long-ledge': 0.45,
   'bone-valley': 0.45,
-  'first-frost': 0.45,
   'thunder-mesa': 0.45,
+  'first-frost': 0.45,
 };

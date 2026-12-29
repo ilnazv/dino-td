@@ -1,5 +1,6 @@
 import { ashlandsTheme } from './ashlands/theme';
 import { frostTheme, goldenEdgeTheme, highlandsTheme, snowEdgeTheme } from './highlands/theme';
+import { craterRimTheme, hollowTheme } from './hollow/theme';
 import { forestEdgeTheme, jungleTheme, riverTheme } from './jungle/theme';
 import type { Theme } from './look';
 import { passTheme } from './pass/theme';
@@ -17,6 +18,8 @@ const themes: ReadonlyMap<string, Theme> = new Map([
   ['frost', frostTheme],
   ['pass', passTheme],
   ['ashlands', ashlandsTheme],
+  ['hollow', hollowTheme],
+  ['crater-rim', craterRimTheme],
 ]);
 
 export function themeLook(id: string): Theme {

@@ -1,6 +1,7 @@
 import type { MapDef } from '../../../sim/types';
 import { noise, patches, smooth } from '../../noise';
 import { onScreen } from '../../screen';
+import type { Hills } from '../look';
 import { type Flora, jungleFlora, meadowFlora } from './flora';
 import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
@@ -61,6 +62,8 @@ export interface Land {
   /** How much brighter it is than under the trees of the jungle, from 0 to 1. */
   readonly sun: number;
   readonly tufts: readonly number[];
+  /** What films show in the haze. Green hills, if there are none. */
+  readonly hills?: Hills;
   readonly pebbles: readonly number[];
   /** The share of the ferns and fallen leaves of the jungle that lie around the map. */
   readonly litter: { readonly fern: number; readonly leaf: number };

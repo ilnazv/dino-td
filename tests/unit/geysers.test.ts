@@ -148,6 +148,14 @@ describe('a geyser', () => {
     expect(world.enemies[0]?.thrownBack).toBe(0);
   });
 
+  it('does not reach a dino that flies over it', () => {
+    const world = start(still(pteranodon));
+    run(world, 1);
+    place(world, [5]);
+    untilItBlows(world);
+    expect(world.enemies[0]?.thrownBack).toBe(0);
+  });
+
   it('leaves alone what it has just thrown back, but only for a while', () => {
     const world = start(still(triceratops));
     run(world, 1);

@@ -84,8 +84,24 @@ and rings of the range stay on the ground. `src/data/trials.ts` has small levels
 
 A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
-dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
+dino that a geyser or a quake has thrown back. Quake trebuchets ask for it only on a map with ice, as anything else would change the levels there are. When one blows, there is a
 `geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
+A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
+erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
+when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
+`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/beta/?level=eruption-trial` shows
+them. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
+dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` shows where one leads while
+a player points at its bed.
+
+A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
+a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
+`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/beta/?level=cold-trial` shows it.
+
+A river with `ice` is frozen, with the numbers in `src/data/ice.ts`. Then `inWater` is false everywhere, and `iceUnder` in `src/sim/ice.ts` says
+whether a dino slides. Every skill for which a dino stands still asks for it before it starts, so a new one must too. `enemy.firm` keeps those thrown
+back from being thrown again, as with geysers. `Herd` lets the feet of a sliding dino step less. `/beta/?level=ice-trial` shows it.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -136,6 +152,9 @@ tower has one attack with its own numbers.
   `moveEnemies` makes it faster meanwhile and lets nothing slow it. The renderer blends its walk into the `charge` of its `DinoLook`.
 - A dino can have a `honk`. `src/sim/honk.ts` counts down to it, unless the dino is held or stung, and gives `hurry` to those near it, and `moveEnemies`
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
+- A dino can have `scavenges`. `src/sim/bones.ts` leaves `world.bones` where others fall, but only on levels with such a dino, and lets it eat them.
+  `dinoStats` adds what its `meals` give to its health, so pass it the dino and not only its definition. `src/render/bones.ts` draws the bones, and
+  `DinoModel.grow` makes the dino bigger. It eats in the pose `eat` of its `DinoLook`.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
 - A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
@@ -144,11 +163,32 @@ tower has one attack with its own numbers.
   `src/render/stomp.ts` draws the shadow, which is as large as the reach. It can also have slabs of cliff on its back, as `sheds`.
   `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
   other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
+- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires and crystals in `dark.lights`, the lamp of every tower, and lava, and `isSeen` in
+  `src/sim/sight.ts` asks it, so all aiming follows. Nothing about light is stored in the world. `src/render/darkness.ts` paints the dark over the ground and
+  only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
+- A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
+  back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- A dino can have `freezes`. `src/sim/freeze.ts` stops the nearest tower with `stopTower(tower, 'ice', seconds)`, and `src/render/ice.ts` draws the breath
+  and the ice. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
+- A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and
+  `scatter` keeps one that a stone has hit alone for a while. `Pressing` in `src/render/pressing.ts` draws them closer together than the rules have them.
+- A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower
+  with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
+  splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
+- Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
+  `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
+- A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
 - A dino can be a `boss`. Then `moveEnemies` slows it less, `hold` and `hit` do not hold it or throw it back, and
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
+- A `DinoLook` can have something `under` its crust: a second `Build` with the same joints. Once the dino has less than a share of its health,
+  `Herd` calls `breakCrust`, and `DinoModel.shed` puts the other shapes on the same joints. The rules know nothing of it.
+- A dino that `warms` heals others: `sim/warmth.ts` runs once a step, before the honks. `Enemy.warmed` is what a dino got in this step, so that several sources never add up:
+  every source calls `heal`, also the lava. `Herd` draws a `WarmGround` under those that warm, and `Fumes` lets crosses rise from those it heals.
+- A dino that `bursts` does so in `sim/burst.ts`, which goes through the `dinoDefeated` events of the step before the defeated leave the world. The event `dinoBurst` tells
+  `GameView` where to draw the `Blast`.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
   with the distance where they come `from`, and their mother makes a `call`, like a honk, which gives `hurry` to those near her. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every
@@ -270,7 +310,7 @@ level has nothing there. `src/render/themes/worldMaps.ts` says for each world's 
 stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
 `src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with
-`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps`, the gates and the tests of maps in `trail.test.ts`. A world without a film
+`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps` and the tests of maps in `trail.test.ts`. A world without a film
 in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
@@ -430,11 +470,13 @@ To add the theme of a world:
 
 1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
-   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them. One that glows has a `glow`, how much of its colour shows
+   without any light, and a `light`, the colour that falls on the ground around it. `hollow/plants.ts` has examples.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
    `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
    Water that is `frozen` stands still. That is only for looks: the rules know no ice.
+   `src/data/hollow.ts` has two, `/beta/?level=moss-bed` and `/beta/?level=crater-rim`.
 
 To add any other theme:
 
@@ -531,20 +573,22 @@ game leaves it out. It takes only the interface from `src/render/`.
 - `films.ts` lists the film of each world that has one. It plays on the world's first level.
 - `FilmSet` is a level's land with a sky, haze and hills. The game leaves out the sides of the village and of plants that its camera
   never sees, so the set asks for `whole` ones. The set also adds what only
-  shows near the ground: grass next to the road, stalks under the flowers, which seem to float without them, and dust. Its sun is
+  shows near the ground: grass next to the road, in the colours of the theme's `nearGround`, which also has the far hills, stalks under the flowers, which seem to float without them, and dust. Its sun is
   lower than the game's, but the light worked into the scenery stays the same.
 - A shot, such as `Ride`, and `Dust` pose everything for a given second, so the film can start anywhere. A shot works with `RoadPoint`s, which count from
-  the end of the path in the direction of the road.
+  the end of the path in the direction of the road. `onPath` gives such a place on the road of the level.
 - `Film` plays shots one after the other. They share one cast, which leaves the road at the start of each picture, so a shot places everybody
-  it needs. The jungle has `Ride`, `Thrown`, `Run`, `Stand` and `Rise`, and the river, in `river/`, has `Glide`, `Drink` and `Arrive`.
+  it needs. The jungle has `Ride`, `Thrown`, `Run`, `Stand` and `Rise`, the river, in `river/`, has `Glide`, `Drink` and `Arrive`,
+  and the highlands, in `highlands/`, have `Flock`, `FarRock` and `Settle`.
 - `FilmSet.fly` goes from a camera near the ground to what the game shows. The camera backs off while it sees less and less, until
   nothing looks smaller further back, and the morning turns into the game's light. Its last picture is the one with which the
   level starts, so the game's height of the view, `viewHeight`, is shared.
-- The lines of the jungle are in `lines.ts` and those of the river in `riverFilm.ts`, and `src/ui/caption.ts` shows them as text on the page.
+- The lines of the jungle are in `lines.ts` and those of the others with their film, such as in `riverFilm.ts`, and `src/ui/caption.ts` shows them as text on the page.
 - `VioletEyes` finds the eyes of a dino by the colour of its pupils, as a dino's head is a single shape.
 - `main.ts` offers the jungle's before the map on a first visit, and plays that of another world when its first level is started for the first time.
   `Progress.shouldGreet` decides both, and `src/ui/introScreen.ts` holds the buttons.
   `Pace` ends it on a computer that is too slow. At the end, the last picture stays on top until the level behind it is drawn.
+- An intro without sounds in `src/audio/intros.ts` plays silently.
 - `FilmView` holds the canvas and the time. Only the water and the villagers who live in the village move by themselves, and in a `still` shot they
   stop too.
 
@@ -627,7 +671,7 @@ balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it 
 
 `scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
 which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
-`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+One of the `tests/unit/oneJob*.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
@@ -640,12 +684,19 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
-dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
-checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
-for a level, or longer with `minutes=5`.
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far:
+the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
+apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
+dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
+building plans as in `balance.test.ts`, and by how small the changes are.
+
+It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
+better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
+ever tougher dinos an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops
+changes that make no clear difference, and checks the result in many games that it was not chosen by. If something is off target there,
+it goes on from that result while there is time. It never suggests numbers that bring too many dinos at once or let one kind of tower win
+alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
+takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
