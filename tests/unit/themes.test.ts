@@ -9,6 +9,7 @@ import { Effects } from '../../src/render/effects';
 import { Herd } from '../../src/render/herd';
 import { plainTheme, themeLook } from '../../src/render/themes';
 import type { DinoChoice } from '../../src/render/themes/look';
+import { WARM_GROUND } from '../../src/render/warmth';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const FRAME = 1 / 60;
@@ -39,10 +40,11 @@ describe('the looks of the dinos', () => {
       stepWorld(world);
       herd.update(world, 1, FRAME);
     }
-    // Each dino is a model and a health bar, in the order in which they came in.
+    // Each dino is a model and a health bar, in the order in which they came in. Some also warm the ground.
+    const drawn = herd.model.children.filter(({ name }) => name !== WARM_GROUND);
     world.enemies.forEach(({ def }, i) => {
       const seen = shapes.get(def.id) ?? new Set();
-      shapes.set(def.id, seen.add(bodyOf(herd.model.children[2 * i])));
+      shapes.set(def.id, seen.add(bodyOf(drawn[2 * i])));
     });
     return shapes;
   }
@@ -73,8 +75,16 @@ describe('the looks of the dinos', () => {
     expect(themeLook('forest-edge').dinos).toEqual(river);
   });
 
+  it('are new in the highlands for the four that came from the river, and only for them', () => {
+    const [river, highlands] = [themeLook('river').dinos, themeLook('highlands').dinos];
+    const changed = Object.keys(river).filter((id) => highlands[id] !== river[id]);
+    const travellers = ['triceratops', 'stegosaurus', 'baryonyx', 'dilophosaurus'];
+    expect(changed.toSorted()).toEqual(travellers.toSorted());
+    expect(themeLook('golden-edge').dinos).toEqual(highlands);
+  });
+
   it('exist, with a different name for each', () => {
-    for (const theme of ['jungle', 'river']) {
+    for (const theme of ['jungle', 'river', 'highlands']) {
       for (const [id, look] of Object.entries(themeLook(theme).dinos)) {
         expect(dinoLook(id, look).name).toBe(look);
       }

@@ -15,10 +15,10 @@ These can be seen in the Playground. No theme uses them yet.
 | ------------------ | ------------------------------------ |
 | Compy              | Jungle chick, Gecko, Bandit          |
 | Raptor             | Plumed hunter, Night streak, Frilled |
-| Triceratops        | Sunset, Bone tank                    |
+| Triceratops        | Bone tank                            |
 | Pachycephalosaurus | Ivory                                |
 | Parasaurolophus    | Herald                               |
-| Stegosaurus        | Shieldbearer, Crystal                |
+| Stegosaurus        | Crystal                              |
 
 ## On prototype branches
 

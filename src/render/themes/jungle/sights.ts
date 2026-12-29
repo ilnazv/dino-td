@@ -1,8 +1,9 @@
 import { tilesFromRiver } from '../../../sim/river';
 import type { MapDef } from '../../../sim/types';
+import type { Facets } from '../../bake';
 import { mix, rand } from '../../noise';
 import { onScreen } from '../../screen';
-import type { Foliage } from './foliage';
+import { Foliage } from './foliage';
 import {
   type Area,
   crowds,
@@ -40,6 +41,16 @@ export interface Sight {
   readonly shown?: boolean;
   /** What grows on top of it. */
   readonly plants?: readonly Plant[];
+}
+
+/** How much light is left at the foot of a sight. */
+const FOOT = 0.8;
+
+/** Its shape with the light in its colours. Only `whole` ones can be seen from behind. */
+export function sightShape(build: Sight['build'], whole = false): Facets {
+  const shape = new Foliage();
+  build(shape);
+  return shape.bake(FOOT, whole, false);
 }
 
 /** Where a sight may stand. */
@@ -132,7 +143,8 @@ export function sightsAround(map: MapDef, { from, to, share }: Country): Sight[]
   const on = (land: Land, belongs: (x: number, z: number) => boolean) => {
     const site = new Site(map, belongs);
     land.sights?.(site);
-    return site.sights;
+    // Some are put there without looking for a spot, such as a stream of lava.
+    return site.sights.filter(({ x, z }) => belongs(x, z));
   };
   if (from === to) return on(to, () => true);
   return [...on(from, (x, z) => share(x, z) < 0.3), ...on(to, (x, z) => share(x, z) > 0.7)];
