@@ -91,6 +91,8 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  /** Each with its arm and its hand. */
+  private readonly wings: readonly (readonly [Group, Group])[];
   private readonly meshes: Mesh[] = [];
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
@@ -105,7 +107,11 @@ export class DinoModel {
     this.gait = this.look.walk;
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
-    this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
+    this.size = {
+      halfWidth: this.look.halfWidth,
+      middle: build.middle,
+      flies: build.wings !== undefined,
+    };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
@@ -119,6 +125,10 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.wings = (build.wings ?? []).map(({ arm, hand }) => {
+      const upper = this.createJoint(this.body, arm);
+      return [upper, this.createJoint(upper, hand, arm)] as const;
+    });
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -243,6 +253,12 @@ export class DinoModel {
     });
     this.arms.forEach((arm, i) => {
       arm.rotation.z = pose.arms?.[i] ?? 0;
+    });
+    const [raised, bent] = pose.wings ?? [0, 0];
+    this.wings.forEach(([arm, hand], i) => {
+      const side = i === 0 ? -1 : 1;
+      arm.rotation.x = side * raised;
+      hand.rotation.x = side * bent;
     });
   }
 

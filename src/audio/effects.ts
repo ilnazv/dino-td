@@ -10,6 +10,7 @@ import {
   oryctodromeusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
+  pteranodonCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
@@ -97,6 +98,7 @@ export const effects = {
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
+  pteranodonDefeat: pteranodonCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   /** A boss comes onto the map. */

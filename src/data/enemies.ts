@@ -144,6 +144,19 @@ export const ankylosaurus = {
   },
 } satisfies EnemyDef;
 
+/** Flies over tar and lava. */
+export const pteranodon = {
+  id: 'pteranodon',
+  name: 'Pteranodon',
+  description: 'Flies, so only spears, harpoons and frogs hit it',
+  speed: 1.7,
+  health: 130,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  flies: true,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -211,6 +224,7 @@ export const enemies: readonly EnemyDef[] = [
   dilophosaurus,
   oryctodromeus,
   ankylosaurus,
+  pteranodon,
   broodMother,
   oldSailjaw,
 ];

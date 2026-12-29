@@ -24,6 +24,7 @@ test('every model can be shown', async ({ page }) => {
     'Dilophosaurus',
     'Oryctodromeus',
     'Ankylosaurus',
+    'Pteranodon',
     'Brood Mother',
     'Old Sailjaw',
     'Spear thrower',

@@ -1,3 +1,4 @@
+import { isInAir } from './air';
 import { swingClubs } from './club';
 import {
   ageShots,
@@ -737,6 +738,7 @@ function strongestSlow(
   speed: number,
   slowing: readonly Slowing[],
 ): number {
+  if (isInAir(world, enemy)) return 0;
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
   if (isBelow(world, enemy) || inWater(world, { x, y })) {

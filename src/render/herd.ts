@@ -1,4 +1,5 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
+import { isInAir } from '../sim/air';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
@@ -22,6 +23,7 @@ import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
+import type { Aim } from './towers/look';
 import { type FromWater, Wader, type Wading } from './wade';
 
 /** Sums of small numbers are not exact. */
@@ -100,6 +102,11 @@ function coatOf({ poison, burning, brew, slowPercent }: EnemyView): Coat | null 
   return slowPercent > 0 ? 'tar' : null;
 }
 
+/** How high its middle is while it is in the air, in tiles, or else 0. */
+function heightOf({ look, size }: DinoModel): number {
+  return size.flies ? size.middle * look.scale : 0;
+}
+
 /**
  * Draws the dinos. When one loses health, it flinches and its health bar drops. One that leaves the
  * world goes down, if it was defeated, or else goes on into what stands at the end of the road.
@@ -149,7 +156,7 @@ export class Herd {
       this.honk(world, dino, seconds);
       this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
-      this.place(dino);
+      this.place(world, dino);
       this.swing(world, dino, blend);
       this.dig(world, dino, seconds);
     }
@@ -171,7 +178,7 @@ export class Herd {
       // Nothing harms it there, and the bar would float on the water or the ground.
       if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
         bar.model.visible = false;
-      const at = body.model.position;
+      const at = new Vector3(x, heightOf(body) * 0.75, z);
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
       if (enemy.brew) dino.magic = this.fumes.rise('magic', at, dino.magic, seconds);
@@ -183,7 +190,7 @@ export class Herd {
       this.model.remove(body.model, bar.model);
       if (defeated) {
         const spreads = enemy.poison?.poison.spreads;
-        if (spreads) this.fumes.burst(body.model.position, spreads);
+        if (spreads) this.fumes.burst(at, spreads);
         const { defeats } = body.look;
         const defeat = defeats[id % defeats.length] ?? defeats[0];
         this.effects.add(new DefeatShow(body, defeat, id % 2 === 0 ? 1 : -1));
@@ -197,10 +204,13 @@ export class Herd {
     this.earth.update(seconds);
   }
 
-  /** Where a dino is, or null once it is gone. */
-  positionOf(id: number): Vec2 | null {
-    const at = this.dinos.get(id)?.body.model.position;
-    return at ? { x: at.x, y: at.z } : null;
+  /** Where a dino is, and how high its middle is if it is in the air, or null once it is gone. */
+  positionOf(id: number): Aim | null {
+    const body = this.dinos.get(id)?.body;
+    if (!body) return null;
+    const { x, z } = body.model.position;
+    const height = heightOf(body);
+    return height > 0 ? { x, y: z, height } : { x, y: z };
   }
 
   /** Where the mouth of a dino is as it is drawn now, or null once it is gone. */
@@ -370,7 +380,7 @@ export class Herd {
     this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
   }
 
-  private place(dino: Dino): void {
+  private place(world: WorldView, dino: Dino): void {
     const { enemy, body, dripper, wader, wading, aside, distance } = dino;
     const { path, land } = this;
     const point =
@@ -381,6 +391,7 @@ export class Herd {
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading, 0);
     body.walk(distance);
+    if (isInAir(world, enemy)) return;
     dripper.update(body.model, distance, drips, this.effects);
     const { halfWidth, scale } = body.look;
     const wet = wader.update(body.model, this.fromWater, distance, halfWidth * scale, this.effects);

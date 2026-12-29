@@ -211,6 +211,8 @@ export interface EnemyDef {
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
   readonly digs?: Digging;
+  /** Is always in the air, where only what is thrown straight hits it. */
+  readonly flies?: boolean;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
