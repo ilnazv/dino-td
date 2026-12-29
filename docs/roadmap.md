@@ -232,6 +232,7 @@ and other numbers are in [game-design.md](game-design.md).
   in the dark. Not balanced yet
 - Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave. Not balanced yet
 - Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other. Not balanced yet
+- Crystal Steps, the sixth level of the Hollow, with many tight bends and the first Troodons. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -252,7 +253,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Ten levels of the jungle and the river balanced again, so that on every released level each player wins as often as planned
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   It can be seen with `/beta/?level=first-snow`
-- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. Crystal Steps brings it
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. Burnt Pines brings it
 - The Pachyrhinosaurus, whose shield takes the spears meant for others. The Ashlands bring it, and no level of the Frozen Pass yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
@@ -574,10 +575,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D11. Crystal Steps
-
-- [ ] Troodons come. A player who lets them through feels it in the money, and can still win.
 
 ### D12. The Quiet Road
 

@@ -9,7 +9,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { ankylosaurus, dimetrodon, kentrosaurus, pachyrhinosaurus } from './enemies';
+import { ankylosaurus, dimetrodon, kentrosaurus, pachyrhinosaurus, troodon } from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel } from './river';
@@ -26,6 +26,7 @@ const spores = group(kentrosaurus);
 const fans = group(dimetrodon);
 const guards = group(pachyrhinosaurus);
 const clubs = group(ankylosaurus);
+const thieves = group(troodon);
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
@@ -422,12 +423,72 @@ const fireflyBridgeLevel: LevelDef = {
   ],
 };
 
+/** Steps down through tight bends, four of them with a crystal. Thieves run past all the towers that stand there. */
+const crystalSteps: MapDef = {
+  id: 'crystal-steps',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 3, y: 1 },
+    { x: 3, y: 4 },
+    { x: 6, y: 4 },
+    { x: 6, y: 1 },
+    { x: 9, y: 1 },
+    { x: 9, y: 6 },
+    { x: 5, y: 6 },
+    { x: 5, y: 9 },
+    { x: 12, y: 9 },
+    { x: 12, y: 5 },
+    { x: 15, y: 5 },
+    { x: 15, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [
+      light('crystal', 5, 3),
+      light('crystal', 8, 5),
+      light('crystal', 6, 8),
+      light('crystal', 13, 6),
+    ],
+  },
+  obstacles: [
+    at(boulder, 1, 7),
+    at(log, 12, 2),
+    at(stones, 2, 9),
+    at(boulder, 10, 7),
+    at(skeleton, 15, 2),
+  ],
+};
+const crystalStepsLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'crystal-steps',
+  name: 'Crystal Steps',
+  map: crystalSteps,
+  // Seventeen thieves in all, so that a player who lets every one of them through can still win.
+  waves: [
+    [spores(3, 0, 3)],
+    [thieves(1), spores(2, 3, 4)],
+    [fans(2, 0, 5), thieves(1, 6)],
+    [guards(2, 0, 5), clubs(1, 4), spores(2, 6, 4)],
+    [...travellers(3, 8), thieves(2, 6, 3)],
+    travellers(5, 7.2),
+    [...travellers(6, 6.6), thieves(3, 8, 3)],
+    travellers(8, 6),
+    [...travellers(9, 5.5), thieves(4, 10, 3)],
+    [...travellers(11, 5), thieves(6, 12, 3)],
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
   glowMossLevel,
   mushroomHallLevel,
   fireflyBridgeLevel,
+  crystalStepsLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [
