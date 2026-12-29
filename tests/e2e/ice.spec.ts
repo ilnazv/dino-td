@@ -34,9 +34,11 @@ test('three clicks break the ice around a tower, and the next one selects it', a
     expect(await cracks(page)).toBe(1);
   }).toPass({ intervals: [100], timeout: 20_000 });
   await expect(panel).toBeHidden();
-  await page.mouse.click(x, y);
-  await page.mouse.click(x, y);
-  await expect.poll(() => cracks(page)).toBe(3);
+  // Two clicks at the same moment would make only one sound.
+  for (const count of [2, 3]) {
+    await page.mouse.click(x, y);
+    await expect.poll(() => cracks(page)).toBe(count);
+  }
   await page.mouse.click(x, y);
   await expect(panel).toBeVisible();
   expect(await cracks(page)).toBe(3);
