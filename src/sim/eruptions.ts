@@ -35,10 +35,21 @@ export function sideTracksOf(map: MapDef): readonly Shortcut[] {
   return (map.lavaBeds ?? []).flatMap((_, sideTrack) => shortcutOf(map, { sideTrack }) ?? []);
 }
 
+/** The number of the bed that a tile lies in if it has not cooled yet, or null. */
+export function openBedAt({ level, wave }: WorldView, tile: Vec2 | null): number | null {
+  const bed = tile && bedAt(level.map, tile);
+  return bed === null || bedInWave(level, bed, wave) === 'rock' ? null : bed;
+}
+
 /** Whether no tower can stand here because it is a lava bed that has not cooled yet. */
-export function isOnOpenBed({ level, wave }: WorldView, tile: Vec2): boolean {
-  const bed = bedAt(level.map, tile);
-  return bed !== null && bedInWave(level, bed, wave) !== 'rock';
+export function isOnOpenBed(world: WorldView, tile: Vec2): boolean {
+  return openBedAt(world, tile) !== null;
+}
+
+/** The wave in which a bed erupts, and the one in which dinos cross it again. */
+export function lavaWaves({ eruptions }: LevelDef, bed: number): { from: number; until: number } {
+  const from = eruptions?.[bed] ?? Number.POSITIVE_INFINITY;
+  return { from, until: from + LAVA_WAVES };
 }
 
 /** Keys of every tile that dinos may walk on: the road and its side tracks. */

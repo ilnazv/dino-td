@@ -113,6 +113,10 @@
   color: #7fd6e2;
 }
 
+#tip-ground.lava {
+  color: #ffa35c;
+}
+
 #tip-dinos {
   margin: 0;
   padding: 0;

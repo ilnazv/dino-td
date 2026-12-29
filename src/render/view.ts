@@ -17,7 +17,7 @@ import {
 } from 'three';
 import { coldAt, warmPlaces } from '../sim/cold';
 import { findTarget } from '../sim/combat';
-import { isOnOpenBed } from '../sim/eruptions';
+import { isOnOpenBed, openBedAt } from '../sim/eruptions';
 import type { GameEvent } from '../sim/events';
 import { isFlooded } from '../sim/flood';
 import type { Planned } from '../sim/light';
@@ -51,6 +51,7 @@ import { themeLook } from './themes';
 import type { ClearingCrew, DrawnObstacle, Ground, RoadEnd, Theme } from './themes/look';
 import { createTower, Shots, type TowerModel } from './tower';
 import { headingTo } from './towers/look';
+import { TrackArrows } from './trackArrows';
 
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 3;
@@ -117,6 +118,7 @@ export class GameView implements Renderer {
   /** The latest wave when it was made, which decides on which lava beds a tower can stand. */
   private gridWave = 0;
   private readonly lavaBeds: LavaBeds;
+  private readonly trackArrows: TrackArrows;
   /** Seconds since the last rings around a tower in the water. */
   private sinceRings = 0;
   private readonly shots = new Shots();
@@ -157,7 +159,8 @@ export class GameView implements Renderer {
       this.usualMarker,
     );
     this.lavaBeds = new LavaBeds(map);
-    this.scene.add(this.lavaBeds.model);
+    this.trackArrows = new TrackArrows(map);
+    this.scene.add(this.lavaBeds.model, this.trackArrows.model);
     this.ledges = createLedges(map);
     for (const ledge of this.ledges) this.scene.add(ledge);
     this.geysers = new Geysers(map, this.effects);
@@ -282,6 +285,8 @@ export class GameView implements Renderer {
     this.landSlabs(seconds);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
+    // They move while the game is paused too, as they only explain.
+    this.trackArrows.update(openBedAt(world, pointing.hovered), elapsed);
     this.updateTowers(world, seconds);
     this.lightUp(world, seconds, pointing);
     this.herd.update(world, blend, seconds);
