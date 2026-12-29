@@ -134,6 +134,8 @@ export class DinoModel {
   isBare = false;
   /** How big it is now, compared with how it was shaped. */
   scale: number;
+  /** The same for its head, compared with the rest of it. */
+  readonly headScale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
@@ -141,6 +143,8 @@ export class DinoModel {
   /** Whether it is hard to see. */
   private hidden = false;
   private dimmed = false;
+  /** How many steps each leg had taken when that was last asked. */
+  private steps: readonly number[] = [];
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
   /** How far the foot is up that it is about to stamp, from 0 to 1. */
@@ -161,7 +165,8 @@ export class DinoModel {
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
     this.head = this.createJoint(this.neck, build.head, build.neck);
-    this.head.scale.setScalar(build.headScale ?? 1);
+    this.headScale = build.headScale ?? 1;
+    this.head.scale.setScalar(this.headScale);
     this.jaw = this.createJoint(this.head, build.jaw, build.head);
     let parent = this.body;
     this.tail = build.tail.map((part, i) => {
@@ -198,6 +203,20 @@ export class DinoModel {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
     this.liftFoot();
+  }
+
+  /** Where its feet have come down since the last call, seen from what the dino's model is in. None the first time. */
+  landed(): Vector3[] {
+    const cycles = this.cyclesAt(this.distance);
+    const steps = this.legs.map((_, i) => Math.floor(cycles - (this.gait.lands[i] ?? 0)));
+    const before = this.steps;
+    this.steps = steps;
+    this.model.updateMatrix();
+    return this.legs.flatMap(({ foot }, i) =>
+      (steps[i] ?? 0) > (before[i] ?? Number.POSITIVE_INFINITY)
+        ? [foot.position.clone().setY(0).applyMatrix4(this.model.matrix)]
+        : [],
+    );
   }
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
@@ -250,6 +269,13 @@ export class DinoModel {
     const { look } = this;
     if (look.breath && look.roar)
       this.setGait(between(between(look.walk, look.breath, breath), look.roar, roar));
+  }
+
+  /** How far its head is down to snap at a dino, and up to swallow it, from now on, in the same way. */
+  devour(lunge: number, gulp: number): void {
+    const { look } = this;
+    if (look.lunge && look.gulp)
+      this.setGait(between(between(look.walk, look.lunge, lunge), look.gulp, gulp));
   }
 
   private changeGait(to: Walk | undefined, share: number): void {

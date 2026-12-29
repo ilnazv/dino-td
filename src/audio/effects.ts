@@ -141,6 +141,8 @@ export const effects = {
   /** He draws breath, and then his roar stops the people on towers. */
   tyrantBreath: tyrant.breath,
   tyrantRoars: tyrant.roars,
+  /** He swallows a dino. */
+  tyrantEats: tyrant.eats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,

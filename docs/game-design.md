@@ -83,7 +83,12 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   more people who throw, and draws breath for 1.5 seconds. Glowing ground shows how far the roar will reach: 3.4 tiles, in half a circle to that
   side. Then all towers there with people on them do nothing for 5 seconds. Catapults, pots and the Bone ballista have no people who throw, and
   go on. With nobody in reach he walks on and roars later. So a mix of towers helps, and throwers on both sides of the road. Below half his health the
-  crust of cooled lava falls off him, and he glows, which is only for show. No level has him yet, and his numbers are not balanced yet.
+  crust of cooled lava falls off him, he glows, and each step leaves a small fire, which is only for show. No level has him yet, and his numbers
+  are not balanced yet.
+- From 12 seconds after he came, and then every 14 seconds, the Tyrant King snaps up the nearest dino within 2 tiles, but no boss and none that is
+  below, under water or in the village. Both stand still until he bites after 0.6 seconds, and he stands for 2 seconds in all. He gets back twice the
+  health that his prey had left, but never more than he came with. The prey pays nothing, leaves nothing and costs no life. If the towers bring it
+  down before he bites, he gets nothing. With nobody near he goes hungry until the next time. So bring down the dinos around him first.
 - A Cryolophosaurus stops every 7 seconds to breathe in for 1.2 seconds, and then covers the nearest tower within 2.6 tiles in ice. That tower does
   nothing for 5 seconds. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
   not start. A cheap tower by the road is a bait. No level has it yet: it is for the Frozen Pass.
@@ -285,7 +290,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Brood Mother       | Boss, slow and hard to bring down        | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives         | 6000   | 0.55            | 5     | 0      | 10         |
 | Thunderfoot        | Boss, stops towers, blocks tiles         | 8000   | 0.4             | 6     | 0      | 10         |
-| Tyrant King        | Boss, stops people with his roar         | 7000   | 0.55            | 6     | 0      | 10         |
+| Tyrant King        | Boss, stops people, eats dinos           | 7000   | 0.55            | 6     | 0      | 10         |
 | Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
 | Winterclaw         | Boss with claws of ice, no skills yet    | 7000   | 0.5             | 6     | 0      | 10         |
 

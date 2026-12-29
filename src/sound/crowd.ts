@@ -42,6 +42,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   winterclawArrives: { gap: 0.5, most: 1 },
   tyrantBreath: { gap: 0.5, most: 1 },
   tyrantRoars: { gap: 0.5, most: 1 },
+  tyrantEats: { gap: 0.5, most: 1 },
   sailjawArrives: { gap: 0.5, most: 1 },
   thunderfootDefeat: { gap: 0.5, most: 1 },
   stomp: { gap: 0.5, most: 1 },

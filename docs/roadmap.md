@@ -209,7 +209,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
-- The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches. He eats nobody yet
+- The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
+  and his meals: he snaps up a smaller dino near him and gets health back
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide

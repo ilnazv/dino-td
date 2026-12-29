@@ -292,6 +292,19 @@ export interface Terror {
   readonly stopsSeconds: number;
 }
 
+/** Snaps up a smaller dino near it now and then, and gets health back from that. It goes hungry if none is near. */
+export interface Devouring {
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** Tiles to the furthest dino that it snaps at. */
+  readonly reach: number;
+  /** How long it stands still for one, and when it bites. */
+  readonly standsSeconds: number;
+  readonly bitesAfterSeconds: number;
+  /** How many times the health that its prey had left it gets back, up to all it had at first. */
+  readonly healsTimes: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -394,6 +407,7 @@ export interface EnemyDef {
   readonly sheds?: Shedding;
   readonly stomps?: Stomp;
   readonly terrifies?: Terror;
+  readonly devours?: Devouring;
 }
 
 /** What towers that shoot have in common. */

@@ -36,7 +36,7 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
 }
 
 /** Whether towers can harm an enemy. In the air only what is thrown `straight` can. */
-function isInReach(world: WorldView, enemy: EnemyView, straight = false): boolean {
+export function isInReach(world: WorldView, enemy: EnemyView, straight = false): boolean {
   if (enemy.health <= 0 || !isOnMap(enemy) || isDiving(world, enemy)) return false;
   return isInAir(world, enemy) ? straight : !isBelow(world, enemy);
 }

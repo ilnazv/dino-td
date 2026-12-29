@@ -52,7 +52,8 @@ export function roarAtTowers(world: World, events: GameEvent[]): void {
       events.push({ type: 'terrorRoared', enemy: source });
       continue;
     }
-    if (enemy.roarIn > 0) continue;
+    // One thing after the other.
+    if (enemy.roarIn > 0 || enemy.devouring > 0) continue;
     const heading = worstSide(world, enemy, terrifies);
     if (heading === null) continue;
     enemy.roarIn = toSteps(terrifies.everySeconds);

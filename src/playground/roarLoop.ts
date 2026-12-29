@@ -3,7 +3,7 @@ import { catapult, spearThrower } from '../data/towers';
 import { DinoModel } from '../render/dino';
 import { Effects } from '../render/effects';
 import { Frightened } from '../render/fright';
-import { RoarShadow, RoarWaves, roarAt, turnToRoar } from '../render/roar';
+import { RoarShadow, RoarWaves, roarAt, turnTowards } from '../render/roar';
 import { createTower } from '../render/tower';
 import type { EnemyDef, Terror } from '../sim/types';
 import type { Figure } from './modelView';
@@ -45,7 +45,7 @@ export function createRoarLoop(def: EnemyDef, look: string, terror: Terror): Fig
       model.add(frightened.model);
     }
     const { turned, breath, roar } = roarAt(since, terror);
-    const turn = turnToRoar(0, TO, turned);
+    const turn = turnTowards(0, TO, turned);
     dino.model.rotation.y = -turn;
     dino.roar(breath, roar);
     dino.walk(walked + 0.25 * turn);
