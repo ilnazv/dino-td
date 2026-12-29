@@ -6,6 +6,10 @@ import { type Effect, puffMaterial } from './effects';
 /** Seconds it lies still, and then takes to sink into the ground. */
 const LIE = 0.3;
 const SINK = 0.35;
+/** Seconds that one that vanishes is kept after that. */
+const GONE = 0.05;
+/** Seconds in which one gets to the ground that was above it. */
+const LANDS = 0.2;
 /** How much deeper it sinks than it is thick, for what sticks out, such as horns and crests. */
 const SPARE = 0.8;
 
@@ -50,7 +54,7 @@ export class DefeatShow implements Effect {
     this.place();
     // Not `some`, which would stop at the first that is still going.
     const dusty = this.dust.filter((dust) => dust.update(age)).length > 0;
-    return dusty || age < defeat.down + (defeat.vanishes ? 0 : LIE + SINK);
+    return dusty || age < defeat.down + (defeat.vanishes ? GONE : LIE + SINK);
   }
 
   private place(): void {
@@ -78,6 +82,8 @@ export class DefeatShow implements Effect {
       .add(start)
       .sub(new Vector3(0, middle * tall, 0).applyQuaternion(model.quaternion));
     const sunk = defeat.vanishes ? 0 : MathUtils.clamp((age - defeat.down - LIE) / SINK, 0, 1);
+    // One that was still falling lands.
+    model.position.y -= Math.max(0, start.y) * Math.min(1, age / LANDS) ** 2;
     model.position.y += middle + up * scale - (2 * size.halfWidth + SPARE) * scale * sunk ** 2;
   }
 }

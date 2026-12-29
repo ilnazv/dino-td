@@ -100,10 +100,12 @@ describe('ice', () => {
   it('is only where the road crosses the frozen river', () => {
     const world = start(triceratops);
     const on = [3, 5.9, 6.1, 10, 13.9, 14.1].map(
-      (distance) => iceUnder(world, { def: triceratops, distance }) !== null,
+      (distance) => iceUnder(world, { def: triceratops, distance, sideTrack: null }) !== null,
     );
     expect(on).toEqual([false, false, true, true, true, false]);
-    expect(iceUnder(start(triceratops, 1, null), { def: triceratops, distance: 10 })).toBeNull();
+    expect(
+      iceUnder(start(triceratops, 1, null), { def: triceratops, distance: 10, sideTrack: null }),
+    ).toBeNull();
   });
 
   it('has nothing built on it, and does not wash off tar', () => {
@@ -183,6 +185,7 @@ describe('ice', () => {
             id: 999,
             def: compy,
             distance: 8,
+            sideTrack: null,
             bareIn: 0,
             stepsLeft: 1e6,
             eater: null,

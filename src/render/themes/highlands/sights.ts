@@ -31,8 +31,8 @@ const CLIFFS = 28;
 /** Leaves of grass that hang over each side of the edge. */
 const FRINGE = 4;
 
-/** The tiles that the bones take up around their middle. */
-const BONES_REACH = 2.5;
+/** The tiles that the bones take up around their middle, for a size of 1. */
+const BONES_REACH = 2.95;
 const BONE = [0xf3ead2, 0xdccfae] as const;
 
 /** Cliffs all around, hot springs, and the bones of a giant. */
@@ -264,5 +264,5 @@ export function giantBones(x: number, z: number, size: number, turn = -0.6): Sig
     solid.ball(at(2.62, 0.2, 0), size * 0.25, BONE[0], [1.25, 0.7, 0.9]);
     for (const side of [-1, 1]) solid.ball(at(2.36, 0.42, side * 0.2), size * 0.1, 0x3b2a20);
   };
-  return { x, z, radius: BONES_REACH, height: 0.95 * size, shown: true, build };
+  return { x, z, radius: BONES_REACH * size, height: 0.95 * size, shown: true, build };
 }

@@ -18,6 +18,8 @@ export interface Pose {
   readonly jaw?: number;
   /** How far each arm swings back. */
   readonly arms?: readonly [number, number];
+  /** How far the wings are raised at the shoulder, and from there at the wrist. */
+  readonly wings?: readonly [number, number];
   /** For each part of the tail, how far it bends sideways and up. */
   readonly tail?: (part: number) => readonly [number, number];
 }
@@ -190,6 +192,24 @@ export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
     jaw: 0.08 + 0.3 * burst(m / 6 - 0.25, 10),
     arms: [-0.6 + 0.2 * late(2 * m), -0.6 - 0.2 * late(2 * m)],
     tail: (i) => [0.2 * late(m - i * 0.16), 0.16 + 0.04 * wave(2 * m)],
+  };
+});
+
+/** Skips along as light as a feather, and lets its long tail float behind it in slow waves. */
+export const skip = twoLegs({ reach: 0.2, planted: 0.3, lift: 0.16, lands: [0, 0.32] }, (m) => {
+  const air = 0.5 - 0.5 * wave(m - 0.16);
+  return {
+    y: 0.2 * air - 0.05,
+    pitch: 0.06 + 0.07 * late(m - 0.16),
+    roll: 0.1 * wave(m / 2),
+    yaw: 0.14 * late(m / 2),
+    neck: -0.1 * wave(m - 0.2),
+    head: 0.04,
+    headYaw: 0.35 * glance(m / 6),
+    headRoll: 0.18 * wave(m / 2),
+    jaw: 0.3 * burst(m / 4, 8),
+    arms: [-0.5 - 0.7 * air, -0.5 - 0.7 * air],
+    tail: (i) => [0.3 * late(m / 2 - i * 0.16), -0.04 + 0.16 * wave(m - 0.3 - i * 0.17)],
   };
 });
 
@@ -376,6 +396,31 @@ export const sniffingTrot = twoLegs({ reach: 0.19, planted: 0.44, lift: 0.11 }, 
   tail: (i) => [0.12 * late(m - i * 0.12), 0.14],
 }));
 
+/**
+ * Beats its wings a few times and then glides for a moment. It has no legs that walk, so `reach` and `planted` only say how
+ * far it gets with each beat.
+ */
+export const flap: Walk = {
+  reach: 0.26,
+  planted: 0.5,
+  lift: 0,
+  lands: [],
+  pose: (m) => {
+    const beats = 0.6 + 0.4 * tanh(4 * (wave(m / 5) + 0.45));
+    return {
+      y: -0.07 * late(m) * beats,
+      pitch: 0.06 + 0.04 * wave(m) * beats,
+      roll: 0.05 * late(m / 5),
+      neck: -0.08 + 0.05 * late(m / 3),
+      head: -0.06 - 0.04 * wave(m) * beats,
+      headYaw: 0.25 * glance(m / 9),
+      jaw: 0.4 * burst(m / 9, 20),
+      wings: [0.18 + 0.5 * late(m) * beats, -0.14 + 0.42 * late(m - 0.16) * beats],
+      tail: () => [0, 0.1 * wave(m)],
+    };
+  },
+};
+
 /** Digs with both arms, one after the other, behind its stretched out snout. */
 export const digging = twoLegs({ reach: 0.2, planted: 0.5, lift: 0.08 }, (m) => ({
   pitch: -0.12,
@@ -468,6 +513,22 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
 }));
 
+/** Puts one heavy foot before the other as if everything belonged to him. The head stays high and sways over his prey. */
+export const tyrantTread = twoLegs({ reach: 0.25, planted: 0.64, lift: 0.19 }, (m) => ({
+  y: -0.015 - 0.03 * wave(2 * m),
+  pitch: 0.06 + 0.02 * late(2 * m),
+  roll: 0.075 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.02 + 0.07 * late(2 * m),
+  neckYaw: 0.12 * late(m / 2) - 0.05 * late(m),
+  head: -0.04 - 0.08 * late(2 * m),
+  headYaw: 0.1 * late(m / 2 - 0.05),
+  headRoll: -0.05 * wave(m),
+  jaw: 0.1 + 0.42 * burst(m / 4, 10),
+  arms: [0.15 * wave(m), -0.15 * wave(m)],
+  tail: (i) => [0.13 * late(m - i * 0.13), 0.08 + 0.03 * wave(2 * m - i * 0.1)],
+}));
+
 /** Swims with its neck stretched out and its arms against its body, and its tail does the work. */
 export const swim = twoLegs({ reach: 0.3, planted: 0.5, lift: 0.1 }, (m) => ({
   y: -0.05,
@@ -541,6 +602,36 @@ export const lowAmble: Walk = {
     headYaw: 0.12 * late(c / 2 - 0.15),
     jaw: 0.25 * burst(c / 3 - 0.5, 6) * (0.6 + 0.4 * wave(4 * c)),
     tail: (i) => [0.36 * late(c - i * 0.16), 0.08 + 0.03 * wave(2 * c)],
+  }),
+};
+
+/** Sets down one huge foot after the other, and sways so little that it seems to weigh as much as a hill. */
+export const ponderous: Walk = {
+  reach: 0.24,
+  planted: 0.64,
+  lift: 0.13,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: 0.012 * wave(2 * c),
+    roll: 0.025 * late(c),
+    neck: 0.05 * late(c),
+    neckYaw: 0.1 * late(c / 4),
+    head: -0.06 * late(c),
+    tail: (i) => [0.16 * late(c / 2 - i * 0.12), 0.03],
+  }),
+};
+
+/** Leans back and raises its head, before its foot comes down. */
+export const rearing: Walk = {
+  ...ponderous,
+  pose: () => ({
+    x: -0.03,
+    y: 0.01,
+    pitch: 0.06,
+    neck: 0.16,
+    head: -0.1,
+    jaw: 0.3,
+    tail: (i) => [0, i === 0 ? -0.06 : 0.05],
   }),
 };
 

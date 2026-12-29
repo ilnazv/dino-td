@@ -51,6 +51,7 @@ export function hatchEggs(world: World, events: GameEvent[]): void {
       step: world.waveStep + toSteps(i * every),
       from: pile.distance,
       wave: pile.wave,
+      falls: 0,
     }));
     world.spawns = [...world.spawns, ...young].sort((a, b) => a.step - b.step);
     events.push({ type: 'eggsHatched', pile: { ...pile } });
@@ -76,11 +77,12 @@ export function broodOf(
   );
 }
 
-/** Every kind of dino that a level can bring, also those that only hatch. */
+/** Every kind of dino that a level can bring, also those that only hatch or are carried. */
 export function dinosOf({ waves }: Pick<LevelDef, 'waves'>): EnemyDef[] {
   const coming = waves.flat().map(({ enemy }) => enemy);
-  const hatching = coming.flatMap(
-    ({ lays }) => lays?.broods.flat().map(({ enemy }) => enemy) ?? [],
-  );
-  return [...new Set([...coming, ...hatching])];
+  const others = coming.flatMap(({ lays, carries }) => [
+    ...(lays?.broods.flat().map(({ enemy }) => enemy) ?? []),
+    ...(carries ? [carries.enemy] : []),
+  ]);
+  return [...new Set([...coming, ...others])];
 }

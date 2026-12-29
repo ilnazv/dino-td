@@ -1,6 +1,6 @@
-import type { LevelDef, MapDef } from '../sim/types';
+import type { LevelDef, MapDef, Vec2 } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { compy, oryctodromeus, triceratops } from './enemies';
+import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
 import { geysersAt } from './geysers';
 import { ice } from './ice';
 import { ledgesOn } from './ledges';
@@ -45,6 +45,42 @@ const tunnelTrial: LevelDef = {
   ],
 };
 
+/** The road goes around a wide bend, and the line leaves it out. */
+const flight: MapDef = {
+  id: 'flight-trial',
+  width: 15,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 11, y: 2 },
+    { x: 11, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 10 },
+  ],
+  flight: [
+    { x: 4, y: 2 },
+    { x: 7, y: 8 },
+  ],
+};
+
+const flightTrial: LevelDef = {
+  ...valleyLevel,
+  id: 'flight-trial',
+  name: 'Trial: flight',
+  theme: 'river',
+  map: flight,
+  startingMoney: 500,
+  waveRewards: [100, 100],
+  waves: [
+    [{ enemy: pteranodon, count: 3, start: 0, interval: 1.5 }],
+    [
+      { enemy: triceratops, count: 2, start: 0, interval: 4 },
+      { enemy: pteranodon, count: 6, start: 2, interval: 1.2 },
+    ],
+    [{ enemy: pteranodon, count: 24, start: 0, interval: 0.5 }],
+  ],
+};
+
 /** Rocks by the road, further off and next to each other, to compare with the ground around them. */
 export const ledgeTrial: LevelDef = {
   ...firstFordLevel,
@@ -75,20 +111,6 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
-/** Good but cold tiles in the bends, and warm ones a little further off. */
-export const coldTrial: LevelDef = {
-  ...ledgeTrial,
-  id: 'cold-trial',
-  name: 'Cold ground',
-  theme: 'pass',
-  map: {
-    ...ledgeTrial.map,
-    id: 'cold-trial',
-    ledges: undefined,
-    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
-  },
-};
-
 /** Two geysers that take turns on a road with room for towers, and one more in a bend. */
 export const geyserTrial: LevelDef = {
   ...ledgeTrial,
@@ -105,6 +127,20 @@ export const geyserTrial: LevelDef = {
       { tile: { x: 5, y: 6 }, firstAfterSeconds: 12 },
       { tile: { x: 9, y: 6 }, firstAfterSeconds: 8 },
     ),
+  },
+};
+
+/** Good but cold tiles in the bends, and warm ones a little further off. */
+export const coldTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'cold-trial',
+  name: 'Cold ground',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'cold-trial',
+    ledges: undefined,
+    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
   },
 };
 
@@ -136,10 +172,58 @@ export const iceTrial: LevelDef = {
   },
 };
 
+/** The tiles of a rectangle, from one corner to the other. */
+const rectangle = (from: Vec2, to: Vec2): readonly Vec2[] =>
+  Array.from({ length: (to.x - from.x + 1) * (to.y - from.y + 1) }, (_, i) => ({
+    x: from.x + (i % (to.x - from.x + 1)),
+    y: from.y + Math.floor(i / (to.x - from.x + 1)),
+  }));
+
+/** Two lava beds, one from above and one from below. The second erupts as the first one cools. */
+export const eruptionTrial: LevelDef = {
+  ...firstFordLevel,
+  id: 'eruption-trial',
+  name: 'Eruptions',
+  theme: 'ashlands',
+  startingMoney: 1000,
+  eruptions: [2, 4],
+  map: {
+    id: 'eruption-trial',
+    width: 18,
+    height: 9,
+    path: [
+      { x: 0, y: 4 },
+      { x: 17, y: 4 },
+    ],
+    lavaBeds: [
+      {
+        tiles: rectangle({ x: 4, y: 0 }, { x: 5, y: 5 }),
+        sideTrack: [
+          { x: 2, y: 4 },
+          { x: 2, y: 7 },
+          { x: 7, y: 7 },
+          { x: 7, y: 4 },
+        ],
+      },
+      {
+        tiles: rectangle({ x: 11, y: 3 }, { x: 12, y: 8 }),
+        sideTrack: [
+          { x: 9, y: 4 },
+          { x: 9, y: 1 },
+          { x: 14, y: 1 },
+          { x: 14, y: 4 },
+        ],
+      },
+    ],
+  },
+};
+
 export const trialLevels: readonly LevelDef[] = [
   tunnelTrial,
+  flightTrial,
   ledgeTrial,
   geyserTrial,
   coldTrial,
   iceTrial,
+  eruptionTrial,
 ];

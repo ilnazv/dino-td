@@ -1,6 +1,6 @@
 import { bowOut, dizzyFaint, topple } from './defeats';
 import type { DinoLooks } from './look';
-import { both, type Shape, theropod } from './theropod';
+import { both, type Shape, type Skin, theropod } from './theropod';
 import { stalk, swim } from './walks';
 
 /** Heavier and longer than a raptor, with the snout of a crocodile and big hands for fishing. */
@@ -50,21 +50,56 @@ const shape: Shape = {
   teeth: 10,
 };
 
+interface Design {
+  readonly skin: Skin;
+  readonly iris: number;
+  /** The colours of its stripes, of the line along its side, and of its fin up to the tip. */
+  readonly dark: number;
+  readonly line: number;
+  readonly fin: number;
+  readonly tip: number;
+}
+
 /** Tidefin: dark teal with a golden line, and an orange fin along its back and tail that shows when it swims. */
-const tidefin = () =>
+const tidefin: Design = {
+  skin: {
+    back: 0x245c5c,
+    side: 0x3f8f84,
+    belly: 0xf2e3b4,
+    leg: 0x33766e,
+    foot: 0x1b3f44,
+    claw: 0xf6edd0,
+  },
+  iris: 0xffc83a,
+  dark: 0x173f46,
+  line: 0xe8b84a,
+  fin: 0xe0863a,
+  tip: 0xffc86a,
+};
+
+/** Redfin: red as the cliffs of the highlands, with a turquoise fin like its hot springs. */
+const redfin: Design = {
+  skin: {
+    back: 0xb3401f,
+    side: 0xe8743c,
+    belly: 0xfbe6bd,
+    leg: 0xc9562b,
+    foot: 0x521f17,
+    claw: 0xfbeed2,
+  },
+  iris: 0x8ff0d8,
+  dark: 0x5c2017,
+  line: 0xf2c25a,
+  fin: 0x1f9a9c,
+  tip: 0x9cecdc,
+};
+
+const baryonyx = ({ skin, iris, dark, line, fin, tip }: Design) =>
   theropod(
     shape,
-    {
-      back: 0x245c5c,
-      side: 0x3f8f84,
-      belly: 0xf2e3b4,
-      leg: 0x33766e,
-      foot: 0x1b3f44,
-      claw: 0xf6edd0,
-    },
-    { iris: 0xffc83a, cat: true, lid: 0x245c5c, angry: 0.3 },
+    skin,
+    { iris, cat: true, lid: skin.back, angry: 0.3 },
     ({ body, neck, head, thighs, tailAt, tubes }) => {
-      const [dark, fin, tip] = [0x173f46, 0xe0863a, 0xffc86a];
       [0.16, 0.32, 0.48, 0.64, 0.8].forEach((t, i) => {
         tubes.body.stripe(body, t, 0.07, i % 2 ? 1.5 : 1.1, dark);
       });
@@ -72,7 +107,7 @@ const tidefin = () =>
         tubes.tail.stripe(tailAt(t), t, 0.07 - t * 0.03, 1.8, dark);
       tubes.neck.stripe(neck, 0.4, 0.05, 1.4, dark);
       for (const side of both) {
-        tubes.body.line(body, 0.05, 0.95, side * 2, 0.045, 0xe8b84a);
+        tubes.body.line(body, 0.05, 0.95, side * 2, 0.045, line);
         for (const thigh of thighs) tubes.thigh.stripe(thigh, 0.35, 0.04, 0.8, dark, side * 1.5);
       }
       tubes.body.crest(
@@ -100,16 +135,17 @@ const tidefin = () =>
     },
   );
 
+const common = {
+  scale: 0.98,
+  walk: stalk,
+  swim,
+  defeats: [topple(0.45), bowOut, dizzyFaint(0.36)],
+  halfWidth: 0.24,
+  healthBar: { width: 0.75, above: 1.4 },
+  raid: { favorite: 'food', carriesOff: true },
+} as const;
+
 export const baryonyxLooks: DinoLooks = [
-  {
-    name: 'Tidefin',
-    scale: 0.98,
-    build: tidefin,
-    walk: stalk,
-    swim,
-    defeats: [topple(0.45), bowOut, dizzyFaint(0.36)],
-    halfWidth: 0.24,
-    healthBar: { width: 0.75, above: 1.4 },
-    raid: { favorite: 'food', carriesOff: true },
-  },
+  { ...common, name: 'Tidefin', build: () => baryonyx(tidefin) },
+  { ...common, name: 'Redfin', build: () => baryonyx(redfin) },
 ];

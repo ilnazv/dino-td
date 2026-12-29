@@ -1,4 +1,5 @@
 import type { EnemyDef } from '../sim/types';
+import { rubble } from './obstacles';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -144,6 +145,20 @@ export const ankylosaurus = {
   },
 } satisfies EnemyDef;
 
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
+export const pteranodon = {
+  id: 'pteranodon',
+  name: 'Pteranodon',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
+  speed: 1.7,
+  health: 130,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
+} satisfies EnemyDef;
+
 /** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
 export const troodon = {
   id: 'troodon',
@@ -217,6 +232,46 @@ export const pachyrhinosaurus = {
   guards: 1.2,
 } satisfies EnemyDef;
 
+/** Wins against any number of spears and stones alone: something has to stick to it first. */
+export const leaellynasaura = {
+  id: 'leaellynasaura',
+  name: 'Leaellynasaura',
+  description:
+    'Hard to see, so towers cannot aim at it until tar, lava, brew or poison is on it. Stones that hit it by chance harm it',
+  speed: 2.1,
+  health: 60,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  hides: true,
+} satisfies EnemyDef;
+
+/** Heals those around it, so it should go first. Lava does it good. */
+export const dimetrodon = {
+  id: 'dimetrodon',
+  name: 'Dimetrodon',
+  description: 'Its warmth heals the dinos near it. Lava does not burn it, but heals it',
+  speed: 1.1,
+  health: 380,
+  armor: 2,
+  reward: 1,
+  livesLost: 2,
+  warms: { radius: 1.8, healthPerSecond: 12 },
+} satisfies EnemyDef;
+
+/** Bursts where it is defeated, so it matters where that is: near a tower, or among others. */
+export const kentrosaurus = {
+  id: 'kentrosaurus',
+  name: 'Kentrosaurus',
+  description: 'Bursts where it falls: towers close by stop for a while, and dinos are hurt',
+  speed: 1.15,
+  health: 260,
+  armor: 3,
+  reward: 1,
+  livesLost: 2,
+  bursts: { radius: 1.7, damage: 90, stopsSeconds: 4 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -271,6 +326,42 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+export const thunderfoot = {
+  id: 'thunderfoot',
+  name: 'Thunderfoot',
+  description:
+    'Lifts a foot and stamps, which stops the towers in its shadow. Each fifth of his health that he loses drops a slab of cliff, which blocks a tile. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.4,
+  health: 8000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+  sheds: { slabs: 5, leaves: rubble },
+  stomps: {
+    firstAfterSeconds: 6,
+    everySeconds: 9,
+    raisesSeconds: 1.5,
+    radius: 2.5,
+    stopsSeconds: 2,
+  },
+} satisfies EnemyDef;
+
+/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+export const tyrantKing = {
+  id: 'tyrantKing',
+  name: 'Tyrant King',
+  description:
+    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** The boss of the pass. Its look comes first: it has no skills yet, and no level brings it. */
 export const winterclaw = {
   id: 'winterclaw',
@@ -297,13 +388,19 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   oryctodromeus,
+  ankylosaurus,
+  pteranodon,
   troodon,
   coelophysis,
   cryolophosaurus,
   sinosauropteryx,
   pachyrhinosaurus,
-  ankylosaurus,
+  leaellynasaura,
+  dimetrodon,
+  kentrosaurus,
   broodMother,
   oldSailjaw,
+  thunderfoot,
+  tyrantKing,
   winterclaw,
 ];

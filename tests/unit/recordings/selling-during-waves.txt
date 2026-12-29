@@ -28,9 +28,9 @@ step 5400: fingerprint d8914d89
 step 6000: fingerprint ec3e22f9
 step 6000: sell at 6,4: done
 step 6175: wave 7 ended, lives 8, money 655
-step 6600: fingerprint 65de0594
-step 7200: fingerprint 0af5c5fe
-step 7432: wave 8 ended, lives 0, money 680
-result: lost, wave 8, lives 0, money 680
-steps: 7432
-fingerprint: 1f7f3162
+step 6600: fingerprint d6e58583
+step 7200: fingerprint d053d1ad
+step 7449: wave 8 ended, lives 0, money 678
+result: lost, wave 8, lives 0, money 678
+steps: 7449
+fingerprint: 7ea1679f
