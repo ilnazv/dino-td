@@ -29,16 +29,16 @@ export class Fumes {
   }
 
   /** `due` is what the dino has left over from the frame before. Returns what is left over now. */
-  rise(kind: Fume, { x, z }: Vector3, due: number, seconds: number): number {
+  rise(kind: Fume, { x, y, z }: Vector3, due: number, seconds: number): number {
     const { motes, rate, height, spread, speed } = this.kinds[kind];
     let left = due + rate * seconds;
-    for (; left >= 1; left--) motes.rise(new Vector3(x, height, z), spread, speed);
+    for (; left >= 1; left--) motes.rise(new Vector3(x, y + height, z), spread, speed);
     return left;
   }
 
   /** Shows poison reaching everyone within `radius` tiles. */
-  burst({ x, z }: Vector3, radius: number): void {
-    this.poison.burst(new Vector3(x, 0.3, z), BURST, radius);
+  burst({ x, y, z }: Vector3, radius: number): void {
+    this.poison.burst(new Vector3(x, y + 0.3, z), BURST, radius);
   }
 
   update(seconds: number): void {

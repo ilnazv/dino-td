@@ -15,21 +15,29 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { coldAt, warmPlaces } from '../sim/cold';
 import { findTarget } from '../sim/combat';
+import { isOnOpenBed } from '../sim/eruptions';
 import type { GameEvent } from '../sim/events';
 import { isFlooded } from '../sim/flood';
+import type { Planned } from '../sim/light';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
+import { tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
-import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
+import { canBuild, isFree, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Blast } from './blast';
+import { Darkness } from './darkness';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
+import { FALL_SECONDS } from './fallingSlab';
+import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { LavaBeds } from './lavaBeds';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
 import { Piles } from './piles';
@@ -81,6 +89,7 @@ export class GameView implements Renderer {
   /** How far a picked tower would reach if it did not stand on a rock. */
   private readonly usualMarker = createUsualRange();
   private readonly ledges: readonly Mesh[];
+  private readonly geysers: Geysers;
   private readonly mapGround: Ground;
   private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -92,18 +101,26 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  /** Seconds until what a dino has just lost lands on its tile, by the id of the object. */
+  private readonly falling = new Map<number, number>();
   /** What sticks to towers, by the id of the tower. */
   private readonly mud = new Map<number, MudCover>();
   /** The stars over towers that a blow has stopped, by the id of the tower. */
   private readonly dazed = new Map<number, Dazed>();
+  /** The warm places when the grid was made, as text. */
+  private gridWarmth = '';
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
+  /** The latest wave when it was made, which decides on which lava beds a tower can stand. */
+  private gridWave = 0;
+  private readonly lavaBeds: LavaBeds;
   /** Seconds since the last rings around a tower in the water. */
   private sinceRings = 0;
   private readonly shots = new Shots();
   private readonly herd: Herd;
   private readonly swarms = new Swarms();
   private readonly piles: Piles;
+  private readonly darkness: Darkness | null;
   private readonly roadEnd: RoadEnd;
   private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
@@ -136,8 +153,12 @@ export class GameView implements Renderer {
       this.reachMarker,
       this.usualMarker,
     );
+    this.lavaBeds = new LavaBeds(map);
+    this.scene.add(this.lavaBeds.model);
     this.ledges = createLedges(map);
     for (const ledge of this.ledges) this.scene.add(ledge);
+    this.geysers = new Geysers(map, this.effects);
+    this.scene.add(this.geysers.model);
     this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
@@ -153,7 +174,9 @@ export class GameView implements Renderer {
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
-    this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
+    this.darkness = map.dark ? new Darkness(map, map.dark) : null;
+    if (this.darkness) this.scene.add(this.darkness.model);
+    this.scene.add(this.herd.model, this.herd.fumes.model, this.herd.bones.model, this.piles.model);
     this.scene.add(this.herd.earth.model);
     if (map.softGround) this.scene.add(createSoftGround(map));
     this.resize();
@@ -204,7 +227,9 @@ export class GameView implements Renderer {
 
   reset(): void {
     this.herd.clear();
+    this.lavaBeds.reset();
     this.piles.clear();
+    this.geysers.clear();
     this.swarms.clear();
     this.roadEnd.reset();
     this.crew.reset();
@@ -220,6 +245,7 @@ export class GameView implements Renderer {
       freeShapes(model);
     }
     this.obstacles.clear();
+    this.falling.clear();
     this.drawnShares.clear();
     this.effects.clear();
     this.shots.clear();
@@ -246,17 +272,23 @@ export class GameView implements Renderer {
     // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.mapGround.update(seconds, world.flood);
+    this.dropSlabs(events);
+    this.lavaBeds.update(world, seconds);
     this.updateObstacles(world);
+    this.landSlabs(seconds);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
+    this.lightUp(world, seconds, pointing);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
+    this.geysers.update(world, seconds, events);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
+    this.strikeShields(world, events);
     this.spitMud(world, events);
     this.showBlows(world, events);
     this.showBursts(events);
@@ -318,6 +350,17 @@ export class GameView implements Renderer {
     this.rangeMarker.material.color.set(color);
   }
 
+  /** On a dark map, shows the light of a tower about to be built, and where on the road it or the selected one works. */
+  private lightUp(world: WorldView, seconds: number, pointing: Pointing): void {
+    if (!this.darkness) return;
+    const { hovered, selected, picked, upgrade } = pointing;
+    const tower = (selected && towerAt(world, selected)) ?? null;
+    let planned: Planned | null = null;
+    if (picked && hovered && isFree(world, hovered)) planned = { def: picked, tile: hovered };
+    else if (tower && upgrade) planned = { def: upgrade, tile: tower.tile };
+    this.darkness.update(world, seconds, planned, planned ?? (picked ? null : tower));
+  }
+
   private markTile(world: WorldView, marker: Mesh, tile: Vec2 | null, whole: boolean): void {
     const obstacle = whole && tile ? obstacleAt(world, tile) : undefined;
     const { x, y, width, depth } = obstacle
@@ -372,14 +415,29 @@ export class GameView implements Renderer {
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
+    const places = warmPlaces(world);
+    const warmth = places.map(tileKey).join(' ');
+    if (warmth !== this.gridWarmth) {
+      this.gridWarmth = warmth;
+      this.mapGround.warm(places);
+      changed = true;
+    }
+    if (this.map.lavaBeds && world.wave !== this.gridWave) changed = true;
     if (!changed && world.flood === this.gridFlood) return;
     this.gridFlood = world.flood;
+    this.gridWave = world.wave;
     // The outlined tiles are those that a tower can stand on.
     this.scene.remove(this.grid);
     this.grid.geometry.dispose();
     this.grid.material.dispose();
     this.grid.dispose();
-    this.grid = createGrid(this.map, obstacles, world.flood);
+    this.grid = createGrid(
+      this.map,
+      obstacles,
+      world.flood,
+      (tile) => isOnOpenBed(world, tile),
+      (tile) => coldAt(world, tile) === null,
+    );
     this.scene.add(this.grid);
   }
 
@@ -425,9 +483,11 @@ export class GameView implements Renderer {
     if (changed) this.coverGround(world.towers.map(({ tile }) => tile));
   }
 
-  /** Clears small things off the ground under towers on these tiles, and under rocks. */
+  /** Clears small things off the ground under towers on these tiles, under rocks and in lava beds. */
   private coverGround(tiles: readonly Vec2[]): void {
-    this.mapGround.cover([...tiles, ...(this.map.ledges?.tiles ?? [])]);
+    const { ledges, lavaBeds = [] } = this.map;
+    const always = [ledges, ...lavaBeds].flatMap((each) => each?.tiles ?? []);
+    this.mapGround.cover([...tiles, ...always]);
   }
 
   /** Lets a tower that stands in the water sink in a little, with rings around it, and rise again once it is dry. */
@@ -492,6 +552,27 @@ export class GameView implements Renderer {
     if (tower) tower.model.rotation.z = 0;
   }
 
+  /** Lets slabs of cliff fly from the back of a dino to where they block a tile. */
+  private dropSlabs(events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'slabFell') continue;
+      const { enemy, obstacle } = event;
+      this.herd.expectSlab(enemy.id, obstacle?.tile ?? null);
+      if (obstacle) this.falling.set(obstacle.id, FALL_SECONDS);
+    }
+  }
+
+  /** Shows what is left of a slab only once it has landed. */
+  private landSlabs(seconds: number): void {
+    for (const [id, left] of this.falling) {
+      const landed = left <= seconds;
+      const model = this.obstacles.get(id);
+      if (model) model.visible = landed;
+      if (landed) this.falling.delete(id);
+      else this.falling.set(id, left - seconds);
+    }
+  }
+
   private showBursts(events: readonly GameEvent[]): void {
     for (const event of events) {
       if (event.type !== 'dinoBurst') continue;
@@ -504,6 +585,16 @@ export class GameView implements Renderer {
       if (event.type !== 'towerClubbed') continue;
       const tower = world.towers.find(({ id }) => id === event.tower.id);
       if (tower) this.effects.add(new Blow(tower.tile, groundHeight(this.map, tower.tile)));
+    }
+  }
+
+  /** Shows what is thrown straight breaking on the shields of dinos that guard others. */
+  private strikeShields(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'dinoHit') continue;
+      if (towerStats(world, { def: event.tower.def, tile: null }).attack.kind !== 'direct')
+        continue;
+      this.herd.strikeShield(event.enemy.id);
     }
   }
 

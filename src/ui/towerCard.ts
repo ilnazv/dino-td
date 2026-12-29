@@ -1,3 +1,4 @@
+import { coldAt, feelsCold } from '../sim/cold';
 import { isFlooded } from '../sim/flood';
 import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
@@ -57,7 +58,7 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     { name: 'Ignores armor', value: attack.ignoresArmor ? 1 : 0, unit: 'yes or no', usual: 0 },
     {
       name: 'Shots per second',
-      value: attack.shotsPerSecond,
+      value: Math.round(attack.shotsPerSecond * 100) / 100,
       ...(throwers > 1 && { unit: 'each' }),
     },
   );
@@ -192,7 +193,9 @@ export class TowerCard {
         ? stopNotes[stopped.by]
         : mud
           ? 'It is covered in mud and sees less far until that dries.'
-          : null;
+          : tower.spent !== undefined && feelsCold(tower.def) && coldAt(world, tile)
+            ? 'It is cold here, so it throws more slowly. A fire next to it keeps a tower warm.'
+            : null;
     const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), trouble]);
     if (content === this.shown) return;
     this.shown = content;

@@ -1,4 +1,5 @@
 import type { EnemyDef } from '../sim/types';
+import { rubble } from './obstacles';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -144,6 +145,81 @@ export const ankylosaurus = {
   },
 } satisfies EnemyDef;
 
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
+export const pteranodon = {
+  id: 'pteranodon',
+  name: 'Pteranodon',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
+  speed: 1.7,
+  health: 130,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
+} satisfies EnemyDef;
+
+/** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
+export const troodon = {
+  id: 'troodon',
+  name: 'Troodon',
+  description: 'Steals 2 money at every tower next to its way. Defeat it, and all of it comes back',
+  speed: 1.9,
+  health: 130,
+  armor: 1,
+  reward: 1,
+  livesLost: 1,
+  steals: { money: 2, reach: 1.5 },
+} satisfies EnemyDef;
+
+/** Easy to hurt at first. Bones that lie on the road behind the others turn it into a problem. */
+export const coelophysis = {
+  id: 'coelophysis',
+  name: 'Coelophysis',
+  description: 'Eats the bones of dinos that fell, and gets bigger and tougher with every meal',
+  speed: 2.2,
+  health: 45,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  scavenges: {
+    reach: 0.4,
+    eatsSeconds: 0.8,
+    healthMore: 60,
+    biggerPercent: 15,
+    most: 4,
+    bareAfterSeconds: 1,
+    lastSeconds: 8,
+  },
+} satisfies EnemyDef;
+
+/** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
+export const pachyrhinosaurus = {
+  id: 'pachyrhinosaurus',
+  name: 'Pachyrhinosaurus',
+  description: 'Its shield catches spears and harpoons meant for dinos beside it, but not stones',
+  speed: 1,
+  health: 480,
+  armor: 6,
+  reward: 2,
+  livesLost: 2,
+  guards: 1.2,
+} satisfies EnemyDef;
+
+/** Wins against any number of spears and stones alone: something has to stick to it first. */
+export const leaellynasaura = {
+  id: 'leaellynasaura',
+  name: 'Leaellynasaura',
+  description:
+    'Hard to see, so towers cannot aim at it until tar, lava, brew or poison is on it. Stones that hit it by chance harm it',
+  speed: 2.1,
+  health: 60,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  hides: true,
+} satisfies EnemyDef;
+
 /** Heals those around it, so it should go first. Lava does it good. */
 export const dimetrodon = {
   id: 'dimetrodon',
@@ -224,6 +300,42 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+export const thunderfoot = {
+  id: 'thunderfoot',
+  name: 'Thunderfoot',
+  description:
+    'Lifts a foot and stamps, which stops the towers in its shadow. Each fifth of his health that he loses drops a slab of cliff, which blocks a tile. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.4,
+  health: 8000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+  sheds: { slabs: 5, leaves: rubble },
+  stomps: {
+    firstAfterSeconds: 6,
+    everySeconds: 9,
+    raisesSeconds: 1.5,
+    radius: 2.5,
+    stopsSeconds: 2,
+  },
+} satisfies EnemyDef;
+
+/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+export const tyrantKing = {
+  id: 'tyrantKing',
+  name: 'Tyrant King',
+  description:
+    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -237,8 +349,15 @@ export const enemies: readonly EnemyDef[] = [
   dilophosaurus,
   oryctodromeus,
   ankylosaurus,
+  pteranodon,
+  troodon,
+  coelophysis,
+  pachyrhinosaurus,
+  leaellynasaura,
   dimetrodon,
   kentrosaurus,
   broodMother,
   oldSailjaw,
+  thunderfoot,
+  tyrantKing,
 ];

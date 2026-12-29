@@ -31,7 +31,7 @@ export class IntroPlayer {
   ) {
     this.ready = Promise.all([workOut({ world, ride }), workOut({ world, ride: null })]).then(
       ([music, effects]) => {
-        this.buffers = { music, effects };
+        if (music && effects) this.buffers = { music, effects };
       },
     );
   }
@@ -78,13 +78,13 @@ export class IntroPlayer {
   }
 }
 
-/** Works out the music or the effects. Both at the same time take half as long. */
-function workOut(order: IntroOrder): Promise<AudioBuffer> {
+/** Works out the music or the effects, or null for an intro without sound. Both at the same time take half as long. */
+function workOut(order: IntroOrder): Promise<AudioBuffer | null> {
   const worker = new Worker(new URL('./introWorker.ts', import.meta.url), { type: 'module' });
   return new Promise((resolve) => {
-    worker.onmessage = ({ data }: MessageEvent<Stereo>) => {
+    worker.onmessage = ({ data }: MessageEvent<Stereo | null>) => {
       worker.terminate();
-      resolve(createStereoBuffer(data));
+      resolve(data && createStereoBuffer(data));
     };
     worker.postMessage(order);
   });

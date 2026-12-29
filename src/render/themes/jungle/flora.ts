@@ -19,7 +19,21 @@ export interface Flora {
   /** Whether reeds stand along the water, and lilies float on it. */
   readonly reeds: boolean;
   readonly lilies: boolean;
+  /** Without it, the same grows there as around levels. */
+  readonly onMap?: MapFlora;
 }
+
+/** What grows on the map of levels, where plants are smaller and hide less. */
+interface MapFlora {
+  readonly trees: readonly PlantKind[];
+  readonly low: readonly PlantKind[];
+  /** The share of the spots with room where something grows. Less than 1 lets the ground show. */
+  readonly share: { readonly trees: number; readonly low: number };
+}
+
+/** What grows on the map of levels of a land. */
+export const mapFlora = ({ trees, low, onMap }: Flora): MapFlora =>
+  onMap ?? { trees, low, share: { trees: 0.3, low: 0.4 } };
 
 /** How high the two totems behind the map are. */
 export const TOTEMS = { tall: 1.7, small: 1.3 } as const;
@@ -71,6 +85,14 @@ export const jungleFlora: Flora = {
   entrance: 'kapok',
   reeds: false,
   lilies: false,
+  onMap: {
+    trees: [
+      ...(['kapok', 'kapok', 'kapok', 'tall', 'tall', 'palm', 'palm'] as const),
+      ...(['treeFern', 'blossom', 'blossom', 'golden'] as const),
+    ],
+    low: ['bigLeaf', 'fern', 'shrub', 'flowers', 'mossyRock', 'mushrooms'],
+    share: { trees: 1, low: 1 },
+  },
 };
 /** Its trees are broad, and stand apart. */
 export const meadowFlora: Flora = {
@@ -87,4 +109,9 @@ export const meadowFlora: Flora = {
   entrance: 'kapok',
   reeds: true,
   lilies: true,
+  onMap: {
+    trees: ['broad', 'broad', 'palm', 'treeFern'],
+    low: ['bigLeaf', 'fern', 'shrub', 'flowers', 'cycad', 'horsetail'],
+    share: { trees: 0.3, low: 0.4 },
+  },
 };

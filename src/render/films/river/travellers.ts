@@ -5,13 +5,14 @@ import { colors, Kit, once } from '../../towers/kit';
 import { createOldMask, createPole, HOOK } from './oldMask';
 
 /** A rolled up hut: the roof over their head, its poles, and a bundle under it. */
-const createHome = once(() => {
+export const createHome = once(() => {
+  // From the bottom up, or only its inside would show.
   const kit = new Kit().lathe(
     [
-      [0.02, 1.04],
-      [0.36, 0.72],
-      [0.39, 0.66],
       [0.1, 0.72],
+      [0.39, 0.66],
+      [0.36, 0.72],
+      [0.02, 1.04],
     ],
     (ring, side) => ((ring + side) % 2 ? colors.straw : 0xc79a45),
     9,

@@ -1,8 +1,14 @@
 import type { ObstacleDef, PlacedObstacle, Vec2 } from './types';
+import type { WorldView } from './worldView';
 
 /** Waves of work that it takes to clear a whole object: one for each of its tiles. */
 export function wavesToClear({ width, depth }: ObstacleDef): number {
   return width * depth;
+}
+
+/** Whether a crew that is sent now can still do any work, as only waves that start from now on count. */
+export function isTimeToClear({ wave, level }: Pick<WorldView, 'wave' | 'level'>): boolean {
+  return wave < level.waves.length;
 }
 
 /** The object standing on this tile, if any. A map has those at the start, and a world those still there. */

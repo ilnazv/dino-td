@@ -7,7 +7,8 @@ import {
   Mesh,
   MeshStandardMaterial,
 } from 'three';
-import { pathLength, pathTiles, pointAt, tileKey } from '../../sim/path';
+import { roadTiles } from '../../sim/eruptions';
+import { pathLength, pointAt, tileKey } from '../../sim/path';
 import type { MapDef } from '../../sim/types';
 import type { Theme } from './look';
 
@@ -17,7 +18,12 @@ const WALK_OFF = 2;
 /** Bare ground with nothing around it, for a level whose theme has no look of its own yet. */
 export const plainTheme: Theme = {
   background: new Color(0x6f7378),
-  createGround: (map) => ({ model: createTiles(map), cover: () => {}, update: () => {} }),
+  createGround: (map) => ({
+    model: createTiles(map),
+    cover: () => {},
+    warm: () => {},
+    update: () => {},
+  }),
   createObstacle: ({ width, depth }, left) => {
     const block = new Mesh(
       new BoxGeometry(width - 0.2, 0.5 * left, depth - 0.2).translate(0, 0.25 * left, 0),
@@ -63,7 +69,7 @@ function createTiles(map: MapDef): InstancedMesh {
     new MeshStandardMaterial(),
     map.width * map.height,
   );
-  const onPath = pathTiles(map.path);
+  const onPath = roadTiles(map);
   const shades = [new Color(0xa9aba6), new Color(0x9fa19c)] as const;
   const path = new Color(0xd6d1c4);
   const matrix = new Matrix4();
