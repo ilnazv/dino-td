@@ -3,12 +3,13 @@ import { landTheme } from '../jungle/landTheme';
 import type { DinoChoice } from '../look';
 import { passLand, passOf, snowLine } from './land';
 
-/** Three of the highlands went on up into the snow, which has changed them. */
+/** Four of the highlands went on up into the snow, which has changed them. */
 export const passDinos: DinoChoice = {
   ...highlandDinos,
   triceratops: 'Woolly',
   stegosaurus: 'Icicle',
   ankylosaurus: 'Icebreaker',
+  pteranodon: 'Snowsail',
 };
 
 export const passTheme = landTheme(passLand, passOf, passDinos);
