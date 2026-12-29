@@ -18,6 +18,29 @@ export interface MapDef {
   /** The way of dinos that fly, across a bend of the road. It starts and ends on the road, which they follow before and after it. */
   readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
+  readonly geysers?: GeysersDef;
+}
+
+/** One hot spring in the road. */
+export interface GeyserDef {
+  readonly tile: Vec2;
+  /** Seconds from when the first dinos of a wave start until it blows for the first time, so that two can take turns. */
+  readonly firstAfterSeconds: number;
+}
+
+/** Springs that blow again and again during a wave, and throw back the dinos on them. */
+export interface GeysersDef {
+  readonly places: readonly GeyserDef[];
+  readonly everySeconds: number;
+  /** How long it bubbles, and then steams, before it blows. */
+  readonly bubblesSeconds: number;
+  readonly steamsSeconds: number;
+  /** Tiles around its middle in which dinos are thrown back. */
+  readonly radius: number;
+  /** How many tiles it throws them. */
+  readonly throwsBack: number;
+  /** How long no geyser moves a dino that a geyser or a quake has thrown back. */
+  readonly firmSeconds: number;
 }
 
 /** Dinos go below at `from`, and come up at `to`. */
@@ -127,12 +150,6 @@ export interface Flooding {
   readonly seconds: number;
 }
 
-/** Carries rocks on its back that fall off one by one. */
-export interface Shedding {
-  /** One falls off with each equal share of its health that it loses. */
-  readonly slabs: number;
-}
-
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -144,6 +161,12 @@ export interface Load {
   readonly enemy: EnemyDef;
   /** How long that one falls. It stands still meanwhile. */
   readonly fallSeconds: number;
+}
+
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */

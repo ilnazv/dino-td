@@ -14,6 +14,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   hit: { gap: 0.25, most: 2 },
   crash: { gap: 0.14, most: 3 },
   stamp: { gap: 0.2, most: 2 },
+  geyser: { gap: 0.4, most: 2 },
   compyDefeat: { gap: 0.09, most: 3 },
   raptorDefeat: { gap: 0.12, most: 2 },
   triceratopsDefeat: { gap: 0.2, most: 2 },
