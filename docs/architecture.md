@@ -696,7 +696,7 @@ on target and every upgrade that the level teaches helps. Otherwise it takes sma
 the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
 apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
 dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
-building plans as in `balance.test.ts`, and by how small the changes are.
+building plans as in `tests/unit/helpers/balance.ts`, and by how small the changes are.
 
 It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
 better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
@@ -706,7 +706,7 @@ it goes on from that result while there is time. It never suggests numbers that 
 alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
 takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
-`tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
+`tests/unit/helpers/balance.ts`, with a test file for each world, fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
 first four waves need upgrades, or if on a level for skilled players (`isForSkilled`, none at the moment) four upgraded towers win
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
@@ -800,7 +800,8 @@ browser tests cannot affect the game, so it publishes nothing. Pull requests do 
 GitHub; they are run locally before merging. To go back to an older version, revert the
 change on `main`.
 
-GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
+GitHub has no graphics card, so there the browser tests are split over six computers that each run one test at a time. The unit tests are split
+over three.
 The runs of several commits overlap, so a commit is not published once a newer one has been.
 
 The beta is published with it, at <https://ilnazv.github.io/dino-td/beta/>. To release a world, change its gate in `src/gates.ts`.
