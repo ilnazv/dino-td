@@ -1,8 +1,19 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { ankylosaurus, pachyrhinosaurus, sinosauropteryx } from './enemies';
+import { ankylosaurus, cryolophosaurus, pachyrhinosaurus, sinosauropteryx } from './enemies';
 import { ice } from './ice';
-import { boulder, firePit, log, mound, skeleton, sled, stones, stump, tent } from './obstacles';
+import {
+  boulder,
+  firePit,
+  log,
+  mound,
+  skeleton,
+  sled,
+  snowHeap,
+  stones,
+  stump,
+  tent,
+} from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel, shields, tanks } from './river';
 
@@ -386,6 +397,66 @@ const lostCampLevel: LevelDef = {
   ],
 };
 
+const heapAt = (x: number, y: number) => ({ def: snowHeap, tile: { x, y } });
+/** The road winds through a narrow gap. Snow has slid onto the tiles that see the most of it, warm ones too. */
+const avalancheGap: MapDef = {
+  id: 'avalanche-gap',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 3, y: 2 },
+    { x: 3, y: 7 },
+    { x: 6, y: 7 },
+    { x: 6, y: 2 },
+    { x: 9, y: 2 },
+    { x: 9, y: 7 },
+    { x: 12, y: 7 },
+    { x: 12, y: 2 },
+    { x: 15, y: 2 },
+    { x: 15, y: 6 },
+    { x: 17, y: 6 },
+  ],
+  cold: coldWith(fireAt(8, 5), fireAt(13, 5)),
+  obstacles: [
+    heapAt(4, 4),
+    heapAt(5, 5),
+    heapAt(7, 4),
+    heapAt(7, 5),
+    heapAt(10, 4),
+    heapAt(11, 5),
+    heapAt(14, 4),
+    { def: firePit, tile: { x: 5, y: 3 } },
+    { def: boulder, tile: { x: 1, y: 5 } },
+  ],
+};
+/** Cryolophosaurus, which cover towers in ice. */
+const breathers = (count: number, start = 0, interval = 4) => ({
+  enemy: cryolophosaurus,
+  count,
+  start,
+  interval,
+});
+const avalancheGapLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'avalanche-gap',
+  name: 'Avalanche Gap',
+  theme: 'pass',
+  map: avalancheGap,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [breathers(1)],
+    [shields(2, 0, 4)],
+    [breathers(3), tanks(3, 2, 4)],
+    [breathers(3, 2, 6), clubs(2, 5, 9), shields(5, 0, 3.4)],
+    [breathers(6, 1, 4), tanks(8, 0, 3)],
+    [breathers(7, 1, 4.4), clubs(4, 4, 7.5), shields(10, 0, 3)],
+    [breathers(9, 1, 4), clubs(4, 4, 9), tanks(12, 0, 3)],
+    [breathers(12, 1, 3.6), clubs(5, 4, 8.5), tanks(10, 0, 4.2), shields(11, 2, 4)],
+  ],
+};
+
 export const passLevels: readonly LevelDef[] = [
   snowLineLevel,
   whiteCreekLevel,
@@ -393,6 +464,7 @@ export const passLevels: readonly LevelDef[] = [
   iceBridgeLevel,
   whistlingPinesLevel,
   lostCampLevel,
+  avalancheGapLevel,
 ];
 
 export const passSpots: readonly Spot[] = [
@@ -402,9 +474,9 @@ export const passSpots: readonly Spot[] = [
   { at: spot(4.2, -5), via: [spot(1.6, -4.3)] },
   { at: spot(9, -3.8), via: [spot(6.8, -5.2)] },
   // back in the middle,
-  { at: spot(5.6, -0.9), via: [spot(10.8, -2.3), spot(8.8, -0.9)] },
-  { at: spot(0, -0.4), via: [spot(2.9, -1.4)] },
-  { at: spot(-5.4, -0.9), via: [spot(-2.6, 0.1)] },
+  { at: spot(6.2, -1.1), via: [spot(10.8, -2.3), spot(8.8, -0.9)] },
+  { at: spot(0.4, 0.1), via: [spot(2.9, -1.4)] },
+  { at: spot(-5.6, -0.9), via: [spot(-2.6, 0.1)] },
   // and up to the peak.
   { at: spot(-7.4, 2.8), via: [spot(-8.6, -0.8), spot(-9.8, 1.2)] },
   { at: spot(-1.6, 3.2), via: [spot(-4.6, 3.3)] },

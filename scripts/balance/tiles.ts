@@ -1,4 +1,4 @@
-import { coldAt, feelsCold } from '../../src/sim/cold';
+import { coldAt, feelsCold, thawOn } from '../../src/sim/cold';
 import { tunnelsOf } from '../../src/sim/dig';
 import { dinosOf } from '../../src/sim/eggs';
 import { bedAt, bedInWave, roadTiles, routeIn, sideTracksOf } from '../../src/sim/eruptions';
@@ -109,7 +109,12 @@ export function rankTiles(
     if (score > 0)
       ranked.push({
         tile,
-        score: score * dryShare(world, tile) * worthOf(cost) * warmShare(world, tower, tile),
+        score:
+          score *
+          dryShare(world, tile) *
+          worthOf(cost) *
+          warmShare(world, tower, tile) *
+          freeShare(world, tile),
       });
   };
   if (!world.level.towers.includes(tower)) {
@@ -180,6 +185,20 @@ export function isSoftAt(map: MapDef, point: number): boolean {
 function warmShare(world: WorldView, tower: TowerDef, tile: Vec2): number {
   const cold = feelsCold(tower) ? coldAt(world, tile) : null;
   return cold ? 1 / (1 + cold.longerPercent / 100) : 1;
+}
+
+/** The share of the time that a tower is free of ice, roughly. The more of the dinos freeze towers, the less, and the least where it is cold. */
+function freeShare(world: WorldView, tile: Vec2): number {
+  const coming = world.level.waves.flat();
+  const all = coming.reduce((sum, { count }) => sum + count, 0);
+  let frozen = 0;
+  for (const { enemy, count } of coming) {
+    const { freezes } = enemy;
+    if (!freezes) continue;
+    const inReach = coverage(world, freezes.reach, tile, samplePath(world)).some(Boolean);
+    if (inReach) frozen += (count / all) * (freezes.seconds / freezes.everySeconds);
+  }
+  return 1 - frozen / thawOn(world, tile);
 }
 
 /** The share of the waves in which the river does not cover a tile. */

@@ -65,6 +65,8 @@ export interface SoftGround {
 export interface ColdDef {
   /** How much longer they take from one shot to the next, in percent. */
   readonly longerPercent: number;
+  /** How many times faster ice on a tower melts where it is warm. */
+  readonly thawsTimes: number;
   /** What keeps the 8 tiles around it warm. Nothing can be built on it. */
   readonly warmth: readonly WarmthDef[];
 }

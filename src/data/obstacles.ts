@@ -16,6 +16,7 @@ export const rocks: ObstacleDef = { id: 'rocks', name: 'Mossy rocks', width: 2, 
 export const stones: ObstacleDef = { id: 'stones', name: 'Standing stones', width: 2, depth: 2 };
 export const sled: ObstacleDef = { id: 'sled', name: 'Empty sled', width: 2, depth: 1 };
 export const tent: ObstacleDef = { id: 'tent', name: 'Empty tent', width: 2, depth: 2 };
+export const snowHeap: ObstacleDef = { id: 'snow-heap', name: 'Heap of snow', width: 1, depth: 1 };
 /** Only for maps with cold. */
 export const firePit: ObstacleDef = {
   id: 'fire-pit',
@@ -41,5 +42,6 @@ export const obstacles: readonly ObstacleDef[] = [
   stones,
   sled,
   tent,
+  snowHeap,
   firePit,
 ];

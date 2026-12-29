@@ -34,6 +34,24 @@ const OLD_BONE = 0xe6dabb;
  * cleared away yet, from 1 for a whole one to just above 0.
  */
 const builders: Readonly<Record<string, (left: number) => Piece[]>> = {
+  // What slid down from the cliffs, with a stone and a branch in it.
+  'snow-heap': (left) => {
+    const size = worn(left);
+    return [
+      rock(0, 0, 0.42 * size, 31, 0xf2f7fd),
+      rock(0.24, 0.17, 0.25 * size, 32, 0xdfeaf6),
+      rock(-0.25, 0.16, 0.22 * size, 33, 0xe9f1f9),
+      rock(0.05, -0.27, 0.2 * size, 34, 0xffffff),
+      rock(-0.32, -0.2, 0.1, 35, 0x8f8c9c),
+      [
+        new CylinderGeometry(0.02, 0.03, 0.5, 5)
+          .rotateZ(0.9)
+          .rotateY(0.6)
+          .translate(0.2, 0.3 * size, -0.05),
+        BARK,
+      ],
+    ];
+  },
   // Its runners have left two tracks in the snow.
   sled: (left) => {
     const bar = (
