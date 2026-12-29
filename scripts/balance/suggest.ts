@@ -45,7 +45,7 @@ const HELPS = 0.3;
 const HELPS_SAFELY = 0.5;
 /** Percentage points from either end of a range that it should keep away, as other games may go worse. */
 const CLOSE = 5;
-/** The checks use the seeds of `balance.test.ts`, which the suggested numbers have to pass. */
+/** The checks use the seeds of `tests/unit/helpers/balance.ts`, which the suggested numbers have to pass. */
 const TEST_SEED = 1;
 /** From the seeds of one check to those of the next. The search between them uses fewer, so no check is just lucky. */
 const FAR = 1_000_000;

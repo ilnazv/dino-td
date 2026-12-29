@@ -3,7 +3,7 @@ import { type DinoStats, dinoStats, type TowerStats, towerStats } from '../../sr
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, Vec2, WaveDef } from '../../src/sim/types';
 import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { coverage, isSoftAt, type Placed, SAMPLE_GAP, sampleFlight } from './tiles';
+import { coverage, isSoftAt, type Placed, SAMPLE_GAP, sampleFlight, seenAlong } from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for
@@ -24,15 +24,17 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       : dino.digs
         ? aboveGround(world, placed)
         : placed;
+    const seen = seenAlong(world, towers, dino.hides, dino.flies ? sampleFlight(world) : undefined);
+    const working = inSight(reaching, seen);
     const brews = dino.flies ? [] : allBrews;
     const slowed = withCharge(reaching, slowsAlong(reaching, dino.speed), dino);
     let harm =
       group.count *
       (burnsAlong(reaching, slowed, dino.speed, wave) +
-        poisonAlong(reaching, slowed, dino.speed, group));
+        poisonAlong(working, slowed, dino.speed, group));
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
-    for (const [index, { stats, covered }] of reaching.entries()) {
+    for (const [index, { stats, covered }] of working.entries()) {
       const { attack } = stats;
       if (attack.kind === 'slow') continue;
       let seconds = 0;
@@ -107,6 +109,19 @@ function throwingUp<T extends { readonly stats: TowerStats; readonly tile: Vec2 
       stats,
       covered: coverage(world, stats.range, tile, sampleFlight(world)),
     }));
+}
+
+/** The same towers, where those that aim cover only what is `seen` of the path. What pours tar or lava needs no light. */
+function inSight<T extends { readonly stats: TowerStats; readonly covered: readonly boolean[] }>(
+  placed: readonly T[],
+  seen: readonly boolean[] | null,
+): readonly T[] {
+  if (!seen) return placed;
+  return placed.map((tower) =>
+    tower.stats.attack.kind === 'slow'
+      ? tower
+      : { ...tower, covered: tower.covered.map((isIn, i) => isIn && seen[i] === true) },
+  );
 }
 
 /** For each tower, the share of the path in its range that no swarm of a stronger tower, or an equal one before it, reaches. */

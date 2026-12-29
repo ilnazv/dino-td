@@ -4,6 +4,7 @@ import { dinosOf } from '../../src/sim/eggs';
 import { bedInWave, routeIn, sideTracksOf } from '../../src/sim/eruptions';
 import { tideOf } from '../../src/sim/flood';
 import { ledgeAt } from '../../src/sim/ledges';
+import { isLit } from '../../src/sim/light';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pathLength, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
@@ -85,11 +86,19 @@ export function rankTiles(
   const worthOf = (cost: number) =>
     cost === usual.cost ? 1 : (usual.cost + later) / (cost + later);
   const ranked: RankedTile[] = [];
+  const seen = seenAlong(world, world.towers, false, ways);
+  const aiming = built.filter(({ attack }) => attack.kind !== 'slow');
   const rank = (tile: Vec2, values: readonly number[]) => {
     const { range, cost } = towerStats(world, { def: tower, tile });
     let score = 0;
+    const seenWith = seen && seenAlong(world, [...world.towers, { def: tower, tile }], false, ways);
     coverage(world, range, tile, ways).forEach((isCovered, i) => {
-      if (isCovered) score += (values[i] ?? 0) * (shares[i] ?? 0) * (open[i] ?? 1);
+      const share = shares[i] ?? 0;
+      const works = usual.attack.kind === 'slow' || !seenWith || seenWith[i];
+      if (isCovered && works) score += (values[i] ?? 0) * share * (open[i] ?? 1);
+      // What it shows to the others.
+      if (seenWith?.[i] && !seen?.[i])
+        score += share * aiming.filter(({ covered }) => covered[i]).length;
     });
     if (score > 0)
       ranked.push({
@@ -273,6 +282,26 @@ export function sampleFlight(world: WorldView): readonly Vec2[] {
   const points = samplePath(world).map((_, i) => wayAt(map, { flies: true }, i * SAMPLE_GAP));
   flown.set(map, points);
   return points;
+}
+
+/**
+ * For each of these points of a dark map, whether these towers would see a dino there, or one that `hides`: in the light,
+ * also of their own lamps, or with tar, lava or brew on it. Null on a map that is not dark.
+ */
+export function seenAlong(
+  world: WorldView,
+  towers: readonly Placed[],
+  hides = false,
+  points = samplePath(world),
+): readonly boolean[] | null {
+  if (!world.level.map.dark) return null;
+  const pouring = towers.flatMap(({ def, tile }) => {
+    const { attack, range } = towerStats(world, { def, tile });
+    return attack.kind === 'slow' ? [coverage(world, range, tile, points)] : [];
+  });
+  return points.map(
+    (point, i) => pouring.some((covered) => covered[i]) || isLit(world, point, hides, towers),
+  );
 }
 
 const coverages = new WeakMap<object, Map<string, readonly boolean[]>>();
