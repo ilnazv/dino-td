@@ -87,13 +87,18 @@ export function testOneJob(tower: TowerDef): void {
   describe.each(own)('for the same money, $name', { timeout: 60_000 }, (upgrade) => {
     const { plan, branch, job, others } = upgrade;
 
-    it('clearly beats basic towers against the dinos it is said to be good against', () => {
+    it('is tried on the dino it is for', () => {
       expect(branch.goodAgainst).toContain(crowds[job][0].enemy.id);
-      for (const id of new Set([job, ...branch.goodAgainst])) {
+    });
+
+    // One test for each, as together they can take minutes.
+    it.each([...new Set([job, ...branch.goodAgainst])])(
+      'clearly beats basic towers against %s',
+      (id) => {
         if (!isCrowd(id)) throw new Error(`There is no crowd of ${id}`);
         expect(shareOfBasics(plan, id), id).toBeLessThanOrEqual(CLEARLY_BETTER);
-      }
-    });
+      },
+    );
 
     it('is no better than basic towers against at least two other kinds', () => {
       for (const id of others) expect(shareOfBasics(plan, id), id).toBeGreaterThanOrEqual(1);
