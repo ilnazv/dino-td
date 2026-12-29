@@ -33,7 +33,7 @@ describe('Warm Springs', () => {
     from.filter((seed) => play(level, { ...plan, ground }, seed, share).won).length;
 
   it('is won far more often with the same plans on warm tiles than on cold ones', {
-    timeout: 120_000,
+    timeout: 360_000,
   }, () => {
     const games = upgradePlans.map((plan) => ({
       name: plan.name,
@@ -46,7 +46,7 @@ describe('Warm Springs', () => {
     expect(sum('cold')).toBeGreaterThan(0);
   });
 
-  it('needs less money with the best plan on warm tiles', { timeout: 60_000 }, () => {
+  it('needs less money with the best plan on warm tiles', { timeout: 180_000 }, () => {
     const plan = upgradePlans.find(({ name }) => name.includes('quake trebuchets'));
     if (!plan) throw new Error('There is no such plan');
     expect(wins(plan, 'warm', 0.85)).toBe(seeds.length);

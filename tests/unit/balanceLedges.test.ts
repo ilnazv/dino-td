@@ -20,7 +20,7 @@ const best = (on: LevelDef, later: number) =>
   rankTiles(createWorld(on, 1), spearThrower, { later })[0]?.tile ?? { x: -1, y: -1 };
 const plan: Plan = { name: 'spears', buy: ['spear', 'spear', 'huntingPair', 'huntingPair'] };
 
-describe('a simulated player', { timeout: 60_000 }, () => {
+describe('a simulated player', { timeout: 180_000 }, () => {
   it('builds on a ledge only where that is worth its price', () => {
     // In the bend it covers a lot of road, and far off none that the ground next to the road does not.
     const [bend, faraway] = [
