@@ -8,7 +8,14 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { ankylosaurus, coelophysis, kentrosaurus, pachyrhinosaurus, triceratops } from './enemies';
+import {
+  ankylosaurus,
+  coelophysis,
+  dimetrodon,
+  kentrosaurus,
+  pachyrhinosaurus,
+  triceratops,
+} from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { rectangle } from './rectangle';
 import { placesFor, type Spot, spot } from './regions';
@@ -26,6 +33,7 @@ const horns = group(triceratops);
 const clubs = group(ankylosaurus);
 const guards = group(pachyrhinosaurus);
 const powder = group(kentrosaurus);
+const fans = group(dimetrodon);
 /** A pack runs close together, and catches up with whoever left before it. */
 const pack = (count: number, start: number) => group(coelophysis)(count, start, 0.35);
 
@@ -318,12 +326,62 @@ export const smokingFieldLevel: LevelDef = {
   ],
 };
 
+/** One long straight, on which a herd stays close around whoever heals it. */
+const glassRoad: MapDef = {
+  id: 'glass-road',
+  width: 19,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 2, y: 1 },
+    { x: 2, y: 6 },
+    { x: 15, y: 6 },
+    { x: 15, y: 3 },
+    { x: 18, y: 3 },
+  ],
+  obstacles: [
+    at(boulder, 5, 3),
+    at(skeleton, 10, 2),
+    at(stones, 12, 8),
+    at(boulder, 4, 8),
+    at(log, 17, 7),
+  ],
+};
+/** A herd so close together that whoever heals in its middle reaches several. */
+const herd = (count: number, healers: number, start = 0): WaveDef => [
+  horns(count, start, 1.2),
+  guards(Math.ceil(count / 2), start + 0.6, 2.4),
+  fans(healers, start + 1.5, 2.4),
+];
+export const glassRoadLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'glass-road',
+  name: 'The Glass Road',
+  theme: 'glass-road',
+  map: glassRoad,
+  startingMoney: 380,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [fans(1)],
+    [horns(1), fans(1, 1)],
+    [guards(1), fans(1, 1), pack(5, 8)],
+    herd(2, 1),
+    [herd(3, 1), pack(8, 12)].flat(),
+    [herd(4, 2), powder(3, 14, 3)].flat(),
+    [herd(5, 2), herd(3, 1, 20), pack(10, 12)].flat(),
+    [herd(6, 2), herd(5, 2, 20), powder(4, 14, 3), pack(10, 36)].flat(),
+    [herd(7, 3), herd(7, 3, 20), herd(5, 2, 42), pack(12, 14), pack(12, 36)].flat(),
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
   firstLavaLevel,
   basaltStepsLevel,
   smokingFieldLevel,
+  glassRoadLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [

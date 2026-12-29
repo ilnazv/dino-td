@@ -59,6 +59,17 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
       ['burntTree', -1.15, -0.95, 1.6, 0.4],
     ],
   },
+  'glass-road': {
+    things: [],
+    plants: [
+      ['obsidian', -0.9, -0.4, 1, 0.1],
+      ['obsidian', -0.15, -0.8, 1.3, 0.5],
+      ['obsidian', 0.7, -0.6, 1.1, 0.8],
+      ['obsidian', 1.15, 0.2, 0.7, 0.3],
+      ['obsidian', -0.45, 0.45, 0.6, 0.6],
+      ['obsidian', 0.4, 0.45, 0.5, 0.2],
+    ],
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */

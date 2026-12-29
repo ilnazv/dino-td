@@ -98,6 +98,18 @@ export const smokingLand: Land = {
 };
 export const theSmokingField = allOf(smokingLand);
 
+/** Fields of black glass, with hardly a tree. */
+export const glassLand: Land = {
+  ...ashLand,
+  flora: {
+    ...ashLand.flora,
+    trees: ['burntTree', 'basalt', 'basalt'],
+    low: ['obsidian', 'obsidian', 'obsidian', 'obsidian', 'obsidian', 'greyGrass'],
+    groves: 0.3,
+  },
+};
+export const theGlassLand = allOf(glassLand);
+
 /** Snow at the start of the road, and ash at its end. */
 export const blackSnow = (map: MapDef): Country => goingOver(passLand, ashLand, map);
 
