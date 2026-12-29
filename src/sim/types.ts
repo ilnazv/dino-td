@@ -101,6 +101,19 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Stops beside the nearest tower and hits it with its tail, again and again. The tower then stands still for a while. */
+export interface Club {
+  /** From one swing to the next at least, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and when the blow lands. */
+  readonly standsSeconds: number;
+  readonly hitsAfterSeconds: number;
+  /** Tiles to the furthest tower that it hits. */
+  readonly reach: number;
+  /** How long the tower does nothing. */
+  readonly stopsSeconds: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -167,6 +180,7 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly club?: Club;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

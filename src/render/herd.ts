@@ -19,6 +19,7 @@ import { laneOf, roadSpot, swimSpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 import { type FromWater, Wader, type Wading } from './wade';
@@ -30,6 +31,8 @@ const ROUNDING = 1e-6;
 const ROAR_RINGS = 5;
 /** Seconds in which a dino changes from walking to charging or honking, and back. */
 const GAIT_CHANGE = 0.18;
+/** Tiles that its feet step for each radian that it turns on the spot. */
+const TURN_STEPS = 0.25;
 const DUST = 9;
 const dust: PuffKind = {
   shape: roundPuff,
@@ -81,6 +84,8 @@ interface Dino {
   charge: number;
   /** How much it honks, from 0 to 1. */
   honk: number;
+  /** How much it stands to swing its tail, from 0 to 1. */
+  stance: number;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
   /** Whether brew has broken its armor before. */
@@ -145,6 +150,7 @@ export class Herd {
       this.lay(world, dino);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(dino);
+      this.swing(world, dino, blend);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -246,6 +252,7 @@ export class Herd {
       magic: 0,
       charge: 0,
       honk: 0,
+      stance: 0,
       crouch: 0,
       cracked: false,
     };
@@ -283,6 +290,24 @@ export class Herd {
     const change = seconds / GAIT_CHANGE;
     dino.honk = MathUtils.clamp(dino.honk + (until ? change : -change), 0, 1);
     body.honk(dino.honk);
+  }
+
+  /** Lets it turn and swing its tail at a tower. */
+  private swing(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body, distance } = dino;
+    const { club } = dinoStats(world, enemy);
+    if (!club) return;
+    const since = club.standsSeconds - (enemy.swinging + 1 - blend) * STEP_SECONDS;
+    const tower = world.towers.find(({ id }) => id === enemy.clubbed);
+    const stance = enemy.swinging > 0 && tower ? stanceAt(since, club) : 0;
+    if (stance === 0 && dino.stance === 0) return;
+    dino.stance = stance;
+    body.swing(stance);
+    const { model } = body;
+    const turned =
+      tower && stance > 0 ? swingTail(model, -model.rotation.y, tower.tile, since, club) : 0;
+    // Its feet step as it turns.
+    body.walk(distance + TURN_STEPS * turned);
   }
 
   /** Lets one that digs go below where the ground is soft, and come up again. */

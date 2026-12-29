@@ -2,6 +2,7 @@ import { createRng, type Rng } from '../sim/rng';
 import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
+  ankylosaurusCalls,
   baryonyxCalls,
   compyCalls,
   dilophosaurusCalls,
@@ -13,7 +14,7 @@ import {
   stegosaurusCalls,
   triceratopsCalls,
 } from './dinoCalls';
-import { charge, dig, honk, plate, spit, tunnelFalls } from './dinoMoves';
+import { charge, club, dig, honk, plate, spit, tunnelFalls } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -83,6 +84,7 @@ export const effects = {
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
+  ankylosaurusDefeat: ankylosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   /** A boss comes onto the map. */
@@ -100,6 +102,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A tail with a club hits a tower. */
+  club,
   /** A dino goes below. */
   dig,
   /** A stone brings its tunnel down. */

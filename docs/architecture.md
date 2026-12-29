@@ -55,6 +55,7 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 `src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
+`/beta/?level=tunnel-trial`, and the game leaves them out.
 `/beta/?level=tunnel-trial`.
 
 A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
@@ -119,6 +120,8 @@ tower has one attack with its own numbers.
   uses that, or the charge if it is stronger. Its `DinoLook` has a `honk` too, which is how it stands meanwhile.
 - A dino can `spit`. `src/sim/mud.ts` lets it aim and then puts `mud` on the nearest tower, and `towerStats` shortens the range of that tower, so
   pass it the tower and not only its definition. `src/render/mud.ts` draws the mud. It aims in the pose `honk` of its `DinoLook`.
+- A dino can have a `club`. `src/sim/club.ts` lets it stand beside the nearest tower and swing, and then calls `stopTower`. An `Enemy` keeps the
+  id of the tower as `clubbed`. `src/render/swing.ts` turns the dino so that its tail hits the tower, and `src/render/dazed.ts` draws the stars.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -317,7 +320,7 @@ all dinos share a few materials: clean, flashing, and one for each `Coat`, such 
 
 Detailed dinos are made of small facets. `src/render/dinos/sculpt.ts` has a `Sculpt`, which collects them, and
 a `Tube`, a round shape along a line that can be given stripes, spots and crests. `theropod.ts` builds a dino
-on two legs from its proportions and colours, and `horned.ts` one with horns and a frill. Each look then adds
+on two legs from its proportions and colours, `fourLegged.ts` one on four, and `horned.ts` one with horns and a frill. Each look then adds
 its own details.
 
 Detailed towers are made of the same facets, in the colours of the map's village and boulders. The `Kit` in
@@ -524,7 +527,7 @@ game leaves it out. It takes only the interface from `src/render/`.
 `/playground.html` shows one dino or tower on a small map, using the same models and stage as the game, so what
 looks right there looks right in the game. Its camera can circle the model or take the game's angle. The page's
 address holds the model, angle and zoom, so a link or a reload gives the same picture. Buttons make the model
-move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, and a spear
+move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, one with a club swings it at a tower, and a spear
 thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
 A dino that digs goes below ground and comes up, and the next time a stone brings it up halfway. A raptor runs past the tar sprayer, in and out of its range.

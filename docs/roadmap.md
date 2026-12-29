@@ -208,6 +208,7 @@ and other numbers are in [game-design.md](game-design.md).
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
@@ -324,10 +325,9 @@ The rule of the ledges is done.
 - [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
 - [ ] No herd can be held forever by geysers and Quake trebuchets together.
 
-### H6. Ankylosaurus, and Painted Cliffs
+### H6. Painted Cliffs
 
-- [ ] It stops beside the nearest tower and hits it, and that tower stands still for some seconds, which can be seen.
-- [ ] A cheap tower close to the road draws it away from an expensive one.
+- [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
 
 ### H7. The Long Ledge
 
@@ -374,6 +374,7 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 ### H16. Balance
 
 - [ ] The simulated players are within their targets on all ten levels.
+- [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
 - [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: the Frozen Pass

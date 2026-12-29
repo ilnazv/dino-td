@@ -25,7 +25,7 @@ import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
-import { Dazed } from './dazed';
+import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
@@ -257,6 +257,7 @@ export class GameView implements Renderer {
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
     this.spitMud(world, events);
+    this.showBlows(world, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -487,6 +488,14 @@ export class GameView implements Renderer {
     this.dazed.delete(id);
     const tower = this.towers.get(id);
     if (tower) tower.model.rotation.z = 0;
+  }
+
+  private showBlows(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'towerClubbed') continue;
+      const tower = world.towers.find(({ id }) => id === event.tower.id);
+      if (tower) this.effects.add(new Blow(tower.tile, groundHeight(this.map, tower.tile)));
+    }
   }
 
   /** Lets new mud fly from the mouths of dinos to towers. */
