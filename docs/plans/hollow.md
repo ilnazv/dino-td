@@ -16,7 +16,7 @@ a spear thrower by the road shows.
 
 | Light                | Lights                             | When                                                       |
 | -------------------- | ---------------------------------- | ---------------------------------------------------------- |
-| Lamp, on every tower | 1.6 tiles around it, also upgraded | Always. It is weak: it does not show a Will-o-wisp         |
+| Lamp, on every tower | 1 tile around it, also upgraded    | Always. It is weak: it does not show a Will-o-wisp         |
 | Crystal              | 2 tiles around it                  | Always                                                     |
 | Fireflies            | 2 tiles around one of two places   | They change places from wave to wave, as the level says    |
 | Mushroom             | 2.5 tiles around it                | Asleep, until the player wakes it                          |
@@ -35,8 +35,8 @@ What a person sees:
 - Lit ground is bright with a clear edge, and the rest is blue and dim. All dinos can be seen in the dark, only Will-o-wisps are a faint shimmer there.
 - While a tower is picked, its lamp is shown on the tile as well, and the road in its range is bright where it could aim and dim where it could not.
 
-So a road has bright and dark stretches. Towers that aim belong at the bright ones. A dark one needs lamps close to the road, something that sticks,
-or a mushroom.
+So a road has bright and dark stretches. Towers that aim belong at the bright ones. A dark one needs something that sticks, someone who glows, or
+a mushroom: a lamp only just reaches the road.
 
 ## The dinos
 
@@ -68,7 +68,7 @@ Both new ones also work without this world's light: then a Leaellynasaura is onl
 | Lava                     | Is a light itself, the only one that players can build, and the best answer to Nightwing's second skill                      |
 | Stone rain, Hornets      | Hit Will-o-wisps next to anything that is seen                                                                               |
 | Harpoons, Giant boulders | Reach further than their own lamp, so they need light from others                                                            |
-| Hunting party            | Shoots at what is close, which its own lamp shows                                                                            |
+| Hunting party            | Shoots at what is close, but needs light from others                                                                         |
 
 Tar tends to beat everything, as the jungle taught. If it does here too, what sticks shows only the dino itself and only within 1.6 tiles of the tower.
 
@@ -119,6 +119,9 @@ Decided on 2026-12-28, as recommended:
 
 1. **One mushroom for each wave.** The other way was one tap for each mushroom and wave.
 2. **Tar, lava and brew work in the dark**, as it gives them a job of their own here.
+
+Decided on 2026-12-29: **lamps reach 1 tile**, and not 1.6. With 1.6 each tower lit enough of the road for itself, so simulated plans did nearly as well anywhere
+as by the crystals. With 1 the light decides, unless tar shows the dinos.
 
 Still open is the end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
 

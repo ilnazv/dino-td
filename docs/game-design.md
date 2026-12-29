@@ -109,7 +109,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   so it is the one spear that beats them without stones. It comes in
   Whistling Pines and in the Ashlands, and is not balanced yet.
 - Some levels of the last world are dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, a pool of lava 3 tiles, the lamp of
-  any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
+  any tower 1 tile around it, which is only just the middle of a road beside it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on any of these lights. While a tower
   is picked, its lamp shines already, and bright dots on the road show where it would aim. Last Embers has it first.
   An Ankylosaurus glows there, and lights up 1.5 tiles around it as it walks. Where a Kentrosaurus has burst, the place stays lit for 6 seconds, as far as the burst

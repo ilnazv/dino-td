@@ -90,7 +90,7 @@ export const craterRimLevel: LevelDef = {
 };
 
 /** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
-const LAMP = 1.6;
+const LAMP = 1;
 const REACH = { campfire: 2, crystal: 2, lava: 3 } as const;
 const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   kind,
