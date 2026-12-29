@@ -91,7 +91,7 @@ export const craterRimLevel: LevelDef = {
 
 /** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
 const LAMP = 1.6;
-const REACH = { campfire: 2, crystal: 2 } as const;
+const REACH = { campfire: 2, crystal: 2, lava: 3 } as const;
 const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   kind,
   at: { x, y },
@@ -166,7 +166,59 @@ const theWayDownLevel: LevelDef = {
   ],
 };
 
-export const hollowLevels: readonly LevelDef[] = [theWayDownLevel];
+/** Pools of lava and a campfire light the road, but not its last eight tiles. */
+const lastEmbers: MapDef = {
+  id: 'last-embers',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 7 },
+    { x: 4, y: 7 },
+    { x: 4, y: 2 },
+    { x: 9, y: 2 },
+    { x: 9, y: 6 },
+    { x: 13, y: 6 },
+    { x: 13, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  dark: {
+    lamp: LAMP,
+    lights: [
+      light('lava', 2, 5),
+      light('lava', 6, 4),
+      light('campfire', 10, 3),
+      light('lava', 10, 7),
+    ],
+  },
+  obstacles: [
+    at(log, 1, 2),
+    at(boulder, 7, 7),
+    at(stones, 15, 5),
+    at(boulder, 12, 0),
+    at(skeleton, 15, 8),
+  ],
+};
+const lastEmbersLevel: LevelDef = {
+  ...theWayDownLevel,
+  id: 'last-embers',
+  name: 'Last Embers',
+  map: lastEmbers,
+  startingMoney: 380,
+  waves: [
+    [spores(3, 0, 3)],
+    [fans(1), spores(2, 2, 3)],
+    [guards(2, 0, 5), spores(2, 2, 5)],
+    [clubs(1), fans(1, 3), spores(3, 5, 3)],
+    travellers(3, 8),
+    travellers(5, 7.2),
+    travellers(7, 6.6),
+    travellers(9, 6),
+    travellers(12, 5.4),
+    travellers(15, 4.9),
+  ],
+};
+
+export const hollowLevels: readonly LevelDef[] = [theWayDownLevel, lastEmbersLevel];
 
 export const hollowSpots: readonly Spot[] = [
   // Along the rim of the crater,

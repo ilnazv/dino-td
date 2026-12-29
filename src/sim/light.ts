@@ -9,7 +9,7 @@ export interface Lit {
   /** Tiles that it reaches. */
   readonly radius: number;
   /** All but lamps show even dinos that hide. */
-  readonly kind: LightDef['kind'] | 'lamp' | 'lava';
+  readonly kind: LightDef['kind'] | 'lamp';
 }
 
 /** A tower that stands on the map, or one that is only thought of, to see what its light would add. */

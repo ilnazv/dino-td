@@ -14,6 +14,9 @@ import { groundColor } from '../../src/render/themes/jungle/paintedGround';
 import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
 import { lightOf } from '../../src/render/themes/worldPlants';
+import { isLit } from '../../src/sim/light';
+import { pathLength, pointAt } from '../../src/sim/path';
+import { createWorld } from '../../src/sim/world';
 
 const maps = [mossBedLevel, craterRimLevel, ...hollowLevels, ...riverLevels].map(({ map }) => ({
   name: map.id,
@@ -87,6 +90,24 @@ it('begins at The Way Down, from the ashes into the moss, with the four travelle
   const [start, end] = [level.map.path[0], level.map.path.at(-1)];
   expect(start && share(start.x, start.y)).toBe(0);
   expect(end && share(end.x, end.y)).toBe(1);
+});
+
+it('goes on past the last lava in Last Embers, where only the end of the road is dark', () => {
+  const level = hollowLevels.find(({ id }) => id === 'last-embers');
+  if (!level) throw new Error('Last Embers is missing');
+  const { path, dark } = level.map;
+  const world = createWorld(level, 1);
+  const length = pathLength(path);
+  const firstDark = Array.from({ length: Math.floor(length * 10) }, (_, i) => i / 10).findIndex(
+    (distance) => !isLit(world, pointAt(path, distance)),
+  );
+  // About a quarter of the road, and all of it at the end.
+  expect(firstDark / 10 / length).toBeGreaterThan(0.65);
+  expect(firstDark / 10 / length).toBeLessThan(0.8);
+  for (let distance = firstDark / 10; distance <= length; distance += 0.1)
+    expect(isLit(world, pointAt(path, distance))).toBe(false);
+  const lava = dark?.lights.filter(({ kind }) => kind === 'lava') ?? [];
+  expect(lava.length).toBeGreaterThan(1);
 });
 
 it.each(Object.keys(hollowPlants) as PlantKind[])('grows a %s in three shapes', (kind) => {

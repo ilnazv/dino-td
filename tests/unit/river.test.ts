@@ -281,6 +281,7 @@ describe('the levels of the Great River', () => {
     'first-lava': 0,
     'basalt-steps': 0,
     'the-way-down': 0,
+    'last-embers': 0,
   };
 
   it.each(laterLevels)(

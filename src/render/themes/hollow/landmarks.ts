@@ -16,4 +16,16 @@ export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
       ['glowFern', 0.6, 0.85, 0.5, 0.1],
     ],
   },
+  // Black rock that is left from the lava, and the forest already around it.
+  'last-embers': {
+    things: [],
+    plants: [
+      ['basalt', -0.95, -0.4, 1.4, 0.3],
+      ['obsidian', -0.35, -0.95, 0.7, 0.6],
+      ['obsidian', 0.95, 0.55, 0.45, 0.2],
+      ['glowcap', 0.5, -0.9, 1.6, 0.7],
+      ['nightPalm', 1.1, -0.35, 1.7, 0.4],
+      ['littleCaps', -0.85, 0.55, 0.5, 0.1],
+    ],
+  },
 };

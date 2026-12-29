@@ -107,10 +107,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield,
   so it is the one spear that beats them without stones. It comes in
   Whistling Pines and in the Ashlands, and is not balanced yet.
-- Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, the lamp of
+- Some levels of the last world are dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, a pool of lava 3 tiles, the lamp of
   any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
-  something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on a campfire or a crystal. While a tower
-  is picked, its lamp shines already, and bright dots on the road show where it would aim. No level has this yet
+  something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on any of these lights. While a tower
+  is picked, its lamp shines already, and bright dots on the road show where it would aim. Last Embers has it first
 - No tower aims at a Leaellynasaura until tar, lava, brew or poison is on it. It can only be seen as a faint shimmer until then. Stones and
   hornets that were meant for others harm it anyway. No level has one yet either, and its numbers are a first guess too.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
@@ -519,6 +519,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | Level           | Map     | What is special                                                                                                                                    |
 | --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. The Way Down | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
+| 2. Last Embers  | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
 
 ## Map of levels
 

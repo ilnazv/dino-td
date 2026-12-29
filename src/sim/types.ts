@@ -83,7 +83,7 @@ export interface LedgesDef {
   readonly dearerPercent: number;
 }
 
-/** What gives light on a dark map. Lava does as well, as far as it reaches. */
+/** What gives light on a dark map. The lava of a tower does as well, as far as it reaches. */
 export interface DarkDef {
   /** Tiles around every tower that its lamp lights up. Too weak to show dinos that hide. */
   readonly lamp: number;
@@ -92,7 +92,7 @@ export interface DarkDef {
 
 /** It takes up a tile, where no tower can stand. */
 export interface LightDef {
-  readonly kind: 'campfire' | 'crystal';
+  readonly kind: 'campfire' | 'crystal' | 'lava';
   readonly at: Vec2;
   /** Tiles that it lights up around it. */
   readonly radius: number;

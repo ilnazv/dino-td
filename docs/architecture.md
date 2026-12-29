@@ -163,7 +163,7 @@ tower has one attack with its own numbers.
   `src/render/stomp.ts` draws the shadow, which is as large as the reach. It can also have slabs of cliff on its back, as `sheds`.
   `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
   other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
-- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires and crystals in `dark.lights`, the lamp of every tower, and lava, and `isSeen` in
+- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires, crystals and pools of lava in `dark.lights`, the lamp of every tower, and lava, and `isSeen` in
   `src/sim/sight.ts` asks it, so all aiming follows. Nothing about light is stored in the world. `src/render/darkness.ts` paints the dark over the ground and
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
