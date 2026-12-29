@@ -225,6 +225,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
 - Two Eruptions, the seventh level of the Ashlands. The second bed erupts in the wave in which the first one cools. Behind every fork before a lava bed three arrows on the
   road show the way that the next dino takes. Not balanced yet
+- Ember Night, the eighth level of the Ashlands, a long road at night with one lava bed. Pachyrhinosaurus catch the spears for the Dimetrodon that heal them. Not
+  balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -438,10 +440,6 @@ The level is done. With hornet nests its criterion holds, but harpoons and big b
 at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
-
-### A14. Ember Night
-
-- [ ] Pachyrhinosaurus walk in front of Dimetrodon, and a mix of towers wins.
 
 ### A15. The Crater's Edge
 

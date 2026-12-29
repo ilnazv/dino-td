@@ -526,6 +526,7 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 | 5. Smoking Field  | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
 | 6. The Glass Road | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
 | 7. Two Eruptions  | 18 × 11 | Two beds. The first one erupts in wave 4 and cools in wave 6, in which the second one erupts, so the way changes three times                                                |
+| 8. Ember Night    | 20 × 11 | A long road at night, with a bed that erupts in wave 6. Pachyrhinosaurus walk around Dimetrodon and catch the spears for them, while the Dimetrodon heal the shields        |
 
 ## The Hollow
 

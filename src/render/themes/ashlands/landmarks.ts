@@ -80,6 +80,17 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(twoCones),
   },
+  'ember-night': {
+    things: [],
+    plants: [
+      ['burntTree', -0.95, -0.5, 1.8, 0.1],
+      ['burntTree', 0.95, -0.65, 2.1, 0.7],
+      ['vent', 0.05, -0.9, 1.1, 0.4],
+      ['vent', -0.5, 0.3, 0.7, 0.8],
+      ['vent', 0.6, 0.35, 0.8, 0.2],
+      ['obsidian', 1.2, 0.4, 0.45, 0.5],
+    ],
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */
