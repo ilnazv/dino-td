@@ -7,7 +7,7 @@ import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
 import type { Site } from './sights';
 
-type Shades = readonly [dark: Rgb, middle: Rgb, pale: Rgb];
+export type Shades = readonly [dark: Rgb, middle: Rgb, pale: Rgb];
 
 /** Patches of bare ground between the grass, such as sand. */
 interface Bare {
