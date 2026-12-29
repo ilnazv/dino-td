@@ -284,6 +284,7 @@ describe('the levels of the Great River', () => {
     'basalt-steps': 0,
     'smoking-field': 0,
     'glass-road': 0,
+    'two-eruptions': 0,
     'the-way-down': 0,
     'last-embers': 0,
     'glow-moss': 3,

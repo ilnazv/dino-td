@@ -296,7 +296,7 @@ export class GameView implements Renderer {
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     // They move while the game is paused too, as they only explain.
-    this.trackArrows.update(openBedAt(world, pointing.hovered), elapsed);
+    this.trackArrows.update(world, openBedAt(world, pointing.hovered), elapsed);
     this.updateTowers(world, seconds);
     this.lightUp(world, seconds, pointing);
     this.mushrooms.update(world, seconds);
