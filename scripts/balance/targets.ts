@@ -65,6 +65,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   'painted-cliffs': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'snow-line': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100] },
   'white-creek': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
+  'warm-springs': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'black-snow': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100] },
   'burnt-pines': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
 };
@@ -100,6 +101,7 @@ export const notBalancedYet: readonly string[] = [
   'painted-cliffs',
   'snow-line',
   'white-creek',
+  'warm-springs',
   'black-snow',
   'burnt-pines',
 ];
@@ -149,6 +151,7 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'painted-cliffs': 0.4,
   'snow-line': 0.4,
   'white-creek': 0.4,
+  'warm-springs': 0.4,
   'black-snow': 0.4,
   'burnt-pines': 0.4,
 };

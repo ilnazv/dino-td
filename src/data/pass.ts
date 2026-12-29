@@ -1,5 +1,5 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
-import { coldWith, fireAt } from './cold';
+import { coldWith, fireAt, springAt } from './cold';
 import { ankylosaurus } from './enemies';
 import { ice } from './ice';
 import { boulder, mound, skeleton, stones } from './obstacles';
@@ -175,7 +175,49 @@ const whiteCreekLevel: LevelDef = {
   ],
 };
 
-export const passLevels: readonly LevelDef[] = [snowLineLevel, whiteCreekLevel];
+/** Winds between hot springs. The middle of each bend sees the most of the road, but it is cold there. */
+const warmSprings: MapDef = {
+  id: 'warm-springs',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 5, y: 2 },
+    { x: 5, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  cold: coldWith(springAt(3, 4), springAt(7, 10), springAt(11, 1), springAt(15, 6)),
+  obstacles: [
+    { def: boulder, tile: { x: 7, y: 4 } },
+    { def: skeleton, tile: { x: 1, y: 8 } },
+    { def: stones, tile: { x: 15, y: 1 } },
+  ],
+};
+const warmSpringsLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'warm-springs',
+  name: 'Warm Springs',
+  theme: 'pass',
+  map: warmSprings,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [clubs(1)],
+    [shields(2, 0, 4)],
+    travellers(3, 7),
+    travellers(5, 6.5),
+    travellers(7, 5.8),
+    travellers(10, 5.2),
+    travellers(14, 4.6),
+    travellers(18, 4.2),
+  ],
+};
+
+export const passLevels: readonly LevelDef[] = [snowLineLevel, whiteCreekLevel, warmSpringsLevel];
 
 export const passSpots: readonly Spot[] = [
   // Along the foot of the mountains,

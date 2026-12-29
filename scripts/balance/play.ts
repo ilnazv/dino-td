@@ -19,6 +19,8 @@ export interface Plan {
   readonly most?: number;
   /** Never builds on rock ledges, to show what they are worth. */
   readonly offLedges?: boolean;
+  /** Builds only on warm or only on cold tiles, to show what warmth is worth. */
+  readonly ground?: 'warm' | 'cold';
 }
 
 /** When a player starts the next wave: never but the first, or for the bonus when only one dino is left. */
@@ -114,8 +116,8 @@ export function play(
       }
       const canPay = (cost: number) => spent + cost <= earned() * share;
       if (!canPay(costOf(tower))) return;
-      const { offLedges } = plan;
-      aim ??= rankTiles(world, tower, { later: laterFor(tower), offLedges })[0]?.tile;
+      const { offLedges, ground } = plan;
+      aim ??= rankTiles(world, tower, { later: laterFor(tower), offLedges, ground })[0]?.tile;
       const tile = aim;
       const cost = costOf(tower, tile);
       // On a rock ledge it costs more.

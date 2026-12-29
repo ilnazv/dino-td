@@ -28,6 +28,17 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(creekFire),
   },
+  'warm-springs': {
+    things: [],
+    plants: [
+      ['snowyConifer', -1.15, -0.75, 1.7, 0.3],
+      ['snowyConifer', 0.95, -1.1, 1.9, 0.8],
+      ['snowyRock', 1.3, 0.35, 0.45, 0.6],
+      ['redRock', -1.2, 0.55, 0.35, 0.2],
+      ['snowdrift', 0.9, 0.95, 0.26, 0.4],
+    ],
+    extra: once(twoSprings),
+  },
 };
 
 /** A pile of flat stones that marks the way, with the first snow on it and beside it. */
@@ -66,5 +77,27 @@ function creekFire(): Kit {
     .log([-0.53, 0.07, 0.02], [-0.17, 0.12, 0.18], 0.045, 0x6b4a34)
     .log([-0.45, 0.07, 0.28], [-0.25, 0.12, -0.08], 0.045, 0x5a3c2a);
   flame(kit, [-0.35, 0.08, 0.1], 0.5);
+  return kit;
+}
+
+/** Two hot springs side by side, on earth that they keep free of snow. */
+function twoSprings(): Kit {
+  const kit = new Kit().ball([0, -0.01, 0], 1, 0xb07050, [1.15, 0.05, 0.85]);
+  for (const [x, z, size] of [
+    [-0.35, 0.05, 0.55],
+    [0.5, -0.2, 0.36],
+  ] as const) {
+    // From the rim of pale stone to the deep water in the middle.
+    for (const [i, [share, color]] of (
+      [
+        [1, 0xe8d3a8],
+        [0.84, 0xee9a3c],
+        [0.7, 0xf6d860],
+        [0.56, 0x6ccf9a],
+        [0.4, 0x2f9fc0],
+      ] as const
+    ).entries())
+      kit.ball([x, 0.03 + i * 0.012, z], size * share, color, [1, 0.09, 0.85]);
+  }
   return kit;
 }

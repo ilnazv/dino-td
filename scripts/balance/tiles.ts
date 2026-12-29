@@ -52,6 +52,8 @@ export interface Taste {
   readonly later?: number;
   /** Never builds on rock ledges. */
   readonly offLedges?: boolean;
+  /** Builds only on warm or only on cold tiles. */
+  readonly ground?: 'warm' | 'cold';
 }
 
 /**
@@ -62,7 +64,7 @@ export interface Taste {
 export function rankTiles(
   world: WorldView,
   tower: TowerDef,
-  { later = nextCost(world, tower), offLedges = false }: Taste = {},
+  { later = nextCost(world, tower), offLedges = false, ground }: Taste = {},
 ): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
@@ -119,6 +121,7 @@ export function rankTiles(
     for (let x = 0; x < map.width; x++) {
       const tile = { x, y };
       if (offLedges && ledgeAt(map, tile)) continue;
+      if (ground && ground !== (coldAt(world, tile) ? 'cold' : 'warm')) continue;
       if (canBuild(rich, tower.id, tile)) rank(tile, values);
     }
   }
