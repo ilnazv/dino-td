@@ -1,9 +1,12 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
+import { isInAir } from '../sim/air';
 import { isDiving, isOnMap } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
+import { geyserState } from '../sim/geysers';
 import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
+import { isSeen } from '../sim/sight';
 import { dinoStats, towerStats } from '../sim/stats';
 import { isStopped } from '../sim/stopped';
 import type { LevelDef, MapDef, RiverDef, Vec2 } from '../sim/types';
@@ -72,6 +75,7 @@ export class FlatView implements Renderer {
   render(world: WorldView, blend: number, _elapsed: number, pointing: Pointing): void {
     this.clear();
     this.drawMap(world);
+    this.drawGeysers(world);
     this.drawPointing(world, pointing);
     for (const tower of world.towers) {
       // Faded while it does nothing.
@@ -89,6 +93,10 @@ export class FlatView implements Renderer {
       const share = lays ? pile.health / lays.pileHealth : 1;
       this.drawCircle(pointAt(world.level.map.path, pile.distance), 0.2 + 0.3 * share, '#e8e4d0');
       this.stroke('#4b1a1c', 0.05);
+    }
+    for (const { def, distance } of world.bones) {
+      this.drawCircle(placeOf(world, { def, distance }), 0.12, '#f4ecd6');
+      this.stroke('#3a3034', 0.03);
     }
     // Between waves no steps are taken, so shots still in the air would hang there.
     if (world.status === 'wave') this.drawShots(world, blend);
@@ -136,6 +144,7 @@ export class FlatView implements Renderer {
       for (let along = starts; along <= ends; along += 0.25)
         this.drawCircle(pointAt(path, along), 0.12, '#7a4a2a');
     // The route, from where dinos first appear.
+    for (const { x, y } of level.map.flight ?? []) this.drawCircle({ x, y }, 0.12, '#ffffff');
     const start = pointAt(path, -level.approach);
     context.beginPath();
     context.moveTo(start.x, start.y);
@@ -143,6 +152,18 @@ export class FlatView implements Renderer {
     context.setLineDash([0.15, 0.15]);
     this.stroke('#8a6f45', 0.05);
     context.setLineDash([]);
+  }
+
+  /** As large as the area it throws dinos back from. The water rises in it until it blows. */
+  private drawGeysers(world: WorldView): void {
+    const { places = [], radius = 0 } = world.level.map.geysers ?? {};
+    for (const geyser of places) {
+      const { stage, share } = geyserState(world, geyser);
+      this.drawCircle(geyser.tile, radius, '#e8c79a');
+      const filled =
+        stage === 'calm' ? 0.15 : stage === 'bubbles' ? 0.15 + 0.35 * share : 0.5 + 0.5 * share;
+      this.drawCircle(geyser.tile, radius * filled, stage === 'steams' ? '#ffffff' : '#3fb3b0');
+    }
   }
 
   /** As wide as it is now, and only on the map. */
@@ -202,14 +223,19 @@ export class FlatView implements Renderer {
     const { context } = this;
     const { def, previousDistance, distance } = enemy;
     const walked = previousDistance + (distance - previousDistance) * blend;
-    const { x, y } = placeOf(world, { def, distance: walked });
+    const place = placeOf(world, { def, distance: walked });
+    // In the air it is drawn above its shadow.
+    const isFlying = isInAir(world, enemy);
+    if (isFlying) this.drawCircle(place, 0.2, '#00000050');
+    const [x, y] = [place.x, place.y - (isFlying ? 0.5 : 0)];
     const { health, warms } = dinoStats(world, enemy);
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
 
-    if (warms) this.drawCircle({ x, y }, warms.radius, '#ff9a3a30');
     // Faded where no tower can reach it: before the map, under water and below ground.
-    const isOpen = isOnMap(enemy) && !isDiving(world, enemy) && !isBelow(world, enemy);
+    if (warms) this.drawCircle({ x, y }, warms.radius, '#ff9a3a30');
+    const isOpen =
+      isOnMap(enemy) && !isDiving(world, enemy) && isSeen(world, enemy) && !isBelow(world, enemy);
     context.globalAlpha = isOpen ? 1 : 0.4;
     this.drawCircle({ x, y }, radius, colorOf(def.id));
     // Tar leaves a thick black rim.

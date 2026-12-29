@@ -1,7 +1,7 @@
 import { Group, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { valleyLevel } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import { Effects } from '../../src/render/effects';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { plantJungle } from '../../src/render/themes/jungle/jungleLayout';
@@ -14,7 +14,7 @@ import { tilesFromRiver } from '../../src/sim/river';
 
 const GRASS = [100, 150, 70] as const;
 
-describe.each(riverLevels)('the river of $name', ({ map }) => {
+describe.each(laterLevels)('the river of $name', ({ map }) => {
   const bank = bankOf(map);
   const road = dirtRoad(map);
 

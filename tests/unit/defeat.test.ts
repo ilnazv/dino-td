@@ -48,7 +48,10 @@ describe.each(all)('$id, $look: $name', ({ id, look, defeat }) => {
       if (look === dinoLooks(id)[0].name) expect(box(trunk).min.y).toBeGreaterThan(-0.12);
       expect(box().min.y).toBeGreaterThan(-0.45);
     }
-    expect(Math.hypot(model.position.x - 3, model.position.z - 2)).toBeLessThan(1.3);
+    // It turns around its middle, so the spot between its feet moves as far as that is high.
+    const tall = dino.look.scale * dino.size.middle;
+    const far = Math.max(1.3, tall + 0.01);
+    expect(Math.hypot(model.position.x - 3, model.position.z - 2)).toBeLessThan(far);
 
     expect(play(2)).toBe(false);
     if (defeat.vanishes) expect(model.scale.length()).toBeLessThan(0.05);
