@@ -1,7 +1,7 @@
 import type { Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { levels, valleyLevel } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import { MapDetails, mixes, placeDetails } from '../../src/render/themes/jungle/mapDetails';
 import { inRiver } from '../../src/sim/river';
@@ -49,7 +49,7 @@ it('small things give way to a tower, and return when it is gone', () => {
   expect(corners()).toEqual(before);
 });
 
-it.each(riverLevels)('nothing grows in the water of $name', ({ map }) => {
+it.each(laterLevels)('nothing grows in the water of $name', ({ map }) => {
   const details = placeDetails(map);
   expect(details.length).toBeGreaterThan(500);
   expect(details.filter(({ x, z }) => inRiver(map, { x, y: z }))).toEqual([]);

@@ -1,10 +1,9 @@
 import { isOnMap, isStung } from './combat';
 import type { GameEvent } from './events';
-import { lengthOf } from './path';
-import { placeOf } from './shortcut';
+import { nearestTower } from './nearest';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
-import type { Enemy, Tower, World } from './world';
+import type { World } from './world';
 
 /**
  * Lets mud on towers dry, and every dino that spits do so once a tower is close enough. It stands still to aim first, and
@@ -37,16 +36,4 @@ export function spitMud(world: World, events: GameEvent[]): void {
     enemy.spitIn = toSteps(spit.everySeconds);
     enemy.aiming = toSteps(spit.aimsSeconds);
   }
-}
-
-/** Of several that are as near, the one built first. */
-function nearestTower(world: World, enemy: Enemy, reach: number): Tower | null {
-  const { x, y } = placeOf(world, enemy);
-  let [nearest, least]: [Tower | null, number] = [null, reach];
-  for (const tower of world.towers) {
-    const away = lengthOf(tower.tile.x - x, tower.tile.y - y);
-    if (away > least || (nearest && away === least)) continue;
-    [nearest, least] = [tower, away];
-  }
-  return nearest;
 }

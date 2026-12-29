@@ -1,5 +1,7 @@
 import type { MapDef } from '../../../sim/types';
 import { noise, patches, smooth } from '../../noise';
+import { onScreen } from '../../screen';
+import type { Hills } from '../look';
 import { type Flora, jungleFlora, meadowFlora } from './flora';
 import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
@@ -58,6 +60,8 @@ export interface Land {
   /** How much brighter it is than under the trees of the jungle, from 0 to 1. */
   readonly sun: number;
   readonly tufts: readonly number[];
+  /** What films show in the haze. Green hills, if there are none. */
+  readonly hills?: Hills;
   readonly pebbles: readonly number[];
   /** The share of the ferns and fallen leaves of the jungle that lie around the map. */
   readonly litter: { readonly fern: number; readonly leaf: number };
@@ -188,6 +192,14 @@ export function goingOver(from: Land, to: Land, { path }: MapDef): Country {
 }
 
 export const forestEdge = (map: MapDef): Country => goingOver(jungleLand, meadowLand, map);
+
+/** The same on a map of levels: the land that the road comes from is still in sight on the left. */
+export const comingFrom = (from: Land, to: Land): Country => ({
+  from,
+  to,
+  share: (x, z) =>
+    smooth(-11.5, -7.5, onScreen(x, z).x + (patches(x * 0.5, z * 0.5, 34) - 0.5) * 4),
+});
 
 /** The land of a single thing somewhere. Where two meet, `chance` from 0 to 1 decides, so that things of both mingle. */
 export function landAt({ from, to, share }: Country, x: number, y: number, chance = 0.5): Land {

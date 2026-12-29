@@ -1,3 +1,4 @@
+import { isTimeToClear } from '../sim/obstacles';
 import type { Vec2 } from '../sim/types';
 import type { ObstacleView, WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setText } from './dom';
@@ -42,15 +43,19 @@ export class ObstaclePanel {
   update(world: WorldView, obstacle: ObstacleView | null, over: boolean): void {
     if (this.root.hidden === Boolean(obstacle)) this.root.hidden = !obstacle;
     // Also disabled while hidden, so that it gives up focus.
-    setEnabled(this.crew, obstacle !== null && !over);
+    const isHere = obstacle !== null && world.crew?.obstacle === obstacle.id;
+    const inTime = isHere || isTimeToClear(world);
+    setEnabled(this.crew, obstacle !== null && !over && inTime);
     if (!obstacle) return;
-    const { def, id, wavesLeft } = obstacle;
+    const { def, wavesLeft } = obstacle;
     const { crew } = world;
-    this.crewIsHere = crew?.obstacle === id;
+    this.crewIsHere = isHere;
     this.crew.classList.toggle('lit', this.crewIsHere);
     setText(this.name, def.name);
     const waves = `${wavesLeft} ${wavesLeft === 1 ? 'wave' : 'waves'}`;
-    let work = `Blocks building. Villagers can clear it in ${waves}`;
+    let work = inTime
+      ? `Blocks building. Villagers can clear it in ${waves}`
+      : 'Blocks building. This is the last wave, too late to clear it';
     if (this.crewIsHere) {
       // The work of a running wave counts once none of its dinos is left.
       const waits = crew?.since === world.wave;

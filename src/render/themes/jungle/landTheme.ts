@@ -22,6 +22,7 @@ const CLIFFS = 'sailjaws-deep';
 /** Where the water is wild, and how much faster it flows there. */
 const WILD = 'the-rapids';
 const RAPID = 3;
+const greenHills = { colors: [0x4d7a4c, 0x3f6b48], top: 0 };
 
 /**
  * The theme of a world: its land, or two that meet, with a stone-age village where the road leaves the map. `land` is
@@ -33,6 +34,7 @@ export const landTheme = (
   dinos: DinoChoice,
 ): Theme => ({
   background: floorColor(land),
+  nearGround: { hills: land.hills ?? greenHills, tufts: land.tufts },
   createGround: (map) => {
     const country = countryOf(map);
     const ground = createPaintedGround(map, country);

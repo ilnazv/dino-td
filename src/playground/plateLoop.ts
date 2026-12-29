@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import { DinoModel } from '../render/dino';
 import { Effects } from '../render/effects';
+import { besideDino, FallingSlab } from '../render/fallingSlab';
 import { LoosePlate } from '../render/loosePlate';
 import type { EnemyDef } from '../sim/types';
 import type { Figure } from './modelView';
@@ -8,8 +9,12 @@ import type { Figure } from './modelView';
 /** Seconds that it walks without any plates, before it gets them back. */
 const BARE = 2;
 
-/** A dino that walks on the spot and loses one plate a second until none are left, again and again. */
-export function createPlateLoop({ id, speed }: EnemyDef, look: string, plates: number): Figure {
+/** A dino that walks on the spot and loses one plate or slab a second until none are left, again and again. */
+export function createPlateLoop(
+  { id, speed, sheds }: EnemyDef,
+  look: string,
+  plates: number,
+): Figure {
   const model = new Group();
   const effects = new Effects();
   let dino = new DinoModel(id, look);
@@ -30,7 +35,13 @@ export function createPlateLoop({ id, speed }: EnemyDef, look: string, plates: n
     if (plates - lost < left) {
       left = plates - lost;
       for (const plate of dino.keepPlates(left)) {
-        effects.add(new LoosePlate(plate, dino.model.quaternion, left % 2 === 0 ? 1 : -1));
+        const { quaternion } = dino.model;
+        const side = left % 2 === 0 ? 1 : -1;
+        effects.add(
+          sheds
+            ? new FallingSlab(plate, besideDino(plate, quaternion, side))
+            : new LoosePlate(plate, quaternion, side),
+        );
       }
     }
     dino.flinch(lost === 0 ? Number.POSITIVE_INFINITY : now - lost);

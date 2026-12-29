@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import {
   clearHeight,
   plantJungle,
@@ -28,7 +28,7 @@ const rocky: Land = {
   },
 };
 
-describe.each([...levels, ...riverLevels])('sights around $name', ({ map }) => {
+describe.each([...levels, ...laterLevels])('sights around $name', ({ map }) => {
   const sights = sightsAround(map, allOf(rocky));
 
   it('stand apart, hide no tile and leave the water free', () => {

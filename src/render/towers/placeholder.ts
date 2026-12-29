@@ -45,7 +45,7 @@ class Pellet implements Effect {
   constructor(effects: Effects, shot: Launch) {
     this.effects = effects;
     this.shot = shot;
-    this.start = new Vector3(shot.from.x, SHOT_HEIGHT, shot.from.y);
+    this.start = new Vector3(shot.from.x, SHOT_HEIGHT + (shot.from.height ?? 0), shot.from.y);
     this.end = new Vector3(shot.to.x, 0.4, shot.to.y);
     this.update(0);
   }
@@ -53,7 +53,7 @@ class Pellet implements Effect {
   update(seconds: number): boolean {
     this.age += seconds;
     const target = this.shot.follow();
-    if (target) this.end.set(target.x, 0.4, target.y);
+    if (target) this.end.set(target.x, target.height ?? 0.4, target.y);
     const progress = Math.min(1, this.age / this.shot.duration);
     this.model.position.lerpVectors(this.start, this.end, progress);
     if (progress < 1) return true;
