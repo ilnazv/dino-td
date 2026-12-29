@@ -63,6 +63,7 @@ const huntingPair = {
       'oldSailjaw',
       'coelophysis',
       'tyrantKing',
+      'dimetrodon',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -184,6 +185,7 @@ const stoneNet = {
       'oryctodromeus',
       'coelophysis',
       'leaellynasaura',
+      'dimetrodon',
     ],
   },
   attack: {
@@ -233,6 +235,7 @@ const hornetNest = {
       'troodon',
       'coelophysis',
       'pachyrhinosaurus',
+      'dimetrodon',
     ],
   },
   attack: {

@@ -35,6 +35,7 @@ import { createStealLoop } from './stealLoop';
 import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
+import { createWarmLoop } from './warmLoop';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -75,6 +76,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     flies,
     carries,
     floods,
+    warms,
     guards,
     scavenges,
     sheds,
@@ -93,6 +95,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
+      ...(warms ? [{ name: 'Warm', create: () => createWarmLoop(def, name, warms) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

@@ -228,11 +228,12 @@ export class FlatView implements Renderer {
     const isFlying = isInAir(world, enemy);
     if (isFlying) this.drawCircle(place, 0.2, '#00000050');
     const [x, y] = [place.x, place.y - (isFlying ? 0.5 : 0)];
-    const { health } = dinoStats(world, enemy);
+    const { health, warms } = dinoStats(world, enemy);
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
 
     // Faded where no tower can reach it: before the map, under water and below ground.
+    if (warms) this.drawCircle({ x, y }, warms.radius, '#ff9a3a30');
     const isOpen =
       isOnMap(enemy) && !isDiving(world, enemy) && isSeen(world, enemy) && !isBelow(world, enemy);
     context.globalAlpha = isOpen ? 1 : 0.4;

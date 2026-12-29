@@ -163,6 +163,8 @@ tower has one attack with its own numbers.
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
 - A `DinoLook` can have something `under` its crust: a second `Build` with the same joints. Once the dino has less than a share of its health,
   `Herd` calls `breakCrust`, and `DinoModel.shed` puts the other shapes on the same joints. The rules know nothing of it.
+- A dino that `warms` heals others: `sim/warmth.ts` runs once a step, before the honks. `Enemy.warmed` is what a dino got in this step, so that several sources never add up:
+  every source calls `heal`, also the lava. `Herd` draws a `WarmGround` under those that warm, and `Fumes` lets crosses rise from those it heals.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
   with the distance where they come `from`, and their mother makes a `call`, like a honk, which gives `hurry` to those near her. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every

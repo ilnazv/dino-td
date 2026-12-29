@@ -243,6 +243,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
+- The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
 
 ## Next: three new dinos
 

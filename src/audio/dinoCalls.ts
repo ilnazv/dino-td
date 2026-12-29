@@ -696,3 +696,43 @@ export const ankylosaurusCalls = [
     flutter: [10, 0.4],
   }),
 ];
+
+/** Growls that glow and die like a fire: a deep throat, and a long hiss of steam as it goes out. */
+export const dimetrodonCalls = [
+  // Growls, and hisses out.
+  torn(0.14, 0.6, {
+    pitch: '0:104 0.15:128 0.5:80 1.1:46',
+    loud: '0:0 0.04:1 0.45:0.8 1.15:0',
+    throat: '0:520 0.2:700 1.1:380',
+    mouth: '0:1350 0.5:1900 1.1:2600',
+    rough: 0.75,
+    under: 0.5,
+    drive: 3.8,
+    breath: 2,
+    flutter: [21, 0.5],
+  }),
+  // Two coughs, the second one longer.
+  torn(0.14, 0.65, {
+    pitch: '0:140 0.16:98 0.26:122 1:50',
+    loud: '0:0 0.02:1 0.15:0.5 0.21:0.05 0.28:1 1.05:0',
+    throat: '0:640 0.16:480 0.3:660 1:360',
+    mouth: '0:1700 0.3:1500 1:2400',
+    rough: 0.85,
+    under: 0.45,
+    drive: 4,
+    breath: 1.7,
+    flutter: [25, 0.45],
+  }),
+  // Rises slowly and falls into itself.
+  torn(0.14, 0.75, {
+    pitch: '0:62 0.45:118 0.65:92 1.2:42',
+    loud: '0:0 0.1:0.6 0.45:1 0.7:0.7 1.25:0',
+    throat: '0:400 0.45:720 1.2:340',
+    mouth: '0:1200 0.45:1700 1.2:2500',
+    rough: 0.7,
+    under: 0.55,
+    drive: 4,
+    breath: 1.8,
+    flutter: [17, 0.6],
+  }),
+];
