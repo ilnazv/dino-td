@@ -80,6 +80,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   // Stones along the creek.
   'white-creek': { tuft: 1.6, pebble: 3.2, twig: 0.15, bone: 0.05 },
   'warm-springs': { tuft: 2, pebble: 2.4, twig: 0.12, bone: 0.08 },
+  'the-ice-bridge': { tuft: 1.6, pebble: 2.6, twig: 0.12, bone: 0.08 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 

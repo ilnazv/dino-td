@@ -252,6 +252,7 @@ and other numbers are in [game-design.md](game-design.md).
   grass ends in snow. Triceratops Woolly, Stegosaurus Icicle and Ankylosaurus Icebreaker have new looks there, with the same numbers
 - White Creek, the second level of the Frozen Pass, along a frozen creek with fires by the best places. Not balanced yet
 - Warm Springs, the third level of the Frozen Pass, where a plan on warm tiles does clearly better than the same one in the cold. Not balanced yet
+- The Ice Bridge, the fourth level of the Frozen Pass, whose road runs over a frozen river for a long stretch. Not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -380,12 +381,6 @@ and are balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P9. The Ice Bridge
-
-The rule of the ice is done.
-
-- [ ] The Ice Bridge can be played, with one long stretch of ice in the middle.
 
 ### P10. Whistling Pines
 

@@ -217,7 +217,74 @@ const warmSpringsLevel: LevelDef = {
   ],
 };
 
-export const passLevels: readonly LevelDef[] = [snowLineLevel, whiteCreekLevel, warmSpringsLevel];
+/** The river itself is the road in the middle of the way. Fires burn beside the ice and behind it. */
+const iceBridge: MapDef = {
+  id: 'the-ice-bridge',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 2, y: 1 },
+    { x: 2, y: 8 },
+    { x: 5, y: 8 },
+    { x: 5, y: 5 },
+    { x: 12, y: 5 },
+    { x: 12, y: 2 },
+    { x: 16, y: 2 },
+    { x: 16, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  cold: coldWith(fireAt(9, 7), fireAt(14, 4)),
+  river: {
+    line: [
+      { x: 6, y: -42 },
+      { x: 3.4, y: -14 },
+      { x: 4.4, y: -4 },
+      { x: 4, y: 1.5 },
+      { x: 4.8, y: 4.2 },
+      { x: 7, y: 5 },
+      { x: 11, y: 5 },
+      { x: 13, y: 5.8 },
+      { x: 14, y: 8 },
+      { x: 14, y: 14 },
+      { x: 16, y: 26 },
+      { x: 14, y: 46 },
+    ],
+    width: 1.6,
+    ice,
+  },
+  obstacles: [
+    { def: boulder, tile: { x: 9, y: 3 } },
+    { def: skeleton, tile: { x: 6, y: 1 } },
+    { def: stones, tile: { x: 9, y: 0 } },
+  ],
+};
+const iceBridgeLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'the-ice-bridge',
+  name: 'The Ice Bridge',
+  theme: 'pass',
+  map: iceBridge,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [clubs(1)],
+    [shields(2, 0, 4)],
+    travellers(3, 7),
+    [tanks(6, 0, 1.6), clubs(1, 12)],
+    travellers(7, 5.8),
+    [shields(9, 0, 1.4), tanks(5, 14, 1.6), clubs(3, 16, 5)],
+    travellers(14, 4.6),
+    travellers(18, 4.1),
+  ],
+};
+
+export const passLevels: readonly LevelDef[] = [
+  snowLineLevel,
+  whiteCreekLevel,
+  warmSpringsLevel,
+  iceBridgeLevel,
+];
 
 export const passSpots: readonly Spot[] = [
   // Along the foot of the mountains,
