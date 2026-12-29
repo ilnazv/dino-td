@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { burntPinesLevel, cinderFieldLevel } from '../../src/data/ashlands';
+import { ashLevels, burntPinesLevel, cinderFieldLevel } from '../../src/data/ashlands';
 import { riverLevels } from '../../src/data/river';
 import { plainTheme, themeLook } from '../../src/render/themes';
-import { theAshlands, theBurntPines } from '../../src/render/themes/ashlands/land';
+import {
+  ashLand,
+  blackSnow,
+  theAshlands,
+  theBurntPines,
+} from '../../src/render/themes/ashlands/land';
 import { ashPlants } from '../../src/render/themes/ashlands/plants';
 import type { PlantKind } from '../../src/render/themes/jungle/flora';
 import { Foliage } from '../../src/render/themes/jungle/foliage';
@@ -11,6 +16,7 @@ import { isClear, plantJungle, roadsOut } from '../../src/render/themes/jungle/j
 import { theJungle, theMeadow, withCracks } from '../../src/render/themes/jungle/land';
 import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
+import { passLand } from '../../src/render/themes/pass/land';
 
 const maps = [cinderFieldLevel, burntPinesLevel, ...riverLevels].map(({ map }) => ({
   name: map.id,
@@ -44,6 +50,19 @@ describe.each(maps)('the Ashlands around $name', ({ map }) => {
     for (const { x, z, radius } of sights)
       expect(plants.filter((plant) => Math.hypot(plant.x - x, plant.z - z) < radius)).toEqual([]);
   });
+});
+
+it('begins at Black Snow, where the snow of the pass ends and the ash begins', () => {
+  const [level] = ashLevels;
+  if (!level) throw new Error('It has no level');
+  expect(level.id).toBe('black-snow');
+  expect(themeLook(level.theme)).not.toBe(plainTheme);
+  expect(readFileSync('src/ui/themes.css', 'utf8')).toContain(`[data-theme="${level.theme}"]`);
+  const { share, from, to } = blackSnow(level.map);
+  expect([from, to]).toEqual([passLand, ashLand]);
+  const [start, end] = [level.map.path[0], level.map.path.at(-1)];
+  expect(start && share(start.x, start.y)).toBe(0);
+  expect(end && share(end.x, end.y)).toBe(1);
 });
 
 it('has a burnt forest for Burnt Pines, with more trees than elsewhere and no basalt', () => {

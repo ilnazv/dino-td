@@ -1,4 +1,6 @@
-import { allOf, type Land } from '../jungle/land';
+import type { MapDef } from '../../../sim/types';
+import { allOf, type Country, goingOver, type Land } from '../jungle/land';
+import { passLand } from '../pass/land';
 import { ashSights, openSights } from './sights';
 
 /** Grey ash on black rock, with cracks in it that glow. */
@@ -84,6 +86,22 @@ export const burntPinesLand: Land = {
   // Hardly any small bones, so that they are not taken for those that dinos leave.
   details: { ...ashLand.details, twig: 0.7, bone: 0.02 },
   sights: openSights,
+};
+
+/** Snow at the start of the road, and ash at its end. */
+export const blackSnow = (map: MapDef): Country => goingOver(passLand, ashLand, map);
+
+/** On the map of levels lava runs where other worlds have water. */
+export const lavaLand: Land = {
+  ...ashLand,
+  water: {
+    deep: [255, 150, 48],
+    shallow: [240, 92, 26],
+    pale: [255, 204, 84],
+    foam: [90, 53, 48],
+    beach: [58, 48, 55],
+    far: [232, 69, 15],
+  },
 };
 
 export const theBurntPines = allOf(burntPinesLand);

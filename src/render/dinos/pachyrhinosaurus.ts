@@ -1,5 +1,6 @@
 import { IcosahedronGeometry } from 'three';
 import { type CoatColors, shaggy } from './coat';
+import { cracks } from './cracks';
 import { bowOut, dizzyFaint, topple } from './defeats';
 import { type Frill, horned, type Parts } from './horned';
 import type { DinoLook, DinoLooks } from './look';
@@ -84,4 +85,31 @@ const iceshield = lookOf({
   fur: { colors: [0x74829a, 0x5e6b82, 0x93a1b8, 0x6a7890], tip: 0xe0ecf6 },
 });
 
-export const pachyrhinosaurusLooks: DinoLooks = [iceshield];
+/** Ashguard: grey as ash without its coat, behind a shield of rock that glows. */
+const ashguard = lookOf({
+  name: 'Ashguard',
+  skin: {
+    back: 0x5a4c52,
+    side: 0x8a7672,
+    belly: 0xdcc4a8,
+    leg: 0x70605f,
+    foot: 0x33282d,
+    claw: 0xf0dcb8,
+  },
+  frill: { bands: [0x5a4c52, 0xc8401a, 0xff8a2a], under: 0x40343a },
+  eyes: { iris: 0xffd24a, lid: 0x40343a, angry: 0.3 },
+  boss: [0x2e272e, 0x453a42],
+  shield: { plates: [0xe8501c, 0xff8a2a], edge: 0xffd66a },
+  dress: ({ body, head, onFrill, tubes }) => {
+    cracks(body, tubes.body, [0xff5a1a, 0xff8a2a], { count: 11, seed: 31, width: 0.032 });
+    // Crusts of cold rock on the shield, which leave the glow between them.
+    for (let i = 0; i < PLATES; i++) {
+      const angle = -1.5 + (i * 3) / (PLATES - 1);
+      const across = v(0, -sin(angle), cos(angle));
+      const [from, to] = [onFrill(angle, 0.62, 0.07), onFrill(angle, 1.08, 0.055)];
+      head.leaf(from, to, across, 0.12, 0x2e272e, 0x54474e, 0.45, 0.6);
+    }
+  },
+});
+
+export const pachyrhinosaurusLooks: DinoLooks = [iceshield, ashguard];

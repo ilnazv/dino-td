@@ -1,0 +1,46 @@
+import { Kit, once } from '../../towers/kit';
+import type { Landmark } from '../jungle/landmarks';
+
+/** What stands at the places of the Ashlands' levels, by the level's id. */
+export const ashLandmarks: Readonly<Record<string, Landmark>> = {
+  'black-snow': {
+    things: [],
+    plants: [
+      ['snowyConifer', -1, -0.3, 1.7, 0.3],
+      ['snowdrift', -0.75, 0.7, 0.3, 0.4],
+      ['basalt', 0.85, -0.6, 1.2, 0.5],
+      ['burntTree', 0.2, -1.05, 1.9, 0.2],
+      ['obsidian', 1.15, 0.25, 0.5, 0.7],
+      ['greyGrass', 0.5, 1, 0.45, 0.3],
+    ],
+    extra: once(meltingSnow),
+  },
+  'burnt-pines': {
+    things: [['log', 0.35, 0.75, 0.7]],
+    plants: [
+      ['burntTree', -0.95, -0.35, 2, 0.1],
+      ['burntTree', 0.1, -1.05, 2.3, 0.5],
+      ['burntTree', 1.05, -0.5, 1.8, 0.9],
+      ['ashPine', -0.45, -0.95, 1.7, 0.4],
+      ['greyGrass', -1, 0.6, 0.5, 0.2],
+      ['greyGrass', 1.2, 0.4, 0.45, 0.7],
+    ],
+  },
+};
+
+/** The last snow on black stones, with a crack beside it that glows. */
+function meltingSnow(): Kit {
+  const kit = new Kit()
+    .ball([0, 0.12, 0], 0.32, 0x4b4350, [1.2, 0.7, 1])
+    .ball([0.36, 0.08, 0.2], 0.22, 0x39333f, [1.1, 0.7, 1])
+    .ball([-0.04, 0.27, -0.02], 0.26, 0xf6fbff, [1.2, 0.35, 0.95])
+    .ball([-0.36, 0.03, 0.22], 0.28, 0xe4eef8, [1.2, 0.25, 0.9]);
+  for (const [x, z, size] of [
+    [0.5, 0.52, 0.09],
+    [0.36, 0.62, 0.11],
+    [0.2, 0.66, 0.1],
+    [0.05, 0.74, 0.08],
+  ] as const)
+    kit.ball([x, 0.01, z], size, 0xff7d1c, [1.3, 0.2, 0.7]);
+  return kit;
+}

@@ -6,12 +6,14 @@ import type { Foliage } from '../jungle/foliage';
 import { roadsOut, villageArea } from '../jungle/jungleLayout';
 import type { Sight, Site } from '../jungle/sights';
 
-const blackCliffs: CliffLook = {
+export const blackCliffs: CliffLook = {
   layers: [0x4a414a, 0x5d5157, 0x3e3640, 0x6c5d61, 0x524750],
   ledge: 0x74676b,
   top: [0x7a6c70, 0x8a7c7e],
   plants: ['burntTree', 'obsidian', 'basalt', 'greyGrass', 'ashPine'],
 };
+
+const { cos, sin } = Math;
 
 /** Lava in a bowl of black stone, from the outside in. */
 const LAVA = [
@@ -35,6 +37,58 @@ export function openSights(site: Site): void {
   for (const piece of lavaStream(site)) site.sights.push(piece);
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   site.add((x, z) => pool(x, z, 0.8, site.seed, LAVA, STONES), { seed: 5, from: 0.1, near: true });
+}
+
+/** A pool of lava between black stones. */
+export const lavaPool = (x: number, z: number, radius: number, seed: number): Sight =>
+  pool(x, z, radius, seed, LAVA, STONES);
+
+/** Rows of the mountain, and how many sides it has. */
+const SIDES = 13;
+
+/** The mountain of fire: a black cone with lava in its mouth, and some that runs down. */
+export function fireMountain(x: number, z: number, radius: number, high: number): Sight {
+  const outline = [
+    [1, 0],
+    [0.76, 0.26],
+    [0.52, 0.62],
+    [0.34, 1],
+    [0.27, 1],
+    [0.22, 0.88],
+  ] as const;
+  const colors = [0x3e343b, 0x54474d, 0x4a3f47, 0x63555c] as const;
+  const build = ({ solid }: Foliage) => {
+    solid.lathe(
+      outline.map(([out, up]) => [out * radius, up * high] as const),
+      (ring, side) => (ring > 2 ? 0xf0561a : (colors[(ring * 3 + side) % 4] ?? BANK)),
+      SIDES,
+    );
+    solid.disc([0, 0.9 * high, 0], 0.24 * radius, YELLOW, SIDES);
+    for (const [turn, down] of [
+      [0.35, 0.08],
+      [1.1, 0.4],
+      [1.75, 0.2],
+    ] as const) {
+      const at = (out: number, up: number, bend = 0): Triple => [
+        cos(turn + bend) * out * radius,
+        up * high + 0.02,
+        sin(turn + bend) * out * radius,
+      ];
+      const [out, up] = down > 0.3 ? [0.67, 0.4] : [0.87, 0.14];
+      solid.bend(
+        [at(0.32, 1.01), at(0.52, 0.62, 0.12), at(out, up)],
+        (t) => (0.05 + 0.05 * t) * radius,
+        () => ORANGE,
+        5,
+      );
+    }
+    for (let i = 0; i < 8; i++) {
+      const turn = i * 0.8;
+      const foot: Triple = [cos(turn) * radius, 0.05, sin(turn) * radius];
+      solid.rock(foot, 0.16 + 0.12 * rand(i, 1, 65), STONES[i % 2] ?? STONES[0], { seed: i });
+    }
+  };
+  return { x, z, radius: radius * 1.1, height: high, shown: true, build };
 }
 
 /** Tiles from the edge of the map to the middle of the stream, how far it winds, and how far it goes on. */
