@@ -6,6 +6,7 @@ import {
   mutate,
   noTweak,
   undone,
+  uselessness,
 } from '../../scripts/balance/suggest';
 import { problemsOf, withTweak } from '../../scripts/balance/trials';
 import { levels } from '../../src/data/levels';
@@ -86,7 +87,27 @@ describe('the distance from a target', () => {
   });
 });
 
+describe('an upgrade that a level teaches', () => {
+  it('counts as bad until it clearly helps, and worse if it does harm', () => {
+    expect(uselessness(1)).toBe(0);
+    expect(uselessness(0.2)).toBeGreaterThan(0);
+    expect(uselessness(0)).toBeGreaterThan(uselessness(0.2));
+    expect(uselessness(-0.4)).toBeGreaterThan(uselessness(0));
+  });
+});
+
 describe('problems of a level', () => {
+  it('are forbidden in a suggestion when one kind of tower wins or too many dinos come', () => {
+    const all = problemsOf(
+      0,
+      Array.from({ length: 100 }, () => true),
+    );
+    const forbidden = all.filter(({ isForbidden }) => isForbidden).map(({ text }) => text);
+    expect(forbidden).toHaveLength(2);
+    expect(forbidden[0]).toContain('one kind of tower can win');
+    expect(forbidden[1]).toBe('too many dinos are on the map at once');
+  });
+
   it('are found when nothing wins', () => {
     expect(problemsOf(0, []).map(({ text }) => text)).toEqual([
       'no mix of towers always wins',

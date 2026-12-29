@@ -1,5 +1,6 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isDiving, isOnMap } from '../sim/combat';
+import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { dinoStats, towerStats } from '../sim/stats';
@@ -113,9 +114,11 @@ export class FlatView implements Renderer {
 
   private drawMap({ level, pathTiles, obstacles, crew, flood }: WorldView): void {
     const { width, height, path, river } = level.map;
+    const tileColor = (tile: Vec2) =>
+      pathTiles.has(tileKey(tile)) ? '#d9bd8b' : ledgeAt(level.map, tile) ? '#b0573a' : '#7fae62';
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
-        this.drawSquare({ x, y }, 0.96, pathTiles.has(tileKey({ x, y })) ? '#d9bd8b' : '#7fae62');
+        this.drawSquare({ x, y }, 0.96, tileColor({ x, y }));
       }
     }
     const { context } = this;
@@ -160,10 +163,15 @@ export class FlatView implements Renderer {
     let color = '#ffffff';
     if (picked && hovered) {
       color = canBuild(world, picked.id, hovered) ? '#22c55e' : '#ef4444';
-      this.drawRange(hovered, towerStats(world, { def: picked }).range, color);
+      this.drawRange(hovered, towerStats(world, { def: picked, tile: hovered }).range, color);
     } else if (!picked && tower) {
       this.drawRange(tower.tile, towerStats(world, tower).range, color);
-      if (upgrade) this.drawRange(tower.tile, towerStats(world, { def: upgrade }).range, '#ffd84a');
+      if (upgrade)
+        this.drawRange(
+          tower.tile,
+          towerStats(world, { def: upgrade, tile: tower.tile }).range,
+          '#ffd84a',
+        );
     }
     if (hovered) this.drawSquare(hovered, 0.96, `${color}80`);
     if (selected) this.drawSquare(selected, 0.96, '#ffd65c');

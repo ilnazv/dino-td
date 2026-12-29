@@ -1,5 +1,6 @@
 import { createRng, type Rng } from '../../src/sim/rng';
 import type { LevelDef } from '../../src/sim/types';
+import { lessonsOf } from './branches';
 import { type Change, withChanges } from './changes';
 import { levelsAtFirst } from './levels';
 import type { Workers } from './memory';
@@ -16,7 +17,7 @@ import {
 } from './trials';
 
 /** How long to look for better numbers for a level at most. */
-export const SEARCH_MINUTES = 1.5;
+export const SEARCH_MINUTES = 3;
 /** Rounds in a row without any better numbers after which it stops looking. */
 const PATIENCE = 12;
 const TRY_LONGER =
@@ -30,6 +31,13 @@ type Counts = Readonly<Partial<Record<PlayerName, number>>>;
 const FIRST_GAMES: Counts = { beginner: 20, casual: 20, experienced: 10 };
 const CLOSER_GAMES: Counts = { beginner: 60, casual: 60, experienced: 40 };
 const FINAL_GAMES: Counts = { experienced: 100, casual: 100, beginner: 100 };
+/** Games with and without each upgrade that the level teaches, against ever tougher dinos. They take long. */
+const LESSON_GAMES = 4;
+const FINAL_LESSON_GAMES = 12;
+/** An upgrade helps if players beat so many more steps with it. */
+const HELPS = 0.3;
+/** So many more are safe, as other games may go worse. */
+const HELPS_SAFELY = 0.5;
 /** Percentage points from either end of a range that it should keep away, as other games may go worse. */
 const CLOSE = 5;
 /** The checks use the seeds of `balance.test.ts`, which the suggested numbers have to pass. */
@@ -40,6 +48,8 @@ const FINAL_SEED = 1_000_000;
 /** How bad a problem is at least, and how much worse at most, next to a share of games that is 100 points off. */
 const PROBLEM = 0.15;
 const BIG_PROBLEM = 0.3;
+/** How bad an upgrade is that the level teaches and that does not help at all. */
+const USELESS = 0.15;
 /** How much more a distance counts at most if games that should be lost are won easily, or the other way round. */
 const TOO_CLEAR = 1;
 /** How bad a change of everything by 100% is. It keeps changes small. */
@@ -126,10 +136,24 @@ export function missOf(games: Games, [least, most]: Range): number {
   return miss * (1 + TOO_CLEAR * (away > 0 ? ease : 1 - ease));
 }
 
+/** How bad it is that an upgrade which the level teaches lets players beat only so many more steps. */
+export const uselessness = (gain: number): number =>
+  USELESS * Math.min(2, Math.max(0, 1 - gain / HELPS_SAFELY));
+
+/** How many steps players beat without and with an upgrade that the level teaches. */
+interface Learned {
+  readonly upgrade: string;
+  readonly without: number;
+  readonly with: number;
+}
+const gainOf = (learned: Learned) => learned.with - learned.without;
+const helps = (learned: Learned) => gainOf(learned) >= HELPS;
+
 /** What is known about a tweak so far. */
 class Candidate {
   readonly games = new Map<PlayerName, Games>();
   problems: readonly Problem[] | null = null;
+  learned: readonly Learned[] | null = null;
 
   constructor(
     readonly tweak: Tweak,
@@ -148,7 +172,9 @@ class Candidate {
       const seen = counts ? games.slice(0, counts[player] ?? 0) : games;
       if (target !== undefined && seen.length > 0) loss += missOf(seen, target);
     }
-    if (!counts) for (const { size } of this.problems ?? []) loss += PROBLEM + BIG_PROBLEM * size;
+    if (counts) return loss;
+    for (const { size } of this.problems ?? []) loss += PROBLEM + BIG_PROBLEM * size;
+    for (const learned of this.learned ?? []) loss += uselessness(gainOf(learned));
     return loss;
   }
 
@@ -158,7 +184,16 @@ class Candidate {
       const target = targets[this.level.def.id]?.[player];
       return target === undefined ? 'on target' : judge(percentOf(games), target);
     });
-    return this.problems?.length === 0 && judged.every((each) => each === 'on target');
+    return (
+      this.problems?.length === 0 &&
+      judged.every((each) => each === 'on target') &&
+      (this.learned ?? []).every(helps)
+    );
+  }
+
+  /** Whether it breaks a limit that no suggestion may break. */
+  get isForbidden(): boolean {
+    return this.problems?.some(({ isForbidden }) => isForbidden) ?? false;
   }
 
   /** Whether nothing could be better. */
@@ -212,6 +247,44 @@ async function examine(
   for (const take of takers) take(results);
 }
 
+/** Measures whether the upgrades that the level teaches help with each of these candidates. */
+async function examineLessons(
+  { def, index: level, changes }: Level,
+  candidates: readonly Candidate[],
+  seed: number,
+  games: number,
+  workers: Workers,
+): Promise<void> {
+  const lessons = lessonsOf(def);
+  const choices = new Map(
+    lessons.flatMap((one) => [one.without, one.with]).map((c) => [c.name, c]),
+  );
+  const trials = candidates.flatMap(({ tweak }) =>
+    [...choices.values()].flatMap((choice) =>
+      Array.from(
+        { length: games },
+        (_, i): Trial => ({ level, changes, tweak, test: { choice }, seed: seed + i }),
+      ),
+    ),
+  );
+  const results: number[] = [];
+  await workers(trials, (index, result) => {
+    results[index] = (result as TrialResult).steps ?? 0;
+  });
+  const names = [...choices.keys()];
+  candidates.forEach((candidate, i) => {
+    const steps = (name: string) => {
+      const first = (i * names.length + names.indexOf(name)) * games;
+      return results.slice(first, first + games).reduce((sum, each) => sum + each, 0) / games;
+    };
+    candidate.learned = lessons.map((one) => ({
+      upgrade: one.with.name,
+      without: steps(one.without.name),
+      with: steps(one.with.name),
+    }));
+  });
+}
+
 /** Looks for small changes that bring every player close to the targets, and prints them. */
 export async function suggest(
   index: number,
@@ -227,6 +300,7 @@ export async function suggest(
   const verify = async (tweak: Tweak) => {
     const candidate = new Candidate(tweak, level);
     await examine(level, [candidate], FINAL_SEED, FINAL_GAMES, workers, true);
+    await examineLessons(level, [candidate], FINAL_SEED, FINAL_LESSON_GAMES, workers);
     return candidate;
   };
 
@@ -234,14 +308,14 @@ export async function suggest(
   const before = await verify(noTweak(def));
   if (before.isOnTarget) {
     print(def.id, [before]);
-    console.log('Every player is on target, so there is nothing to change.');
+    console.log('Everything is on target, so there is nothing to change.');
     return;
   }
   console.log(`Looking for better numbers for up to ${minutes} minutes.`);
   const best = await search(level, minutes, workers);
   const changed = describeTweak(def, best);
   const after = changed.length > 0 ? await verify(best) : before;
-  if (after.loss() > before.loss() - WORTH_IT) {
+  if (after.isForbidden || after.loss() > before.loss() - WORTH_IT) {
     print(def.id, [before]);
     console.log('Found nothing that is clearly better.');
     console.log(TRY_LONGER);
@@ -263,6 +337,7 @@ async function search(level: Level, minutes: number, workers: Workers): Promise<
     seed += 1000;
     best = new Candidate(best.tweak, level);
     await examine(level, [best], seed, CLOSER_GAMES, workers, true);
+    await examineLessons(level, [best], seed, LESSON_GAMES, workers);
   };
   /** Moves on to the best of the tweaks, if it is better than the best so far by more than this. */
   const advance = async (tweaks: readonly Tweak[], by: number): Promise<boolean> => {
@@ -275,7 +350,13 @@ async function search(level: Level, minutes: number, workers: Workers): Promise<
       .slice(0, FINALISTS);
     await examine(level, finalists, seed, CLOSER_GAMES, workers, true);
     const limit = best.loss() - by;
-    const [closest] = finalists.sort((a, b) => a.loss() - b.loss());
+    // What a level teaches takes long to measure and only adds to the loss, so it is left for those that could win.
+    const rivals = finalists.filter(
+      (one) => one.loss() < limit && (best.isForbidden || !one.isForbidden),
+    );
+    if (rivals.length === 0) return false;
+    await examineLessons(level, rivals, seed, LESSON_GAMES, workers);
+    const [closest] = rivals.sort((a, b) => a.loss() - b.loss());
     if (!closest || closest.loss() >= limit) return false;
     best = closest;
     return true;
@@ -319,6 +400,21 @@ function print(id: string, versions: readonly Candidate[]): void {
       };
     }),
   );
+  const taught = versions.at(-1)?.learned ?? [];
+  if (taught.length > 0)
+    console.table(
+      taught.map(({ upgrade }, i) => {
+        const cell = (field: 'without' | 'with') =>
+          versions.map(({ learned }) => learned?.[i]?.[field].toFixed(1)).join(' → ');
+        const last = taught[i];
+        return {
+          'taught upgrade': upgrade,
+          'steps beaten without it': cell('without'),
+          'steps beaten with it': cell('with'),
+          result: last && helps(last) ? 'helps' : 'does not help',
+        };
+      }),
+    );
   for (const { text } of versions.at(-1)?.problems ?? []) console.log(`Problem: ${text}.`);
 }
 

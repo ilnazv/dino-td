@@ -90,7 +90,7 @@ export function play(
         leftOut++;
         continue;
       }
-      const { cost } = towerStats(world, { def: tower });
+      const { cost } = towerStats(world, { def: tower, tile: null });
       if (spent + cost > earned() * share) return;
       queue = rest;
       const tile = rankTiles(world, tower)[0]?.tile;
