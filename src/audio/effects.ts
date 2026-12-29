@@ -45,6 +45,7 @@ import * as sailjaw from './sailjawCalls';
 import * as thunderfoot from './thunderfootCalls';
 import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
+import * as winterclaw from './winterclawCalls';
 
 export interface Effect {
   readonly seconds: number;
@@ -136,6 +137,7 @@ export const effects = {
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
   tyrantDefeat: tyrant.defeats,
+  winterclawDefeat: winterclaw.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,
@@ -143,6 +145,7 @@ export const effects = {
   stomp: thunderfoot.stomps,
   /** A slab of cliff breaks off and lands. */
   slab: thunderfoot.slab,
+  winterclawArrives: winterclaw.arrives,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,

@@ -24,7 +24,7 @@ const harpooner = {
   range: 3,
   branch: {
     name: 'Harpoons',
-    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing'],
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'winterclaw'],
   },
   attack: {
     kind: 'direct',
@@ -66,6 +66,7 @@ const huntingPair = {
       'dimetrodon',
       'kentrosaurus',
       'cryolophosaurus',
+      'winterclaw',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -150,6 +151,7 @@ const bigBoulder = {
       'thunderfoot',
       'tyrantKing',
       'sinosauropteryx',
+      'winterclaw',
     ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
@@ -347,7 +349,14 @@ const bitterBrew = {
   range: 2,
   branch: {
     name: "Witch's brew",
-    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'pachyrhinosaurus'],
+    goodAgainst: [
+      'triceratops',
+      'broodMother',
+      'oldSailjaw',
+      'tyrantKing',
+      'pachyrhinosaurus',
+      'winterclaw',
+    ],
   },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],

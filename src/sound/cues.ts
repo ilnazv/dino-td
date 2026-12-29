@@ -27,6 +27,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
   tyrantKing: 'tyrantDefeat',
+  winterclaw: 'winterclawDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
@@ -34,6 +35,7 @@ const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
   thunderfoot: 'thunderfootArrives',
+  winterclaw: 'winterclawArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */

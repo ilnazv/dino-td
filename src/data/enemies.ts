@@ -362,6 +362,20 @@ export const tyrantKing = {
   boss: { slowedPercent: 50 },
 } satisfies EnemyDef;
 
+/** The boss of the pass. Its look comes first: it has no skills yet, and no level brings it. */
+export const winterclaw = {
+  id: 'winterclaw',
+  name: 'Winterclaw',
+  description:
+    'Six long claws of ice. Tar slows it half as much, and nothing holds it or throws it back',
+  speed: 0.5,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -388,4 +402,5 @@ export const enemies: readonly EnemyDef[] = [
   oldSailjaw,
   thunderfoot,
   tyrantKing,
+  winterclaw,
 ];

@@ -352,6 +352,24 @@ export const stately = twoLegs({ reach: 0.25, planted: 0.52, lift: 0.13 }, (m) =
   tail: (i) => [0.17 * late(m - i * 0.13), 0.04 * wave(2 * m - i * 0.1)],
 }));
 
+/** Slow heavy steps, upright, with its scythes held ready. Every few steps one arm sweeps, as if it mowed grass. */
+export const reaping = twoLegs({ reach: 0.22, planted: 0.6, lift: 0.15 }, (m) => {
+  const [left, right] = [burst(m / 4, 6), burst(m / 4 - 0.5, 6)];
+  return {
+    y: -0.02 - 0.028 * wave(2 * m),
+    pitch: 0.05 + 0.02 * late(2 * m),
+    roll: 0.08 * wave(m),
+    yaw: 0.05 * late(m) + 0.12 * (right - left),
+    neck: -0.03 + 0.08 * wave(2 * m + 0.1),
+    neckYaw: 0.16 * glance(m / 6),
+    head: 0.04 - 0.07 * wave(2 * m + 0.1),
+    headYaw: 0.14 * glance(m / 6 - 0.03),
+    jaw: 0.4 * burst(m / 4 - 0.25, 10),
+    arms: [-0.12 + 0.12 * wave(m) - 0.75 * left, -0.12 - 0.12 * wave(m) - 0.75 * right],
+    tail: (i) => [0.14 * late(m - i * 0.13), 0.03 * wave(2 * m - i * 0.1)],
+  };
+});
+
 /** Prances like a horse in a parade: high knees, a high head and a proud bounce. */
 export const parade = twoLegs({ reach: 0.21, planted: 0.42, lift: 0.27 }, (m) => ({
   y: 0.01 - 0.035 * wave(2 * m),

@@ -23,6 +23,7 @@ import { thunderfootLooks } from './thunderfoot';
 import { triceratopsLooks } from './triceratops';
 import { troodonLooks } from './troodon';
 import { tyrantKingLooks } from './tyrantKing';
+import { winterclawLooks } from './winterclaw';
 
 export { placeholderDino };
 
@@ -51,6 +52,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['oldSailjaw', oldSailjawLooks],
   ['thunderfoot', thunderfootLooks],
   ['tyrantKing', tyrantKingLooks],
+  ['winterclaw', winterclawLooks],
 ]);
 
 /** Every look of a kind of dino. */

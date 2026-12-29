@@ -231,6 +231,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -405,10 +406,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 - [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
 - [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
 - [ ] Its colours and its shield can be changed for another world without a new model.
-
-### P4. Winterclaw's look and walk
-
-- [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
 
 ### P6. The fourth page, and Snow Line
 
