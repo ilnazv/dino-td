@@ -7,7 +7,7 @@ import type { Sight, Site } from '../jungle/sights';
 
 const { PI, cos, sin } = Math;
 /** The foot of the crater's wall, with moss on top. */
-const darkCliffs: CliffLook = {
+export const darkCliffs: CliffLook = {
   layers: [0x3b3a5e, 0x4a4972, 0x33314f, 0x5a5884],
   ledge: 0x66649a,
   top: [0x3a7a94, 0x4a93a4],

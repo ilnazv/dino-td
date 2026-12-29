@@ -210,13 +210,16 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
-- The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
+- The Kentrosaurus, which bursts where it falls. The Hollow brings it, and no level of the Ashlands yet
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
 - Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
 - The fifth page of the map, the Ashlands, with a stream of lava and a mountain of fire. It opens when every level of the pass is won. Its first level is
   Black Snow, where the snow of the pass ends in ash. Triceratops Bone tank, Ankylosaurus Slagback and Pachyrhinosaurus Ashguard have new looks there,
   with the same numbers. Not balanced yet
+- The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
+  won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
+  Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -269,7 +272,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
+- The Dimetrodon, whose warmth heals the dinos near it. The Hollow brings it, and no level of the Ashlands yet
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
@@ -550,17 +553,8 @@ better, and the limits in `effects.test.ts` still hold.
 ## Next: the Hollow
 
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
-approved on 2026-12-28, but not the end of the story, which no step has. The map page and the levels wait for the Ashlands. All levels get rough numbers first and are balanced
+approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D5. New looks for the travellers
-
-- [ ] Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon have looks for the Hollow in the Playground, and the same numbers.
-
-### D6. The sixth page, and The Way Down
-
-- [ ] When every level of the Ashlands is won, the road leads on to a sixth page of the map, and back.
-- [ ] Its first level can be played, with the four travellers and no dark.
 
 ### D7. Last Embers
 

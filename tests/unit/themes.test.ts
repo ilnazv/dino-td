@@ -99,8 +99,16 @@ describe('the looks of the dinos', () => {
       expect(themeLook(theme).dinos).toEqual(ashes);
   });
 
+  it('are new in the Hollow for the four that came from the ash, and only for them', () => {
+    const [ashes, hollow] = [themeLook('ashlands').dinos, themeLook('hollow').dinos];
+    const changed = Object.keys(hollow).filter((id) => hollow[id] !== ashes[id]);
+    const travellers = ['ankylosaurus', 'dimetrodon', 'kentrosaurus', 'pachyrhinosaurus'];
+    expect(changed.toSorted()).toEqual(travellers);
+    expect(themeLook('crater-rim').dinos).toEqual(hollow);
+  });
+
   it('exist, with a different name for each', () => {
-    for (const theme of ['jungle', 'river', 'highlands', 'pass', 'ashlands']) {
+    for (const theme of ['jungle', 'river', 'highlands', 'pass', 'ashlands', 'hollow']) {
       for (const [id, look] of Object.entries(themeLook(theme).dinos)) {
         expect(dinoLook(id, look).name).toBe(look);
       }

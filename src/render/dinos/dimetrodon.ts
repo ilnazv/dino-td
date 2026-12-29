@@ -93,7 +93,7 @@ const body = {
   raid: { favorite: 'food', carriesOff: false },
 } as const;
 
-/** The first is Emberfan: dark red, with a sail like fire. */
+/** The first is Emberfan: dark red, with a sail like fire. Moonfan is violet, and its sail shines from pink to pale blue. */
 export const dimetrodonLooks: DinoLooks = [
   {
     ...body,
@@ -110,6 +110,23 @@ export const dimetrodonLooks: DinoLooks = [
       eyes: { iris: 0xffe14a, cat: true, lid: 0x4a2a30, angry: 0.3 },
       bands: [0x8a2a24, 0xd8431f, 0xff8a2a, 0xffc93a, 0xffec9a],
       stripes: 0xff8a2a,
+    }),
+  },
+  {
+    ...body,
+    name: 'Moonfan',
+    build: dimetrodon({
+      skin: {
+        back: 0x443a78,
+        side: 0x685ca6,
+        belly: 0xd8ccf4,
+        leg: 0x524890,
+        foot: 0x282250,
+        claw: 0xe4fff8,
+      },
+      eyes: { iris: 0x9ffff0, cat: true, lid: 0x443a78, angry: 0.3 },
+      bands: [0xa83c9c, 0xe45cc4, 0xc48cff, 0x8cc8ff, 0xc8fff6],
+      stripes: 0xe88ce0,
     }),
   },
 ];

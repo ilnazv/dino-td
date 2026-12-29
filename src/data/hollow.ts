@@ -1,8 +1,31 @@
-import type { LevelDef, LightDef, MapDef, ObstacleDef, PlacedObstacle } from '../sim/types';
-import { boulder, skeleton, stones } from './obstacles';
+import type {
+  EnemyDef,
+  EnemyGroup,
+  LevelDef,
+  LightDef,
+  MapDef,
+  ObstacleDef,
+  PlacedObstacle,
+  RegionDef,
+  WaveDef,
+} from '../sim/types';
+import { ankylosaurus, dimetrodon, kentrosaurus, pachyrhinosaurus } from './enemies';
+import { boulder, log, skeleton, stones } from './obstacles';
+import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel } from './river';
 
-/** Levels of the Hollow, the last world. The beta opens one right away with `/beta/?level=moss-bed`. */
+/**
+ * The Hollow, the sixth world. It is only in the beta, where `/beta/?level=the-way-down` opens one of its levels right
+ * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
+ */
+
+const group =
+  (enemy: EnemyDef) =>
+  (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
+const spores = group(kentrosaurus);
+const fans = group(dimetrodon);
+const guards = group(pachyrhinosaurus);
+const clubs = group(ankylosaurus);
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
@@ -88,5 +111,100 @@ export const darkTrial: LevelDef = {
       lamp: LAMP,
       lights: [light('campfire', 5, 6), light('crystal', 5, 3), light('crystal', 10, 5)],
     },
+  },
+};
+
+/** The four that came along from the ash, one after the other in turns, for `rounds` times `gap` seconds. */
+const travellers = (rounds: number, gap: number): WaveDef => [
+  guards(rounds, 0, gap),
+  spores(rounds, gap * 0.25, gap),
+  fans(rounds, gap * 0.5, gap),
+  clubs(Math.ceil(rounds / 2), gap * 0.75, gap * 2),
+];
+/** Down from the rim of the crater, in the last daylight. */
+const theWayDown: MapDef = {
+  id: 'the-way-down',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 5, y: 2 },
+    { x: 5, y: 7 },
+    { x: 10, y: 7 },
+    { x: 10, y: 3 },
+    { x: 14, y: 3 },
+    { x: 14, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  obstacles: [
+    at(log, 1, 5),
+    at(boulder, 7, 4),
+    at(stones, 12, 6),
+    at(skeleton, 11, 0),
+    at(boulder, 16, 5),
+  ],
+};
+const theWayDownLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'the-way-down',
+  name: 'The Way Down',
+  theme: 'crater-rim',
+  map: theWayDown,
+  startingMoney: 360,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spores(2, 0, 4)],
+    [fans(1), spores(1, 3)],
+    [guards(1), fans(1, 3)],
+    [clubs(1), spores(2, 5, 4)],
+    travellers(2, 8),
+    travellers(4, 7.4),
+    travellers(6, 6.8),
+    travellers(8, 6.2),
+    travellers(11, 5.6),
+    travellers(14, 5),
+  ],
+};
+
+export const hollowLevels: readonly LevelDef[] = [theWayDownLevel];
+
+export const hollowSpots: readonly Spot[] = [
+  // Along the rim of the crater,
+  { at: spot(-6.2, 4.2), via: [spot(-8.4, 4.3)] },
+  { at: spot(-1.4, 3.8), via: [spot(-3.8, 4.5)] },
+  { at: spot(4, 4), via: [spot(1.4, 3.4)] },
+  { at: spot(9, 2.6), via: [spot(6.8, 4.2)] },
+  // back below,
+  { at: spot(8.4, -2.2), via: [spot(10.6, 0.4)] },
+  { at: spot(4, -4.4), via: [spot(6.6, -3.8)] },
+  { at: spot(-1.4, -4.6), via: [spot(1.4, -4.9)] },
+  { at: spot(-6.8, -3.6), via: [spot(-4.2, -4.6)] },
+  // and inwards to its middle.
+  { at: spot(-5.4, 0.2), via: [spot(-8.4, -1.4)] },
+  { at: spot(0, -0.8), via: [spot(-2.8, -0.6)] },
+];
+
+export const theHollow: RegionDef = {
+  id: 'hollow',
+  name: 'The Hollow',
+  theme: 'hollow',
+  comesFrom: [spot(-20, 3.2), spot(-16.5, 3.4), spot(-13, 3.6)],
+  home: spot(-10.4, 3.7),
+  places: placesFor(hollowLevels, hollowSpots),
+  river: {
+    line: [
+      spot(1.5, 20),
+      spot(1.8, 9),
+      spot(1.3, 5.4),
+      spot(1.4, 3.4),
+      spot(3.2, 1.9),
+      spot(3.9, 0),
+      spot(3, -1.9),
+      spot(1.3, -3.4),
+      spot(1.2, -5),
+      spot(2, -9),
+      spot(1.5, -20),
+    ],
+    width: 1.1,
   },
 };
