@@ -99,6 +99,8 @@ export class DinoModel {
   private readonly grip = new Group();
   private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
+  /** How big it is now, compared with how it was shaped. */
+  scale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
@@ -112,6 +114,7 @@ export class DinoModel {
   constructor(id: string, look?: string) {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
+    this.scale = this.look.scale;
     const build = builds.get(this.look) ?? this.look.build();
     builds.set(this.look, build);
     this.size = {
@@ -143,7 +146,7 @@ export class DinoModel {
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
-    this.model.scale.setScalar(this.look.scale);
+    this.model.scale.setScalar(this.scale);
     this.walk(0);
   }
 
@@ -193,6 +196,20 @@ export class DinoModel {
     this.changeGait(this.look.lay, share);
   }
 
+  /** How far its head is down at its food from now on, in the same way. */
+  eat(share: number): void {
+    this.changeGait(this.look.eat, share);
+  }
+
+  /** Makes it bigger than its look says, where 1 is the same. */
+  grow(times: number): void {
+    const cycles = this.cyclesAt(this.distance);
+    this.scale = this.look.scale * times;
+    this.model.scale.setScalar(this.scale);
+    // Its legs go on from where they are.
+    this.ahead += cycles - this.cyclesAt(this.distance);
+  }
+
   private changeGait(to: Walk | undefined, share: number): void {
     if (!to) return;
     const cycles = this.cyclesAt(this.distance);
@@ -204,7 +221,7 @@ export class DinoModel {
   /** How many times its legs have gone round after this distance. */
   private cyclesAt(distance: number): number {
     const { planted, reach } = this.gait;
-    return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
+    return this.ahead + (distance * planted) / (2 * reach * this.scale);
   }
 
   /**

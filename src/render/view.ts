@@ -159,7 +159,7 @@ export class GameView implements Renderer {
     this.scene.add(this.crew.model, this.roadEnd.model, this.effects.model, this.swarms.model);
     this.scene.add(this.shots.model);
     this.piles = new Piles(map.path, this.effects);
-    this.scene.add(this.herd.model, this.herd.fumes.model, this.piles.model);
+    this.scene.add(this.herd.model, this.herd.fumes.model, this.herd.bones.model, this.piles.model);
     this.scene.add(this.herd.earth.model);
     if (map.softGround) this.scene.add(createSoftGround(map));
     this.resize();

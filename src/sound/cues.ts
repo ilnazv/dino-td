@@ -16,6 +16,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   ankylosaurus: 'ankylosaurusDefeat',
   pteranodon: 'pteranodonDefeat',
   troodon: 'troodonDefeat',
+  coelophysis: 'coelophysisDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
@@ -65,6 +66,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'steal';
     case 'lootDropped':
       return 'loot';
+    case 'mealStarted':
+      return 'feed';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

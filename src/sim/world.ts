@@ -1,4 +1,5 @@
 import { dropLoads, isInAir } from './air';
+import { type Bones, eatBones } from './bones';
 import { swingClubs } from './club';
 import {
   ageShots,
@@ -106,6 +107,10 @@ export interface Enemy {
   loot: number;
   /** The ids of the towers where it has stolen. */
   robbed: readonly number[];
+  /** Steps that it still stands and eats bones. */
+  eating: number;
+  /** How many bones it has eaten. */
+  meals: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -287,6 +292,8 @@ export interface World {
   nextSwarmId: number;
   /** The wave goes on until they have hatched or are smashed. */
   piles: EggPile[];
+  /** What is left of dinos that fell, for those that eat bones. Gone once no dino is left. */
+  bones: Bones[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
   nextObstacleId: number;
@@ -335,6 +342,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     swarms: [],
     nextSwarmId: 1,
     piles: [],
+    bones: [],
     obstacles: (level.map.obstacles ?? []).map(({ def, tile }, i) => ({
       id: i + 1,
       def,
@@ -488,6 +496,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   wakeTowers(world);
   swingClubs(world, events);
   stompEnemies(world, events);
+  eatBones(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
@@ -511,7 +520,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') world.swarms = [];
+  if (world.status !== 'wave') [world.swarms, world.bones] = [[], []];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
@@ -691,6 +700,8 @@ function spawnDueEnemies(world: World): void {
       loaded: carries !== undefined,
       loot: 0,
       robbed: [],
+      eating: 0,
+      meals: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -723,7 +734,13 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     if (enemy.holdable > 0) enemy.holdable--;
     const { honking, laying, aiming, swinging, stunned, stomping } = enemy;
     const isBusy = honking > 0 || laying > 0 || aiming > 0;
-    const stands = isBusy || swinging > 0 || stunned > 0 || enemy.falling > 0 || stomping > 0;
+    const stands =
+      isBusy ||
+      swinging > 0 ||
+      stunned > 0 ||
+      enemy.falling > 0 ||
+      stomping > 0 ||
+      enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

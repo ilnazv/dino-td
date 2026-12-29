@@ -4,6 +4,7 @@ import * as broodMother from './broodMotherCalls';
 import {
   ankylosaurusCalls,
   baryonyxCalls,
+  coelophysisCalls,
   compyCalls,
   dilophosaurusCalls,
   halszkaraptorCalls,
@@ -16,7 +17,19 @@ import {
   triceratopsCalls,
   troodonCalls,
 } from './dinoCalls';
-import { charge, club, dig, drop, honk, loot, plate, spit, steal, tunnelFalls } from './dinoMoves';
+import {
+  charge,
+  club,
+  dig,
+  drop,
+  feed,
+  honk,
+  loot,
+  plate,
+  spit,
+  steal,
+  tunnelFalls,
+} from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -102,6 +115,7 @@ export const effects = {
   ankylosaurusDefeat: ankylosaurusCalls,
   pteranodonDefeat: pteranodonCalls,
   troodonDefeat: troodonCalls,
+  coelophysisDefeat: coelophysisCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
@@ -136,6 +150,8 @@ export const effects = {
   /** A dino takes money, and loses it again when it is defeated. */
   steal,
   loot,
+  /** A dino eats bones. */
+  feed,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

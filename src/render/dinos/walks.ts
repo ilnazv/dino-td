@@ -409,6 +409,31 @@ export const aiming = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, -0.16],
 }));
 
+/** Sneaks along bent low, with its nose near the ground, and swings its head from side to side to sniff for food. */
+export const prowl = twoLegs({ reach: 0.23, planted: 0.5, lift: 0.17 }, (m) => ({
+  y: -0.05 - 0.02 * wave(2 * m),
+  pitch: -0.2 + 0.03 * late(2 * m),
+  roll: 0.06 * wave(m),
+  neck: -0.42 + 0.08 * late(m / 3),
+  neckYaw: 0.3 * late(m / 4),
+  head: 0.36 - 0.06 * wave(2 * m),
+  headYaw: 0.25 * late(m / 4 - 0.06),
+  jaw: 0.05 + 0.3 * burst(m / 4 - 0.25, 12),
+  arms: [-0.3 + 0.12 * wave(m), -0.3 - 0.12 * wave(m)],
+  tail: (i) => [0.16 * late(m - i * 0.12), 0.16 + 0.03 * wave(2 * m - i * 0.1)],
+}));
+
+/** Stands with its mouth in its food and its tail up. */
+export const pecking = twoLegs({ reach: 0.08, planted: 0.9, lift: 0 }, () => ({
+  y: -0.09,
+  pitch: -0.42,
+  neck: -0.72,
+  head: 0.1,
+  jaw: 0.4,
+  arms: [-0.8, -0.8],
+  tail: () => [0, 0.14],
+}));
+
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
 export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
   y: -0.02 - 0.026 * wave(2 * m),

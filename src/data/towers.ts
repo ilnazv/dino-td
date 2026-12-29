@@ -58,6 +58,7 @@ const huntingPair = {
       'pteranodon',
       'troodon',
       'oldSailjaw',
+      'coelophysis',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -170,6 +171,8 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
+
+      'coelophysis',
     ],
   },
   attack: {
@@ -217,6 +220,7 @@ const hornetNest = {
       'halszkaraptor',
       'dilophosaurus',
       'troodon',
+      'coelophysis',
     ],
   },
   attack: {
@@ -293,6 +297,7 @@ const boilingLava = {
       'stegosaurus',
       'baryonyx',
       'halszkaraptor',
+      'coelophysis',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },

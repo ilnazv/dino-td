@@ -19,6 +19,7 @@ import { createClubLoop } from './clubLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createDigLoop } from './digLoop';
 import { createDropLoop } from './dropLoop';
+import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createHitLoop } from './hitLoop';
@@ -69,6 +70,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
     flies,
     carries,
     floods,
+    scavenges,
     sheds,
     stomps,
   } = def;
@@ -83,6 +85,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
       ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
+      ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

@@ -49,6 +49,8 @@ type Happening =
   | { type: 'moneyStolen'; enemy: EnemySource; tower: TowerSource; money: number }
   /** It was defeated, and the player got back all that it had stolen. */
   | { type: 'lootDropped'; enemy: EnemySource; money: number }
+  /** It stands still to eat the bones of a dino that fell. */
+  | { type: 'mealStarted'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */

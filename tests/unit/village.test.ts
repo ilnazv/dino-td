@@ -73,6 +73,8 @@ function start(map = valley) {
       loaded: false,
       loot: 0,
       robbed: [],
+      eating: 0,
+      meals: 0,
       roarIn: 0,
       layIn: 0,
       laying: 0,

@@ -1,3 +1,4 @@
+import type { Bones } from './bones';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
 import type { RngState } from './rng';
@@ -62,6 +63,8 @@ type SavedEnemy = Saved<
     readonly loaded: boolean;
     readonly loot: number;
     readonly robbed: readonly number[];
+    readonly eating: number;
+    readonly meals: number;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
@@ -146,6 +149,18 @@ type SavedPile = Saved<
   }
 >;
 
+type SavedBones = Saved<
+  Bones,
+  {
+    readonly id: number;
+    readonly def: string;
+    readonly distance: number;
+    readonly bareIn: number;
+    readonly stepsLeft: number;
+    readonly eater: number | null;
+  }
+>;
+
 type SavedObstacle = Saved<
   Obstacle,
   {
@@ -185,6 +200,7 @@ export type SavedWorld = Saved<
     readonly swarms: readonly SavedSwarm[];
     readonly nextSwarmId: number;
     readonly piles: readonly SavedPile[];
+    readonly bones: readonly SavedBones[];
     readonly obstacles: readonly SavedObstacle[];
     readonly nextObstacleId: number;
     readonly crew: SavedCrew | null;
@@ -202,6 +218,7 @@ export function saveWorld(world: World): SavedWorld {
     crew: state.crew && { ...state.crew },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     piles: state.piles.map((pile) => ({ ...pile, def: pile.def.id })),
+    bones: state.bones.map((bones) => ({ ...bones, def: bones.def.id })),
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
@@ -256,6 +273,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     crew: saved.crew && { ...saved.crew },
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     piles: saved.piles.map((pile) => ({ ...pile, def: enemyDef(pile.def) })),
+    bones: saved.bones.map((bones) => ({ ...bones, def: enemyDef(bones.def) })),
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
