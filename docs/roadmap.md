@@ -204,6 +204,7 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map in the beta
+- Geyser Road, a level of the highlands with a long road over two geysers
 - The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
@@ -354,12 +355,6 @@ and are balanced together in H16.
 ### H3. Creek Bed
 
 The rule of the ledges is done, and the simulated players know it.
-
-### H5. Geysers, and Geyser Road
-
-The rule of the geysers is done.
-
-- [ ] Its long road leads over two geysers.
 
 ### H9. Echo Canyon
 
