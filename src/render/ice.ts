@@ -9,6 +9,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
+import { iceLeft } from '../sim/stopped';
 import type { Vec2 } from '../sim/types';
 import type { Effect } from './effects';
 import { rand } from './noise';
@@ -25,6 +26,9 @@ const GROWS = 0.25;
 const SHAKES = 0.7;
 const SPIKES = 9;
 const SHARDS = 22;
+/** What one click breaks off, and seconds that the rest shakes. */
+const CHIPS = 9;
+const JOLT = 0.18;
 
 const flakes: PuffKind = {
   shape: new IcosahedronGeometry(1, 0),
@@ -88,6 +92,8 @@ export class IceBlock {
   private readonly ice = new Group();
   /** Below 0 while the breath is still on its way. */
   private age = -ICE_FLIES;
+  private clicks = 0;
+  private jolt = 0;
 
   constructor({ x, y }: Vec2) {
     for (let i = 0; i < SPIKES; i++) {
@@ -106,6 +112,18 @@ export class IceBlock {
     this.model.visible = false;
   }
 
+  /** Loses a third of its spikes with each click of the player. Returns what flies off with a new one. */
+  chip(clicks: number): Effect | null {
+    const isNew = clicks > this.clicks;
+    this.clicks = clicks;
+    // The one in the middle is the last.
+    const standing = Math.ceil(SPIKES * iceLeft(clicks));
+    for (const [i, one] of this.ice.children.entries()) if (i < SPIKES) one.visible = i < standing;
+    if (!isNew) return null;
+    this.jolt = JOLT;
+    return this.fly(CHIPS);
+  }
+
   /** `left` is how many seconds it stays. */
   update(seconds: number, left: number): void {
     this.age += seconds;
@@ -113,13 +131,19 @@ export class IceBlock {
     this.model.visible = grown > 0;
     if (grown <= 0) return;
     this.ice.scale.set(0.6 + 0.4 * grown, grown, 0.6 + 0.4 * grown);
-    this.ice.rotation.z = left < SHAKES ? 0.05 * Math.sin(this.age * 55) * (1 - left / SHAKES) : 0;
+    this.jolt = Math.max(0, this.jolt - seconds);
+    const shakes = Math.max(0, 1 - left / SHAKES, (2 * this.jolt) / JOLT);
+    this.ice.rotation.z = 0.05 * Math.sin(this.age * 55) * shakes;
   }
 
   /** What flies about when it breaks. */
   breaks(): Effect {
-    const flying = new Puffs(shards, SHARDS);
-    flying.burst(this.model.position.clone().setY(0.55), SHARDS, 1.5, 2.2);
+    return this.fly(SHARDS);
+  }
+
+  private fly(count: number): Effect {
+    const flying = new Puffs(shards, count);
+    flying.burst(this.model.position.clone().setY(0.55), count, 1.5, 2.2);
     flying.finish();
     return flying;
   }

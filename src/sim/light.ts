@@ -1,4 +1,4 @@
-import { isAwake } from './mushrooms';
+import { comesAndGoes, shinesNow } from './fireflies';
 import { pathLength, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { burns, towerStats } from './stats';
@@ -35,7 +35,7 @@ function someLight(
   const { dark } = world.level.map;
   if (!dark) return false;
   return (
-    dark.lights.some(({ kind, at, radius }) => kind !== 'mushroom' && test(kind, at, radius)) ||
+    dark.lights.some((each) => !comesAndGoes(each) && test(each.kind, each.at, each.radius)) ||
     towers.some((tower) => {
       if (test('lamp', tower.tile, dark.lamp)) return true;
       return burns(tower.def) && test('lava', tower.tile, towerStats(world, tower).range);
@@ -44,12 +44,13 @@ function someLight(
   );
 }
 
-/** The same for mushrooms that are awake, dinos that glow, and places where one has burst. */
+/** The same for mushrooms that are awake, fireflies, dinos that glow, and places where one has burst. */
 function someGlow(world: WorldView, test: Test): boolean {
   const { glowing, lights = [] } = world.level.map.dark ?? {};
   if (
     lights.some(
-      ({ kind, at, radius }) => kind === 'mushroom' && isAwake(world, at) && test(kind, at, radius),
+      (each) =>
+        comesAndGoes(each) && shinesNow(world, each) && test(each.kind, each.at, each.radius),
     )
   )
     return true;

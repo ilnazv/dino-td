@@ -649,6 +649,8 @@ export class GameView implements Renderer {
       this.ice.set(id, ice);
       this.scene.add(ice.model);
     }
+    const chips = ice.chip(stopped.clicks ?? 0);
+    if (chips) this.effects.add(chips);
     ice.update(seconds, stopped.stepsLeft * STEP_SECONDS);
   }
 

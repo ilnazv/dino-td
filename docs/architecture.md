@@ -165,7 +165,7 @@ tower has one attack with its own numbers.
   `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
   other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
 - A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires, crystals and pools of lava in `dark.lights`, the lamp of every tower, lava, and what glows for a while: mushrooms in `world.awake`, dinos in `dark.glowing`, and places in `world.glows` where one has burst. `isSeen` in
-  `src/sim/sight.ts` asks it, so all aiming follows. Only `glows` and `awake` are stored in the world. `src/sim/mushrooms.ts` has the rule for waking a mushroom, and `src/render/mushrooms.ts` draws them. Whoever plans ahead leaves out what glows only in passing. `src/render/darkness.ts` paints the dark over the ground and
+  `src/sim/sight.ts` asks it, so all aiming follows. Only `glows` and `awake` are stored in the world. `src/sim/fireflies.ts` works out from the number of the wave where the fireflies are. `src/sim/mushrooms.ts` has the rule for waking a mushroom, and `src/render/mushrooms.ts` draws them. Whoever plans ahead leaves out what glows only in passing. `src/render/darkness.ts` paints the dark over the ground and
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
@@ -174,7 +174,7 @@ tower has one attack with its own numbers.
 - A dino with a `blizzard` can also have `claws`. `src/sim/claws.ts` counts down to them from each blizzard, and keeps the spikes that are on their way in `world.spikes`.
   They stop a tower as the breath of a Cryolophosaurus does. `src/render/claws.ts` draws them.
 - A dino can have `freezes`. `src/sim/freeze.ts` stops the nearest tower with `stopTower(tower, 'ice', seconds)`, and `src/render/ice.ts` draws the breath
-  and the ice. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
+  and the ice. The command `chipIce` breaks some of it off, and the third one frees the tower. Simulated players never use it. `/beta/?level=frozen-trial` shows it. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
 - A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and
   `scatter` keeps one that a stone has hit alone for a while. `Pressing` in `src/render/pressing.ts` draws them closer together than the rules have them.
 - A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower

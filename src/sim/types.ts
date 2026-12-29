@@ -90,6 +90,8 @@ export interface DarkDef {
   /** Tiles around every tower that its lamp lights up. Too weak to show dinos that hide. */
   readonly lamp: number;
   readonly lights: readonly LightDef[];
+  /** For each wave, at which of their places the fireflies are, counted from 0 in the order of `lights`. */
+  readonly firefliesAt?: readonly number[];
   /** Tiles around dinos that glow, by their ids, that they light up on their way. */
   readonly glowing?: Readonly<Record<string, number>>;
   /** For how long a place where a dino has burst stays lit, as far as the burst reached. */
@@ -98,7 +100,7 @@ export interface DarkDef {
 
 /** It takes up a tile, where no tower can stand. A mushroom is asleep and dark until the player wakes it. */
 export interface LightDef {
-  readonly kind: 'campfire' | 'crystal' | 'lava' | 'mushroom';
+  readonly kind: 'campfire' | 'crystal' | 'lava' | 'mushroom' | 'fireflies';
   readonly at: Vec2;
   /** Tiles that it lights up around it. */
   readonly radius: number;
