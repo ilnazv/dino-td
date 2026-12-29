@@ -83,8 +83,6 @@ export const burntPinesLand: Land = {
     low: ['obsidian', 'greyGrass', 'greyGrass', 'greyGrass'],
     groves: 1,
   },
-  // Hardly any small bones, so that they are not taken for those that dinos leave.
-  details: { ...ashLand.details, twig: 0.7, bone: 0.02 },
   sights: openSights,
 };
 

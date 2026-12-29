@@ -16,7 +16,7 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
     extra: once(meltingSnow),
   },
   'burnt-pines': {
-    things: [['log', 0.35, 0.75, 0.7]],
+    things: [['skeleton', 0.3, 0.7, 0.75, 0.3]],
     plants: [
       ['burntTree', -0.95, -0.35, 2, 0.1],
       ['burntTree', 0.1, -1.05, 2.3, 0.5],
