@@ -61,6 +61,10 @@ type Happening =
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */
   | { type: 'geyserBlew'; tile: Vec2 }
+  /** It stands still and turns to the towers that it is going to roar at. */
+  | { type: 'breathTaken'; enemy: EnemySource }
+  /** It roars, and all towers with people in front of it stop. */
+  | { type: 'terrorRoared'; enemy: EnemySource }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

@@ -34,6 +34,7 @@ import { createHuddleLoop } from './huddleLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createRoarLoop } from './roarLoop';
 import { createStealLoop } from './stealLoop';
 import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
@@ -87,6 +88,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     sheds,
     stomps,
     freezes,
+    terrifies,
   } = def;
   return {
     name,
@@ -112,6 +114,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
             },
           ]
         : []),
+      ...(terrifies ? [{ name: 'Roar', create: () => createRoarLoop(def, name, terrifies) }] : []),
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),

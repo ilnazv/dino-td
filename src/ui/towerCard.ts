@@ -149,6 +149,7 @@ export function goodAgainst({ towers, waves }: LevelDef, def: TowerDef): readonl
 const stopNotes: Readonly<Record<StopCause, string>> = {
   ice: 'It is covered in ice and does nothing until that melts.',
   blow: 'A heavy blow has stopped it. It does nothing for a few seconds.',
+  fright: 'A roar has frightened the people on it. They do nothing for a few seconds.',
 };
 
 /** Describes a tower in an element of the page: its name, what it is good at, and its numbers in this game. */

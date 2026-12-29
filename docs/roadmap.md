@@ -209,6 +209,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
+- The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches. He eats nobody yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -261,7 +262,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back.
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
-- The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
+- The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it

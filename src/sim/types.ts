@@ -276,6 +276,22 @@ export interface Stomp {
   readonly stopsSeconds: number;
 }
 
+/** Turns to the side of the road with more people who throw, and roars at them again and again. Their towers then stand still for a while. */
+export interface Terror {
+  /** From when it comes onto the map until it first may. */
+  readonly firstAfterSeconds: number;
+  /** From the start of one to the start of the next. It waits longer while nobody is in reach. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and how much of that comes before the roar, so that a player sees where it goes. */
+  readonly standsSeconds: number;
+  readonly warnsSeconds: number;
+  /** Tiles that the roar reaches, and how wide it spreads, square to the road. */
+  readonly radius: number;
+  readonly spreadDegrees: number;
+  /** How long the towers do nothing. */
+  readonly stopsSeconds: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -377,6 +393,7 @@ export interface EnemyDef {
   readonly floods?: Flooding;
   readonly sheds?: Shedding;
   readonly stomps?: Stomp;
+  readonly terrifies?: Terror;
 }
 
 /** What towers that shoot have in common. */
@@ -496,6 +513,8 @@ export interface TowerDef {
   /** Tiles from the tower's centre. */
   readonly range: number;
   readonly attack: Attack;
+  /** People throw its shots by hand, so what frightens people stops it. */
+  readonly byHand?: true;
   /**
    * What a built one can be turned into. Each is a tower of its own, with an id no other tower has, and can
    * have upgrades too. Choosing one leaves the others behind for good.

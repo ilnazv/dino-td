@@ -138,6 +138,9 @@ export const effects = {
   thunderfootDefeat: thunderfoot.defeats,
   tyrantDefeat: tyrant.defeats,
   winterclawDefeat: winterclaw.defeats,
+  /** He draws breath, and then his roar stops the people on towers. */
+  tyrantBreath: tyrant.breath,
+  tyrantRoars: tyrant.roars,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,

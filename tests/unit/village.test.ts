@@ -79,6 +79,8 @@ function start(map = valley) {
       huddled: false,
       scattered: 0,
       roarIn: 0,
+      roaring: 0,
+      roarsTo: 0,
       layIn: 0,
       laying: 0,
       laid: 0,

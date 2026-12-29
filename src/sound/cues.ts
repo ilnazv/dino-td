@@ -36,6 +36,7 @@ const arrivals: Readonly<Record<string, EffectName>> = {
   oldSailjaw: 'sailjawArrives',
   thunderfoot: 'thunderfootArrives',
   winterclaw: 'winterclawArrives',
+  tyrantKing: 'tyrantBreath',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -91,6 +92,10 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'sailjawRoars';
     case 'geyserBlew':
       return 'geyser';
+    case 'breathTaken':
+      return 'tyrantBreath';
+    case 'terrorRoared':
+      return 'tyrantRoars';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

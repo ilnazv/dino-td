@@ -34,6 +34,7 @@ import { Darkness } from './darkness';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
 import { FALL_SECONDS } from './fallingSlab';
+import { Frightened } from './fright';
 import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
@@ -107,8 +108,8 @@ export class GameView implements Renderer {
   private readonly falling = new Map<number, number>();
   /** What sticks to towers, by the id of the tower. */
   private readonly mud = new Map<number, MudCover>();
-  /** The stars over towers that a blow has stopped, by the id of the tower. */
-  private readonly dazed = new Map<number, Dazed>();
+  /** What shows that a blow or a roar has stopped a tower, by the id of the tower. */
+  private readonly dazed = new Map<number, Dazed | Frightened>();
   /** The warm places when the grid was made, as text. */
   private gridWarmth = '';
   /** The ice around towers that are frozen, by the id of the tower. */
@@ -479,7 +480,7 @@ export class GameView implements Renderer {
       drawn.update(heading, tower.stopped ? 0 : seconds, target !== null);
       this.soak(world, tower, drawn.model, seconds);
       this.cover(world, tower, seconds);
-      this.daze(tower, drawn.model, seconds);
+      this.daze(tower, drawn, seconds);
       this.encase(tower, seconds);
     }
     for (const [id, tower] of this.towers) {
@@ -540,19 +541,24 @@ export class GameView implements Renderer {
     this.mud.delete(id);
   }
 
-  /** Lets a tower that a blow has stopped lean, with stars over it. */
-  private daze({ id, stopped, tile }: TowerView, model: Object3D, seconds: number): void {
-    if (stopped?.by !== 'blow') {
-      this.wake(id);
-      return;
-    }
+  /** Lets a tower that a blow has stopped lean, with stars over it, and people duck whom a roar has frightened. */
+  private daze({ id, stopped, tile }: TowerView, tower: TowerModel, seconds: number): void {
+    // Ice shows in its own way.
+    const Stopped = stopped && { blow: Dazed, fright: Frightened, ice: undefined }[stopped.by];
     let dazed = this.dazed.get(id);
+    if (dazed && !(Stopped && dazed instanceof Stopped)) {
+      this.wake(id);
+      dazed = undefined;
+    }
+    if (!Stopped) return;
     if (!dazed) {
-      dazed = new Dazed(tile, groundHeight(this.map, tile));
+      dazed = new Stopped(tile, groundHeight(this.map, tile));
       this.dazed.set(id, dazed);
       this.scene.add(dazed.model);
     }
-    dazed.update(seconds, model, stopped.stepsLeft * STEP_SECONDS);
+    const left = stopped.stepsLeft * STEP_SECONDS;
+    if (dazed instanceof Dazed) dazed.update(seconds, tower.model, left);
+    else dazed.update(seconds, tower, left);
   }
 
   private wake(id: number): void {
@@ -561,7 +567,9 @@ export class GameView implements Renderer {
     this.scene.remove(dazed.model);
     this.dazed.delete(id);
     const tower = this.towers.get(id);
-    if (tower) tower.model.rotation.z = 0;
+    if (!tower) return;
+    tower.model.rotation.z = 0;
+    tower.duck?.(0);
   }
 
   /** Lets slabs of cliff fly from the back of a dino to where they block a tile. */

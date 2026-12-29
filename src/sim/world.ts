@@ -33,6 +33,7 @@ import { dinoStats, towerStats } from './stats';
 import { stealMoney } from './stealing';
 import { stompEnemies } from './stomp';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
+import { roarAtTowers } from './terror';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
   Brew,
@@ -125,8 +126,11 @@ export interface Enemy {
   huddled: boolean;
   /** Steps that it still runs alone. */
   scattered: number;
-  /** Steps until it may roar, if it is one that floods the banks. */
+  /** Steps until it may roar, if it is one that floods the banks or frightens people. */
   roarIn: number;
+  /** Steps that it still stands to frighten people, and the direction in which it does or last did, in radians. */
+  roaring: number;
+  roarsTo: number;
   /** Steps until it may lay eggs, if it is one that does. */
   layIn: number;
   /** Steps that it still stands and lays. */
@@ -520,6 +524,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   freezeTowers(world, events);
   eatBones(world, events);
   roarFloods(world, events);
+  roarAtTowers(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   blowGeysers(world, events);
@@ -690,7 +695,19 @@ function spawnDueEnemies(world: World): void {
     const { def, from, wave, falls } = world.spawns[0];
     const distance = from ?? -world.level.approach;
     const stats = dinoStats(world, world.spawns[0]);
-    const { speed, health, honk, lays, floods, sheds, stomps, carries, plates = 0 } = stats;
+    const {
+      speed,
+      health,
+      honk,
+      lays,
+      floods,
+      terrifies,
+      sheds,
+      stomps,
+      carries,
+      plates = 0,
+    } = stats;
+    const roars = floods ?? terrifies;
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -730,7 +747,9 @@ function spawnDueEnemies(world: World): void {
       meals: 0,
       huddled: false,
       scattered: 0,
-      roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
+      roarIn: roars ? toSteps(roars.firstAfterSeconds) : 0,
+      roaring: 0,
+      roarsTo: 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
       laid: 0,
@@ -761,7 +780,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, swinging, stunned, stomping } = enemy;
+    const { honking, laying, aiming, swinging, stunned, stomping, roaring } = enemy;
     const isBusy = honking > 0 || laying > 0 || aiming > 0;
     const stands =
       isBusy ||
@@ -769,6 +788,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
       stunned > 0 ||
       enemy.falling > 0 ||
       stomping > 0 ||
+      roaring > 0 ||
       enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {

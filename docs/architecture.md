@@ -178,6 +178,9 @@ tower has one attack with its own numbers.
 - Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
   `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
 - A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
+- A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it
+  is `roaring`, and then stops the towers there that are `byHand` in their `TowerDef`. `src/render/roar.ts` turns the dino and draws the ground and the waves, and
+  `src/render/fright.ts` the marks over the towers, whose people `duck` if their `TowerModel` can. Its look has the poses `breath` and `roar`.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
@@ -220,7 +223,7 @@ drawing all follow by themselves.
 - `stopTower(tower, by, seconds)` stops one. Stops do not add up: the one that lasts longer stays. `wakeTowers` counts them down in each step.
   Setting `tower.stopped` to null sets a tower free early.
 - `by` is a `StopCause`. The rules do not care about it, but it decides how the tower looks and what the player reads. For a new cause, such as ice, add it
-  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, as `daze` does for a `blow`.
+  to `StopCause`. Then `stopNotes` in `src/ui/towerCard.ts` does not compile until it has a text. Draw it in `GameView`, where `daze` chooses what shows each cause.
 - Shots that are already in the air still land.
 
 ### Upgrades
