@@ -583,7 +583,7 @@ balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it 
 
 `scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
 which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
-`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+One of the `tests/unit/oneJob*.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as

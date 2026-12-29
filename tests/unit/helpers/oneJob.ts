@@ -6,8 +6,9 @@ import {
   shareOfBasics,
   spearPlan,
   tarPlans,
-} from '../../scripts/balance/oneJob';
-import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
+} from '../../../scripts/balance/oneJob';
+import { catapult, spearThrower, tarSprayer } from '../../../src/data/towers';
+import type { TowerDef } from '../../../src/sim/types';
 
 /** An upgrade clearly beats basic towers if it needs at most this share of their money. */
 const CLEARLY_BETTER = 0.8;
@@ -62,10 +63,12 @@ const jobs: readonly {
   { first: bitterBrew, plan: tarPlans, job: 'herd', others: ['compy', 'raptor'] },
 ];
 
-const upgrades = jobs.flatMap(({ first, plan, ...rest }) => [
-  { name: first.name, plan: plan(first.id), branch: first.branch, ...rest },
+/** Every upgrade, and the plan that buys it. */
+export const upgrades = jobs.flatMap(({ first, plan, ...rest }) => [
+  { name: first.name, first, plan: plan(first.id), branch: first.branch, ...rest },
   {
     name: first.upgrades[0].name,
+    first,
     plan: plan(first.id, first.upgrades[0].id),
     branch: first.branch,
     ...rest,
@@ -74,33 +77,26 @@ const upgrades = jobs.flatMap(({ first, plan, ...rest }) => [
 
 const isCrowd = (id: string): id is Crowd => id in crowds;
 
-// Each test plays many waves, which can take a while on a busy computer.
-describe.each(upgrades)('for the same money, $name', { timeout: 60_000 }, (upgrade) => {
-  const { plan, branch, job, others } = upgrade;
+/**
+ * Tests the upgrades of one tower. Each tower has a file of its own, so that they run at the same time.
+ * Each test plays many waves, which can take a while on a busy computer.
+ */
+export function testOneJob(tower: TowerDef): void {
+  const own = upgrades.filter(({ first }) => tower.upgrades?.some(({ id }) => id === first.id));
 
-  it('clearly beats basic towers against the dinos it is said to be good against', () => {
-    expect(branch.goodAgainst).toContain(crowds[job][0].enemy.id);
-    for (const id of new Set([job, ...branch.goodAgainst])) {
-      if (!isCrowd(id)) throw new Error(`There is no crowd of ${id}`);
-      expect(shareOfBasics(plan, id), id).toBeLessThanOrEqual(CLEARLY_BETTER);
-    }
-  });
+  describe.each(own)('for the same money, $name', { timeout: 60_000 }, (upgrade) => {
+    const { plan, branch, job, others } = upgrade;
 
-  it('is no better than basic towers against at least two other kinds', () => {
-    for (const id of others) expect(shareOfBasics(plan, id), id).toBeGreaterThanOrEqual(1);
-  });
-});
+    it('clearly beats basic towers against the dinos it is said to be good against', () => {
+      expect(branch.goodAgainst).toContain(crowds[job][0].enemy.id);
+      for (const id of new Set([job, ...branch.goodAgainst])) {
+        if (!isCrowd(id)) throw new Error(`There is no crowd of ${id}`);
+        expect(shareOfBasics(plan, id), id).toBeLessThanOrEqual(CLEARLY_BETTER);
+      }
+    });
 
-describe('against the Brood Mother and her brood', { timeout: 120_000 }, () => {
-  it.each([0, 1])("no other branch helps more than Witch's brew, with upgrade %i", (step) => {
-    const shares = upgrades
-      .filter((_, i) => i % 2 === step)
-      .map(({ plan, branch }) => ({
-        name: branch.name,
-        share: shareOfBasics(plan, 'broodMother'),
-      }));
-    const brew = shares.find(({ name }) => name === bitterBrew.branch.name);
-    for (const { name, share } of shares)
-      expect(share, name).toBeGreaterThanOrEqual(brew?.share ?? 1);
+    it('is no better than basic towers against at least two other kinds', () => {
+      for (const id of others) expect(shareOfBasics(plan, id), id).toBeGreaterThanOrEqual(1);
+    });
   });
-});
+}

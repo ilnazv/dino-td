@@ -301,8 +301,8 @@ who won them before.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
 compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
-counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
-proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
+counts. At most 80% counts as clearly better. `tests/unit/oneJob*.test.ts`
+prove this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
 | Branch         | Clearly better against (first and second upgrade)                                                                                                                                                               | No better than basic towers against                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
