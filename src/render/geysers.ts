@@ -38,7 +38,7 @@ const rates: Readonly<Record<GeyserStage, { bubbles: [number, number]; steam: [n
   };
 
 /** A pool of hot water in rings of pale crust, flat enough to walk over. */
-const pool = once(() => {
+export function poolKit(): Kit {
   const kit = new Kit();
   const ring = (reach: number, y: number, seed: number) =>
     Array.from({ length: SIDES }, (_, i) => {
@@ -64,7 +64,8 @@ const pool = once(() => {
   const middle = rings.at(-1);
   if (middle) kit.face(middle, WATER[1]);
   return kit;
-});
+}
+const pool = once(poolKit);
 
 const columnShape = new CylinderGeometry(0.24, 0.13, 1, 9, 1).translate(0, 0.5, 0);
 

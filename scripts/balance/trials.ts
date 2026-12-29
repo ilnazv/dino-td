@@ -73,7 +73,7 @@ type Check = {
   readonly start: Start;
 };
 
-/** What building plans must not manage on any level, and what one of them must. `balance.test.ts` tests the same. */
+/** What building plans must not manage on any level, and what one of them must. `tests/unit/helpers/balance.ts` tests the same. */
 const checks: readonly Check[] = [
   ...singleKindPlans.flatMap((plan): Check[] => [
     { kind: 'one kind of tower wins', plan, share: 1, start: 'when ready' },

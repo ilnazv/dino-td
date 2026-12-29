@@ -300,7 +300,7 @@ const woolly = () =>
       claw: 0xeee4d0,
     },
     { radius: 0.4, bands: [0x96603e, 0xd8c2a4, 0xf4f8fc], under: 0x5a3626 },
-    { brow: 1.15, nose: 1, color: 0xf0e6d0, tip: 0x9fc4e4 },
+    { brow: 1, nose: 1, color: 0xf0e6d0, tip: 0x9fc4e4 },
     { iris: 0x8fd8ff, lid: 0x5a3626, angry: 0.2 },
     (parts) => {
       const { body, head, tubes, onFrill } = parts;
