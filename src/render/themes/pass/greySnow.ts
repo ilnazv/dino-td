@@ -1,5 +1,6 @@
 import type { MapDef } from '../../../sim/types';
 import { ashLand } from '../ashlands/land';
+import { blackCliffs } from '../ashlands/sights';
 import { cliffsAround } from '../highlands/sights';
 import { type Country, goingOver, type Land } from '../jungle/land';
 import { passLand } from './land';
@@ -43,8 +44,17 @@ const greyLand: Land = {
   tufts: [0x7f776c, 0x98907f, 0xc9ccd4],
   sights: (site) => cliffsAround(site, { ...coldCliffs, top: [0xb9bdc8, 0xd2d5dc] }),
 };
-/** Ash in which nothing glows yet. That only comes in the next world. */
-const { cracks: _glow, ...ash } = ashLand;
+const { cracks: _glow, ...dark } = ashLand;
+/** Ash in which nothing glows yet: no cracks, vents or lava. They only come in the next world. */
+const ash: Land = {
+  ...dark,
+  flora: {
+    ...dark.flora,
+    trees: ['burntTree', 'burntTree', 'ashPine'],
+    low: ['obsidian', 'greyGrass', 'greyGrass', 'greyGrass'],
+  },
+  sights: (site) => cliffsAround(site, blackCliffs),
+};
 
 /** Grey snow for most of the road, and ash at its end. */
 export const greySnow = (map: MapDef): Country => goingOver(greyLand, ash, map, 0.6);

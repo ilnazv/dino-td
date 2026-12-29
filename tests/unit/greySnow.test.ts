@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
 import { crowdLimitOf } from '../../scripts/balance/targets';
@@ -36,6 +37,12 @@ describe('Grey Snow', () => {
     // Both are grey: no channel of their ground stands out.
     for (const color of [...from.grass, ...to.grass])
       expect(Math.max(...color) - Math.min(...color)).toBeLessThan(30);
+  });
+
+  it('has buttons and panels like the rest of the pass', () => {
+    const css = readFileSync('src/ui/themes.css', 'utf8');
+    for (const { theme } of passLevels)
+      expect(css.split(`[data-theme="${theme}"]`).length - 1).toBe(2);
   });
 
   it('never has more than two Ankylosaurus or too many dinos at once', () => {
