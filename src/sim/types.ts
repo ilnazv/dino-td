@@ -18,6 +18,29 @@ export interface MapDef {
   /** The way of dinos that fly, across a bend of the road. It starts and ends on the road, which they follow before and after it. */
   readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
+  readonly geysers?: GeysersDef;
+}
+
+/** One hot spring in the road. */
+export interface GeyserDef {
+  readonly tile: Vec2;
+  /** Seconds from when the first dinos of a wave start until it blows for the first time, so that two can take turns. */
+  readonly firstAfterSeconds: number;
+}
+
+/** Springs that blow again and again during a wave, and throw back the dinos on them. */
+export interface GeysersDef {
+  readonly places: readonly GeyserDef[];
+  readonly everySeconds: number;
+  /** How long it bubbles, and then steams, before it blows. */
+  readonly bubblesSeconds: number;
+  readonly steamsSeconds: number;
+  /** Tiles around its middle in which dinos are thrown back. */
+  readonly radius: number;
+  /** How many tiles it throws them. */
+  readonly throwsBack: number;
+  /** How long no geyser moves a dino that a geyser or a quake has thrown back. */
+  readonly firmSeconds: number;
 }
 
 /** Dinos go below at `from`, and come up at `to`. */
@@ -103,6 +126,19 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Stops beside the nearest tower and hits it with its tail, again and again. The tower then stands still for a while. */
+export interface Club {
+  /** From one swing to the next at least, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and when the blow lands. */
+  readonly standsSeconds: number;
+  readonly hitsAfterSeconds: number;
+  /** Tiles to the furthest tower that it hits. */
+  readonly reach: number;
+  /** How long the tower does nothing. */
+  readonly stopsSeconds: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -176,6 +212,7 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly club?: Club;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */

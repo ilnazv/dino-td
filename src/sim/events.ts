@@ -1,4 +1,4 @@
-import type { EnemyDef, TowerDef } from './types';
+import type { EnemyDef, TowerDef, Vec2 } from './types';
 import type { EggPile, Obstacle, Shot } from './world';
 import type { DeepReadonly } from './worldView';
 
@@ -33,6 +33,8 @@ type Happening =
   | { type: 'dinoHonked'; enemy: EnemySource }
   /** Mud flies at the tower, which sees less far from now on. */
   | { type: 'mudSpat'; enemy: EnemySource; tower: TowerSource }
+  /** Its tail hits the tower, which stands still for a while from now on. */
+  | { type: 'towerClubbed'; enemy: EnemySource; tower: TowerSource }
   /** It has gone below on soft ground. */
   | { type: 'dinoDug'; enemy: EnemySource }
   /** A stone brought its tunnel down, so it is above again. */
@@ -41,6 +43,8 @@ type Happening =
   | { type: 'loadDropped'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
+  /** It throws back the dinos on this tile. */
+  | { type: 'geyserBlew'; tile: Vec2 }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

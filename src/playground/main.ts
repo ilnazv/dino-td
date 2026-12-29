@@ -14,6 +14,7 @@ import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
+import { createClubLoop } from './clubLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createDigLoop } from './digLoop';
 import { createDropLoop } from './dropLoop';
@@ -51,7 +52,8 @@ interface Action {
 }
 
 function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, lays, plates, dives, swims, digs, flies, carries, floods } = def;
+  const { charge, honk, spit, club, lays, plates, dives, swims, digs, flies, carries, floods } =
+    def;
   return {
     name,
     height: healthBar.above,
@@ -61,6 +63,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
+      ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

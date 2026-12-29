@@ -501,6 +501,22 @@ export const tailWhip: Walk = {
   },
 };
 
+/** Stands low with its feet apart and its tail out straight, to swing the club at the end of it. */
+export const clubbing: Walk = {
+  reach: 0.13,
+  planted: 0.64,
+  lift: 0.06,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: () => ({
+    y: -0.03,
+    pitch: -0.05,
+    neck: -0.12,
+    head: 0.1,
+    jaw: 0.35,
+    tail: (i) => [0, i === 0 ? 0.16 : 0.02],
+  }),
+};
+
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
 export function between(from: Walk, to: Walk, share: number): Walk {
   if (share <= 0) return from;
