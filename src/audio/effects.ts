@@ -4,23 +4,48 @@ import * as broodMother from './broodMotherCalls';
 import {
   ankylosaurusCalls,
   baryonyxCalls,
+  coelophysisCalls,
   compyCalls,
+  cryolophosaurusCalls,
   dilophosaurusCalls,
+  dimetrodonCalls,
   halszkaraptorCalls,
+  kentrosaurusCalls,
+  leaellynasauraCalls,
   oryctodromeusCalls,
   pachycephalosaurusCalls,
+  pachyrhinosaurusCalls,
   parasaurolophusCalls,
   pteranodonCalls,
   raptorCalls,
+  sinosauropteryxCalls,
   stegosaurusCalls,
   triceratopsCalls,
+  troodonCalls,
 } from './dinoCalls';
-import { charge, club, dig, drop, honk, plate, spit, tunnelFalls } from './dinoMoves';
+import {
+  burst,
+  charge,
+  club,
+  dig,
+  drop,
+  feed,
+  freeze,
+  honk,
+  loot,
+  plate,
+  scatter,
+  spit,
+  steal,
+  tunnelFalls,
+} from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
 import * as thunderfoot from './thunderfootCalls';
+import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
+import * as winterclaw from './winterclawCalls';
 
 export interface Effect {
   readonly seconds: number;
@@ -100,9 +125,19 @@ export const effects = {
   oryctodromeusDefeat: oryctodromeusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
   pteranodonDefeat: pteranodonCalls,
+  troodonDefeat: troodonCalls,
+  coelophysisDefeat: coelophysisCalls,
+  cryolophosaurusDefeat: cryolophosaurusCalls,
+  sinosauropteryxDefeat: sinosauropteryxCalls,
+  pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
+  leaellynasauraDefeat: leaellynasauraCalls,
+  dimetrodonDefeat: dimetrodonCalls,
+  kentrosaurusDefeat: kentrosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
+  tyrantDefeat: tyrant.defeats,
+  winterclawDefeat: winterclaw.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,
@@ -110,6 +145,7 @@ export const effects = {
   stomp: thunderfoot.stomps,
   /** A slab of cliff breaks off and lands. */
   slab: thunderfoot.slab,
+  winterclawArrives: winterclaw.arrives,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
@@ -123,6 +159,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino bursts where it falls. */
+  burst,
   /** A tail with a club hits a tower. */
   club,
   /** A dino goes below. */
@@ -131,6 +169,13 @@ export const effects = {
   tunnelFalls,
   /** A dino lets go of the one it carried. */
   drop,
+  /** A dino takes money, and loses it again when it is defeated. */
+  steal,
+  loot,
+  /** A dino eats bones. */
+  feed,
+  scatter,
+  freeze,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

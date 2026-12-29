@@ -31,6 +31,8 @@ export const TO_FRONT = PI / 4;
 export interface Species {
   /** How much light is left at the foot, from 0 to 1. */
   readonly dark: number;
+  /** How much of its colour it shows without any light, from 0 to 1. */
+  readonly glow?: number;
   /** Each seed gives another shape. */
   readonly grow: (plant: Foliage, seed: number) => void;
 }
@@ -130,9 +132,9 @@ export class Foliage {
   /**
    * One shape 1 high that reaches 1 from the middle, whose colours already contain the light. Facets that
    * the game's camera never sees are left out, unless it is `whole`. `dark` is how much light is left at the bottom.
-   * Without `fitted` it keeps its size.
+   * Without `fitted` it keeps its size. `glow` is how much of its colour shows without any light.
    */
-  bake(dark: number, whole = false, fitted = true): Facets {
+  bake(dark: number, whole = false, fitted = true, glow = 0): Facets {
     const shape = this.solid.build();
     const [position, color] = [shape.getAttribute('position'), shape.getAttribute('color')];
     const facets: { corners: Leaf['corners']; tint: Color; normal: Vector3 }[] = [];
@@ -164,6 +166,7 @@ export class Foliage {
       const middle = corners.reduce((sum, { y }) => sum + y, 0) / 3 / height;
       const light = bakeLight(tint, normal);
       light.multiplyScalar(mix(dark, 1.08, Math.min(1, Math.max(0, middle))));
+      if (glow > 0) light.lerp(tint, glow);
       for (const { x, y, z } of corners) {
         positions.push(x / wide, y / high, z / wide);
         colors.push(light.r, light.g, light.b);

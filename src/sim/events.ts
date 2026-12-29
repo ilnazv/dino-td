@@ -25,6 +25,8 @@ type Happening =
   | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
   /** By the hit, the poison, the lava or the hornets that took its last health. `reward` is the money paid for it. */
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
+  /** It was defeated and bursts. `at` is where. */
+  | { type: 'dinoBurst'; enemy: EnemySource; at: Vec2 }
   /** A plate blocked the whole hit and fell off, so there is no `dinoHit`. */
   | { type: 'plateLost'; enemy: EnemySource; tower: TowerSource }
   /** It was hit for the first time, and runs. */
@@ -39,12 +41,22 @@ type Happening =
   | { type: 'dinoDug'; enemy: EnemySource }
   /** A stone brought its tunnel down, so it is above again. */
   | { type: 'tunnelFell'; enemy: EnemySource }
+  /** A dino that carried another one has let go of it. */
+  | { type: 'loadDropped'; enemy: EnemySource }
   /** Its foot lands. The towers near it stand still for a while from now on. */
   | { type: 'stomped'; enemy: EnemySource }
   /** It has lost a slab, which now blocks a tile, or nothing if none was free. */
   | { type: 'slabFell'; enemy: EnemySource; obstacle: Obstacle | null }
-  /** A dino that carried another one has let go of it. */
-  | { type: 'loadDropped'; enemy: EnemySource }
+  /** It came past the tower and took money from the player. */
+  | { type: 'moneyStolen'; enemy: EnemySource; tower: TowerSource; money: number }
+  /** It was defeated, and the player got back all that it had stolen. */
+  | { type: 'lootDropped'; enemy: EnemySource; money: number }
+  /** It stands still to eat the bones of a dino that fell. */
+  | { type: 'mealStarted'; enemy: EnemySource }
+  /** A stone hit one that pressed together with others, and now it runs alone. */
+  | { type: 'huddleBroken'; enemy: EnemySource }
+  /** Its breath covers the tower in ice, which stops it. */
+  | { type: 'towerFrozen'; enemy: EnemySource; tower: TowerSource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */

@@ -45,8 +45,8 @@ export function geyserState(world: WorldView, geyser: GeyserDef): GeyserState {
  */
 export function blowGeysers(world: World, events: GameEvent[]): void {
   const { geysers } = world.level.map;
-  if (!geysers) return;
   for (const enemy of world.enemies) if (enemy.firm > 0) enemy.firm--;
+  if (!geysers) return;
   for (const geyser of geysers.places) {
     if (stepsLeft(world, geyser) > 0) continue;
     const { tile } = geyser;

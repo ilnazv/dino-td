@@ -568,7 +568,7 @@ const lilyPoolsLevel: LevelDef = {
   theme: 'river',
   map: lilyPools,
   startingMoney: 260,
-  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
   waves: [
     [trumpeters(3, 0, 2)],
     [divers(2, 0, 4)],
@@ -591,7 +591,7 @@ const twinFordsLevel: LevelDef = {
   map: twinFords,
   startingMoney: 250,
   // More, as nothing but the meadow between the fords is of full use.
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [60, 65, 70, 75, 80, 80, 80, 80, 80],
 };
 
 /** Flocks that swim past whatever stands at the first bends, alone first and then among the others. */
