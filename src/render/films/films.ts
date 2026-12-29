@@ -1,6 +1,7 @@
 import { Cast } from './cast';
 import { Film } from './film';
 import type { FilmSet } from './filmSet';
+import { createHighlandsFilm } from './highlands/highlandsFilm';
 import { lines } from './lines';
 import { Ride } from './ride';
 import { Rise } from './rise';
@@ -23,4 +24,5 @@ export const createJungleFilm: FilmMaker = (set) => {
 export const films: ReadonlyMap<string, FilmMaker> = new Map([
   ['jungle', createJungleFilm],
   ['great-river', createRiverFilm],
+  ['red-highlands', createHighlandsFilm],
 ]);

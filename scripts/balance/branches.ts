@@ -31,6 +31,24 @@ export function branchesOf(towers: readonly TowerDef[]): readonly Branch[] {
   ];
 }
 
+/** An upgrade that a level teaches, and what shows whether it helps there. */
+export interface Lesson {
+  readonly without: Choice;
+  readonly with: Choice;
+}
+
+/** The upgrades that a level teaches. One that comes second is compared with its first one. */
+export function lessonsOf(level: LevelDef): readonly Lesson[] {
+  return taughtUpgrades(level).map((def) => {
+    const way = pathTo(level.towers, def).slice(1);
+    const before = way.slice(0, -1);
+    return {
+      without: { name: before[0] ? `${before[0].name} only` : 'none', upgrades: idsOf(before) },
+      with: { name: def.name, upgrades: idsOf(way) },
+    };
+  });
+}
+
 /**
  * What shows whether a level teaches its upgrades: each of them alone, both, and the same with everything that was unlocked
  * before. One that comes second is compared with its first one too. Empty for a level that teaches nothing.
@@ -44,17 +62,14 @@ export function taughtChoices(level: LevelDef): readonly Choice[] {
       .flatMap((tower) => formsOf(tower).slice(1))
       .filter((def) => !isTaught(def) && !lockOf(level, def)),
   );
-  const ways = taught.map((def) => ({ def, way: pathTo(level.towers, def).slice(1) }));
+  const lessons = lessonsOf(level);
   const both = taught.map(({ name }) => name).join(' and ');
   return [
     { name: 'none', upgrades: [] },
-    ...ways.flatMap(({ def, way }) => [
-      ...(way.length > 1
-        ? [{ name: `${way[0]?.name} only`, upgrades: idsOf(way.slice(0, -1)) }]
-        : []),
-      { name: def.name, upgrades: idsOf(way) },
-    ]),
-    { name: both, upgrades: ways.flatMap(({ way }) => idsOf(way)) },
+    ...lessons.flatMap((lesson) =>
+      lesson.without.upgrades.length > 0 ? [lesson.without, lesson.with] : [lesson.with],
+    ),
+    { name: both, upgrades: lessons.flatMap((lesson) => lesson.with.upgrades) },
     { name: 'all before', upgrades: before },
     ...taught.map(({ id, name }) => ({
       name: `all before and ${name}`,

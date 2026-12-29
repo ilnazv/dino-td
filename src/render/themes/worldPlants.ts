@@ -13,8 +13,8 @@ export interface WorldPlant extends Species {
 /** What the worlds after the river brought along, by its kind. Each has its table in a file of its own. */
 export const worldPlants = {
   ...highlandPlants,
-  ...passPlants,
   ...ashPlants,
+  ...passPlants,
 } as const satisfies Record<string, WorldPlant>;
 
 export type WorldKind = keyof typeof worldPlants;
