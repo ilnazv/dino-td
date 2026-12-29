@@ -231,6 +231,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other. Not balanced yet
 - Crystal Steps, the sixth level of the Hollow, with many tight bends and the first Troodons. Not balanced yet
 - The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras. Not balanced yet
+- Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -544,10 +545,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D13. Roots of the Jungle
-
-- [ ] The two new kinds and the travellers come together, and a mix of towers wins.
 
 ### D14. No Moon
 

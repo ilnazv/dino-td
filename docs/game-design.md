@@ -526,15 +526,16 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 The sixth world is only in the beta until it is released. It opens when every level of the Ashlands is won. What is planned for it is in [plans/hollow.md](plans/hollow.md).
 Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked. Not balanced yet.
 
-| Level             | Map     | What is special                                                                                                                                    |
-| ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. The Way Down   | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
-| 2. Last Embers    | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
-| 3. Glow Moss      | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
-| 4. Mushroom Hall  | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
-| 5. Firefly Bridge | 18 × 11 | The road goes through a stream. Fireflies light the bend before it or the one behind it, as the wave says                                          |
-| 6. Crystal Steps  | 18 × 11 | Many tight bends, four of them with a crystal. Troodons come, and steal at every tower beside the road                                             |
-| 7. The Quiet Road | 18 × 11 | Long and dark, with three sleeping mushrooms. The first Leaellynasauras come in the third wave: a mushroom shows them, and so does what sticks     |
+| Level                  | Map     | What is special                                                                                                                                    |
+| ---------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The Way Down        | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
+| 2. Last Embers         | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
+| 3. Glow Moss           | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
+| 4. Mushroom Hall       | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
+| 5. Firefly Bridge      | 18 × 11 | The road goes through a stream. Fireflies light the bend before it or the one behind it, as the wave says                                          |
+| 6. Crystal Steps       | 18 × 11 | Many tight bends, four of them with a crystal. Troodons come, and steal at every tower beside the road                                             |
+| 7. The Quiet Road      | 18 × 11 | Long and dark, with three sleeping mushrooms. The first Leaellynasauras come in the third wave: a mushroom shows them, and so does what sticks     |
+| 8. Roots of the Jungle | 18 × 11 | Two loops, where the road crosses itself. Troodons run ahead, and Leaellynasauras catch up with an Ankylosaurus, which shows them                  |
 
 ## Map of levels
 

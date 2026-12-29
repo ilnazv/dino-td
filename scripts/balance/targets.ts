@@ -81,6 +81,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   'firefly-bridge': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'crystal-steps': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'the-quiet-road': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'roots-of-the-jungle': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -120,6 +121,7 @@ export const notBalancedYet: readonly string[] = [
   'firefly-bridge',
   'crystal-steps',
   'the-quiet-road',
+  'roots-of-the-jungle',
 ];
 
 /**
@@ -183,4 +185,5 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'firefly-bridge': 0.4,
   'crystal-steps': 0.4,
   'the-quiet-road': 0.4,
+  'roots-of-the-jungle': 0.4,
 };
