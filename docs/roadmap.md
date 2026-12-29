@@ -251,6 +251,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - [ ] The Ashlands
 - [ ] The Hollow
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
+- Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet

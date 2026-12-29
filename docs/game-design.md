@@ -143,6 +143,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
   track. Each bed erupts once. No level has any beds yet.
+- A river of the fourth world can be frozen. Where the road leads over it or along it, dinos slide: tar slows them half as much, also tar that
+  sticks to them, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far. No dino uses a skill there for
+  which it stands still, but waits until the ice ends. One that was thrown back is not thrown again for 10 seconds, anywhere on such a map,
+  so no herd is held forever. Poison, brew and lava work as always, and nothing is washed off. Nothing can be built on ice. No level has any yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already

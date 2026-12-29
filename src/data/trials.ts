@@ -2,6 +2,7 @@ import type { LevelDef, MapDef, Vec2 } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
 import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
 import { geysersAt } from './geysers';
+import { ice } from './ice';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
 import { boulder, stump } from './obstacles';
@@ -143,6 +144,34 @@ export const coldTrial: LevelDef = {
   },
 };
 
+/** The road crosses a frozen stream, runs along it for a while, and has room for towers before and after both. */
+export const iceTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'ice-trial',
+  name: 'Ice',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'ice-trial',
+    ledges: undefined,
+    river: {
+      line: [
+        { x: 6, y: -34 },
+        { x: 3, y: -8 },
+        { x: 2.6, y: 0 },
+        { x: 3.4, y: 3.6 },
+        { x: 4.8, y: 5.7 },
+        { x: 9.6, y: 6.1 },
+        { x: 11, y: 8.6 },
+        { x: 12, y: 22 },
+        { x: 10, y: 40 },
+      ],
+      width: 1.5,
+      ice,
+    },
+  },
+};
+
 /** The tiles of a rectangle, from one corner to the other. */
 const rectangle = (from: Vec2, to: Vec2): readonly Vec2[] =>
   Array.from({ length: (to.x - from.x + 1) * (to.y - from.y + 1) }, (_, i) => ({
@@ -195,5 +224,6 @@ export const trialLevels: readonly LevelDef[] = [
   ledgeTrial,
   geyserTrial,
   coldTrial,
+  iceTrial,
   eruptionTrial,
 ];

@@ -84,7 +84,7 @@ and rings of the range stay on the ground. `src/data/trials.ts` has small levels
 
 A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
-dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
+dino that a geyser or a quake has thrown back. Quake trebuchets ask for it only on a map with ice, as anything else would change the levels there are. When one blows, there is a
 `geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
 A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
 erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
@@ -98,6 +98,10 @@ a player points at its bed.
 A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
 a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
 `warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/beta/?level=cold-trial` shows it.
+
+A river with `ice` is frozen, with the numbers in `src/data/ice.ts`. Then `inWater` is false everywhere, and `iceUnder` in `src/sim/ice.ts` says
+whether a dino slides. Every skill for which a dino stands still asks for it before it starts, so a new one must too. `enemy.firm` keeps those thrown
+back from being thrown again, as with geysers. `Herd` lets the feet of a sliding dino step less. `/beta/?level=ice-trial` shows it.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with

@@ -110,6 +110,20 @@ export interface RiverDef {
   readonly shortcut?: readonly Vec2[];
   /** Tiles that it covers beyond each bank when it is highest. */
   readonly floods?: number;
+  /** Set if it is frozen. Then it washes nothing off, never rises, and dinos slide over it. */
+  readonly ice?: IceDef;
+}
+
+/** What ice changes for the dinos on it, in percent of what is usual. */
+export interface IceDef {
+  /** How much tar slows them, also tar that still sticks to them. */
+  readonly slowsPercent: number;
+  /** How long they are held. */
+  readonly holdsPercent: number;
+  /** How far they are thrown back. */
+  readonly throwsPercent: number;
+  /** How long nothing throws back a dino again, anywhere on a map with ice. */
+  readonly firmSeconds: number;
 }
 
 /** An object that stands on some tiles of a map and blocks building there. */

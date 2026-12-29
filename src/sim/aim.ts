@@ -1,4 +1,5 @@
 import { isOnMap, isStung } from './combat';
+import { iceUnder } from './ice';
 import { nearestTower } from './nearest';
 import { toSteps } from './time';
 import type { Aims } from './types';
@@ -20,7 +21,7 @@ export function aimAtTower(
   }
   if (enemy.held > 0 || !isOnMap(enemy) || isStung(world, enemy)) return null;
   if (enemy.spitIn > 0) enemy.spitIn--;
-  if (enemy.spitIn > 0 || !nearestTower(world, enemy, reach)) return null;
+  if (enemy.spitIn > 0 || iceUnder(world, enemy) || !nearestTower(world, enemy, reach)) return null;
   enemy.spitIn = toSteps(everySeconds);
   enemy.aiming = toSteps(aimsSeconds);
   return null;
