@@ -270,6 +270,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Ice around a tower breaks after three clicks, each of which shows and is heard. No level needs it: the simulated players win without
 - Blue Cave, the eighth level of the Frozen Pass, where the road goes over ice twice, and the Pteranodon of the pass, which drops a
   Sinosauropteryx behind the ice. The numbers are not balanced yet
+- Grey Snow, the ninth level of the Frozen Pass, where all of its dinos come, one fire burns, and grey snow turns to ash towards the end
+  of the road. The numbers are not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -399,10 +401,6 @@ and were balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P15. Grey Snow
-
-- [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
 
 ### P18. Winterclaw's Peak
 

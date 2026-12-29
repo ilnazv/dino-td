@@ -88,7 +88,7 @@ describe('the looks of the dinos', () => {
     const changed = Object.keys(highlands).filter((id) => pass[id] !== highlands[id]);
     const travellers = ['triceratops', 'stegosaurus', 'ankylosaurus', 'pteranodon'];
     expect(changed.toSorted()).toEqual(travellers.toSorted());
-    expect(themeLook('snow-line').dinos).toEqual(pass);
+    for (const theme of ['snow-line', 'grey-snow']) expect(themeLook(theme).dinos).toEqual(pass);
   });
 
   it('are new in the Ashlands for the three that came from the pass, and only for them', () => {

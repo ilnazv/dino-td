@@ -3,7 +3,7 @@ import { frostTheme, goldenEdgeTheme, highlandsTheme, snowEdgeTheme } from './hi
 import { craterRimTheme, hollowTheme } from './hollow/theme';
 import { forestEdgeTheme, jungleTheme, riverTheme } from './jungle/theme';
 import type { Theme } from './look';
-import { passTheme, snowLineTheme } from './pass/theme';
+import { greySnowTheme, passTheme, snowLineTheme } from './pass/theme';
 import { plainTheme } from './plain';
 
 export { plainTheme };
@@ -18,6 +18,7 @@ const themes: ReadonlyMap<string, Theme> = new Map([
   ['frost', frostTheme],
   ['pass', passTheme],
   ['snow-line', snowLineTheme],
+  ['grey-snow', greySnowTheme],
   ['ashlands', ashlandsTheme],
   ['black-snow', blackSnowTheme],
   ['burnt-pines', burntPinesTheme],
