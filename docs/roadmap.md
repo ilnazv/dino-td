@@ -212,7 +212,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
-- Thunder Mesa, the last level of the highlands, where the road goes around a mesa and Thunderfoot comes in the last wave. Only its snow is missing. He
+- Thunder Mesa, the last level of the highlands, where the road goes around a mesa and Thunderfoot comes in the last wave. He
   comes last, so his slabs cannot be cleared there and only take building space
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
@@ -245,6 +245,7 @@ and other numbers are in [game-design.md](game-design.md).
   bird has passed
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
+- First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
 
 ## Releasing worlds
 
@@ -363,10 +364,6 @@ The rule of the geysers is done.
 ### H9. Echo Canyon
 
 - [ ] The three new kinds and a geyser come together, and a mix of towers wins.
-
-### H10. First Frost
-
-- [ ] All dinos of the highlands come, and the first snow lies on the ledges, there and on Thunder Mesa.
 
 ### H15. Sound for the highlands' intro
 

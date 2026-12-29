@@ -161,7 +161,7 @@ export class GameView implements Renderer {
     this.lavaBeds = new LavaBeds(map);
     this.trackArrows = new TrackArrows(map);
     this.scene.add(this.lavaBeds.model, this.trackArrows.model);
-    this.ledges = createLedges(map);
+    this.ledges = createLedges(map, look.ledgeTops);
     for (const ledge of this.ledges) this.scene.add(ledge);
     this.geysers = new Geysers(map, this.effects);
     this.scene.add(this.geysers.model);

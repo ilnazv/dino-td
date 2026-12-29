@@ -369,6 +369,56 @@ const boneValleyLevel: LevelDef = {
   ],
 };
 
+/** Up over the last ford to the first snow. Pteranodons cross the bend at the creek, and families dig in the one behind it. */
+const firstFrost: MapDef = {
+  id: 'first-frost',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 4, y: 8 },
+    { x: 4, y: 2 },
+    { x: 10, y: 2 },
+    { x: 10, y: 8 },
+    { x: 15, y: 8 },
+    { x: 15, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: 13, y: -34 },
+      { x: 11, y: -18 },
+      { x: 8.4, y: -8 },
+      { x: 7, y: -3 },
+      { x: 7.2, y: 1 },
+      { x: 7.6, y: 4 },
+      { x: 7, y: 7 },
+      { x: 7.4, y: 11 },
+      { x: 6, y: 18 },
+      { x: 7, y: 40 },
+    ],
+    width: 1.1,
+  },
+  softGround: [{ from: { x: 11, y: 8 }, to: { x: 14, y: 8 } }],
+  flight: [
+    { x: 4, y: 6 },
+    { x: 10, y: 5 },
+  ],
+  ledges: ledgesOn(
+    { x: 5, y: 4 },
+    { x: 8, y: 0 },
+    { x: 12, y: 6 },
+    { x: 13, y: 6 },
+    { x: 13, y: 3 },
+  ),
+  obstacles: [
+    at(boulder, 1, 5),
+    at(log, 2, 10),
+    at(skeleton, 12, 1),
+    at(mound, 12, 10),
+    at(stones, 17, 6),
+  ],
+};
 /** The road goes around a mesa on all four sides. Towers on its edge reach the lanes, and those in its middle hardly any. */
 const thunderMesa: MapDef = {
   id: 'thunder-mesa',
@@ -405,12 +455,34 @@ const thunderMesa: MapDef = {
 };
 /** Few at once, as each of them stops a tower with every blow. */
 const clubs = group(ankylosaurus);
+/** All dinos of the highlands but the boss: each new one for itself first, and then together. */
+const firstFrostLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'first-frost',
+  name: 'First Frost',
+  theme: 'snow-edge',
+  map: firstFrost,
+  startingMoney: 335,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [divers(3, 0, 2.5)],
+    [diggers(10)],
+    [clubs(1), spitters(2, 4, 2)],
+    [shields(2, 0, 3), flyers(3, 5)],
+    [travellers(4, 7), diggers(10, 6)].flat(),
+    [travellers(6, 6.4), flyers(6, 4, 5)].flat(),
+    [travellers(8, 5.8), clubs(1, 10), diggers(12, 14)].flat(),
+    [travellers(10, 5.4), clubs(2, 12, 18), flyers(8, 4, 5)].flat(),
+    [travellers(13, 4.8), flyers(9, 4, 5), diggers(12, 10), diggers(12, 34)].flat(),
+    [travellers(15, 4.6), clubs(2, 14, 24), flyers(10, 6, 5), diggers(12, 24)].flat(),
+  ],
+};
 /** Where the boss of the highlands lives. His slabs take the space for towers, and no crew can clear them any more. */
 const thunderMesaLevel: LevelDef = {
   ...whereTheGrassDriesLevel,
   id: 'thunder-mesa',
   name: 'Thunder Mesa',
-  theme: 'highlands',
+  theme: 'frost',
   map: thunderMesa,
   startingMoney: 340,
   waves: [
@@ -439,6 +511,7 @@ export const highlandLevels: readonly LevelDef[] = [
   redStepsLevel,
   longLedgeLevel,
   boneValleyLevel,
+  firstFrostLevel,
   thunderMesaLevel,
 ];
 

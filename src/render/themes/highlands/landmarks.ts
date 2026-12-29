@@ -60,6 +60,17 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
       ['redRock', 0.9, 0.5, 0.45, 0.4],
     ],
   },
+  'first-frost': {
+    things: [['boulder', 0.05, 0.1, 0.8]],
+    plants: [
+      ['snowyConifer', -0.75, -0.6, 1.7, 0.2],
+      ['snowyConifer', 0.75, -0.75, 1.4, 0.6],
+      ['conifer', -1.2, 0.2, 1.1, 0.4],
+      ['snowdrift', -0.55, 0.75, 0.3, 0.3],
+      ['snowdrift', 0.95, 0.4, 0.35, 0.8],
+      ['dryGrass', 0.35, 1.05, 0.45, 0.5],
+    ],
+  },
   'thunder-mesa': {
     things: [],
     plants: [
