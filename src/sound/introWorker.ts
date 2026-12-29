@@ -10,7 +10,11 @@ export interface IntroOrder {
 // Runs apart from the page, so that the film does not stutter. One works out the music, and another the effects.
 self.onmessage = ({ data: { world, ride } }: MessageEvent<IntroOrder>) => {
   const sounds = introSounds[world];
-  if (!sounds) throw new Error(`There is no sound for the intro of ${world}`);
+  // A new intro is silent until it has a sound of its own.
+  if (!sounds) {
+    self.postMessage(null);
+    return;
+  }
   const sound = ride ? sounds.music(ride) : sounds.effects();
   self.postMessage(sound, { transfer: [sound.left.buffer, sound.right.buffer] });
 };

@@ -9,3 +9,6 @@ export const PEOPLE_SIZE = 0.72;
 export const OBSTACLE_SIZE = 0.8;
 /** Huts and all else that stands in the village, but not its fence and gate. */
 export const VILLAGE_SIZE = 0.8;
+
+/** Roughly how high the middle of a dino on the ground is, in tiles, which is what shots are drawn to hit. */
+export const DINO_MIDDLE = 0.42;

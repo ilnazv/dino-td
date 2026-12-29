@@ -1,6 +1,10 @@
+import { isInAir } from './air';
+import { leaveBones } from './bones';
+import { bringDownTunnels, isBelow } from './dig';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
+import { guardOf } from './guard';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { isSeen } from './sight';
@@ -8,6 +12,7 @@ import { dinoStats, towerStats } from './stats';
 import { isStopped, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import { heal } from './warmth';
 import type { ActiveSwarm, EggPile, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
@@ -28,14 +33,15 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
   return inWater(world, placeOf(world, enemy));
 }
 
-/** Whether towers can harm an enemy. */
-function isInReach(world: WorldView, enemy: EnemyView): boolean {
-  return enemy.health > 0 && isOnMap(enemy) && !isDiving(world, enemy);
+/** Whether towers can harm an enemy. In the air only what is thrown `straight` can. */
+function isInReach(world: WorldView, enemy: EnemyView, straight = false): boolean {
+  if (enemy.health <= 0 || !isOnMap(enemy) || isDiving(world, enemy)) return false;
+  return isInAir(world, enemy) ? straight : !isBelow(world, enemy);
 }
 
-/** Whether towers can aim at an enemy. */
-function isInSight(world: WorldView, enemy: EnemyView): boolean {
-  return isInReach(world, enemy) && isSeen(world, enemy);
+/** Whether towers can aim at an enemy, those that throw `straight` also at one in the air. */
+function isInSight(world: WorldView, enemy: EnemyView, straight = false): boolean {
+  return isInReach(world, enemy, straight) && isSeen(world, enemy);
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
@@ -57,6 +63,7 @@ function land(world: World, shot: Shot, events: GameEvent[]): void {
   }
   for (const enemy of hitBy(world, shot)) hit(world, enemy, shot, events);
   if (shot.splashRadius !== null) {
+    bringDownTunnels(world, shot.to, shot.splashRadius, events);
     const tower = { id: shot.towerId, def: shot.def };
     for (const { pile, place } of pilesOf(world)) {
       if (lengthOf(place.x - shot.to.x, place.y - shot.to.y) > shot.splashRadius) continue;
@@ -96,7 +103,7 @@ function smash(
 
 /** The enemy a shot was aimed at, those in a line with it, or all near the spot if it splashes. */
 function hitBy(world: World, { from, to, targetId, splashRadius, line }: Shot): readonly Enemy[] {
-  const enemies = world.enemies.filter((enemy) => isInReach(world, enemy));
+  const enemies = world.enemies.filter((enemy) => isInReach(world, enemy, splashRadius === null));
   if (splashRadius !== null) {
     return enemies.filter((enemy) => {
       const { x, y } = placeOf(world, enemy);
@@ -205,8 +212,12 @@ function shoot(
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
-  const target = findTarget(world, tower);
-  if (!target) return;
+  const wanted = findTarget(world, tower);
+  if (!wanted) return;
+  const isAbleTo = (guard: Enemy) => isInReach(world, guard) && !isDoomed(world, guard);
+  // What is thrown in a high arc comes down behind a shield.
+  const guard = attack.kind === 'direct' ? guardOf(world, wanted, isAbleTo) : null;
+  const target = guard ?? wanted;
   // They take turns, evenly spread.
   tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
   const { x, y } = placeOf(world, target);
@@ -230,7 +241,8 @@ function shoot(
 }
 
 /**
- * The living enemy on the map that can be seen, not under water and within `reach`, normally the tower's range, that is furthest along.
+ * The living enemy that the tower can reach that can be seen, within `reach`, normally its range, that is furthest along. None can be reached under
+ * water or below ground, and only those that throw straight reach one in the air.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
  * are not poisoned yet. One that aims at crowds is described at `findCrowd`. One that is stopped finds none.
@@ -247,7 +259,7 @@ export function findTarget<E extends EnemyView>(
   const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
-      if (enemy.distance >= limit || !isInSight(world, enemy)) continue;
+      if (enemy.distance >= limit || !isInSight(world, enemy, attack.kind === 'direct')) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = placeOf(world, enemy);
@@ -328,7 +340,7 @@ function weakened({ brew }: EnemyView, harm: number): number {
   return harm * (1 + (brew?.harmPercent ?? 0) / 100);
 }
 
-/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water. */
+/** Weakens every enemy in range of a tower with brew, for this step. None sticks to those in water, below ground or in the air. */
 export function brewEnemies(world: World): void {
   const brewing = workingTowers(world).flatMap((tower) => {
     const { tile } = tower;
@@ -339,7 +351,7 @@ export function brewEnemies(world: World): void {
     enemy.brew = null;
     if (brewing.length === 0 || !isOnMap(enemy)) continue;
     const { x, y } = placeOf(world, enemy);
-    if (inWater(world, { x, y })) continue;
+    if (inWater(world, { x, y }) || isBelow(world, enemy) || isInAir(world, enemy)) continue;
     for (const { tile, range, brew } of brewing) {
       if (lengthOf(x - tile.x, y - tile.y) > range) continue;
       const { armorPercent = 0, harmPercent = 0 }: Partial<Brew> = enemy.brew ?? {};
@@ -376,7 +388,10 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
   enemy.health -= harm;
   if (shot.poison) givePoison(enemy, shot.poison, tower);
   // Two at once throw it no further than one.
-  if (!dinoStats(world, enemy).boss) enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
+  if (shot.throwsBack > 0 && !dinoStats(world, enemy).boss) {
+    enemy.thrownBack = Math.max(enemy.thrownBack, shot.throwsBack);
+    enemy.firm = toSteps(world.level.map.geysers?.firmSeconds ?? 0);
+  }
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
   else if (harm > 0) startCharge(world, enemy, events);
 }
@@ -395,12 +410,13 @@ function givePoison(enemy: Enemy, poison: Poison, tower: Source): void {
   enemy.poison = { poison, tower, stepsLeft: toSteps(poison.seconds) };
 }
 
-/** Lets poison harm every enemy that has some, unless water washes it off. */
+/** Lets poison harm every enemy that has some, unless water washes it off, or earth rubs it off. */
 export function sufferPoison(world: World, events: GameEvent[]): void {
   for (const enemy of world.enemies) {
     const active = enemy.poison;
     if (!active || enemy.health <= 0) continue;
-    if (inWater(world, placeOf(world, enemy))) {
+    const isWashed = !isInAir(world, enemy) && inWater(world, placeOf(world, enemy));
+    if (isWashed || isBelow(world, enemy)) {
       enemy.poison = null;
       continue;
     }
@@ -457,7 +473,12 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
       enemy.burning = harm;
       source = tower;
     }
-    if (source) suffer(world, enemy, enemy.burning, source, events);
+    if (!source) continue;
+    const { warms } = dinoStats(world, enemy);
+    if (warms) {
+      enemy.burning = 0;
+      heal(world, enemy, warms.healthPerSecond);
+    } else suffer(world, enemy, enemy.burning, source, events);
   }
   if (burning.length === 0) return;
   for (const { pile, place } of piles) {
@@ -543,6 +564,7 @@ function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]):
       money: enemy.loot,
     });
   }
+  leaveBones(world, enemy);
   const { poison, tower: source } = enemy.poison ?? {};
   if (!poison?.spreads || !source) return;
   const { x, y } = placeOf(world, enemy);

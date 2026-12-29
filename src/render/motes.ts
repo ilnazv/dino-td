@@ -1,4 +1,5 @@
 import {
+  type BufferGeometry,
   Color,
   Group,
   InstancedMesh,
@@ -6,6 +7,9 @@ import {
   Matrix4,
   MeshBasicMaterial,
   Quaternion,
+  Shape,
+  ShapeGeometry,
+  Vector2,
   Vector3,
 } from 'three';
 import { rand } from './noise';
@@ -17,6 +21,8 @@ export interface MoteKind {
   readonly size: number;
   /** Seconds until one is gone. */
   readonly life: number;
+  /** Round if left out. */
+  readonly shape?: BufferGeometry;
 }
 
 export const fireMotes: MoteKind = {
@@ -29,6 +35,35 @@ export const magicMotes: MoteKind = {
   colors: [0xffc2ff, 0xd44cff, 0x7a1fa8],
   size: 0.05,
   life: 0.7,
+};
+
+/** Two flat bars across each other that face the game's camera. */
+function plus() {
+  const [bar, half] = [1, 0.34];
+  const cross = new Shape();
+  const corners = [
+    [half, half],
+    [half, bar],
+    [-half, bar],
+    [-half, half],
+    [-bar, half],
+    [-bar, -half],
+    [-half, -half],
+    [-half, -bar],
+    [half, -bar],
+    [half, -half],
+    [bar, -half],
+    [bar, half],
+  ] as const;
+  cross.setFromPoints(corners.map(([x, y]) => new Vector2(x, y)));
+  return new ShapeGeometry(cross).lookAt(new Vector3(1, 1, 1));
+}
+
+export const healthMotes: MoteKind = {
+  colors: [0xc8ffb0, 0x6cf06a, 0x35c04a],
+  size: 0.12,
+  life: 0.9,
+  shape: plus(),
 };
 
 interface Mote {
@@ -48,7 +83,7 @@ const scale = new Vector3();
 /** Glowing specks that rise and fade, such as fumes. It never ends, and the oldest make room for new ones. */
 export class Motes {
   readonly model = new Group();
-  private readonly mesh = new InstancedMesh(roundPuff, material, MOST);
+  private readonly mesh: InstancedMesh;
   private readonly kind: MoteKind;
   private readonly colors: readonly Color[];
   private readonly motes: Mote[] = [];
@@ -57,6 +92,7 @@ export class Motes {
   constructor(kind: MoteKind) {
     this.kind = kind;
     this.colors = kind.colors.map((each) => new Color(each));
+    this.mesh = new InstancedMesh(kind.shape ?? roundPuff, material, MOST);
     this.mesh.frustumCulled = false;
     // They are too small and quick to point at.
     this.mesh.raycast = () => {};

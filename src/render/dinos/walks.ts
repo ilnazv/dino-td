@@ -18,6 +18,8 @@ export interface Pose {
   readonly jaw?: number;
   /** How far each arm swings back. */
   readonly arms?: readonly [number, number];
+  /** How far the wings are raised at the shoulder, and from there at the wrist. */
+  readonly wings?: readonly [number, number];
   /** For each part of the tail, how far it bends sideways and up. */
   readonly tail?: (part: number) => readonly [number, number];
 }
@@ -231,6 +233,25 @@ export const heavyPlod: Walk = {
   }),
 };
 
+/** Heavy steps under a shield that it holds up and hardly moves, turning it now and then to look around. */
+export const shieldWall: Walk = {
+  reach: 0.13,
+  planted: 0.62,
+  lift: 0.1,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.022 * wave(2 * c - 0.3),
+    roll: 0.05 * wave(c - 0.3),
+    yaw: 0.04 * late(c),
+    pitch: 0.03 + 0.02 * wave(2 * c),
+    neck: 0.06 - 0.02 * wave(2 * c - 0.1),
+    neckYaw: 0.22 * glance(c / 6),
+    headRoll: 0.03 * wave(c - 0.3),
+    jaw: 0.3 * burst(c / 6 - 0.2, 10),
+    tail: (i) => [0.16 * late(c - i * 0.13), 0.05],
+  }),
+};
+
 /** Head down and horns first, bouncing from one pair of feet to the other. */
 export const chargingTrot: Walk = {
   reach: 0.16,
@@ -357,6 +378,54 @@ export const sniffingTrot = twoLegs({ reach: 0.19, planted: 0.44, lift: 0.11 }, 
   tail: (i) => [0.12 * late(m - i * 0.12), 0.14],
 }));
 
+/**
+ * Beats its wings a few times and then glides for a moment. It has no legs that walk, so `reach` and `planted` only say how
+ * far it gets with each beat.
+ */
+export const flap: Walk = {
+  reach: 0.26,
+  planted: 0.5,
+  lift: 0,
+  lands: [],
+  pose: (m) => {
+    const beats = 0.6 + 0.4 * tanh(4 * (wave(m / 5) + 0.45));
+    return {
+      y: -0.07 * late(m) * beats,
+      pitch: 0.06 + 0.04 * wave(m) * beats,
+      roll: 0.05 * late(m / 5),
+      neck: -0.08 + 0.05 * late(m / 3),
+      head: -0.06 - 0.04 * wave(m) * beats,
+      headYaw: 0.25 * glance(m / 9),
+      jaw: 0.4 * burst(m / 9, 20),
+      wings: [0.18 + 0.5 * late(m) * beats, -0.14 + 0.42 * late(m - 0.16) * beats],
+      tail: () => [0, 0.1 * wave(m)],
+    };
+  },
+};
+
+/** Digs with both arms, one after the other, behind its stretched out snout. */
+export const digging = twoLegs({ reach: 0.2, planted: 0.5, lift: 0.08 }, (m) => ({
+  pitch: -0.12,
+  roll: 0.1 * wave(m),
+  neck: -0.45,
+  head: 0.25,
+  arms: [1.1 * wave(m), -1.1 * wave(m)],
+  tail: (i) => [0.2 * late(m - i * 0.15), 0.2],
+}));
+
+/** Sits back with its head askew and does not know where it is. */
+export const dazed = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
+  y: -0.07,
+  pitch: 0.34,
+  neck: 0.25,
+  neckYaw: 0.35,
+  head: -0.15,
+  headRoll: 0.55,
+  jaw: 0.35,
+  arms: [-0.9, -0.5],
+  tail: () => [0.12, -0.2],
+}));
+
 /** Stands with its feet together, its head up and its mouth wide open. */
 export const honking = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   pitch: 0.2,
@@ -377,6 +446,31 @@ export const aiming = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, -0.16],
 }));
 
+/** Sneaks along bent low, with its nose near the ground, and swings its head from side to side to sniff for food. */
+export const prowl = twoLegs({ reach: 0.23, planted: 0.5, lift: 0.17 }, (m) => ({
+  y: -0.05 - 0.02 * wave(2 * m),
+  pitch: -0.2 + 0.03 * late(2 * m),
+  roll: 0.06 * wave(m),
+  neck: -0.42 + 0.08 * late(m / 3),
+  neckYaw: 0.3 * late(m / 4),
+  head: 0.36 - 0.06 * wave(2 * m),
+  headYaw: 0.25 * late(m / 4 - 0.06),
+  jaw: 0.05 + 0.3 * burst(m / 4 - 0.25, 12),
+  arms: [-0.3 + 0.12 * wave(m), -0.3 - 0.12 * wave(m)],
+  tail: (i) => [0.16 * late(m - i * 0.12), 0.16 + 0.03 * wave(2 * m - i * 0.1)],
+}));
+
+/** Stands with its mouth in its food and its tail up. */
+export const pecking = twoLegs({ reach: 0.08, planted: 0.9, lift: 0 }, () => ({
+  y: -0.09,
+  pitch: -0.42,
+  neck: -0.72,
+  head: 0.1,
+  jaw: 0.4,
+  arms: [-0.8, -0.8],
+  tail: () => [0, 0.14],
+}));
+
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
 export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
   y: -0.02 - 0.026 * wave(2 * m),
@@ -388,6 +482,22 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   jaw: 0.06,
   arms: [0.18 + 0.1 * wave(m), 0.18 - 0.1 * wave(m)],
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
+}));
+
+/** Puts one heavy foot before the other as if everything belonged to him. The head stays high and sways over his prey. */
+export const tyrantTread = twoLegs({ reach: 0.25, planted: 0.64, lift: 0.19 }, (m) => ({
+  y: -0.015 - 0.03 * wave(2 * m),
+  pitch: 0.06 + 0.02 * late(2 * m),
+  roll: 0.075 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.02 + 0.07 * late(2 * m),
+  neckYaw: 0.12 * late(m / 2) - 0.05 * late(m),
+  head: -0.04 - 0.08 * late(2 * m),
+  headYaw: 0.1 * late(m / 2 - 0.05),
+  headRoll: -0.05 * wave(m),
+  jaw: 0.1 + 0.42 * burst(m / 4, 10),
+  arms: [0.15 * wave(m), -0.15 * wave(m)],
+  tail: (i) => [0.13 * late(m - i * 0.13), 0.08 + 0.03 * wave(2 * m - i * 0.1)],
 }));
 
 /** Swims with its neck stretched out and its arms against its body, and its tail does the work. */
@@ -466,6 +576,36 @@ export const lowAmble: Walk = {
   }),
 };
 
+/** Sets down one huge foot after the other, and sways so little that it seems to weigh as much as a hill. */
+export const ponderous: Walk = {
+  reach: 0.24,
+  planted: 0.64,
+  lift: 0.13,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: 0.012 * wave(2 * c),
+    roll: 0.025 * late(c),
+    neck: 0.05 * late(c),
+    neckYaw: 0.1 * late(c / 4),
+    head: -0.06 * late(c),
+    tail: (i) => [0.16 * late(c / 2 - i * 0.12), 0.03],
+  }),
+};
+
+/** Leans back and raises its head, before its foot comes down. */
+export const rearing: Walk = {
+  ...ponderous,
+  pose: () => ({
+    x: -0.03,
+    y: 0.01,
+    pitch: 0.06,
+    neck: 0.16,
+    head: -0.1,
+    jaw: 0.3,
+    tail: (i) => [0, i === 0 ? -0.06 : 0.05],
+  }),
+};
+
 /** Stamps along with its tail raised, and whips it around every other step. */
 export const tailWhip: Walk = {
   reach: 0.13,
@@ -485,6 +625,22 @@ export const tailWhip: Walk = {
       tail: (i) => [0.42 * tanh(3 * late(c / 2 - i * 0.05)), 0.2 + 0.05 * wave(2 * c)],
     };
   },
+};
+
+/** Stands low with its feet apart and its tail out straight, to swing the club at the end of it. */
+export const clubbing: Walk = {
+  reach: 0.13,
+  planted: 0.64,
+  lift: 0.06,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: () => ({
+    y: -0.03,
+    pitch: -0.05,
+    neck: -0.12,
+    head: 0.1,
+    jaw: 0.35,
+    tail: (i) => [0, i === 0 ? 0.16 : 0.02],
+  }),
 };
 
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */
