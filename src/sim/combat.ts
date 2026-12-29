@@ -5,6 +5,7 @@ import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
 import { guardOf } from './guard';
+import { scatter, shareOfHarm } from './huddle';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
 import { isSeen } from './sight';
@@ -363,14 +364,15 @@ export function brewEnemies(world: World): void {
   }
 }
 
-/** The health a hit takes, which is none if the enemy's armor absorbs all the damage. */
+/** The health a hit takes, which is none if the enemy's armor absorbs all the damage. A huddle is no help against what is lobbed. */
 function harmOf(
   world: WorldView,
   enemy: EnemyView,
-  { damage, ignoresArmor }: Pick<Shot, 'damage' | 'ignoresArmor'>,
+  { damage, ignoresArmor, splashRadius }: Pick<Shot, 'damage' | 'ignoresArmor' | 'splashRadius'>,
 ): number {
   const armor = ignoresArmor ? 0 : armorOf(world, enemy);
-  return weakened(enemy, Math.max(0, damage - armor));
+  const share = splashRadius === null ? shareOfHarm(world, enemy) : 1;
+  return share * weakened(enemy, Math.max(0, damage - armor));
 }
 
 /** Takes the health from a living enemy, and poisons it if the shot does that. */
@@ -393,7 +395,11 @@ function hit(world: World, enemy: Enemy, shot: Shot, events: GameEvent[]): void 
     enemy.firm = toSteps(world.level.map.geysers?.firmSeconds ?? 0);
   }
   if (enemy.health <= 0) defeat(world, enemy, tower, events);
-  else if (harm > 0) startCharge(world, enemy, events);
+  else {
+    if (harm > 0) startCharge(world, enemy, events);
+    // A nest breaks among them, but only a stone drives them apart.
+    if (shot.splashRadius !== null && !shot.swarm) scatter(world, enemy, events);
+  }
 }
 
 /** Only the first hit that harms it makes a dino charge, if it is one that does. */
@@ -434,7 +440,8 @@ function suffer(
   tower: Source,
   events: GameEvent[],
 ): void {
-  const harm = Math.min(enemy.health, weakened(enemy, harmPerSecond) * STEP_SECONDS);
+  const share = shareOfHarm(world, enemy);
+  const harm = Math.min(enemy.health, share * weakened(enemy, harmPerSecond) * STEP_SECONDS);
   enemy.health -= harm;
   enemy.suffered += harm;
   if (enemy.health <= 0) defeat(world, enemy, tower, events);

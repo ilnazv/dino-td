@@ -148,6 +148,7 @@ const bigBoulder = {
       'oldSailjaw',
       'thunderfoot',
       'tyrantKing',
+      'sinosauropteryx',
     ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
@@ -190,6 +191,7 @@ const stoneNet = {
       'coelophysis',
       'leaellynasaura',
       'dimetrodon',
+      'sinosauropteryx',
     ],
   },
   attack: {
@@ -241,6 +243,7 @@ const hornetNest = {
       'pachyrhinosaurus',
       'dimetrodon',
       'kentrosaurus',
+      'sinosauropteryx',
     ],
   },
   attack: {

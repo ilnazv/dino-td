@@ -29,6 +29,7 @@ import { createGuardLoop } from './guardLoop';
 import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
+import { createHuddleLoop } from './huddleLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
@@ -80,6 +81,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     warms,
     bursts,
     guards,
+    huddles,
     scavenges,
     sheds,
     stomps,
@@ -120,6 +122,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
       ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
+      ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({

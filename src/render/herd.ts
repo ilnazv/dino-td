@@ -26,9 +26,19 @@ import { besideDino, FallingSlab } from './fallingSlab';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { CORNER, laneOf, roadSpot, type SideWay, sideWayOf, walkedOn, waySpot } from './lanes';
+import {
+  CORNER,
+  laneOf,
+  roadSpot,
+  type SideWay,
+  sideWayOf,
+  walkedOn,
+  waySpot,
+  widestLane,
+} from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
+import { Pressing } from './pressing';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
 import { shieldHit } from './shieldHit';
 import { footAt, StompShadow, stompEffects } from './stomp';
@@ -93,7 +103,8 @@ interface Dino {
   /** Steps that it falls in all, if it was dropped. */
   readonly falls: number;
   /** How far to the side of the middle of the road it walks. Only for show. */
-  readonly aside: number;
+  aside: number;
+  readonly pressing: Pressing;
   /** Tiles walked along the path, as drawn. */
   distance: number;
   /** The way around a lava bed that it takes now. */
@@ -219,7 +230,9 @@ export class Herd {
       this.lay(world, dino);
       this.steal(world, dino);
       this.eat(world, dino, seconds);
-      dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
+      this.press(world, dino, seconds);
+      dino.distance =
+        MathUtils.lerp(enemy.previousDistance, enemy.distance, blend) + dino.pressing.along;
       this.takeSideWay(world, dino);
       this.place(world, dino, blend);
       this.swingClub(world, dino, blend);
@@ -360,6 +373,7 @@ export class Herd {
       load,
       falls: enemy.falling,
       aside: laneOf(enemy.id, body.look.halfWidth * body.scale),
+      pressing: new Pressing(),
       wet: 0,
       distance: 0,
       sideWay: null,
@@ -419,6 +433,16 @@ export class Herd {
       body.hold(null);
       dino.load = null;
     }
+  }
+
+  /** Keeps one that huddles close to the others. */
+  private press(world: WorldView, dino: Dino, seconds: number): void {
+    const { enemy, body, pressing } = dino;
+    const halfWidth = body.look.halfWidth * body.scale;
+    const alone = laneOf(enemy.id, halfWidth);
+    pressing.update(world, enemy, alone, widestLane(halfWidth), seconds);
+    pressing.shed(enemy, body.model.position, this.effects);
+    dino.aside = alone + pressing.across;
   }
 
   /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */

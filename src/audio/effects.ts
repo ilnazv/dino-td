@@ -17,6 +17,7 @@ import {
   parasaurolophusCalls,
   pteranodonCalls,
   raptorCalls,
+  sinosauropteryxCalls,
   stegosaurusCalls,
   triceratopsCalls,
   troodonCalls,
@@ -31,6 +32,7 @@ import {
   honk,
   loot,
   plate,
+  scatter,
   spit,
   steal,
   tunnelFalls,
@@ -122,6 +124,7 @@ export const effects = {
   pteranodonDefeat: pteranodonCalls,
   troodonDefeat: troodonCalls,
   coelophysisDefeat: coelophysisCalls,
+  sinosauropteryxDefeat: sinosauropteryxCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   leaellynasauraDefeat: leaellynasauraCalls,
   dimetrodonDefeat: dimetrodonCalls,
@@ -165,6 +168,7 @@ export const effects = {
   loot,
   /** A dino eats bones. */
   feed,
+  scatter,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

@@ -225,6 +225,10 @@ and other numbers are in [game-design.md](game-design.md).
 - It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   It can be seen with `/beta/?level=first-snow`
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
+- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
+- The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
+- The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -246,10 +250,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
-- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
-- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
-- The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
@@ -402,11 +403,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 - [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
 - [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
 - [ ] Its colours and its shield can be changed for another world without a new model.
-
-### P2. Sinosauropteryx
-
-- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
-- [ ] Three or more that are close press together, which can be seen, and take less harm. A stone scatters them.
 
 ### P3. Cryolophosaurus
 

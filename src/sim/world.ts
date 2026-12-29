@@ -19,6 +19,7 @@ import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
 import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
+import { huddleEnemies } from './huddle';
 import { hasLight } from './light';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -118,6 +119,10 @@ export interface Enemy {
   eating: number;
   /** How many bones it has eaten. */
   meals: number;
+  /** Whether it presses together with others in the latest step. */
+  huddled: boolean;
+  /** Steps that it still runs alone. */
+  scattered: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -522,6 +527,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   // Also those that are defeated in this step.
   const { enemies } = world;
   stealMoney(world, events);
+  huddleEnemies(world);
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
@@ -718,6 +724,8 @@ function spawnDueEnemies(world: World): void {
       robbed: [],
       eating: 0,
       meals: 0,
+      huddled: false,
+      scattered: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,

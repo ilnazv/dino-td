@@ -297,6 +297,18 @@ export interface Laying {
 
 export type Brood = readonly { readonly enemy: EnemyDef; readonly count: number }[];
 
+/** Pressing together into a ball with others of its kind. */
+export interface Huddle {
+  /** Tiles around it in which the others have to be. */
+  readonly radius: number;
+  /** How many it takes, with itself. */
+  readonly least: number;
+  /** How much less harm each takes from all but stones. */
+  readonly lessHarmPercent: number;
+  /** Seconds that one runs alone after a stone has hit it. */
+  readonly scatteredSeconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -335,6 +347,7 @@ export interface EnemyDef {
   readonly guards?: number;
   readonly warms?: Warming;
   readonly bursts?: Bursting;
+  readonly huddles?: Huddle;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

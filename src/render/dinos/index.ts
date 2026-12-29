@@ -16,6 +16,7 @@ import { pachyrhinosaurusLooks } from './pachyrhinosaurus';
 import { parasaurolophusLooks } from './parasaurolophus';
 import { pteranodonLooks } from './pteranodon';
 import { raptorLooks } from './raptor';
+import { sinosauropteryxLooks } from './sinosauropteryx';
 import { stegosaurusLooks } from './stegosaurus';
 import { thunderfootLooks } from './thunderfoot';
 import { triceratopsLooks } from './triceratops';
@@ -39,6 +40,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['pteranodon', pteranodonLooks],
   ['troodon', troodonLooks],
   ['coelophysis', coelophysisLooks],
+  ['sinosauropteryx', sinosauropteryxLooks],
   ['pachyrhinosaurus', pachyrhinosaurusLooks],
   ['leaellynasaura', leaellynasauraLooks],
   ['dimetrodon', dimetrodonLooks],
