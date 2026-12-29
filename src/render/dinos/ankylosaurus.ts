@@ -6,6 +6,7 @@ import {
   SphereGeometry,
   type Vector3,
 } from 'three';
+import { snowOn } from './coat';
 import { bowOut, dizzyFaint, skid } from './defeats';
 import { type FourLeggedParts, type FourLeggedShape, fourLegged } from './fourLegged';
 import type { Build, DinoLook, DinoLooks } from './look';
@@ -134,6 +135,29 @@ const redrock = (): Build =>
     club: [0x8f5a3e, 0x7a4a34, 0xe0b888],
   });
 
+/** Icebreaker: slate-grey under ice and snow, with a club of ice. */
+const icebreaker = (): Build =>
+  armored(
+    {
+      skin: {
+        back: 0x3f5268,
+        side: 0x5f768e,
+        belly: 0xcfdde8,
+        leg: 0x4d6278,
+        foot: 0x2a3644,
+        claw: 0xe8f8ff,
+      },
+      eyes: { iris: 0xffa03a, lid: 0x3f5268, angry: 0.35 },
+      nose: 0x2a3644,
+      knobs: [0x9fdcf4, 0x6fc0e4, 0xd8f4ff],
+      horn: 0x6fc8ec,
+      tip: 0xf4feff,
+      paint: 0xe0693a,
+      club: [0x54a8d0, 0x7fd0f0, 0x6fc8ec],
+    },
+    ({ body, tubes }) => snowOn(body, tubes.body, 9),
+  );
+
 /** Cap, rim and spots of the mushrooms of the Hollow. */
 const CAPS = [
   [0xf25ab4, 0xffb0e0, 0xffecf8],
@@ -242,4 +266,5 @@ const alike = {
 export const ankylosaurusLooks: DinoLooks = [
   { ...alike, name: 'Redrock', build: redrock },
   { ...alike, name: 'Glowcap', build: glowcap },
+  { ...alike, name: 'Icebreaker', build: icebreaker },
 ];

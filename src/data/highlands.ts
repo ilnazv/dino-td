@@ -645,6 +645,7 @@ export const redHighlands: RegionDef = {
   comesFrom: [spot(-20, 0.6), spot(-16.5, 0.7), spot(-13, 0.6)],
   home: spot(-10.6, 1),
   places: placesFor(highlandLevels, highlandSpots),
+  goesOn: [spot(11.4, -5.6), spot(13.6, -6.2), spot(16.5, -6.3), spot(21, -6.2)],
   river: {
     line: [
       spot(-1, 20),

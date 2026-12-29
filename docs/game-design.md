@@ -479,6 +479,15 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 8. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
 | 9. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
 
+## The Frozen Pass
+
+The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
+Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
+
+| Level        | Map     | What is special                                                                                                    |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1. Snow Line | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet |
+
 ## Map of levels
 
 - The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
