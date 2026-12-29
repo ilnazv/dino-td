@@ -1,3 +1,4 @@
+import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
@@ -50,7 +51,7 @@ const isBeta = isBetaPage();
 /** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
 const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
 const trial = asked
-  ? [...laterLevels, redEarthLevel, ...trialLevels].find(({ id }) => id === asked)
+  ? [...laterLevels, redEarthLevel, ...trialLevels, cinderFieldLevel].find(({ id }) => id === asked)
   : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */
