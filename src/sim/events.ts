@@ -1,4 +1,4 @@
-import type { EnemyDef, TowerDef } from './types';
+import type { EnemyDef, TowerDef, Vec2 } from './types';
 import type { EggPile, Obstacle, Shot } from './world';
 import type { DeepReadonly } from './worldView';
 
@@ -39,14 +39,16 @@ type Happening =
   | { type: 'dinoDug'; enemy: EnemySource }
   /** A stone brought its tunnel down, so it is above again. */
   | { type: 'tunnelFell'; enemy: EnemySource }
+  /** A dino that carried another one has let go of it. */
+  | { type: 'loadDropped'; enemy: EnemySource }
   /** Its foot lands. The towers near it stand still for a while from now on. */
   | { type: 'stomped'; enemy: EnemySource }
   /** It has lost a slab, which now blocks a tile, or nothing if none was free. */
   | { type: 'slabFell'; enemy: EnemySource; obstacle: Obstacle | null }
-  /** A dino that carried another one has let go of it. */
-  | { type: 'loadDropped'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
+  /** It throws back the dinos on this tile. */
+  | { type: 'geyserBlew'; tile: Vec2 }
   /** A boss has come onto the map. */
   | { type: 'bossArrived'; enemy: EnemySource }
   /** It stops to lay a pile of eggs, which is there once it is done. */

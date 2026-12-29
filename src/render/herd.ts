@@ -188,8 +188,8 @@ export class Herd {
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
       this.place(world, dino, blend);
       this.swingClub(world, dino, blend);
-      this.stomp(world, dino, blend);
       this.swing(dino);
+      this.stomp(world, dino, blend);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {

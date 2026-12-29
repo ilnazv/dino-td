@@ -273,25 +273,36 @@ async function reportPlayers(shown: Shown, versions: Versions, workAll: WorkAll)
     }),
   );
 
-  console.log('\nObjects cleared per game on average.');
-  console.table(
-    shown.map(({ def: { name }, level }) => {
-      const cell = (player: PlayerName) =>
-        versions
-          .map((changes) => {
-            const games = results.filter((_, i) => {
-              const job = jobs[i];
-              return job?.player === player && job.level === level && job.changes === changes;
-            });
-            return (games.reduce((sum, game) => sum + game.cleared, 0) / games.length).toFixed(1);
-          })
-          .join(' → ');
-      return {
-        level: name,
-        ...Object.fromEntries(playerNames.map((player) => [player, cell(player)])),
-      };
-    }),
-  );
+  const counts = [
+    { title: 'Objects cleared', of: ({ cleared }: Result) => cleared, on: shown },
+    {
+      title: 'Towers on rock ledges',
+      of: ({ onLedges }: Result) => onLedges,
+      on: shown.filter(({ def }) => def.map.ledges),
+    },
+  ];
+  for (const { title, of, on } of counts) {
+    if (on.length === 0) continue;
+    console.log(`\n${title} per game on average.`);
+    console.table(
+      on.map(({ def: { name }, level }) => {
+        const cell = (player: PlayerName) =>
+          versions
+            .map((changes) => {
+              const games = results.filter((_, i) => {
+                const job = jobs[i];
+                return job?.player === player && job.level === level && job.changes === changes;
+              });
+              return (games.reduce((sum, game) => sum + of(game), 0) / games.length).toFixed(1);
+            })
+            .join(' → ');
+        return {
+          level: name,
+          ...Object.fromEntries(playerNames.map((player) => [player, cell(player)])),
+        };
+      }),
+    );
+  }
 
   console.log('\nUpgrades bought per game on average, over these levels.');
   const upgrades = levelsAtFirst[0].towers.flatMap((tower) => formsOf(tower).slice(1));

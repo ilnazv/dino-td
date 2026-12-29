@@ -66,6 +66,7 @@ type SavedEnemy = Saved<
     readonly laid: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
+    readonly firm: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
     readonly burning: number;

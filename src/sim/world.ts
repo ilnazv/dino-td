@@ -13,6 +13,7 @@ import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -112,6 +113,8 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
+  /** Steps in which no geyser throws it back. */
+  firm: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. For one that swims or flies see `wayAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -483,6 +486,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
+  blowGeysers(world, events);
   moveEnemies(world, events);
   digTunnels(world, events);
   dropLoads(world, events);
@@ -646,7 +650,7 @@ function spawnDueEnemies(world: World): void {
     const { def, from, wave, falls } = world.spawns[0];
     const distance = from ?? -world.level.approach;
     const stats = dinoStats(world, world.spawns[0]);
-    const { speed, health, honk, lays, floods, carries, sheds, stomps, plates = 0 } = stats;
+    const { speed, health, honk, lays, floods, sheds, stomps, carries, plates = 0 } = stats;
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -685,6 +689,7 @@ function spawnDueEnemies(world: World): void {
       laid: 0,
       hurry: null,
       thrownBack: 0,
+      firm: 0,
       distance,
       previousDistance: distance,
     });
@@ -708,9 +713,9 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, swinging, stunned, falling, stomping } = enemy;
-    const isBusy = honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stomping > 0;
-    const stands = isBusy || stunned > 0 || falling > 0;
+    const { honking, laying, aiming, swinging, stunned, stomping } = enemy;
+    const isBusy = honking > 0 || laying > 0 || aiming > 0;
+    const stands = isBusy || swinging > 0 || stunned > 0 || enemy.falling > 0 || stomping > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

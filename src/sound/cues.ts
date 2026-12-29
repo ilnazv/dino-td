@@ -54,18 +54,20 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'dig';
     case 'tunnelFell':
       return 'tunnelFalls';
+    case 'loadDropped':
+      return 'drop';
     case 'stomped':
       return 'stomp';
     case 'slabFell':
       return 'slab';
-    case 'loadDropped':
-      return 'drop';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'geyserBlew':
+      return 'geyser';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':
