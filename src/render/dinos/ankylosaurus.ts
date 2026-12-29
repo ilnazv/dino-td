@@ -7,6 +7,7 @@ import {
   type Vector3,
 } from 'three';
 import { snowOn } from './coat';
+import { cracks } from './cracks';
 import { bowOut, dizzyFaint, skid } from './defeats';
 import { type FourLeggedParts, type FourLeggedShape, fourLegged } from './fourLegged';
 import type { Build, DinoLook, DinoLooks } from './look';
@@ -158,6 +159,33 @@ const icebreaker = (): Build =>
     ({ body, tubes }) => snowOn(body, tubes.body, 9),
   );
 
+/** Slagback: the ice melted, and lava cooled to black slag on its back. It still glows between the knobs. */
+const slagback = (): Build =>
+  armored(
+    {
+      skin: {
+        back: 0x3a3036,
+        side: 0x75594e,
+        belly: 0xd9b48c,
+        leg: 0x63493f,
+        foot: 0x2a2024,
+        claw: 0xe8d2ae,
+      },
+      eyes: { iris: 0xffd24a, lid: 0x3a3036, angry: 0.4 },
+      nose: 0x2a2024,
+      knobs: [0x2e272e, 0x453a42, 0x5a4a4e],
+      horn: 0x54474e,
+      tip: 0xff9a3a,
+      paint: 0xff8a2a,
+      club: [0x3a3036, 0xf0561a, 0xffb03a],
+    },
+    ({ body, tailAt, tubes }) => {
+      const glow = [0xff5a1a, 0xff8a2a, 0xffc93a] as const;
+      cracks(body, tubes.body, glow, { count: 26, seed: 21, width: 0.05 });
+      cracks(tailAt, tubes.tail, glow, { count: 7, seed: 22, width: 0.03 });
+    },
+  );
+
 /** Cap, rim and spots of the mushrooms of the Hollow. */
 const CAPS = [
   [0xf25ab4, 0xffb0e0, 0xffecf8],
@@ -267,4 +295,5 @@ export const ankylosaurusLooks: DinoLooks = [
   { ...alike, name: 'Redrock', build: redrock },
   { ...alike, name: 'Glowcap', build: glowcap },
   { ...alike, name: 'Icebreaker', build: icebreaker },
+  { ...alike, name: 'Slagback', build: slagback },
 ];

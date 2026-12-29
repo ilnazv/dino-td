@@ -67,6 +67,9 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'first-frost': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.05 },
   'thunder-mesa': { tuft: 4, pebble: 4, twig: 0.12, bone: 0.08 },
   'painted-cliffs': { tuft: 4.4, pebble: 3.6, twig: 0.12, bone: 0.1 },
+  // Hardly any small bones in Burnt Pines, so that they are not taken for those that dinos leave.
+  'black-snow': { tuft: 2, pebble: 3, twig: 0.3, bone: 0.05 },
+  'burnt-pines': { tuft: 2.2, pebble: 3.2, twig: 0.7, bone: 0.02 },
   'red-steps': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.08 },
   'geyser-road': { tuft: 5, pebble: 4, twig: 0.06, bone: 0.04 },
   'the-long-ledge': { tuft: 5, pebble: 2.4, twig: 0.1, bone: 0.05 },
