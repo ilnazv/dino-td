@@ -15,7 +15,47 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(lastPuddle),
   },
+  'creek-bed': {
+    things: [],
+    plants: [
+      ['umbrella', -1, -0.85, 1.6, 0.6],
+      ['reeds', 0.95, -0.6, 0.8, 0.3],
+      ['reeds', 0.7, -0.95, 0.65, 0.8],
+      ['dryGrass', -1.1, 0.5, 0.5, 0.2],
+    ],
+    extra: once(thinCreek),
+  },
 };
+
+/** A thin stream between stones that it left dry, and a rock ledge beside it. */
+function thinCreek(): Kit {
+  const [sand, dark] = [0xe8bd86, 0xa8603c];
+  const kit = new Kit().ball([0.1, 0, 0], 1, sand, [1.2, 0.045, 0.62]);
+  const bed = [
+    [-1.05, 0.05, 0.16],
+    [-0.5, 0.05, -0.08],
+    [0.1, 0.05, 0.1],
+    [0.7, 0.05, -0.06],
+    [1.2, 0.05, 0.08],
+  ] as const;
+  // Flat on the sand, so that only its upper side shows.
+  kit.bend(bed, () => 0.085, colors.teal, 6);
+  for (const [i, [x, z, size]] of (
+    [
+      [-0.7, 0.36, 0.13],
+      [-0.2, -0.32, 0.16],
+      [0.35, 0.38, 0.18],
+      [0.62, 0.3, 0.1],
+      [0.95, -0.28, 0.12],
+      [-0.85, -0.26, 0.1],
+    ] as const
+  ).entries())
+    kit.rock([x, 0.02, z], size, i % 2 ? 0xc98a62 : dark, { flat: 0.6, seed: i + 1 });
+  // The rock is a small one of those that towers stand on.
+  for (const [i, color] of [0x9c4a30, 0xc9794a, 0xb0573a].entries())
+    kit.box([0.62 - i * 0.05, 0.14, 0.5 - i * 0.04], [-0.1, 0.07 + i * 0.14, -0.8], color);
+  return kit.box([0.5, 0.04, 0.4], [-0.1, 0.44, -0.8], 0xdcb862);
+}
 
 /** What is left of a pond: a little water in a wide ring of cracked mud. */
 function lastPuddle(): Kit {

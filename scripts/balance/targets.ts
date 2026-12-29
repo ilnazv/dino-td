@@ -46,6 +46,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
     casual: [28, 50],
     experienced: [95, 100],
   },
+  'creek-bed': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -66,7 +67,7 @@ export const isForSkilled = (level: string): boolean => skilledLevels.includes(l
  * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle and the
  * river are balanced and never belong here.
  */
-export const notBalancedYet: readonly string[] = ['where-the-grass-dries'];
+export const notBalancedYet: readonly string[] = ['where-the-grass-dries', 'creek-bed'];
 
 /**
  * How many dinos may be on the map at once, as `mostAtOnce` counts them. More are hard to tell apart. A level may have
@@ -102,4 +103,5 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'the-rapids': 0.45,
   'sailjaws-deep': 0.45,
   'where-the-grass-dries': 0.4,
+  'creek-bed': 0.4,
 };
