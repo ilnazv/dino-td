@@ -268,6 +268,7 @@ and other numbers are in [game-design.md](game-design.md).
   balanced yet
 - Avalanche Gap, the seventh level of the Frozen Pass, with heaps of snow on the best tiles and Cryolophosaurus. Ice around a tower melts in half the
   time where it is warm, and the club of an Ankylosaurus breaks it. Not balanced yet
+- Ice around a tower breaks after three clicks, each of which shows and is heard. No level needs it: the simulated players win without
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -397,11 +398,6 @@ and were balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P13. Breaking ice by hand
-
-- [ ] Three clicks on a frozen tower free it, and each one shows and is heard.
-- [ ] Every level can be won without it.
 
 ### P14. Blue Cave
 

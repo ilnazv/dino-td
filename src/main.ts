@@ -387,11 +387,20 @@ const controls = new Controls(host, {
   onSelect: (clientX, clientY) => {
     if (!game) return;
     const tile = tileUnder(game.view, clientX, clientY);
-    if (!picked && tile && canWake(game.session.world, tile)) {
+    if (picked) {
+      if (tile) build(game.session, picked, tile);
+      return;
+    }
+    const { world } = game.session;
+    const tower = tile && towerAt(world, tile);
+    if (tile && canWake(world, tile)) {
       game.session.apply({ type: 'wakeMushroom', tile });
       selected = null;
-    } else if (!picked) selected = tile;
-    else if (tile) build(game.session, picked, tile);
+    } else if (tower?.stopped?.by === 'ice' && !world.paused) {
+      game.session.apply({ type: 'chipIce', id: tower.id });
+      // The signs of another tower would only be in the way of the next click.
+      if (tower !== selectedTower()) selected = null;
+    } else selected = tile;
   },
   onCancel: () => {
     if (isPaused()) return;

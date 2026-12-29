@@ -99,7 +99,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   down before he bites, he gets nothing. With nobody near he goes hungry until the next time. So bring down the dinos around him first.
 - A Cryolophosaurus stops every 7 seconds to breathe in for 1.2 seconds, and then covers the nearest tower within 2.6 tiles in ice. That tower does
   nothing for 5 seconds. Next to a fire or anything else that is warm, the ice
-  melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
+  melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower.
+  So do three clicks of the player, each of which breaks some of it off. That is a small help and never needed to win. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
   not start. A cheap tower by the road is a bait. It comes from Avalanche Gap on, and is not balanced yet.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. They come
@@ -584,7 +585,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, which goes on in its blizzards, ice cracks all the way to a tower when it drags its claws through the ground, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, which goes on in its blizzards, ice cracks all the way to a tower when it drags its claws through the ground, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. Each click on that ice cracks it like glass. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
@@ -601,6 +602,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | Left-click          | Select a tile, and see the towers for it                 | Yes   |
 | Left-click          | Build the picked tower                                   | Yes   |
 | Left-click          | Select a tower                                           | Yes   |
+| Left-click          | Break ice off a frozen tower                             | Yes   |
 | Right-click or Esc  | Let go of an upgrade, or cancel                          | Yes   |
 | W A S D             | Move the camera                                          | Yes   |
 | Left or middle drag | Move the camera                                          | Yes   |

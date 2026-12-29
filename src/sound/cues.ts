@@ -84,6 +84,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'scatter';
     case 'towerFrozen':
       return 'freeze';
+    case 'iceChipped':
+      return 'chipIce';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':
