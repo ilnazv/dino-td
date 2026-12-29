@@ -264,13 +264,13 @@ and other numbers are in [game-design.md](game-design.md).
   meadow on the side that players come from
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
-- Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village. Not balanced yet
+- Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village
 - The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
   bird has passed
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 - First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
-- Painted Cliffs, a level of the highlands with tight bends, where a cheap tower close to the road is a bait for the Ankylosaurus. Not balanced yet
+- Painted Cliffs, a level of the highlands with tight bends, where a cheap tower close to the road is a bait for the Ankylosaurus
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus
 - Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back.
@@ -370,7 +370,7 @@ The numbers are done: the simulated players are within their targets on all ten 
 ## Next: the Red Highlands
 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
-and are balanced together in H16.
+and were balanced together in H16.
 
 ### H15. Sound for the highlands' intro
 
@@ -378,9 +378,10 @@ and are balanced together in H16.
 
 ### H16. Balance
 
-- [ ] The simulated players are within their targets on all ten levels.
-- [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
-- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
+- [x] The simulated players are within their targets on all ten levels.
+- [x] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
+- [x] `notBalancedYet` in `scripts/balance/targets.ts` has no level of the highlands, so the balance test checks them in full.
+- [ ] A person has played the highlands and agrees with how hard they are.
 
 ## Next: the Frozen Pass
 

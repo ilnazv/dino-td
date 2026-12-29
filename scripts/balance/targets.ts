@@ -90,20 +90,10 @@ export const isForSkilled = (level: string): boolean => skilledLevels.includes(l
 
 /**
  * Levels whose numbers are a first guess, by their ids. The balance test lets them be too easy, but still proves that they
- * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle and the
- * river are balanced and never belong here.
+ * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle, the
+ * river and the highlands are balanced and never belong here.
  */
 export const notBalancedYet: readonly string[] = [
-  'where-the-grass-dries',
-  'creek-bed',
-  'red-steps',
-  'geyser-road',
-  'the-long-ledge',
-  'bone-valley',
-  'thunder-mesa',
-  'echo-canyon',
-  'first-frost',
-  'painted-cliffs',
   'snow-line',
   'white-creek',
   'warm-springs',
