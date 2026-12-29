@@ -1,7 +1,7 @@
 import type { MapDef } from '../../../sim/types';
 import { highlandLand } from '../highlands/land';
 import { allOf, type Country, goingOver, type Land } from '../jungle/land';
-import { blueSights, passSights, springsAround } from './sights';
+import { blueSights, passSights, peakSights, springsAround } from './sights';
 
 /** Red earth that shows between the snow. */
 const bare = {
@@ -107,9 +107,22 @@ const blueIce = allOf({
   },
   sights: blueSights,
 });
+/** High up, where hardly a tree grows. */
+const highUp = allOf({
+  ...passLand,
+  bare: { ...bare, near: 0 },
+  flora: {
+    ...passLand.flora,
+    trees: ['iceSpikes', 'snowyConifer'],
+    low: ['snowyRock', 'snowyRock', 'iceSpikes', 'snowdrift', 'snowdrift'],
+    groves: 0.3,
+  },
+  sights: peakSights,
+});
 /** Those that look different from the rest of the pass, by the map's id. */
 const special: Readonly<Record<string, Country>> = {
   'whistling-pines': pines,
   'blue-cave': blueIce,
+  'winterclaws-peak': highUp,
 };
 export const passOf = ({ id, cold }: MapDef): Country => special[id] ?? (cold ? snowedIn : thePass);

@@ -380,7 +380,7 @@ export const tyrantKing = {
   },
 } satisfies EnemyDef;
 
-/** The boss of the pass: towers belong at a fire while it is there. No level brings it yet. */
+/** The boss of the pass: towers belong at a fire while it is there. Not balanced yet. */
 export const winterclaw = {
   id: 'winterclaw',
   name: 'Winterclaw',

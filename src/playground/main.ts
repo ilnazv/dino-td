@@ -1,6 +1,7 @@
 import { enemies } from '../data/enemies';
 import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
+import { snowyPteranodon } from '../data/pass';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
 import { worlds } from '../data/worlds';
@@ -176,9 +177,11 @@ const nightwing: Exhibit = {
     },
   ],
 };
+/** Those that do something else in another world, by the look that they have there. */
+const elsewhere: ReadonlyMap<string, EnemyDef> = new Map([['Snowsail', snowyPteranodon]]);
 const ordinary = shownDinos.map((def): Exhibit => {
   const [first, ...others] = dinoLooks(def.id);
-  const looks = others.map((look) => createDinoLook(def, look));
+  const looks = others.map((look) => createDinoLook(elsewhere.get(look.name) ?? def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
 });
 const dinos: readonly Exhibit[] = isOpen('hollow') ? [...ordinary, nightwing] : ordinary;
