@@ -58,6 +58,7 @@ const huntingPair = {
       'raptor',
       'parasaurolophus',
       'stegosaurus',
+      'pteranodon',
       'troodon',
       'oldSailjaw',
       'coelophysis',
@@ -135,7 +136,14 @@ const bigBoulder = {
   range: 3.5,
   branch: {
     name: 'Giant boulders',
-    goodAgainst: ['triceratops', 'baryonyx', 'oldSailjaw', 'tyrantKing'],
+    goodAgainst: [
+      'triceratops',
+      'baryonyx',
+      'ankylosaurus',
+      'oldSailjaw',
+      'thunderfoot',
+      'tyrantKing',
+    ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
@@ -174,6 +182,7 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
+
       'coelophysis',
     ],
   },

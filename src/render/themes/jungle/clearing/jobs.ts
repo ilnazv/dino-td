@@ -59,6 +59,12 @@ const jobs: Readonly<Record<string, Job>> = {
   },
   stump: { way: 'chop', bits: WOOD, parts: partsOf(part(0, 0, 0.3, 0.4)), side: LEFT },
   boulder: { way: 'mine', bits: STONE, parts: partsOf(part(0, 0, 0.4, 0.55)), side: LEFT },
+  rubble: {
+    way: 'mine',
+    bits: [0xa4583a, 0xd08a58, 0xe0a870],
+    parts: partsOf(part(0, 0, 0.4, 0.5)),
+    side: LEFT,
+  },
   mound: {
     way: 'mine',
     bits: [0xb5764a, 0xc08556, 0x8a5636],

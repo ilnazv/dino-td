@@ -2,6 +2,7 @@ import { createRng, type Rng } from '../sim/rng';
 import { step } from './bossSounds';
 import * as broodMother from './broodMotherCalls';
 import {
+  ankylosaurusCalls,
   baryonyxCalls,
   coelophysisCalls,
   compyCalls,
@@ -10,15 +11,29 @@ import {
   oryctodromeusCalls,
   pachycephalosaurusCalls,
   parasaurolophusCalls,
+  pteranodonCalls,
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
   troodonCalls,
 } from './dinoCalls';
-import { charge, feed, honk, loot, plate, spit, steal } from './dinoMoves';
+import {
+  charge,
+  club,
+  dig,
+  drop,
+  feed,
+  honk,
+  loot,
+  plate,
+  spit,
+  steal,
+  tunnelFalls,
+} from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
+import * as thunderfoot from './thunderfootCalls';
 import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
@@ -76,6 +91,18 @@ export const effects = {
         0.13 * squelch(t - 0.08);
     },
   },
+  /** A geyser blows: a deep push, water that rushes up, and drops that patter down. */
+  geyser: {
+    seconds: 1.5,
+    play: (rng) => {
+      const [rush, hiss, patter] = [softNoise(rng), softNoise(rng), softNoise(rng)];
+      return (t) =>
+        0.16 * thud(t) +
+        0.75 * rush(500 + 1700 * exp(-3 * t)) * rise(t, 0.09) * exp(-2.8 * t) +
+        0.22 * hiss(6000) * rise(t, 0.2) * exp(-3.2 * t) +
+        0.5 * patter(2600) * rise(t - 0.55, 0.15) * exp(-5 * Math.max(0, t - 0.55));
+    },
+  },
   compyDefeat: compyCalls,
   raptorDefeat: raptorCalls,
   triceratopsDefeat: triceratopsCalls,
@@ -86,13 +113,21 @@ export const effects = {
   halszkaraptorDefeat: halszkaraptorCalls,
   dilophosaurusDefeat: dilophosaurusCalls,
   oryctodromeusDefeat: oryctodromeusCalls,
+  ankylosaurusDefeat: ankylosaurusCalls,
+  pteranodonDefeat: pteranodonCalls,
   troodonDefeat: troodonCalls,
   coelophysisDefeat: coelophysisCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
+  thunderfootDefeat: thunderfoot.defeats,
   tyrantDefeat: tyrant.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
+  thunderfootArrives: thunderfoot.arrives,
+  /** A huge foot lands. */
+  stomp: thunderfoot.stomps,
+  /** A slab of cliff breaks off and lands. */
+  slab: thunderfoot.slab,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
@@ -106,6 +141,14 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A tail with a club hits a tower. */
+  club,
+  /** A dino goes below. */
+  dig,
+  /** A stone brings its tunnel down. */
+  tunnelFalls,
+  /** A dino lets go of the one it carried. */
+  drop,
   /** A dino takes money, and loses it again when it is defeated. */
   steal,
   loot,

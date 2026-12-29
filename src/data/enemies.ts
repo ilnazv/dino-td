@@ -1,4 +1,5 @@
 import type { EnemyDef } from '../sim/types';
+import { rubble } from './obstacles';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -111,16 +112,51 @@ export const dilophosaurus = {
   spit: { everySeconds: 6, aimsSeconds: 0.8, reach: 2.8, rangePercent: 50, seconds: 4 },
 } satisfies EnemyDef;
 
-/** Swarm of the highlands. No level brings it yet. */
+/** Swarm of the highlands: gets past towers below ground. */
 export const oryctodromeus = {
   id: 'oryctodromeus',
   name: 'Oryctodromeus',
-  description: 'Small, and never without its big family',
+  description: 'Digs in at soft ground, out of reach. A stone brings its tunnel down',
   speed: 2.2,
   health: 26,
   armor: 0,
   reward: 1,
   livesLost: 1,
+  digs: { stunnedSeconds: 1.2 },
+} satisfies EnemyDef;
+
+/** Stops towers one after the other, so a cheap one close to the road is a bait. */
+export const ankylosaurus = {
+  id: 'ankylosaurus',
+  name: 'Ankylosaurus',
+  description:
+    'Stops beside the nearest tower and hits it with its tail. The tower then stands still for a while',
+  speed: 0.9,
+  health: 650,
+  armor: 9,
+  reward: 2,
+  livesLost: 3,
+  club: {
+    everySeconds: 6,
+    standsSeconds: 1.4,
+    hitsAfterSeconds: 0.7,
+    reach: 2.1,
+    stopsSeconds: 4,
+  },
+} satisfies EnemyDef;
+
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
+export const pteranodon = {
+  id: 'pteranodon',
+  name: 'Pteranodon',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
+  speed: 1.7,
+  health: 130,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
 /** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
@@ -211,6 +247,28 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+export const thunderfoot = {
+  id: 'thunderfoot',
+  name: 'Thunderfoot',
+  description:
+    'Lifts a foot and stamps, which stops the towers in its shadow. Each fifth of his health that he loses drops a slab of cliff, which blocks a tile. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.4,
+  health: 8000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+  sheds: { slabs: 5, leaves: rubble },
+  stomps: {
+    firstAfterSeconds: 6,
+    everySeconds: 9,
+    raisesSeconds: 1.5,
+    radius: 2.5,
+    stopsSeconds: 2,
+  },
+} satisfies EnemyDef;
+
 /** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
 export const tyrantKing = {
   id: 'tyrantKing',
@@ -237,9 +295,12 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   oryctodromeus,
+  ankylosaurus,
+  pteranodon,
   troodon,
   coelophysis,
   broodMother,
   oldSailjaw,
+  thunderfoot,
   tyrantKing,
 ];

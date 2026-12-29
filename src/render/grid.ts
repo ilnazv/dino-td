@@ -11,6 +11,7 @@ import { obstacleAt } from '../sim/obstacles';
 import { pathTiles, tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
 import type { MapDef, PlacedObstacle } from '../sim/types';
+import { groundHeight } from './ledges';
 
 const LINE_WIDTH = 0.035;
 /** Above the ground, and below the markers for single tiles. */
@@ -44,8 +45,9 @@ export function createGrid(
     new MeshBasicMaterial({ color: 0xffffff, opacity: 0.4, transparent: true, depthWrite: false }),
     tiles.length,
   );
-  tiles.forEach(({ x, y }, i) => {
-    grid.setMatrixAt(i, new Matrix4().makeTranslation(x, HEIGHT, y));
+  tiles.forEach((tile, i) => {
+    const height = groundHeight(map, tile) + HEIGHT;
+    grid.setMatrixAt(i, new Matrix4().makeTranslation(tile.x, height, tile.y));
   });
   grid.visible = false;
   return grid;

@@ -1,10 +1,9 @@
 import { Group, MathUtils, Matrix4 } from 'three';
-import type { TowerStats } from '../../sim/stats';
 import type { Effect } from '../effects';
 import type { TowerModel } from '../tower';
 import { createCauldron } from './cauldron';
 import { colors, Kit, once } from './kit';
-import type { Launch, TowerLook } from './look';
+import type { DrawnStats, Launch, TowerLook } from './look';
 import { createSwarm, hidden, Sprayer, type SprayPlan, tar } from './sprayer';
 import { createIdolStones, createStumpIdol } from './tarIdol';
 
@@ -83,7 +82,7 @@ class TarIdol implements TowerModel {
   private readonly jumping: Group;
   private sinceStamp = Number.POSITIVE_INFINITY;
 
-  constructor(stats: TowerStats) {
+  constructor(stats: DrawnStats) {
     const { rig, jumping } = createIdol();
     this.jumping = jumping;
     this.sprayer = new Sprayer(

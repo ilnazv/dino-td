@@ -1,13 +1,13 @@
 import { DodecahedronGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { scavengingOn } from '../sim/bones';
+import type { Ways } from '../sim/shortcut';
 import { dinoStats } from '../sim/stats';
 import { toSteps } from '../sim/time';
-import type { MapDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { dinoLook } from './dinos';
 import { Sculpt, Tube, v } from './dinos/sculpt';
 import { Burst, type Effects } from './effects';
-import { laneOf, roadSpot, swimSpot } from './lanes';
+import { laneOf, waySpot } from './lanes';
 import { smooth } from './noise';
 import type { DinoChoice } from './themes/look';
 
@@ -95,7 +95,7 @@ export class BonesOnRoad {
   private readonly shown = new Map<number, { readonly bones: Skeleton; share: number }>();
 
   constructor(
-    private readonly map: Pick<MapDef, 'path' | 'river'>,
+    private readonly map: Ways,
     private readonly effects: Effects,
     private readonly looks: DinoChoice,
   ) {}
@@ -131,9 +131,7 @@ export class BonesOnRoad {
     const bones = new Skeleton(dinoLook(each.def.id, this.looks[each.def.id]).scale);
     const { map, looks } = this;
     const aside = bonesAside(each, looks);
-    const { x, y, heading } = dinoStats(world, each).swims
-      ? swimSpot(map, each.distance, aside)
-      : roadSpot(map.path, each.distance, aside);
+    const { x, y, heading } = waySpot(map, dinoStats(world, each), each.distance, aside);
     bones.model.position.set(x, 0, y);
     // No two lie the same way.
     bones.model.rotation.y = -heading + 2.4 * each.id;
