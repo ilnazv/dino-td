@@ -55,9 +55,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
 - Thunderfoot, the boss of the highlands, lifts a foot 6 seconds after he has come and then every 9 seconds. He stands still for 1.5 seconds, and a shadow
   shows how far it reaches: 2.5 tiles. When the foot lands, the towers in it do nothing for 2 seconds. With each fifth of his health that he loses, a slab of
-  cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. In
-  his own level that wave is the last one, so slabs cannot be cleared there: they take building space, and that is their point. No
-  level has him yet, and he is not balanced yet.
+  cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. He
+  comes in the last wave of Thunder Mesa, so slabs cannot be cleared there: they take building space, and that is their point. He is not balanced yet.
 - A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
   Kentrosaurus, it bursts too. One that reaches the village does not burst. No level has it yet, and its numbers are not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
@@ -65,7 +64,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
-  reach before it hits does no harm, and one that is held or stung does not start. No level has it yet, and it is not balanced yet.
+  reach before it hits does no harm, and one that is held or stung does not start. It comes on Thunder Mesa, and is not balanced yet.
 - An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
   there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
@@ -133,7 +132,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
   The range and the price on the rock show before building, with a dashed ring for the usual range. They come from Creek Bed on.
 - A map of the third world can have geysers in its road. During a wave each blows every 8 seconds, after it has bubbled for 2.5 seconds and
-  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss, a dino below ground or one in the air. For 10 seconds after a geyser or a Quake
+  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss, a dino below ground or one in the air or a dino that flies over it. For 10 seconds after a geyser or a Quake
   trebuchet has thrown a dino back, no geyser moves it, so no herd is held forever. The count starts again with the first dinos after a quiet
   moment. Not balanced yet, and no level has any geysers yet.
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
@@ -390,7 +389,7 @@ prove this for all dinos that the tooltip names, and that each upgrade is no bet
 
 The Dimetrodon is measured with raptors around it, whom it heals. The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
 a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%) and a Kentrosaurus (84%, 67%). Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava A Pachyrhinosaurus is
-It is also good against an Oryctodromeus, which no level brings and nobody has balanced yet.
+It is also good against an Oryctodromeus, which nobody has balanced yet.
 (60%, 60%) help against a Troodon too, but the tooltips name only the two best. Giant boulders (75%, 75%) and Hornets
 The Coelophysis is measured among compys, whose bones it eats.
 measured with raptors beside it. The Hunting party counts there too (71%, 63%), which its tooltip leaves out,
@@ -453,13 +452,14 @@ little on the first two, and 45% on the others.
 The third world is only in the beta until it is released. It opens when every level of the river is won. What is planned for it is in [plans/red-highlands.md](plans/red-highlands.md). Four dinos
 of the river came along in new looks, with the same numbers: Triceratops, Stegosaurus, Baryonyx and Dilophosaurus. All branches are unlocked. Not balanced yet.
 
-| Level                    | Map     | What is special                                                                                                   |
-| ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                             |
-| 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little |
-| 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                           |
-| 4. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                           |
-| 5. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                    |
+| Level                    | Map     | What is special                                                                                                                 |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                                           |
+| 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little               |
+| 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                                         |
+| 4. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                         |
+| 5. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                  |
+| 6. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave |
 
 ## Map of levels
 

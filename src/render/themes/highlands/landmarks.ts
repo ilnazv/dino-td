@@ -60,6 +60,16 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
       ['redRock', 0.9, 0.5, 0.45, 0.4],
     ],
   },
+  'thunder-mesa': {
+    things: [],
+    plants: [
+      ['conifer', -1.2, 0.35, 1.5, 0.3],
+      ['conifer', -0.95, 0.85, 1.1, 0.7],
+      ['conifer', 1.25, -0.2, 1.3, 0.5],
+      ['dryGrass', 0.6, 1.05, 0.45, 0.4],
+    ],
+    extra: once(snowyMesa),
+  },
 };
 
 /** A thin stream between stones that it left dry, and a rock ledge beside it. */
@@ -90,6 +100,27 @@ function thinCreek(): Kit {
   for (const [i, color] of [0x9c4a30, 0xc9794a, 0xb0573a].entries())
     kit.box([0.62 - i * 0.05, 0.14, 0.5 - i * 0.04], [-0.1, 0.07 + i * 0.14, -0.8], color);
   return kit.box([0.5, 0.04, 0.4], [-0.1, 0.44, -0.8], 0xdcb862);
+}
+
+/** A mesa with snow on it, and slabs that have fallen from its edge. */
+function snowyMesa(): Kit {
+  const layers = [0x9c4a30, 0xc9794a, 0xb0573a, 0xd99a62, 0xa4583a];
+  const kit = new Kit();
+  for (const [x, z, reach, count] of [
+    [0.05, -0.25, 0.85, 7],
+    [0.75, 0.5, 0.26, 2],
+    [-0.35, 0.8, 0.2, 1],
+  ] as const) {
+    const high = 0.17;
+    for (let i = 0; i < count; i++) {
+      const r = reach * (1.05 - 0.025 * i + (i % 2 ? 0.05 : 0));
+      const color = layers[i % layers.length] ?? 0xb0573a;
+      kit.log([x, high * i, z], [x, high * (i + 1), z], r, color, { sides: 9, cap: color });
+    }
+    const top = high * count;
+    kit.log([x, top, z], [x, top + 0.05, z], reach * 0.86, 0xf2f6fa, { sides: 9, cap: 0xffffff });
+  }
+  return kit;
 }
 
 /** Rocks in layers, each higher than the one before it, like stairs for a giant. */

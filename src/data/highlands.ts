@@ -1,4 +1,5 @@
 import type {
+  EnemyDef,
   EnemyGroup,
   LevelDef,
   MapDef,
@@ -7,7 +8,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { oryctodromeus, pteranodon } from './enemies';
+import { ankylosaurus, oryctodromeus, pteranodon, thunderfoot } from './enemies';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -19,6 +20,9 @@ import { divers, reedBankLevel, shields, spitters, tanks } from './river';
  * The numbers are a first guess, as the levels are balanced together once all of them are there.
  */
 
+const group =
+  (enemy: EnemyDef) =>
+  (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
 /** Only for looking at the highlands while they are built. It is on no map of levels. */
@@ -365,12 +369,77 @@ const boneValleyLevel: LevelDef = {
   ],
 };
 
+/** The road goes around a mesa on all four sides. Towers on its edge reach the lanes, and those in its middle hardly any. */
+const thunderMesa: MapDef = {
+  id: 'thunder-mesa',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 2, y: 5 },
+    { x: 2, y: 1 },
+    { x: 14, y: 1 },
+    { x: 14, y: 9 },
+    { x: 5, y: 9 },
+    { x: 5, y: 10 },
+  ],
+  softGround: [{ from: { x: 4, y: 1 }, to: { x: 9, y: 1 } }],
+  // Over the edge of the mesa, past the corner in the east.
+  flight: [
+    { x: 12, y: 1 },
+    { x: 10, y: 9 },
+  ],
+  ledges: ledgesOn(
+    ...[7, 8, 9].map((x) => ({ x, y: 4 })),
+    ...[6, 7, 8, 9, 10].map((x) => ({ x, y: 5 })),
+    ...[7, 8, 9].map((x) => ({ x, y: 6 })),
+  ),
+  obstacles: [
+    at(stones, 0, 1),
+    at(boulder, 4, 6),
+    at(mound, 12, 3),
+    at(skeleton, 16, 4),
+    at(boulder, 12, 7),
+    at(mound, 1, 8),
+  ],
+};
+/** Few at once, as each of them stops a tower with every blow. */
+const clubs = group(ankylosaurus);
+/** Where the boss of the highlands lives. His slabs take the space for towers, and no crew can clear them any more. */
+const thunderMesaLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'thunder-mesa',
+  name: 'Thunder Mesa',
+  theme: 'highlands',
+  map: thunderMesa,
+  startingMoney: 340,
+  waves: [
+    [divers(3, 0, 2.5)],
+    [diggers(6, 0, 0.8)],
+    [shields(2, 0, 3), flyers(1, 5)],
+    [tanks(1), clubs(1, 5), spitters(2, 9, 2)],
+    [travellers(4, 7), diggers(12, 8, 0.4)].flat(),
+    [travellers(6, 6.4), flyers(5, 4, 5)].flat(),
+    [travellers(8, 5.8), clubs(2, 10, 18), diggers(12, 14, 0.35)].flat(),
+    [travellers(11, 5.2), flyers(8, 6, 5), diggers(12, 24, 0.35)].flat(),
+    [travellers(14, 4.6), clubs(3, 8, 18), flyers(8, 10, 5)].flat(),
+    [
+      group(thunderfoot)(1),
+      travellers(15, 4.8),
+      clubs(3, 14, 20),
+      flyers(8, 10, 6),
+      diggers(12, 20, 0.35),
+    ].flat(),
+  ],
+};
+
 export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
   creekBedLevel,
   redStepsLevel,
   longLedgeLevel,
   boneValleyLevel,
+  thunderMesaLevel,
 ];
 
 export const highlandSpots: readonly Spot[] = [
