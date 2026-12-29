@@ -14,6 +14,7 @@ const cracks = (page: Page) =>
   }, chipIce.seconds);
 
 test('three clicks break the ice around a tower, and the next one selects it', async ({ page }) => {
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await listen(page);
@@ -27,20 +28,22 @@ test('three clicks break the ice around a tower, and the next one selects it', a
   await expect(panel).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.effectsReady)).toBe(true);
   await page.keyboard.press('Enter');
-  // Clicks select it until the first dino has breathed on it.
+  // Clicks select it until a dino has breathed on it. A slow computer may take so long for its pictures that the ice melts
+  // between two clicks, and then the next dino has to come.
   await expect(async () => {
     await page.keyboard.press('Escape');
+    const before = await cracks(page);
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.click(x, y);
+      // Two clicks at the same moment would make only one sound.
+      await page.waitForTimeout(60);
+    }
+    expect(await cracks(page)).toBe(before + 3);
+    // None of them selected the tower, and the ice is gone.
+    await expect(panel).toBeHidden({ timeout: 100 });
     await page.mouse.click(x, y);
-    expect(await cracks(page)).toBe(1);
-  }).toPass({ intervals: [100], timeout: 20_000 });
-  await expect(panel).toBeHidden();
-  // Two clicks at the same moment would make only one sound.
-  for (const count of [2, 3]) {
-    await page.mouse.click(x, y);
-    await expect.poll(() => cracks(page)).toBe(count);
-  }
-  await page.mouse.click(x, y);
-  await expect(panel).toBeVisible();
-  expect(await cracks(page)).toBe(3);
+    await expect(panel).toBeVisible({ timeout: 2000 });
+    expect(await cracks(page)).toBe(before + 3);
+  }).toPass({ intervals: [100], timeout: 200_000 });
   expect(errors).toEqual([]);
 });
