@@ -8,29 +8,54 @@ import { type Plan, play, type Start } from './play';
 import { type PlayerName, playAs } from './players';
 import { crowdLimitOf, isForSkilled, tooLittle } from './targets';
 
-/** Changes to the money and the waves of a level. The lists have a number for each wave. */
+/** Changes to one group of dinos in a wave. */
+export interface GroupTweak {
+  /** How many times as many dinos come. */
+  readonly size: number;
+  /** How many seconds later it comes. */
+  readonly later: number;
+  /** How many times as far apart its dinos walk. */
+  readonly apart: number;
+}
+
+/** Changes to the money and the waves of a level. */
 export interface Tweak {
   /** Added to the money at the start. */
   readonly money: number;
-  /** Added to the money paid for each wave. */
+  /** Added to the money paid for every wave. */
   readonly pay: number;
-  /** How many times as many dinos come. */
+  /** Added to the money paid for each wave, on top of that. */
+  readonly pays: readonly number[];
+  /** How many times as many dinos come in each wave. */
   readonly sizes: readonly number[];
+  /** The changes to each group of each wave, on top of that. */
+  readonly groups: readonly (readonly GroupTweak[])[];
 }
 
-export function withTweak(level: LevelDef, { money, pay, sizes }: Tweak): LevelDef {
+const round = (value: number, digits: number) => Number(value.toFixed(digits));
+
+export function withTweak(level: LevelDef, { money, pay, pays, sizes, groups }: Tweak): LevelDef {
   return {
     ...level,
     startingMoney: level.startingMoney + money,
-    waveRewards: level.waveRewards.map((reward) => Math.max(0, reward + pay)),
+    waveRewards: level.waveRewards.map((reward, i) => Math.max(0, reward + pay + (pays[i] ?? 0))),
     waves: level.waves.map((wave, i) =>
-      wave.map((group) => ({
-        ...group,
-        count: Math.max(1, Math.round(group.count * (sizes[i] ?? 1))),
-      })),
+      wave.map((group, k) => {
+        // A boss comes alone and in its own time.
+        if (group.enemy.boss) return group;
+        const { size, later, apart } = groups[i]?.[k] ?? sameGroup;
+        return {
+          ...group,
+          count: Math.max(1, Math.round(group.count * (sizes[i] ?? 1) * size)),
+          start: later === 0 ? group.start : Math.max(0, round(group.start + later, 2)),
+          interval: apart === 1 ? group.interval : round(group.interval * apart, 2),
+        };
+      }),
     ),
   };
 }
+
+export const sameGroup: GroupTweak = { size: 1, later: 0, apart: 1 };
 
 const mixes = [...mixedPlans, ...upgradePlans];
 
@@ -87,6 +112,12 @@ export interface Trial {
 /** The trials that check the building plans. */
 export const checksOf = (trial: Omit<Trial, 'test'>): Trial[] =>
   checks.map((_, check) => ({ ...trial, test: { check } }));
+
+/** The trial that checks only how many dinos come at once, which takes no games. */
+export const crowdCheckOf = (trial: Omit<Trial, 'test'>): Trial => ({
+  ...trial,
+  test: { check: checks.findIndex(({ kind }) => kind === 'crowd') },
+});
 
 const CHECK_SEEDS = 5;
 
