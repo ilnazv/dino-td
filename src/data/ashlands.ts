@@ -497,8 +497,8 @@ const emberNight: MapDef = {
  */
 const escort = (healers: number, start = 0): WaveDef => [
   guards(1, start),
-  guards(healers + 2, start + 4, 1.5),
-  fans(healers, start + 8.5, 1.5),
+  guards(healers + 2, start + 6, 1.5),
+  fans(healers, start + 10.5, 1.5),
 ];
 export const emberNightLevel: LevelDef = {
   ...reedBankLevel,
@@ -544,13 +544,13 @@ export const ashLevels: readonly LevelDef[] = [
 export const ashSpots: readonly Spot[] = [
   // Down from the pass along the top,
   { at: spot(-6.2, 4.2), via: [spot(-8.4, 4.3)] },
-  { at: spot(-1.4, 3.4), via: [spot(-3.8, 4.4)] },
+  { at: spot(-1, 3.4), via: [spot(-3.8, 4.4)] },
   { at: spot(4, 4.2), via: [spot(1.4, 3.3)] },
   { at: spot(9, 3), via: [spot(6.8, 4.4)] },
   // back in the middle,
-  { at: spot(5.6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
-  { at: spot(0, 0.2), via: [spot(2.8, 0.9)] },
-  { at: spot(-5, -0.4), via: [spot(-2.4, -0.6)] },
+  { at: spot(6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
+  { at: spot(-0.1, 0.4), via: [spot(2.8, 0.9)] },
+  { at: spot(-5.8, -0.7), via: [spot(-2.6, -0.4)] },
   // and on to the mountain of fire.
   { at: spot(-7.4, -3.8), via: [spot(-8.6, -0.9), spot(-9.6, -2.4)] },
   { at: spot(-2, -4.6), via: [spot(-4.8, -4.4)] },
