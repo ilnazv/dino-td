@@ -42,9 +42,23 @@ const FLAT = 0.0005;
 /** Tiles in front of and behind the middle of the map that have anything to show. */
 const DEEP = 70;
 const GLOW = new Color(0xfff3c8);
+const AMBIENT = createAmbientLight().intensity;
 /** Tiles from the camera where the haze begins, and where it hides everything. */
 const HAZE = { from: 5, to: 48 };
 const DUSTY = { from: 2, to: 25 };
+/** A dark storm: the colour of its haze, of its light, and how much is left of the light of the sun and the sky. */
+const STORM = {
+  haze: new Color(0x54677f),
+  light: new Color(0x8fb4e8),
+  sun: 0.3,
+  sky: 0.42,
+} as const;
+/** What turns the sky at the horizon into that haze. */
+const STORM_SKY = new Color(
+  STORM.haze.r / SKY.low.r,
+  STORM.haze.g / SKY.low.g,
+  STORM.haze.b / SKY.low.b,
+);
 const HILLS = { count: 46, near: 34, far: 60 } as const;
 /** Tiles around the end of the path where things cast shadows. */
 const SHADOWS = 16;
@@ -62,17 +76,19 @@ export class FilmSet {
   readonly camera = new PerspectiveCamera(60, 1, 0.05, SKY.size * 1.1);
   private readonly dust = new Dust();
   private readonly curtain = createCurtain();
-  private readonly sky: Object3D;
+  private readonly sky: ReturnType<typeof createSky>;
+  private readonly ambient = createAmbientLight();
   /** What only shows near the ground, or far away. */
   private readonly meadow = new Group();
   private readonly far: Object3D;
   /** The objects of the level. The game leaves out sides of them, so they only show from above. */
   private readonly objects = new Group();
-  private readonly haze = new Fog(SKY.low, HAZE.from, HAZE.to);
+  private readonly haze = new Fog(SKY.low.clone(), HAZE.from, HAZE.to);
   private readonly sun: DirectionalLight;
   /** The game's own sun, which the morning turns into. */
   private readonly noon: DirectionalLight;
   private readonly morning: DirectionalLight;
+  private readonly background: Color;
   private aspect = 1;
 
   constructor({ map, theme }: LevelDef) {
@@ -85,7 +101,7 @@ export class FilmSet {
     this.camera.add(this.curtain);
     this.village = new Village(map, new Effects(), true);
     this.scene.fog = this.haze;
-    this.scene.background = look.background;
+    this.background = look.background;
     this.morning = createSun(this.road.position, { ...map, width: SHADOWS, height: SHADOWS });
     const sunAt = new Vector3(...SUN.from).applyEuler(this.road.rotation);
     this.morning.position.copy(this.road.position).add(sunAt);
@@ -107,7 +123,7 @@ export class FilmSet {
       this.sky,
       this.far,
       this.objects,
-      createAmbientLight(),
+      this.ambient,
       this.sun,
       this.ground.model,
       look.createScenery(map, true),
@@ -125,7 +141,8 @@ export class FilmSet {
 
   /**
    * Looks from one place to another. `angle` is how much it sees from top to bottom, and `roll` its tilt, in degrees and radians.
-   * `dusty` is for thicker haze, from 0 for the usual one to 1.
+   * `dusty` is for thicker haze, from 0 for the usual one to 1, and
+   * more than that in a storm.
    */
   look(from: RoadPoint, to: RoadPoint, angle: number, roll = 0, dusty = 0): void {
     const { camera } = this;
@@ -208,6 +225,22 @@ export class FilmSet {
     this.sky.visible = share < 1;
     this.objects.visible = above;
     this.dust.model.visible = !above;
+    this.gloom(0);
+  }
+
+  /** Lets a storm darken what `look` or `fly` just showed, by a share. They always begin without one. */
+  gloom(share: number): void {
+    const { sun, ambient, sky, haze } = this;
+    haze.color.copy(SKY.low).lerp(STORM.haze, share);
+    // Near the ground the sky has the colour of the haze.
+    sky.material.color.set(0xffffff).lerp(STORM_SKY, share);
+    // In the middle of the storm there is nothing else.
+    sky.visible &&= share < 1;
+    this.scene.background = share < 1 ? this.background : haze.color;
+    sun.color.lerp(STORM.light, share);
+    sun.intensity *= mix(1, STORM.sun, share);
+    ambient.intensity = AMBIENT * mix(1, STORM.sky, share);
+    if (share > 0) this.dust.model.visible = false;
   }
 
   /** Covers the picture in a colour, from 0 for not at all to 1. */
@@ -260,7 +293,7 @@ function createCurtain(): Mesh<PlaneGeometry, MeshBasicMaterial> {
 }
 
 /** A sky that is pale near the ground, where the haze is, and golden around the sun. */
-function createSky(sun: Vector3): Object3D {
+function createSky(sun: Vector3): Mesh<SphereGeometry, MeshBasicMaterial> {
   const shape = new SphereGeometry(SKY.size, 48, 48);
   const at = shape.getAttribute('position');
   const colors: number[] = [];

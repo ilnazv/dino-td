@@ -1,7 +1,7 @@
 import { enemies } from '../data/enemies';
 import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
-import { snowyPteranodon } from '../data/pass';
+import { passLevels, snowyPteranodon } from '../data/pass';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
 import { worlds } from '../data/worlds';
@@ -221,6 +221,13 @@ const allIntros = [
     label: "The highlands' intro",
     level: highlandLevels[0],
     create: films.get('red-highlands'),
+  },
+  {
+    id: 'pass-intro',
+    of: 'frozen-pass',
+    label: "The pass's intro",
+    level: passLevels[0],
+    create: films.get('frozen-pass'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));
