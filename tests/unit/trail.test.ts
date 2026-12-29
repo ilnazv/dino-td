@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { highlandSpots, redHighlands } from '../../src/data/highlands';
 import { levels, valleyLevel } from '../../src/data/levels';
+import { frozenPass, passSpots } from '../../src/data/pass';
 import { jungle, jungleSpots, placesFor } from '../../src/data/regions';
 import { greatRiver, riverSpots } from '../../src/data/river';
 import { laterLevels } from '../../src/data/worlds';
@@ -22,6 +23,7 @@ const fullHighlands = {
   ...redHighlands,
   places: placesFor(some(highlandSpots.length), highlandSpots),
 };
+const fullPass = { ...frozenPass, places: placesFor(some(passSpots.length), passSpots) };
 const fullRiver = { ...greatRiver, places: placesFor(some(riverSpots.length), riverSpots) };
 
 describe('the map of levels', () => {
@@ -63,6 +65,8 @@ describe('the map of levels', () => {
     ['as many as fit there', fullRiver],
     ['the levels of the highlands', redHighlands],
     ['as many as fit in the highlands', fullHighlands],
+    ['the levels of the pass', frozenPass],
+    ['as many as fit in the pass', fullPass],
   ])('has plants that hide neither the road nor a clearing, with %s', (_, region) => {
     const layout = layTrail(region);
     expect(layout.plants.length).toBeGreaterThan(500);
@@ -107,8 +111,9 @@ describe('the map of levels', () => {
 describe.each([
   ['river', fullRiver],
   ['highlands', fullHighlands],
+  ['pass', fullPass],
 ])('the map of the %s', (_, full) => {
-  const { river, roads, clearings, home, plants, sights } = layTrail(full);
+  const { river, roads, clearings, home, plants, sights, country } = layTrail(full);
   const fromWater = ({ x, z }: { x: number; z: number }) => tilesFromRiver({ river }, { x, y: z });
 
   it('has room for ten levels', () => {
@@ -128,8 +133,10 @@ describe.each([
 
   it('has nothing but reeds at the edge of the water', () => {
     const wet = plants.filter((plant) => fromWater(plant) < 0.2);
-    expect(wet.length).toBeGreaterThan(20);
-    expect(new Set(wet.map(({ kind }) => kind))).toEqual(new Set(['reeds']));
+    // Nothing at all grows on the ice.
+    const { reeds } = country.to.flora;
+    if (reeds) expect(wet.length).toBeGreaterThan(20);
+    expect(new Set(wet.map(({ kind }) => kind))).toEqual(new Set(reeds ? ['reeds'] : []));
   });
 
   it('has big things only where they hide neither the road, a place, the water nor each other', () => {
@@ -152,7 +159,8 @@ describe.each([
   });
 });
 
-it('has cliffs and more on the map of the highlands only', () => {
+it('has cliffs and more on the maps of the highlands and the pass only', () => {
+  expect(layTrail(frozenPass).sights.length).toBeGreaterThan(5);
   expect(layTrail(redHighlands).sights.length).toBeGreaterThan(5);
   expect(layTrail(jungle).sights).toEqual([]);
   expect(layTrail(greatRiver).sights).toEqual([]);

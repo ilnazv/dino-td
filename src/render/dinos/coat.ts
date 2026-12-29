@@ -1,3 +1,4 @@
+import { IcosahedronGeometry } from 'three';
 import { rand } from '../noise';
 import type { Parts } from './horned';
 import { type Sculpt, type Tube, v } from './sculpt';
@@ -45,6 +46,16 @@ export function coat(
       const color = colors[(row * 3 + k + 20) % colors.length] ?? tip;
       to.leaf(start, end, back.clone().cross(out), wide, color, tip, 0.2, 0.45);
     }
+  }
+}
+
+/** Snow that lies along the back of a dino. */
+export function snowOn(to: Sculpt, tube: Tube, lumps = 11): void {
+  for (let i = 0; i < lumps; i++) {
+    const t = 0.14 + (0.62 * i) / lumps;
+    const { x, y, z } = tube.at(t, (rand(i, 1, 3) - 0.5) * 0.9, 0.02);
+    const size = 0.085 + 0.035 * rand(i, 2, 3);
+    to.add(new IcosahedronGeometry(size, 1).scale(1.4, 0.5, 1.2).translate(x, y, z), 0xf6fbff);
   }
 }
 

@@ -265,10 +265,13 @@ describe('the levels of the Great River', () => {
     'creek-bed': 1,
     'first-frost': 1,
     'red-steps': 0,
+    'geyser-road': 0,
+    'echo-canyon': 0,
     'the-long-ledge': 0,
     'bone-valley': 0,
     'thunder-mesa': 0,
     'painted-cliffs': 0,
+    'snow-line': 0,
   };
 
   it.each(laterLevels)(

@@ -34,18 +34,36 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run typecheck
+      - run: npm run lint
+
+  # Many of these play whole games, so they are split over several computers.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.part }}/3
 
   # Only on main, just before publishing. On a pull request these take minutes, so they are run locally instead.
   browser:
-    needs: check
+    needs: [check, unit]
     if: github.event_name == 'push' && needs.check.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -55,7 +73,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Drawing without a graphics card needs every core, so each part runs one test at a time.
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/4 --workers=1
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/6 --workers=1
       # The browser tests have just built the game, so what is published is what was tested.
       - if: matrix.part == 1
         uses: actions/upload-pages-artifact@v5

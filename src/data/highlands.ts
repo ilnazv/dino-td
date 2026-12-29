@@ -9,6 +9,7 @@ import type {
   WaveDef,
 } from '../sim/types';
 import { ankylosaurus, oryctodromeus, pteranodon, thunderfoot } from './enemies';
+import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -248,6 +249,56 @@ const redStepsLevel: LevelDef = {
     travellers(12, 5),
     travellers(15, 4.4),
     travellers(20, 3.8),
+  ],
+};
+
+/** A long road back and forth. Its two geysers take turns, and each can be reached from the ledge between them. */
+const geyserRoad: MapDef = {
+  id: 'geyser-road',
+  width: 19,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 9, y: 1 },
+    { x: 9, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 9 },
+    { x: 14, y: 9 },
+    { x: 14, y: 4 },
+    { x: 18, y: 4 },
+  ],
+  geysers: geysersAt(
+    { tile: { x: 6, y: 5 }, firstAfterSeconds: 12 },
+    { tile: { x: 9, y: 9 }, firstAfterSeconds: 8 },
+  ),
+  ledges: ledgesOn({ x: 7, y: 7 }, { x: 12, y: 6 }),
+  obstacles: [
+    at(boulder, 6, 3),
+    at(log, 0, 3),
+    at(mound, 12, 2),
+    at(bush, 5, 7),
+    at(stones, 16, 7),
+    at(boulder, 1, 7),
+  ],
+};
+const geyserRoadLevel: LevelDef = {
+  ...redStepsLevel,
+  id: 'geyser-road',
+  name: 'Geyser Road',
+  map: geyserRoad,
+  startingMoney: 300,
+  waves: [
+    // One after the other, so that a geyser throws one of them back for sure.
+    [divers(5, 0, 1)],
+    [spitters(4, 0, 1.6)],
+    [shields(3, 0, 1.5), divers(2, 5, 2)],
+    [tanks(3, 0, 1.5), spitters(3, 5, 2)],
+    travellers(4, 6.5),
+    travellers(7, 6),
+    travellers(10, 5.2),
+    travellers(13, 4.6),
+    travellers(17, 4),
+    travellers(23, 3.4),
   ],
 };
 
@@ -510,6 +561,65 @@ const thunderMesaLevel: LevelDef = {
   ],
 };
 
+/**
+ * Two bends of the same shape, turned around: what is in one answers what is in the other. Pteranodons cross the first and drop
+ * their load right before the soft ground, and the geyser waits where the tunnel is behind them.
+ */
+const echoCanyon: MapDef = {
+  id: 'echo-canyon',
+  width: 17,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 1 },
+    { x: 8, y: 1 },
+    { x: 8, y: 9 },
+    { x: 13, y: 9 },
+    { x: 13, y: 5 },
+    { x: 16, y: 5 },
+  ],
+  softGround: [{ from: { x: 8, y: 5 }, to: { x: 8, y: 8 } }],
+  flight: [
+    { x: 3, y: 3 },
+    { x: 8, y: 3 },
+  ],
+  geysers: geysersAt({ tile: { x: 11, y: 9 }, firstAfterSeconds: 10 }),
+  ledges: ledgesOn({ x: 5, y: 3 }, { x: 6, y: 6 }, { x: 10, y: 4 }, { x: 11, y: 7 }),
+  obstacles: [
+    at(stones, 0, 1),
+    at(stones, 15, 8),
+    at(boulder, 4, 7),
+    at(boulder, 12, 3),
+    at(skeleton, 4, 9),
+    at(log, 11, 1),
+    at(bush, 1, 8),
+    at(mound, 15, 2),
+  ],
+};
+/** The kinds that are new in the highlands come in pairs of two first, and then all together with the travellers. */
+const echoCanyonLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'echo-canyon',
+  name: 'Echo Canyon',
+  theme: 'highlands',
+  map: echoCanyon,
+  startingMoney: 330,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [flyers(1), diggers(6, 4)],
+    [clubs(1), diggers(6, 4)],
+    [shields(2, 0, 3), clubs(1, 5), flyers(2, 7, 3)],
+    [travellers(4, 7), flyers(4, 3, 5)].flat(),
+    [travellers(6, 6.6), clubs(1, 10), diggers(10, 14)].flat(),
+    [travellers(8, 6), flyers(6, 3, 5), diggers(12, 22)].flat(),
+    [travellers(10, 5.4), clubs(2, 10, 22), flyers(8, 5, 5)].flat(),
+    [travellers(13, 4.8), clubs(2, 12, 24), diggers(12, 8), diggers(12, 34)].flat(),
+    [travellers(15, 4.6), clubs(2, 12, 26), flyers(10, 5, 5), diggers(12, 24)].flat(),
+  ],
+};
+
 /** Bends so tight that a tower next to the road is close to it on several sides, which also puts it in reach of a club. */
 const paintedCliffs: MapDef = {
   id: 'painted-cliffs',
@@ -563,9 +673,11 @@ export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
   creekBedLevel,
   redStepsLevel,
+  geyserRoadLevel,
   paintedCliffsLevel,
   longLedgeLevel,
   boneValleyLevel,
+  echoCanyonLevel,
   firstFrostLevel,
   thunderMesaLevel,
 ];
@@ -593,6 +705,7 @@ export const redHighlands: RegionDef = {
   comesFrom: [spot(-20, 0.6), spot(-16.5, 0.7), spot(-13, 0.6)],
   home: spot(-10.6, 1),
   places: placesFor(highlandLevels, highlandSpots),
+  goesOn: [spot(11.4, -5.6), spot(13.6, -6.2), spot(16.5, -6.3), spot(21, -6.2)],
   river: {
     line: [
       spot(-1, 20),

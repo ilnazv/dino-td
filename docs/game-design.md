@@ -50,6 +50,13 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Old Sailjaw, the boss of the river, roars 9 seconds after he has come and then every 20 seconds, unless he is in the water. He stands still
   for 1.6 seconds, and the river comes over its banks quickly and stays there for 8 seconds. Towers in it stop, as when it rises by itself. He
   dives at every ford like a Baryonyx, and the flood makes the fords wider. Tar slows him half as much, and nothing holds him or throws him back.
+- Winterclaw, the boss of the Frozen Pass, spreads its arms 9 seconds after it has come and then every 20 seconds, but not on ice. It stands still for 1.6 seconds, and
+  a blizzard blows for 7 seconds. Towers in the cold see half as far in it, also with tar, which is always enough to reach a road next to them.
+  Towers near a fire, a spring or lava see as always. A ring shows how far each tower sees: blue in the cold, orange where it is warm. Mud and a
+  blizzard do not add up. Tar slows it half as much, and nothing holds it or throws it back. No level has it yet.
+- Winterclaw also drags its claws through the ground, 10 seconds after each of its blizzards, or as soon as a tower is within 6 tiles and it is off the ice. It raises them first and
+  stands still for 1.6 seconds. Spikes of ice then run to the two nearest towers, 3.5 tiles in a second, and freeze each for 5 seconds. A tower that
+  is frozen already does not stay so for longer than that. If it is defeated before its claws hit the ground, no spikes come.
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
@@ -141,9 +148,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
   The range and the price on the rock show before building, with a dashed ring for the usual range. They come from Creek Bed on.
 - A map of the third world can have geysers in its road. During a wave each blows every 8 seconds, after it has bubbled for 2.5 seconds and
-  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss, a dino below ground or one in the air or a dino that flies over it. For 10 seconds after a geyser or a Quake
+  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss, a dino below ground or one in the air. For 10 seconds after a geyser or a Quake
   trebuchet has thrown a dino back, no geyser moves it, so no herd is held forever. The count starts again with the first dinos after a quiet
-  moment. Not balanced yet, and no level has any geysers yet.
+  moment. They come from Geyser Road on. Not balanced yet.
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
   their own fire and work as always. The 8 tiles around a campfire, a hot spring or a tower with lava are warm: the snow there has melted, and the
   grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring. No level is cold yet.
@@ -293,7 +300,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Thunderfoot        | Boss, stops towers, blocks tiles         | 8000   | 0.4             | 6     | 0      | 10         |
 | Tyrant King        | Boss, stops people, eats dinos           | 7000   | 0.55            | 6     | 0      | 10         |
 | Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
-| Winterclaw         | Boss with claws of ice, no skills yet    | 7000   | 0.5             | 6     | 0      | 10         |
+| Winterclaw         | Boss, raises blizzards, freezes towers   | 7000   | 0.5             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -466,11 +473,22 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                                             |
 | 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little                 |
 | 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                                           |
-| 4. Painted Cliffs        | 18 × 10 | Tight bends. Ankylosaurus come singly or in pairs, and a cheap tower close to the road is a bait for them                         |
-| 5. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
-| 6. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
-| 7. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
-| 8. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
+| 4. Geyser Road           | 19 × 11 | Two geysers that take turns on a long road back and forth, with two rock ledges between its lanes                                 |
+| 5. Painted Cliffs        | 18 × 10 | Tight bends. Ankylosaurus come singly or in pairs, and a cheap tower close to the road is a bait for them                         |
+| 6. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
+| 7. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
+| 8. Echo Canyon           | 17 × 11 | Two bends that mirror each other. Flyers cross the first and drop their load before soft ground, and a geyser blows in the second |
+| 9. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
+| 10. Thunder Mesa         | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
+
+## The Frozen Pass
+
+The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
+Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
+
+| Level        | Map     | What is special                                                                                                    |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1. Snow Line | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet |
 
 ## The Ashlands
 
@@ -531,7 +549,7 @@ lists its levels among those that are on no map. Ankylosaurus, Pachyrhinosaurus 
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, which goes on in its blizzards, ice cracks all the way to a tower when it drags its claws through the ground, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
