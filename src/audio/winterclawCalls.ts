@@ -67,6 +67,20 @@ export const blizzard = sound(
   cracks([0.5, 0.62], 0.3),
 );
 
+/** A short growl, a blow into the ground, and ice that cracks further and further away. */
+export const iceClaws = sound(
+  1.9,
+  0.12,
+  voice({
+    ...scream,
+    pitch: '0:150 0.25:190 0.7:80',
+    loud: '0:0 0.04:0.9 0.3:0.7 0.7:0',
+    flutter: ['0:23 0.7:12', 0.6],
+  }),
+  weight(0.02, 0.8),
+  cracks([0.05, 0.16, 0.26, 0.37, 0.47, 0.58, 0.7, 0.83, 0.97, 1.12], 0.55),
+);
+
 /** A last scream that loses its strength, the fall, and all its ice that breaks. */
 const dies = (pitch: string, loud: string) =>
   sound(

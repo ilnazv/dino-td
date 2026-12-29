@@ -634,6 +634,19 @@ export const summoning = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => (
   tail: () => [0, 0.05],
 }));
 
+/** Bows down over its long claws, which are in the ground in front of it. */
+export const raking = twoLegs({ reach: 0.12, planted: 0.9, lift: 0 }, () => ({
+  x: 0.08,
+  y: -0.16,
+  pitch: -0.5,
+  neck: 0.12,
+  head: 0.2,
+  jaw: 0.6,
+  arms: [0.35, 0.35],
+  spread: 0.15,
+  tail: () => [0, 0.3],
+}));
+
 /** Crouches with its tail up and its beak open, to lay eggs. */
 export const laying = twoLegs({ reach: 0.03, planted: 0.9, lift: 0 }, () => ({
   y: -0.15,

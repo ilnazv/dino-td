@@ -55,12 +55,14 @@ type Happening =
   | { type: 'mealStarted'; enemy: EnemySource }
   /** A stone hit one that pressed together with others, and now it runs alone. */
   | { type: 'huddleBroken'; enemy: EnemySource }
-  /** Its breath covers the tower in ice, which stops it. */
+  /** Its breath or its spikes cover the tower in ice, which stops it. */
   | { type: 'towerFrozen'; enemy: EnemySource; tower: TowerSource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It stands still, and snow blows over the map. */
   | { type: 'blizzardRaised'; enemy: EnemySource }
+  /** Its claws hit the ground, and spikes of ice run from there to a tower, for so many seconds. */
+  | { type: 'spikesSent'; enemy: EnemySource; from: Vec2; to: Vec2; seconds: number }
   /** It throws back the dinos on this tile. */
   | { type: 'geyserBlew'; tile: Vec2 }
   /** It stands still and turns to the towers that it is going to roar at. */

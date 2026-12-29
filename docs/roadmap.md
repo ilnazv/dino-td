@@ -239,6 +239,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. No level has it yet
 - Winterclaw's blizzard, in which towers in the cold see half as far, on a small map at `/beta/?level=winterclaw-trial`
+- Winterclaw's ice claws, which send spikes of ice to the two nearest towers, on the same map
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -430,10 +431,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 ### P15. Grey Snow
 
 - [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
-
-### P17. Winterclaw's ice claws
-
-- [ ] Spikes of ice run to the two nearest towers and freeze them. A player can see them coming.
 
 ### P18. Winterclaw's Peak
 

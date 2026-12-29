@@ -240,6 +240,12 @@ export class DinoModel {
     this.changeGait(this.look.stomp?.stance, share);
   }
 
+  /** How far its claws are raised from now on, and how far they have come down from there into the ground. */
+  rake(raised: number, down: number): void {
+    const { walk, honk = walk, rake = walk } = this.look;
+    this.setGait(between(between(walk, honk, raised), rake, Math.min(raised, down)));
+  }
+
   /** How much it swims from now on, in the same way, on the water or under it. */
   swim(share: number): void {
     this.changeGait(this.look.swim, share);
