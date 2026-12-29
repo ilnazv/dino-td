@@ -98,8 +98,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   health that his prey had left, but never more than he came with. The prey pays nothing, leaves nothing and costs no life. If the towers bring it
   down before he bites, he gets nothing. With nobody near he goes hungry until the next time. So bring down the dinos around him first.
 - A Cryolophosaurus stops every 7 seconds to breathe in for 1.2 seconds, and then covers the nearest tower within 2.6 tiles in ice. That tower does
-  nothing for 5 seconds. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
-  not start. A cheap tower by the road is a bait. No level has it yet: it is for the Frozen Pass.
+  nothing for 5 seconds. Next to a fire or anything else that is warm, the ice
+  melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
+  not start. A cheap tower by the road is a bait. It comes from Avalanche Gap on, and is not balanced yet.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. They come
   from Lost Camp on, and are not balanced yet.
@@ -502,6 +503,7 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 | 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it                 |
 | 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
 | 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
+| 7. Avalanche Gap   | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
 
 ## The Ashlands
 

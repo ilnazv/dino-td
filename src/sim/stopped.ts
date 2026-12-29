@@ -1,3 +1,4 @@
+import { thawOn } from './cold';
 import { isFlooded } from './flood';
 import { toSteps } from './time';
 import type { Tower, World } from './world';
@@ -29,9 +30,18 @@ export function stopTower(tower: Tower, by: StopCause, seconds: number): void {
   tower.stopped = { by, stepsLeft };
 }
 
-/** Lets time pass for every tower that is stopped. */
+/** Lets a heavy blow hit a tower. Ice around it takes the blow and breaks, so the tower is free. */
+export function strikeTower(tower: Tower, seconds: number): void {
+  if (tower.stopped?.by === 'ice') tower.stopped = null;
+  else stopTower(tower, 'blow', seconds);
+}
+
+/** Lets time pass for every tower that is stopped. Ice melts faster where it is warm. */
 export function wakeTowers(world: World): void {
   for (const tower of world.towers) {
-    if (tower.stopped && --tower.stopped.stepsLeft <= 0) tower.stopped = null;
+    const { stopped, tile } = tower;
+    if (!stopped) continue;
+    stopped.stepsLeft -= stopped.by === 'ice' ? thawOn(world, tile) : 1;
+    if (stopped.stepsLeft <= 0) tower.stopped = null;
   }
 }

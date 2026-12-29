@@ -147,7 +147,7 @@ export function goodAgainst({ towers, waves }: LevelDef, def: TowerDef): readonl
 
 /** What the player is told about a tower that is stopped. */
 const stopNotes: Readonly<Record<StopCause, string>> = {
-  ice: 'It is covered in ice and does nothing until that melts.',
+  ice: 'It is covered in ice and does nothing until that melts. Next to a fire that takes half as long.',
   blow: 'A heavy blow has stopped it. It does nothing for a few seconds.',
   fright: 'A roar has frightened the people on it. They do nothing for a few seconds.',
 };

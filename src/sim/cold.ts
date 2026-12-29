@@ -54,6 +54,12 @@ export function coldAt(ground: Ground, { x, y }: Vec2): ColdDef | null {
   return isWarm ? null : cold;
 }
 
+/** How many times faster ice melts on this tile than on cold ground. Maps that are never cold have no warm ground either. */
+export function thawOn(world: Ground, tile: Vec2): number {
+  const { cold } = world.level.map;
+  return cold && !coldAt(world, tile) ? cold.thawsTimes : 1;
+}
+
 /** Whether the cold can slow a tower. The pot of one that slows dinos stands on its own fire. */
 export const feelsCold = ({ attack }: Pick<TowerDef, 'attack'>): boolean => attack.kind !== 'slow';
 
