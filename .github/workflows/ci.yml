@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -73,7 +73,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Drawing without a graphics card needs every core, so each part runs one test at a time.
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/6 --workers=1
+      # The list shows how long each test takes. A part that comes close to the time limit keeps the game from being published.
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/12 --workers=1 --reporter=list
       # The browser tests have just built the game, so what is published is what was tested.
       - if: matrix.part == 1
         uses: actions/upload-pages-artifact@v5
