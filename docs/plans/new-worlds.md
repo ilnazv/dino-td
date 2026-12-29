@@ -2,8 +2,8 @@
 
 **Status:** the five worlds and their bosses were chosen on 2026-12-26. The regular dinos, the new rules and the ideas are still to choose.
 The Great River is built, as planned in [great-river.md](great-river.md). The Red Highlands are split into steps in
-[red-highlands.md](red-highlands.md), the Frozen Pass in [frozen-pass.md](frozen-pass.md) and the Hollow in [hollow.md](hollow.md), all
-approved on 2026-12-28. Nothing else is built.
+[red-highlands.md](red-highlands.md), the Frozen Pass in [frozen-pass.md](frozen-pass.md), the Hollow in [hollow.md](hollow.md) and the Ashlands in
+[ashlands.md](ashlands.md), which says what is different from here. All were approved on 2026-12-28. Nothing else is built.
 
 The pictures and models are throwaway code on the branch `prototype/new-worlds`, in the worktree `new-worlds`. Do not delete
 the branch. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
@@ -169,11 +169,12 @@ Triceratops stays behind at last, and Ashpickers keep to the ash.
 
 ### The Tyrant King, Tyrannosaurus
 
-Old and scarred, in a crust of cooled lava, with a crown of horns. One of them is broken. Below half health the crust falls off. Underneath it glows: less armor, and every step leaves fire on the road.
+Old and scarred, in a crust of cooled lava, with a crown of horns. One of them is broken. Below half health the crust falls off. Underneath it glows, and every step leaves fire on the road. That is only for show.
 
 1. **Terror roar.** It turns and roars at one side of the road. Throwers in front of it duck and stop. Catapults and lava have nobody to scare.
 2. **Devours.** Snaps up a dino of its own herd and gets health back. Fewer small dinos around it means less to eat.
-3. **Molten.** Second half of the fight. Its burning tracks heal Emberfans and warn you how close it is.
+
+A third idea, Molten, was dropped as a skill on 2026-12-28.
 
 - **How to win:** Clear the herd before it arrives, and mix towers with throwers and towers without.
 - **Sound:** Stone cracking, then a roar that shakes the picture.
@@ -245,7 +246,7 @@ From building Stampede, Waterhole, Narrows and Serpent, mostly in simulated game
 - The plan for the river had Thunderfoot as its boss. It moves to the highlands, because its cliff back belongs there, and the river gets Old Sailjaw.
 - The plan for the highlands had the Tyrant King and Shieldback. The Tyrant King moves to the Ashlands. Shieldback is dropped, and its place is taken by the ordinary Redrock.
 - The Tyrant King’s old skill made other dinos faster. The Brood Mother does that already, so his roar scares your throwers instead.
-- The Tyrant King has a third skill, Molten. Decision 7 says two per boss, so either devouring or Molten may have to go.
+- The Tyrant King had a third skill, Molten. Decision 7 says two per boss, so it is now only how he looks.
 - Compys and raptors stay in the jungle, as the easiest there. Their looks drawn for the new worlds, such as Snow ghost and Cinder, are not used. Each world has its own small dino in their place.
 - Which dinos are hardest is a judgement until there are numbers: health and armor in the jungle, and how much trouble the skill makes after that. Simulated games may change who moves on.
 - Dino stats stay the same everywhere, as decision 6 says. A new look on a traveller changes nothing about how it fights.

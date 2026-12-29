@@ -4,12 +4,11 @@ import { Blocks } from '../../blocks';
 import { mix, rand } from '../../noise';
 import { bakeLight } from '../../stage';
 import { dirtRoad } from './dirtRoad';
-import { Foliage } from './foliage';
 import { createJungleFloor } from './jungleFloor';
 import { plantJungle } from './jungleLayout';
 import { type Land, theJungle } from './land';
 import { plantShape } from './plants';
-import { sightsAround } from './sights';
+import { sightShape, sightsAround } from './sights';
 import { createUndergrowth } from './smallThings';
 
 /** What shows between the trees. As the sky colour of the scene it costs nothing to draw. */
@@ -21,19 +20,13 @@ const WARMTH = 0.06;
 /** How much brighter plants are in the open meadow than in the jungle. */
 const SUNNY = 0.08;
 
-/** How much light is left at the foot of a sight. */
-const FOOT = 0.8;
-
 /** The country around a map, with a road leading into it from both ends of the path. */
 export function createJungle(map: MapDef, country = theJungle, whole = false): Group {
   const jungle = new Group();
   const blocks = new Blocks();
   const sights = sightsAround(map, country);
-  for (const { x, z, build } of sights) {
-    const shape = new Foliage();
-    build(shape);
-    blocks.add(shape.bake(FOOT, whole, false), { x, z, width: 1, height: 1, tint: 1 });
-  }
+  for (const { x, z, build } of sights)
+    blocks.add(sightShape(build, whole), { x, z, width: 1, height: 1, tint: 1 });
   const standing = plantJungle(map, country, sights);
   // Plants nearest the camera come first, so that what they hide is skipped quickly.
   const plants = [...standing, ...sights.flatMap((sight) => sight.plants ?? [])].sort(
