@@ -104,8 +104,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
   yet: they are for the Frozen Pass.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
-  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. It comes in
-  the Ashlands, and is not balanced yet.
+  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield,
+  so it is the one spear that beats them without stones. It comes in
+  Whistling Pines and in the Ashlands, and is not balanced yet.
 - Some levels of the last world are dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, a pool of lava 3 tiles, the lamp of
   any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on any of these lights. While a tower
@@ -157,7 +158,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
-  track. Each bed erupts once. No level has any beds yet.
+  track. Each bed erupts once. First Lava is the first level with one.
 - A river of the fourth world can be frozen. Where the road leads over it or along it, dinos slide: tar slows them half as much, also tar that
   sticks to them, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far. No dino uses a skill there for
   which it stands still, but waits until the ice ends. One that was thrown back is not thrown again for 10 seconds, anywhere on such a map,
@@ -486,21 +487,25 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
 Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
 
-| Level           | Map     | What is special                                                                                                                        |
-| --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Snow Line    | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                     |
-| 2. White Creek  | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                   |
-| 3. Warm Springs | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off |
+| Level              | Map     | What is special                                                                                                                          |
+| ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Snow Line       | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                       |
+| 2. White Creek     | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                     |
+| 3. Warm Springs    | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off   |
+| 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it |
+| 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them    |
 
 ## The Ashlands
 
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level          | Map     | What is special                                                                                                                     |
-| -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
-| 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
+| Level           | Map     | What is special                                                                                                                                                             |
+| --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow   | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines  | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava   | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
 
 ## The Hollow
 

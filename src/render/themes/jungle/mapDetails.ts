@@ -72,6 +72,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'last-embers': { tuft: 3.4, pebble: 3, twig: 0.15, bone: 0.05 },
   'the-way-down': { tuft: 3, pebble: 2.4, twig: 0.2, bone: 0.05 },
   'burnt-pines': { tuft: 2.2, pebble: 3.2, twig: 0.7, bone: 0.02 },
+  'first-lava': { tuft: 2, pebble: 3.6, twig: 0.2, bone: 0.02 },
+  'basalt-steps': { tuft: 1.8, pebble: 4, twig: 0.15, bone: 0.02 },
   'red-steps': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.08 },
   'geyser-road': { tuft: 5, pebble: 4, twig: 0.06, bone: 0.04 },
   'the-long-ledge': { tuft: 5, pebble: 2.4, twig: 0.1, bone: 0.05 },
@@ -81,6 +83,9 @@ export const mixes: Readonly<Record<string, Mix>> = {
   // Stones along the creek.
   'white-creek': { tuft: 1.6, pebble: 3.2, twig: 0.15, bone: 0.05 },
   'warm-springs': { tuft: 2, pebble: 2.4, twig: 0.12, bone: 0.08 },
+  'the-ice-bridge': { tuft: 1.6, pebble: 2.6, twig: 0.12, bone: 0.08 },
+  // Twigs from the trees.
+  'whistling-pines': { tuft: 2.2, pebble: 1.8, twig: 0.5, bone: 0.06 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 
