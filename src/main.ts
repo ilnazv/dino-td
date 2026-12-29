@@ -56,8 +56,8 @@ const trial = asked
   ? [
       ...laterLevels,
       redEarthLevel,
-      ...trialLevels,
       cinderFieldLevel,
+      ...trialLevels,
       firstSnowLevel,
       mossBedLevel,
       craterRimLevel,

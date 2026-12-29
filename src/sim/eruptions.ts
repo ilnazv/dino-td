@@ -108,7 +108,7 @@ export function routeIn(level: LevelDef, wave: number): readonly Vec2[] {
 }
 
 /** A way that takes this side track, which leaves the path and comes back to it at corners or on straight parts. */
-function goAround(path: readonly Vec2[], { line }: Shortcut): readonly Vec2[] {
+export function goAround(path: readonly Vec2[], { line }: Shortcut): readonly Vec2[] {
   const [start, end] = [line[0], line.at(-1)];
   if (!start || !end) return path;
   const [leaves, returns] = [alongPath(path, start), alongPath(path, end)];

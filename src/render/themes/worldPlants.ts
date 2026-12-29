@@ -18,6 +18,7 @@ export interface WorldPlant extends Species {
 export const worldPlants = {
   ...highlandPlants,
   ...ashPlants,
+  ...ashPlants,
   ...passPlants,
   ...hollowPlants,
 } as const satisfies Record<string, WorldPlant>;
