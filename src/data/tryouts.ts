@@ -1,5 +1,5 @@
 import type { LevelDef } from '../sim/types';
-import { cinderFieldLevel } from './ashlands';
+import { burntPinesLevel, cinderFieldLevel } from './ashlands';
 import { redEarthLevel } from './highlands';
 import { craterRimLevel, darkTrial, mossBedLevel } from './hollow';
 import { firstSnowLevel } from './pass';
@@ -12,6 +12,7 @@ export const tryouts: readonly LevelDef[] = [
   redEarthLevel,
   firstSnowLevel,
   cinderFieldLevel,
+  burntPinesLevel,
   craterRimLevel,
   mossBedLevel,
 ];

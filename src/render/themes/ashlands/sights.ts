@@ -26,10 +26,15 @@ const STONES = [0x39333f, 0x554a53] as const;
 
 /** Black cliffs, a stream of lava, a pool of it, and the bones of a giant. */
 export function ashSights(site: Site): void {
+  openSights(site);
+  cliffsAround(site, blackCliffs);
+}
+
+/** The same without the cliffs, which leaves their room to trees. */
+export function openSights(site: Site): void {
   for (const piece of lavaStream(site)) site.sights.push(piece);
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   site.add((x, z) => pool(x, z, 0.8, site.seed, LAVA, STONES), { seed: 5, from: 0.1, near: true });
-  cliffsAround(site, blackCliffs);
 }
 
 /** Tiles from the edge of the map to the middle of the stream, how far it winds, and how far it goes on. */

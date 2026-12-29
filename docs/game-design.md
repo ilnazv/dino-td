@@ -84,8 +84,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Where a Coelophysis can come, every other dino that falls leaves its bones on the road for 8 seconds, unless it falls into water. The first
   Coelophysis within 0.4 tiles stops for 0.8 seconds to eat them, and then has 60 more health, also at most, and is 15% bigger. After 4 meals it
   is full. Bones can be eaten a second after the dino fell. A Coelophysis that is stung does not start, and one that is thrown back or defeated
-  leaves its meal to the next. They leave no bones themselves. So they are best brought down first, or away from where the others fall. No level
-  has them yet, and their numbers are not balanced yet.
+  leaves its meal to the next. They leave no bones themselves. So they are best brought down first, or away from where the others fall. Bones of a
+  dino that fell on a side track lie there, and only one that comes along it eats them. They come in Burnt Pines, and their numbers are not
+  balanced yet.
 - The Tyrant King, the boss of the Ashlands, roars from 7 seconds after he came, and then every 14 seconds. He stops, turns to the side of the road with
   more people who throw, and draws breath for 1.5 seconds. Glowing ground shows how far the roar will reach: 3.4 tiles, in half a circle to that
   side. Then all towers there with people on them do nothing for 5 seconds. Catapults, pots and the Bone ballista have no people who throw, and
@@ -288,7 +289,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Ankylosaurus       | Stops towers with its tail club          | 650    | 0.9             | 9     | 2      | 3          |
 | Pteranodon         | Flies over bends and drops a digger      | 130    | 1.7             | 0     | 1      | 1          |
 | Troodon            | Thief, steals at towers by the road      | 130    | 1.9             | 1     | 1      | 1          |
-| Coelophysis        | Eats bones and grows. No level yet       | 45     | 2.2             | 0     | 1      | 1          |
+| Coelophysis        | Eats bones and grows                     | 45     | 2.2             | 0     | 1      | 1          |
 | Cryolophosaurus    | Covers towers in ice                     | 170    | 1.4             | 2     | 2      | 1          |
 | Pachyrhinosaurus   | Bodyguard, its shield takes spears       | 480    | 1               | 6     | 2      | 2          |
 | Leaellynasaura     | Hides until something sticks to it       | 60     | 2.1             | 0     | 1      | 1          |
@@ -488,6 +489,15 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 | Level        | Map     | What is special                                                                                                    |
 | ------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
 | 1. Snow Line | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet |
+
+## The Ashlands
+
+The fifth world is only in the beta until it is released. What is planned for it is in [plans/ashlands.md](plans/ashlands.md). It has no page of the map yet, so the beta
+lists its levels among those that are on no map. Ankylosaurus, Pachyrhinosaurus and Triceratops come along, all branches are unlocked, and nothing is balanced yet.
+
+| Level       | Map     | What is special                                                                                                                     |
+| ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
 
 ## Map of levels
 

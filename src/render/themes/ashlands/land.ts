@@ -1,5 +1,5 @@
 import { allOf, type Land } from '../jungle/land';
-import { ashSights } from './sights';
+import { ashSights, openSights } from './sights';
 
 /** Grey ash on black rock, with cracks in it that glow. */
 export const ashLand: Land = {
@@ -71,3 +71,19 @@ export const ashLand: Land = {
 };
 
 export const theAshlands = allOf(ashLand);
+
+/** A forest that burned: black trunks close together, and neither cliffs nor columns of stone among them. */
+export const burntPinesLand: Land = {
+  ...ashLand,
+  flora: {
+    ...ashLand.flora,
+    trees: ['burntTree', 'burntTree', 'ashPine', 'ashPine'],
+    low: ['obsidian', 'greyGrass', 'greyGrass', 'greyGrass'],
+    groves: 1,
+  },
+  // Hardly any small bones, so that they are not taken for those that dinos leave.
+  details: { ...ashLand.details, twig: 0.7, bone: 0.02 },
+  sights: openSights,
+};
+
+export const theBurntPines = allOf(burntPinesLand);
