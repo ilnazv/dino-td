@@ -9,6 +9,7 @@ const SNOW = [0xdce8f5, 0xf6faff] as const;
 /** Four of the river came along. The dry air and the red dust have changed them. */
 export const highlandDinos: DinoChoice = {
   ...riverDinos,
+  ankylosaurus: 'Redrock',
   triceratops: 'Sunset',
   stegosaurus: 'Shieldbearer',
   baryonyx: 'Redfin',

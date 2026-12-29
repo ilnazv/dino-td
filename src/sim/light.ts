@@ -12,7 +12,7 @@ export interface Lit {
   readonly kind: LightDef['kind'] | 'lamp' | 'lava';
 }
 
-/** A tower that is not built yet, to see what its light would add. */
+/** A tower that stands on the map, or one that is only thought of, to see what its light would add. */
 export interface Planned {
   readonly def: TowerDef;
   readonly tile: Vec2;
@@ -24,26 +24,27 @@ type Test = (kind: Lit['kind'], at: Vec2, radius: number) => boolean;
  * Whether `test` is true for a light of a dark map: one that stands on it, the lamp of a tower, or lava. Towers ask this
  * for every dino in every step, so it makes no list.
  */
-function someLight(world: WorldView, test: Test, planned: Planned | null): boolean {
+function someLight(world: WorldView, test: Test, towers: readonly Planned[]): boolean {
   const { dark } = world.level.map;
   if (!dark) return false;
-  if (dark.lights.some(({ kind, at, radius }) => test(kind, at, radius))) return true;
-  const shines = (tower: Planned) => {
-    const { attack, range } = towerStats(world, tower);
-    const burns = attack.kind === 'slow' && attack.burns !== undefined;
-    return test('lamp', tower.tile, dark.lamp) || (burns && test('lava', tower.tile, range));
-  };
-  return world.towers.some(shines) || (planned !== null && shines(planned));
+  return (
+    dark.lights.some(({ kind, at, radius }) => test(kind, at, radius)) ||
+    towers.some((tower) => {
+      const { attack, range } = towerStats(world, tower);
+      const burns = attack.kind === 'slow' && attack.burns !== undefined;
+      return test('lamp', tower.tile, dark.lamp) || (burns && test('lava', tower.tile, range));
+    })
+  );
 }
 
-/** Every light of a dark map, and none on one that is not dark. */
-export function lightsOn(world: WorldView, planned: Planned | null = null): Lit[] {
+/** Every light of a dark map with these towers on it, and none on one that is not dark. */
+export function lightsOn(world: WorldView, towers: readonly Planned[] = world.towers): Lit[] {
   const lights: Lit[] = [];
   const collect: Test = (kind, at, radius) => {
     lights.push({ kind, at, radius });
     return false;
   };
-  someLight(world, collect, planned);
+  someLight(world, collect, towers);
   return lights;
 }
 
@@ -54,12 +55,13 @@ export function lightsOn(world: WorldView, planned: Planned | null = null): Lit[
 export function isLit(
   world: WorldView,
   spot: Vec2,
-  { strongly = false, planned = null }: { strongly?: boolean; planned?: Planned | null } = {},
+  strongly = false,
+  towers: readonly Planned[] = world.towers,
 ): boolean {
   if (!world.level.map.dark) return !strongly;
   const reaches: Test = (kind, { x, y }, radius) =>
     (kind !== 'lamp' || !strongly) && (x - spot.x) ** 2 + (y - spot.y) ** 2 <= radius ** 2;
-  return someLight(world, reaches, planned);
+  return someLight(world, reaches, towers);
 }
 
 /** Whether a light stands on a tile, so that no tower can. */
@@ -78,11 +80,12 @@ export function roadInRange(world: WorldView, tower: Planned): { at: Vec2; works
   const { map } = world.level;
   if (!map.dark) return [];
   const { attack, range } = towerStats(world, tower);
+  const towers = [...world.towers, tower];
   const count = Math.floor(pathLength(map.path) / SPOT_GAP) + 1;
   return Array.from({ length: count }, (_, i) => pointAt(map.path, i * SPOT_GAP))
     .filter(({ x, y }) => (x - tower.tile.x) ** 2 + (y - tower.tile.y) ** 2 <= range ** 2)
     .map(({ x, y }) => ({
       at: { x, y },
-      works: attack.kind === 'slow' || isLit(world, { x, y }, { planned: tower }),
+      works: attack.kind === 'slow' || isLit(world, { x, y }, false, towers),
     }));
 }

@@ -305,6 +305,34 @@ export interface Devouring {
   readonly healsTimes: number;
 }
 
+/** Spreads its arms again and again, and for a while towers on cold ground see less far. */
+export interface Blizzard {
+  /** From when it comes onto the map until its first one. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still for one. */
+  readonly standsSeconds: number;
+  readonly seconds: number;
+  /** What is left of the range of towers in the cold. */
+  readonly rangePercent: number;
+}
+
+/** Drags its claws through the ground some time after each of its blizzards, and spikes of ice freeze the nearest towers. */
+export interface Claws {
+  /** From the beginning of a blizzard. */
+  readonly afterSeconds: number;
+  /** How long it stands still, and when its claws hit the ground. */
+  readonly standsSeconds: number;
+  readonly strikesAfterSeconds: number;
+  /** Tiles to a tower, at most, and how many of them it freezes. */
+  readonly reach: number;
+  readonly towers: number;
+  /** How fast the spikes run. */
+  readonly tilesPerSecond: number;
+  /** How long a tower stays frozen. */
+  readonly seconds: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -401,6 +429,8 @@ export interface EnemyDef {
   readonly bursts?: Bursting;
   readonly huddles?: Huddle;
   readonly freezes?: Freeze;
+  readonly blizzard?: Blizzard;
+  readonly claws?: Claws;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

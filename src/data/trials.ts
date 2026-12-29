@@ -1,6 +1,13 @@
 import type { LevelDef, MapDef, Vec2 } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
+import {
+  compy,
+  oryctodromeus,
+  pteranodon,
+  sinosauropteryx,
+  triceratops,
+  winterclaw,
+} from './enemies';
 import { geysersAt } from './geysers';
 import { ice } from './ice';
 import { ledgesOn } from './ledges';
@@ -218,6 +225,22 @@ export const eruptionTrial: LevelDef = {
   },
 };
 
+/** Winterclaw among a few others, with room for towers in the cold and by the fires. */
+export const winterclawTrial: LevelDef = {
+  ...coldTrial,
+  id: 'winterclaw-trial',
+  name: 'Winterclaw',
+  waves: [
+    [
+      { enemy: winterclaw, count: 1, start: 0, interval: 1 },
+      { enemy: sinosauropteryx, count: 12, start: 10, interval: 1.2 },
+      { enemy: triceratops, count: 5, start: 12, interval: 3 },
+    ],
+  ],
+  waveRewards: [],
+  map: { ...coldTrial.map, id: 'winterclaw-trial' },
+};
+
 export const trialLevels: readonly LevelDef[] = [
   tunnelTrial,
   flightTrial,
@@ -226,4 +249,5 @@ export const trialLevels: readonly LevelDef[] = [
   coldTrial,
   iceTrial,
   eruptionTrial,
+  winterclawTrial,
 ];

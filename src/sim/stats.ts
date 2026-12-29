@@ -34,6 +34,8 @@ export type DinoStats = Pick<
   | 'bursts'
   | 'huddles'
   | 'freezes'
+  | 'blizzard'
+  | 'claws'
   | 'boss'
   | 'lays'
   | 'floods'
@@ -45,8 +47,9 @@ export type DinoStats = Pick<
 
 /**
  * For a tower that is built, or one that is only picked. `tile` is where it stands or would stand, or null for a tower
- * anywhere. On a rock ledge it reaches further, and building it costs more. Mud on it shortens its range. On
- * cold ground it throws more slowly.
+ * anywhere. On a rock ledge it reaches further, and building it costs more. On cold ground it throws more slowly.
+ * `mud` is only known of a tower that is built. Mud shortens its range, and so does a blizzard on cold ground, but not
+ * both at once. One that is only picked is shown without what soon passes.
  */
 export function towerStats(
   world: WorldView,
@@ -59,6 +62,7 @@ export function towerStats(
   const { level } = world;
   const ledge = tile && ledgeAt(level.map, tile);
   const cold = tile && level.map.cold && coldAt(world, tile);
+  const storm = cold && mud !== undefined ? world.blizzard : null;
   if (!ledge && !mud && !cold) return def;
   let { cost, range } = def;
   if (ledge) {
@@ -67,7 +71,7 @@ export function towerStats(
     if (level.towers.some(({ id }) => id === def.id))
       cost = Math.round((cost * (100 + ledge.dearerPercent)) / 100);
   }
-  if (mud) range = (range * mud.rangePercent) / 100;
+  range = (range * Math.min(mud?.rangePercent ?? 100, storm?.rangePercent ?? 100)) / 100;
   return { cost, range, attack: cold ? chilled(def.attack, cold) : def.attack };
 }
 

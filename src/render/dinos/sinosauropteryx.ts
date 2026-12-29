@@ -10,7 +10,7 @@ const DOWN = [0xffffff, 0xeaf2fa, 0xf8fbff, 0xd8e6f4];
 const RUST = 0xc8643a;
 const SHADE = 0xb9d0e8;
 
-/** Puffball: a ball of white down on thin legs, with a mask and a tail ringed in rust red. */
+/** Puffball: a ball of white down on thin legs, with a rust red back, a mask and a ringed tail. */
 const puffball = () =>
   theropod(
     { ...compyShape, headScale: 1.2 },
@@ -28,6 +28,11 @@ const puffball = () =>
       const fluffy = { reach: 2.9, lift: 0.7 };
       coat(body, tubes.body, down, { ...fluffy, rows: 9, long: 0.2, wide: 0.12, across: 5 });
       coat(neck, tubes.neck, down, { ...fluffy, rows: 6, long: 0.15, across: 4 });
+      // A dark back, so that they stand out from snow and ice.
+      const saddle = { colors: [RUST, 0xa84e2e, 0xd87c4c], tip: 0x8a3e26 };
+      const top = { ...fluffy, reach: 1.15, across: 2, lift: 0.8 };
+      coat(body, tubes.body, saddle, { ...top, rows: 8, long: 0.22, wide: 0.13 });
+      coat(neck, tubes.neck, saddle, { ...top, rows: 6, long: 0.17 });
       for (let ring = 0; ring < 9; ring++) {
         const t = 0.06 + ring * 0.105;
         const [color, tip] = ring % 2 ? [RUST, 0xe89a6a] : [0xffffff, 0xeaf2fa];

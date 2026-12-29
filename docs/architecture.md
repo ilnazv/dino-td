@@ -168,6 +168,10 @@ tower has one attack with its own numbers.
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- A dino can have a `blizzard`. `src/sim/blizzard.ts` keeps the one that blows in `world.blizzard`, and `towerStats` shortens the range of
+  towers that are built on cold tiles. `src/render/blizzard.ts` draws the snow, the dusk and a ring around each tower. `/beta/?level=winterclaw-trial` shows it.
+- A dino with a `blizzard` can also have `claws`. `src/sim/claws.ts` counts down to them from each blizzard, and keeps the spikes that are on their way in `world.spikes`.
+  They stop a tower as the breath of a Cryolophosaurus does. `src/render/claws.ts` draws them.
 - A dino can have `freezes`. `src/sim/freeze.ts` stops the nearest tower with `stopTower(tower, 'ice', seconds)`, and `src/render/ice.ts` draws the breath
   and the ice. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
 - A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and
@@ -654,6 +658,7 @@ On soft ground a tile is worth less, by the share of the kinds of dinos that are
 The line of dinos that fly counts only for towers that throw straight, in both.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
+On a dark map, all players and plans choose tiles and judge towers by what can be seen from there (`seenAlong` in `tiles.ts`).
 
 Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while
@@ -695,7 +700,7 @@ on target and every upgrade that the level teaches helps. Otherwise it takes sma
 the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
 apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
 dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
-building plans as in `balance.test.ts`, and by how small the changes are.
+building plans as in `tests/unit/helpers/balance.ts`, and by how small the changes are.
 
 It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
 better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
@@ -705,7 +710,7 @@ it goes on from that result while there is time. It never suggests numbers that 
 alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
 takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
-`tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
+`tests/unit/helpers/balance.ts`, with a test file for each world, fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
 first four waves need upgrades, or if on a level for skilled players (`isForSkilled`, none at the moment) four upgraded towers win
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
@@ -799,7 +804,8 @@ browser tests cannot affect the game, so it publishes nothing. Pull requests do 
 GitHub; they are run locally before merging. To go back to an older version, revert the
 change on `main`.
 
-GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
+GitHub has no graphics card, so there the browser tests are split over six computers that each run one test at a time. The unit tests are split
+over three.
 The runs of several commits overlap, so a commit is not published once a newer one has been.
 
 The beta is published with it, at <https://ilnazv.github.io/dino-td/beta/>. To release a world, change its gate in `src/gates.ts`.

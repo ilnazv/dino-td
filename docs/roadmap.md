@@ -238,7 +238,11 @@ and other numbers are in [game-design.md](game-design.md).
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
-- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. No level has it yet
+- Winterclaw's blizzard, in which towers in the cold see half as far, on a small map at `/beta/?level=winterclaw-trial`
+- Winterclaw's ice claws, which send spikes of ice to the two nearest towers, on the same map
+- The fourth page of the map, the Frozen Pass, which opens when every level of the highlands is won, and its first level, Snow Line, where golden
+  grass ends in snow. Triceratops Woolly, Stegosaurus Icicle and Ankylosaurus Icebreaker have new looks there, with the same numbers
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -378,12 +382,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 - [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
 - [ ] Its colours and its shield can be changed for another world without a new model.
 
-### P6. The fourth page, and Snow Line
-
-- [ ] When every level of the highlands is won, the road leads on to a fourth page of the map, and back.
-- [ ] Its first level can be played, with red cliffs on the side that players come from.
-- [ ] Ankylosaurus, Triceratops, Stegosaurus and Pteranodon have their new looks there, and the same numbers.
-
 ### P7. Cold and campfires, and White Creek
 
 - [ ] A tower that throws needs a third longer between shots on cold ground, and not next to a fire, a spring or a tower with lava.
@@ -421,19 +419,12 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P14. Blue Cave
 
+- [ ] The Pteranodon has its new look in the pass, and the same numbers.
 - [ ] Pteranodons drop Sinosauropteryx behind the ice, unless they are defeated first.
 
 ### P15. Grey Snow
 
 - [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
-
-### P16. Winterclaw's blizzard
-
-- [ ] It spreads its arms, snow blows over the map, and towers in the cold see half as far for 7 seconds. Warm ones see as always.
-
-### P17. Winterclaw's ice claws
-
-- [ ] Spikes of ice run to the two nearest towers and freeze them. A player can see them coming.
 
 ### P18. Winterclaw's Peak
 

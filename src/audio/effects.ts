@@ -151,6 +151,10 @@ export const effects = {
   /** A slab of cliff breaks off and lands. */
   slab: thunderfoot.slab,
   winterclawArrives: winterclaw.arrives,
+  /** Snow blows over the map. */
+  blizzard: winterclaw.blizzard,
+  /** Spikes of ice run to towers. */
+  iceClaws: winterclaw.iceClaws,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,

@@ -1,4 +1,6 @@
+import type { Storm } from './blizzard';
 import type { Bones } from './bones';
+import type { Spikes } from './claws';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
 import type { RngState } from './rng';
@@ -67,6 +69,9 @@ type SavedEnemy = Saved<
     readonly meals: number;
     readonly huddled: boolean;
     readonly scattered: number;
+    readonly blizzardIn: number;
+    readonly clawsIn: number | null;
+    readonly raking: number;
     readonly roarIn: number;
     readonly roaring: number;
     readonly roarsTo: number;
@@ -131,6 +136,16 @@ type SavedShot = Saved<
     readonly poison: Poison | null;
     readonly age: number;
     readonly duration: number;
+  }
+>;
+
+type SavedSpikes = Saved<
+  Spikes,
+  {
+    readonly enemy: { readonly id: number; readonly def: string };
+    readonly tower: number;
+    readonly seconds: number;
+    readonly stepsLeft: number;
   }
 >;
 
@@ -216,6 +231,8 @@ export type SavedWorld = Saved<
     readonly crew: SavedCrew | null;
     readonly flood: number;
     readonly floodLeft: number;
+    readonly blizzard: Readonly<Storm> | null;
+    readonly spikes: readonly SavedSpikes[];
   }
 >;
 
@@ -226,6 +243,11 @@ export function saveWorld(world: World): SavedWorld {
     level: level.id,
     rng: { ...state.rng },
     crew: state.crew && { ...state.crew },
+    blizzard: state.blizzard && { ...state.blizzard },
+    spikes: state.spikes.map(({ enemy, ...spikes }) => ({
+      ...spikes,
+      enemy: { id: enemy.id, def: enemy.def.id },
+    })),
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     piles: state.piles.map((pile) => ({ ...pile, def: pile.def.id })),
     bones: state.bones.map((bones) => ({ ...bones, def: bones.def.id })),
@@ -281,6 +303,11 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     level,
     rng: { ...saved.rng },
     crew: saved.crew && { ...saved.crew },
+    blizzard: saved.blizzard && { ...saved.blizzard },
+    spikes: saved.spikes.map(({ enemy, ...spikes }) => ({
+      ...spikes,
+      enemy: { id: enemy.id, def: enemyDef(enemy.def) },
+    })),
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     piles: saved.piles.map((pile) => ({ ...pile, def: enemyDef(pile.def) })),
     bones: saved.bones.map((bones) => ({ ...bones, def: enemyDef(bones.def) })),

@@ -30,6 +30,8 @@ import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { canBuild, isFree, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Blast } from './blast';
+import { Blizzard } from './blizzard';
+import { IceSpikes } from './claws';
 import { Darkness } from './darkness';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
@@ -93,6 +95,7 @@ export class GameView implements Renderer {
   private readonly usualMarker = createUsualRange();
   private readonly ledges: readonly Mesh[];
   private readonly geysers: Geysers;
+  private readonly blizzard: Blizzard;
   private readonly mapGround: Ground;
   private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -165,7 +168,8 @@ export class GameView implements Renderer {
     this.ledges = createLedges(map, look.ledgeTops);
     for (const ledge of this.ledges) this.scene.add(ledge);
     this.geysers = new Geysers(map, this.effects);
-    this.scene.add(this.geysers.model);
+    this.blizzard = new Blizzard(map);
+    this.scene.add(this.geysers.model, this.blizzard.model);
     this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
@@ -293,6 +297,7 @@ export class GameView implements Renderer {
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
     this.geysers.update(world, seconds, events);
+    this.blizzard.update(world, seconds);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.shots.update(seconds);
@@ -640,10 +645,12 @@ export class GameView implements Renderer {
     this.ice.delete(id);
   }
 
-  /** Lets icy breath stream from the mouths of dinos to the towers they freeze. */
+  /** Lets icy breath stream from the mouths of dinos to the towers they freeze, and spikes run there. */
   private breatheIce(world: WorldView, events: readonly GameEvent[]): void {
     for (const event of events) {
-      if (event.type !== 'towerFrozen') continue;
+      if (event.type === 'spikesSent')
+        this.effects.add(new IceSpikes(event.from, event.to, event.seconds));
+      if (event.type !== 'towerFrozen' || !event.enemy.def.freezes) continue;
       const from = this.herd.mouthOf(event.enemy.id);
       const tower = world.towers.find(({ id }) => id === event.tower.id);
       if (from && tower) this.effects.add(new IceBreath(from, tower.tile));
