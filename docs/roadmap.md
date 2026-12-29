@@ -242,6 +242,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
   bird has passed
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
+- Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 
 ## Releasing worlds
 
@@ -252,7 +253,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - [ ] The Frozen Pass
 - [ ] The Ashlands
 - [ ] The Hollow
-- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
+- The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus
 - Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
@@ -356,13 +357,6 @@ The rule of the geysers is done.
 ### H6. Painted Cliffs
 
 - [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
-
-### H8. Bone Valley
-
-The Pteranodon and its line are done. What is left is the level.
-
-- [ ] It flies across the bend, over tar and lava, and only spears, harpoons and frogs hit it.
-- [ ] It drops an Oryctodromeus behind the bend, unless it is defeated first.
 
 ### H9. Echo Canyon
 

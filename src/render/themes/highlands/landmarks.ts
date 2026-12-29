@@ -48,6 +48,18 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
       ['dryGrass', -1.1, 0.5, 0.5, 0.6],
     ],
   },
+  'bone-valley': {
+    things: [
+      ['skeleton', 0, 0.05, 1.5, 0.3],
+      ['boulder', 1.15, -0.5, 0.6],
+    ],
+    plants: [
+      ['umbrella', -0.95, -0.85, 1.9, 0.5],
+      ['dryGrass', -1.1, 0.4, 0.5, 0.3],
+      ['dryGrass', 0.5, 1, 0.45, 0.7],
+      ['redRock', 0.9, 0.5, 0.45, 0.4],
+    ],
+  },
 };
 
 /** A thin stream between stones that it left dry, and a rock ledge beside it. */
