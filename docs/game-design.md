@@ -77,7 +77,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
-  in Bone Valley, and are not balanced yet.
+  in Bone Valley. In the Frozen Pass they come from Blue Cave on, carry a Sinosauropteryx, and are not balanced yet. Three that fly close together drop a ball.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. No
   level has one yet: it is for the last world, and its numbers are a first guess.
@@ -507,6 +507,7 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 | 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
 | 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
 | 7. Avalanche Gap   | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
+| 8. Blue Cave       | 18 × 11 | Two stretches of ice between cliffs of blue ice, one of them a bend. Pteranodons fly over both and drop Sinosauropteryx behind them                      |
 
 ## The Ashlands
 
