@@ -363,6 +363,7 @@ export const frozenPass: RegionDef = {
   comesFrom: [spot(-20, -4.6), spot(-16.5, -4.6), spot(-13, -4.5)],
   home: spot(-10.6, -4.2),
   places: placesFor(passLevels, passSpots),
+  goesOn: [spot(8.4, 4.2), spot(11.5, 3.3), spot(15.5, 3.1), spot(20, 3.2)],
   river: {
     line: [
       spot(4, 20),

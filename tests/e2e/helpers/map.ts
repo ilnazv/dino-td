@@ -8,8 +8,11 @@ export async function expectRoomForPlaces(page: Page, count: number): Promise<vo
   });
   const places = page.locator('.place');
   await expect(places).toHaveCount(count);
+  expect(await page.locator('#menu').evaluate((menu) => menu.scrollTop)).toBe(0);
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-  const boxes = await Promise.all((await places.all()).map((each) => each.boundingBox()));
+  // And the signs to the other worlds.
+  const names = [...(await places.all()), ...(await page.locator('.signpost:visible').all())];
+  const boxes = await Promise.all(names.map((each) => each.boundingBox()));
   for (const [i, box] of boxes.entries()) {
     if (!box) throw new Error('A place is not on the page');
     expect(box.x).toBeGreaterThan(0);
