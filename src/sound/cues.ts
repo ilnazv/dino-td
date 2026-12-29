@@ -56,6 +56,10 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'tunnelFalls';
     case 'loadDropped':
       return 'drop';
+    case 'stomped':
+      return 'stomp';
+    case 'slabFell':
+      return 'slab';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

@@ -41,6 +41,10 @@ type Happening =
   | { type: 'tunnelFell'; enemy: EnemySource }
   /** A dino that carried another one has let go of it. */
   | { type: 'loadDropped'; enemy: EnemySource }
+  /** Its foot lands. The towers near it stand still for a while from now on. */
+  | { type: 'stomped'; enemy: EnemySource }
+  /** It has lost a slab, which now blocks a tile, or nothing if none was free. */
+  | { type: 'slabFell'; enemy: EnemySource; obstacle: Obstacle | null }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */

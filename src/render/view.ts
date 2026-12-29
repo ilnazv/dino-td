@@ -27,6 +27,7 @@ import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
+import { FALL_SECONDS } from './fallingSlab';
 import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
@@ -93,6 +94,8 @@ export class GameView implements Renderer {
   private readonly drawnShares = new Map<number, number>();
   private readonly look: Theme;
   private readonly effects = new Effects();
+  /** Seconds until what a dino has just lost lands on its tile, by the id of the object. */
+  private readonly falling = new Map<number, number>();
   /** What sticks to towers, by the id of the tower. */
   private readonly mud = new Map<number, MudCover>();
   /** The stars over towers that a blow has stopped, by the id of the tower. */
@@ -224,6 +227,7 @@ export class GameView implements Renderer {
       freeShapes(model);
     }
     this.obstacles.clear();
+    this.falling.clear();
     this.drawnShares.clear();
     this.effects.clear();
     this.shots.clear();
@@ -250,7 +254,9 @@ export class GameView implements Renderer {
     // Nothing in the world moves between waves, but towers and effects finish what they were doing.
     const seconds = world.paused ? 0 : elapsed;
     this.mapGround.update(seconds, world.flood);
+    this.dropSlabs(events);
     this.updateObstacles(world);
+    this.landSlabs(seconds);
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
@@ -494,6 +500,27 @@ export class GameView implements Renderer {
     this.dazed.delete(id);
     const tower = this.towers.get(id);
     if (tower) tower.model.rotation.z = 0;
+  }
+
+  /** Lets slabs of cliff fly from the back of a dino to where they block a tile. */
+  private dropSlabs(events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'slabFell') continue;
+      const { enemy, obstacle } = event;
+      this.herd.expectSlab(enemy.id, obstacle?.tile ?? null);
+      if (obstacle) this.falling.set(obstacle.id, FALL_SECONDS);
+    }
+  }
+
+  /** Shows what is left of a slab only once it has landed. */
+  private landSlabs(seconds: number): void {
+    for (const [id, left] of this.falling) {
+      const landed = left <= seconds;
+      const model = this.obstacles.get(id);
+      if (model) model.visible = landed;
+      if (landed) this.falling.delete(id);
+      else this.falling.set(id, left - seconds);
+    }
   }
 
   private showBlows(world: WorldView, events: readonly GameEvent[]): void {

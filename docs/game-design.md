@@ -53,6 +53,11 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Dilophosaurus stops every 6 seconds to aim for 0.8 seconds, and spits mud at the nearest tower within 2.8 tiles. That tower sees half as
   far for 4 seconds, also with tar and lava. Mud on mud starts again and does not add up. One that is defeated while it aims does not spit,
   and one that is held or stung does not start. A cheap tower by the road can catch the mud for a better one. It comes from Driftwood Island on.
+- Thunderfoot, the boss of the highlands, lifts a foot 6 seconds after he has come and then every 9 seconds. He stands still for 1.5 seconds, and a shadow
+  shows how far it reaches: 2.5 tiles. When the foot lands, the towers in it do nothing for 2 seconds. With each fifth of his health that he loses, a slab of
+  cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. In
+  his own level that wave is the last one, so slabs cannot be cleared there: they take building space, and that is their point. No
+  level has him yet, and he is not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -230,7 +235,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Pteranodon         | Flies over bends, in no level yet   | 130    | 1.7             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
-| Thunderfoot        | Boss, sheds slabs of cliff          | 8000   | 0.4             | 6     | 0      | 10         |
+| Thunderfoot        | Boss, stops towers, blocks tiles    | 8000   | 0.4             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.

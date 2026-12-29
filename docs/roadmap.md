@@ -234,6 +234,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - [ ] The Hollow
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
+- Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 
 ## Next: three new dinos
 
@@ -354,12 +355,9 @@ The Pteranodon and its line are done. What is left is the level.
 
 - [ ] All dinos of the highlands come, and the first snow lies on the ledges.
 
-### H12. Thunderfoot's skills
-
-- [ ] He lifts a foot, a shadow shows how far it will reach, and towers in it stop for 2 seconds.
-- [ ] With each fifth of his health a slab blocks a free tile, and the crew can clear it.
-
 ### H13. Thunder Mesa
+
+His slabs only take building space there. The crew's work counts once a wave has ended, and he comes in the last one.
 
 - [ ] The last level can be won, with Thunderfoot in its last wave and in no other level.
 

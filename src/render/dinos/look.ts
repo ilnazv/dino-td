@@ -78,6 +78,8 @@ export interface DinoLook {
   readonly honk?: Walk;
   /** How it stands when it swings its tail at a tower, if it is a kind that does. */
   readonly swing?: Walk;
+  /** How it stands when it lifts a foot to stamp, which of its legs that is, and how far up it goes, if it is a kind that does. */
+  readonly stomp?: { readonly stance: Walk; readonly leg: number; readonly up: number };
   /** How it swims, on the water or under it, or digs, if it is a kind that does. */
   readonly swim?: Walk;
   /** How it crouches when it lays eggs, if it is a kind that does. */

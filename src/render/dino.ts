@@ -101,6 +101,8 @@ export class DinoModel {
   private gait: Walk;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
+  /** How far the foot is up that it is about to stamp, from 0 to 1. */
+  private lifted = 0;
 
   /** `look` is the name of one of its looks. */
   constructor(id: string, look?: string) {
@@ -151,6 +153,7 @@ export class DinoModel {
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
+    this.liftFoot();
   }
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
@@ -166,6 +169,12 @@ export class DinoModel {
   /** How much it stands to swing its tail from now on, in the same way. */
   swing(share: number): void {
     this.changeGait(this.look.swing, share);
+  }
+
+  /** How far it lifts a foot to stamp from now on, in the same way. */
+  stomp(share: number): void {
+    this.lifted = share;
+    this.changeGait(this.look.stomp?.stance, share);
   }
 
   /** How much it swims from now on, in the same way, on the water or under it. */
@@ -316,6 +325,17 @@ export class DinoModel {
       toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
     this.placeFoot(model, forward * reach, up, toes);
+  }
+
+  /** Raises the foot that it stamps with, wherever it was. */
+  private liftFoot(): void {
+    const { stomp } = this.look;
+    const model = stomp && this.legs[stomp.leg];
+    if (!model || this.lifted === 0) return;
+    const { position, rotation } = model.foot;
+    position.y += stomp.up * this.lifted;
+    rotation.z = MathUtils.lerp(rotation.z, -0.25, this.lifted);
+    this.bendLeg(model);
   }
 
   /** `forward` and `up` are from where it stands, and `toes` is how far it is tilted. */

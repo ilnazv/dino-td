@@ -150,6 +150,26 @@ export interface Flooding {
   readonly seconds: number;
 }
 
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
+  /** What each of them is once it lies on a tile. */
+  readonly leaves: ObstacleDef;
+}
+
+/** Lifts a foot again and again, and stamps. That stops all towers near it for a while. */
+export interface Stomp {
+  /** From when it comes onto the map until it first lifts a foot. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still with its foot up, until that lands. */
+  readonly raisesSeconds: number;
+  /** Tiles around it in which towers stop. */
+  readonly radius: number;
+  readonly stopsSeconds: number;
+}
+
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
 export interface Digging {
   /** How long it stands still when that happens. */
@@ -161,12 +181,6 @@ export interface Load {
   readonly enemy: EnemyDef;
   /** How long that one falls. It stands still meanwhile. */
   readonly fallSeconds: number;
-}
-
-/** Carries rocks on its back that fall off one by one. */
-export interface Shedding {
-  /** One falls off with each equal share of its health that it loses. */
-  readonly slabs: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -234,6 +248,7 @@ export interface EnemyDef {
   readonly lays?: Laying;
   readonly floods?: Flooding;
   readonly sheds?: Shedding;
+  readonly stomps?: Stomp;
 }
 
 /** What towers that shoot have in common. */
