@@ -1,5 +1,6 @@
 import type { MapDef } from '../../../sim/types';
-import { allOf, type Country, type Land } from '../jungle/land';
+import { highlandLand } from '../highlands/land';
+import { allOf, type Country, goingOver, type Land } from '../jungle/land';
 import { passSights } from './sights';
 
 /** Red earth that shows between the snow. */
@@ -69,6 +70,11 @@ export const passLand: Land = {
     entrance: 'snowyConifer',
     reeds: false,
     lilies: false,
+    onMap: {
+      trees: ['snowyConifer', 'snowyConifer', 'snowyConifer', 'snowyConifer', 'iceSpikes'],
+      low: ['snowyRock', 'snowyRock', 'snowdrift', 'snowdrift', 'snowdrift', 'sapling', 'redRock'],
+      share: { trees: 0.4, low: 0.4 },
+    },
   },
   details: { tuft: 1.6, pebble: 2, twig: 0.15, bone: 0.05 },
   sights: passSights,
@@ -77,4 +83,5 @@ export const passLand: Land = {
 export const thePass = allOf(passLand);
 const snowedIn = allOf({ ...passLand, bare: { ...bare, near: 0 } });
 /** Where it is cold, only warm ground has no snow on it. */
+export const snowLine = (map: MapDef): Country => goingOver(highlandLand, passLand, map);
 export const passOf = ({ cold }: MapDef): Country => (cold ? snowedIn : thePass);

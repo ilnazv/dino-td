@@ -92,6 +92,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'sailjawRoars';
     case 'blizzardRaised':
       return 'blizzard';
+    case 'spikesSent':
+      return 'iceClaws';
     case 'geyserBlew':
       return 'geyser';
     case 'breathTaken':

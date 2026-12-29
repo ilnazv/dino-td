@@ -25,7 +25,7 @@
 [data-theme="frost"],
 [data-theme="highlands"],
 [data-theme="pass"],
-[data-theme="ashlands"],
+[data-theme="snow-line"],
 [data-theme="ashlands"],
 [data-theme="crater-rim"],
 [data-theme="hollow"] {
@@ -61,7 +61,8 @@
   --loading: radial-gradient(#9a5430, #4e2616);
 }
 /* The same planks in the snow, with icicles instead of leaves. */
-[data-theme="pass"] {
+[data-theme="pass"],
+[data-theme="snow-line"] {
   --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M4 34L14 12L21 36Z' fill='%236fb4dc'/%3E%3Cpath d='M15 36L25 2L33 36Z' fill='%23bfe6f6'/%3E%3Cpath d='M25 2L33 36L25 36Z' fill='%238accea'/%3E%3Cpath d='M29 36L39 14L45 34Z' fill='%23e6f6fd'/%3E%3C/svg%3E");
   --panel: rgb(26 36 52 / 87%);
   --vine: #8accea;

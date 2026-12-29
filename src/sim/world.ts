@@ -2,6 +2,7 @@ import { dropLoads, isInAir } from './air';
 import { raiseBlizzards, type Storm } from './blizzard';
 import { type Bones, eatBones } from './bones';
 import { burstFallen } from './burst';
+import { dragClaws, type Spikes } from './claws';
 import { swingClubs } from './club';
 import { warmthAt } from './cold';
 import {
@@ -130,6 +131,10 @@ export interface Enemy {
   scattered: number;
   /** Steps until it may raise a blizzard, if it can. */
   blizzardIn: number;
+  /** Steps until it may drag its claws through the ground. Null until its next blizzard. */
+  clawsIn: number | null;
+  /** Steps that it still stands to do so. */
+  raking: number;
   /** Steps until it may roar, if it is one that floods the banks or frightens people. */
   roarIn: number;
   /** Steps that it still stands to frighten people, and the direction in which it does or last did, in radians. */
@@ -335,6 +340,8 @@ export interface World {
   floodLeft: number;
   /** Null while there is none. */
   blizzard: Storm | null;
+  /** Those that run to towers right now. */
+  spikes: Spikes[];
 }
 
 export type Command =
@@ -386,6 +393,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     flood: 0,
     floodLeft: 0,
     blizzard: null,
+    spikes: [],
   };
 }
 
@@ -540,6 +548,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   roarAtTowers(world, events);
   devourOthers(world, events);
   raiseBlizzards(world, events);
+  dragClaws(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   blowGeysers(world, events);
@@ -565,7 +574,8 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') [world.swarms, world.bones, world.blizzard] = [[], [], null];
+  if (world.status !== 'wave')
+    [world.swarms, world.bones, world.blizzard, world.spikes] = [[], [], null, []];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
@@ -765,6 +775,8 @@ function spawnDueEnemies(world: World): void {
       huddled: false,
       scattered: 0,
       blizzardIn: blizzard ? toSteps(blizzard.firstAfterSeconds) : 0,
+      clawsIn: null,
+      raking: 0,
       roarIn: roars ? toSteps(roars.firstAfterSeconds) : 0,
       roaring: 0,
       roarsTo: 0,
@@ -802,7 +814,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const { honking, laying, aiming, swinging, stunned, stomping, roaring, devouring } = enemy;
+    const { honking, laying, aiming, swinging, stunned, stomping, roaring, devouring, raking } =
+      enemy;
     const isBusy = honking > 0 || laying > 0 || aiming > 0;
     const stands =
       isBusy ||
@@ -812,6 +825,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
       stomping > 0 ||
       roaring > 0 ||
       devouring > 0 ||
+      raking > 0 ||
       caught.has(enemy.id) ||
       enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;

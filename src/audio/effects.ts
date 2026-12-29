@@ -153,6 +153,8 @@ export const effects = {
   winterclawArrives: winterclaw.arrives,
   /** Snow blows over the map. */
   blizzard: winterclaw.blizzard,
+  /** Spikes of ice run to towers. */
+  iceClaws: winterclaw.iceClaws,
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,

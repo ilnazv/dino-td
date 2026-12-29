@@ -1,4 +1,5 @@
 import { CylinderGeometry, Quaternion, Vector3 } from 'three';
+import { snowOn } from './coat';
 import { bowOut, dizzyFaint, topple } from './defeats';
 import { sturdyLeg, sturdyThigh } from './horned';
 import type { Build, DinoLooks, Joint } from './look';
@@ -383,6 +384,44 @@ function pad(to: Sculpt, at: Vector3, out: Vector3, size: number, flower: boolea
   }
 }
 
+/** Icicle: blue-grey under snow, with plates that froze into blades of ice, and icicles along its belly. */
+const icicle: Design = {
+  skin: {
+    back: 0x4f6f92,
+    side: 0x7f9fbd,
+    belly: 0xe6eef6,
+    leg: 0x5f7f9e,
+    foot: 0x33465c,
+    claw: 0xe8f8ff,
+  },
+  eyes: { iris: 0xffc24a, lid: 0x4f6f92, angry: 0.2 },
+  spike: [0x6fc8ec, 0xf4feff],
+  plate: (to, { at, up, along, size }) => {
+    for (const [ahead, long, wide, color] of [
+      [0, 1.18, 0.6, 0x6fc8ec],
+      [0.3, 0.8, 0.42, 0x9fe2f8],
+      [-0.32, 0.74, 0.42, 0x54b2dc],
+    ] as const) {
+      const from = at.clone().addScaledVector(along, ahead * 0.5 * size);
+      const end = from
+        .clone()
+        .addScaledVector(up, size * long)
+        .addScaledVector(along, (ahead * 0.5 - 0.12) * size);
+      to.leaf(from, end, along, size * wide, color, 0xc4ecfb, 0.35, 0.35);
+    }
+  },
+  dress: ({ body, tubes }) => {
+    snowOn(body, tubes.body, 9);
+    for (const side of both) {
+      for (let i = 0; i < 7; i++) {
+        const from = tubes.body.at(0.16 + i * 0.1, side * 1.75, -0.02);
+        const long = 0.12 + 0.07 * (i % 2);
+        body.spike(from, from.clone().add(v(0, -long, 0)), 0.05, 0x9fe2f8, 0xf4feff, 4);
+      }
+    }
+  },
+};
+
 const common = {
   scale: 1.16,
   defeats: [topple(0.6), bowOut, dizzyFaint(0.2)],
@@ -395,5 +434,6 @@ export const stegosaurusLooks: DinoLooks = [
   { ...common, name: 'Ember', build: () => stegosaurus(ember), walk: lowAmble },
   { ...common, name: 'Lilyplate', build: () => stegosaurus(lilyplate), walk: lowAmble },
   { ...common, name: 'Shieldbearer', build: () => stegosaurus(shieldbearer), walk: heavyPlod },
+  { ...common, name: 'Icicle', build: () => stegosaurus(icicle), walk: heavyPlod },
   { ...common, name: 'Crystal', build: () => stegosaurus(crystal), walk: tailWhip },
 ];

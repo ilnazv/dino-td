@@ -1,9 +1,14 @@
-import type { LevelDef, MapDef } from '../sim/types';
+import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
+import { ankylosaurus } from './enemies';
 import { ice } from './ice';
-import { boulder, skeleton, stones } from './obstacles';
-import { reedBankLevel } from './river';
+import { boulder, mound, skeleton, stones } from './obstacles';
+import { placesFor, type Spot, spot } from './regions';
+import { reedBankLevel, shields, tanks } from './river';
 
-/** Levels of the Frozen Pass, the fourth world. The beta opens one right away with `/beta/?level=first-snow`. */
+/**
+ * The Frozen Pass, the fourth world. It is only in the beta, where `/beta/?level=snow-line` opens one of its levels right
+ * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
+ */
 
 /** Only for looking at the pass while it is built. It is on no map of levels. */
 const firstSnow: MapDef = {
@@ -47,4 +52,106 @@ export const firstSnowLevel: LevelDef = {
   name: 'First Snow',
   map: firstSnow,
   theme: 'pass',
+};
+
+/** Doubles back early on, in the last dry grass, and then climbs into the snow. */
+const snowLine: MapDef = {
+  id: 'snow-line',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 5 },
+    { x: 2, y: 5 },
+    { x: 2, y: 8 },
+    { x: 11, y: 8 },
+    { x: 11, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  obstacles: [
+    { def: mound, tile: { x: 3, y: 3 } },
+    { def: boulder, tile: { x: 8, y: 5 } },
+    { def: stones, tile: { x: 14, y: 6 } },
+    { def: skeleton, tile: { x: 9, y: 0 } },
+  ],
+};
+const clubs = (count: number, start = 0, interval = 1): EnemyGroup => ({
+  enemy: ankylosaurus,
+  count,
+  start,
+  interval,
+});
+/**
+ * Those that came along from the highlands, in turns, for `rounds` times `gap` seconds. An Ankylosaurus comes only every
+ * second time, as many at once would keep all towers stopped.
+ */
+const travellers = (rounds: number, gap: number): WaveDef => [
+  tanks(rounds, 0, gap),
+  shields(rounds, gap * 0.35, gap),
+  clubs(Math.ceil(rounds / 2), gap * 0.7, gap * 2),
+];
+const snowLineLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'snow-line',
+  name: 'Snow Line',
+  theme: 'snow-line',
+  map: snowLine,
+  startingMoney: 300,
+  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [shields(2, 0, 4)],
+    [clubs(1), shields(1, 5)],
+    travellers(3, 7.5),
+    travellers(5, 7),
+    travellers(7, 6),
+    travellers(10, 5.4),
+    travellers(13, 4.8),
+    travellers(17, 4.2),
+  ],
+};
+
+export const passLevels: readonly LevelDef[] = [snowLineLevel];
+
+export const passSpots: readonly Spot[] = [
+  // Along the foot of the mountains,
+  { at: spot(-6.4, -5), via: [spot(-8.6, -4.9)] },
+  { at: spot(-1.4, -4.2), via: [spot(-3.8, -5.1)] },
+  { at: spot(4.2, -5), via: [spot(1.6, -4.3)] },
+  { at: spot(9, -3.8), via: [spot(6.8, -5.2)] },
+  // back in the middle,
+  { at: spot(5.6, -0.9), via: [spot(10.8, -2.3), spot(8.8, -0.9)] },
+  { at: spot(0, -0.4), via: [spot(2.9, -1.4)] },
+  { at: spot(-5.4, -0.9), via: [spot(-2.6, 0.1)] },
+  // and up to the peak.
+  { at: spot(-7.4, 2.8), via: [spot(-8.6, -0.8), spot(-9.8, 1.2)] },
+  { at: spot(-1.6, 3.2), via: [spot(-4.6, 3.3)] },
+  { at: spot(5.4, 3.9), via: [spot(2.2, 2.7)] },
+];
+
+export const frozenPass: RegionDef = {
+  id: 'frozen-pass',
+  name: 'The Frozen Pass',
+  theme: 'pass',
+  comesFrom: [spot(-20, -4.6), spot(-16.5, -4.6), spot(-13, -4.5)],
+  home: spot(-10.6, -4.2),
+  places: placesFor(passLevels, passSpots),
+  river: {
+    line: [
+      spot(4, 20),
+      spot(2.8, 9),
+      spot(2.2, 5.4),
+      spot(2, 2.9),
+      spot(3, 1),
+      spot(2.9, -1.2),
+      spot(1.9, -3),
+      spot(1.4, -4.6),
+      spot(0.6, -9),
+      spot(-1, -20),
+    ],
+    width: 1.1,
+    ice,
+  },
 };

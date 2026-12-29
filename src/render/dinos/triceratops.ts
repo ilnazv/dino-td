@@ -1,5 +1,6 @@
 import { ConeGeometry, CylinderGeometry, IcosahedronGeometry, type Vector3 } from 'three';
 import { rand } from '../noise';
+import { shaggy, snowOn } from './coat';
 import { bellyUp, bowOut, topple } from './defeats';
 import { disc, horned, studs } from './horned';
 import type { DinoLooks } from './look';
@@ -287,6 +288,28 @@ const boneTank = () =>
     },
   );
 
+/** Woolly: in a long brown winter coat with snow on it. */
+const woolly = () =>
+  horned(
+    {
+      back: 0x7a4a30,
+      side: 0x96603e,
+      belly: 0xc79a6e,
+      leg: 0x7a4a30,
+      foot: 0x3a2a26,
+      claw: 0xeee4d0,
+    },
+    { radius: 0.4, bands: [0x96603e, 0xd8c2a4, 0xf4f8fc], under: 0x5a3626 },
+    { brow: 1.15, nose: 1, color: 0xf0e6d0, tip: 0x9fc4e4 },
+    { iris: 0x8fd8ff, lid: 0x5a3626, angry: 0.2 },
+    (parts) => {
+      const { body, head, tubes, onFrill } = parts;
+      shaggy(parts, { colors: [0x8a5636, 0x74452b, 0xa56c46, 0x7e4d31], tip: 0xd8b088 });
+      snowOn(body, tubes.body);
+      studs(head, onFrill, 9, 0.12, 0xcfe8f8, 0xffffff);
+    },
+  );
+
 const triceratops = {
   scale: 1.08,
   defeats: [bowOut, bellyUp, topple(0.6)],
@@ -299,5 +322,6 @@ export const triceratopsLooks: DinoLooks = [
   { ...triceratops, name: 'Classic', build: classic, walk: heavyPlod },
   { ...triceratops, name: 'Mossback', build: mossback, walk: angryStomp },
   { ...triceratops, name: 'Sunset', build: sunset, walk: chargingTrot },
+  { ...triceratops, name: 'Woolly', build: woolly, walk: heavyPlod },
   { ...triceratops, name: 'Bone tank', build: boneTank, walk: heavyPlod },
 ];

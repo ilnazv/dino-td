@@ -16,6 +16,7 @@ import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
 import { BonesOnRoad, bonesAside, peckAt } from './bones';
 import { Burrower } from './burrow';
+import { rakeAt } from './claws';
 import { StolenCoins, spilledCoins } from './coins';
 import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
@@ -141,7 +142,7 @@ interface Dino {
   charge: number;
   /** How much it honks, from 0 to 1. */
   honk: number;
-  /** How much it stands to swing its tail, from 0 to 1. */
+  /** How much it stands to swing its tail or drag its claws, from 0 to 1. */
   stance: number;
   /** How far its foot is up to stamp, from 0 to 1. */
   foot: number;
@@ -256,6 +257,7 @@ export class Herd {
       this.stomp(world, dino, blend);
       this.roar(world, dino, blend);
       this.devour(world, dino, blend);
+      this.rake(world, dino, blend);
       if (dino.body.isBare) for (const at of dino.body.landed()) this.effects.add(new FireStep(at));
       this.dig(world, dino, seconds);
     }
@@ -573,6 +575,18 @@ export class Herd {
     lungeAt(body, dino.prey, lunge);
     body.devour(lunge, gulp);
     body.walk(distance + TURN_STEPS * turn);
+  }
+
+  /** Lets it raise its claws and drag them through the ground. */
+  private rake(world: WorldView, dino: Dino, blend: number): void {
+    const { enemy, body, distance } = dino;
+    const { claws } = dinoStats(world, enemy);
+    if (!claws || (enemy.raking === 0 && dino.stance === 0)) return;
+    const since = claws.standsSeconds - (enemy.raking + 1 - blend) * STEP_SECONDS;
+    const { raised, down } = enemy.raking > 0 ? rakeAt(since, claws) : { raised: 0, down: 0 };
+    dino.stance = raised;
+    body.rake(raised, down);
+    body.walk(distance);
   }
 
   /** Lets one that digs go below where the ground is soft, and come up again. */

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { firstSnowLevel } from '../../src/data/pass';
+import { firstSnowLevel, passLevels } from '../../src/data/pass';
 import { plainTheme, themeLook } from '../../src/render/themes';
+import { highlandLand } from '../../src/render/themes/highlands/land';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import type { PlantKind } from '../../src/render/themes/jungle/flora';
 import { Foliage } from '../../src/render/themes/jungle/foliage';
@@ -9,7 +10,7 @@ import { isClear, plantJungle } from '../../src/render/themes/jungle/jungleLayou
 import { groundColor } from '../../src/render/themes/jungle/paintedGround';
 import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
-import { thePass } from '../../src/render/themes/pass/land';
+import { passLand, snowLine, thePass } from '../../src/render/themes/pass/land';
 import { passPlants } from '../../src/render/themes/pass/plants';
 import { pathTiles } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
@@ -40,6 +41,19 @@ describe('the Frozen Pass', () => {
     const kinds = new Set(plants.map(({ kind }) => kind));
     for (const kind of Object.keys(passPlants)) expect(kinds).toContain(kind);
     for (const kind of ['kapok', 'umbrella', 'flowers', 'fern']) expect(kinds).not.toContain(kind);
+  });
+
+  it('begins at Snow Line, where the red cliffs of the highlands end and the snow begins', () => {
+    const [level] = passLevels;
+    if (!level) throw new Error('It has no level');
+    expect(themeLook(level.theme)).not.toBe(plainTheme);
+    expect(readFileSync('src/ui/themes.css', 'utf8')).toContain(`[data-theme="${level.theme}"]`);
+    expect(level.map.cold).toBeUndefined();
+    const { share, from, to } = snowLine(level.map);
+    expect([from, to]).toEqual([highlandLand, passLand]);
+    const [start, end] = [level.map.path[0], level.map.path.at(-1)];
+    expect(start && share(start.x, start.y)).toBe(0);
+    expect(end && share(end.x, end.y)).toBe(1);
   });
 
   it.each(Object.keys(passPlants) as PlantKind[])('grows a %s in three shapes', (kind) => {
