@@ -1,6 +1,17 @@
 import { landTheme } from '../jungle/landTheme';
-import { riverDinos } from '../jungle/theme';
-import { ashLand, burntPinesLand, theAshlands, theBurntPines } from './land';
+import type { DinoChoice } from '../look';
+import { passDinos } from '../pass/theme';
+import { ashLand, blackSnow, burntPinesLand, theAshlands, theBurntPines } from './land';
 
-export const ashlandsTheme = landTheme(ashLand, () => theAshlands, riverDinos);
-export const burntPinesTheme = landTheme(burntPinesLand, () => theBurntPines, riverDinos);
+/** Three of the pass went on down into the ash, which has changed them. */
+export const ashDinos: DinoChoice = {
+  ...passDinos,
+  triceratops: 'Bone tank',
+  ankylosaurus: 'Slagback',
+  pachyrhinosaurus: 'Ashguard',
+};
+
+export const ashlandsTheme = landTheme(ashLand, () => theAshlands, ashDinos);
+export const burntPinesTheme = landTheme(burntPinesLand, () => theBurntPines, ashDinos);
+/** Snow and cold cliffs at the start of the road, and ash at its end. */
+export const blackSnowTheme = landTheme(ashLand, blackSnow, ashDinos);

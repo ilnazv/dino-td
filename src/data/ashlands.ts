@@ -5,16 +5,17 @@ import type {
   MapDef,
   ObstacleDef,
   PlacedObstacle,
+  RegionDef,
   WaveDef,
 } from '../sim/types';
 import { ankylosaurus, coelophysis, pachyrhinosaurus, triceratops } from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
+import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel } from './river';
 
 /**
- * Levels of the Ashlands, the fifth world. The beta opens one right away with `/beta/?level=burnt-pines`.
- * They are on no map of levels until the Frozen Pass has its own. The numbers are a first guess, as the levels are
- * balanced together once all of them are there.
+ * The Ashlands, the fifth world. It is only in the beta, where `/beta/?level=black-snow` opens one of its levels right
+ * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
  */
 
 const group =
@@ -57,6 +58,57 @@ export const cinderFieldLevel: LevelDef = {
   theme: 'ashlands',
 };
 
+/** The three that came along from the pass, one after the other in turns, for `rounds` times `gap` seconds. */
+const travellers = (rounds: number, gap: number): WaveDef => [
+  horns(rounds, 0, gap),
+  guards(rounds, gap * 0.35, gap),
+  clubs(Math.ceil(rounds / 2), gap * 0.7, gap * 2),
+];
+/** Down from the pass, where the last snow lies on black rock. */
+const blackSnow: MapDef = {
+  id: 'black-snow',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 8 },
+    { x: 3, y: 8 },
+    { x: 3, y: 2 },
+    { x: 8, y: 2 },
+    { x: 8, y: 6 },
+    { x: 13, y: 6 },
+    { x: 13, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  obstacles: [
+    at(boulder, 5, 4),
+    at(stones, 10, 3),
+    at(skeleton, 5, 7),
+    at(boulder, 15, 5),
+    at(log, 10, 8),
+  ],
+};
+const blackSnowLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'black-snow',
+  name: 'Black Snow',
+  theme: 'black-snow',
+  map: blackSnow,
+  startingMoney: 350,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [horns(1)],
+    [guards(1)],
+    [horns(2, 0, 5)],
+    [clubs(1), guards(1, 6)],
+    travellers(3, 7),
+    travellers(5, 6.6),
+    travellers(7, 6),
+    travellers(10, 5.4),
+    travellers(13, 4.8),
+    travellers(17, 4.2),
+  ],
+};
+
 /** The road winds between the trees that burned, and what falls on it does not lie there for long. */
 const burntPines: MapDef = {
   id: 'burnt-pines',
@@ -83,12 +135,6 @@ const burntPines: MapDef = {
     at(boulder, 16, 4),
   ],
 };
-/** The three that came along from the pass, one after the other in turns, for `rounds` times `gap` seconds. */
-const travellers = (rounds: number, gap: number): WaveDef => [
-  horns(rounds, 0, gap),
-  guards(rounds, gap * 0.35, gap),
-  clubs(Math.ceil(rounds / 2), gap * 0.7, gap * 2),
-];
 export const burntPinesLevel: LevelDef = {
   ...reedBankLevel,
   id: 'burnt-pines',
@@ -109,4 +155,48 @@ export const burntPinesLevel: LevelDef = {
     [travellers(10, 5.2), pack(12, 8), pack(12, 24), pack(12, 40)].flat(),
     [travellers(13, 4.8), pack(14, 8), pack(14, 26), pack(14, 44)].flat(),
   ],
+};
+
+export const ashLevels: readonly LevelDef[] = [blackSnowLevel, burntPinesLevel];
+
+export const ashSpots: readonly Spot[] = [
+  // Down from the pass along the top,
+  { at: spot(-6.2, 4.2), via: [spot(-8.4, 4.3)] },
+  { at: spot(-1.4, 3.4), via: [spot(-3.8, 4.4)] },
+  { at: spot(4, 4.2), via: [spot(1.4, 3.3)] },
+  { at: spot(9, 3), via: [spot(6.8, 4.4)] },
+  // back in the middle,
+  { at: spot(5.6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
+  { at: spot(0, 0.2), via: [spot(2.8, 0.9)] },
+  { at: spot(-5, -0.4), via: [spot(-2.4, -0.6)] },
+  // and on to the mountain of fire.
+  { at: spot(-7.4, -3.8), via: [spot(-8.6, -0.9), spot(-9.6, -2.4)] },
+  { at: spot(-2, -4.6), via: [spot(-4.8, -4.4)] },
+  { at: spot(5.4, -4), via: [spot(1.6, -4.7)] },
+];
+
+export const theAshlands: RegionDef = {
+  id: 'ashlands',
+  name: 'The Ashlands',
+  theme: 'ashlands',
+  comesFrom: [spot(-20, 3.2), spot(-16.5, 3.4), spot(-13, 3.6)],
+  home: spot(-10.4, 3.7),
+  places: placesFor(ashLevels, ashSpots),
+  // Of lava here. The road crosses it on a crust of rock.
+  river: {
+    line: [
+      spot(2.5, 20),
+      spot(2, 9),
+      spot(1.6, 5.4),
+      spot(1.3, 3.3),
+      spot(2.2, 1.9),
+      spot(2.9, 0.6),
+      spot(2.4, -1.4),
+      spot(0.9, -3),
+      spot(0.7, -4.6),
+      spot(1.4, -9),
+      spot(2, -20),
+    ],
+    width: 1.1,
+  },
 };

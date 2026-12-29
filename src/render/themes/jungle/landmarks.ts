@@ -2,6 +2,7 @@ import { Color, Group, Matrix4, type Mesh, Vector3 } from 'three';
 import { Blocks } from '../../blocks';
 import { colors, Kit, once } from '../../towers/kit';
 import { frogKit } from '../../towers/poisonFrogs';
+import { ashLandmarks } from '../ashlands/landmarks';
 import { highlandLandmarks } from '../highlands/landmarks';
 import { passLandmarks } from '../pass/landmarks';
 import { growthOf, type PlantKind } from './flora';
@@ -36,6 +37,7 @@ const TO_FRONT = Math.PI / 4;
 const landmarks: Readonly<Record<string, Landmark>> = {
   ...highlandLandmarks,
   ...passLandmarks,
+  ...ashLandmarks,
   valley: {
     things: [
       ['pond', 0.1, 0.1, 0.8],

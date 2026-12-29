@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ashSpots, theAshlands } from '../../src/data/ashlands';
 import { highlandSpots, redHighlands } from '../../src/data/highlands';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { frozenPass, passSpots } from '../../src/data/pass';
@@ -24,6 +25,7 @@ const fullHighlands = {
   places: placesFor(some(highlandSpots.length), highlandSpots),
 };
 const fullPass = { ...frozenPass, places: placesFor(some(passSpots.length), passSpots) };
+const fullAshlands = { ...theAshlands, places: placesFor(some(ashSpots.length), ashSpots) };
 const fullRiver = { ...greatRiver, places: placesFor(some(riverSpots.length), riverSpots) };
 
 describe('the map of levels', () => {
@@ -67,6 +69,8 @@ describe('the map of levels', () => {
     ['as many as fit in the highlands', fullHighlands],
     ['the levels of the pass', frozenPass],
     ['as many as fit in the pass', fullPass],
+    ['the levels of the Ashlands', theAshlands],
+    ['as many as fit in the Ashlands', fullAshlands],
   ])('has plants that hide neither the road nor a clearing, with %s', (_, region) => {
     const layout = layTrail(region);
     expect(layout.plants.length).toBeGreaterThan(500);
@@ -112,6 +116,7 @@ describe.each([
   ['river', fullRiver],
   ['highlands', fullHighlands],
   ['pass', fullPass],
+  ['Ashlands', fullAshlands],
 ])('the map of the %s', (_, full) => {
   const { river, roads, clearings, home, plants, sights, country } = layTrail(full);
   const fromWater = ({ x, z }: { x: number; z: number }) => tilesFromRiver({ river }, { x, y: z });
@@ -159,7 +164,8 @@ describe.each([
   });
 });
 
-it('has cliffs and more on the maps of the highlands and the pass only', () => {
+it('has cliffs and more on the maps of the highlands and the worlds after them only', () => {
+  expect(layTrail(theAshlands).sights.length).toBeGreaterThan(5);
   expect(layTrail(frozenPass).sights.length).toBeGreaterThan(5);
   expect(layTrail(redHighlands).sights.length).toBeGreaterThan(5);
   expect(layTrail(jungle).sights).toEqual([]);
