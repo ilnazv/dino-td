@@ -41,6 +41,26 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
     casual: [20, 40],
     experienced: [95, 100],
   },
+  'where-the-grass-dries': {
+    beginner: [0, 25],
+    casual: [28, 50],
+    experienced: [95, 100],
+  },
+  'creek-bed': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
+  'red-steps': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'the-long-ledge': {
+    beginner: [0, 20],
+    casual: [20, 40],
+    experienced: [95, 100],
+  },
+  'bone-valley': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
+  'thunder-mesa': {
+    beginner: [0, 15],
+    casual: [15, 35],
+    experienced: [95, 100],
+  },
+  'first-frost': { beginner: [0, 15], casual: [18, 38], experienced: [95, 100] },
+  'painted-cliffs': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -55,6 +75,22 @@ export const describeRange = ([least, most]: Range): string => `${least}–${mos
 /** Levels that only skilled players should win. They cannot be won with few towers or without upgrades. */
 const skilledLevels: readonly string[] = [];
 export const isForSkilled = (level: string): boolean => skilledLevels.includes(level);
+
+/**
+ * Levels whose numbers are a first guess, by their ids. The balance test lets them be too easy, but still proves that they
+ * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle and the
+ * river are balanced and never belong here.
+ */
+export const notBalancedYet: readonly string[] = [
+  'where-the-grass-dries',
+  'creek-bed',
+  'red-steps',
+  'the-long-ledge',
+  'bone-valley',
+  'thunder-mesa',
+  'first-frost',
+  'painted-cliffs',
+];
 
 /**
  * How many dinos may be on the map at once, as `mostAtOnce` counts them. More are hard to tell apart. A level may have
@@ -89,4 +125,12 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'driftwood-island': 0.45,
   'the-rapids': 0.45,
   'sailjaws-deep': 0.45,
+  'where-the-grass-dries': 0.4,
+  'creek-bed': 0.4,
+  'red-steps': 0.4,
+  'the-long-ledge': 0.45,
+  'bone-valley': 0.45,
+  'thunder-mesa': 0.45,
+  'first-frost': 0.45,
+  'painted-cliffs': 0.4,
 };

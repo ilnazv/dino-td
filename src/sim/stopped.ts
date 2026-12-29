@@ -4,7 +4,7 @@ import type { Tower, World } from './world';
 import type { TowerView, WorldView } from './worldView';
 
 /** What stopped a tower. Decides only how it is shown, and what the player is told. */
-export type StopCause = 'blow' | 'fright';
+export type StopCause = 'blow' | 'ice' | 'fright';
 
 /** What keeps a tower from working for a while. */
 export interface Stop {

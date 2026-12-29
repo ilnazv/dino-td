@@ -84,10 +84,10 @@ const valleyWaves: readonly WaveDef[] = [
   [raptors(4), compys(8, 5)],
   [tanks(1), compys(10, 7)],
   [tanks(1), pack(5, 6)],
-  [compys(15), compys(11, 6), pack(10, 8)],
-  [herd(3), raptors(12, 6, 0.6)],
+  [compys(14), compys(10, 6), pack(9, 8)],
+  [herd(3), raptors(11, 6, 0.6)],
   // Raptors in a line keep catapults from the herd. It is in a clump, as spear throwers alone would win against a line.
-  [pack(12), tanks(8, 4, 0.25), compys(10, 4), compys(9, 10), densePack(11, 8), densePack(14, 15)],
+  [pack(11), tanks(7, 4, 0.25), compys(9, 4), compys(8, 10), densePack(10, 8), densePack(13, 15)],
 ];
 
 /** Compys in a stream. */
@@ -184,9 +184,9 @@ const waterholeWaves: readonly WaveDef[] = [
   [brawlers(3, 0, 2), compys(5, 5)],
   [brawlers(9, 0, 1.3), line(3, 4, 1.2)],
   [...clumps([9, 9], 9, 0.3), line(5, 3, 2.4)],
-  [...clumps([24, 24], 14, 0.25), line(16, 3, 1.4)],
-  [...clumps([36, 36, 38], 15, 0.2), line(36, 2, 1.3)],
-  [...clumps([48, 48, 48, 48, 48], 16, 0.2), line(60, 1, 1.4)],
+  [...clumps([24, 24], 14, 0.5), line(16, 3, 1.4)],
+  [...clumps([36, 36, 38], 15, 0.4), line(36, 2, 1.3)],
+  [...clumps([48, 48, 48, 48, 48], 16, 0.4), line(60, 1, 1.4)],
 ];
 
 /**
@@ -218,9 +218,9 @@ const serpentWaves: readonly WaveDef[] = [
   [raptors(10, 0, 0.98), trumpeters(1, 8)],
   [raptors(19, 0, 0.74), trumpeters(2, 13, 2)],
   [raptors(31, 0, 0.59), trumpeters(4, 18, 1.6)],
-  [raptors(57, 0, 0.42), trumpeters(9, 25, 1.3)],
-  [raptors(130, 0, 0.3), trumpeters(24, 42, 1), tanks(3, 5, 9)],
-  [raptors(300, 0, 0.26), trumpeters(90, 82, 0.8), herd(10, 75), stream(40, 84, 0.5)],
+  [raptors(48, 0, 0.42), trumpeters(15, 25, 1.3)],
+  [raptors(111, 0, 0.3), trumpeters(39, 42, 1), tanks(3, 5, 9)],
+  [raptors(255, 0, 0.26), trumpeters(145, 82, 0.8), herd(10, 75), stream(40, 84, 0.5)],
 ];
 
 /** Compys all at once, and again some seconds later. */
@@ -345,7 +345,7 @@ export const horseshoeLevel: LevelDef = {
   name: 'Horseshoe',
   map: horseshoe,
   teaches: ['stoneNet', 'tarPool'],
-  startingMoney: 110,
+  startingMoney: 120,
   waveRewards: [5, 5, 5, 5, 5, 5, 5, 5, 5],
   waves: horseshoeWaves,
 };
@@ -367,7 +367,7 @@ export const stampedeLevel: LevelDef = {
   name: 'Stampede',
   map: stampede,
   teaches: ['harpooner', 'bitterBrew'],
-  startingMoney: 245,
+  startingMoney: 270,
   waveRewards: [32, 37, 52, 67, 67, 67, 67, 67, 72],
   waves: stampedeWaves,
 };
@@ -379,7 +379,7 @@ export const waterholeLevel: LevelDef = {
   map: waterhole,
   teaches: ['poisonSpears', 'boilingLava'],
   startingMoney: 230,
-  waveRewards: [35, 40, 45, 55, 55, 45, 35, 35, 35],
+  waveRewards: [40, 45, 50, 60, 60, 50, 40, 40, 40],
   waves: waterholeWaves,
 };
 
@@ -401,7 +401,7 @@ export const loopLevel: LevelDef = {
   map: loop,
   teaches: ['volcano', 'rockslide'],
   startingMoney: 140,
-  waveRewards: [9, 11, 16, 21, 21, 21, 16, 11, 11],
+  waveRewards: [14, 16, 21, 26, 26, 26, 21, 16, 16],
   waves: loopWaves,
 };
 
@@ -423,7 +423,7 @@ export const crossingLevel: LevelDef = {
   map: crossing,
   teaches: ['quakeTrebuchet', 'boneBallista'],
   startingMoney: 140,
-  waveRewards: [31, 31, 36, 36, 41, 41, 46, 46, 51],
+  waveRewards: [46, 46, 51, 51, 56, 56, 61, 61, 66],
   waves: crossingWaves,
 };
 
@@ -434,7 +434,7 @@ export const spiralLevel: LevelDef = {
   map: spiral,
   teaches: ['witchDoctor', 'frogRider'],
   startingMoney: 170,
-  waveRewards: [16, 16, 21, 21, 26, 31, 24, 21, 22],
+  waveRewards: [24, 24, 29, 29, 34, 39, 32, 29, 30],
   waves: spiralWaves,
 };
 

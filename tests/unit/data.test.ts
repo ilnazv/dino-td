@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as enemyData from '../../src/data/enemies';
+import { highlandLevels } from '../../src/data/highlands';
 import * as levelData from '../../src/data/levels';
 import * as obstacleData from '../../src/data/obstacles';
 import { jungle } from '../../src/data/regions';
 import { riverLevels } from '../../src/data/river';
 import * as towerData from '../../src/data/towers';
+import { laterLevels } from '../../src/data/worlds';
 import { formsOf } from '../../src/sim/forms';
 import type { EnemyDef, LevelDef, ObstacleDef, TowerDef } from '../../src/sim/types';
 
@@ -64,7 +66,7 @@ describe('ids in the data', () => {
 
   // See docs/decisions/0007-bosses.md.
   it('bring a boss only in the last wave of the last level of a world, and only one', () => {
-    const bosses = [...levels, ...riverLevels].flatMap(({ id, waves }) =>
+    const bosses = [...levels, ...laterLevels].flatMap(({ id, waves }) =>
       waves.flatMap((wave, i) =>
         wave
           .filter(({ enemy }) => enemy.boss)
@@ -74,6 +76,7 @@ describe('ids in the data', () => {
     expect(bosses).toEqual([
       { level: jungle.places.at(-1)?.level.id, wave: 10, boss: 'broodMother', count: 1 },
       { level: riverLevels.at(-1)?.id, wave: 10, boss: 'oldSailjaw', count: 1 },
+      { level: highlandLevels.at(-1)?.id, wave: 10, boss: 'thunderfoot', count: 1 },
     ]);
   });
 
