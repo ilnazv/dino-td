@@ -1,8 +1,8 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { ankylosaurus } from './enemies';
+import { ankylosaurus, pachyrhinosaurus } from './enemies';
 import { ice } from './ice';
-import { boulder, mound, skeleton, stones } from './obstacles';
+import { boulder, log, mound, skeleton, stones, stump } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel, shields, tanks } from './river';
 
@@ -217,7 +217,128 @@ const warmSpringsLevel: LevelDef = {
   ],
 };
 
-export const passLevels: readonly LevelDef[] = [snowLineLevel, whiteCreekLevel, warmSpringsLevel];
+/** The river itself is the road in the middle of the way. Fires burn beside the ice and behind it. */
+const iceBridge: MapDef = {
+  id: 'the-ice-bridge',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 2, y: 1 },
+    { x: 2, y: 8 },
+    { x: 5, y: 8 },
+    { x: 5, y: 5 },
+    { x: 12, y: 5 },
+    { x: 12, y: 2 },
+    { x: 16, y: 2 },
+    { x: 16, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  cold: coldWith(fireAt(9, 7), fireAt(14, 4)),
+  river: {
+    line: [
+      { x: 6, y: -42 },
+      { x: 3.4, y: -14 },
+      { x: 4.4, y: -4 },
+      { x: 4, y: 1.5 },
+      { x: 4.8, y: 4.2 },
+      { x: 7, y: 5 },
+      { x: 11, y: 5 },
+      { x: 13, y: 5.8 },
+      { x: 14, y: 8 },
+      { x: 14, y: 14 },
+      { x: 16, y: 26 },
+      { x: 14, y: 46 },
+    ],
+    width: 1.6,
+    ice,
+  },
+  obstacles: [
+    { def: boulder, tile: { x: 9, y: 3 } },
+    { def: skeleton, tile: { x: 6, y: 1 } },
+    { def: stones, tile: { x: 9, y: 0 } },
+  ],
+};
+const iceBridgeLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'the-ice-bridge',
+  name: 'The Ice Bridge',
+  theme: 'pass',
+  map: iceBridge,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [clubs(1)],
+    [shields(2, 0, 4)],
+    travellers(3, 7),
+    [tanks(6, 0, 1.6), clubs(1, 12)],
+    travellers(7, 5.8),
+    [shields(9, 0, 1.4), tanks(5, 14, 1.6), clubs(3, 16, 5)],
+    travellers(14, 4.6),
+    travellers(18, 4.1),
+  ],
+};
+
+/** The longest road of the pass, which turns again and again through a wood, with fires in three clearings. */
+const whistlingPines: MapDef = {
+  id: 'whistling-pines',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 4 },
+    { x: 2, y: 4 },
+    { x: 2, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 9 },
+    { x: 16, y: 9 },
+    { x: 16, y: 5 },
+    { x: 17, y: 5 },
+  ],
+  cold: coldWith(fireAt(4, 6), fireAt(8, 1), fireAt(11, 6)),
+  obstacles: [
+    { def: log, tile: { x: 6, y: 6 } },
+    { def: stump, tile: { x: 11, y: 8 } },
+    { def: stump, tile: { x: 3, y: 2 } },
+    { def: boulder, tile: { x: 15, y: 2 } },
+  ],
+};
+/** Pachyrhinosaurus, each close to those it guards: a Triceratops and a Stegosaurus, for `rounds` times `gap` seconds. */
+const guarded = (rounds: number, gap: number): WaveDef => [
+  { enemy: pachyrhinosaurus, count: rounds, start: 0, interval: gap },
+  tanks(rounds, 0.7, gap),
+  shields(rounds, 1.4, gap),
+];
+const whistlingPinesLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'whistling-pines',
+  name: 'Whistling Pines',
+  theme: 'pass',
+  map: whistlingPines,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [{ enemy: pachyrhinosaurus, count: 1, start: 0, interval: 1 }],
+    [clubs(1), shields(1, 5)],
+    guarded(2, 9),
+    guarded(4, 8.5),
+    guarded(6, 7.5),
+    [...guarded(8, 7), clubs(2, 10, 20)],
+    [...guarded(11, 6.2), clubs(3, 10, 18)],
+    [...guarded(14, 5.6), clubs(4, 10, 16)],
+  ],
+};
+
+export const passLevels: readonly LevelDef[] = [
+  snowLineLevel,
+  whiteCreekLevel,
+  warmSpringsLevel,
+  iceBridgeLevel,
+  whistlingPinesLevel,
+];
 
 export const passSpots: readonly Spot[] = [
   // Along the foot of the mountains,

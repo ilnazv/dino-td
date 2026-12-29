@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { rankTiles } from '../../scripts/balance/tiles';
-import { spearThrower } from '../../src/data/towers';
 import { craterRimLevel, hollowLevels, mossBedLevel } from '../../src/data/hollow';
 import { riverLevels } from '../../src/data/river';
+import { spearThrower } from '../../src/data/towers';
 import { plainTheme, themeLook } from '../../src/render/themes';
 import { ashLand } from '../../src/render/themes/ashlands/land';
 import { craterRim, hollowLand, theHollow } from '../../src/render/themes/hollow/land';

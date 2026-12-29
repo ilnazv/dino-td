@@ -19,6 +19,8 @@ export interface Plan {
   readonly most?: number;
   /** Never builds on rock ledges, to show what they are worth. */
   readonly offLedges?: boolean;
+  /** Builds neither on black rock nor next to a side track, to show what they are worth. */
+  readonly offLava?: boolean;
   /** Builds only on warm or only on cold tiles, to show what warmth is worth. */
   readonly ground?: 'warm' | 'cold';
   /** On a dark map, builds only where its lights show some road in range, or only where they show none. */

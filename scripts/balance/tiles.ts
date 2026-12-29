@@ -1,12 +1,12 @@
 import { coldAt, feelsCold } from '../../src/sim/cold';
 import { tunnelsOf } from '../../src/sim/dig';
 import { dinosOf } from '../../src/sim/eggs';
-import { bedInWave, routeIn, sideTracksOf } from '../../src/sim/eruptions';
+import { bedAt, bedInWave, roadTiles, routeIn, sideTracksOf } from '../../src/sim/eruptions';
 import { tideOf } from '../../src/sim/flood';
 import { ledgeAt } from '../../src/sim/ledges';
 import { isLit } from '../../src/sim/light';
 import { tilesOf } from '../../src/sim/obstacles';
-import { lengthOf, pathLength, pointAt } from '../../src/sim/path';
+import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
 import { isOnShortcut, type Shortcut, shortcutOf, wayAt } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
@@ -52,6 +52,8 @@ export interface Taste {
   readonly later?: number;
   /** Never builds on rock ledges. */
   readonly offLedges?: boolean;
+  /** Never builds on black rock, or next to a side track. */
+  readonly offLava?: boolean;
   /** Builds only on warm or only on cold tiles. */
   readonly ground?: 'warm' | 'cold';
   /** On a dark map, builds only where the lights of the map show some road in range, or only where they show none. */
@@ -66,7 +68,7 @@ export interface Taste {
 export function rankTiles(
   world: WorldView,
   tower: TowerDef,
-  { later = nextCost(world, tower), offLedges = false, ground, light }: Taste = {},
+  { later = nextCost(world, tower), offLedges, offLava, ground, light }: Taste = {},
 ): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
@@ -123,12 +125,24 @@ export function rankTiles(
     for (let x = 0; x < map.width; x++) {
       const tile = { x, y };
       if (offLedges && ledgeAt(map, tile)) continue;
+      if (offLava && isByLava(map, tile)) continue;
       if (ground && ground !== (coldAt(world, tile) ? 'cold' : 'warm')) continue;
       if (light && light !== (seesLight(world, usual.range, tile) ? 'lit' : 'dark')) continue;
       if (canBuild(rich, tower.id, tile)) rank(tile, values);
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** Whether a tile lies in a lava bed, or next to a tile of a side track that is not part of the road as well. */
+export function isByLava(map: MapDef, tile: Vec2): boolean {
+  if (bedAt(map, tile) !== null) return true;
+  const road = pathTiles(map.path);
+  for (let i = 0; i < 9; i++) {
+    const { x, y } = { x: tile.x - 1 + (i % 3), y: tile.y - 1 + Math.floor(i / 3) };
+    if (roadTiles(map).has(tileKey({ x, y })) && !road.has(tileKey({ x, y }))) return true;
+  }
+  return false;
 }
 
 /** What an upgrade of this tower that is not locked costs on average. */

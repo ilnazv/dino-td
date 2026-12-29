@@ -90,8 +90,8 @@ A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and 
 erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
 when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
 `placeOf` where it is. Bones keep the `sideTrack` of their dino. Other things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
-them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/beta/?level=eruption-trial` shows
-them. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. First Lava has one, and `/beta/?level=eruption-trial` has
+two. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
 dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` shows where one leads while
 a player points at its bed.
 
@@ -163,8 +163,8 @@ tower has one attack with its own numbers.
   `src/render/stomp.ts` draws the shadow, which is as large as the reach. It can also have slabs of cliff on its back, as `sheds`.
   `src/sim/slabs.ts` works out from its health how many are left. What falls becomes an `Obstacle` with an id of its own, so the crew clears it like any
   other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
-- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires, crystals and pools of lava in `dark.lights`, the lamp of every tower, lava, and what glows for a while: dinos in `dark.glowing`, and places in `world.glows` where one has burst. It and `isSeen` in
-  `src/sim/sight.ts` asks it, so all aiming follows. Nothing about light is stored in the world. `src/render/darkness.ts` paints the dark over the ground and
+- A map can be `dark`. `src/sim/light.ts` says what is lit, from the campfires, crystals and pools of lava in `dark.lights`, the lamp of every tower, lava, and what glows for a while: dinos in `dark.glowing`, and places in `world.glows` where one has burst. `isSeen` in
+  `src/sim/sight.ts` asks it, so all aiming follows. Only `glows` is stored in the world. Whoever plans ahead leaves out what glows only in passing. `src/render/darkness.ts` paints the dark over the ground and
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
