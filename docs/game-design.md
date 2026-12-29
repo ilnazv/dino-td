@@ -53,7 +53,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Winterclaw, the boss of the Frozen Pass, spreads its arms 9 seconds after it has come and then every 20 seconds, but not on ice. It stands still for 1.6 seconds, and
   a blizzard blows for 7 seconds. Towers in the cold see half as far in it, also with tar, which is always enough to reach a road next to them.
   Towers near a fire, a spring or lava see as always. A ring shows how far each tower sees: blue in the cold, orange where it is warm. Mud and a
-  blizzard do not add up. Tar slows it half as much, and nothing holds it or throws it back. No level has it yet.
+  blizzard do not add up. Tar slows it half as much, and nothing holds it or throws it back. It comes in Winterclaw's Peak, and is not balanced yet.
 - Winterclaw also drags its claws through the ground, 10 seconds after each of its blizzards, or as soon as a tower is within 6 tiles and it is off the ice. It raises them first and
   stands still for 1.6 seconds. Spikes of ice then run to the two nearest towers, 3.5 tiles in a second, and freeze each for 5 seconds. A tower that
   is frozen already does not stay so for longer than that. If it is defeated before its claws hit the ground, no spikes come.
@@ -498,17 +498,18 @@ first five levels, and 45% on the others.
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
 Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
 
-| Level              | Map     | What is special                                                                                                                                          |
-| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Snow Line       | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                                       |
-| 2. White Creek     | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                                     |
-| 3. Warm Springs    | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off                   |
-| 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it                 |
-| 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
-| 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
-| 7. Avalanche Gap   | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
-| 8. Blue Cave       | 18 × 11 | Two stretches of ice between cliffs of blue ice, one of them a bend. Pteranodons fly over both and drop Sinosauropteryx behind them                      |
-| 9. Grey Snow       | 18 × 11 | A camp in grey snow that turns to ash, with one fire that burns and two that have burned out. All dinos of the pass come                                 |
+| Level                 | Map     | What is special                                                                                                                                          |
+| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Snow Line          | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                                       |
+| 2. White Creek        | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                                     |
+| 3. Warm Springs       | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off                   |
+| 4. The Ice Bridge     | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it                 |
+| 5. Whistling Pines    | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
+| 6. Lost Camp          | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
+| 7. Avalanche Gap      | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
+| 8. Blue Cave          | 18 × 11 | Two stretches of ice between cliffs of blue ice, one of them a bend. Pteranodons fly over both and drop Sinosauropteryx behind them                      |
+| 9. Grey Snow          | 18 × 11 | A camp in grey snow that turns to ash, with one fire that burns and two that have burned out. All dinos of the pass come                                 |
+| 10. Winterclaw's Peak | 18 × 11 | The road winds up around a peak. The tiles in the middle see the most of it, but only its two ends are warm. Winterclaw comes in the last wave           |
 
 ## The Ashlands
 

@@ -85,6 +85,16 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(greyHeaps),
   },
+  'winterclaws-peak': {
+    things: [],
+    plants: [
+      ['iceSpikes', -1.2, 0.35, 0.9, 0.2],
+      ['iceSpikes', 1.15, 0.4, 0.7, 0.8],
+      ['snowyRock', -1.05, -0.6, 0.6, 0.4],
+      ['snowdrift', 0.6, 0.95, 0.26, 0.6],
+    ],
+    extra: once(clawedPeak),
+  },
   'lost-camp': {
     things: [
       ['fire-pit', 0.45, 0.45, 0.8],
@@ -222,4 +232,25 @@ function greyHeaps(): Kit {
     .ball([-0.45, 0, 0.75], 0.3, 0xb9bdc8, [1.3, 0.35, 0.9])
     .ball([0.1, 0, -0.75], 0.36, 0xa6a9b4, [1.4, 0.35, 0.9])
     .ball([0.05, 0, 0.95], 0.2, 0xd2d5dc, [1.2, 0.3, 0.9]);
+}
+
+/** A steep peak under snow, with three deep scratches of ice down its front. */
+function clawedPeak(): Kit {
+  const kit = new Kit().join(
+    new Kit().lathe(
+      [
+        [1.05, 0],
+        [0.78, 0.5],
+        [0.5, 1.1],
+        [0.24, 1.7],
+        [0, 2.1],
+      ],
+      (t) => (t > 0.45 ? 0xf6fbff : 0x8a7580),
+      9,
+    ),
+    new Matrix4().makeTranslation(0, 0, -0.25),
+  );
+  for (const x of [-0.24, 0, 0.24])
+    kit.log([x * 0.55, 1.45, 0.16], [x * 1.3, 0.55, 0.6], 0.045, 0x4fb4dc);
+  return kit;
 }
