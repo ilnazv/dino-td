@@ -5,6 +5,7 @@ import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { spearThrower } from '../../src/data/towers';
 import { eruptionTrial, trialLevels } from '../../src/data/trials';
+import { laterLevels } from '../../src/data/worlds';
 import { dinosOf } from '../../src/sim/eggs';
 import {
   bedAt,
@@ -265,7 +266,7 @@ describe('the simulated players', () => {
   });
 });
 
-const withBeds = [...levels, ...riverLevels, ...trialLevels].filter(({ map }) => map.lavaBeds);
+const withBeds = [...levels, ...laterLevels, ...trialLevels].filter(({ map }) => map.lavaBeds);
 
 describe.each(withBeds)('$name', (level) => {
   const { map, eruptions = [], waves } = level;
