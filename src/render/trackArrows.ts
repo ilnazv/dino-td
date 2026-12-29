@@ -1,4 +1,12 @@
-import { Group, InstancedMesh, Matrix4, MeshBasicMaterial, Shape, ShapeGeometry } from 'three';
+import {
+  Group,
+  InstancedMesh,
+  Matrix4,
+  MeshBasicMaterial,
+  Shape,
+  ShapeGeometry,
+  Vector3,
+} from 'three';
 import { leadsAside, sideTracksOf } from '../sim/eruptions';
 import type { Shortcut } from '../sim/shortcut';
 import type { MapDef, Vec2 } from '../sim/types';
@@ -13,6 +21,8 @@ const HEIGHT = 0.045;
 const PACE = 0.8;
 /** Those behind a fork, which always show the way that the next dino takes there. They stand still. */
 const FORK_ARROWS = 3;
+/** They are larger, so that they are seen without looking for them. */
+const FORK_SCALE = 1.5;
 /** Tiles from the fork to the first of them. */
 const FORK_START = 0.55;
 
@@ -35,7 +45,7 @@ export class TrackArrows {
     this.tracks = sideTracksOf(map).map((track) => {
       const arrows = createArrows(Math.floor(track.length / GAP), 0.9);
       arrows.visible = false;
-      return { track, arrows, fork: createArrows(FORK_ARROWS, 0.7) };
+      return { track, arrows, fork: createArrows(FORK_ARROWS, 0.95) };
     });
     for (const { arrows, fork } of this.tracks) this.model.add(arrows, fork);
   }
@@ -46,7 +56,8 @@ export class TrackArrows {
     for (const [i, { track, arrows, fork }] of this.tracks.entries()) {
       const isAside = leadsAside(world, i);
       const way = isAside ? sideWayOf(this.map.path, track).path : this.map.path;
-      for (let k = 0; k < FORK_ARROWS; k++) put(fork, k, way, track.leaves + FORK_START + k * GAP);
+      for (let k = 0; k < FORK_ARROWS; k++)
+        put(fork, k, way, track.leaves + FORK_START + k * GAP, FORK_SCALE);
       fork.instanceMatrix.needsUpdate = true;
       arrows.visible = i === bed;
       // Two rows of arrows on one road would be hard to read.
@@ -76,9 +87,19 @@ function createArrows(count: number, opacity: number): InstancedMesh {
 }
 
 /** Puts one of them on a way, this many tiles from its start. */
-function put(arrows: InstancedMesh, k: number, way: readonly Vec2[], along: number): void {
+function put(
+  arrows: InstancedMesh,
+  k: number,
+  way: readonly Vec2[],
+  along: number,
+  scale = 1,
+): void {
   const { x, y, heading } = roadSpot(way, along, 0);
-  arrows.setMatrixAt(k, new Matrix4().makeRotationY(-heading).setPosition(x, HEIGHT, y));
+  const place = new Matrix4()
+    .makeRotationY(-heading)
+    .scale(new Vector3(scale, 1, scale))
+    .setPosition(x, HEIGHT, y);
+  arrows.setMatrixAt(k, place);
 }
 
 /** Lies on the ground and points along x. */
