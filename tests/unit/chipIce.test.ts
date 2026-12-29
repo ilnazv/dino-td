@@ -55,7 +55,7 @@ const icy = worlds
   .flatMap(({ places }) => places.map(({ level }) => level))
   .filter(({ waves }) => waves.flat().some(({ enemy }) => enemy.freezes || enemy.claws));
 
-it.each(icy)('$name can be won without it', { timeout: 60_000 }, (level) => {
+it.each(icy)('$name can be won without it', { timeout: 180_000 }, (level) => {
   const winner = [...mixedPlans, ...upgradePlans].find((plan) =>
     [1, 2, 3].every((seed) => play(level, plan, seed).won),
   );

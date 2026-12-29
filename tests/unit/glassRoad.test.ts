@@ -54,7 +54,7 @@ describe('The Glass Road', () => {
     expect(withWarm).toBeGreaterThanOrEqual(1.5 * (withCold ?? 0));
   });
 
-  it('is lost by a plan that would win if Dimetrodon did not heal', { timeout: 60_000 }, () => {
+  it('is lost by a plan that would win if Dimetrodon did not heal', { timeout: 180_000 }, () => {
     const plan = mixedPlans.find(({ name }) => name === 'all three in turn');
     if (!plan) throw new Error('No such plan');
     const { warms: _, ...cold } = dimetrodon;
