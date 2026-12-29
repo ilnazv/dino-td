@@ -153,6 +153,8 @@ tower has one attack with its own numbers.
 - A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower
   with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
   splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
+- Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
+  `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
 - A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and

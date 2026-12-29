@@ -23,6 +23,7 @@ import { createDropLoop } from './dropLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createFlight, createStalk, createTakeOff } from './flyLoop';
 import { createGuardLoop } from './guardLoop';
 import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
@@ -131,11 +132,28 @@ const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
 const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
 /** Dinos that no player can meet yet are only in the beta. */
 const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
-const dinos: readonly Exhibit[] = shownDinos.map((def) => {
+/** The boss of the last world. It only has a look so far, and no rules. */
+const nightwing: Exhibit = {
+  id: 'nightwing',
+  label: 'Nightwing',
+  looks: [
+    {
+      name: 'Nightwing',
+      height: 4.4,
+      actions: [
+        { name: 'Walk', create: createStalk },
+        { name: 'Fly', create: createFlight },
+        { name: 'Take off', create: createTakeOff },
+      ],
+    },
+  ],
+};
+const ordinary = shownDinos.map((def): Exhibit => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
 });
+const dinos: readonly Exhibit[] = isOpen('hollow') ? [...ordinary, nightwing] : ordinary;
 const towerModels: readonly Exhibit[] = towers.flatMap(formsOf).map((def) => {
   const { id, name, attack } = def;
   const action: Action =

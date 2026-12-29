@@ -242,6 +242,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
+- Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 
 ## Next: three new dinos
 

@@ -33,6 +33,7 @@ test('every model can be shown', async ({ page }) => {
     'Old Sailjaw',
     'Thunderfoot',
     'Tyrant King',
+    'Nightwing',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',
