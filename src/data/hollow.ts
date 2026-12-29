@@ -98,6 +98,9 @@ const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   radius: REACH[kind],
 });
 
+/** What glows on its way through the dark: a Glowcap, and for a while the place where a Sporeback has burst. */
+const GLOWS = { glowing: { [ankylosaurus.id]: 1.5 }, burstGlowSeconds: 6 } as const;
+
 /** To try out the dark. */
 export const darkTrial: LevelDef = {
   ...craterRimLevel,
@@ -109,6 +112,7 @@ export const darkTrial: LevelDef = {
     id: 'dark-trial',
     dark: {
       lamp: LAMP,
+      ...GLOWS,
       lights: [light('campfire', 5, 6), light('crystal', 5, 3), light('crystal', 10, 5)],
     },
   },
@@ -183,6 +187,7 @@ const lastEmbers: MapDef = {
   ],
   dark: {
     lamp: LAMP,
+    ...GLOWS,
     lights: [
       light('lava', 2, 5),
       light('lava', 6, 4),
@@ -218,7 +223,88 @@ const lastEmbersLevel: LevelDef = {
   ],
 };
 
-export const hollowLevels: readonly LevelDef[] = [theWayDownLevel, lastEmbersLevel];
+/**
+ * Two arms of a stream run along both sides of the road, where it is dark. Whoever builds there stands two tiles off, too far
+ * for a lamp. Only around the two bends with crystals is there room beside the road.
+ */
+const glowMoss: MapDef = {
+  id: 'glow-moss',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 3 },
+    { x: 5, y: 3 },
+    { x: 5, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 4 },
+    { x: 17, y: 4 },
+  ],
+  river: {
+    line: [
+      { x: -40, y: -4 },
+      { x: -14, y: 0 },
+      { x: -5, y: 1.6 },
+      { x: 0, y: 1.9 },
+      { x: 5, y: 1.9 },
+      { x: 6, y: 2.7 },
+      { x: 9, y: 2.9 },
+      { x: 13, y: 2.9 },
+      { x: 15.3, y: 2.4 },
+      { x: 16, y: -1 },
+      { x: 18, y: -10 },
+      { x: 22, y: -40 },
+    ],
+    arm: [
+      { x: -5, y: 1.6 },
+      { x: -3, y: 3.8 },
+      { x: 0, y: 4.1 },
+      { x: 3.6, y: 4.1 },
+      { x: 5, y: 4.7 },
+      { x: 7, y: 4.1 },
+      { x: 8, y: 4.2 },
+      { x: 9, y: 5.4 },
+      { x: 10.4, y: 5.1 },
+      { x: 14.4, y: 5.1 },
+      { x: 15.3, y: 4 },
+      { x: 15.3, y: 2.4 },
+    ],
+    width: 1.1,
+  },
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [light('crystal', 6, 7), light('crystal', 8, 7)],
+  },
+  obstacles: [
+    at(boulder, 4, 6),
+    at(stones, 11, 7),
+    at(log, 1, 6),
+    at(skeleton, 13, 9),
+    at(boulder, 7, 10),
+  ],
+};
+const glowMossLevel: LevelDef = {
+  ...theWayDownLevel,
+  id: 'glow-moss',
+  name: 'Glow Moss',
+  theme: 'hollow',
+  map: glowMoss,
+  startingMoney: 400,
+  waves: [
+    [spores(3, 0, 3)],
+    [fans(2, 0, 4), spores(2, 2, 4)],
+    [guards(2, 0, 5), spores(3, 2, 4)],
+    [clubs(1), fans(2, 3, 4), spores(3, 5, 3)],
+    travellers(4, 7.6),
+    travellers(6, 7),
+    travellers(8, 6.4),
+    travellers(10, 5.8),
+    travellers(13, 5.2),
+    travellers(16, 4.7),
+  ],
+};
+
+export const hollowLevels: readonly LevelDef[] = [theWayDownLevel, lastEmbersLevel, glowMossLevel];
 
 export const hollowSpots: readonly Spot[] = [
   // Along the rim of the crater,

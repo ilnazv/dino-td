@@ -1,4 +1,5 @@
 import { pathLength, pointAt } from './path';
+import { placeOf } from './shortcut';
 import { towerStats } from './stats';
 import type { LightDef, MapDef, TowerDef, Vec2 } from './types';
 import type { WorldView } from './worldView';
@@ -9,7 +10,7 @@ export interface Lit {
   /** Tiles that it reaches. */
   readonly radius: number;
   /** All but lamps show even dinos that hide. */
-  readonly kind: LightDef['kind'] | 'lamp';
+  readonly kind: LightDef['kind'] | 'lamp' | 'glow';
 }
 
 /** A tower that stands on the map, or one that is only thought of, to see what its light would add. */
@@ -21,10 +22,15 @@ export interface Planned {
 type Test = (kind: Lit['kind'], at: Vec2, radius: number) => boolean;
 
 /**
- * Whether `test` is true for a light of a dark map: one that stands on it, the lamp of a tower, or lava. Towers ask this
- * for every dino in every step, so it makes no list.
+ * Whether `test` is true for a light of a dark map: one that stands on it, the lamp of a tower, or lava, and if `passing`
+ * also what glows for a while. Towers ask this for every dino in every step, so it makes no list.
  */
-function someLight(world: WorldView, test: Test, towers: readonly Planned[]): boolean {
+function someLight(
+  world: WorldView,
+  test: Test,
+  towers: readonly Planned[],
+  passing: boolean,
+): boolean {
   const { dark } = world.level.map;
   if (!dark) return false;
   return (
@@ -33,8 +39,20 @@ function someLight(world: WorldView, test: Test, towers: readonly Planned[]): bo
       const { attack, range } = towerStats(world, tower);
       const burns = attack.kind === 'slow' && attack.burns !== undefined;
       return test('lamp', tower.tile, dark.lamp) || (burns && test('lava', tower.tile, range));
-    })
+    }) ||
+    (passing && someGlow(world, test))
   );
+}
+
+/** The same for dinos that glow, and places where one has burst. */
+function someGlow(world: WorldView, test: Test): boolean {
+  const { glowing } = world.level.map.dark ?? {};
+  if (world.glows.some(({ at, radius }) => test('glow', at, radius))) return true;
+  if (!glowing) return false;
+  return world.enemies.some((enemy) => {
+    const radius = glowing[enemy.def.id];
+    return radius !== undefined && test('glow', placeOf(world, enemy), radius);
+  });
 }
 
 /** Every light of a dark map with these towers on it, and none on one that is not dark. */
@@ -44,24 +62,25 @@ export function lightsOn(world: WorldView, towers: readonly Planned[] = world.to
     lights.push({ kind, at, radius });
     return false;
   };
-  someLight(world, collect, towers);
+  someLight(world, collect, towers, true);
   return lights;
 }
 
 /**
  * Whether a spot is lit, whoever lights it, or with `strongly` whether a light does that is stronger than a lamp. On a map
- * that is not dark there is light everywhere, but no strong one.
+ * that is not dark there is light everywhere, but no strong one. Whoever plans ahead leaves out what is only `passing`.
  */
 export function isLit(
   world: WorldView,
   spot: Vec2,
   strongly = false,
   towers: readonly Planned[] = world.towers,
+  passing = true,
 ): boolean {
   if (!world.level.map.dark) return !strongly;
   const reaches: Test = (kind, { x, y }, radius) =>
     (kind !== 'lamp' || !strongly) && (x - spot.x) ** 2 + (y - spot.y) ** 2 <= radius ** 2;
-  return someLight(world, reaches, towers);
+  return someLight(world, reaches, towers, passing);
 }
 
 /** Whether a light stands on a tile, so that no tower can. */
@@ -86,6 +105,6 @@ export function roadInRange(world: WorldView, tower: Planned): { at: Vec2; works
     .filter(({ x, y }) => (x - tower.tile.x) ** 2 + (y - tower.tile.y) ** 2 <= range ** 2)
     .map(({ x, y }) => ({
       at: { x, y },
-      works: attack.kind === 'slow' || isLit(world, { x, y }, false, towers),
+      works: attack.kind === 'slow' || isLit(world, { x, y }, false, towers, false),
     }));
 }

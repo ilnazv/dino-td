@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { leaellynasaura, triceratops } from '../../src/data/enemies';
+import { ankylosaurus, kentrosaurus, leaellynasaura, triceratops } from '../../src/data/enemies';
 import { darkTrial } from '../../src/data/hollow';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import { isLit, lightsOn, roadInRange } from '../../src/sim/light';
+import { loadWorld, saveWorld } from '../../src/sim/save';
 import { isSeen } from '../../src/sim/sight';
+import { toSteps } from '../../src/sim/time';
 import type { DarkDef, EnemyDef, TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, isFree, stepWorld, type World } from '../../src/sim/world';
 import { fight } from './helpers/fight';
@@ -109,6 +111,59 @@ describe('on a dark map', () => {
     expect(works({ ...tarSprayer, range: 3.5 }, 2)).toBe(true);
     // Nothing is lit before it is built.
     expect(isLit(world, { x: 5, y: 0 })).toBe(false);
+  });
+
+  const glows = { glowing: { ankylosaurus: 1.5 }, burstGlowSeconds: 6 };
+  /** The same world, where dinos glow. */
+  function withGlow(world: World): World {
+    const { level } = world;
+    const { dark } = level.map;
+    if (dark)
+      Object.assign(world, {
+        level: { ...level, map: { ...level.map, dark: { ...dark, ...glows } } },
+      });
+    return world;
+  }
+
+  it('a dino that glows shows those close to it on its way, also ones that hide', () => {
+    const world = withGlow(inTheDark(spearThrower, [1, 2.4, 2.6], [], leaellynasaura));
+    expect(seen(world)).toEqual([false, false, false]);
+    Object.assign(world.enemies[0] ?? {}, { def: ankylosaurus });
+    expect(seen(world)).toEqual([true, true, false]);
+    // It does not stay there, so nobody plans with it.
+    expect(isLit(world, { x: 2, y: 0 })).toBe(true);
+    expect(isLit(world, { x: 2, y: 0 }, false, [], false)).toBe(false);
+  });
+
+  it('the place of a burst stays lit for 6 seconds, also after loading', () => {
+    let world = withGlow(inTheDark(spearThrower, [2, 6], [], kentrosaurus));
+    for (const enemy of world.enemies) enemy.health = 1;
+    const spot = { x: 5.5, y: 0 };
+    Object.assign(world.enemies[0] ?? {}, { health: 1e6 });
+    let steps = 0;
+    while (world.glows.length === 0 && steps++ < 600) stepWorld(world);
+    const [glow] = world.glows;
+    expect(glow?.radius).toBe(kentrosaurus.bursts.radius);
+    expect(isLit(world, glow?.at ?? spot, true)).toBe(true);
+    world = loadWorld(world.level, saveWorld(world));
+    world.towers = [];
+    let lasted = 0;
+    while (world.glows.length > 0 && lasted < 1000) {
+      stepWorld(world);
+      lasted++;
+    }
+    expect(Math.abs(lasted - toSteps(6))).toBeLessThanOrEqual(1);
+    expect(isLit(world, glow?.at ?? spot)).toBe(false);
+  });
+
+  it('a burst leaves no light where it is not dark', () => {
+    const world = fight(spearThrower, TILE, [2, 6], kentrosaurus);
+    Object.assign(world.enemies[1] ?? {}, { health: 1 });
+    let bursts = 0;
+    for (let i = 0; i < 300; i++)
+      bursts += stepWorld(world).filter(({ type }) => type === 'dinoBurst').length;
+    expect(bursts).toBe(1);
+    expect(world.glows).toEqual([]);
   });
 
   it('no tower can stand on a campfire', () => {

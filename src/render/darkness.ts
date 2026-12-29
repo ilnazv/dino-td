@@ -42,6 +42,8 @@ const DIM = new Color(0x7a86c8);
 export class Darkness {
   readonly model = new Group();
   private readonly context: CanvasRenderingContext2D | null;
+  /** The dark without any light. Its soft edge takes long to paint, and lights that move need it in every frame. */
+  private readonly unlit: HTMLCanvasElement;
   private readonly texture: CanvasTexture;
   private readonly fires = new Fumes();
   private readonly fireplaces: { readonly at: Vector3; due: number }[];
@@ -50,17 +52,16 @@ export class Darkness {
   /** One beside each tower. */
   private readonly lamps = new Group();
   private painted = '';
+  private posts = '';
 
-  constructor(
-    private readonly map: MapDef,
-    dark: DarkDef,
-  ) {
+  constructor(map: MapDef, dark: DarkDef) {
     const [width, height] = [map.width + 2 * MARGIN, map.height + 2 * MARGIN];
     const canvas = document.createElement('canvas');
     canvas.width = width * PIXELS_PER_TILE;
     canvas.height = height * PIXELS_PER_TILE;
     this.context = canvas.getContext('2d');
     this.texture = new CanvasTexture(canvas);
+    this.unlit = paintUnlit(map, canvas);
     this.texture.colorSpace = SRGBColorSpace;
     const cover = new Mesh(
       new PlaneGeometry(width, height).rotateX(-Math.PI / 2),
@@ -99,9 +100,12 @@ export class Darkness {
     if (wanted === this.painted) return;
     this.painted = wanted;
     this.paint(lights);
+    const lamps = lights.filter(({ kind }) => kind === 'lamp');
+    const posts = lamps.map(({ at }) => `${at.x},${at.y}`).join();
+    if (posts === this.posts) return;
+    this.posts = posts;
     this.lamps.clear();
-    for (const { kind, at } of lights) {
-      if (kind !== 'lamp') continue;
+    for (const { at } of lamps) {
       const lamp = createLamp();
       lamp.position.set(at.x + LAMP_ASIDE.x, 0, at.y + LAMP_ASIDE.z);
       this.lamps.add(lamp);
@@ -123,22 +127,13 @@ export class Darkness {
   }
 
   private paint(lights: readonly Lit[]): void {
-    const { context, map } = this;
+    const { context } = this;
     if (!context) return;
     const { width, height } = context.canvas;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, width, height);
-    const middle = (MARGIN + 0.5) * PIXELS_PER_TILE;
-    context.setTransform(PIXELS_PER_TILE, 0, 0, PIXELS_PER_TILE, middle, middle);
-    // Soft towards the outside. Only its shadow is on the canvas, as the shape itself is far off.
-    const away = 1000;
-    context.shadowColor = DARK;
-    context.shadowBlur = MARGIN * PIXELS_PER_TILE;
-    context.shadowOffsetX = away * PIXELS_PER_TILE;
-    context.fillStyle = '#000';
-    const wide = MARGIN / 2;
-    context.fillRect(-0.5 - wide - away, -0.5 - wide, map.width + 2 * wide, map.height + 2 * wide);
-    context.shadowColor = 'transparent';
+    context.drawImage(this.unlit, 0, 0);
+    toTiles(context);
 
     const circles = (grow: number, color: string, some = lights) => {
       context.fillStyle = color;
@@ -154,7 +149,7 @@ export class Darkness {
     context.globalCompositeOperation = 'destination-out';
     circles(-EDGE_WIDTH, '#000');
     context.globalCompositeOperation = 'source-over';
-    const isCold = ({ kind }: Lit) => kind === 'crystal';
+    const isCold = ({ kind }: Lit) => kind === 'crystal' || kind === 'glow';
     circles(-EDGE_WIDTH, COLD, lights.filter(isCold));
     circles(
       -EDGE_WIDTH,
@@ -163,4 +158,28 @@ export class Darkness {
     );
     this.texture.needsUpdate = true;
   }
+}
+
+/** From then on it paints in tiles, from the middle of the first one. */
+function toTiles(context: CanvasRenderingContext2D): void {
+  const middle = (MARGIN + 0.5) * PIXELS_PER_TILE;
+  context.setTransform(PIXELS_PER_TILE, 0, 0, PIXELS_PER_TILE, middle, middle);
+}
+
+/** Dark all over the map, and soft towards the outside. */
+function paintUnlit(map: MapDef, { width, height }: HTMLCanvasElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [width, height];
+  const context = canvas.getContext('2d');
+  if (!context) return canvas;
+  toTiles(context);
+  // Only the shadow of the shape is on the canvas, as the shape itself is far off.
+  const away = 1000;
+  context.shadowColor = DARK;
+  context.shadowBlur = MARGIN * PIXELS_PER_TILE;
+  context.shadowOffsetX = away * PIXELS_PER_TILE;
+  context.fillStyle = '#000';
+  const wide = MARGIN / 2;
+  context.fillRect(-0.5 - wide - away, -0.5 - wide, map.width + 2 * wide, map.height + 2 * wide);
+  return canvas;
 }

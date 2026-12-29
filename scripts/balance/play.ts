@@ -23,6 +23,8 @@ export interface Plan {
   readonly offLava?: boolean;
   /** Builds only on warm or only on cold tiles, to show what warmth is worth. */
   readonly ground?: 'warm' | 'cold';
+  /** On a dark map, builds only where its lights show some road in range, or only where they show none. */
+  readonly light?: 'lit' | 'dark';
 }
 
 /** When a player starts the next wave: never but the first, or for the bonus when only one dino is left. */

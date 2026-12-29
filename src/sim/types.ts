@@ -88,6 +88,10 @@ export interface DarkDef {
   /** Tiles around every tower that its lamp lights up. Too weak to show dinos that hide. */
   readonly lamp: number;
   readonly lights: readonly LightDef[];
+  /** Tiles around dinos that glow, by their ids, that they light up on their way. */
+  readonly glowing?: Readonly<Record<string, number>>;
+  /** For how long a place where a dino has burst stays lit, as far as the burst reached. */
+  readonly burstGlowSeconds?: number;
 }
 
 /** It takes up a tile, where no tower can stand. */

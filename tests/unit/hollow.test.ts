@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { rankTiles } from '../../scripts/balance/tiles';
 import { craterRimLevel, hollowLevels, mossBedLevel } from '../../src/data/hollow';
 import { riverLevels } from '../../src/data/river';
+import { spearThrower } from '../../src/data/towers';
 import { plainTheme, themeLook } from '../../src/render/themes';
 import { ashLand } from '../../src/render/themes/ashlands/land';
 import { craterRim, hollowLand, theHollow } from '../../src/render/themes/hollow/land';
@@ -16,7 +18,7 @@ import { sightsAround } from '../../src/render/themes/jungle/sights';
 import { lightOf } from '../../src/render/themes/worldPlants';
 import { isLit } from '../../src/sim/light';
 import { pathLength, pointAt } from '../../src/sim/path';
-import { createWorld } from '../../src/sim/world';
+import { createWorld, isFree } from '../../src/sim/world';
 
 const maps = [mossBedLevel, craterRimLevel, ...hollowLevels, ...riverLevels].map(({ map }) => ({
   name: map.id,
@@ -108,6 +110,49 @@ it('goes on past the last lava in Last Embers, where only the end of the road is
     expect(isLit(world, pointAt(path, distance))).toBe(false);
   const lava = dark?.lights.filter(({ kind }) => kind === 'lava') ?? [];
   expect(lava.length).toBeGreaterThan(1);
+});
+
+describe('Glow Moss', () => {
+  const level = hollowLevels.find(({ id }) => id === 'glow-moss');
+  if (!level) throw new Error('Glow Moss is missing');
+  const { path, dark } = level.map;
+
+  it('has crystals that light two bends of its road, and nothing else that does', () => {
+    const world = createWorld(level, 1);
+    expect(dark?.lights.map(({ kind }) => kind)).toEqual(['crystal', 'crystal']);
+    expect(path.slice(1, -1).map((bend) => isLit(world, bend))).toEqual([false, true, true, false]);
+    const length = pathLength(path);
+    const lit = Array.from({ length: Math.floor(length * 10) }, (_, i) =>
+      isLit(world, pointAt(path, i / 10)),
+    ).filter(Boolean);
+    expect(lit.length / 10 / length).toBeGreaterThan(0.25);
+    expect(lit.length / 10 / length).toBeLessThan(0.5);
+  });
+
+  it('has room on both sides of the lit bends, and hardly any beside the dark road', () => {
+    const world = createWorld(level, 1);
+    const free = { lit: 0, dark: 0 };
+    for (let x = 0; x < level.map.width; x++)
+      for (let y = 0; y < level.map.height; y++) {
+        const near = path.some((to, i) => {
+          const from = path[i - 1] ?? to;
+          const dx = x - Math.min(Math.max(x, Math.min(from.x, to.x)), Math.max(from.x, to.x));
+          const dy = y - Math.min(Math.max(y, Math.min(from.y, to.y)), Math.max(from.y, to.y));
+          return Math.hypot(dx, dy) < 1.5;
+        });
+        if (near && isFree(world, { x, y })) free[isLit(world, { x, y }) ? 'lit' : 'dark']++;
+      }
+    expect(free.lit).toBeGreaterThanOrEqual(8);
+    expect(free.dark).toBeLessThan(14);
+  });
+
+  it('lets a plan keep to the places that the crystals serve, or away from them', () => {
+    const world = createWorld(level, 1);
+    const tiles = (light?: 'lit' | 'dark') => rankTiles(world, spearThrower, { light }).length;
+    expect(tiles('lit')).toBeGreaterThan(10);
+    expect(tiles('dark')).toBeGreaterThan(0);
+    expect(tiles('lit') + tiles('dark')).toBe(tiles());
+  });
 });
 
 it.each(Object.keys(hollowPlants) as PlantKind[])('grows a %s in three shapes', (kind) => {

@@ -1,7 +1,7 @@
 import { dropLoads, isInAir } from './air';
 import { raiseBlizzards, type Storm } from './blizzard';
 import { type Bones, eatBones } from './bones';
-import { burstFallen } from './burst';
+import { burstFallen, type Glow } from './burst';
 import { dragClaws, type Spikes } from './claws';
 import { swingClubs } from './club';
 import { warmthAt } from './cold';
@@ -342,6 +342,8 @@ export interface World {
   blizzard: Storm | null;
   /** Those that run to towers right now. */
   spikes: Spikes[];
+  /** Places on a dark map where dinos have burst. */
+  glows: Glow[];
 }
 
 export type Command =
@@ -394,6 +396,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     floodLeft: 0,
     blizzard: null,
     spikes: [],
+    glows: [],
   };
 }
 
@@ -575,7 +578,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
   if (world.status !== 'wave')
-    [world.swarms, world.bones, world.blizzard, world.spikes] = [[], [], null, []];
+    [world.swarms, world.bones, world.blizzard, world.spikes, world.glows] = [[], [], null, [], []];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
