@@ -93,6 +93,7 @@ export class DinoModel {
   private readonly plates: readonly Group[];
   /** Each with its arm and its hand. */
   private readonly wings: readonly (readonly [Group, Group])[];
+  private readonly grip = new Group();
   private readonly meshes: Mesh[] = [];
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
@@ -100,6 +101,8 @@ export class DinoModel {
   private gait: Walk;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
+  /** How far the foot is up that it is about to stamp, from 0 to 1. */
+  private lifted = 0;
 
   /** `look` is the name of one of its looks. */
   constructor(id: string, look?: string) {
@@ -129,6 +132,8 @@ export class DinoModel {
       const upper = this.createJoint(this.body, arm);
       return [upper, this.createJoint(upper, hand, arm)] as const;
     });
+    this.grip.position.set(...(build.grip ?? [0, 0, 0]));
+    this.body.add(this.grip);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
@@ -148,6 +153,7 @@ export class DinoModel {
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
+    this.liftFoot();
   }
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
@@ -158,6 +164,17 @@ export class DinoModel {
   /** How much it stands and honks from now on, in the same way. */
   honk(share: number): void {
     this.changeGait(this.look.honk, share);
+  }
+
+  /** How much it stands to swing its tail from now on, in the same way. */
+  swing(share: number): void {
+    this.changeGait(this.look.swing, share);
+  }
+
+  /** How far it lifts a foot to stamp from now on, in the same way. */
+  stomp(share: number): void {
+    this.lifted = share;
+    this.changeGait(this.look.stomp?.stance, share);
   }
 
   /** How much it swims from now on, in the same way, on the water or under it. */
@@ -217,6 +234,17 @@ export class DinoModel {
   carry(load: Object3D): void {
     load.position.set(0.4, -0.05, 0);
     this.head.add(load);
+  }
+
+  /** Lets another dino hang from its feet, or nothing. */
+  hold(load: DinoModel | null): void {
+    this.grip.clear();
+    if (!load) return;
+    const { scale, healthBar } = load.look;
+    // That one stays as big as it is on the ground.
+    load.model.scale.setScalar(scale / this.look.scale);
+    load.model.position.set(-0.02, (-0.82 * healthBar.above) / this.look.scale, 0);
+    this.grip.add(load.model);
   }
 
   /** Jerks the body back just after a hit. The feet keep walking. */
@@ -297,6 +325,17 @@ export class DinoModel {
       toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
     this.placeFoot(model, forward * reach, up, toes);
+  }
+
+  /** Raises the foot that it stamps with, wherever it was. */
+  private liftFoot(): void {
+    const { stomp } = this.look;
+    const model = stomp && this.legs[stomp.leg];
+    if (!model || this.lifted === 0) return;
+    const { position, rotation } = model.foot;
+    position.y += stomp.up * this.lifted;
+    rotation.z = MathUtils.lerp(rotation.z, -0.25, this.lifted);
+    this.bendLeg(model);
   }
 
   /** `forward` and `up` are from where it stands, and `toes` is how far it is tilted. */

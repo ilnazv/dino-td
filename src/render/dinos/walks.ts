@@ -480,6 +480,36 @@ export const lowAmble: Walk = {
   }),
 };
 
+/** Sets down one huge foot after the other, and sways so little that it seems to weigh as much as a hill. */
+export const ponderous: Walk = {
+  reach: 0.24,
+  planted: 0.64,
+  lift: 0.13,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: 0.012 * wave(2 * c),
+    roll: 0.025 * late(c),
+    neck: 0.05 * late(c),
+    neckYaw: 0.1 * late(c / 4),
+    head: -0.06 * late(c),
+    tail: (i) => [0.16 * late(c / 2 - i * 0.12), 0.03],
+  }),
+};
+
+/** Leans back and raises its head, before its foot comes down. */
+export const rearing: Walk = {
+  ...ponderous,
+  pose: () => ({
+    x: -0.03,
+    y: 0.01,
+    pitch: 0.06,
+    neck: 0.16,
+    head: -0.1,
+    jaw: 0.3,
+    tail: (i) => [0, i === 0 ? -0.06 : 0.05],
+  }),
+};
+
 /** Stamps along with its tail raised, and whips it around every other step. */
 export const tailWhip: Walk = {
   reach: 0.13,
@@ -499,6 +529,22 @@ export const tailWhip: Walk = {
       tail: (i) => [0.42 * tanh(3 * late(c / 2 - i * 0.05)), 0.2 + 0.05 * wave(2 * c)],
     };
   },
+};
+
+/** Stands low with its feet apart and its tail out straight, to swing the club at the end of it. */
+export const clubbing: Walk = {
+  reach: 0.13,
+  planted: 0.64,
+  lift: 0.06,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: () => ({
+    y: -0.03,
+    pitch: -0.05,
+    neck: -0.12,
+    head: 0.1,
+    jaw: 0.35,
+    tail: (i) => [0, i === 0 ? 0.16 : 0.02],
+  }),
 };
 
 /** Goes from one walk to another, where `share` is how much there is of the second. Feet land in turn as in the first. */

@@ -1,4 +1,5 @@
 import type { EnemyDef } from '../sim/types';
+import { rubble } from './obstacles';
 
 /** Swarm: arrives in tight groups. */
 export const compy: EnemyDef = {
@@ -124,17 +125,38 @@ export const oryctodromeus = {
   digs: { stunnedSeconds: 1.2 },
 } satisfies EnemyDef;
 
-/** Flies over tar and lava. */
+/** Stops towers one after the other, so a cheap one close to the road is a bait. */
+export const ankylosaurus = {
+  id: 'ankylosaurus',
+  name: 'Ankylosaurus',
+  description:
+    'Stops beside the nearest tower and hits it with its tail. The tower then stands still for a while',
+  speed: 0.9,
+  health: 650,
+  armor: 9,
+  reward: 2,
+  livesLost: 3,
+  club: {
+    everySeconds: 6,
+    standsSeconds: 1.4,
+    hitsAfterSeconds: 0.7,
+    reach: 2.1,
+    stopsSeconds: 4,
+  },
+} satisfies EnemyDef;
+
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
 export const pteranodon = {
   id: 'pteranodon',
   name: 'Pteranodon',
-  description: 'Flies, so only spears, harpoons and frogs hit it',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
   speed: 1.7,
   health: 130,
   armor: 0,
   reward: 1,
   livesLost: 1,
   flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
 /** The boss of the jungle: slow, and very hard to bring down. */
@@ -191,6 +213,28 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
+/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+export const thunderfoot = {
+  id: 'thunderfoot',
+  name: 'Thunderfoot',
+  description:
+    'Lifts a foot and stamps, which stops the towers in its shadow. Each fifth of his health that he loses drops a slab of cliff, which blocks a tile. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.4,
+  health: 8000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+  sheds: { slabs: 5, leaves: rubble },
+  stomps: {
+    firstAfterSeconds: 6,
+    everySeconds: 9,
+    raisesSeconds: 1.5,
+    radius: 2.5,
+    stopsSeconds: 2,
+  },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -203,7 +247,9 @@ export const enemies: readonly EnemyDef[] = [
   halszkaraptor,
   dilophosaurus,
   oryctodromeus,
+  ankylosaurus,
   pteranodon,
   broodMother,
   oldSailjaw,
+  thunderfoot,
 ];

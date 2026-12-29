@@ -1,5 +1,6 @@
 import type { LevelDef, MapDef } from '../sim/types';
-import { oryctodromeus, pteranodon, triceratops } from './enemies';
+import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
+import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
 import { boulder, stump } from './obstacles';
@@ -7,7 +8,7 @@ import { firstFordLevel } from './river';
 
 /**
  * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
- * `/beta/?level=ledge-trial`.
+ * `/beta/?level=tunnel-trial`.
  */
 
 const tunnels: MapDef = {
@@ -42,6 +43,7 @@ const tunnelTrial: LevelDef = {
   ],
 };
 
+/** The road goes around a wide bend, and the line leaves it out. */
 const flight: MapDef = {
   id: 'flight-trial',
   width: 15,
@@ -52,6 +54,10 @@ const flight: MapDef = {
     { x: 11, y: 8 },
     { x: 3, y: 8 },
     { x: 3, y: 10 },
+  ],
+  flight: [
+    { x: 4, y: 2 },
+    { x: 7, y: 8 },
   ],
 };
 
@@ -103,4 +109,23 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial];
+/** Two geysers that take turns on a road with room for towers, and one more in a bend. */
+export const geyserTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'geyser-trial',
+  name: 'Geysers',
+  // So many at first that some are on a geyser whenever one blows.
+  waves: [[{ enemy: compy, count: 40, start: 0, interval: 0.5 }], ...ledgeTrial.waves.slice(1)],
+  map: {
+    ...ledgeTrial.map,
+    id: 'geyser-trial',
+    ledges: undefined,
+    geysers: geysersAt(
+      { tile: { x: 3, y: 2 }, firstAfterSeconds: 8 },
+      { tile: { x: 5, y: 6 }, firstAfterSeconds: 12 },
+      { tile: { x: 9, y: 6 }, firstAfterSeconds: 8 },
+    ),
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial, geyserTrial];

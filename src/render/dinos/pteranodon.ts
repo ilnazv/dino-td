@@ -155,6 +155,7 @@ function skyPorter(): Build {
     tail: [joint(HIP, legs)],
     legs: [],
     wings: both.map(wing),
+    grip: [-0.12, HIGH - 0.22, 0],
   };
 }
 
