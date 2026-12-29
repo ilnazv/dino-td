@@ -1,5 +1,6 @@
 import type { LevelDef, PlaceState, RegionDef } from '../sim/types';
 import { blurAfterMouse, getElement, setIcon, setName } from './dom';
+import { heightOfSign } from './signs';
 
 /** What a place says about its level, after its name. */
 const words: Readonly<Record<PlaceState, string>> = {
@@ -30,9 +31,6 @@ export interface Neighbours {
   readonly hasIntro: boolean;
 }
 
-/** How far down a sign stands. A road can leave the map above or below the window, but its sign has to be seen. */
-const inWindow = (y: number): string => `clamp(90px, ${y}px, 100% - 30px)`;
-
 /** The names of the levels on their map, which are the buttons that start them, and the ways to other worlds. */
 export class Menu {
   private readonly root = getElement('menu', HTMLElement);
@@ -48,6 +46,7 @@ export class Menu {
   };
   private places: readonly HTMLButtonElement[] = [];
   private states: readonly PlaceState[] = [];
+  private roads: Pick<Spots, 'back' | 'on'> = {};
 
   private readonly watch = getElement('watch-intro', HTMLButtonElement);
 
@@ -101,6 +100,8 @@ export class Menu {
     const on = states[this.places.length] ?? 'locked';
     this.on.hidden = !this.around.after || on === 'locked';
     this.on.dataset.state = on;
+    // It may only have come up now.
+    this.placeSigns();
   }
 
   /** Makes Enter start the next level, or go on to the next world. */
@@ -123,8 +124,23 @@ export class Menu {
       place.style.left = `${clientX}px`;
       place.style.top = `${clientY}px`;
     }
-    if (back) this.back.style.top = inWindow(back.clientY);
-    if (on) this.on.style.top = inWindow(on.clientY);
+    this.roads = { back, on };
+    this.placeSigns();
+  }
+
+  /** Puts the signs where the roads leave the page, or beside a name that is there already. */
+  private placeSigns(): void {
+    const names = this.places.map((place) => place.getBoundingClientRect());
+    for (const [sign, road] of [
+      [this.back, this.roads.back],
+      [this.on, this.roads.on],
+    ] as const) {
+      if (!road || sign.hidden) continue;
+      const { left, right, height } = sign.getBoundingClientRect();
+      const near = names.filter((name) => name.left <= right && name.right >= left);
+      const y = heightOfSign(road.clientY, height / 2, near, this.root.clientHeight);
+      sign.style.top = `${y}px`;
+    }
   }
 
   private createPlace(level: LevelDef, i: number): HTMLButtonElement {
