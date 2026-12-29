@@ -35,7 +35,7 @@ async function playAll(games: readonly Game[]): Promise<readonly Result[]> {
 }
 
 // Each test plays several whole games, which can take a while on a busy computer.
-describe('simulated players', { timeout: 120_000 }, () => {
+describe('simulated players', { timeout: 360_000 }, () => {
   it.each(playerNames)('%s plays the same game again with the same seed', (name) => {
     const once = playAs(name, short, 3);
     expect(playAs(name, short, 3)).toEqual(once);

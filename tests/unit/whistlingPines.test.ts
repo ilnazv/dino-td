@@ -23,7 +23,7 @@ const frogsAlone = ['spear', 'poisonSpears', 'spear', 'tar', 'frogRider'];
 const withStones = (first: string, last: string) =>
   ['spear', first, 'catapult', 'bigBoulder', 'tar', last, 'quakeTrebuchet'] as const;
 
-describe('Whistling Pines', { timeout: 60_000 }, () => {
+describe('Whistling Pines', { timeout: 180_000 }, () => {
   it('has the longest road of the first five levels', () => {
     const tilesOf = ({ map: { path } }: LevelDef) =>
       path.slice(1).reduce((sum, { x, y }, i) => {

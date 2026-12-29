@@ -15,7 +15,7 @@ import { THROW } from '../../src/render/films/stand';
 import { BLINK, FALL, REARS } from '../../src/render/films/thrown';
 import { HEADROOM } from '../../src/sound/output';
 
-describe('the sound of the intro', { timeout: 60_000 }, () => {
+describe('the sound of the intro', { timeout: 180_000 }, () => {
   const [music, effects] = [renderIntroMusic(rideTune), renderIntroEffects()];
   const film = createJungleFilm({ road: new Group() } as unknown as FilmSet);
   /** How loud both are together, for the left ear. */

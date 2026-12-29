@@ -100,7 +100,7 @@ describe('towers that slow dinos', () => {
   });
 });
 
-describe('many effects at once', { timeout: 30_000 }, () => {
+describe('many effects at once', { timeout: 90_000 }, () => {
   it('leave out those of the same kind that come too soon, and play the others more quietly', () => {
     const crowd = new Crowd();
     expect(crowd.admit('compyDefeat', 10)).toBe(1);

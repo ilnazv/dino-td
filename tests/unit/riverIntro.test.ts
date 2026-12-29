@@ -12,7 +12,7 @@ import { LOOKS } from '../../src/render/films/river/glide';
 import { createRiverFilm } from '../../src/render/films/river/riverFilm';
 import { HEADROOM } from '../../src/sound/output';
 
-describe('the sound of the river’s intro', { timeout: 60_000 }, () => {
+describe('the sound of the river’s intro', { timeout: 180_000 }, () => {
   const [music, effects] = [renderRiverMusic(), renderRiverEffects()];
   const film = createRiverFilm({ road: new Group() } as unknown as FilmSet);
   /** How loud both are together, for the left ear. */

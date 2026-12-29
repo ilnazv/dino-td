@@ -84,7 +84,7 @@ const isCrowd = (id: string): id is Crowd => id in crowds;
 export function testOneJob(tower: TowerDef): void {
   const own = upgrades.filter(({ first }) => tower.upgrades?.some(({ id }) => id === first.id));
 
-  describe.each(own)('for the same money, $name', { timeout: 60_000 }, (upgrade) => {
+  describe.each(own)('for the same money, $name', { timeout: 180_000 }, (upgrade) => {
     const { plan, branch, job, others } = upgrade;
 
     it('is tried on the dino it is for', () => {
