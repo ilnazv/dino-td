@@ -1,9 +1,9 @@
 import { levels } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import { atFirstVisit } from '../../src/sim/unlocks';
 
 /**
- * Every level with only the branches that are unlocked when a player first comes to it. Those who come to the river have
- * won the whole jungle, so nothing is locked there.
+ * Every level with only the branches that are unlocked when a player first comes to it. Those who come to a later world
+ * have won the whole jungle, so nothing is locked there.
  */
-export const levelsAtFirst = [...atFirstVisit(levels), ...riverLevels] as const;
+export const levelsAtFirst = [...atFirstVisit(levels), ...laterLevels] as const;
