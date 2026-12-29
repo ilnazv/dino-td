@@ -381,7 +381,7 @@ const couples = (rounds: number, gap: number): WaveDef => [
   guards(rounds, gap * 0.45, gap),
 ];
 /** Ankylosaurus so far apart that no more than two are on the road at once. */
-const lonely = (count: number, start = 3): WaveDef => [clubs(count, start, 26)];
+const lonely = (count: number, start = 3): WaveDef => [clubs(count, start, 32)];
 
 /** Two beds on two lanes. The second one erupts in the wave in which the first one cools, so the way changes three times. */
 const twoEruptions: MapDef = {
@@ -439,15 +439,16 @@ export const twoEruptionsLevel: LevelDef = {
     [guards(1), pack(6, 5)],
     [powder(2, 0, 3), horns(1, 8)],
     [clubs(1), guards(2, 3, 5), pack(8, 8)],
-    [couples(3, 7), lonely(1), powder(3, 6, 5)].flat(),
-    [couples(5, 6), lonely(1), pack(10, 8), fans(2, 10, 9)].flat(),
-    [couples(8, 5.2), lonely(2), pack(12, 8), powder(4, 12, 7)].flat(),
-    [couples(11, 4.6), lonely(2), pack(12, 8), pack(12, 26), fans(4, 10, 11)].flat(),
+    [couples(4, 6), lonely(1), powder(3, 6, 5), pack(8, 12)].flat(),
+    [couples(7, 4.6), lonely(1), pack(12, 8), fans(2, 10, 9)].flat(),
+    [couples(11, 4), lonely(2), pack(14, 8), pack(12, 26), powder(4, 12, 7)].flat(),
+    [couples(15, 3.5), lonely(2), pack(14, 8), pack(14, 26), fans(4, 10, 11)].flat(),
     [
-      couples(15, 4),
+      couples(21, 3),
       lonely(3),
       pack(14, 8),
       pack(14, 28),
+      pack(14, 46),
       powder(5, 10, 10),
       fans(4, 14, 13),
     ].flat(),
