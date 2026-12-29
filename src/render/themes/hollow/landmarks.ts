@@ -28,6 +28,17 @@ export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
       ['littleCaps', -0.85, 0.55, 0.5, 0.1],
     ],
   },
+  // Hardly any light: dark palms, and one small mushroom between them.
+  'the-quiet-road': {
+    things: [],
+    plants: [
+      ['nightPalm', -0.95, -0.4, 2.2, 0.2],
+      ['nightPalm', -0.1, -1.05, 2.5, 0.7],
+      ['nightPalm', 0.95, -0.45, 2, 0.4],
+      ['obsidian', -0.85, 0.6, 0.5, 0.5],
+      ['glowcap', 0.65, 0.65, 0.7, 0.3],
+    ],
+  },
   // Crystals, one higher than the other.
   'crystal-steps': {
     things: [],

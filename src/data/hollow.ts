@@ -9,7 +9,14 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { ankylosaurus, dimetrodon, kentrosaurus, pachyrhinosaurus, troodon } from './enemies';
+import {
+  ankylosaurus,
+  dimetrodon,
+  kentrosaurus,
+  leaellynasaura,
+  pachyrhinosaurus,
+  troodon,
+} from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel } from './river';
@@ -27,6 +34,7 @@ const fans = group(dimetrodon);
 const guards = group(pachyrhinosaurus);
 const clubs = group(ankylosaurus);
 const thieves = group(troodon);
+const wisps = group(leaellynasaura);
 
 const at = (def: ObstacleDef, x: number, y: number): PlacedObstacle => ({ def, tile: { x, y } });
 
@@ -482,6 +490,59 @@ const crystalStepsLevel: LevelDef = {
   ],
 };
 
+/**
+ * Long and dark. Only mushrooms that are asleep stand here: a crystal beside the road would show every Leaellynasaura, and
+ * nobody would need anything that sticks.
+ */
+const theQuietRoad: MapDef = {
+  id: 'the-quiet-road',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 9 },
+    { x: 3, y: 9 },
+    { x: 3, y: 2 },
+    { x: 7, y: 2 },
+    { x: 7, y: 8 },
+    { x: 11, y: 8 },
+    { x: 11, y: 2 },
+    { x: 15, y: 2 },
+    { x: 15, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [light('mushroom', 4, 3), light('mushroom', 10, 7), light('mushroom', 14, 3)],
+  },
+  obstacles: [
+    at(boulder, 1, 5),
+    at(stones, 5, 6),
+    at(log, 9, 4),
+    at(skeleton, 13, 9),
+    at(boulder, 9, 10),
+  ],
+};
+const theQuietRoadLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'the-quiet-road',
+  name: 'The Quiet Road',
+  map: theQuietRoad,
+  // The two waves before the first Leaellynasauras leave time to build something that sticks to them.
+  waves: [
+    [spores(3, 0, 3)],
+    [fans(1), clubs(1, 4), spores(2, 6, 4)],
+    [wisps(4, 0, 1.2)],
+    [guards(2, 0, 5), wisps(5, 6, 1)],
+    [...travellers(3, 8), wisps(6, 10, 1)],
+    [...travellers(4, 7.2), wisps(8, 8, 0.9)],
+    [...travellers(5, 6.6), wisps(10, 8, 0.9)],
+    [...travellers(6, 6), wisps(12, 8, 0.8)],
+    [...travellers(8, 5.5), wisps(14, 10, 0.8)],
+    [...travellers(9, 5), wisps(9, 4, 0.8), wisps(9, 26, 0.8)],
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
@@ -489,6 +550,7 @@ export const hollowLevels: readonly LevelDef[] = [
   mushroomHallLevel,
   fireflyBridgeLevel,
   crystalStepsLevel,
+  theQuietRoadLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [
