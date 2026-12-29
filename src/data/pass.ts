@@ -144,7 +144,7 @@ const whiteCreek: MapDef = {
       { x: 13, y: 8.3 },
       { x: 18, y: 8.5 },
       { x: 26, y: 11 },
-      { x: 40, y: 13 },
+      { x: 45, y: 13.7 },
     ],
     width: 1.2,
     ice,
