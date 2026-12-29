@@ -33,6 +33,8 @@ These can be seen in the Playground. No theme uses them yet.
 | Ground, road and edges        | See "Turned down" in [level-look.md](plans/level-look.md)         | `prototype/level-look`, `prototype/`                                     |
 | Map of levels                 | Volcano island, Painted hide, Small levels                        | `prototype/map-looks`, `src/maps/`, `/maps.html`                         |
 | Towers, moves and projectiles | The options not in bold in [tower-looks.md](plans/tower-looks.md) | `prototype/tower-looks`, `src/prototype/`, `/towers.html`                |
+| Stars on the map              | Stars in the world, Medal signs                                   | `prototype/stars`, `prototype/stars/`, `/stars.html`                     |
+| Stars in the win message      | Lives trail, Hanging sign                                         | The same                                                                 |
 | Upgrade picker                | A panel at the side, a ring around the tower                      | `prototype/tower-upgrades`, `src/prototype/picker/`, `/picker.html`      |
 | Compy, looks                  | Cinder, Firefly                                                   | `prototype/new-worlds`, `src/worlds/dinos.ts`, `/lineup.html?dino=compy` |
 | Raptor, looks                 | Snow ghost, Obsidian                                              | The same, `?dino=raptor`                                                 |

@@ -17,6 +17,7 @@ import { GameView } from './render/view';
 import { canWake } from './sim/mushrooms';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
+import { type StarCount, starsFor } from './sim/stars';
 import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
 import { canStartWave, isFree, towerAt } from './sim/world';
@@ -53,7 +54,8 @@ const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.se
 const trial = asked ? [...laterLevels, ...tryouts].find(({ id }) => id === asked) : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */
-const worlds = openWorlds(allWorlds, gatesOf(isBeta));
+const isOpen = gatesOf(isBeta);
+const worlds = openWorlds(allWorlds, isOpen);
 /** The world on the map: at first the last one that the road leads to. */
 let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
@@ -89,6 +91,8 @@ const loading = new Loading();
 let opening = false;
 /** What the map of each world showed when it was last open in this visit. */
 const seen = new Map<RegionDef, readonly PlaceState[]>();
+/** And the stars on it. */
+const seenStars = new Map<RegionDef, readonly (StarCount | null)[]>();
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
@@ -253,6 +257,16 @@ function showUnlocked({ level, session }: Game): void {
   else hud.showUnlocked(null);
 }
 
+/** Shows the stars of the levels on the open map. Those that are new since it was last open land there. */
+function showStars(): void {
+  if (!isOpen('stars')) return;
+  const stars = world.places.map(({ level }) => progress.starsOf(level));
+  const before = seenStars.get(world);
+  const lands = before ? stars.findIndex((each, i) => (each ?? 0) > (before[i] ?? 0)) : -1;
+  seenStars.set(world, stars);
+  menu.showStars(stars, lands < 0 ? null : lands);
+}
+
 function leaveGame(): void {
   letGo();
   effects.setLoops(new Map());
@@ -280,6 +294,7 @@ function openMenu(): void {
   };
   if (!news) {
     menu.open(world, states, around);
+    showStars();
     menu.focusNext();
     regionView.show(world, states);
     return;
@@ -287,6 +302,7 @@ function openMenu(): void {
   // The new place keeps its lock until its clouds part.
   const still = states.map((state, i) => (i === news.opens ? 'locked' : state));
   menu.open(world, still, around);
+  showStars();
   regionView.unlock(world, states, news, () => {
     menu.show(states);
     menu.focusNext();
@@ -488,12 +504,15 @@ function advance(playing: Game, elapsed: number): void {
   const gameSeconds = elapsed * speed;
   const { status } = session.world;
   const events = session.advance(gameSeconds);
-  if (session.world.status === 'won') progress.finish(level);
+  const best = progress.starsOf(level);
+  if (session.world.status === 'won') progress.finish(level, starsFor(level, session.world.lives));
   effects.play(events, session.world);
   effects.setLoops(loopsOf(session.world));
   music.setMood(moodOf(session.world));
   if (session.world.status !== status) {
     showUnlocked(playing);
+    if (session.world.status === 'won' && isOpen('stars')) hud.showStars(session.world, best);
+    else hud.hideStars();
     if (session.world.status === 'won') music.playEnding(winTune);
     if (session.world.status === 'lost') music.playEnding(loseTune);
   }
