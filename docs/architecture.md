@@ -445,11 +445,13 @@ To add the theme of a world:
 
 1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
-   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them. One that glows has a `glow`, how much of its colour shows
+   without any light, and a `light`, the colour that falls on the ground around it. `hollow/plants.ts` has examples.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
    `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
    Water that is `frozen` stands still. That is only for looks: the rules know no ice.
+   `src/data/hollow.ts` has two, `/beta/?level=moss-bed` and `/beta/?level=crater-rim`.
 
 To add any other theme:
 

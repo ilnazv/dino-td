@@ -204,6 +204,8 @@ and other numbers are in [game-design.md](game-design.md).
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - The simulated players and building plans use rock ledges where they are worth their price
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map in the beta
+- The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
+  into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
