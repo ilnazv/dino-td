@@ -51,6 +51,7 @@ export const highlandLand: Land = {
   shade: [74, 36, 18],
   sun: 1,
   tufts: [0xb88a34, 0xd2a648, 0xe8c66c],
+  hills: { colors: [0xb8694a, 0xc98458, 0xa85c44], top: 0.72 },
   pebbles: [0xb98a68, 0xcb9468, 0xdab08a, 0xa8765a],
   litter: { fern: 0, leaf: 0.12 },
   flora: {
@@ -63,6 +64,14 @@ export const highlandLand: Land = {
     entrance: 'umbrella',
     reeds: true,
     lilies: false,
+    onMap: {
+      trees: ['umbrella', 'umbrella', 'umbrella', 'umbrella', 'conifer', 'cycad'],
+      low: [
+        ...(['dryGrass', 'dryGrass', 'dryGrass', 'dryGrass', 'cycad'] as const),
+        ...(['redRock', 'redRock', 'shrub', 'flowers'] as const),
+      ],
+      share: { trees: 0.28, low: 0.5 },
+    },
   },
   details: { tuft: 6, pebble: 1.4, twig: 0.08, bone: 0.05 },
   sights: highlandSights,
