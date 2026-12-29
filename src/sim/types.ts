@@ -96,9 +96,9 @@ export interface DarkDef {
   readonly burstGlowSeconds?: number;
 }
 
-/** It takes up a tile, where no tower can stand. */
+/** It takes up a tile, where no tower can stand. A mushroom is asleep and dark until the player wakes it. */
 export interface LightDef {
-  readonly kind: 'campfire' | 'crystal' | 'lava';
+  readonly kind: 'campfire' | 'crystal' | 'lava' | 'mushroom';
   readonly at: Vec2;
   /** Tiles that it lights up around it. */
   readonly radius: number;

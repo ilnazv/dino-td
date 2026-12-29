@@ -83,3 +83,7 @@ export function dinoStats(
   if (!def.scavenges || meals === 0) return def;
   return { ...def, health: def.health + meals * def.scavenges.healthMore };
 }
+
+/** Whether a tower pours lava. That is the same wherever it stands, and much quicker to ask for than all of its numbers. */
+export const burns = ({ attack }: TowerDef): boolean =>
+  attack.kind === 'slow' && attack.burns !== undefined;

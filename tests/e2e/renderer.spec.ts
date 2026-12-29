@@ -92,7 +92,8 @@ test('the drawn range and the panel follow a tower range changed in the stats', 
     route.fulfill({
       contentType: 'text/javascript',
       body: `export const towerStats = (world, { def }) => ({ ...def, range: 5 });
-        export const dinoStats = (world, { def }) => def;`,
+        export const dinoStats = (world, { def }) => def;
+        export const burns = () => false;`,
     }),
   );
   // The game's page without its scripts, so that the test draws it and can look inside.

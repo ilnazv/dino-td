@@ -44,6 +44,7 @@ import { IceBlock, IceBreath } from './ice';
 import { LavaBeds } from './lavaBeds';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
+import { Mushrooms } from './mushrooms';
 import { Piles } from './piles';
 import { Ring } from './puffs';
 import type { PagePoint, Pointing, Renderer } from './renderer';
@@ -130,6 +131,7 @@ export class GameView implements Renderer {
   private readonly swarms = new Swarms();
   private readonly piles: Piles;
   private readonly darkness: Darkness | null;
+  private readonly mushrooms: Mushrooms;
   private readonly roadEnd: RoadEnd;
   private readonly crew: ClearingCrew;
   private readonly canvas = document.createElement('canvas');
@@ -187,6 +189,8 @@ export class GameView implements Renderer {
     this.piles = new Piles(map.path, this.effects);
     this.darkness = map.dark ? new Darkness(map, map.dark) : null;
     if (this.darkness) this.scene.add(this.darkness.model);
+    this.mushrooms = new Mushrooms(map);
+    for (const model of this.mushrooms.models) this.scene.add(model);
     this.scene.add(this.herd.model, this.herd.fumes.model, this.herd.bones.model, this.piles.model);
     this.scene.add(this.herd.earth.model);
     if (map.softGround) this.scene.add(createSoftGround(map));
@@ -228,6 +232,7 @@ export class GameView implements Renderer {
       ...[...this.towers.values()].map(({ model }) => model),
       ...this.obstacles.values(),
       ...this.ledges,
+      ...this.mushrooms.models,
     ];
     let part = this.raycaster.intersectObjects(models)[0]?.object;
     while (part?.parent && part.parent !== this.scene) part = part.parent;
@@ -294,6 +299,7 @@ export class GameView implements Renderer {
     this.trackArrows.update(openBedAt(world, pointing.hovered), elapsed);
     this.updateTowers(world, seconds);
     this.lightUp(world, seconds, pointing);
+    this.mushrooms.update(world, seconds);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
     this.geysers.update(world, seconds, events);
@@ -374,7 +380,13 @@ export class GameView implements Renderer {
     let planned: Planned | null = null;
     if (picked && hovered && isFree(world, hovered)) planned = { def: picked, tile: hovered };
     else if (tower && upgrade) planned = { def: upgrade, tile: tower.tile };
-    this.darkness.update(world, seconds, planned, planned ?? (picked ? null : tower));
+    this.darkness.update(
+      world,
+      seconds,
+      planned,
+      planned ?? (picked ? null : tower),
+      picked ? null : hovered,
+    );
   }
 
   private markTile(world: WorldView, marker: Mesh, tile: Vec2 | null, whole: boolean): void {

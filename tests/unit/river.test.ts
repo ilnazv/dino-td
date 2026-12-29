@@ -285,6 +285,7 @@ describe('the levels of the Great River', () => {
     'the-way-down': 0,
     'last-embers': 0,
     'glow-moss': 3,
+    'mushroom-hall': 0,
   };
 
   it.each(laterLevels)(

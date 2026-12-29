@@ -91,7 +91,7 @@ export const craterRimLevel: LevelDef = {
 
 /** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
 const LAMP = 1;
-const REACH = { campfire: 2, crystal: 2, lava: 3 } as const;
+const REACH = { campfire: 2, crystal: 2, lava: 3, mushroom: 2.5 } as const;
 const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   kind,
   at: { x, y },
@@ -304,7 +304,66 @@ const glowMossLevel: LevelDef = {
   ],
 };
 
-export const hollowLevels: readonly LevelDef[] = [theWayDownLevel, lastEmbersLevel, glowMossLevel];
+/** Between two bends with crystals, the road runs past three mushrooms that are asleep. The player can wake one for each wave. */
+const mushroomHall: MapDef = {
+  id: 'mushroom-hall',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 4, y: 8 },
+    { x: 4, y: 2 },
+    { x: 8, y: 2 },
+    { x: 8, y: 8 },
+    { x: 12, y: 8 },
+    { x: 12, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [
+      light('mushroom', 3, 7),
+      light('crystal', 5, 3),
+      light('mushroom', 9, 5),
+      light('crystal', 11, 7),
+      light('mushroom', 13, 4),
+    ],
+  },
+  obstacles: [
+    at(boulder, 1, 4),
+    at(log, 6, 9),
+    at(stones, 10, 1),
+    at(skeleton, 14, 8),
+    at(boulder, 16, 6),
+  ],
+};
+const mushroomHallLevel: LevelDef = {
+  ...glowMossLevel,
+  id: 'mushroom-hall',
+  name: 'Mushroom Hall',
+  map: mushroomHall,
+  startingMoney: 440,
+  waves: [
+    [spores(3, 0, 3)],
+    [fans(1), spores(2, 2, 4)],
+    [guards(2, 0, 5), spores(2, 2, 5)],
+    [clubs(1), fans(1, 3), spores(3, 5, 3)],
+    travellers(2, 8),
+    travellers(4, 7.4),
+    travellers(6, 6.8),
+    travellers(7, 6.2),
+    travellers(9, 5.7),
+    travellers(11, 5.2),
+  ],
+};
+
+export const hollowLevels: readonly LevelDef[] = [
+  theWayDownLevel,
+  lastEmbersLevel,
+  glowMossLevel,
+  mushroomHallLevel,
+];
 
 export const hollowSpots: readonly Spot[] = [
   // Along the rim of the crater,

@@ -12,7 +12,8 @@ import {
   Vector3,
 } from 'three';
 import { type Lit, lightsOn, type Planned, roadInRange } from '../sim/light';
-import type { DarkDef, MapDef } from '../sim/types';
+import { canWake } from '../sim/mushrooms';
+import type { DarkDef, MapDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { Fumes } from './fumes';
 import { createLamp, createLight } from './lights';
@@ -73,6 +74,8 @@ export class Darkness {
     cover.renderOrder = -1;
     this.model.add(cover, this.fires.model, this.lamps);
     for (const { kind, at } of dark.lights) {
+      // `Mushrooms` draws those.
+      if (kind === 'mushroom') continue;
       const light = createLight(kind);
       light.position.set(at.x, 0, at.y);
       this.model.add(light);
@@ -87,15 +90,25 @@ export class Darkness {
   }
 
   /**
-   * `planned` is a tower about to be built, whose light shows already, and `shown` the one for which the road shows where it
-   * works.
+   * `planned` is a tower about to be built, whose light shows already, as does that of the mushroom on `hovered` if the player
+   * can wake it. `shown` is the tower for which the road shows where it works.
    */
-  update(world: WorldView, seconds: number, planned: Planned | null, shown: Planned | null): void {
+  update(
+    world: WorldView,
+    seconds: number,
+    planned: Planned | null,
+    shown: Planned | null,
+    hovered: Vec2 | null,
+  ): void {
     for (const fire of this.fireplaces)
       fire.due = this.fires.rise('fire', fire.at, fire.due, seconds);
     this.fires.update(seconds);
     this.markRoad(world, shown);
-    const lights = lightsOn(world, planned ? [...world.towers, planned] : world.towers);
+    const lights: Lit[] = lightsOn(world, planned ? [...world.towers, planned] : world.towers);
+    if (hovered && canWake(world, hovered)) {
+      const isHere = ({ at }: Lit) => at.x === hovered.x && at.y === hovered.y;
+      lights.push(...(world.level.map.dark?.lights.filter(isHere) ?? []));
+    }
     const wanted = lights.map(({ at, radius }) => `${at.x},${at.y},${radius}`).join();
     if (wanted === this.painted) return;
     this.painted = wanted;
@@ -149,7 +162,7 @@ export class Darkness {
     context.globalCompositeOperation = 'destination-out';
     circles(-EDGE_WIDTH, '#000');
     context.globalCompositeOperation = 'source-over';
-    const isCold = ({ kind }: Lit) => kind === 'crystal' || kind === 'glow';
+    const isCold = ({ kind }: Lit) => kind === 'crystal' || kind === 'glow' || kind === 'mushroom';
     circles(-EDGE_WIDTH, COLD, lights.filter(isCold));
     circles(
       -EDGE_WIDTH,

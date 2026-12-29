@@ -1,6 +1,7 @@
+import { isAwake } from './mushrooms';
 import { pathLength, pointAt } from './path';
 import { placeOf } from './shortcut';
-import { towerStats } from './stats';
+import { burns, towerStats } from './stats';
 import type { LightDef, MapDef, TowerDef, Vec2 } from './types';
 import type { WorldView } from './worldView';
 
@@ -34,19 +35,24 @@ function someLight(
   const { dark } = world.level.map;
   if (!dark) return false;
   return (
-    dark.lights.some(({ kind, at, radius }) => test(kind, at, radius)) ||
+    dark.lights.some(({ kind, at, radius }) => kind !== 'mushroom' && test(kind, at, radius)) ||
     towers.some((tower) => {
-      const { attack, range } = towerStats(world, tower);
-      const burns = attack.kind === 'slow' && attack.burns !== undefined;
-      return test('lamp', tower.tile, dark.lamp) || (burns && test('lava', tower.tile, range));
+      if (test('lamp', tower.tile, dark.lamp)) return true;
+      return burns(tower.def) && test('lava', tower.tile, towerStats(world, tower).range);
     }) ||
     (passing && someGlow(world, test))
   );
 }
 
-/** The same for dinos that glow, and places where one has burst. */
+/** The same for mushrooms that are awake, dinos that glow, and places where one has burst. */
 function someGlow(world: WorldView, test: Test): boolean {
-  const { glowing } = world.level.map.dark ?? {};
+  const { glowing, lights = [] } = world.level.map.dark ?? {};
+  if (
+    lights.some(
+      ({ kind, at, radius }) => kind === 'mushroom' && isAwake(world, at) && test(kind, at, radius),
+    )
+  )
+    return true;
   if (world.glows.some(({ at, radius }) => test('glow', at, radius))) return true;
   if (!glowing) return false;
   return world.enemies.some((enemy) => {
