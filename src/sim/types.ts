@@ -165,6 +165,13 @@ export interface Scavenging {
   readonly lastSeconds: number;
 }
 
+/** Gives off warmth, which heals others. Lava does not burn it, but heals it as fast. */
+export interface Warming {
+  /** Tiles around it. */
+  readonly radius: number;
+  readonly healthPerSecond: number;
+}
+
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
 export interface Flooding {
   /** From when it comes onto the map until its first roar. */
@@ -260,6 +267,8 @@ export interface EnemyDef {
   readonly spit?: Spit;
   readonly club?: Club;
   readonly steals?: Stealing;
+  /** Hard to see: no tower aims at it, unless something sticks to it. */
+  readonly hides?: true;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */
@@ -272,6 +281,9 @@ export interface EnemyDef {
   /** Drops it where the `flight` ends, unless it is defeated before. */
   readonly carries?: Load;
   readonly scavenges?: Scavenging;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
+  readonly warms?: Warming;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

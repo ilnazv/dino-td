@@ -16,12 +16,16 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
+import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createDigLoop } from './digLoop';
 import { createDropLoop } from './dropLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createFlight, createStalk, createTakeOff } from './flyLoop';
+import { createGuardLoop } from './guardLoop';
+import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
@@ -31,6 +35,7 @@ import { createStealLoop } from './stealLoop';
 import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
+import { createWarmLoop } from './warmLoop';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -55,13 +60,14 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }: DinoLook): Look {
   const {
     charge,
     honk,
     spit,
     steals,
     club,
+    hides,
     lays,
     plates,
     dives,
@@ -70,6 +76,8 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
     flies,
     carries,
     floods,
+    warms,
+    guards,
     scavenges,
     sheds,
     stomps,
@@ -86,6 +94,8 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
+      ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
+      ...(warms ? [{ name: 'Warm', create: () => createWarmLoop(def, name, warms) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [
@@ -106,6 +116,8 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
       ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
+      ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
+      ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
@@ -123,11 +135,28 @@ const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
 const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
 /** Dinos that no player can meet yet are only in the beta. */
 const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
-const dinos: readonly Exhibit[] = shownDinos.map((def) => {
+/** The boss of the last world. It only has a look so far, and no rules. */
+const nightwing: Exhibit = {
+  id: 'nightwing',
+  label: 'Nightwing',
+  looks: [
+    {
+      name: 'Nightwing',
+      height: 4.4,
+      actions: [
+        { name: 'Walk', create: createStalk },
+        { name: 'Fly', create: createFlight },
+        { name: 'Take off', create: createTakeOff },
+      ],
+    },
+  ],
+};
+const ordinary = shownDinos.map((def): Exhibit => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
 });
+const dinos: readonly Exhibit[] = isOpen('hollow') ? [...ordinary, nightwing] : ordinary;
 const towerModels: readonly Exhibit[] = towers.flatMap(formsOf).map((def) => {
   const { id, name, attack } = def;
   const action: Action =

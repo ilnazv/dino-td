@@ -1,0 +1,73 @@
+import { allOf, type Land } from '../jungle/land';
+import { passSights } from './sights';
+
+/** Blue-white snow with red earth between it, a frozen stream, and dark conifers. The road is darker, so that dinos stand out. */
+export const passLand: Land = {
+  grass: [
+    [168, 194, 220],
+    [194, 214, 232],
+    [218, 230, 240],
+  ],
+  wild: [
+    [140, 172, 206],
+    [170, 197, 224],
+    [200, 217, 234],
+  ],
+  blades: [
+    [156, 184, 212],
+    [226, 237, 247],
+    [250, 252, 255],
+  ],
+  wildBlades: [
+    [142, 172, 204],
+    [206, 224, 240],
+    [242, 248, 253],
+  ],
+  dirt: [
+    [172, 138, 122],
+    [136, 104, 94],
+  ],
+  roadEdge: [150, 146, 164],
+  plain: [170, 197, 224],
+  bare: {
+    colors: [
+      [190, 122, 92],
+      [164, 104, 80],
+    ],
+    from: 0.6,
+    to: 0.68,
+    near: 0.62,
+    wild: 0.75,
+  },
+  // Snow.
+  moss: 0xf2f7fd,
+  water: {
+    deep: [138, 188, 218],
+    shallow: [180, 218, 236],
+    pale: [238, 247, 252],
+    foam: [246, 251, 255],
+    beach: [214, 228, 242],
+    far: [164, 206, 228],
+    frozen: true,
+  },
+  shade: [38, 58, 104],
+  sun: 1,
+  tufts: [0x9a8a6a, 0xb9a988, 0xe4eef7],
+  pebbles: [0x8f8c9c, 0xaaa8b6, 0xc9d3e0, 0x9a7468],
+  litter: { fern: 0, leaf: 0 },
+  flora: {
+    trees: ['snowyConifer', 'snowyConifer', 'snowyConifer', 'snowyConifer', 'iceSpikes'],
+    low: [
+      ...(['snowyRock', 'snowyRock', 'snowyRock', 'snowdrift', 'snowdrift', 'snowdrift'] as const),
+      ...(['sapling', 'sapling', 'iceSpikes', 'redRock'] as const),
+    ],
+    groves: 0.55,
+    entrance: 'snowyConifer',
+    reeds: false,
+    lilies: false,
+  },
+  details: { tuft: 1.6, pebble: 2, twig: 0.15, bone: 0.05 },
+  sights: passSights,
+};
+
+export const thePass = allOf(passLand);

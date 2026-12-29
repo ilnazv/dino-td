@@ -67,6 +67,8 @@ test('the road leads from the river to the highlands and back, and their first l
   await expect(places).toHaveCount(redHighlands.places.length);
   await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
   await places.first().click();
+  // Its intro plays first, which takes about as long as a check waits.
+  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.locator('#hud')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'golden-edge');
 });

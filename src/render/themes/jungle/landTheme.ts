@@ -45,7 +45,8 @@ export const landTheme = (
       ground.add(createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), country, wild));
     if (map.id === CLIFFS) ground.add(createRedRocks(map));
     const far = new Color(`rgb(${land.water.far.join()})`);
-    const ripples = map.river && new Ripples(map.river, wild ? RAPID : 1, far);
+    const speed = land.water.frozen ? 0 : wild ? RAPID : 1;
+    const ripples = map.river && new Ripples(map.river, speed, far);
     if (ripples) ground.add(ripples.model);
     const flood = map.river?.floods ? new Flood(map, map.river.floods) : null;
     if (flood) ground.add(flood.model);
@@ -59,7 +60,8 @@ export const landTheme = (
     };
   },
   createObstacle: (def, left) =>
-    createJungleObstacle(def.id, left, OBSTACLE_SIZE) ?? plainTheme.createObstacle(def, left),
+    createJungleObstacle(def.id, left, OBSTACLE_SIZE, land.moss) ??
+    plainTheme.createObstacle(def, left),
   createScenery: (map, whole) => createJungle(map, countryOf(map), whole),
   dinos,
   createRoadEnd: (map, effects) => new Village(map, effects),

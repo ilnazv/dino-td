@@ -195,6 +195,24 @@ export const sneak = twoLegs({ reach: 0.2, planted: 0.4, lift: 0.19 }, (m) => {
   };
 });
 
+/** Skips along as light as a feather, and lets its long tail float behind it in slow waves. */
+export const skip = twoLegs({ reach: 0.2, planted: 0.3, lift: 0.16, lands: [0, 0.32] }, (m) => {
+  const air = 0.5 - 0.5 * wave(m - 0.16);
+  return {
+    y: 0.2 * air - 0.05,
+    pitch: 0.06 + 0.07 * late(m - 0.16),
+    roll: 0.1 * wave(m / 2),
+    yaw: 0.14 * late(m / 2),
+    neck: -0.1 * wave(m - 0.2),
+    head: 0.04,
+    headYaw: 0.35 * glance(m / 6),
+    headRoll: 0.18 * wave(m / 2),
+    jaw: 0.3 * burst(m / 4, 8),
+    arms: [-0.5 - 0.7 * air, -0.5 - 0.7 * air],
+    tail: (i) => [0.3 * late(m / 2 - i * 0.16), -0.04 + 0.16 * wave(m - 0.3 - i * 0.17)],
+  };
+});
+
 /** One foot after another, with rolling shoulders and a head that sways low. */
 export const heavyPlod: Walk = {
   reach: 0.13,
@@ -212,6 +230,25 @@ export const heavyPlod: Walk = {
     headRoll: -0.06 * wave(c - 0.3),
     jaw: 0.22 * burst(c / 2, 4),
     tail: (i) => [0.24 * late(c - i * 0.13), 0.03 * wave(2 * c)],
+  }),
+};
+
+/** Heavy steps under a shield that it holds up and hardly moves, turning it now and then to look around. */
+export const shieldWall: Walk = {
+  reach: 0.13,
+  planted: 0.62,
+  lift: 0.1,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: -0.022 * wave(2 * c - 0.3),
+    roll: 0.05 * wave(c - 0.3),
+    yaw: 0.04 * late(c),
+    pitch: 0.03 + 0.02 * wave(2 * c),
+    neck: 0.06 - 0.02 * wave(2 * c - 0.1),
+    neckYaw: 0.22 * glance(c / 6),
+    headRoll: 0.03 * wave(c - 0.3),
+    jaw: 0.3 * burst(c / 6 - 0.2, 10),
+    tail: (i) => [0.16 * late(c - i * 0.13), 0.05],
   }),
 };
 
@@ -445,6 +482,22 @@ export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => 
   jaw: 0.06,
   arms: [0.18 + 0.1 * wave(m), 0.18 - 0.1 * wave(m)],
   tail: (i) => [0.08 * late(m - i * 0.12), 0.12],
+}));
+
+/** Puts one heavy foot before the other as if everything belonged to him. The head stays high and sways over his prey. */
+export const tyrantTread = twoLegs({ reach: 0.25, planted: 0.64, lift: 0.19 }, (m) => ({
+  y: -0.015 - 0.03 * wave(2 * m),
+  pitch: 0.06 + 0.02 * late(2 * m),
+  roll: 0.075 * wave(m),
+  yaw: 0.06 * late(m),
+  neck: -0.02 + 0.07 * late(2 * m),
+  neckYaw: 0.12 * late(m / 2) - 0.05 * late(m),
+  head: -0.04 - 0.08 * late(2 * m),
+  headYaw: 0.1 * late(m / 2 - 0.05),
+  headRoll: -0.05 * wave(m),
+  jaw: 0.1 + 0.42 * burst(m / 4, 10),
+  arms: [0.15 * wave(m), -0.15 * wave(m)],
+  tail: (i) => [0.13 * late(m - i * 0.13), 0.08 + 0.03 * wave(2 * m - i * 0.1)],
 }));
 
 /** Swims with its neck stretched out and its arms against its body, and its tail does the work. */

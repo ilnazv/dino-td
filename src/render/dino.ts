@@ -53,12 +53,23 @@ const brewed = new MeshStandardMaterial({
   emissive: 0xa018c8,
   emissiveIntensity: 0.35,
 });
+/** One that is hard to see: a faint shimmer in the shape of a dino. */
+const faint = new MeshStandardMaterial({
+  ...paint,
+  emissive: 0x8fc8ff,
+  emissiveIntensity: 0.25,
+  transparent: true,
+  opacity: 0.3,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
   emissive: 0xffffff,
   emissiveIntensity: 0.18,
 });
+
+/** A dino that has lost its crust shines by itself, even when nothing covers it. */
+const glowing = new MeshStandardMaterial({ ...paint, emissive: 0xff4a10, emissiveIntensity: 0.2 });
 
 /** What a dino can be covered with. */
 export type Coat = 'tar' | 'poison' | 'hot' | 'brewed';
@@ -78,7 +89,20 @@ interface LegModel {
 }
 
 /** Made once for each look, and shared by all its dinos. */
-const builds = new Map<DinoLook, Build>();
+const builds = new Map<object, Build>();
+
+function buildOf(key: object, { build }: Pick<DinoLook, 'build'>): Build {
+  const known = builds.get(key) ?? build();
+  builds.set(key, known);
+  return known;
+}
+
+/** Every shape of a dino, in the order in which `DinoModel` makes its parts. */
+const shapesOf = ({ body, neck, head, jaw, tail, arms = [], plates = [], legs }: Build) => [
+  body,
+  ...[neck, head, jaw, ...tail, ...arms, ...plates].map(({ shape }) => shape),
+  ...legs.flatMap(({ shapes }) => [shapes.thigh, shapes.shin, shapes.foot]),
+];
 
 /** A dino with bending legs, neck, jaw, arms and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
@@ -99,12 +123,16 @@ export class DinoModel {
   private readonly grip = new Group();
   private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
+  /** Whether it has lost its crust. */
+  isBare = false;
   /** How big it is now, compared with how it was shaped. */
   scale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
   private gait: Walk;
+  /** Whether it is hard to see. */
+  private hidden = false;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
   /** How far the foot is up that it is about to stamp, from 0 to 1. */
@@ -115,8 +143,7 @@ export class DinoModel {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
     this.scale = this.look.scale;
-    const build = builds.get(this.look) ?? this.look.build();
-    builds.set(this.look, build);
+    const build = buildOf(this.look, this.look);
     this.size = {
       halfWidth: this.look.halfWidth,
       middle: build.middle,
@@ -247,10 +274,31 @@ export class DinoModel {
     });
   }
 
+  /** Lets it shimmer without a shadow, or shows it clearly again. Shows the next time that it is painted. */
+  hide(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    for (const mesh of this.meshes) mesh.castShadow = !hidden;
+  }
+
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
-    const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : clean;
+    const bare = this.hidden ? faint : clean;
+    const material =
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : bare;
     for (const mesh of this.meshes) mesh.material = material;
+  }
+
+  /** Shows what is under its crust from now on, if its look has something there. */
+  shed(): void {
+    const { under } = this.look;
+    if (!under || this.isBare) return;
+    this.isBare = true;
+    const shapes = shapesOf(buildOf(under, under));
+    this.meshes.forEach((mesh, i) => {
+      mesh.geometry = shapes[i] ?? mesh.geometry;
+    });
+    this.paint(null);
   }
 
   /** Puts something in its mouth. */

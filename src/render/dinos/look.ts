@@ -73,6 +73,8 @@ export interface DinoLook {
   readonly scale: number;
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
+  /** What comes out from under its crust once it has less than this share of its health. It has the same joints, and glows. */
+  readonly under?: { readonly health: number; readonly build: () => Build };
   readonly walk: Walk;
   /** How it runs when it charges, if it is a kind that does. */
   readonly charge?: Walk;
@@ -88,6 +90,8 @@ export interface DinoLook {
   readonly swim?: Walk;
   /** How it crouches when it lays eggs, if it is a kind that does. */
   readonly lay?: Walk;
+  /** Colours of the splinters that fly off its shield, if it is a kind that has one. */
+  readonly shield?: readonly number[];
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */
   readonly defeats: readonly [Defeat, ...Defeat[]];
   /** Half its thickness when it lies on its side, in tiles before scaling. */

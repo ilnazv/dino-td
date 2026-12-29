@@ -193,6 +193,46 @@ export const coelophysis = {
   },
 } satisfies EnemyDef;
 
+/** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
+export const pachyrhinosaurus = {
+  id: 'pachyrhinosaurus',
+  name: 'Pachyrhinosaurus',
+  description: 'Its shield catches spears and harpoons meant for dinos beside it, but not stones',
+  speed: 1,
+  health: 480,
+  armor: 6,
+  reward: 2,
+  livesLost: 2,
+  guards: 1.2,
+} satisfies EnemyDef;
+
+/** Wins against any number of spears and stones alone: something has to stick to it first. */
+export const leaellynasaura = {
+  id: 'leaellynasaura',
+  name: 'Leaellynasaura',
+  description:
+    'Hard to see, so towers cannot aim at it until tar, lava, brew or poison is on it. Stones that hit it by chance harm it',
+  speed: 2.1,
+  health: 60,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  hides: true,
+} satisfies EnemyDef;
+
+/** Heals those around it, so it should go first. Lava does it good. */
+export const dimetrodon = {
+  id: 'dimetrodon',
+  name: 'Dimetrodon',
+  description: 'Its warmth heals the dinos near it. Lava does not burn it, but heals it',
+  speed: 1.1,
+  health: 380,
+  armor: 2,
+  reward: 1,
+  livesLost: 2,
+  warms: { radius: 1.8, healthPerSecond: 12 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -269,6 +309,20 @@ export const thunderfoot = {
   },
 } satisfies EnemyDef;
 
+/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+export const tyrantKing = {
+  id: 'tyrantKing',
+  name: 'Tyrant King',
+  description:
+    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -285,7 +339,11 @@ export const enemies: readonly EnemyDef[] = [
   pteranodon,
   troodon,
   coelophysis,
+  pachyrhinosaurus,
+  leaellynasaura,
+  dimetrodon,
   broodMother,
   oldSailjaw,
   thunderfoot,
+  tyrantKing,
 ];

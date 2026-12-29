@@ -17,9 +17,13 @@ const defeats: Readonly<Record<string, EffectName>> = {
   pteranodon: 'pteranodonDefeat',
   troodon: 'troodonDefeat',
   coelophysis: 'coelophysisDefeat',
+  pachyrhinosaurus: 'pachyrhinosaurusDefeat',
+  leaellynasaura: 'leaellynasauraDefeat',
+  dimetrodon: 'dimetrodonDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
+  tyrantKing: 'tyrantDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */

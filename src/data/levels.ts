@@ -218,9 +218,9 @@ const serpentWaves: readonly WaveDef[] = [
   [raptors(10, 0, 0.98), trumpeters(1, 8)],
   [raptors(19, 0, 0.74), trumpeters(2, 13, 2)],
   [raptors(31, 0, 0.59), trumpeters(4, 18, 1.6)],
-  [raptors(48, 0, 0.42), trumpeters(13, 25, 1.3)],
-  [raptors(111, 0, 0.3), trumpeters(34, 42, 1), tanks(3, 5, 9)],
-  [raptors(255, 0, 0.26), trumpeters(126, 82, 0.8), herd(10, 75), stream(40, 84, 0.5)],
+  [raptors(48, 0, 0.42), trumpeters(15, 25, 1.3)],
+  [raptors(111, 0, 0.3), trumpeters(39, 42, 1), tanks(3, 5, 9)],
+  [raptors(255, 0, 0.26), trumpeters(145, 82, 0.8), herd(10, 75), stream(40, 84, 0.5)],
 ];
 
 /** Compys all at once, and again some seconds later. */

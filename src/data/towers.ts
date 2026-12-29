@@ -22,7 +22,10 @@ const harpooner = {
   description: 'Throws one heavy harpoon at a time, straight through armor.',
   cost: 80,
   range: 3,
-  branch: { name: 'Harpoons', goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: 'Harpoons',
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing'],
+  },
   attack: {
     kind: 'direct',
     damage: 80,
@@ -59,6 +62,8 @@ const huntingPair = {
       'troodon',
       'oldSailjaw',
       'coelophysis',
+      'tyrantKing',
+      'dimetrodon',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -132,7 +137,14 @@ const bigBoulder = {
   range: 3.5,
   branch: {
     name: 'Giant boulders',
-    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'thunderfoot'],
+    goodAgainst: [
+      'triceratops',
+      'baryonyx',
+      'ankylosaurus',
+      'oldSailjaw',
+      'thunderfoot',
+      'tyrantKing',
+    ],
   },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
@@ -171,8 +183,9 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
-
       'coelophysis',
+      'leaellynasaura',
+      'dimetrodon',
     ],
   },
   attack: {
@@ -221,6 +234,8 @@ const hornetNest = {
       'dilophosaurus',
       'troodon',
       'coelophysis',
+      'pachyrhinosaurus',
+      'dimetrodon',
     ],
   },
   attack: {
@@ -298,6 +313,7 @@ const boilingLava = {
       'baryonyx',
       'halszkaraptor',
       'coelophysis',
+      'leaellynasaura',
     ],
   },
   attack: { kind: 'slow', slowPercent: 40, burns: 1, burnsMore: 2 },
@@ -319,7 +335,10 @@ const bitterBrew = {
   description: 'Slows like tar and makes armor fall off, so other towers do more to triceratops.',
   cost: 50,
   range: 2,
-  branch: { name: "Witch's brew", goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw'] },
+  branch: {
+    name: "Witch's brew",
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'pachyrhinosaurus'],
+  },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],
 } as const satisfies TowerDef;

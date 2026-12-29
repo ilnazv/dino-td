@@ -4,12 +4,15 @@ import { bringDownTunnels, isBelow } from './dig';
 import { broodOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
+import { guardOf } from './guard';
 import { lengthOf, pointAt } from './path';
 import { placeOf } from './shortcut';
+import { isSeen } from './sight';
 import { dinoStats, towerStats } from './stats';
 import { isStopped, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type { Brew, DirectAttack, Hold, LobbedAttack, Poison, Swarm, Vec2 } from './types';
+import { heal } from './warmth';
 import type { ActiveSwarm, EggPile, Enemy, Shot, Tower, World } from './world';
 import type { EnemyView, TowerView, WorldView } from './worldView';
 
@@ -30,10 +33,15 @@ export function isDiving(world: WorldView, enemy: EnemyView): boolean {
   return inWater(world, placeOf(world, enemy));
 }
 
-/** Whether towers can aim at an enemy and harm it. In the air only what is thrown `straight` can. */
+/** Whether towers can harm an enemy. In the air only what is thrown `straight` can. */
 function isInReach(world: WorldView, enemy: EnemyView, straight = false): boolean {
   if (enemy.health <= 0 || !isOnMap(enemy) || isDiving(world, enemy)) return false;
   return isInAir(world, enemy) ? straight : !isBelow(world, enemy);
+}
+
+/** Whether towers can aim at an enemy, those that throw `straight` also at one in the air. */
+function isInSight(world: WorldView, enemy: EnemyView, straight = false): boolean {
+  return isInReach(world, enemy, straight) && isSeen(world, enemy);
 }
 
 /** Moves shots along, and lands those that arrive. They are gone in the step after that. */
@@ -204,8 +212,12 @@ function shoot(
   events: GameEvent[],
 ): void {
   const { damage, shotsPerSecond, flightTime, throwers = 1, ignoresArmor = false } = attack;
-  const target = findTarget(world, tower);
-  if (!target) return;
+  const wanted = findTarget(world, tower);
+  if (!wanted) return;
+  const isAbleTo = (guard: Enemy) => isInReach(world, guard) && !isDoomed(world, guard);
+  // What is thrown in a high arc comes down behind a shield.
+  const guard = attack.kind === 'direct' ? guardOf(world, wanted, isAbleTo) : null;
+  const target = guard ?? wanted;
   // They take turns, evenly spread.
   tower.cooldown = toSteps(1 / (shotsPerSecond * throwers));
   const { x, y } = placeOf(world, target);
@@ -229,7 +241,7 @@ function shoot(
 }
 
 /**
- * The living enemy that the tower can reach, within `reach`, normally its range, that is furthest along. None can be reached under
+ * The living enemy that the tower can reach that can be seen, within `reach`, normally its range, that is furthest along. None can be reached under
  * water or below ground, and only those that throw straight reach one in the air.
  * A tower that shoots passes over enemies that are already doomed. Each thrower after the first aims at an enemy
  * further back, unless there is none. A tower with poison prefers enemies that
@@ -247,7 +259,7 @@ export function findTarget<E extends EnemyView>(
   const furthestBefore = (limit: number, isWanted = (_: E) => true): E | null => {
     let target: E | null = null;
     for (const enemy of world.enemies) {
-      if (enemy.distance >= limit || !isInReach(world, enemy, attack.kind === 'direct')) continue;
+      if (enemy.distance >= limit || !isInSight(world, enemy, attack.kind === 'direct')) continue;
       if (!isWanted(enemy)) continue;
       if (target && enemy.distance <= target.distance) continue;
       const { x, y } = placeOf(world, enemy);
@@ -285,7 +297,7 @@ function findCrowd<E extends EnemyView>(
 ): E | null {
   const enemies: readonly E[] = world.enemies;
   const walking = enemies
-    .filter((enemy) => isInReach(world, enemy))
+    .filter((enemy) => isInSight(world, enemy))
     .map((enemy) => ({ enemy, at: placeOf(world, enemy) }));
   const near = (one: Vec2, other: Vec2, most: number) =>
     lengthOf(one.x - other.x, one.y - other.y) <= most;
@@ -461,7 +473,12 @@ export function burnEnemies(world: World, events: GameEvent[]): void {
       enemy.burning = harm;
       source = tower;
     }
-    if (source) suffer(world, enemy, enemy.burning, source, events);
+    if (!source) continue;
+    const { warms } = dinoStats(world, enemy);
+    if (warms) {
+      enemy.burning = 0;
+      heal(world, enemy, warms.healthPerSecond);
+    } else suffer(world, enemy, enemy.burning, source, events);
   }
   if (burning.length === 0) return;
   for (const { pile, place } of piles) {

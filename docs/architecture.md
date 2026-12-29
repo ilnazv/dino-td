@@ -56,7 +56,6 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 `src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
 `/beta/?level=tunnel-trial`, and the game leaves them out.
-`/beta/?level=tunnel-trial`.
 
 A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
 `src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which
@@ -86,7 +85,7 @@ and rings of the range stay on the ground. `src/data/trials.ts` has small levels
 A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
 dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
-`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/?level=geyser-trial` tries them out.
+`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -150,11 +149,21 @@ tower has one attack with its own numbers.
   other. `src/render/fallingSlab.ts` lets it fly there, and `GameView` hides the object until it lands.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower
+  with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
+  splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
+- Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
+  `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
+- A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `plates`. `hit` takes one away instead of doing anything else, with the event `plateLost`, and
   `isDoomed` leaves out the shots that they will block. The `Build` of its look has as many `plates` of its own, and
   `Herd` compares the two and lets the missing ones fly off as a `LoosePlate`.
 - A dino can be a `boss`. Then `moveEnemies` slows it less, `hold` and `hit` do not hold it or throw it back, and
   `bossArrived` is reported when it comes onto the map. `BossBar` in `src/ui/bossBar.ts` shows its health.
+- A `DinoLook` can have something `under` its crust: a second `Build` with the same joints. Once the dino has less than a share of its health,
+  `Herd` calls `breakCrust`, and `DinoModel.shed` puts the other shapes on the same joints. The rules know nothing of it.
+- A dino that `warms` heals others: `sim/warmth.ts` runs once a step, before the honks. `Enemy.warmed` is what a dino got in this step, so that several sources never add up:
+  every source calls `heal`, also the lava. `Herd` draws a `WarmGround` under those that warm, and `Fumes` lets crosses rise from those it heals.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
   with the distance where they come `from`, and their mother makes a `call`, like a honk, which gives `hurry` to those near her. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every
@@ -422,6 +431,8 @@ The worlds share the painted ground, the road, the water, the village and the pl
 makes one look different is its `Land` (`land.ts` there), which is data:
 
 - colours of the grass, the road, the river and of patches of bare ground, for the map and for the `wild` around it,
+- `cracks` that run through the ground and glow in places, if it has any,
+- the colour of `moss` on the objects of its maps, if it is not green,
 - its `flora`: which trees and low plants grow and how often, the tree that hides where dinos come from, reeds and lilies,
 - `details`, the small things on its maps, unless `mapDetails.ts` has a mix for the map's id,
 - `sights`, a function that puts big things around the map, such as cliffs.
@@ -436,7 +447,9 @@ To add the theme of a world:
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
    table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
-4. Steps 2 to 4 below. `highlands/` has an example of each file.
+4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
+   `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
+   Water that is `frozen` stands still. That is only for looks: the rules know no ice.
 
 To add any other theme:
 

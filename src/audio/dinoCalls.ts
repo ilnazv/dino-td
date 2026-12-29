@@ -303,6 +303,38 @@ export const coelophysisCalls = [
   }),
 ];
 
+const whisper = callOf({ volume: 0.3, width: 240, air: 2600, strain: 1.3 });
+/** Hollow and mostly breath, like someone who blows over a bone: heard before it is seen. */
+export const leaellynasauraCalls = [
+  // Falls away slowly.
+  whisper({
+    pitch: '0:310 0.12:350 0.6:190',
+    loud: '0:0 0.08:0.9 0.3:0.8 0.64:0',
+    throat: '0:520 0.12:640 0.6:380',
+    mouth: '0:1350 0.6:900',
+    rough: 0.25,
+    breath: 1.3,
+  }),
+  // Two breaths, the second lower.
+  whisper({
+    pitch: '0:340 0.16:300 0.22:280 0.55:200',
+    loud: '0:0 0.05:1 0.15:0.5 0.2:0 0.28:0.9 0.58:0',
+    throat: '0:620 0.16:520 0.24:540 0.55:380',
+    mouth: '0:1500 0.55:950',
+    rough: 0.3,
+    breath: 1.5,
+  }),
+  // Trembles, and is gone.
+  whisper({
+    pitch: '0:260 0.1:330 0.18:270 0.26:320 0.34:250 0.42:290 0.6:180',
+    loud: '0:0 0.06:0.9 0.18:0.5 0.26:0.9 0.34:0.4 0.42:0.7 0.62:0',
+    throat: '0:480 0.26:620 0.6:360',
+    mouth: '0:1250 0.26:1450 0.6:900',
+    rough: 0.2,
+    breath: 1.4,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [
@@ -435,6 +467,46 @@ export const pachycephalosaurusCalls = [
     drive: 4.5,
     breath: 1,
     flutter: [31, 0.5],
+  }),
+];
+
+/** Low bellows with a shiver in them, as of a musk ox in the cold. */
+export const pachyrhinosaurusCalls = [
+  // One long bellow that sinks.
+  torn(0.14, 0.62, {
+    pitch: '0:78 0.15:96 0.5:80 1.1:40',
+    loud: '0:0 0.05:1 0.5:0.9 1.15:0',
+    throat: '0:300 0.2:460 1.1:230',
+    mouth: '0:900 0.2:1150 1.1:650',
+    rough: 0.5,
+    under: 0.45,
+    drive: 3.6,
+    breath: 1,
+    flutter: [11, 0.6],
+  }),
+  // Snorts, and then bellows.
+  torn(0.14, 0.7, {
+    pitch: '0:140 0.09:100 0.24:86 0.4:104 1.15:42',
+    loud: '0:0 0.015:0.9 0.09:0.5 0.14:0 0.22:0 0.32:1 0.7:0.8 1.2:0',
+    throat: '0:620 0.1:420 0.4:480 1.15:240',
+    mouth: '0:1900 0.1:1200 0.4:1100 1.15:650',
+    rough: 0.6,
+    under: 0.4,
+    drive: 3.8,
+    breath: 1.5,
+    flutter: [9, 0.5],
+  }),
+  // Rises against the weight, and gives out.
+  torn(0.14, 0.6, {
+    pitch: '0:60 0.35:112 0.5:98 1:44',
+    loud: '0:0 0.1:0.7 0.35:1 0.6:0.75 1.05:0',
+    throat: '0:280 0.35:540 1:240',
+    mouth: '0:800 0.35:1300 1:680',
+    rough: 0.55,
+    under: 0.5,
+    drive: 3.8,
+    breath: 0.9,
+    flutter: [13, 0.6],
   }),
 ];
 
@@ -622,5 +694,45 @@ export const ankylosaurusCalls = [
     drive: 4.2,
     breath: 0.7,
     flutter: [10, 0.4],
+  }),
+];
+
+/** Growls that glow and die like a fire: a deep throat, and a long hiss of steam as it goes out. */
+export const dimetrodonCalls = [
+  // Growls, and hisses out.
+  torn(0.14, 0.6, {
+    pitch: '0:104 0.15:128 0.5:80 1.1:46',
+    loud: '0:0 0.04:1 0.45:0.8 1.15:0',
+    throat: '0:520 0.2:700 1.1:380',
+    mouth: '0:1350 0.5:1900 1.1:2600',
+    rough: 0.75,
+    under: 0.5,
+    drive: 3.8,
+    breath: 2,
+    flutter: [21, 0.5],
+  }),
+  // Two coughs, the second one longer.
+  torn(0.14, 0.65, {
+    pitch: '0:140 0.16:98 0.26:122 1:50',
+    loud: '0:0 0.02:1 0.15:0.5 0.21:0.05 0.28:1 1.05:0',
+    throat: '0:640 0.16:480 0.3:660 1:360',
+    mouth: '0:1700 0.3:1500 1:2400',
+    rough: 0.85,
+    under: 0.45,
+    drive: 4,
+    breath: 1.7,
+    flutter: [25, 0.45],
+  }),
+  // Rises slowly and falls into itself.
+  torn(0.14, 0.75, {
+    pitch: '0:62 0.45:118 0.65:92 1.2:42',
+    loud: '0:0 0.1:0.6 0.45:1 0.7:0.7 1.25:0',
+    throat: '0:400 0.45:720 1.2:340',
+    mouth: '0:1200 0.45:1700 1.2:2500',
+    rough: 0.7,
+    under: 0.55,
+    drive: 4,
+    breath: 1.8,
+    flutter: [17, 0.6],
   }),
 ];

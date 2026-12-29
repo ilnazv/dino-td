@@ -1,0 +1,87 @@
+import { IcosahedronGeometry } from 'three';
+import { type CoatColors, shaggy } from './coat';
+import { bowOut, dizzyFaint, topple } from './defeats';
+import { type Frill, horned, type Parts } from './horned';
+import type { DinoLook, DinoLooks } from './look';
+import { v } from './sculpt';
+import type { Eyes, Skin } from './theropod';
+import { shieldWall } from './walks';
+
+const { cos, sin } = Math;
+
+/** What one look is made of. It is the same animal in every world, with another shield. */
+interface Guard {
+  readonly name: string;
+  readonly skin: Skin;
+  /** The frill under the shield. */
+  readonly frill: Omit<Frill, 'radius'>;
+  readonly eyes: Eyes;
+  /** The thick lump of horn on its nose, and the smaller one over its eyes. */
+  readonly boss: readonly [number, number];
+  /** The plates of its shield in turn, and their edge. */
+  readonly shield: { readonly plates: readonly [number, number]; readonly edge: number };
+  /** Left out where it is too warm for one. */
+  readonly fur?: CoatColors;
+  /** Adds what only this look has. */
+  readonly dress?: (parts: Parts) => void;
+}
+
+const PLATES = 7;
+
+const buildOf = ({ skin, frill, eyes, boss, shield, fur, dress }: Guard) =>
+  horned(
+    skin,
+    { ...frill, radius: 0.5 },
+    // It has lumps in place of horns, so only their stumps are left.
+    { brow: 0.02, nose: 0.05, color: boss[0], tip: boss[0] },
+    eyes,
+    (parts) => {
+      const { head, onFrill } = parts;
+      if (fur) shaggy(parts, fur);
+      const lump = (x: number, y: number, size: number, scale: readonly [number, number, number]) =>
+        new IcosahedronGeometry(size, 1).scale(...scale).translate(x, y, 0);
+      head.add(lump(0.74, 0.62, 0.13, [1.35, 0.8, 0.95]), boss[0]);
+      head.add(lump(0.62, 0.7, 0.1, [1.2, 0.7, 1.2]), boss[1]);
+      // Plates all around the frill, which stand out over its edge.
+      for (let i = 0; i < PLATES; i++) {
+        const angle = -1.5 + (i * 3) / (PLATES - 1);
+        const [from, to] = [onFrill(angle, 0.55, 0.04), onFrill(angle, 1.28, 0.02)];
+        const across = v(0, -sin(angle), cos(angle));
+        const color = shield.plates[i % 2] ?? shield.edge;
+        head.leaf(from, to, across, 0.22, color, shield.edge, 0.25, 0.5);
+      }
+      dress?.(parts);
+    },
+  );
+
+const lookOf = (guard: Guard): DinoLook => ({
+  name: guard.name,
+  scale: 1.18,
+  build: () => buildOf(guard),
+  walk: shieldWall,
+  shield: [...guard.shield.plates, guard.shield.edge],
+  defeats: [bowOut, topple(0.6), dizzyFaint(0.2)],
+  halfWidth: 0.29,
+  healthBar: { width: 1, above: 1.5 },
+  raid: { favorite: 'homes', carriesOff: false },
+});
+
+/** Iceshield: slate grey in a shaggy coat, with plates of ice around its frill. */
+const iceshield = lookOf({
+  name: 'Iceshield',
+  skin: {
+    back: 0x5c6a80,
+    side: 0x8492a8,
+    belly: 0xe6e2dc,
+    leg: 0x68768c,
+    foot: 0x343e50,
+    claw: 0xf4f0e4,
+  },
+  frill: { bands: [0x68768c, 0x9fd8f0, 0xe8f9ff], under: 0x4a5668 },
+  eyes: { iris: 0xffc24a, lid: 0x4a5668, angry: 0.15 },
+  boss: [0x4a4650, 0x5e5964],
+  shield: { plates: [0x5fbfe6, 0x8fdcf4], edge: 0xf6ffff },
+  fur: { colors: [0x74829a, 0x5e6b82, 0x93a1b8, 0x6a7890], tip: 0xe0ecf6 },
+});
+
+export const pachyrhinosaurusLooks: DinoLooks = [iceshield];

@@ -1,9 +1,11 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { isInAir } from '../sim/air';
 import { sizeOf } from '../sim/bones';
+import { isDiving } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { isSeen } from '../sim/sight';
 import { slabsLeft } from '../sim/slabs';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
@@ -12,6 +14,7 @@ import type { EnemyView, WorldView } from '../sim/worldView';
 import { BonesOnRoad, bonesAside, peckAt } from './bones';
 import { Burrower } from './burrow';
 import { StolenCoins, spilledCoins } from './coins';
+import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
@@ -25,12 +28,14 @@ import { laneOf, waySpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { shieldHit } from './shieldHit';
 import { footAt, StompShadow, stompEffects } from './stomp';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 import type { Aim } from './towers/look';
 import { type FromWater, Wader, type Wading } from './wade';
+import { WarmGround } from './warmth';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
@@ -101,6 +106,9 @@ interface Dino {
   fumes: number;
   flames: number;
   magic: number;
+  healing: number;
+  /** The ground that it warms, if it is one that does. */
+  readonly ground: WarmGround | null;
   /** How much it charges, from 0 to 1. */
   charge: number;
   /** How much it honks, from 0 to 1. */
@@ -222,24 +230,35 @@ export class Herd {
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      // One that falls or gets through is in plain view.
+      const hidden = !defeated && !escaped && !isSeen(world, enemy);
+      body.hide(hidden);
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
+      const share = enemy.health / dinoStats(world, enemy).health;
+      const { under } = body.look;
+      if (under && share < under.health && !defeated && !body.isBare)
+        breakCrust(body, this.effects);
       const { x, z } = body.model.position;
-      bar.update(x, z, enemy.health / dinoStats(world, enemy).health, dino.size);
+      bar.update(x, z, share, dino.size);
       // Nothing harms it there, and the bar would float on the water or the ground.
       if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
         bar.model.visible = false;
+      if (hidden) bar.model.visible = false;
       const at = new Vector3(x, heightOf(body) * 0.75, z);
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
       if (enemy.brew) dino.magic = this.fumes.rise('magic', at, dino.magic, seconds);
+      if (enemy.warmed > 0) dino.healing = this.fumes.rise('health', at, dino.healing, seconds);
+      dino.ground?.update(at, seconds, isDiving(world, enemy) ? 0 : 1);
       if (enemy.brew && !dino.cracked) this.crack(world, dino);
       if (enemy.held > 0 && !dino.held) this.hold(dino);
       dino.held = enemy.held > 0;
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
+      this.cool(dino);
       if (defeated) {
         if (enemy.loot > 0) this.effects.add(spilledCoins(body.bagAt(), enemy.loot));
         const spreads = enemy.poison?.poison.spreads;
@@ -280,6 +299,12 @@ export class Herd {
     return body.model.localToWorld(new Vector3(0.5, healthBar.above * 0.72, 0));
   }
 
+  /** Lets splinters fly off the shield of a dino, if it has one and is still there. */
+  strikeShield(id: number): void {
+    const body = this.dinos.get(id)?.body;
+    if (body?.look.shield) this.effects.add(shieldHit(body.model, body.look.shield));
+  }
+
   /** Tiles between the end of the path and the dino closest to it, or Infinity if there is none. */
   nearestToEnd(): number {
     const furthest = Math.max(...[...this.dinos.values()].map(({ distance }) => distance));
@@ -287,6 +312,7 @@ export class Herd {
   }
 
   clear(): void {
+    for (const dino of this.dinos.values()) this.cool(dino);
     this.dinos.clear();
     this.landings.clear();
     this.model.clear();
@@ -295,9 +321,16 @@ export class Herd {
     this.bones.clear();
   }
 
+  /** Takes away the ground that it warmed. */
+  private cool({ ground }: Dino): void {
+    if (!ground) return;
+    this.model.remove(ground.model);
+    ground.dispose();
+  }
+
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
-    const { dives, swims, digs, carries, health } = dinoStats(world, enemy);
+    const { dives, swims, digs, carries, health, warms } = dinoStats(world, enemy);
     const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
     const load =
@@ -328,6 +361,8 @@ export class Herd {
       fumes: 0,
       flames: 0,
       magic: 0,
+      healing: 0,
+      ground: warms ? new WarmGround(warms.radius) : null,
       charge: 0,
       honk: 0,
       stance: 0,
@@ -342,6 +377,7 @@ export class Herd {
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
+    if (dino.ground) this.model.add(dino.ground.model);
     return dino;
   }
 
