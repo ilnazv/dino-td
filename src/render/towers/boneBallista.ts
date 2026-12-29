@@ -1,12 +1,11 @@
 import { CylinderGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import type { Vec2 } from '../../sim/types';
 import type { Effect, Effects } from '../effects';
 import { type PuffKind, roundPuff, Trail } from '../puffs';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { createHarpoon, showHarpoonHit } from './harpooner';
 import { colors, Kit, once } from './kit';
-import { headingTo, type Launch, type TowerLook } from './look';
+import { type Foot, headingTo, type Launch, type TowerLook } from './look';
 import { END_HEIGHT } from './spear';
 
 const { lerp, smoothstep } = MathUtils;
@@ -203,7 +202,7 @@ export class BoneBallista implements TowerModel {
 let muzzle: Vector3 | undefined;
 
 /** Where the harpoon leaves a ballista on this tile. */
-function releasePoint(tile: Vec2, heading: number): Vector3 {
+function releasePoint(tile: Foot, heading: number): Vector3 {
   if (!muzzle) {
     const ballista = new BoneBallista();
     ballista.fire(0);
@@ -213,7 +212,7 @@ function releasePoint(tile: Vec2, heading: number): Vector3 {
   return muzzle
     .clone()
     .applyAxisAngle(up, -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
+    .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
 }
 
 const streak: PuffKind = {
@@ -250,7 +249,7 @@ export class Skewer implements Effect {
     const delay = Math.min(RELEASE_SECONDS, duration / 2);
     const share = (this.age - delay) / (duration - delay);
     const target = this.hasHit ? null : follow();
-    if (target) this.end.set(target.x, END_HEIGHT, target.y);
+    if (target) this.end.set(target.x, target.height ?? END_HEIGHT, target.y);
     this.model.visible = share >= 0;
     if (share < 0) return true;
 
@@ -258,7 +257,7 @@ export class Skewer implements Effect {
     else {
       // Goes on level, as it would soon be in the ground.
       const ahead = this.end.clone().sub(this.start).multiplyScalar(share).add(this.start);
-      this.model.position.copy(ahead.setY(END_HEIGHT));
+      this.model.position.copy(ahead.setY(this.end.y));
     }
     const way = this.end.clone().sub(this.start);
     if (share > 1) way.setY(0);

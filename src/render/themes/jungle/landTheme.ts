@@ -22,6 +22,7 @@ const CLIFFS = 'sailjaws-deep';
 /** Where the water is wild, and how much faster it flows there. */
 const WILD = 'the-rapids';
 const RAPID = 3;
+const greenHills = { colors: [0x4d7a4c, 0x3f6b48], top: 0 };
 
 /**
  * The theme of a world: its land, or two that meet, with a stone-age village where the road leaves the map. `land` is
@@ -33,6 +34,7 @@ export const landTheme = (
   dinos: DinoChoice,
 ): Theme => ({
   background: floorColor(land),
+  nearGround: { hills: land.hills ?? greenHills, tufts: land.tufts },
   createGround: (map) => {
     const country = countryOf(map);
     const ground = createPaintedGround(map, country);
@@ -43,7 +45,8 @@ export const landTheme = (
       ground.add(createRiverStones(stonyArea(map), bankOf(map), dirtRoad(map), country, wild));
     if (map.id === CLIFFS) ground.add(createRedRocks(map));
     const far = new Color(`rgb(${land.water.far.join()})`);
-    const ripples = map.river && new Ripples(map.river, wild ? RAPID : 1, far);
+    const speed = land.water.frozen ? 0 : wild ? RAPID : 1;
+    const ripples = map.river && new Ripples(map.river, speed, far);
     if (ripples) ground.add(ripples.model);
     const flood = map.river?.floods ? new Flood(map, map.river.floods) : null;
     if (flood) ground.add(flood.model);
