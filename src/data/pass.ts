@@ -543,6 +543,65 @@ const blueCaveLevel: LevelDef = {
   ],
 };
 
+/** The last camp before the peak. One fire burns in it, and the crew can light the others. */
+const greySnow: MapDef = {
+  id: 'grey-snow',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 4, y: 2 },
+    { x: 4, y: 8 },
+    { x: 8, y: 8 },
+    { x: 8, y: 3 },
+    { x: 12, y: 3 },
+    { x: 12, y: 8 },
+    { x: 15, y: 8 },
+    { x: 15, y: 4 },
+    { x: 17, y: 4 },
+  ],
+  cold: coldWith(fireAt(6, 5)),
+  // From the end of the first bend over the second one.
+  flight: [
+    { x: 4, y: 4 },
+    { x: 12, y: 5 },
+  ],
+  obstacles: [
+    { def: firePit, tile: { x: 10, y: 6 } },
+    { def: firePit, tile: { x: 14, y: 6 } },
+    { def: tent, tile: { x: 1, y: 5 } },
+    { def: stump, tile: { x: 10, y: 1 } },
+    { def: stones, tile: { x: 14, y: 1 } },
+    { def: skeleton, tile: { x: 9, y: 10 } },
+  ],
+};
+/** Every dino of the pass comes, first a few together and at the end all of them. */
+const greySnowLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'grey-snow',
+  name: 'Grey Snow',
+  theme: 'grey-snow',
+  map: greySnow,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [breathers(1)],
+    [shields(2, 0, 4)],
+    [...flocks(1, 4), ...guarded(1, 8), ...crowds(1, 4, 12)],
+    [...guarded(3, 8), ...crowds(2, 5, 4, 12), breathers(2, 6, 8)],
+    [...flocks(3, 2, 9), ...guarded(4, 7), clubs(1, 10), breathers(3, 5, 8)],
+    [...guarded(5, 7), ...crowds(3, 6, 4, 11), clubs(2, 6, 27), breathers(5, 4, 6)],
+    [...flocks(4, 2, 9), ...guarded(6, 6.4), ...crowds(3, 6, 6, 12), breathers(6, 3, 6)],
+    [
+      ...flocks(5, 2, 9),
+      ...guarded(8, 5.8),
+      ...crowds(4, 7, 6, 11),
+      clubs(2, 8, 27),
+      breathers(7, 3, 6),
+    ],
+  ],
+};
+
 export const passLevels: readonly LevelDef[] = [
   snowLineLevel,
   whiteCreekLevel,
@@ -552,6 +611,7 @@ export const passLevels: readonly LevelDef[] = [
   lostCampLevel,
   avalancheGapLevel,
   blueCaveLevel,
+  greySnowLevel,
 ];
 
 export const passSpots: readonly Spot[] = [
