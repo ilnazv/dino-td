@@ -79,8 +79,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
   in Bone Valley, and are not balanced yet.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
-  coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. No
-  level has one yet: it is for the last world, and its numbers are a first guess.
+  coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. It
+  comes in Crystal Steps, and its numbers are a first guess.
 - Where a Coelophysis can come, every other dino that falls leaves its bones on the road for 8 seconds, unless it falls into water. The first
   Coelophysis within 0.4 tiles stops for 0.8 seconds to eat them, and then has 60 more health, also at most, and is 15% bigger. After 4 meals it
   is full. Bones can be eaten a second after the dino fell. A Coelophysis that is stung does not start, and one that is thrown back or defeated
