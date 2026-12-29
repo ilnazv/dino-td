@@ -44,6 +44,8 @@ const thawed = allOf({
 export class Warmth {
   readonly model = new Group();
   private readonly fires: Mesh[] = [];
+  /** The fires that the crew can light, by the key of their tile. */
+  private readonly pits = new Map<string, Group>();
   /** The ground without snow around each warm tile, by the tile's key. */
   private readonly thaws = new Map<string, Mesh>();
   private seconds = 0;
@@ -51,19 +53,30 @@ export class Warmth {
   constructor(private readonly map: MapDef) {
     for (const { kind, tile } of map.cold?.warmth ?? []) {
       if (kind === 'spring') this.model.add(springOn(tile));
-      else {
-        const [stones, fire] = [hearth(), flames()];
-        stones.position.set(tile.x, 0, tile.y);
-        fire.position.set(tile.x, 0.06, tile.y);
-        this.fires.push(fire);
-        this.model.add(stones, fire);
-      }
+      else this.model.add(this.campfire(tile));
+    }
+    for (const { def, tile } of map.obstacles ?? []) {
+      if (!def.lights) continue;
+      const pit = this.campfire(tile);
+      pit.visible = false;
+      this.pits.set(tileKey(tile), pit);
+      this.model.add(pit);
     }
   }
 
-  /** Melts the snow around these tiles, and lets it lie everywhere else. */
+  private campfire({ x, y }: Vec2): Group {
+    const [stones, fire] = [hearth(), flames()];
+    fire.position.setY(0.06);
+    this.fires.push(fire);
+    const group = new Group().add(stones, fire);
+    group.position.set(x, 0, y);
+    return group;
+  }
+
+  /** Melts the snow around these tiles, and lets it lie everywhere else. Fires that the crew has lit burn from then on. */
   warm(tiles: readonly Vec2[]): void {
     const wanted = new Set(tiles.map(tileKey));
+    for (const [key, pit] of this.pits) pit.visible = wanted.has(key);
     for (const [key, thaw] of this.thaws) {
       if (wanted.has(key)) continue;
       this.model.remove(thaw);

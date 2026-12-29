@@ -139,6 +139,8 @@ export interface ObstacleDef {
   readonly width: number;
   /** Tiles along y. */
   readonly depth: number;
+  /** A campfire that has burned out. Clearing it lights it, so nothing can be built there, but the ground around it is warm. */
+  readonly lights?: true;
 }
 
 export interface PlacedObstacle {

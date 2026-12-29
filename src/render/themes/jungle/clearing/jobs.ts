@@ -108,6 +108,20 @@ const jobs: Readonly<Record<string, Job>> = {
     parts: () => [part(0, 0, 0.3, 0.3)],
     side: { x: 0, z: 1 },
   },
+  sled: { way: 'chop', bits: WOOD, parts: partsOf(part(0.2, 0, 0.4, 0.3)), side: { x: 0, z: 1 } },
+  tent: {
+    way: 'chop',
+    bits: [0xa87c58, 0x80573a],
+    parts: partsOf(part(0, 0, 0.7, 0.6)),
+    side: LEFT,
+  },
+  // They carry off the burnt wood before they light it.
+  'fire-pit': {
+    way: 'carry',
+    bits: [0x2f2a2c, 0x5a5058],
+    parts: () => [part(0, 0, 0.36, 0.1)],
+    side: LEFT,
+  },
   nest: {
     way: 'carry',
     bits: [0x8f6a3e, 0xa9834f],

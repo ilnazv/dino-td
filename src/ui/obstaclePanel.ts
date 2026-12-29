@@ -53,13 +53,16 @@ export class ObstaclePanel {
     this.crew.classList.toggle('lit', this.crewIsHere);
     setText(this.name, def.name);
     const waves = `${wavesLeft} ${wavesLeft === 1 ? 'wave' : 'waves'}`;
+    const { lights } = def;
+    const does = lights ? 'Would warm the ground around it' : 'Blocks building';
+    const clear = lights ? 'light it' : 'clear it';
     let work = inTime
-      ? `Blocks building. Villagers can clear it in ${waves}`
-      : 'Blocks building. This is the last wave, too late to clear it';
+      ? `${does}. Villagers can ${clear} in ${waves}`
+      : `${does}. This is the last wave, too late to ${clear}`;
     if (this.crewIsHere) {
       // The work of a running wave counts once none of its dinos is left.
       const waits = crew?.since === world.wave;
-      work = `Villagers clear it: ${waves} left${waits ? ', from the next wave on' : ''}`;
+      work = `Villagers ${clear}: ${waves} left${waits ? ', from the next wave on' : ''}`;
     }
     setText(this.work, work);
     const send = crew ? 'Send villagers here instead' : 'Send villagers';

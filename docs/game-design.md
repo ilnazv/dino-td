@@ -101,8 +101,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   nothing for 5 seconds. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
   not start. A cheap tower by the road is a bait. No level has it yet: it is for the Frozen Pass.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
-  hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
-  yet: they are for the Frozen Pass.
+  hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. They come
+  from Lost Camp on, and are not balanced yet.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield,
   so it is the one spear that beats them without stones. It comes in
@@ -156,7 +156,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   moment. They come from Geyser Road on.
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
   their own fire and work as always. The 8 tiles around a campfire, a hot spring or a tower with lava are warm: the snow there has melted, and the
-  grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring. No level is cold yet.
+  grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring.
+  Some campfires have burned out. The crew lights one as it clears a boulder: it burns once one wave has ended, for the rest of the game. The levels of the Frozen Pass are cold from White Creek on.
 - A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
@@ -493,13 +494,14 @@ first five levels, and 45% on the others.
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
 Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
 
-| Level              | Map     | What is special                                                                                                                          |
-| ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Snow Line       | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                       |
-| 2. White Creek     | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                     |
-| 3. Warm Springs    | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off   |
-| 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it |
-| 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them    |
+| Level              | Map     | What is special                                                                                                                                          |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Snow Line       | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                                       |
+| 2. White Creek     | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                                     |
+| 3. Warm Springs    | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off                   |
+| 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it                 |
+| 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
+| 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
 
 ## The Ashlands
 

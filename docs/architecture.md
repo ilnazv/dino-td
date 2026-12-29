@@ -97,7 +97,8 @@ a player points at its bed.
 
 A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
 a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
-`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/beta/?level=cold-trial` shows it.
+`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. An object that `lights` is a burned-out fire.
+Once the crew has cleared it, `warmthOn` counts it as a fire, so nothing else has to be saved. `/beta/?level=cold-trial` shows it.
 
 A river with `ice` is frozen, with the numbers in `src/data/ice.ts`. Then `inWater` is false everywhere, and `iceUnder` in `src/sim/ice.ts` says
 whether a dino slides. Every skill for which a dino stands still asks for it before it starts, so a new one must too. `enemy.firm` keeps those thrown

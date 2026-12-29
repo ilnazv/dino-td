@@ -50,6 +50,18 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(icyRoad),
   },
+  'lost-camp': {
+    things: [
+      ['fire-pit', 0.45, 0.45, 0.8],
+      ['sled', -0.55, 0.3, 0.75],
+      ['tent', -0.1, -0.65, 0.75],
+    ],
+    plants: [
+      ['snowyConifer', -1.25, -0.7, 1.5, 0.2],
+      ['snowyRock', 1.25, -0.3, 0.5, 0.4],
+      ['snowdrift', 1.05, 0.95, 0.26, 0.3],
+    ],
+  },
   'whistling-pines': {
     things: [
       ['log', 0.35, 0.55, 0.75],

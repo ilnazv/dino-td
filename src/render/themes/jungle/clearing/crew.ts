@@ -57,6 +57,7 @@ function beyond(from: Spot, spot: Spot, distance: number): Spot {
 /** What someone carries away. The eggs go before the nest. */
 function pieceOf({ object, share }: Task): Object3D {
   if (object.def.id === 'skeleton') return createBone();
+  if (object.def.id === 'fire-pit') return createTwigs();
   return share > 0.6 ? createEgg() : createTwigs();
 }
 

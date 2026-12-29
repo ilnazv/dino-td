@@ -276,6 +276,7 @@ describe('the levels of the Great River', () => {
     'warm-springs': 0,
     'the-ice-bridge': 1,
     'whistling-pines': 0,
+    'lost-camp': 0,
     'black-snow': 0,
     'burnt-pines': 0,
     'first-lava': 0,

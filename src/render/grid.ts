@@ -8,7 +8,6 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three';
-import { warmthAt } from '../sim/cold';
 import { bedAt, roadTiles } from '../sim/eruptions';
 import { hasLight } from '../sim/light';
 import { obstacleAt } from '../sim/obstacles';
@@ -37,6 +36,7 @@ export function createGrid(
   flood = 0,
   isOpenBed: (tile: Vec2) => boolean = (tile) => bedAt(map, tile) !== null,
   isWarm: (tile: Vec2) => boolean = () => false,
+  warmth: readonly { readonly tile: Vec2 }[] = map.cold?.warmth ?? [],
 ): Grid {
   const onPath = roadTiles(map);
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
@@ -47,7 +47,7 @@ export function createGrid(
       !onPath.has(tileKey(tile)) &&
       !isOpenBed(tile) &&
       !obstacleAt({ obstacles }, tile) &&
-      !warmthAt(map, tile) &&
+      !warmth.some(({ tile: { x, y } }) => x === tile.x && y === tile.y) &&
       !hasLight(map, tile) &&
       tilesFromRiver(map, tile) >= flood,
   );
