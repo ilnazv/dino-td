@@ -104,8 +104,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
   yet: they are for the Frozen Pass.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
-  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. No level has it yet: it is for the Frozen
-  Pass.
+  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. It comes in
+  the Ashlands, and is not balanced yet.
 - Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, the lamp of
   any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on a campfire or a crystal. While a tower
@@ -493,12 +493,13 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 
 ## The Ashlands
 
-The fifth world is only in the beta until it is released. What is planned for it is in [plans/ashlands.md](plans/ashlands.md). It has no page of the map yet, so the beta
-lists its levels among those that are on no map. Ankylosaurus, Pachyrhinosaurus and Triceratops come along, all branches are unlocked, and nothing is balanced yet.
+The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
+Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level       | Map     | What is special                                                                                                                     |
-| ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
+| Level          | Map     | What is special                                                                                                                     |
+| -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
+| 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
 
 ## Map of levels
 

@@ -213,7 +213,10 @@ and other numbers are in [game-design.md](game-design.md).
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
-- Burnt Pines, a level of the Ashlands where Coelophysis eat what falls. It is on no map yet, but the beta lists it. Not balanced yet
+- Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
+- The fifth page of the map, the Ashlands, with a stream of lava and a mountain of fire. It opens when every level of the pass is won. Its first level is
+  Black Snow, where the snow of the pass ends in ash. Triceratops Bone tank, Ankylosaurus Slagback and Pachyrhinosaurus Ashguard have new looks there,
+  with the same numbers. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -236,7 +239,7 @@ and other numbers are in [game-design.md](game-design.md).
   It can be seen with `/beta/?level=first-snow`
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. Burnt Pines brings it
-- The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
+- The Pachyrhinosaurus, whose shield takes the spears meant for others. The Ashlands bring it, and no level of the Frozen Pass yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. No level has it yet
@@ -432,18 +435,11 @@ The rule of the ice is done.
 ## Next: the Ashlands
 
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
-approved on 2026-12-28. The map page and the levels start once the world before has theirs. All levels get rough numbers first and are balanced together in A20.
-
-### A6. The fifth page, and Black Snow
-
-- [ ] When every level of the Frozen Pass is won, the road leads on to a fifth page of the map, and back.
-- [ ] Its first level can be played, with the last snow on the side that players come from.
-- [ ] Ankylosaurus, Pachyrhinosaurus and Triceratops have their new looks there, and the same numbers.
-- [ ] Burnt Pines, which the beta lists among the levels on no map, is the second level there, with rows in `scripts/balance/targets.ts`.
+approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
 
 ### A9. First Lava
 
-The look of eruptions is done. The level waits for the fifth page.
+The look of eruptions is done, only the level is left.
 
 - [ ] First Lava can be played. Its one bed erupts near the village, where it matters little and gives time.
 
