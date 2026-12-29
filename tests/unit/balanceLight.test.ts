@@ -27,7 +27,11 @@ const darkLevels = levels.slice(0, 6).flatMap(({ map }) =>
   [[1 / 2], [0, 1], [1 / 4, 3 / 4]].map((shares): LevelDef => {
     const lights = shares.map((share) => crystalAt(map, share));
     const waves = darkTrial.waves.slice(0, 5);
-    return { ...darkTrial, waves, map: { ...map, dark: { lamp: 1.6, lights } } };
+    return {
+      ...darkTrial,
+      waves,
+      map: { ...map, dark: { lamp: darkTrial.map.dark?.lamp ?? 0, lights } },
+    };
   }),
 );
 
