@@ -360,6 +360,59 @@ The boss of the jungle, in the last wave of Spiral. What she does and her first 
 - [x] No kind of tower wins alone, and at least three building plans win.
 - [ ] A person has beaten her, and agreed that she is hard but fair.
 
+## Next: stars
+
+A win gives one to three stars, shown in the win message and on the map. Later they pay for improvements. The rules, the
+options for the looks and the plan for improvements are in [plans/stars.md](plans/stars.md). ST1 to ST3 wait for the choice of
+looks, and ST4 to ST8 for an agreement on the improvements. All of it is only in the beta until ST3 and ST8.
+
+### ST1. A win earns stars
+
+- [ ] In the beta, the win message shows three stars for a win without a lost life, two with 10 or more lives left, and one with
+      fewer. A test proves it for 20, 19, 10, 9 and 1 lives.
+- [ ] It says how many lives were lost and what the next star needs.
+- [ ] The best result of each level is still there after the page is loaded again, and a worse one does not replace it.
+- [ ] Levels won before count as one star. Starting over gives up all stars.
+- [ ] The released game shows no stars, but stores them.
+
+### ST2. Stars on the map
+
+- [ ] In the beta, each won level shows its stars, and the map shows how many of its world's stars are earned.
+- [ ] After a win with more stars than before, the new ones land on the map, also for a level that was won before.
+- [ ] With less motion chosen they are there at once. Screen readers hear them with the name of the level.
+- [ ] The stars hide no name or sign on any map, in windows from 1024 by 640 up.
+
+### ST3. Release the stars
+
+- [ ] The balance report shows how often each simulated player gets one, two and three stars on each level.
+- [ ] The user has played with stars in the beta and says that they can be released. The gate opens in a pull request of its own.
+
+### ST4. Choose the improvements
+
+- [ ] The lines, steps and prices are agreed, with a record in `docs/decisions/`.
+- [ ] The user has chosen how the screen looks from several prototypes.
+
+### ST5. Improvements change a game
+
+- [ ] Each improvement changes what the plan says and nothing else. A unit test proves it for each.
+- [ ] A game without improvements goes exactly as before: the recorded games pass unchanged.
+
+### ST6. Spending stars
+
+- [ ] In the beta, the star count on the map opens the improvements, where free stars buy the next step of a line.
+- [ ] What is bought works in the next game, and is still there after the page is loaded again.
+- [ ] All stars can be taken back at any time on the map. No more can be spent than were earned.
+
+### ST7. Balance with improvements
+
+- [ ] Every level still meets its targets without improvements.
+- [ ] The report shows the wins with the improvements that a player can usually afford by then, and no level is won by every
+      simulated player only because of them.
+
+### ST8. Release the improvements
+
+- [ ] The user has played with them in the beta and says that they can be released, in a pull request of its own.
+
 ## Next: the jungle's intro
 
 A film that the game draws live and that greets new visitors. What happens in it, what was measured and why it is built like this
@@ -719,7 +772,6 @@ Split these into pull requests with acceptance criteria before starting them.
   - Snapping plant: bites dinos that pass while it stands next to the road
   - Standing stones: a rare secret
   - Pond and giant leaf plant: nothing yet but their tiles
-- Perks
 - Two more worlds after the Frozen Pass, each with its own map of ten levels, dinos, rule and boss, planned in
   [plans/new-worlds.md](plans/new-worlds.md)
 - The story, with an intro for each world drawn live by the game, planned in [plans/story.md](plans/story.md)
