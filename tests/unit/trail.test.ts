@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { highlandSpots, redHighlands } from '../../src/data/highlands';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { jungle, jungleSpots, placesFor } from '../../src/data/regions';
-import { greatRiver, riverLevels, riverSpots } from '../../src/data/river';
+import { greatRiver, riverSpots } from '../../src/data/river';
+import { laterLevels } from '../../src/data/worlds';
 import { groundAt, onScreen, RISE } from '../../src/render/screen';
 import { createLandmark } from '../../src/render/themes/jungle/landmarks';
 import { layTrail, type TrailLayout } from '../../src/render/themes/jungle/trailLayout';
@@ -16,6 +18,10 @@ const roadPoints = pointsOf(layout);
 const some = (count: number) =>
   Array.from({ length: count }, (_, i) => ({ ...valleyLevel, id: `level${i}` }));
 
+const fullHighlands = {
+  ...redHighlands,
+  places: placesFor(some(highlandSpots.length), highlandSpots),
+};
 const fullRiver = { ...greatRiver, places: placesFor(some(riverSpots.length), riverSpots) };
 
 describe('the map of levels', () => {
@@ -38,7 +44,7 @@ describe('the map of levels', () => {
     expect(layout.roads[0]?.point(0).distanceTo(groundAt(jungle.home))).toBeCloseTo(0);
   });
 
-  it.each([...levels, ...riverLevels])('has something special at $name', ({ id }) => {
+  it.each([...levels, ...laterLevels])('has something special at $name', ({ id }) => {
     expect(createLandmark(id).children.length).toBeGreaterThan(2);
   });
 
@@ -55,6 +61,8 @@ describe('the map of levels', () => {
     ['as many levels as fit', { ...jungle, places: placesFor(some(MOST_PLACES), jungleSpots) }],
     ['the levels of the river', greatRiver],
     ['as many as fit there', fullRiver],
+    ['the levels of the highlands', redHighlands],
+    ['as many as fit in the highlands', fullHighlands],
   ])('has plants that hide neither the road nor a clearing, with %s', (_, region) => {
     const layout = layTrail(region);
     expect(layout.plants.length).toBeGreaterThan(500);
@@ -96,15 +104,18 @@ describe('the map of levels', () => {
   });
 });
 
-describe('the map of the river', () => {
-  const { river, roads, clearings, home, plants } = layTrail(fullRiver);
+describe.each([
+  ['river', fullRiver],
+  ['highlands', fullHighlands],
+])('the map of the %s', (_, full) => {
+  const { river, roads, clearings, home, plants, sights } = layTrail(full);
   const fromWater = ({ x, z }: { x: number; z: number }) => tilesFromRiver({ river }, { x, y: z });
 
   it('has room for ten levels', () => {
-    expect(riverSpots).toHaveLength(10);
+    expect(full.places).toHaveLength(10);
   });
 
-  it('has a road that comes from the jungle and crosses the water three times', () => {
+  it('has a road that comes from the world before and crosses the water three times', () => {
     expect(onScreen(roads[0]?.point(0).x ?? 0, roads[0]?.point(0).z ?? 0).x).toBeLessThan(-15);
     const wet = pointsOf({ roads } as TrailLayout).map((point) => fromWater(point) < 0);
     expect(wet.filter((each, i) => each && !wet[i - 1])).toHaveLength(3);
@@ -112,7 +123,7 @@ describe('the map of the river', () => {
 
   it('has its levels and the village on dry ground', () => {
     for (const clearing of [...clearings, home]) expect(fromWater(clearing)).toBeGreaterThan(1);
-    for (const { at } of fullRiver.places) expect(fromWater(groundAt(at))).toBeGreaterThan(0.5);
+    for (const { at } of full.places) expect(fromWater(groundAt(at))).toBeGreaterThan(0.5);
   });
 
   it('has nothing but reeds at the edge of the water', () => {
@@ -120,4 +131,29 @@ describe('the map of the river', () => {
     expect(wet.length).toBeGreaterThan(20);
     expect(new Set(wet.map(({ kind }) => kind))).toEqual(new Set(['reeds']));
   });
+
+  it('has big things only where they hide neither the road, a place, the water nor each other', () => {
+    const spots = [...pointsOf({ roads } as TrailLayout), ...clearings, home];
+    for (const { x, z, radius, height } of sights) {
+      const foot = onScreen(x, z);
+      const hidden = spots
+        .map((spot) => onScreen(spot.x, spot.z))
+        .filter(
+          (spot) =>
+            Math.abs(spot.x - foot.x) < radius &&
+            spot.y > foot.y - radius * 0.6 &&
+            spot.y < foot.y + height * RISE + radius * 0.6,
+        );
+      expect(hidden).toEqual([]);
+      expect(fromWater({ x, z })).toBeGreaterThan(radius * 0.8);
+      const near = sights.filter((one) => Math.hypot(one.x - x, one.z - z) < one.radius + radius);
+      expect(near).toHaveLength(1);
+    }
+  });
+});
+
+it('has cliffs and more on the map of the highlands only', () => {
+  expect(layTrail(redHighlands).sights.length).toBeGreaterThan(5);
+  expect(layTrail(jungle).sights).toEqual([]);
+  expect(layTrail(greatRiver).sights).toEqual([]);
 });

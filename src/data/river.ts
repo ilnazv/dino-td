@@ -478,7 +478,7 @@ const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
 /** The four hardest dinos of the jungle came along, and the others live here. */
-const [tanks, shields, trumpeters, brawlers, divers, swimmers, spitters] = [
+export const [tanks, shields, trumpeters, brawlers, divers, swimmers, spitters] = [
   group(triceratops),
   group(stegosaurus),
   group(parasaurolophus),
@@ -750,7 +750,7 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(7.2, 4), via: [spot(4.6, 4)] },
   // and back.
   { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
-  { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
+  { at: spot(9.6, -4.9), via: [spot(7.4, -4.4)] },
 ];
 
 export const greatRiver: RegionDef = {
@@ -760,6 +760,7 @@ export const greatRiver: RegionDef = {
   comesFrom: [spot(-20, -3.4), spot(-16.5, -3.4), spot(-13, -3.3)],
   home: spot(-10.6, -3),
   places: placesFor(riverLevels, riverSpots),
+  goesOn: [spot(11.4, -6), spot(13.6, -6.6), spot(16.5, -6.65), spot(21, -6.6)],
   river: {
     line: [
       spot(18, 17),

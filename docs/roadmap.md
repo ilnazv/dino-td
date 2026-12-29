@@ -211,7 +211,14 @@ and other numbers are in [game-design.md](game-design.md).
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
+- `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
+  once or a level that one kind of tower wins alone
+- It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+- The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
+  meadow on the side that players come from
+- New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
+  Dilophosaurus Dustcrest, with the same numbers
 
 ## Releasing worlds
 
@@ -302,12 +309,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
 
-### H2. The third page, and Where the Grass Dries
-
-- [ ] When every level of the river is won, the road leads on to a third page of the map, and back.
-- [ ] Its first level can be played, with green meadow on the side that players come from.
-- [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
-
 ### H3. Creek Bed
 
 The rule of the ledges is done.
@@ -374,6 +375,7 @@ The Oryctodromeus and soft ground are done. What is left is the level.
 
 - [ ] The simulated players are within their targets on all ten levels.
 - [ ] Levels send Ankylosaurus singly or in pairs, as several at once can keep towers stopped nearly all the time.
+- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: the Frozen Pass
 
@@ -480,6 +482,106 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 - [ ] The simulated players are within their targets on all ten levels.
 
+## Next: the Ashlands
+
+The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
+approved on 2026-12-28. The map page and the levels start once the world before has theirs. All levels get rough numbers first and are balanced together in A20.
+
+### A1. Dimetrodon
+
+- [ ] In the Playground it walks with a sail like fire, and its warmth can be seen.
+- [ ] It heals all other dinos near it, but not itself, and two of them heal no faster than one. Lava does not burn it.
+
+### A2. Coelophysis
+
+- [ ] A dino that falls leaves bones. The first Coelophysis to get there eats them, and is bigger and tougher afterwards, up to a limit.
+- [ ] Bones that nobody eats are gone after a while.
+
+### A3. Kentrosaurus
+
+- [ ] It bursts where it falls. Towers close by stop for some seconds, which can be seen, and dinos close by are hurt.
+- [ ] One that gets through to the village does not burst.
+
+### A4. The Tyrant King's look and walk
+
+- [ ] He can be seen in the Playground, in a crust of cooled lava with a crown of horns, one of them broken.
+- [ ] Below half health the crust falls off, and he glows underneath.
+
+### A5. A look for the Ashlands
+
+- [ ] A test level has ash, black cliffs, basalt, burnt trunks, glowing cracks and a stream of lava.
+- [ ] The worlds before look as they did.
+
+### A6. The fifth page, and Black Snow
+
+- [ ] When every level of the Frozen Pass is won, the road leads on to a fifth page of the map, and back.
+- [ ] Its first level can be played, with the last snow on the side that players come from.
+- [ ] Ankylosaurus, Pachyrhinosaurus and Triceratops have their new looks there, and the same numbers.
+
+### A7. Burnt Pines
+
+- [ ] Coelophysis come, and a plan that brings them down first does better than the same towers further back.
+- [ ] Bones of a dino that fell on a side track lie there, and are eaten by a Coelophysis that comes along it. Until then no level may have both.
+
+### A8. Eruptions in the rules
+
+- [ ] A bed erupts in the wave that the level says, dinos that reach the fork then take the side track, and two waves later they cross the bed again.
+- [ ] No tower can be built on a bed before it has cooled or on a side track, and lava harms nobody.
+- [ ] The flat renderer shows the bed, the side track and where the dinos walk, and the simulated players count both ways.
+
+### A9. Eruptions to look at, and First Lava
+
+Two PRs: the look on a trial level first, and First Lava once the fifth page is there.
+
+- [ ] The cracks glow a wave ahead, lava runs in, cools and turns into black rock, and the button for the next wave says what comes.
+- [ ] Pointing at the bed shows the side track and the wave in which it erupts.
+
+### A10. Basalt Steps
+
+- [ ] A plan that builds on the black rock and by the side track does clearly better than the same plan without them.
+
+### A11. Smoking Field
+
+- [ ] Kentrosaurus come, and a tower that is two tiles from the road keeps working where one next to it stops.
+
+### A12. The Glass Road
+
+- [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
+
+### A13. Two Eruptions
+
+- [ ] Two beds erupt one after the other, and at every moment it can be seen which way the dinos will take.
+
+### A14. Ember Night
+
+- [ ] Pachyrhinosaurus walk in front of Dimetrodon, and a mix of towers wins.
+
+### A15. The Crater's Edge
+
+- [ ] All dinos of the Ashlands come, and the first blue light shines in the cracks.
+
+### A16. The Tyrant King's skills
+
+- [ ] He turns to the side with the most throwers, the ground shows how far he will roar, and only towers with people on them stop.
+- [ ] He eats a smaller dino close to him and gets health back, and nothing if nobody is near.
+
+### A17. Throne of the Tyrant
+
+- [ ] The last level can be won, with the Tyrant King in its last wave and in no other level.
+
+### A18. The Ashlands' intro
+
+- [ ] It plays when the first level is started for the first time, and from the button on the map.
+- [ ] The first morning is seen again from the other side, and the mask cracks for a moment. Nobody says "he".
+
+### A19. Sound for the Ashlands' intro
+
+- [ ] It has music and sounds of its own, and a person agrees that they fit.
+
+### A20. Balance
+
+- [ ] The simulated players are within their targets on all ten levels.
+
 ## Next: better sounds
 
 Brings the sounds of the game to the level of the intros. What each step is for, what was measured and the rules for all of them are in
@@ -546,6 +648,104 @@ better, and the limits in `effects.test.ts` still hold.
 - [ ] No sound stands out by its loudness from others of its kind, which a test checks.
 - [ ] All sounds are ready no later than before this plan, and the old tools are gone.
 
+## Next: the Hollow
+
+The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
+approved on 2026-12-28, but not the end of the story, which no step has. The map page and the levels wait for the Ashlands. All levels get rough numbers first and are balanced
+together in D20.
+
+### D2. Leaellynasaura
+
+- [ ] It can be seen in the Playground as a faint shimmer and clearly, and has a walk, defeats and calls of its own.
+- [ ] No tower aims at it until tar, poison, brew or fire is on it. A stone that lands on it harms it anyway.
+
+### D3. Nightwing's look and walk
+
+- [ ] It can be seen in the Playground on foot and in flight, with wings spotted with stars.
+
+### D4. A look for the Hollow
+
+- [ ] A test level has blue moss, a violet road, tall mushrooms, crystals, glowing ferns and the glowing stream, and all of it can be read well.
+- [ ] A second one goes from the ashes of the crater's rim into the glowing forest.
+- [ ] The other worlds look as before.
+
+### D5. New looks for the travellers
+
+- [ ] Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon have looks for the Hollow in the Playground, and the same numbers.
+
+### D6. The sixth page, and The Way Down
+
+- [ ] When every level of the Ashlands is won, the road leads on to a sixth page of the map, and back.
+- [ ] Its first level can be played, with the four travellers and no dark.
+
+### D7. Light, and Last Embers
+
+- [ ] A tower aims only at dinos that are lit, whoever lights them. Every tower has a lamp, and lava and campfires light as well.
+- [ ] Tar, lava, brew and stones that land work in the dark, and what sticks to a dino gives it away.
+- [ ] A person sees at once which part of the road is lit.
+- [ ] Levels of the other worlds play exactly as before.
+
+### D8. Planning with light, and Glow Moss
+
+- [ ] While a tower is picked, its lamp and the part of the road where it could aim show before it is built.
+- [ ] Crystals light up two bends, and the light of a Glowcap and of the place where a Sporeback burst counts too.
+- [ ] The simulated players know the light. A plan that uses it does clearly better than the same towers in the dark.
+- [ ] Villagers on their way to clear an object walk around campfires and crystals.
+
+### D9. Mushrooms, and Mushroom Hall
+
+- [ ] A tap wakes a sleeping mushroom until its wave has ended, once for each wave, and it can be seen whether one may be woken.
+- [ ] The level can be won without waking any.
+
+### D10. Fireflies, and Firefly Bridge
+
+- [ ] Fireflies change places between waves, and the button for the next wave says so before.
+
+### D11. Crystal Steps
+
+- [ ] Troodons come. A player who lets them through feels it in the money, and can still win.
+
+### D12. The Quiet Road
+
+- [ ] Leaellynasauras come. Lamps do not show them, stronger lights do.
+- [ ] Something that sticks is offered, and can be paid for, before the first one comes.
+- [ ] A mix with something that sticks does clearly better than the same money without.
+
+### D13. Roots of the Jungle
+
+- [ ] The two new kinds and the travellers come together, and a mix of towers wins.
+
+### D14. No Moon
+
+- [ ] All dinos of the Hollow come, and hardly anything on the map gives light but two campfires.
+
+### D15. Nightwing takes wing
+
+- [ ] It flies over a loop of the road, a ring shows where it lands, and only spears, harpoons and frogs hit it in the air.
+
+### D16. Nightwing puts out the lights
+
+- [ ] After one beat of its wings all lights but fire go dark, and come back one by one within 8 seconds.
+
+### D17. Nightwing's Roost
+
+- [ ] The last level can be won, with Nightwing in its last wave and in no other level.
+
+### D18. The Hollow's intro
+
+- [ ] It plays when the first level is started for the first time, and from the button on the map.
+- [ ] It shows what the story's row for the Hollow allows, and nothing of the end.
+
+### D19. Sound for the Hollow's intro
+
+- [ ] It has music and sounds of its own, and a person agrees that they fit.
+
+### D20. Balance
+
+- [ ] The simulated players are within their targets on all ten levels.
+
+The end of the story comes after that. It is split into steps once the user has decided what [plans/hollow.md](plans/hollow.md#to-decide) asks.
+
 ## Next: first playable version
 
 ### 7. Balance the ten waves
@@ -578,24 +778,20 @@ Build it after U4, which changes the same files.
 - [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
       sooner, not because of F1, and wait for the round of balancing at the end.
 
-### F2. How close a game was
-
-- [ ] The balance report shows for each player how much tougher or weaker dinos would have to be for them to win half of the games.
-- [ ] From this it estimates the share of wins, which is within 5 points of 300 plain games on all ten levels.
-- [ ] It needs at most a third of those games.
+F2, estimating the share of wins from fewer games, was dropped: a test showed that nothing beats plain games.
 
 ### F3. Suggest numbers that teach
 
-- [ ] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
+- [x] `npm run balance -- suggest level=loop` also counts whether each upgrade that the level teaches helps, and says so for every
       suggestion.
-- [ ] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
-- [ ] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
+- [x] Quick games sort out bad ideas first, and only the best few are checked for what they teach.
+- [x] Nothing it suggests goes over the limit of dinos at once, or lets one kind of tower win alone.
 
 ### F4. Suggest changes to single waves
 
-- [ ] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
-- [ ] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
-- [ ] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
+- [x] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
+- [x] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
+- [x] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
 
 ### F5. The experienced player thinks less often
 

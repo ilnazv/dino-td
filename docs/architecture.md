@@ -56,6 +56,7 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 `src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
 `/beta/?level=tunnel-trial`, and the game leaves them out.
+`/beta/?level=tunnel-trial`.
 
 A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
 `src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which
@@ -239,14 +240,16 @@ place. The view tells where the places are on the page whenever the window chang
 place from `src/progress.ts`: won, next, open or locked. Flags, clouds and smoke move, but not
 without a graphics card or for players who ask for less motion. There it is drawn only when something changed. It stays in memory during a game, so that it is back at once.
 
-The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
+All maps of levels are drawn by the code in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
 from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
 stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
-level has nothing there. A world
-with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
+level has nothing there. `src/render/themes/worldMaps.ts` says for each world's theme which country its map shows, and which big things
+stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
-`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with
+`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps` and the tests of maps in `trail.test.ts`. A world without a film
+in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
@@ -592,7 +595,7 @@ balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it 
 
 `scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
 which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
-`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+One of the `tests/unit/oneJob*.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
@@ -605,12 +608,19 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
-dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
-checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
-for a level, or longer with `minutes=5`.
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far:
+the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
+apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
+dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
+building plans as in `balance.test.ts`, and by how small the changes are.
+
+It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
+better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
+ever tougher dinos an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops
+changes that make no clear difference, and checks the result in many games that it was not chosen by. If something is off target there,
+it goes on from that result while there is time. It never suggests numbers that bring too many dinos at once or let one kind of tower win
+alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
+takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
@@ -618,6 +628,8 @@ first four waves need upgrades, or if on a level for skilled players (`isForSkil
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
+Levels in `notBalancedYet`, whose numbers are a first guess, may be too easy for now: one kind of tower may win there, and so may little
+money. Everything else is tested there too. The list must be empty after the complete balancing.
 
 ## Tunes
 
