@@ -53,10 +53,18 @@ export interface ClearingCrew {
 /** The name of the look that each kind of dino has, by the dino's id. */
 export type DinoChoice = Readonly<Record<string, string>>;
 
+/** Hills in the haze behind a land. `top` is how wide they are up there, for each tile at their foot. */
+export interface Hills {
+  readonly colors: readonly number[];
+  readonly top: number;
+}
+
 /** How a world around a map looks. It is only for show: the rules know nothing about it. */
 export interface Theme {
   /** What shows where nothing else is drawn. */
   readonly background: Color;
+  /** What only the camera of a film sees, which is near the ground: far hills, and the colours of the grass next to the road. */
+  readonly nearGround?: { readonly hills: Hills; readonly tufts: readonly number[] };
   readonly createGround: (map: MapDef) => Ground;
   /**
    * An object that blocks building, around the middle of its tiles. `left` is the share of it that is not

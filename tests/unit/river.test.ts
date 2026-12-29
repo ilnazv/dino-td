@@ -3,6 +3,7 @@ import { baryonyx, halszkaraptor, triceratops } from '../../src/data/enemies';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
+import { laterLevels } from '../../src/data/worlds';
 import { findTarget } from '../../src/sim/combat';
 import { inWater, isFlooded } from '../../src/sim/flood';
 import { formsOf } from '../../src/sim/forms';
@@ -244,7 +245,7 @@ describe('the levels of the Great River', () => {
   });
 
   it('have ids of their own, as the browser remembers wins by them', () => {
-    const ids = [...levels, ...riverLevels].map(({ id }) => id);
+    const ids = [...levels, ...laterLevels].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -260,9 +261,11 @@ describe('the levels of the Great River', () => {
     'driftwood-island': 2,
     'the-rapids': 3,
     'sailjaws-deep': 2,
+    'where-the-grass-dries': 1,
+    'creek-bed': 1,
   };
 
-  it.each(riverLevels)(
+  it.each(laterLevels)(
     '$name has its fords inside the map, and no object in the water',
     (level) => {
       const { path, obstacles = [] } = level.map;
@@ -335,7 +338,7 @@ describe('a Halszkaraptor', () => {
   it.each(riverLevels.filter(({ map }) => map.river?.shortcut))(
     'swims past no spot for a tower too closely in $name, and mostly in the water',
     (level) => {
-      const { line, length } = shortcutOf(level.map) ?? { line: [], length: 0 };
+      const { line, length } = shortcutOf(level.map, { swims: true }) ?? { line: [], length: 0 };
       const world = createWorld(level, 1);
       let wet = 0;
       let all = 0;

@@ -20,7 +20,7 @@ export const trees: Readonly<Record<TreeKind, Species>> = {
 };
 
 /** A wide crown of many clumps, on a trunk with roots like walls. */
-function canopyTree(
+export function canopyTree(
   leaves: Tones,
   wood: number,
   lightWood: number,
