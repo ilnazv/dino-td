@@ -1,4 +1,5 @@
 import { obstacleAt } from '../sim/obstacles';
+import { type StarCount, starsFor } from '../sim/stars';
 import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isOver, towerAt } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
@@ -16,6 +17,7 @@ import {
 import { createIcon, type Pictures } from './icons';
 import { ObstaclePanel, type ObstaclePanelHandlers } from './obstaclePanel';
 import type { Place } from './place';
+import { createStars, reasonFor } from './stars';
 import { TowerPanel, type TowerPanelHandlers } from './towerPanel';
 import { UpgradesCard } from './upgradesCard';
 import { WaveButton } from './waveButton';
@@ -71,6 +73,8 @@ export class Hud {
   private readonly obstaclePanel: ObstaclePanel;
   private readonly result = getElement('result', HTMLDivElement);
   private readonly resultText = getElement('result-text', HTMLParagraphElement);
+  private readonly stars = getElement('result-stars', HTMLDivElement);
+  private readonly reason = getElement('result-reason', HTMLParagraphElement);
   private readonly goOn = getElement('continue', HTMLButtonElement);
   private readonly pauseMenu = getElement('pause-menu', HTMLDialogElement);
   private readonly pauseTitle = getElement('pause-title', HTMLHeadingElement);
@@ -216,6 +220,19 @@ export class Hud {
   showUnlocked(level: LevelDef | null, pictures?: Pictures): void {
     this.unlocked.show(level, pictures);
     this.unlocked.visible = true;
+  }
+
+  /** Adds the stars of a win to its message. `best` is the best result before it, or null for a first win. */
+  showStars({ level, lives }: WorldView, best: StarCount | null): void {
+    const stars = starsFor(level, lives);
+    this.stars.replaceChildren(...createStars(stars));
+    this.stars.ariaLabel = `${stars} of 3 stars`;
+    this.reason.textContent = reasonFor(level, lives, best);
+    this.stars.hidden = this.reason.hidden = false;
+  }
+
+  hideStars(): void {
+    this.stars.hidden = this.reason.hidden = true;
   }
 
   update(world: WorldView, { selected, picked, speed, hovered, pageAt }: HudState): void {

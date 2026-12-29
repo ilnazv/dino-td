@@ -1,0 +1,109 @@
+.star {
+  display: block;
+}
+
+/* Before the buttons, one of which comes later. */
+#world-stars:not([hidden]) {
+  display: flex;
+  order: -1;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#world-stars > svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* On the map, they hang from the lower edge of the name. */
+.place .stars {
+  position: absolute;
+  top: calc(100% - 7px);
+  left: 50%;
+  display: flex;
+  translate: -50%;
+}
+
+.place .star {
+  width: 29px;
+  height: 29px;
+  margin: 0 -1px;
+}
+
+.place .star:nth-child(2) {
+  margin-top: 4px;
+}
+
+/* Three big stars over the top edge of the win message. */
+#result:has(> #result-stars:not([hidden])) {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 420px;
+  /* Room for the stars, also where the window is low. */
+  margin: auto;
+  translate: 0 36px;
+  padding-top: 64px;
+}
+
+#result-stars:not([hidden]) {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 62px);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+#result-stars .star {
+  width: 104px;
+  height: 104px;
+  margin: 0 -2px;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 40%));
+  rotate: -12deg;
+}
+
+#result-stars .star:nth-child(2) {
+  width: 134px;
+  height: 134px;
+  margin-bottom: 14px;
+  rotate: none;
+}
+
+#result-stars .star:nth-child(3) {
+  rotate: 12deg;
+}
+
+#result-reason {
+  margin: -12px 0 16px;
+  font-size: 16px;
+}
+
+/* They land one after the other: all of a win, and on the map those of a better result. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(#result-stars, .lands) .star.earned {
+    animation: star-lands 0.45s var(--at, 0.35s) cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+  }
+
+  :is(#result-stars, .lands) .star:nth-child(2) {
+    --at: 0.75s;
+  }
+
+  :is(#result-stars, .lands) .star:nth-child(3) {
+    --at: 1.15s;
+  }
+}
+
+@keyframes star-lands {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+
+  60% {
+    opacity: 1;
+    scale: 0.88;
+  }
+}

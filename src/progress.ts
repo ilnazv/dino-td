@@ -1,3 +1,4 @@
+import type { StarCount } from './sim/stars';
 import type { LevelDef, PlaceDef, PlaceState, RegionDef } from './sim/types';
 
 /**
@@ -7,6 +8,8 @@ import type { LevelDef, PlaceDef, PlaceState, RegionDef } from './sim/types';
 export const GAME_VERSION = 1;
 
 const LEVELS_KEY = 'finished-levels';
+/** The best stars of each won level, by its id. */
+const STARS_KEY = 'stars';
 const INTRO_KEY = 'intro-played';
 /** Where it is stored that the intro of a world was played. The first world had one before there were others. */
 const introKey = ({ id }: RegionDef) => (id === 'jungle' ? INTRO_KEY : `${INTRO_KEY}.${id}`);
@@ -24,6 +27,7 @@ export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 /** Which levels the player has won, remembered between visits. */
 export class Progress {
   private readonly ids: Set<string>;
+  private readonly stars: Map<string, StarCount>;
   private readonly version: number;
   private readonly isBeta: boolean;
 
@@ -35,16 +39,28 @@ export class Progress {
     this.version = version;
     this.isBeta = isBeta;
     this.ids = new Set(this.load());
+    this.stars = new Map(this.loadStars());
   }
 
   isFinished(level: LevelDef): boolean {
     return this.ids.has(level.id);
   }
 
-  finish(level: LevelDef): void {
-    if (this.isFinished(level)) return;
-    this.ids.add(level.id);
-    this.save(LEVELS_KEY, JSON.stringify([...this.ids]));
+  /** Remembers a win and its stars, unless the player already had as many. */
+  finish(level: LevelDef, stars: StarCount = 1): void {
+    const best = this.starsOf(level);
+    if (best === null) {
+      this.ids.add(level.id);
+      this.save(LEVELS_KEY, JSON.stringify([...this.ids]));
+    }
+    if (best !== null && best >= stars) return;
+    this.stars.set(level.id, stars);
+    this.save(STARS_KEY, JSON.stringify(Object.fromEntries(this.stars)));
+  }
+
+  /** The best stars of a level, or null if it is not won. A win from before there were stars counts as one. */
+  starsOf(level: LevelDef): StarCount | null {
+    return this.isFinished(level) ? (this.stars.get(level.id) ?? 1) : null;
   }
 
   /**
@@ -67,6 +83,8 @@ export class Progress {
   startOver(first: RegionDef): void {
     this.ids.clear();
     this.save(LEVELS_KEY, '[]');
+    this.stars.clear();
+    this.save(STARS_KEY, '{}');
     this.greeted(first);
     this.keep();
   }
@@ -162,6 +180,15 @@ export class Progress {
     try {
       const saved: unknown = JSON.parse(this.read(LEVELS_KEY) ?? '[]');
       return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private loadStars(): [string, StarCount][] {
+    try {
+      const saved: unknown = JSON.parse(this.read(STARS_KEY) ?? '{}');
+      return Object.entries(saved ?? {}).filter(([, stars]) => [1, 2, 3].includes(stars));
     } catch {
       return [];
     }
