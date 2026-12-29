@@ -276,7 +276,7 @@ test('the first level of the pass starts with an intro of its own, but only once
   // The beta begins with its last world, two after this one.
   const openPass = async () => {
     await page.goto('/beta/');
-    for (const start of ['Crater', 'Black Snow', 'Snow Line']) {
+    for (const start of ['The Way Down', 'Black Snow', 'Snow Line']) {
       await runTo(() => expect(first).toContainText(start, quick));
       await runTo(() => expect(page.locator('#loading')).not.toHaveAttribute('data-open', quick));
       if (start !== 'Snow Line') await page.locator('#world-before').click();

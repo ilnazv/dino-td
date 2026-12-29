@@ -24,8 +24,9 @@ describe('the sound of the river’s intro', { timeout: 180_000 }, () => {
   const { seen, drink, still, turns, home, title, end } = riverMoments;
 
   it('is there for every world that has a film', () => {
-    // That of the highlands is silent until it gets its own (H15 in the roadmap).
-    const withSound = [...films.keys()].filter((id) => id !== 'red-highlands');
+    // Those of the highlands and the pass are silent until they get their own (H15 and P20 in the roadmap).
+    const silent = ['red-highlands', 'frozen-pass'];
+    const withSound = [...films.keys()].filter((id) => !silent.includes(id));
     expect(Object.keys(introSounds)).toEqual(withSound);
   });
 
