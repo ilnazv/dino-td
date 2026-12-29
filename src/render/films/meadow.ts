@@ -20,7 +20,11 @@ const tuft = grass(9, 0.024, 0.24);
 const stalk: Facets = joined(grass(5, 0.016, 0.075), grass(2, 0.011, 0.105, 0));
 
 /** Grass next to the end of the road, for a camera near the ground. The flowers there get stalks. */
-export function addMeadow(to: Group, map: MapDef): void {
+export function addMeadow(
+  to: Group,
+  map: MapDef,
+  tufts: readonly number[] = looks.tuft.colors,
+): void {
   const exit = exitOf(map);
   const road = dirtRoad(map);
   const blocks = new Blocks();
@@ -34,12 +38,11 @@ export function addMeadow(to: Group, map: MapDef): void {
     if (edge < VERGE.from) continue;
     const grown = Math.min(1, edge / VERGE.to);
     const size = mix(0.45, 1, grown) * mix(0.75, 1.3, chance(4));
-    const { colors } = looks.tuft;
-    const tint = new Color(colors[Math.floor(chance(5) * colors.length)]);
+    const tint = new Color(tufts[Math.floor(chance(5) * tufts.length)]);
     const turn = chance(6) * 2 * Math.PI;
     blocks.add(tuft, { x, z: y, width: size, height: size, turn, tint });
   }
-  const green = new Color(looks.tuft.colors[0]);
+  const green = new Color(tufts[0]);
   for (const { name, x, z, size, turn } of placeDetails(map)) {
     if (name !== 'daisy' && name !== 'bloom') continue;
     const height = name === 'bloom' ? size * 1.45 : size;

@@ -1,4 +1,5 @@
 import { comingWave } from '../sim/comingWave';
+import { bedInWave } from '../sim/eruptions';
 import { tideOf } from '../sim/flood';
 import { dinoStats } from '../sim/stats';
 import { canStartWave, earlyStartBonus, waitShare } from '../sim/world';
@@ -22,7 +23,7 @@ export class WaveButton {
   private readonly tip = getElement('start-tip', HTMLDivElement);
   private readonly tipTitle = getElement('tip-title', HTMLElement);
   private readonly tipBonus = getElement('tip-bonus', HTMLSpanElement);
-  private readonly tipWater = getElement('tip-water', HTMLSpanElement);
+  private readonly tipGround = getElement('tip-ground', HTMLSpanElement);
   private readonly tipDinos = getElement('tip-dinos', HTMLUListElement);
   /** Addresses of pictures of the level's dinos, by id. */
   dinoPictures: ReadonlyMap<string, string> = new Map();
@@ -55,7 +56,7 @@ export class WaveButton {
     if (button.ariaLabel !== name) button.ariaLabel = name;
     setText(this.tipTitle, `Next: wave ${world.wave + 1}`);
     setText(this.tipBonus, isFirst ? 'Start (Enter)' : `Start now for +${bonus} money (Enter)`);
-    this.showWater(world);
+    this.showGround(world);
     this.showDinos(world);
 
     // Stays in reach when the entrance is out of sight or behind the top bar.
@@ -75,11 +76,19 @@ export class WaveButton {
     this.tip.style.top = `${fits ? below : y - ROOM - offsetHeight}px`;
   }
 
-  /** Says so if the river will rise or fall. */
-  private showWater({ level, wave }: WorldView): void {
+  /** Says so if the river will rise or fall, or if lava will come or cool. */
+  private showGround({ level, wave }: WorldView): void {
     const [now, next] = [tideOf(level, wave), tideOf(level, wave + 1)];
-    this.tipWater.hidden = now === next;
-    setText(this.tipWater, next > now ? 'The river rises' : 'The river falls');
+    const news = now === next ? [] : [next > now ? 'The river rises' : 'The river falls'];
+    for (const bed of (level.map.lavaBeds ?? []).keys()) {
+      const [before, after] = [bedInWave(level, bed, wave), bedInWave(level, bed, wave + 1)];
+      if (before === after) continue;
+      if (after === 'lava') news.push('Lava comes, and dinos walk around it');
+      if (after === 'rock') news.push('Lava cools to rock that you can build on');
+    }
+    this.tipGround.hidden = news.length === 0;
+    this.tipGround.classList.toggle('lava', level.map.lavaBeds !== undefined);
+    setText(this.tipGround, news.join('. '));
   }
 
   /** Only the kinds and how many, so that a look is enough. */

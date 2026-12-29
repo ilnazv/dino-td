@@ -6,6 +6,8 @@ import { type Effect, puffMaterial } from './effects';
 /** Seconds it lies still, and then takes to sink into the ground. */
 const LIE = 0.3;
 const SINK = 0.35;
+/** Seconds that one that vanishes is kept after that. */
+const GONE = 0.05;
 /** Seconds in which one gets to the ground that was above it. */
 const LANDS = 0.2;
 /** How much deeper it sinks than it is thick, for what sticks out, such as horns and crests. */
@@ -37,7 +39,7 @@ export class DefeatShow implements Effect {
     this.side = side;
     this.start = dino.model.position.clone();
     this.heading = dino.model.quaternion.clone();
-    const { scale } = dino.look;
+    const { scale } = dino;
     this.dust = defeat.dust.map(([at, size, ahead]) => {
       const from = new Vector3(ahead * scale, 0.05, 0).applyQuaternion(this.heading);
       return new Dust(from.add(this.start), at, size, scale);
@@ -52,13 +54,13 @@ export class DefeatShow implements Effect {
     this.place();
     // Not `some`, which would stop at the first that is still going.
     const dusty = this.dust.filter((dust) => dust.update(age)).length > 0;
-    return dusty || age < defeat.down + (defeat.vanishes ? 0 : LIE + SINK);
+    return dusty || age < defeat.down + (defeat.vanishes ? GONE : LIE + SINK);
   }
 
   private place(): void {
     const { age, defeat, dino, heading, start } = this;
     const { model, size } = dino;
-    const { scale } = dino.look;
+    const { scale } = dino;
     const frame = defeat.frame(age, size, this.side);
     const { x = 0, up = 0, roll = 0, pitch = 0, yaw = 0, squash = [1, 1] } = frame;
     dino.pose(frame.pose);

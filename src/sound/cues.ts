@@ -15,9 +15,19 @@ const defeats: Readonly<Record<string, EffectName>> = {
   oryctodromeus: 'oryctodromeusDefeat',
   ankylosaurus: 'ankylosaurusDefeat',
   pteranodon: 'pteranodonDefeat',
+  troodon: 'troodonDefeat',
+  coelophysis: 'coelophysisDefeat',
+  cryolophosaurus: 'cryolophosaurusDefeat',
+  sinosauropteryx: 'sinosauropteryxDefeat',
+  pachyrhinosaurus: 'pachyrhinosaurusDefeat',
+  leaellynasaura: 'leaellynasauraDefeat',
+  dimetrodon: 'dimetrodonDefeat',
+  kentrosaurus: 'kentrosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
+  tyrantKing: 'tyrantDefeat',
+  winterclaw: 'winterclawDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
@@ -25,6 +35,7 @@ const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
   thunderfoot: 'thunderfootArrives',
+  winterclaw: 'winterclawArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -42,6 +53,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return event.tower.def.attack.kind === 'direct' ? 'hit' : null;
     case 'dinoDefeated':
       return defeats[event.enemy.def.id] ?? null;
+    case 'dinoBurst':
+      return 'burst';
     case 'dinoCharged':
       return 'charge';
     case 'dinoHonked':
@@ -54,12 +67,22 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'dig';
     case 'tunnelFell':
       return 'tunnelFalls';
+    case 'loadDropped':
+      return 'drop';
     case 'stomped':
       return 'stomp';
     case 'slabFell':
       return 'slab';
-    case 'loadDropped':
-      return 'drop';
+    case 'moneyStolen':
+      return 'steal';
+    case 'lootDropped':
+      return 'loot';
+    case 'mealStarted':
+      return 'feed';
+    case 'huddleBroken':
+      return 'scatter';
+    case 'towerFrozen':
+      return 'freeze';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':

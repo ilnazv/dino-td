@@ -21,7 +21,12 @@
 [data-theme="river"],
 [data-theme="forest-edge"],
 [data-theme="golden-edge"],
-[data-theme="highlands"] {
+[data-theme="highlands"],
+[data-theme="pass"],
+[data-theme="ashlands"],
+[data-theme="ashlands"],
+[data-theme="crater-rim"],
+[data-theme="hollow"] {
   --button-face:
     repeating-linear-gradient(
       178deg,
@@ -50,4 +55,34 @@
   --panel: rgb(48 30 22 / 86%);
   --vine: #d2a040;
   --loading: radial-gradient(#9a5430, #4e2616);
+}
+/* The same planks in the snow, with icicles instead of leaves. */
+[data-theme="pass"] {
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M4 34L14 12L21 36Z' fill='%236fb4dc'/%3E%3Cpath d='M15 36L25 2L33 36Z' fill='%23bfe6f6'/%3E%3Cpath d='M25 2L33 36L25 36Z' fill='%238accea'/%3E%3Cpath d='M29 36L39 14L45 34Z' fill='%23e6f6fd'/%3E%3C/svg%3E");
+  --panel: rgb(26 36 52 / 87%);
+  --vine: #8accea;
+  --loading: radial-gradient(#5f8cb0, #26405e);
+}
+
+/* Charred planks, with a flame between black stones. */
+[data-theme="ashlands"] {
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M12 36Q8 20 18 14Q18 20 22 18Q20 8 28 2Q28 12 34 16Q40 24 36 36Z' fill='%23e8501c'/%3E%3Cpath d='M17 36Q15 26 22 22Q24 26 26 16Q34 26 31 36Z' fill='%23ffb03a'/%3E%3Cpath d='M2 38L8 28L18 30L20 38Z' fill='%234a4148'/%3E%3Cpath d='M28 38L32 29L42 30L47 38Z' fill='%23372f37'/%3E%3C/svg%3E");
+  --button-edge: #241a1a;
+  --panel: rgb(38 28 32 / 88%);
+  --title: #ffb84a;
+  --title-edge: #2a1c1c;
+  --vine: #8a7a7c;
+  --loading: radial-gradient(#5a3a36, #241a20);
+}
+
+/* Planks in the blue light of the moss, with two glowing mushrooms. */
+[data-theme="crater-rim"],
+[data-theme="hollow"] {
+  --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M16 38L17 20H22L23 38Z' fill='%23b9c4e8'/%3E%3Cpath d='M4 22Q6 5 20 4Q34 5 36 22Q20 27 4 22Z' fill='%23a062e8'/%3E%3Cpath d='M11 14a2.6 2 0 1 0 5 0a2.6 2 0 1 0-5 0M22 11a3 2.2 0 1 0 6 0a3 2.2 0 1 0-6 0' fill='%23e8d4ff'/%3E%3Cpath d='M35 38L36 29H39L40 38Z' fill='%23b9c4e8'/%3E%3Cpath d='M28 30Q30 20 37 20Q45 20 47 30Q37 33 28 30Z' fill='%2344d0d0'/%3E%3C/svg%3E");
+  --button-edge: #1d1a34;
+  --panel: rgb(26 26 52 / 88%);
+  --title: #9ff0f0;
+  --title-edge: #1a1836;
+  --vine: #4fb8c0;
+  --loading: radial-gradient(#2c4a72, #14142c);
 }
