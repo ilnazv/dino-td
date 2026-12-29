@@ -1,7 +1,7 @@
 import type { Facets } from '../../bake';
 import { worldPlants } from '../worldPlants';
 import type { PlantKind } from './flora';
-import { Foliage } from './foliage';
+import { Foliage, type Species } from './foliage';
 import { lowPlants } from './lowPlants';
 import { riverPlants } from './riverPlants';
 import { trees } from './trees';
@@ -21,9 +21,9 @@ export function plantShape(kind: PlantKind, choice: number, whole = false): Face
   let shape = shapes.get(key);
   if (!shape) {
     const plant = new Foliage();
-    const { grow, dark } = species[kind];
+    const { grow, dark, glow }: Species = species[kind];
     grow(plant, seed);
-    shape = plant.bake(dark, whole);
+    shape = plant.bake(dark, whole, true, glow);
     shapes.set(key, shape);
   }
   return shape;

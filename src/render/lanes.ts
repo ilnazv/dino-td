@@ -16,8 +16,11 @@ const SEED = 61;
  * number, so it always stays the same. Wide dinos have less room, and the widest walk in the middle.
  */
 export function laneOf(id: number, halfWidth: number): number {
-  return (rand(id, 0, SEED) * 2 - 1) * Math.max(0, HALF_ROAD - halfWidth);
+  return (rand(id, 0, SEED) * 2 - 1) * widestLane(halfWidth);
 }
+
+/** The furthest that a dino of this width can walk from the middle. */
+export const widestLane = (halfWidth: number): number => Math.max(0, HALF_ROAD - halfWidth);
 
 /**
  * Where a dino is drawn that is `distance` tiles along the path, `aside` of the middle of the road. The

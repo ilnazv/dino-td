@@ -59,6 +59,8 @@ export interface Build {
   readonly wings?: readonly Wing[];
   /** Where its feet hold what it carries, in the coordinates of the whole dino. */
   readonly grip?: Triple;
+  /** On its body, for a kind that steals. It hangs from its pivot and gets bigger with what is in it. */
+  readonly bag?: Joint;
 }
 
 /** A kind of thing in the village. */
@@ -71,15 +73,25 @@ export interface DinoLook {
   readonly scale: number;
   /** Called once, when the first dino with this look appears. */
   readonly build: () => Build;
+  /** What comes out from under its crust once it has less than this share of its health. It has the same joints, and glows. */
+  readonly under?: { readonly health: number; readonly build: () => Build };
   readonly walk: Walk;
   /** How it runs when it charges, if it is a kind that does. */
   readonly charge?: Walk;
-  /** How it stands when it honks, aims to spit, or was dug out of its tunnel, if it is a kind that does. */
+  /** How it stands when it honks, aims to spit, or was dug out of its tunnel or breathe ice, if it is a kind that does. */
   readonly honk?: Walk;
+  /** How it stands when it swings its tail at a tower, if it is a kind that does. */
+  readonly swing?: Walk;
+  /** How it stands when it lifts a foot to stamp, which of its legs that is, and how far up it goes, if it is a kind that does. */
+  readonly stomp?: { readonly stance: Walk; readonly leg: number; readonly up: number };
+  /** How it stands with its head down at its food, if it is a kind that eats bones. */
+  readonly eat?: Walk;
   /** How it swims, on the water or under it, or digs, if it is a kind that does. */
   readonly swim?: Walk;
   /** How it crouches when it lays eggs, if it is a kind that does. */
   readonly lay?: Walk;
+  /** Colours of the splinters that fly off its shield, if it is a kind that has one. */
+  readonly shield?: readonly number[];
   /** Different ways to go down. Which one a dino gets depends on its number in the game. */
   readonly defeats: readonly [Defeat, ...Defeat[]];
   /** Half its thickness when it lies on its side, in tiles before scaling. */

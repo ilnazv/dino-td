@@ -1,7 +1,8 @@
 import { topple } from './defeats';
 import type { DinoLooks } from './look';
 import { raptorShape } from './raptor';
-import { type Sculpt, type Tube, v } from './sculpt';
+import { addSail } from './sail';
+import { v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
 import { roaring, stalk, swim } from './walks';
 
@@ -54,33 +55,6 @@ const shape: Shape = {
 
 /** The colours of the sail from his back up, like a sunset. */
 const BANDS = [0x1d3c48, RUST, EMBER, GLOW, RUST];
-const SPINES = 12;
-
-/** Skin between long spines along his back, with a torn edge. */
-function addSail(to: Sculpt, tube: Tube): void {
-  const at = (i: number, share: number) => {
-    const along = i / SPINES;
-    const high = 0.16 + 0.62 * Math.sin(Math.PI * (0.06 + 0.88 * along)) ** 0.8;
-    // Some of the edge is gone.
-    const torn = share === 1 ? 1 - 0.09 * (i % 2) - (i === 4 ? 0.2 : 0) : 1;
-    const lean = (along - 0.5) * 0.12 * share;
-    return tube.at(0.02 + 0.96 * along, 0, -0.03).add(v(lean, high * share * torn, 0));
-  };
-  for (let i = 0; i < SPINES; i++) {
-    BANDS.forEach((color, k) => {
-      const [low, high] = [k / BANDS.length, (k + 1) / BANDS.length];
-      for (const side of both) {
-        const out = v(0, 0, side * 0.012);
-        const [a, b, c, d] = [at(i, low), at(i + 1, low), at(i, high), at(i + 1, high)].map(
-          (corner) => corner.add(out),
-        );
-        if (a && b && c && d) to.tri(a, b, c, color, out).tri(b, c, d, color, out);
-      }
-    });
-  }
-  for (let i = 0; i <= SPINES; i++)
-    to.spike(at(i, 0), at(i, 1).add(v(0, 0.03, 0)), 0.04, DARK, 0x3d2320, 4);
-}
 
 /** Sailjaw: the blue of deep water, old scars on his sides and weed that hangs from him. */
 const sailjaw = () =>
@@ -96,7 +70,14 @@ const sailjaw = () =>
     },
     { iris: 0xff8a1f, cat: true, lid: DARK, angry: 0.5 },
     ({ body, head, thighs, tailAt, tubes }) => {
-      addSail(body, tubes.body);
+      addSail(body, tubes.body, {
+        bands: BANDS,
+        fields: 12,
+        high: (along) => 0.16 + 0.62 * Math.sin(Math.PI * (0.06 + 0.88 * along)) ** 0.8,
+        // Some of the edge is gone.
+        edge: (i) => 1 - 0.09 * (i % 2) - (i === 4 ? 0.2 : 0),
+        spine: [DARK, 0x3d2320],
+      });
       for (const t of [0.05, 0.14, 0.23, 0.36, 0.46, 0.56, 0.7, 0.8, 0.9])
         tubes.tail.crest(
           tailAt(t),

@@ -1,3 +1,4 @@
+import { coldAt, feelsCold } from '../sim/cold';
 import { isOnOpenBed, lavaWaves, openBedAt } from '../sim/eruptions';
 import { ledgeAt } from '../sim/ledges';
 import { towerStats } from '../sim/stats';
@@ -109,7 +110,8 @@ export class BuildPanel {
     const missing = towerStats(world, { def: shown, tile }).cost - world.money;
     const hint = missing > 0 ? `Needs ${missing} more money.` : 'Click to build.';
     const ledge = ledgeAt(world.level.map, tile);
-    setText(this.hint, ledge ? `${hint} ${onLedge(ledge)}` : hint);
+    const notes = [hint, ledge && onLedge(ledge), coldNote(world, shown, tile)];
+    setText(this.hint, notes.filter(Boolean).join(' '));
     placeBeside(this.details, fan, this.offers.find(({ def }) => def === shown)?.button);
   }
 
@@ -143,6 +145,15 @@ export class BuildPanel {
 const onLedge = ({ furtherPercent, dearerPercent }: LedgesDef) =>
   `On the rock it reaches ${furtherPercent}% further and costs ${dearerPercent}% more.`;
 
+/** Whether a tower would be cold or warm there. Empty where that does not matter to it. */
+function coldNote(world: WorldView, def: TowerDef, tile: Vec2): string {
+  const { cold } = world.level.map;
+  if (!cold || !feelsCold(def)) return '';
+  return coldAt(world, tile)
+    ? `It is cold here, so it takes ${cold.longerPercent}% longer between shots.`
+    : 'It is warm here.';
+}
+
 /** What happens to the lava bed under the mouse, or nothing. */
 function lavaSign(world: WorldView, tile: Vec2 | null): string {
   const bed = openBedAt(world, tile);
@@ -160,6 +171,8 @@ function signFor(world: WorldView, picked: TowerDef, tile: Vec2 | null): string 
   if (tile && isOnOpenBed(world, tile)) return `${picked.name}: not before the lava has cooled`;
   if (!tile || !isFree(world, tile)) return `${picked.name}: not here`;
   const ledge = ledgeAt(world.level.map, tile);
+  const note = coldNote(world, picked, tile);
+  if (note) return `Build ${picked.name}. ${note.slice(0, -1)}`;
   return ledge
     ? `Build ${picked.name} for ${cost}. It reaches ${ledge.furtherPercent}% further here`
     : `Build ${picked.name}`;

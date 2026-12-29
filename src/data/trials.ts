@@ -1,5 +1,7 @@
 import type { LevelDef, MapDef, Vec2 } from '../sim/types';
-import { oryctodromeus, pteranodon, triceratops } from './enemies';
+import { coldWith, fireAt, springAt } from './cold';
+import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
+import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
 import { valleyLevel } from './levels';
 import { boulder, stump } from './obstacles';
@@ -7,7 +9,7 @@ import { firstFordLevel } from './river';
 
 /**
  * Small levels to try out rules that no level uses yet. Only the beta has them, at an address such as
- * `/beta/?level=ledge-trial`.
+ * `/beta/?level=tunnel-trial`.
  */
 
 const tunnels: MapDef = {
@@ -108,6 +110,39 @@ export const ledgeTrial: LevelDef = {
   },
 };
 
+/** Two geysers that take turns on a road with room for towers, and one more in a bend. */
+export const geyserTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'geyser-trial',
+  name: 'Geysers',
+  // So many at first that some are on a geyser whenever one blows.
+  waves: [[{ enemy: compy, count: 40, start: 0, interval: 0.5 }], ...ledgeTrial.waves.slice(1)],
+  map: {
+    ...ledgeTrial.map,
+    id: 'geyser-trial',
+    ledges: undefined,
+    geysers: geysersAt(
+      { tile: { x: 3, y: 2 }, firstAfterSeconds: 8 },
+      { tile: { x: 5, y: 6 }, firstAfterSeconds: 12 },
+      { tile: { x: 9, y: 6 }, firstAfterSeconds: 8 },
+    ),
+  },
+};
+
+/** Good but cold tiles in the bends, and warm ones a little further off. */
+export const coldTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'cold-trial',
+  name: 'Cold ground',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'cold-trial',
+    ledges: undefined,
+    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
+  },
+};
+
 /** The tiles of a rectangle, from one corner to the other. */
 const rectangle = (from: Vec2, to: Vec2): readonly Vec2[] =>
   Array.from({ length: (to.x - from.x + 1) * (to.y - from.y + 1) }, (_, i) => ({
@@ -158,5 +193,7 @@ export const trialLevels: readonly LevelDef[] = [
   tunnelTrial,
   flightTrial,
   ledgeTrial,
+  geyserTrial,
+  coldTrial,
   eruptionTrial,
 ];

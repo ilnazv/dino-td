@@ -18,7 +18,33 @@ export interface MapDef {
   /** The way of dinos that fly, across a bend of the road. It starts and ends on the road, which they follow before and after it. */
   readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
+  readonly geysers?: GeysersDef;
+  readonly cold?: ColdDef;
   readonly lavaBeds?: readonly LavaBedDef[];
+  /** On a map that has this, towers aim only at what is lit. */
+  readonly dark?: DarkDef;
+}
+
+/** One hot spring in the road. */
+export interface GeyserDef {
+  readonly tile: Vec2;
+  /** Seconds from when the first dinos of a wave start until it blows for the first time, so that two can take turns. */
+  readonly firstAfterSeconds: number;
+}
+
+/** Springs that blow again and again during a wave, and throw back the dinos on them. */
+export interface GeysersDef {
+  readonly places: readonly GeyserDef[];
+  readonly everySeconds: number;
+  /** How long it bubbles, and then steams, before it blows. */
+  readonly bubblesSeconds: number;
+  readonly steamsSeconds: number;
+  /** Tiles around its middle in which dinos are thrown back. */
+  readonly radius: number;
+  /** How many tiles it throws them. */
+  readonly throwsBack: number;
+  /** How long no geyser moves a dino that a geyser or a quake has thrown back. */
+  readonly firmSeconds: number;
 }
 
 /** Cracked ground across the road that lava fills for some waves. The rules are in `eruptions.ts`. */
@@ -35,6 +61,19 @@ export interface SoftGround {
   readonly to: Vec2;
 }
 
+/** Ground under snow, on which towers that throw are slower. */
+export interface ColdDef {
+  /** How much longer they take from one shot to the next, in percent. */
+  readonly longerPercent: number;
+  /** What keeps the 8 tiles around it warm. Nothing can be built on it. */
+  readonly warmth: readonly WarmthDef[];
+}
+
+export interface WarmthDef {
+  readonly kind: 'fire' | 'spring';
+  readonly tile: Vec2;
+}
+
 /** Rocks that lift the tower on them above the others. */
 export interface LedgesDef {
   readonly tiles: readonly Vec2[];
@@ -42,6 +81,21 @@ export interface LedgesDef {
   readonly furtherPercent: number;
   /** How much more building there costs, in percent. Upgrades cost the same as anywhere. */
   readonly dearerPercent: number;
+}
+
+/** What gives light on a dark map. Lava does as well, as far as it reaches. */
+export interface DarkDef {
+  /** Tiles around every tower that its lamp lights up. Too weak to show dinos that hide. */
+  readonly lamp: number;
+  readonly lights: readonly LightDef[];
+}
+
+/** It takes up a tile, where no tower can stand. */
+export interface LightDef {
+  readonly kind: 'campfire' | 'crystal';
+  readonly at: Vec2;
+  /** Tiles that it lights up around it. */
+  readonly radius: number;
 }
 
 /** A river that flows through a map. It does not follow the tiles. */
@@ -99,17 +153,82 @@ export interface Honk extends Call {
   readonly everySeconds: number;
 }
 
-/** Covers the nearest tower in mud, again and again. */
-export interface Spit {
+/** Stops to aim at the nearest tower, again and again. */
+export interface Aims {
   /** From one to the next, while it is on the map and nothing holds or stings it. */
   readonly everySeconds: number;
-  /** How long it stands still before the mud flies. */
+  /** How long it stands still before something flies. */
   readonly aimsSeconds: number;
-  /** Tiles to the furthest tower that it spits at. */
+  /** Tiles to the furthest tower that it aims at. */
   readonly reach: number;
+}
+
+/** Breathes ice over the tower, which stops it for a while. */
+export interface Freeze extends Aims {
+  readonly seconds: number;
+}
+
+/** Covers the tower in mud. */
+export interface Spit extends Aims {
   /** What is left of the tower's range, in percent, and for how long. */
   readonly rangePercent: number;
   readonly seconds: number;
+}
+
+/** Stops beside the nearest tower and hits it with its tail, again and again. The tower then stands still for a while. */
+export interface Club {
+  /** From one swing to the next at least, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and when the blow lands. */
+  readonly standsSeconds: number;
+  readonly hitsAfterSeconds: number;
+  /** Tiles to the furthest tower that it hits. */
+  readonly reach: number;
+  /** How long the tower does nothing. */
+  readonly stopsSeconds: number;
+}
+
+/** Takes money from the player at every tower that it comes past, and loses all of it when it is defeated. */
+export interface Stealing {
+  /** What it takes at each tower, if the player has that much. */
+  readonly money: number;
+  /** Tiles from it to the middle of a tower that it comes past. */
+  readonly reach: number;
+}
+
+/** Stops at the bones of dinos that fell and eats them, which makes it bigger and tougher. */
+export interface Scavenging {
+  /** Tiles to bones that it stops for. */
+  readonly reach: number;
+  /** How long it stands still for one meal. */
+  readonly eatsSeconds: number;
+  /** Health that a meal adds, also to what it can have at most. */
+  readonly healthMore: number;
+  /** How much a meal adds to its size, in percent of what it was at first. Only for show. */
+  readonly biggerPercent: number;
+  /** Meals until it is full. */
+  readonly most: number;
+  /** From when a dino falls until its bones can be eaten. */
+  readonly bareAfterSeconds: number;
+  /** From when a dino falls until bones that nobody eats are gone. */
+  readonly lastSeconds: number;
+}
+
+/** Bursts where it is defeated. */
+export interface Bursting {
+  /** Tiles around it. Towers and dinos within them feel it. */
+  readonly radius: number;
+  /** Harm to other dinos, whatever their armor and plates. */
+  readonly damage: number;
+  /** Seconds that towers stop. */
+  readonly stopsSeconds: number;
+}
+
+/** Gives off warmth, which heals others. Lava does not burn it, but heals it as fast. */
+export interface Warming {
+  /** Tiles around it. */
+  readonly radius: number;
+  readonly healthPerSecond: number;
 }
 
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
@@ -121,6 +240,26 @@ export interface Flooding {
   readonly standsSeconds: number;
   /** From the roar until the water falls again. */
   readonly seconds: number;
+}
+
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
+  /** What each of them is once it lies on a tile. */
+  readonly leaves: ObstacleDef;
+}
+
+/** Lifts a foot again and again, and stamps. That stops all towers near it for a while. */
+export interface Stomp {
+  /** From when it comes onto the map until it first lifts a foot. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still with its foot up, until that lands. */
+  readonly raisesSeconds: number;
+  /** Tiles around it in which towers stop. */
+  readonly radius: number;
+  readonly stopsSeconds: number;
 }
 
 /** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
@@ -167,6 +306,18 @@ export interface Laying {
 
 export type Brood = readonly { readonly enemy: EnemyDef; readonly count: number }[];
 
+/** Pressing together into a ball with others of its kind. */
+export interface Huddle {
+  /** Tiles around it in which the others have to be. */
+  readonly radius: number;
+  /** How many it takes, with itself. */
+  readonly least: number;
+  /** How much less harm each takes from all but stones. */
+  readonly lessHarmPercent: number;
+  /** Seconds that one runs alone after a stone has hit it. */
+  readonly scatteredSeconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -185,6 +336,10 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly club?: Club;
+  readonly steals?: Stealing;
+  /** Hard to see: no tower aims at it, unless something sticks to it. */
+  readonly hides?: true;
   /** Each one blocks a whole hit, however strong, and falls off. */
   readonly plates?: number;
   /** Goes under water at every ford, where nothing reaches it. */
@@ -196,9 +351,18 @@ export interface EnemyDef {
   readonly flies?: boolean;
   /** Drops it where the `flight` ends, unless it is defeated before. */
   readonly carries?: Load;
+  readonly scavenges?: Scavenging;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
+  readonly warms?: Warming;
+  readonly bursts?: Bursting;
+  readonly huddles?: Huddle;
+  readonly freezes?: Freeze;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
+  readonly sheds?: Shedding;
+  readonly stomps?: Stomp;
 }
 
 /** What towers that shoot have in common. */

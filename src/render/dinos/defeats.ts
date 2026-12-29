@@ -235,6 +235,19 @@ export const nosedive = (seconds: number): Defeat => ({
   },
 });
 
+/** Swells and is gone. What flies apart is drawn by what makes it burst. */
+export const burstApart: Defeat = {
+  name: 'Burst',
+  down: 0.12,
+  dust: [],
+  vanishes: true,
+  frame: (age) => {
+    const t = during(age, 0, 0.12);
+    const size = max(0.01, (1 + 0.5 * sin(PI * min(1, 1.3 * t))) * (1 - t ** 4));
+    return { up: 0.1 * t, squash: [size, size], pose: { jaw: 0.8, neck: 0.3 * t } };
+  },
+};
+
 /** The front knees give way, then the back ones, and last its heavy head drops. */
 export const bowOut: Defeat = {
   name: 'Bow out',

@@ -33,7 +33,7 @@ export class TrackArrows {
       arrows.visible = false;
       return { track, arrows };
     });
-    this.model.add(...this.tracks.map(({ arrows }) => arrows));
+    for (const { arrows } of this.tracks) this.model.add(arrows);
   }
 
   /** Shows those around the bed with this number, or none. */

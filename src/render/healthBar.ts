@@ -33,10 +33,10 @@ export class HealthBar {
     this.model.quaternion.copy(facing);
   }
 
-  /** `health` is the fraction left. A full bar is hidden. */
-  update(x: number, z: number, health: number): void {
+  /** `health` is the fraction left. A full bar is hidden. `size` is how much bigger the dino is than its look says. */
+  update(x: number, z: number, health: number, size = 1): void {
     this.model.visible = health < 1;
-    this.model.position.set(x, this.above, z).addScalar(TOWARDS_CAMERA);
+    this.model.position.set(x, this.above * size, z).addScalar(TOWARDS_CAMERA);
     this.fill.scale.set(this.width * health, HEIGHT, 1);
   }
 }
