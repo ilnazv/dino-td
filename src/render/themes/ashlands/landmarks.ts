@@ -48,6 +48,17 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(steps),
   },
+  'smoking-field': {
+    things: [],
+    plants: [
+      ['vent', -0.8, -0.35, 1, 0.1],
+      ['vent', 0.05, -0.85, 1.2, 0.5],
+      ['vent', 0.9, -0.4, 0.9, 0.8],
+      ['vent', -0.2, 0.45, 0.6, 0.3],
+      ['vent', 0.55, 0.5, 0.7, 0.6],
+      ['burntTree', -1.15, -0.95, 1.6, 0.4],
+    ],
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */

@@ -29,6 +29,7 @@
 [data-theme="ashlands"],
 [data-theme="black-snow"],
 [data-theme="burnt-pines"],
+[data-theme="smoking-field"],
 [data-theme="crater-rim"],
 [data-theme="hollow"] {
   --button-face:
@@ -74,7 +75,8 @@
 /* Charred planks, with a flame between black stones. */
 [data-theme="ashlands"],
 [data-theme="black-snow"],
-[data-theme="burnt-pines"] {
+[data-theme="burnt-pines"],
+[data-theme="smoking-field"] {
   --button-ornament: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath d='M12 36Q8 20 18 14Q18 20 22 18Q20 8 28 2Q28 12 34 16Q40 24 36 36Z' fill='%23e8501c'/%3E%3Cpath d='M17 36Q15 26 22 22Q24 26 26 16Q34 26 31 36Z' fill='%23ffb03a'/%3E%3Cpath d='M2 38L8 28L18 30L20 38Z' fill='%234a4148'/%3E%3Cpath d='M28 38L32 29L42 30L47 38Z' fill='%23372f37'/%3E%3C/svg%3E");
   --button-edge: #241a1a;
   --panel: rgb(38 28 32 / 88%);

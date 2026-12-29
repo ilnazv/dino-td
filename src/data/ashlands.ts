@@ -8,7 +8,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { ankylosaurus, coelophysis, pachyrhinosaurus, triceratops } from './enemies';
+import { ankylosaurus, coelophysis, kentrosaurus, pachyrhinosaurus, triceratops } from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { rectangle } from './rectangle';
 import { placesFor, type Spot, spot } from './regions';
@@ -25,6 +25,7 @@ const group =
 const horns = group(triceratops);
 const clubs = group(ankylosaurus);
 const guards = group(pachyrhinosaurus);
+const powder = group(kentrosaurus);
 /** A pack runs close together, and catches up with whoever left before it. */
 const pack = (count: number, start: number) => group(coelophysis)(count, start, 0.35);
 
@@ -270,11 +271,59 @@ export const basaltStepsLevel: LevelDef = {
   ],
 };
 
+/** The road bends so tightly that most places for towers are right beside it, where a burst reaches them. */
+const smokingField: MapDef = {
+  id: 'smoking-field',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 2 },
+    { x: 6, y: 2 },
+    { x: 6, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 3 },
+    { x: 12, y: 3 },
+    { x: 12, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  obstacles: [
+    at(boulder, 1, 2),
+    at(skeleton, 3, 9),
+    at(stones, 15, 4),
+    at(boulder, 9, 0),
+    at(log, 13, 10),
+  ],
+};
+export const smokingFieldLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'smoking-field',
+  name: 'Smoking Field',
+  theme: 'smoking-field',
+  map: smokingField,
+  startingMoney: 360,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [powder(1)],
+    [horns(1), powder(1, 4)],
+    [powder(3, 0, 3)],
+    [guards(1), powder(3, 1, 3)],
+    [horns(2, 0, 6), powder(4, 2, 4), pack(8, 10)],
+    [travellers(3, 7), powder(5, 3, 4)].flat(),
+    [travellers(5, 6.4), powder(7, 3, 4), pack(8, 12)].flat(),
+    [travellers(7, 5.8), powder(10, 3, 3.6), pack(12, 20)].flat(),
+    [travellers(9, 5.4), powder(14, 3, 3.2), pack(12, 10), pack(12, 32)].flat(),
+    [travellers(12, 4.8), powder(20, 3, 2.7), pack(14, 10), pack(14, 40)].flat(),
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
   firstLavaLevel,
   basaltStepsLevel,
+  smokingFieldLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [
