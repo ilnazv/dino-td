@@ -244,6 +244,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Winterclaw's ice claws, which send spikes of ice to the two nearest towers, on the same map
 - The fourth page of the map, the Frozen Pass, which opens when every level of the highlands is won, and its first level, Snow Line, where golden
   grass ends in snow. Triceratops Woolly, Stegosaurus Icicle and Ankylosaurus Icebreaker have new looks there, with the same numbers
+- White Creek, the second level of the Frozen Pass, along a frozen creek with fires by the best places. Not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -372,12 +373,6 @@ and are balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P7. White Creek
-
-The rule of the cold is done, and the simulated players know it.
-
-- [ ] White Creek can be played, along the frozen creek and with fires by the best places.
 
 ### P8. Warm Springs
 

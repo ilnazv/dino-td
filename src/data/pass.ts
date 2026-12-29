@@ -1,4 +1,5 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
+import { coldWith, fireAt } from './cold';
 import { ankylosaurus } from './enemies';
 import { ice } from './ice';
 import { boulder, mound, skeleton, stones } from './obstacles';
@@ -113,7 +114,68 @@ const snowLineLevel: LevelDef = {
   ],
 };
 
-export const passLevels: readonly LevelDef[] = [snowLineLevel];
+/** Two bends beside the frozen creek, with a fire in the best place of each, and one more before the village. */
+const whiteCreek: MapDef = {
+  id: 'white-creek',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 4, y: 1 },
+    { x: 4, y: 6 },
+    { x: 8, y: 6 },
+    { x: 8, y: 2 },
+    { x: 12, y: 2 },
+    { x: 12, y: 6 },
+    { x: 17, y: 6 },
+  ],
+  cold: coldWith(fireAt(6, 3), fireAt(10, 5), fireAt(14, 4)),
+  // It follows the road all the way, and never crosses it.
+  river: {
+    line: [
+      { x: -34, y: -4 },
+      { x: -14, y: 2 },
+      { x: -4, y: 3.2 },
+      { x: 0.4, y: 4.2 },
+      { x: 2.2, y: 6.6 },
+      { x: 4.6, y: 8.2 },
+      { x: 8, y: 8.3 },
+      { x: 10.4, y: 7.7 },
+      { x: 13, y: 8.3 },
+      { x: 18, y: 8.5 },
+      { x: 26, y: 11 },
+      { x: 40, y: 13 },
+    ],
+    width: 1.2,
+    ice,
+  },
+  obstacles: [
+    { def: boulder, tile: { x: 10, y: 3 } },
+    { def: skeleton, tile: { x: 14, y: 1 } },
+    { def: stones, tile: { x: 0, y: 7 } },
+  ],
+};
+const whiteCreekLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'white-creek',
+  name: 'White Creek',
+  theme: 'pass',
+  map: whiteCreek,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [clubs(1)],
+    [shields(2, 0, 4), tanks(1, 9)],
+    travellers(3, 7),
+    travellers(5, 6.6),
+    travellers(7, 5.8),
+    travellers(10, 5.2),
+    travellers(14, 4.6),
+    travellers(18, 4.1),
+  ],
+};
+
+export const passLevels: readonly LevelDef[] = [snowLineLevel, whiteCreekLevel];
 
 export const passSpots: readonly Spot[] = [
   // Along the foot of the mountains,
