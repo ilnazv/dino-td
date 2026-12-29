@@ -211,6 +211,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
+- Red Steps, a level of the highlands where rock ledges between three lanes decide
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
@@ -344,10 +345,6 @@ and are balanced together in H16.
 ### H3. Creek Bed
 
 The rule of the ledges is done, and the simulated players know it.
-
-### H4. Red Steps
-
-- [ ] A plan that uses the ledges does clearly better than the same plan without them.
 
 ### H5. Geysers, and Geyser Road
 

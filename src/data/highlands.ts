@@ -193,7 +193,63 @@ const creekBedLevel: LevelDef = {
   ],
 };
 
-export const highlandLevels: readonly LevelDef[] = [whereTheGrassDriesLevel, creekBedLevel];
+/** Three long lanes, too far apart for most towers to cover two of them, unless they stand on a ledge in between. */
+const redSteps: MapDef = {
+  id: 'red-steps',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 3, y: 2 },
+    { x: 3, y: 8 },
+    { x: 8, y: 8 },
+    { x: 8, y: 2 },
+    { x: 13, y: 2 },
+    { x: 13, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  ledges: ledgesOn(
+    { x: 5, y: 4 },
+    { x: 6, y: 5 },
+    { x: 10, y: 6 },
+    { x: 11, y: 5 },
+    { x: 15, y: 6 },
+  ),
+  obstacles: [
+    at(boulder, 1, 5),
+    at(mound, 6, 1),
+    at(log, 10, 9),
+    at(bush, 10, 3),
+    at(skeleton, 15, 1),
+    at(boulder, 5, 10),
+  ],
+};
+const redStepsLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'red-steps',
+  name: 'Red Steps',
+  theme: 'highlands',
+  map: redSteps,
+  startingMoney: 320,
+  waves: [
+    [spitters(3, 0, 2)],
+    [divers(3, 0, 2.5)],
+    [shields(2, 0, 3), spitters(2, 4, 2)],
+    [tanks(2, 0, 3), divers(3, 3, 2.5)],
+    travellers(4, 7),
+    travellers(6, 6.4),
+    travellers(9, 5.6),
+    travellers(12, 5),
+    travellers(15, 4.4),
+    travellers(20, 3.8),
+  ],
+};
+
+export const highlandLevels: readonly LevelDef[] = [
+  whereTheGrassDriesLevel,
+  creekBedLevel,
+  redStepsLevel,
+];
 
 export const highlandSpots: readonly Spot[] = [
   // Over the creek along the top,

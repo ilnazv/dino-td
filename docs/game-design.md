@@ -131,9 +131,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
 - A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
   upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
-  The range and the price on the rock show before building, with a dashed ring for the usual range.
+  The range and the price on the rock show before building, with a dashed ring for the usual range. They come from Creek Bed on.
 - A map of the third world can have geysers in its road. During a wave each blows every 8 seconds, after it has bubbled for 2.5 seconds and
-  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss. For 10 seconds after a geyser or a Quake
+  steamed for 1.5. It throws all dinos on it 1.5 tiles back but harms none, and never moves a boss, a dino below ground or one in the air. For 10 seconds after a geyser or a Quake
   trebuchet has thrown a dino back, no geyser moves it, so no herd is held forever. The count starts again with the first dinos after a quiet
   moment. Not balanced yet, and no level has any geysers yet.
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
@@ -457,6 +457,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                             |
 | 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little |
+| 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                           |
 
 ## Map of levels
 
