@@ -224,6 +224,8 @@ and other numbers are in [game-design.md](game-design.md).
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
 - Last Embers, the second level of the Hollow and the first dark one, where pools of lava light all of the road but its end. Not balanced yet
+- Glow Moss, the third level of the Hollow, with crystals at two bends and a stream along the dark road. A Glowcap and the place where a Sporeback
+  burst light up the dark too, and villagers walk around campfires and crystals. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -546,9 +548,10 @@ together in D20.
 ### D8. Planning with light, and Glow Moss
 
 - [x] While a tower is picked, its lamp and the part of the road where it could aim show before it is built.
-- [ ] Crystals light up two bends, and the light of a Glowcap and of the place where a Sporeback burst counts too.
-- [ ] The simulated players know the light. A plan that uses it does clearly better than the same towers in the dark.
-- [ ] Villagers on their way to clear an object walk around campfires and crystals.
+- [x] Crystals light up two bends, and the light of a Glowcap and of the place where a Sporeback burst counts too.
+- [ ] The simulated players know the light. A plan that uses it does clearly better than the same towers in the dark. In Glow Moss it wins twice as
+      often, but nearly as much of that in full daylight, so it is the place that decides and not the light. Lamps that reach 1.6 tiles leave little dark.
+- [x] Villagers on their way to clear an object walk around campfires and crystals.
 
 ### D9. Mushrooms, and Mushroom Hall
 
