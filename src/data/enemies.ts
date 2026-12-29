@@ -159,6 +159,119 @@ export const pteranodon = {
   carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
+/** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
+export const troodon = {
+  id: 'troodon',
+  name: 'Troodon',
+  description: 'Steals 2 money at every tower next to its way. Defeat it, and all of it comes back',
+  speed: 1.9,
+  health: 130,
+  armor: 1,
+  reward: 1,
+  livesLost: 1,
+  steals: { money: 2, reach: 1.5 },
+} satisfies EnemyDef;
+
+/** Easy to hurt at first. Bones that lie on the road behind the others turn it into a problem. */
+export const coelophysis = {
+  id: 'coelophysis',
+  name: 'Coelophysis',
+  description: 'Eats the bones of dinos that fell, and gets bigger and tougher with every meal',
+  speed: 2.2,
+  health: 45,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  scavenges: {
+    reach: 0.4,
+    eatsSeconds: 0.8,
+    healthMore: 60,
+    biggerPercent: 15,
+    most: 4,
+    bareAfterSeconds: 1,
+    lastSeconds: 8,
+  },
+} satisfies EnemyDef;
+
+/** Freezes towers, unless they defeat it while it still breathes in. */
+export const cryolophosaurus = {
+  id: 'cryolophosaurus',
+  name: 'Cryolophosaurus',
+  description: 'Stops, breathes in and covers the nearest tower in ice, which stops it for a while',
+  speed: 1.4,
+  health: 170,
+  armor: 2,
+  reward: 2,
+  livesLost: 1,
+  freezes: { reach: 2.6, everySeconds: 7, aimsSeconds: 1.2, seconds: 5 },
+} satisfies EnemyDef;
+
+/** Small, and hard to harm in a crowd until a stone drives it apart. */
+export const sinosauropteryx = {
+  id: 'sinosauropteryx',
+  name: 'Sinosauropteryx',
+  description: 'Three or more press into a ball that only stones harm fully, and break up',
+  speed: 1.9,
+  health: 80,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  huddles: { radius: 0.8, least: 3, lessHarmPercent: 50, scatteredSeconds: 3 },
+} satisfies EnemyDef;
+
+/** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
+export const pachyrhinosaurus = {
+  id: 'pachyrhinosaurus',
+  name: 'Pachyrhinosaurus',
+  description: 'Its shield catches spears and harpoons meant for dinos beside it, but not stones',
+  speed: 1,
+  health: 480,
+  armor: 6,
+  reward: 2,
+  livesLost: 2,
+  guards: 1.2,
+} satisfies EnemyDef;
+
+/** Wins against any number of spears and stones alone: something has to stick to it first. */
+export const leaellynasaura = {
+  id: 'leaellynasaura',
+  name: 'Leaellynasaura',
+  description:
+    'Hard to see, so towers cannot aim at it until tar, lava, brew or poison is on it. Stones that hit it by chance harm it',
+  speed: 2.1,
+  health: 60,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  hides: true,
+} satisfies EnemyDef;
+
+/** Heals those around it, so it should go first. Lava does it good. */
+export const dimetrodon = {
+  id: 'dimetrodon',
+  name: 'Dimetrodon',
+  description: 'Its warmth heals the dinos near it. Lava does not burn it, but heals it',
+  speed: 1.1,
+  health: 380,
+  armor: 2,
+  reward: 1,
+  livesLost: 2,
+  warms: { radius: 1.8, healthPerSecond: 12 },
+} satisfies EnemyDef;
+
+/** Bursts where it is defeated, so it matters where that is: near a tower, or among others. */
+export const kentrosaurus = {
+  id: 'kentrosaurus',
+  name: 'Kentrosaurus',
+  description: 'Bursts where it falls: towers close by stop for a while, and dinos are hurt',
+  speed: 1.15,
+  health: 260,
+  armor: 3,
+  reward: 1,
+  livesLost: 2,
+  bursts: { radius: 1.7, damage: 90, stopsSeconds: 4 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -213,7 +326,7 @@ export const oldSailjaw = {
   floods: { firstAfterSeconds: 9, everySeconds: 20, standsSeconds: 1.6, seconds: 8 },
 } satisfies EnemyDef;
 
-/** The boss of the highlands, as old as the cliffs. No level has him yet. Not balanced yet. */
+/** The boss of the highlands, as old as the cliffs. Not balanced yet. */
 export const thunderfoot = {
   id: 'thunderfoot',
   name: 'Thunderfoot',
@@ -235,6 +348,34 @@ export const thunderfoot = {
   },
 } satisfies EnemyDef;
 
+/** The boss of the Ashlands. He has no skills yet, and his numbers are only a first guess. */
+export const tyrantKing = {
+  id: 'tyrantKing',
+  name: 'Tyrant King',
+  description:
+    'His crust of cooled lava falls off at half his health. Tar slows him half as much, and nothing holds him or throws him back',
+  speed: 0.55,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
+/** The boss of the pass. Its look comes first: it has no skills yet, and no level brings it. */
+export const winterclaw = {
+  id: 'winterclaw',
+  name: 'Winterclaw',
+  description:
+    'Six long claws of ice. Tar slows it half as much, and nothing holds it or throws it back',
+  speed: 0.5,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -249,7 +390,17 @@ export const enemies: readonly EnemyDef[] = [
   oryctodromeus,
   ankylosaurus,
   pteranodon,
+  troodon,
+  coelophysis,
+  cryolophosaurus,
+  sinosauropteryx,
+  pachyrhinosaurus,
+  leaellynasaura,
+  dimetrodon,
+  kentrosaurus,
   broodMother,
   oldSailjaw,
   thunderfoot,
+  tyrantKing,
+  winterclaw,
 ];

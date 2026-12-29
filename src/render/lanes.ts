@@ -1,6 +1,7 @@
 import { MathUtils } from 'three';
+import { goAround } from '../sim/eruptions';
 import { type PathPoint, pointAt } from '../sim/path';
-import { type Leaver, shortcutOf, type Ways, wayAt } from '../sim/shortcut';
+import { type Leaver, type Shortcut, shortcutOf, type Ways, wayAt } from '../sim/shortcut';
 import type { Vec2 } from '../sim/types';
 import { rand } from './noise';
 
@@ -15,8 +16,11 @@ const SEED = 61;
  * number, so it always stays the same. Wide dinos have less room, and the widest walk in the middle.
  */
 export function laneOf(id: number, halfWidth: number): number {
-  return (rand(id, 0, SEED) * 2 - 1) * Math.max(0, HALF_ROAD - halfWidth);
+  return (rand(id, 0, SEED) * 2 - 1) * widestLane(halfWidth);
 }
+
+/** The furthest that a dino of this width can walk from the middle. */
+export const widestLane = (halfWidth: number): number => Math.max(0, HALF_ROAD - halfWidth);
 
 /**
  * Where a dino is drawn that is `distance` tiles along the path, `aside` of the middle of the road. The
@@ -40,6 +44,29 @@ export function waySpot(map: Ways, who: Leaver, distance: number, aside: number)
   const middle = wayAt(map, who, distance);
   const [x, y] = [(back.x + 2 * middle.x + ahead.x) / 4, (back.y + 2 * middle.y + ahead.y) / 4];
   return { x: x - aside * Math.sin(heading), y: y + aside * Math.cos(heading), heading };
+}
+
+/** The road with the side track around a lava bed in it. */
+export interface SideWay {
+  readonly path: readonly Vec2[];
+  readonly track: Shortcut;
+}
+
+const sideWays = new WeakMap<Shortcut, SideWay>();
+
+/** Worked out once for each side track. */
+export function sideWayOf(path: readonly Vec2[], track: Shortcut): SideWay {
+  const way = sideWays.get(track) ?? { path: goAround(path, track), track };
+  sideWays.set(track, way);
+  return way;
+}
+
+/** How many tiles a dino that takes this side track has walked when it is `distance` tiles along the road. */
+export function walkedOn({ track }: SideWay, distance: number): number {
+  const { leaves, returns, length } = track;
+  if (distance <= leaves) return distance;
+  if (distance >= returns) return distance - returns + leaves + length;
+  return leaves + ((distance - leaves) / (returns - leaves)) * length;
 }
 
 /** The spot in the round corner at this distance, or null if the road is straight there. */

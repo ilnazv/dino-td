@@ -263,7 +263,11 @@ describe('the levels of the Great River', () => {
     'sailjaws-deep': 2,
     'where-the-grass-dries': 1,
     'creek-bed': 1,
+    'first-frost': 1,
     'red-steps': 0,
+    'the-long-ledge': 0,
+    'bone-valley': 0,
+    'thunder-mesa': 0,
     'painted-cliffs': 0,
   };
 
