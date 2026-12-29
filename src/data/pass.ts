@@ -474,9 +474,9 @@ export const passSpots: readonly Spot[] = [
   { at: spot(4.2, -5), via: [spot(1.6, -4.3)] },
   { at: spot(9, -3.8), via: [spot(6.8, -5.2)] },
   // back in the middle,
-  { at: spot(5.6, -0.9), via: [spot(10.8, -2.3), spot(8.8, -0.9)] },
-  { at: spot(0, -0.4), via: [spot(2.9, -1.4)] },
-  { at: spot(-5.4, -0.9), via: [spot(-2.6, 0.1)] },
+  { at: spot(6.2, -1.1), via: [spot(10.8, -2.3), spot(8.8, -0.9)] },
+  { at: spot(0.4, 0.1), via: [spot(2.9, -1.4)] },
+  { at: spot(-5.6, -0.9), via: [spot(-2.6, 0.1)] },
   // and up to the peak.
   { at: spot(-7.4, 2.8), via: [spot(-8.6, -0.8), spot(-9.8, 1.2)] },
   { at: spot(-1.6, 3.2), via: [spot(-4.6, 3.3)] },
