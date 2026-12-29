@@ -211,6 +211,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
+- Burnt Pines, a level of the Ashlands where Coelophysis eat what falls. It is on no map yet, but the beta lists it. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -232,7 +233,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   It can be seen with `/beta/?level=first-snow`
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
-- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
+- Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. Burnt Pines brings it
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
@@ -465,49 +466,18 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. The map page and the levels start once the world before has theirs. All levels get rough numbers first and are balanced together in A20.
 
-### A1. Dimetrodon
-
-- [ ] In the Playground it walks with a sail like fire, and its warmth can be seen.
-- [ ] It heals all other dinos near it, but not itself, and two of them heal no faster than one. Lava does not burn it.
-
-### A2. Coelophysis
-
-- [ ] A dino that falls leaves bones. The first Coelophysis to get there eats them, and is bigger and tougher afterwards, up to a limit.
-- [ ] Bones that nobody eats are gone after a while.
-
-### A3. Kentrosaurus
-
-- [ ] It bursts where it falls. Towers close by stop for some seconds, which can be seen, and dinos close by are hurt.
-- [ ] One that gets through to the village does not burst.
-
-### A4. The Tyrant King's look and walk
-
-- [ ] He can be seen in the Playground, in a crust of cooled lava with a crown of horns, one of them broken.
-- [ ] Below half health the crust falls off, and he glows underneath.
-
 ### A6. The fifth page, and Black Snow
 
 - [ ] When every level of the Frozen Pass is won, the road leads on to a fifth page of the map, and back.
 - [ ] Its first level can be played, with the last snow on the side that players come from.
 - [ ] Ankylosaurus, Pachyrhinosaurus and Triceratops have their new looks there, and the same numbers.
+- [ ] Burnt Pines, which the beta lists among the levels on no map, is the second level there, with rows in `scripts/balance/targets.ts`.
 
-### A7. Burnt Pines
+### A9. First Lava
 
-- [ ] Coelophysis come, and a plan that brings them down first does better than the same towers further back.
-- [ ] Bones of a dino that fell on a side track lie there, and are eaten by a Coelophysis that comes along it. Until then no level may have both.
+The look of eruptions is done. The level waits for the fifth page.
 
-### A8. Eruptions in the rules
-
-- [ ] A bed erupts in the wave that the level says, dinos that reach the fork then take the side track, and two waves later they cross the bed again.
-- [ ] No tower can be built on a bed before it has cooled or on a side track, and lava harms nobody.
-- [ ] The flat renderer shows the bed, the side track and where the dinos walk, and the simulated players count both ways.
-
-### A9. Eruptions to look at, and First Lava
-
-Two PRs: the look on a trial level first, and First Lava once the fifth page is there.
-
-- [ ] The cracks glow a wave ahead, lava runs in, cools and turns into black rock, and the button for the next wave says what comes.
-- [ ] Pointing at the bed shows the side track and the wave in which it erupts.
+- [ ] First Lava can be played. Its one bed erupts near the village, where it matters little and gives time.
 
 ### A10. Basalt Steps
 
@@ -532,11 +502,6 @@ Two PRs: the look on a trial level first, and First Lava once the fifth page is 
 ### A15. The Crater's Edge
 
 - [ ] All dinos of the Ashlands come, and the first blue light shines in the cracks.
-
-### A16. The Tyrant King's skills
-
-- [ ] He turns to the side with the most throwers, the ground shows how far he will roar, and only towers with people on them stop.
-- [ ] He eats a smaller dino close to him and gets health back, and nothing if nobody is near.
 
 ### A17. Throne of the Tyrant
 

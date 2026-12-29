@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cinderFieldLevel } from '../../src/data/ashlands';
+import { burntPinesLevel, cinderFieldLevel } from '../../src/data/ashlands';
 import { riverLevels } from '../../src/data/river';
 import { plainTheme, themeLook } from '../../src/render/themes';
-import { theAshlands } from '../../src/render/themes/ashlands/land';
+import { theAshlands, theBurntPines } from '../../src/render/themes/ashlands/land';
 import { ashPlants } from '../../src/render/themes/ashlands/plants';
 import type { PlantKind } from '../../src/render/themes/jungle/flora';
 import { Foliage } from '../../src/render/themes/jungle/foliage';
@@ -12,7 +12,10 @@ import { theJungle, theMeadow, withCracks } from '../../src/render/themes/jungle
 import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
 
-const maps = [cinderFieldLevel, ...riverLevels].map(({ map }) => ({ name: map.id, map }));
+const maps = [cinderFieldLevel, burntPinesLevel, ...riverLevels].map(({ map }) => ({
+  name: map.id,
+  map,
+}));
 
 it('has a theme with interface colours', () => {
   expect(themeLook('ashlands')).not.toBe(plainTheme);
@@ -41,6 +44,19 @@ describe.each(maps)('the Ashlands around $name', ({ map }) => {
     for (const { x, z, radius } of sights)
       expect(plants.filter((plant) => Math.hypot(plant.x - x, plant.z - z) < radius)).toEqual([]);
   });
+});
+
+it('has a burnt forest for Burnt Pines, with more trees than elsewhere and no basalt', () => {
+  const { map } = burntPinesLevel;
+  const kinds = [theAshlands, theBurntPines].map((country) =>
+    plantJungle(map, country, sightsAround(map, country)).map(({ kind }) => kind),
+  );
+  const trees = kinds.map((all) =>
+    all.filter((kind) => kind === 'burntTree' || kind === 'ashPine'),
+  );
+  expect(trees[1]?.length).toBeGreaterThan(1.2 * (trees[0]?.length ?? 0));
+  expect(kinds[1]).not.toContain('basalt');
+  expect(themeLook(burntPinesLevel.theme)).not.toBe(plainTheme);
 });
 
 it('has a stream of lava without gaps beside the test level', () => {
