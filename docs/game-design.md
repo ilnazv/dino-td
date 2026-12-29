@@ -533,6 +533,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | 3. Glow Moss      | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
 | 4. Mushroom Hall  | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
 | 5. Firefly Bridge | 18 × 11 | The road goes through a stream. Fireflies light the bend before it or the one behind it, as the wave says                                          |
+| 6. Crystal Steps  | 18 × 11 | Many tight bends, four of them with a crystal. Troodons come, and steal at every tower beside the road                                             |
 
 ## Map of levels
 
