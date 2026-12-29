@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
+import { mixedPlans } from '../../scripts/balance/plans';
+import { play } from '../../scripts/balance/play';
 import { crowdLimitOf } from '../../scripts/balance/targets';
 import { glassRoadLevel as level } from '../../src/data/ashlands';
 import { coelophysis, dimetrodon, triceratops } from '../../src/data/enemies';
@@ -50,6 +52,18 @@ describe('The Glass Road', () => {
     expect(withWarm).toBeGreaterThanOrEqual(1.5 * (alone ?? 0));
     // That is because it heals, and not only because one more dino comes.
     expect(withWarm).toBeGreaterThanOrEqual(1.5 * (withCold ?? 0));
+  });
+
+  it('is lost by a plan that would win if Dimetrodon did not heal', { timeout: 60_000 }, () => {
+    const plan = mixedPlans.find(({ name }) => name === 'all three in turn');
+    if (!plan) throw new Error('No such plan');
+    const { warms: _, ...cold } = dimetrodon;
+    const waves = level.waves.map((wave) =>
+      wave.map((group) => (group.enemy.id === cold.id ? { ...group, enemy: cold } : group)),
+    );
+    const seeds = [11, 12, 13];
+    expect(seeds.filter((seed) => play(level, plan, seed).won)).toEqual([]);
+    expect(seeds.filter((seed) => play({ ...level, waves }, plan, seed).won)).toEqual(seeds);
   });
 
   it('is one long straight for most of its road', () => {
