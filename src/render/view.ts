@@ -15,10 +15,12 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { coldAt, warmPlaces } from '../sim/cold';
 import { findTarget } from '../sim/combat';
 import type { GameEvent } from '../sim/events';
 import { isFlooded } from '../sim/flood';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
+import { tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
@@ -100,6 +102,8 @@ export class GameView implements Renderer {
   private readonly mud = new Map<number, MudCover>();
   /** The stars over towers that a blow has stopped, by the id of the tower. */
   private readonly dazed = new Map<number, Dazed>();
+  /** The warm places when the grid was made, as text. */
+  private gridWarmth = '';
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
   /** Seconds since the last rings around a tower in the water. */
@@ -383,6 +387,13 @@ export class GameView implements Renderer {
       this.effects.add(new DustCloud(model.position.clone(), CLEARED_DUST));
       changed = true;
     }
+    const places = warmPlaces(world);
+    const warmth = places.map(tileKey).join(' ');
+    if (warmth !== this.gridWarmth) {
+      this.gridWarmth = warmth;
+      this.mapGround.warm(places);
+      changed = true;
+    }
     if (!changed && world.flood === this.gridFlood) return;
     this.gridFlood = world.flood;
     // The outlined tiles are those that a tower can stand on.
@@ -390,7 +401,12 @@ export class GameView implements Renderer {
     this.grid.geometry.dispose();
     this.grid.material.dispose();
     this.grid.dispose();
-    this.grid = createGrid(this.map, obstacles, world.flood);
+    this.grid = createGrid(
+      this.map,
+      obstacles,
+      world.flood,
+      (tile) => coldAt(world, tile) === null,
+    );
     this.scene.add(this.grid);
   }
 

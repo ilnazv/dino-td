@@ -1,6 +1,7 @@
 import { dropLoads, isInAir } from './air';
 import { type Bones, eatBones } from './bones';
 import { swingClubs } from './club';
+import { warmthAt } from './cold';
 import {
   ageShots,
   brewEnemies,
@@ -12,13 +13,14 @@ import {
 } from './combat';
 import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
+import { isOnOpenBed, roadTiles, takeSideTracks } from './eruptions';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
 import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
-import { lengthOf, pathLength, pathTiles, tileKey } from './path';
+import { lengthOf, pathLength, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dropSlabs } from './slabs';
@@ -132,6 +134,8 @@ export interface Enemy {
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
+  /** The number of the lava bed whose side track it walks, or null while it is on the road. */
+  sideTrack: number | null;
 }
 
 export interface StickingTar {
@@ -323,7 +327,7 @@ export function createWorld(level: LevelDef, seed: number): World {
   return {
     level,
     pathLength: pathLength(level.map.path),
-    pathTiles: pathTiles(level.map.path),
+    pathTiles: roadTiles(level.map),
     rng: seedRng(seed),
     status: 'ready',
     paused: false,
@@ -419,6 +423,8 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
     !inWater(world, tile) &&
+    !warmthAt(world.level.map, tile) &&
+    !isOnOpenBed(world, tile) &&
     !towerAt(world, tile)
   );
 }
@@ -506,6 +512,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   layEggs(world, events);
   blowGeysers(world, events);
   moveEnemies(world, events);
+  takeSideTracks(world);
   digTunnels(world, events);
   dropLoads(world, events);
   removeEscaped(world, events);
@@ -716,6 +723,7 @@ function spawnDueEnemies(world: World): void {
       firm: 0,
       distance,
       previousDistance: distance,
+      sideTrack: null,
     });
   }
 }

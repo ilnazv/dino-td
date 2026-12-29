@@ -1,4 +1,5 @@
-import type { LevelDef, MapDef } from '../sim/types';
+import type { LevelDef, MapDef, Vec2 } from '../sim/types';
+import { coldWith, fireAt, springAt } from './cold';
 import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
 import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
@@ -128,4 +129,70 @@ export const geyserTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial, geyserTrial];
+/** Good but cold tiles in the bends, and warm ones a little further off. */
+export const coldTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'cold-trial',
+  name: 'Cold ground',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'cold-trial',
+    ledges: undefined,
+    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
+  },
+};
+
+/** The tiles of a rectangle, from one corner to the other. */
+const rectangle = (from: Vec2, to: Vec2): readonly Vec2[] =>
+  Array.from({ length: (to.x - from.x + 1) * (to.y - from.y + 1) }, (_, i) => ({
+    x: from.x + (i % (to.x - from.x + 1)),
+    y: from.y + Math.floor(i / (to.x - from.x + 1)),
+  }));
+
+/** Two lava beds, one from above and one from below. The second erupts as the first one cools. */
+export const eruptionTrial: LevelDef = {
+  ...firstFordLevel,
+  id: 'eruption-trial',
+  name: 'Eruptions',
+  startingMoney: 1000,
+  eruptions: [2, 4],
+  map: {
+    id: 'eruption-trial',
+    width: 18,
+    height: 9,
+    path: [
+      { x: 0, y: 4 },
+      { x: 17, y: 4 },
+    ],
+    lavaBeds: [
+      {
+        tiles: rectangle({ x: 4, y: 0 }, { x: 5, y: 5 }),
+        sideTrack: [
+          { x: 2, y: 4 },
+          { x: 2, y: 7 },
+          { x: 7, y: 7 },
+          { x: 7, y: 4 },
+        ],
+      },
+      {
+        tiles: rectangle({ x: 11, y: 3 }, { x: 12, y: 8 }),
+        sideTrack: [
+          { x: 9, y: 4 },
+          { x: 9, y: 1 },
+          { x: 14, y: 1 },
+          { x: 14, y: 4 },
+        ],
+      },
+    ],
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [
+  tunnelTrial,
+  flightTrial,
+  ledgeTrial,
+  geyserTrial,
+  coldTrial,
+  eruptionTrial,
+];

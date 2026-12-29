@@ -86,6 +86,16 @@ A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/da
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
 dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
 `geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
+A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
+erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
+when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
+`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/beta/?level=eruption-trial&renderer=2d` shows
+them. The 3D view does not draw beds or dinos on side tracks yet.
+
+A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
+a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are
+`warm`, and `Warmth` in `src/render/themes/pass/` draws the fires, the springs and the ground without snow. `/beta/?level=cold-trial` shows it.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -445,11 +455,13 @@ To add the theme of a world:
 
 1. `src/render/themes/<id>/land.ts`: its `Land`. Its sights go in a file beside it.
 2. `src/render/themes/<id>/plants.ts`: plants and rocks that only it has, each with its shape, height and slimness. Add the
-   table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
+   table to `src/render/themes/worldPlants.ts`, and `flora` can name them. One that glows has a `glow`, how much of its colour shows
+   without any light, and a `light`, the colour that falls on the ground around it. `hollow/plants.ts` has examples.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
    `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
    Water that is `frozen` stands still. That is only for looks: the rules know no ice.
+   `src/data/hollow.ts` has two, `/beta/?level=moss-bed` and `/beta/?level=crater-rim`.
 
 To add any other theme:
 

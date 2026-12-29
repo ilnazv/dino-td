@@ -19,6 +19,8 @@ export interface MapDef {
   readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
   readonly geysers?: GeysersDef;
+  readonly cold?: ColdDef;
+  readonly lavaBeds?: readonly LavaBedDef[];
 }
 
 /** One hot spring in the road. */
@@ -43,10 +45,31 @@ export interface GeysersDef {
   readonly firmSeconds: number;
 }
 
+/** Cracked ground across the road that lava fills for some waves. The rules are in `eruptions.ts`. */
+export interface LavaBedDef {
+  /** Every tile that it covers, with those of the road. */
+  readonly tiles: readonly Vec2[];
+  /** Corner tiles of the way around it, which starts and ends on the road and does not touch the bed. */
+  readonly sideTrack: readonly Vec2[];
+}
+
 /** Dinos go below at `from`, and come up at `to`. */
 export interface SoftGround {
   readonly from: Vec2;
   readonly to: Vec2;
+}
+
+/** Ground under snow, on which towers that throw are slower. */
+export interface ColdDef {
+  /** How much longer they take from one shot to the next, in percent. */
+  readonly longerPercent: number;
+  /** What keeps the 8 tiles around it warm. Nothing can be built on it. */
+  readonly warmth: readonly WarmthDef[];
+}
+
+export interface WarmthDef {
+  readonly kind: 'fire' | 'spring';
+  readonly tile: Vec2;
 }
 
 /** Rocks that lift the tower on them above the others. */
@@ -456,6 +479,8 @@ export interface LevelDef {
   readonly locks?: readonly LockDef[];
   /** How high the river stands in each wave, from 0 for within its banks to 1 for all that it floods. */
   readonly tides?: readonly number[];
+  /** For each lava bed of the map, the wave in which it erupts, counted from 1. */
+  readonly eruptions?: readonly number[];
   readonly waves: readonly WaveDef[];
   /** Money paid for getting through each wave, in order. Nothing for a wave without a number. */
   readonly waveRewards: readonly number[];

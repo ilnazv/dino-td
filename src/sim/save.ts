@@ -85,6 +85,7 @@ type SavedEnemy = Saved<
     } | null;
     readonly distance: number;
     readonly previousDistance: number;
+    readonly sideTrack: number | null;
   }
 >;
 
@@ -156,6 +157,7 @@ type SavedBones = Saved<
     readonly id: number;
     readonly def: string;
     readonly distance: number;
+    readonly sideTrack: number | null;
     readonly bareIn: number;
     readonly stepsLeft: number;
     readonly eater: number | null;
