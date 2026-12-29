@@ -654,6 +654,7 @@ On soft ground a tile is worth less, by the share of the kinds of dinos that are
 The line of dinos that fly counts only for towers that throw straight, in both.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
+On a dark map, all players and plans choose tiles and judge towers by what can be seen from there (`seenAlong` in `tiles.ts`).
 
 Then it shows fixed building plans, which build in the same order on the best tiles as soon as there is money.
 They show whether one kind of tower wins alone, and how much money is to spare: each plan is played again while

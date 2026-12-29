@@ -74,9 +74,7 @@ describe('on a dark map', () => {
   it('lava burns and lights up as far as it reaches', () => {
     const world = inTheDark(boilingLava, [5]);
     expect(lightsOn(world)).toContainEqual({ kind: 'lava', at: TILE, radius: boilingLava.range });
-    expect(isLit(world, { x: TILE.x - boilingLava.range + 0.01, y: 0 }, { strongly: true })).toBe(
-      true,
-    );
+    expect(isLit(world, { x: TILE.x - boilingLava.range + 0.01, y: 0 }, true)).toBe(true);
     expect(isLit(world, { x: TILE.x - boilingLava.range - 0.01, y: 0 })).toBe(false);
   });
 
