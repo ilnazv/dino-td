@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ashSpots, theAshlands } from '../../src/data/ashlands';
 import { highlandSpots, redHighlands } from '../../src/data/highlands';
+import { hollowSpots, theHollow } from '../../src/data/hollow';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { frozenPass, passSpots } from '../../src/data/pass';
 import { jungle, jungleSpots, placesFor } from '../../src/data/regions';
@@ -26,6 +27,7 @@ const fullHighlands = {
 };
 const fullPass = { ...frozenPass, places: placesFor(some(passSpots.length), passSpots) };
 const fullAshlands = { ...theAshlands, places: placesFor(some(ashSpots.length), ashSpots) };
+const fullHollow = { ...theHollow, places: placesFor(some(hollowSpots.length), hollowSpots) };
 const fullRiver = { ...greatRiver, places: placesFor(some(riverSpots.length), riverSpots) };
 
 describe('the map of levels', () => {
@@ -71,6 +73,8 @@ describe('the map of levels', () => {
     ['as many as fit in the pass', fullPass],
     ['the levels of the Ashlands', theAshlands],
     ['as many as fit in the Ashlands', fullAshlands],
+    ['the levels of the Hollow', theHollow],
+    ['as many as fit in the Hollow', fullHollow],
   ])('has plants that hide neither the road nor a clearing, with %s', (_, region) => {
     const layout = layTrail(region);
     expect(layout.plants.length).toBeGreaterThan(500);
@@ -117,6 +121,7 @@ describe.each([
   ['highlands', fullHighlands],
   ['pass', fullPass],
   ['Ashlands', fullAshlands],
+  ['Hollow', fullHollow],
 ])('the map of the %s', (_, full) => {
   const { river, roads, clearings, home, plants, sights, country } = layTrail(full);
   const fromWater = ({ x, z }: { x: number; z: number }) => tilesFromRiver({ river }, { x, y: z });
@@ -165,6 +170,7 @@ describe.each([
 });
 
 it('has cliffs and more on the maps of the highlands and the worlds after them only', () => {
+  expect(layTrail(theHollow).sights.length).toBeGreaterThan(5);
   expect(layTrail(theAshlands).sights.length).toBeGreaterThan(5);
   expect(layTrail(frozenPass).sights.length).toBeGreaterThan(5);
   expect(layTrail(redHighlands).sights.length).toBeGreaterThan(5);

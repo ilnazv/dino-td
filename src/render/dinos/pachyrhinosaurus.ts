@@ -112,4 +112,28 @@ const ashguard = lookOf({
   },
 });
 
-export const pachyrhinosaurusLooks: DinoLooks = [iceshield, ashguard];
+/** Moonshield: violet as the night, behind a shield that shines like the moon, with dots of light on its back. */
+const moonshield = lookOf({
+  name: 'Moonshield',
+  skin: {
+    back: 0x4b4786,
+    side: 0x726cb0,
+    belly: 0xcfd2f2,
+    leg: 0x5a5596,
+    foot: 0x2a2850,
+    claw: 0xe0fff8,
+  },
+  frill: { bands: [0x4b4786, 0x2fb8b4, 0xa8fff0], under: 0x35326a },
+  eyes: { iris: 0x9ffff0, lid: 0x35326a, angry: 0.2 },
+  boss: [0x3a376c, 0x504c8c],
+  shield: { plates: [0x4fdccc, 0x9af6e6], edge: 0xf4fffa },
+  dress: ({ body, tubes }) => {
+    for (let i = 0; i < 14; i++) {
+      const angle = ((i % 4) - 1.5) * 0.55;
+      const color = i % 3 ? 0x8ff4ec : 0xf0c8ff;
+      tubes.body.spot(body, 0.14 + i * 0.052, angle, 0.032 + 0.012 * (i % 3), color);
+    }
+  },
+});
+
+export const pachyrhinosaurusLooks: DinoLooks = [iceshield, ashguard, moonshield];

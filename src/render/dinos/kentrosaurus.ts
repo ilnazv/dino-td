@@ -105,7 +105,7 @@ const body = {
   raid: { favorite: 'homes', carriesOff: false },
 } as const;
 
-/** The first is Powderback: black as coal, with sacs on its back that glow like embers. */
+/** The first is Powderback: black as coal, with sacs on its back that glow like embers. Sporeback is full of green spores. */
 export const kentrosaurusLooks: DinoLooks = [
   {
     ...body,
@@ -125,6 +125,26 @@ export const kentrosaurusLooks: DinoLooks = [
       sacs: [0xffa52e, 0xff7a1f],
       shine: 0xffe27a,
       cracks: [0xff6a1f, 0xffb03a],
+    }),
+  },
+  {
+    ...body,
+    name: 'Sporeback',
+    build: kentrosaurus({
+      skin: {
+        back: 0x3e3a70,
+        side: 0x625c9a,
+        belly: 0xccd0ee,
+        leg: 0x4c4784,
+        foot: 0x25224a,
+        claw: 0xe0ffd0,
+      },
+      eyes: { iris: 0xc8ff7a, lid: 0x3e3a70, angry: 0.1 },
+      spike: 0x4a4684,
+      tips: [0xe8ffd8, 0xa4f070],
+      sacs: [0x8ee84a, 0x54cc6a],
+      shine: 0xeaffa0,
+      cracks: [0x5ad86a, 0xb4f46a],
     }),
   },
 ];

@@ -1,7 +1,9 @@
-import { lavaLand } from './ashlands/land';
+import { ashLand, lavaLand } from './ashlands/land';
 import { ashMapSights } from './ashlands/mapSights';
 import { highlandLand } from './highlands/land';
 import { mapSights } from './highlands/mapSights';
+import { hollowLand } from './hollow/land';
+import { hollowMapSights } from './hollow/mapSights';
 import { type Country, comingFrom, jungleLand, meadowLand, theJungle } from './jungle/land';
 import type { Sight } from './jungle/sights';
 import { passLand } from './pass/land';
@@ -21,4 +23,5 @@ export const worldMaps: Readonly<Record<string, WorldMap>> = {
   highlands: { country: comingFrom(meadowLand, highlandLand), sights: mapSights },
   pass: { country: comingFrom(highlandLand, passLand), sights: passMapSights },
   ashlands: { country: comingFrom(passLand, lavaLand), sights: ashMapSights },
+  hollow: { country: comingFrom(ashLand, hollowLand), sights: hollowMapSights },
 };

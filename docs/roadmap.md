@@ -210,13 +210,19 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
-- The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
+- The Kentrosaurus, which bursts where it falls. The Hollow brings it, and no level of the Ashlands yet
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
 - Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
 - The fifth page of the map, the Ashlands, with a stream of lava and a mountain of fire. It opens when every level of the pass is won. Its first level is
   Black Snow, where the snow of the pass ends in ash. Triceratops Bone tank, Ankylosaurus Slagback and Pachyrhinosaurus Ashguard have new looks there,
   with the same numbers. Not balanced yet
+- First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
+- Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
+  places are on its black rock. Not balanced yet
+- The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
+  won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
+  Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -227,8 +233,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
 - The Ankylosaurus, which stops towers with the club on its tail. It comes in Painted Cliffs for the first time
-- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
-  `/beta/?level=cinder-field`
+- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. `/beta/?level=cinder-field`
+  shows it without any rules of its own
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
@@ -249,6 +255,9 @@ and other numbers are in [game-design.md](game-design.md).
   grass ends in snow. Triceratops Woolly, Stegosaurus Icicle and Ankylosaurus Icebreaker have new looks there, with the same numbers
 - White Creek, the second level of the Frozen Pass, along a frozen creek with fires by the best places. Not balanced yet
 - Warm Springs, the third level of the Frozen Pass, where a plan on warm tiles does clearly better than the same one in the cold. Not balanced yet
+- The Ice Bridge, the fourth level of the Frozen Pass, whose road runs over a frozen river for a long stretch. Not balanced yet
+- Whistling Pines, the fifth level of the Frozen Pass, where Pachyrhinosaurus guard others, so that spears need stones beside them. Only Bone
+  ballistas do without, as they go on through a shield. Not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -269,7 +278,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
+- The Dimetrodon, whose warmth heals the dinos near it. The Hollow brings it, and no level of the Ashlands yet
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
@@ -379,16 +388,6 @@ and were balanced together in H16.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P9. The Ice Bridge
-
-The rule of the ice is done.
-
-- [ ] The Ice Bridge can be played, with one long stretch of ice in the middle.
-
-### P10. Whistling Pines
-
-- [ ] Pachyrhinosaurus come with others beside them, and spears alone clearly do worse than a mix with stones.
-
 ### P11. Fire pits, and Lost Camp
 
 - [ ] The crew lights a burned-out fire within one wave, and the ground around it gets warm.
@@ -434,16 +433,6 @@ The rule of the ice is done.
 
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
-
-### A9. First Lava
-
-The look of eruptions is done, only the level is left.
-
-- [ ] First Lava can be played. Its one bed erupts near the village, where it matters little and gives time.
-
-### A10. Basalt Steps
-
-- [ ] A plan that builds on the black rock and by the side track does clearly better than the same plan without them.
 
 ### A11. Smoking Field
 
@@ -551,17 +540,8 @@ better, and the limits in `effects.test.ts` still hold.
 ## Next: the Hollow
 
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
-approved on 2026-12-28, but not the end of the story, which no step has. The map page and the levels wait for the Ashlands. All levels get rough numbers first and are balanced
+approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D5. New looks for the travellers
-
-- [ ] Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon have looks for the Hollow in the Playground, and the same numbers.
-
-### D6. The sixth page, and The Way Down
-
-- [ ] When every level of the Ashlands is won, the road leads on to a sixth page of the map, and back.
-- [ ] Its first level can be played, with the four travellers and no dark.
 
 ### D7. Last Embers
 
