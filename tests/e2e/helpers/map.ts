@@ -6,10 +6,17 @@ export async function expectRoomForPlaces(page: Page, count: number): Promise<vo
   await page.addStyleTag({
     content: "body { font-family: Verdana, 'DejaVu Sans', sans-serif !important }",
   });
+  // Signs give way to names, for which the page has to measure these wider ones.
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  for (const more of [1, 0]) {
+    await page.setViewportSize({ width, height: height + more });
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+  }
   const places = page.locator('.place');
   await expect(places).toHaveCount(count);
   expect(await page.locator('#menu').evaluate((menu) => menu.scrollTop)).toBe(0);
-  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   // And the signs to the other worlds.
   const names = [...(await places.all()), ...(await page.locator('.signpost:visible').all())];
   const boxes = await Promise.all(names.map((each) => each.boundingBox()));
