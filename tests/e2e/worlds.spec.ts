@@ -55,6 +55,8 @@ test('every place of the river fits in a small window', async ({ page }) => {
 test('the road leads from the river to the highlands and back, and their first level opens', async ({
   page,
 }) => {
+  // Then no intro comes before the first level, with or without a graphics card.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/beta/');
   const places = page.locator('#places button');
   await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
@@ -67,8 +69,6 @@ test('the road leads from the river to the highlands and back, and their first l
   await expect(places).toHaveCount(redHighlands.places.length);
   await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
   await places.first().click();
-  // Its intro plays first, which takes about as long as a check waits.
-  await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.locator('#hud')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'golden-edge');
 });
