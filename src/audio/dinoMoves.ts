@@ -203,6 +203,29 @@ export const feed: Effect = {
   },
 };
 
+/** A flurry of frightened cheeps, one over the other. */
+export const scatter: Effect = {
+  seconds: 0.7,
+  play: (rng) => {
+    const cheeps = Array.from({ length: 6 }, (_, i) => {
+      const high = 620 + 360 * rng();
+      const cheep = voiceOf(rng, {
+        pitch: `0:${high} 0.03:${high * 1.5} 0.12:${high * 0.8}`,
+        loud: '0:0 0.01:1 0.05:0.8 0.13:0',
+        throat: '0:1500 0.12:1000',
+        mouth: '0:3000 0.12:2300',
+        rough: 0.3,
+        under: 0.1,
+        drive: 2,
+        breath: 0.8,
+      });
+      const at = i * 0.085 + 0.03 * rng();
+      return (t: number) => (t < at ? 0 : cheep(t - at));
+    });
+    return (t) => 0.1 * cheeps.reduce((sum, cheep) => sum + cheep(t), 0);
+  },
+};
+
 /** A blow on a dented gong, and a short growl under it. */
 export const plate: Effect = {
   seconds: 1.1,
@@ -219,5 +242,25 @@ export const plate: Effect = {
       breath: 0.7,
     });
     return (t) => 0.15 * (1.1 * clang(t) + 1.1 * thud(t) + (t < 0.08 ? 0 : 0.7 * growl(t - 0.08)));
+  },
+};
+
+/** A deep bang, a roar of fire that dies down, and spikes that rattle to the ground. */
+export const burst: Effect = {
+  seconds: 1.4,
+  play: (rng) => {
+    const fire = softNoise(rng);
+    const spray = softNoise(rng);
+    const shell = crackOf(rng, [143, 251, 407], 14, 40);
+    const spike = crackOf(rng, [523, 871, 1310], 30, 45);
+    return (t) =>
+      0.55 * thud(t) +
+      0.3 * thud(t - 0.05) +
+      0.16 * shell(t) +
+      1.4 * fire(420) * Math.min(1, t / 0.01) * Math.exp(-4.5 * t) +
+      0.45 * spray(2400) * Math.min(1, t / 0.01) * Math.exp(-9 * t) +
+      0.05 * spike(t - 0.5) +
+      0.04 * spike(t - 0.66) +
+      0.03 * spike(t - 0.78);
   },
 };

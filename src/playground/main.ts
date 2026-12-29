@@ -14,6 +14,7 @@ import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
 import { createCrustLoop } from './crustLoop';
@@ -28,6 +29,7 @@ import { createGuardLoop } from './guardLoop';
 import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
+import { createHuddleLoop } from './huddleLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
@@ -77,7 +79,9 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     carries,
     floods,
     warms,
+    bursts,
     guards,
+    huddles,
     scavenges,
     sheds,
     stomps,
@@ -96,6 +100,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
       ...(warms ? [{ name: 'Warm', create: () => createWarmLoop(def, name, warms) }] : []),
+      ...(bursts ? [{ name: 'Blow up', create: () => createBurstLoop(def, name, bursts) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [
@@ -117,6 +122,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
       ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
+      ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({

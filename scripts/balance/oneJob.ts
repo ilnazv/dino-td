@@ -7,6 +7,7 @@ import {
   dilophosaurus,
   dimetrodon,
   halszkaraptor,
+  kentrosaurus,
   leaellynasaura,
   oldSailjaw,
   oryctodromeus,
@@ -15,6 +16,7 @@ import {
   parasaurolophus,
   pteranodon,
   raptor,
+  sinosauropteryx,
   stegosaurus,
   thunderfoot,
   triceratops,
@@ -55,10 +57,13 @@ export const crowds = {
   troodon: [crowd(troodon, 80, 0.45)],
   /** With others among them, whose bones they eat. */
   coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
+  /** Close enough to press together. */
+  sinosauropteryx: [crowd(sinosauropteryx, 100, 0.25)],
   /** Each with some beside it that it guards, which is what it is for. */
   pachyrhinosaurus: [crowd(pachyrhinosaurus, 14, 2.4), crowd(raptor, 40, 0.84)],
   /** With others around them, whom they heal. */
   dimetrodon: [crowd(dimetrodon, 16, 1.8), crowd(raptor, 60, 0.48)],
+  kentrosaurus: [crowd(kentrosaurus, 45, 0.7)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   thunderfoot: [crowd(thunderfoot, 1, 0)],

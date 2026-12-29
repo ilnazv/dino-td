@@ -163,6 +163,8 @@ tower has one attack with its own numbers.
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and
+  `scatter` keeps one that a stone has hit alone for a while. `Pressing` in `src/render/pressing.ts` draws them closer together than the rules have them.
 - A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower
   with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
   splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
@@ -178,6 +180,8 @@ tower has one attack with its own numbers.
   `Herd` calls `breakCrust`, and `DinoModel.shed` puts the other shapes on the same joints. The rules know nothing of it.
 - A dino that `warms` heals others: `sim/warmth.ts` runs once a step, before the honks. `Enemy.warmed` is what a dino got in this step, so that several sources never add up:
   every source calls `heal`, also the lava. `Herd` draws a `WarmGround` under those that warm, and `Fumes` lets crosses rise from those it heals.
+- A dino that `bursts` does so in `sim/burst.ts`, which goes through the `dinoDefeated` events of the step before the defeated leave the world. The event `dinoBurst` tells
+  `GameView` where to draw the `Blast`.
 - A dino that `lays` leaves eggs. `src/sim/eggs.ts` counts down to it, keeps the dino standing meanwhile, and then puts an `EggPile`
   into the world's `piles`. `smash` in `src/sim/combat.ts` takes health from it. When it hatches, its young join the `spawns`
   with the distance where they come `from`, and their mother makes a `call`, like a honk, which gives `hurry` to those near her. `src/render/piles.ts` draws it, also while it is laid. `dinosOf` lists every

@@ -25,6 +25,8 @@ type Happening =
   | { type: 'dinoHit'; enemy: EnemySource; tower: TowerSource; harm: number }
   /** By the hit, the poison, the lava or the hornets that took its last health. `reward` is the money paid for it. */
   | { type: 'dinoDefeated'; enemy: EnemySource; tower: TowerSource; reward: number }
+  /** It was defeated and bursts. `at` is where. */
+  | { type: 'dinoBurst'; enemy: EnemySource; at: Vec2 }
   /** A plate blocked the whole hit and fell off, so there is no `dinoHit`. */
   | { type: 'plateLost'; enemy: EnemySource; tower: TowerSource }
   /** It was hit for the first time, and runs. */
@@ -51,6 +53,8 @@ type Happening =
   | { type: 'lootDropped'; enemy: EnemySource; money: number }
   /** It stands still to eat the bones of a dino that fell. */
   | { type: 'mealStarted'; enemy: EnemySource }
+  /** A stone hit one that pressed together with others, and now it runs alone. */
+  | { type: 'huddleBroken'; enemy: EnemySource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */

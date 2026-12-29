@@ -65,6 +65,8 @@ type SavedEnemy = Saved<
     readonly robbed: readonly number[];
     readonly eating: number;
     readonly meals: number;
+    readonly huddled: boolean;
+    readonly scattered: number;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;

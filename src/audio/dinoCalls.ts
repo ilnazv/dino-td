@@ -470,6 +470,43 @@ export const pachycephalosaurusCalls = [
   }),
 ];
 
+/** Thin squeals of something small, that crack and sink into a hiss. */
+export const sinosauropteryxCalls = [
+  torn(0.12, 0.3, {
+    pitch: '0:520 0.05:880 0.18:640 0.42:260',
+    loud: '0:0 0.02:1 0.2:0.8 0.45:0',
+    throat: '0:1100 0.1:1500 0.42:700',
+    mouth: '0:2700 0.42:1800',
+    rough: 0.5,
+    under: 0.3,
+    drive: 3,
+    breath: 1.2,
+    flutter: [34, 0.5],
+  }),
+  torn(0.12, 0.34, {
+    pitch: '0:760 0.06:600 0.12:900 0.45:300',
+    loud: '0:0 0.015:1 0.07:0.3 0.12:1 0.48:0',
+    throat: '0:1400 0.12:1300 0.45:650',
+    mouth: '0:3000 0.45:1700',
+    rough: 0.55,
+    under: 0.3,
+    drive: 3,
+    breath: 1.1,
+    flutter: [27, 0.5],
+  }),
+  torn(0.12, 0.28, {
+    pitch: '0:900 0.1:560 0.36:240',
+    loud: '0:0 0.012:1 0.15:0.7 0.4:0',
+    throat: '0:1600 0.36:680',
+    mouth: '0:3200 0.36:1600',
+    rough: 0.6,
+    under: 0.35,
+    drive: 3.2,
+    breath: 1.4,
+    flutter: [41, 0.4],
+  }),
+];
+
 /** Low bellows with a shiver in them, as of a musk ox in the cold. */
 export const pachyrhinosaurusCalls = [
   // One long bellow that sinks.
@@ -734,5 +771,45 @@ export const dimetrodonCalls = [
     drive: 4,
     breath: 1.8,
     flutter: [17, 0.6],
+  }),
+];
+
+/** Short bleats that swell up, because the bang comes at once. */
+export const kentrosaurusCalls = [
+  // One gulp that rises.
+  torn(0.13, 0.2, {
+    pitch: '0:150 0.12:230 0.3:310 0.42:180',
+    loud: '0:0 0.02:0.8 0.25:1 0.45:0',
+    throat: '0:480 0.3:900 0.42:600',
+    mouth: '0:1300 0.3:2100 0.42:1500',
+    rough: 0.6,
+    under: 0.35,
+    drive: 3,
+    breath: 1,
+    flutter: [27, 0.4],
+  }),
+  // Two quick ones, the second higher.
+  torn(0.13, 0.2, {
+    pitch: '0:190 0.1:160 0.16:250 0.38:330 0.5:200',
+    loud: '0:0 0.02:1 0.1:0.1 0.16:0.9 0.36:1 0.52:0',
+    throat: '0:560 0.16:640 0.38:940 0.5:560',
+    mouth: '0:1500 0.38:2200 0.5:1400',
+    rough: 0.7,
+    under: 0.3,
+    drive: 3.2,
+    breath: 0.9,
+    flutter: [33, 0.4],
+  }),
+  // A low groan that is cut off.
+  torn(0.13, 0.25, {
+    pitch: '0:110 0.3:150 0.48:240',
+    loud: '0:0 0.04:0.7 0.4:1 0.5:0',
+    throat: '0:400 0.48:820',
+    mouth: '0:1100 0.48:1900',
+    rough: 0.75,
+    under: 0.45,
+    drive: 3.4,
+    breath: 1.1,
+    flutter: [23, 0.5],
   }),
 ];

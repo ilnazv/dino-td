@@ -193,6 +193,19 @@ export const coelophysis = {
   },
 } satisfies EnemyDef;
 
+/** Small, and hard to harm in a crowd until a stone drives it apart. */
+export const sinosauropteryx = {
+  id: 'sinosauropteryx',
+  name: 'Sinosauropteryx',
+  description: 'Three or more press into a ball that only stones harm fully, and break up',
+  speed: 1.9,
+  health: 80,
+  armor: 0,
+  reward: 1,
+  livesLost: 1,
+  huddles: { radius: 0.8, least: 3, lessHarmPercent: 50, scatteredSeconds: 3 },
+} satisfies EnemyDef;
+
 /** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
 export const pachyrhinosaurus = {
   id: 'pachyrhinosaurus',
@@ -231,6 +244,19 @@ export const dimetrodon = {
   reward: 1,
   livesLost: 2,
   warms: { radius: 1.8, healthPerSecond: 12 },
+} satisfies EnemyDef;
+
+/** Bursts where it is defeated, so it matters where that is: near a tower, or among others. */
+export const kentrosaurus = {
+  id: 'kentrosaurus',
+  name: 'Kentrosaurus',
+  description: 'Bursts where it falls: towers close by stop for a while, and dinos are hurt',
+  speed: 1.15,
+  health: 260,
+  armor: 3,
+  reward: 1,
+  livesLost: 2,
+  bursts: { radius: 1.7, damage: 90, stopsSeconds: 4 },
 } satisfies EnemyDef;
 
 /** The boss of the jungle: slow, and very hard to bring down. */
@@ -339,9 +365,11 @@ export const enemies: readonly EnemyDef[] = [
   pteranodon,
   troodon,
   coelophysis,
+  sinosauropteryx,
   pachyrhinosaurus,
   leaellynasaura,
   dimetrodon,
+  kentrosaurus,
   broodMother,
   oldSailjaw,
   thunderfoot,

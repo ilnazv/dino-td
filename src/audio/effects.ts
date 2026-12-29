@@ -9,6 +9,7 @@ import {
   dilophosaurusCalls,
   dimetrodonCalls,
   halszkaraptorCalls,
+  kentrosaurusCalls,
   leaellynasauraCalls,
   oryctodromeusCalls,
   pachycephalosaurusCalls,
@@ -16,11 +17,13 @@ import {
   parasaurolophusCalls,
   pteranodonCalls,
   raptorCalls,
+  sinosauropteryxCalls,
   stegosaurusCalls,
   triceratopsCalls,
   troodonCalls,
 } from './dinoCalls';
 import {
+  burst,
   charge,
   club,
   dig,
@@ -29,6 +32,7 @@ import {
   honk,
   loot,
   plate,
+  scatter,
   spit,
   steal,
   tunnelFalls,
@@ -120,9 +124,11 @@ export const effects = {
   pteranodonDefeat: pteranodonCalls,
   troodonDefeat: troodonCalls,
   coelophysisDefeat: coelophysisCalls,
+  sinosauropteryxDefeat: sinosauropteryxCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   leaellynasauraDefeat: leaellynasauraCalls,
   dimetrodonDefeat: dimetrodonCalls,
+  kentrosaurusDefeat: kentrosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
@@ -147,6 +153,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino bursts where it falls. */
+  burst,
   /** A tail with a club hits a tower. */
   club,
   /** A dino goes below. */
@@ -160,6 +168,7 @@ export const effects = {
   loot,
   /** A dino eats bones. */
   feed,
+  scatter,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

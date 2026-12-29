@@ -205,6 +205,16 @@ export interface Scavenging {
   readonly lastSeconds: number;
 }
 
+/** Bursts where it is defeated. */
+export interface Bursting {
+  /** Tiles around it. Towers and dinos within them feel it. */
+  readonly radius: number;
+  /** Harm to other dinos, whatever their armor and plates. */
+  readonly damage: number;
+  /** Seconds that towers stop. */
+  readonly stopsSeconds: number;
+}
+
 /** Gives off warmth, which heals others. Lava does not burn it, but heals it as fast. */
 export interface Warming {
   /** Tiles around it. */
@@ -287,6 +297,18 @@ export interface Laying {
 
 export type Brood = readonly { readonly enemy: EnemyDef; readonly count: number }[];
 
+/** Pressing together into a ball with others of its kind. */
+export interface Huddle {
+  /** Tiles around it in which the others have to be. */
+  readonly radius: number;
+  /** How many it takes, with itself. */
+  readonly least: number;
+  /** How much less harm each takes from all but stones. */
+  readonly lessHarmPercent: number;
+  /** Seconds that one runs alone after a stone has hit it. */
+  readonly scatteredSeconds: number;
+}
+
 export interface EnemyDef {
   /** Tells this dino from every other, also to the renderer. */
   readonly id: string;
@@ -324,6 +346,8 @@ export interface EnemyDef {
   /** Tiles around it in which it takes what is thrown straight at others. */
   readonly guards?: number;
   readonly warms?: Warming;
+  readonly bursts?: Bursting;
+  readonly huddles?: Huddle;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

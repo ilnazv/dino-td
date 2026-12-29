@@ -58,6 +58,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. In
   his own level that wave is the last one, so slabs cannot be cleared there: they take building space, and that is their point. No
   level has him yet, and he is not balanced yet.
+- A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
+  Kentrosaurus, it bursts too. One that reaches the village does not burst. No level has it yet, and its numbers are not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
   burn it, but heals it at the same rate. No level has it yet, and its numbers are not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
@@ -80,6 +82,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   has them yet, and their numbers are not balanced yet.
 - The Tyrant King, the boss of the Ashlands, so far only walks. Below half his health the crust of cooled lava falls off him, and he glows. That is
   only for show. No level has him yet, and his numbers are not balanced yet.
+- Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
+  hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
+  yet: they are for the Frozen Pass.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. No level has it yet: it is for the Frozen
   Pass.
@@ -247,29 +252,31 @@ gone. The wave goes on until no pile is left. Whenever a pile hatches
 she stops for 1.5 seconds to scream, and other dinos within 4 tiles of her walk 60% faster for 4 seconds, also through tar. Several screams do
 not add up, nor with a honk or a charge. She does not get faster herself.
 
-| Dino               | Role                                | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
-| ------------------ | ----------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
-| Compy              | Swarm, in tight groups of 4 to 45   | 20     | 2.6             | 0     | 1      | 1          |
-| Raptor             | Fast, slips past slow weapons       | 50     | 3               | 2     | 1      | 1          |
-| Triceratops        | Tank, shrugs off small hits         | 600    | 1               | 8     | 2      | 3          |
-| Pachycephalosaurus | Hot-headed, charges when it is hit  | 110    | 1.6             | 10    | 1      | 1          |
-| Parasaurolophus    | Leader, its honk makes others hurry | 160    | 1.6             | 0     | 1      | 1          |
-| Stegosaurus        | Shield, its plates block six hits   | 500    | 1.1             | 0     | 1      | 2          |
-| Baryonyx           | Diver, out of reach at every ford   | 320    | 1.5             | 4     | 1      | 2          |
-| Halszkaraptor      | Swarm that swims past towers        | 24     | 2.4             | 0     | 1      | 1          |
-| Dilophosaurus      | Spits mud that blinds towers        | 150    | 1.3             | 1     | 1      | 1          |
-| Oryctodromeus      | Swarm that digs, in no level yet    | 26     | 2.2             | 0     | 1      | 1          |
-| Ankylosaurus       | Stops towers with its tail club     | 650    | 0.9             | 9     | 2      | 3          |
-| Pteranodon         | Flies over bends, in no level yet   | 130    | 1.7             | 0     | 1      | 1          |
-| Troodon            | Thief, steals at towers by the road | 130    | 1.9             | 1     | 1      | 1          |
-| Coelophysis        | Eats bones and grows. No level yet  | 45     | 2.2             | 0     | 1      | 1          |
-| Pachyrhinosaurus   | Bodyguard, its shield takes spears  | 480    | 1               | 6     | 2      | 2          |
-| Leaellynasaura     | Hides until something sticks to it  | 60     | 2.1             | 0     | 1      | 1          |
-| Dimetrodon         | Heals those near it, likes lava     | 380    | 1.1             | 2     | 1      | 2          |
-| Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
-| Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
-| Thunderfoot        | Boss, stops towers, blocks tiles    | 8000   | 0.4             | 6     | 0      | 10         |
-| Tyrant King        | Boss, no level and no skills yet    | 7000   | 0.55            | 6     | 0      | 10         |
+| Dino               | Role                                     | Health | Speed (tiles/s) | Armor | Reward | Lives lost |
+| ------------------ | ---------------------------------------- | ------ | --------------- | ----- | ------ | ---------- |
+| Compy              | Swarm, in tight groups of 4 to 45        | 20     | 2.6             | 0     | 1      | 1          |
+| Raptor             | Fast, slips past slow weapons            | 50     | 3               | 2     | 1      | 1          |
+| Triceratops        | Tank, shrugs off small hits              | 600    | 1               | 8     | 2      | 3          |
+| Pachycephalosaurus | Hot-headed, charges when it is hit       | 110    | 1.6             | 10    | 1      | 1          |
+| Parasaurolophus    | Leader, its honk makes others hurry      | 160    | 1.6             | 0     | 1      | 1          |
+| Stegosaurus        | Shield, its plates block six hits        | 500    | 1.1             | 0     | 1      | 2          |
+| Baryonyx           | Diver, out of reach at every ford        | 320    | 1.5             | 4     | 1      | 2          |
+| Halszkaraptor      | Swarm that swims past towers             | 24     | 2.4             | 0     | 1      | 1          |
+| Dilophosaurus      | Spits mud that blinds towers             | 150    | 1.3             | 1     | 1      | 1          |
+| Oryctodromeus      | Swarm that digs, in no level yet         | 26     | 2.2             | 0     | 1      | 1          |
+| Ankylosaurus       | Stops towers with its tail club          | 650    | 0.9             | 9     | 2      | 3          |
+| Pteranodon         | Flies over bends, in no level yet        | 130    | 1.7             | 0     | 1      | 1          |
+| Troodon            | Thief, steals at towers by the road      | 130    | 1.9             | 1     | 1      | 1          |
+| Coelophysis        | Eats bones and grows. No level yet       | 45     | 2.2             | 0     | 1      | 1          |
+| Pachyrhinosaurus   | Bodyguard, its shield takes spears       | 480    | 1               | 6     | 2      | 2          |
+| Leaellynasaura     | Hides until something sticks to it       | 60     | 2.1             | 0     | 1      | 1          |
+| Dimetrodon         | Heals those near it, likes lava          | 380    | 1.1             | 2     | 1      | 2          |
+| Kentrosaurus       | Bursts where it falls                    | 260    | 1.15            | 3     | 1      | 2          |
+| Brood Mother       | Boss, slow and hard to bring down        | 5000   | 0.5             | 7     | 0      | 10         |
+| Old Sailjaw        | Boss, floods the banks and dives         | 6000   | 0.55            | 5     | 0      | 10         |
+| Thunderfoot        | Boss, stops towers, blocks tiles         | 8000   | 0.4             | 6     | 0      | 10         |
+| Tyrant King        | Boss, no level and no skills yet         | 7000   | 0.55            | 6     | 0      | 10         |
+| Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -360,20 +367,20 @@ compared with the best basic towers. Those of the tar sprayer are tried next to 
 counts. At most 80% counts as clearly better. `tests/unit/oneJob*.test.ts`
 prove this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
-| Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                                                                     | No better than basic towers against                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%), Tyrant King (51%, 38%). The second also helps against Pachycephalosaurus (60%)                                                                             | Compy, raptor, Stegosaurus                                             |
-| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Dimetrodon (60%, 57%), Old Sailjaw (45%, 40%), Troodon (53%, 48, Coelophysis (57%, 43%), Tyrant King (51%, 43%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%) | Triceratops, Pachycephalosaurus                                        |
-| Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%)                                                                                                                                                                                                                               | Compy, raptor, Brood Mother, and nearly for triceratops                |
-| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Ankylosaurus (56%, 32%), Old Sailjaw (67%, 43%), Tyrant King (51%, 40%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                                         | Compy, raptor                                                          |
-| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%), Coelophysis (67%, 53%), Leaellynasaura (67%, 67%), Dimetrodon (75%, 71%)                                                      | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%), Troodon (43%, 43%), Coelophysis (38%, 38%), Pachyrhinosaurus (51%, 48%), Dimetrodon (32%, 32%)                      | Triceratops, Pachycephalosaurus, Brood Mother                          |
-| Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                                                                   | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
-| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%), Coelophysis (48%, 53%), Leaellynasaura (67%, 67%)                    | Triceratops one at a time, Brood Mother                                |
-| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%), Tyrant King (43%, 36%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%), Pachyrhinosaurus (67%, 64%)                                                              | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
+| Branch         | Clearly better against (first and second upgrade)                                                                                                                                                                                                                                                                     | No better than basic towers against                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Harpoons       | Triceratops, one at a time (63%, 63%) and in herds with the second (67%), Brood Mother (54%, 51%), Old Sailjaw (60%, 48%), Tyrant King (51%, 38%). The second also helps against Pachycephalosaurus (60%)                                                                                                             | Compy, raptor, Stegosaurus                                             |
+| Hunting party  | Stegosaurus (51%, 45%), raptor (60%, 57%), Parasaurolophus (40%, 36%), Dimetrodon (60%, 57%), Kentrosaurus (68%, 54%), Old Sailjaw (45%, 40%), Troodon (53%, 48, Coelophysis (57%, 43%), Tyrant King (51%, 43%). It also helps against compys (75%, 75%), Dilophosaurus (60%, 60%) and Brood Mother (67%, 57%)        | Triceratops, Pachycephalosaurus                                        |
+| Poison frogs   | Pachycephalosaurus (28%, 28%), Dilophosaurus (66%, 71%), Kentrosaurus (51%, 51%)                                                                                                                                                                                                                                      | Compy, raptor, Brood Mother, and nearly for triceratops                |
+| Giant boulders | Triceratops, one at a time (63%, 36%) and in herds (57%, 36%), Baryonyx (67%, 45%), Ankylosaurus (56%, 32%), Old Sailjaw (67%, 43%), Tyrant King (51%, 40%), Sinosauropteryx (71%, 71%). The second also helps against Pachycephalosaurus (53%) and Parasaurolophus (57%)                                             | Compy, raptor                                                          |
+| Stone rain     | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Parasaurolophus (57%, 45%), Stegosaurus (51%, 43%), Halszkaraptor (71%, 71%), Coelophysis (67%, 53%), Leaellynasaura (67%, 67%), Dimetrodon (75%, 71%), Sinosauropteryx (64%, 64%)                                                          | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Hornets        | Parasaurolophus (32%, 32%), Stegosaurus (26%, 27%), raptor (51%, 51%), compy (71%, 71%), Baryonyx (51%, 40%), Halszkaraptor (71%, 71%), Dilophosaurus (48%, 48%), Troodon (43%, 43%), Coelophysis (38%, 38%), Pachyrhinosaurus (51%, 48%), Dimetrodon (32%, 32%), Kentrosaurus (48%, 48%), Sinosauropteryx (64%, 64%) | Triceratops, Pachycephalosaurus, Brood Mother                          |
+| Deep tar       | Raptor (71%, 64%), compy (71%, 71%)                                                                                                                                                                                                                                                                                   | Triceratops, Parasaurolophus, Brood Mother, and nearly for Stegosaurus |
+| Lava           | Compy (71%, 71%), also between Stegosaurus (46%, 46%), raptor (51%, 51%), Pachycephalosaurus (36%, 40%), Stegosaurus (75%, 57%), triceratops in herds (75%, 53%), Baryonyx (71%, 63%), Halszkaraptor (71%, 71%), Coelophysis (48%, 53%), Leaellynasaura (67%, 67%)                                                    | Triceratops one at a time, Brood Mother                                |
+| Witch's brew   | Brood Mother (51%, 48%), triceratops, one at a time (45%, 43%) and in herds (63%, 71%), Tyrant King (43%, 36%). It also helps against Pachycephalosaurus (71%, 60%), Old Sailjaw (53%, 43%), Pachyrhinosaurus (67%, 64%)                                                                                              | Compy, raptor, Parasaurolophus, and nearly for Stegosaurus             |
 
 The Dimetrodon is measured with raptors around it, whom it heals. The dinos of the river are measured on roads without one. Stone rain nearly counts against a Baryonyx too (84%, 71%), and Deep tar would against
-a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%). Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava A Pachyrhinosaurus is
+a Halszkaraptor (71%, 71%), but does nothing where it swims. Stone rain nearly counts against a Dilophosaurus (76%, 67%) and a Kentrosaurus (84%, 67%). Poison frogs (61%, 57%), Giant boulders (67%, 75%), Stone rain (67%, 60%) and Lava A Pachyrhinosaurus is
 It is also good against an Oryctodromeus, which no level brings and nobody has balanced yet.
 (60%, 60%) help against a Troodon too, but the tooltips name only the two best. Giant boulders (75%, 75%) and Hornets
 The Coelophysis is measured among compys, whose bones it eats.
@@ -492,7 +499,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

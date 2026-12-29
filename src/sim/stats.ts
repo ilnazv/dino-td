@@ -31,6 +31,8 @@ export type DinoStats = Pick<
   | 'scavenges'
   | 'guards'
   | 'warms'
+  | 'bursts'
+  | 'huddles'
   | 'boss'
   | 'lays'
   | 'floods'

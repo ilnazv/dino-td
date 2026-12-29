@@ -17,9 +17,11 @@ const defeats: Readonly<Record<string, EffectName>> = {
   pteranodon: 'pteranodonDefeat',
   troodon: 'troodonDefeat',
   coelophysis: 'coelophysisDefeat',
+  sinosauropteryx: 'sinosauropteryxDefeat',
   pachyrhinosaurus: 'pachyrhinosaurusDefeat',
   leaellynasaura: 'leaellynasauraDefeat',
   dimetrodon: 'dimetrodonDefeat',
+  kentrosaurus: 'kentrosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
@@ -48,6 +50,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return event.tower.def.attack.kind === 'direct' ? 'hit' : null;
     case 'dinoDefeated':
       return defeats[event.enemy.def.id] ?? null;
+    case 'dinoBurst':
+      return 'burst';
     case 'dinoCharged':
       return 'charge';
     case 'dinoHonked':
@@ -72,6 +76,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'loot';
     case 'mealStarted':
       return 'feed';
+    case 'huddleBroken':
+      return 'scatter';
     case 'plateLost':
       return 'plate';
     case 'bossArrived':
