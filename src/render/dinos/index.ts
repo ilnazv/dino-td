@@ -3,6 +3,7 @@ import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
 import { coelophysisLooks } from './coelophysis';
 import { compyLooks } from './compy';
+import { cryolophosaurusLooks } from './cryolophosaurus';
 import { dilophosaurusLooks } from './dilophosaurus';
 import { dimetrodonLooks } from './dimetrodon';
 import { halszkaraptorLooks } from './halszkaraptor';
@@ -40,6 +41,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['pteranodon', pteranodonLooks],
   ['troodon', troodonLooks],
   ['coelophysis', coelophysisLooks],
+  ['cryolophosaurus', cryolophosaurusLooks],
   ['sinosauropteryx', sinosauropteryxLooks],
   ['pachyrhinosaurus', pachyrhinosaurusLooks],
   ['leaellynasaura', leaellynasauraLooks],

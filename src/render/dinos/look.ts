@@ -78,7 +78,7 @@ export interface DinoLook {
   readonly walk: Walk;
   /** How it runs when it charges, if it is a kind that does. */
   readonly charge?: Walk;
-  /** How it stands when it honks, aims to spit, or was dug out of its tunnel, if it is a kind that does. */
+  /** How it stands when it honks, aims to spit, or was dug out of its tunnel or breathe ice, if it is a kind that does. */
   readonly honk?: Walk;
   /** How it stands when it swings its tail at a tower, if it is a kind that does. */
   readonly swing?: Walk;

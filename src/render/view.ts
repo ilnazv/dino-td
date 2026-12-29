@@ -37,6 +37,7 @@ import { FALL_SECONDS } from './fallingSlab';
 import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
+import { IceBlock, IceBreath } from './ice';
 import { LavaBeds } from './lavaBeds';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
 import { MudCover, Spittle } from './mud';
@@ -109,6 +110,8 @@ export class GameView implements Renderer {
   private readonly dazed = new Map<number, Dazed>();
   /** The warm places when the grid was made, as text. */
   private gridWarmth = '';
+  /** The ice around towers that are frozen, by the id of the tower. */
+  private readonly ice = new Map<number, IceBlock>();
   /** How far the river was over its banks when the grid was made. */
   private gridFlood = 0;
   /** The latest wave when it was made, which decides on which lava beds a tower can stand. */
@@ -237,6 +240,7 @@ export class GameView implements Renderer {
       this.scene.remove(model);
       this.uncover(id);
       this.wake(id);
+      this.melt(id);
     }
     this.towers.clear();
     this.coverGround([]);
@@ -292,6 +296,7 @@ export class GameView implements Renderer {
     this.spitMud(world, events);
     this.showBlows(world, events);
     this.showBursts(events);
+    this.breatheIce(world, events);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -470,6 +475,7 @@ export class GameView implements Renderer {
       this.soak(world, tower, drawn.model, seconds);
       this.cover(world, tower, seconds);
       this.daze(tower, drawn.model, seconds);
+      this.encase(tower, seconds);
     }
     for (const [id, tower] of this.towers) {
       if (standing.has(id)) continue;
@@ -478,6 +484,7 @@ export class GameView implements Renderer {
       this.forms.delete(id);
       this.uncover(id);
       this.wake(id);
+      this.melt(id);
       changed = true;
     }
     if (changed) this.coverGround(world.towers.map(({ tile }) => tile));
@@ -595,6 +602,38 @@ export class GameView implements Renderer {
       if (towerStats(world, { def: event.tower.def, tile: null }).attack.kind !== 'direct')
         continue;
       this.herd.strikeShield(event.enemy.id);
+    }
+  }
+
+  /** Shows the ice around a tower that is frozen, which breaks when it is free again. */
+  private encase({ id, stopped, tile }: TowerView, seconds: number): void {
+    let ice = this.ice.get(id);
+    if (stopped?.by !== 'ice') {
+      if (ice) this.effects.add(ice.breaks());
+      this.melt(id);
+      return;
+    }
+    if (!ice) {
+      ice = new IceBlock(tile);
+      this.ice.set(id, ice);
+      this.scene.add(ice.model);
+    }
+    ice.update(seconds, stopped.stepsLeft * STEP_SECONDS);
+  }
+
+  private melt(id: number): void {
+    const ice = this.ice.get(id);
+    if (ice) this.scene.remove(ice.model);
+    this.ice.delete(id);
+  }
+
+  /** Lets icy breath stream from the mouths of dinos to the towers they freeze. */
+  private breatheIce(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'towerFrozen') continue;
+      const from = this.herd.mouthOf(event.enemy.id);
+      const tower = world.towers.find(({ id }) => id === event.tower.id);
+      if (from && tower) this.effects.add(new IceBreath(from, tower.tile));
     }
   }
 

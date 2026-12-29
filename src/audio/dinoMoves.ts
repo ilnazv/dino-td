@@ -203,6 +203,31 @@ export const feed: Effect = {
   },
 };
 
+/** A long icy breath, and ice that creaks and closes with a snap. */
+export const freeze: Effect = {
+  seconds: 1.2,
+  play: (rng) => {
+    const breath = voiceOf(rng, {
+      pitch: '0:150 0.5:95',
+      loud: '0:0 0.05:1 0.35:0.7 0.6:0',
+      throat: '0:1300 0.5:2100',
+      mouth: '0:3000 0.5:4200',
+      rough: 0.4,
+      under: 0.05,
+      drive: 1.6,
+      breath: 3,
+    });
+    const creaks = [0.3, 0.37, 0.43, 0.52].map((at, i) => ({
+      at,
+      ring: crackOf(rng, [1240 + 310 * i, 2130 + 420 * i, 3370 + 260 * i], 16, 60),
+    }));
+    return (t) =>
+      0.1 *
+      (0.9 * breath(t) +
+        creaks.reduce((sum, { at, ring }) => sum + (t < at ? 0 : 0.8 * ring(t - at)), 0));
+  },
+};
+
 /** A flurry of frightened cheeps, one over the other. */
 export const scatter: Effect = {
   seconds: 0.7,

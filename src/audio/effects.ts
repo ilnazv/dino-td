@@ -6,6 +6,7 @@ import {
   baryonyxCalls,
   coelophysisCalls,
   compyCalls,
+  cryolophosaurusCalls,
   dilophosaurusCalls,
   dimetrodonCalls,
   halszkaraptorCalls,
@@ -29,6 +30,7 @@ import {
   dig,
   drop,
   feed,
+  freeze,
   honk,
   loot,
   plate,
@@ -124,6 +126,7 @@ export const effects = {
   pteranodonDefeat: pteranodonCalls,
   troodonDefeat: troodonCalls,
   coelophysisDefeat: coelophysisCalls,
+  cryolophosaurusDefeat: cryolophosaurusCalls,
   sinosauropteryxDefeat: sinosauropteryxCalls,
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   leaellynasauraDefeat: leaellynasauraCalls,
@@ -169,6 +172,7 @@ export const effects = {
   /** A dino eats bones. */
   feed,
   scatter,
+  freeze,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

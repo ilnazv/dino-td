@@ -27,6 +27,7 @@ test('every model can be shown', async ({ page }) => {
     'Pteranodon',
     'Troodon',
     'Coelophysis',
+    'Cryolophosaurus',
     'Sinosauropteryx',
     'Pachyrhinosaurus',
     'Leaellynasaura',
