@@ -1,3 +1,4 @@
+import { chilled, coldAt } from './cold';
 import { ledgeAt } from './ledges';
 import type { EnemyDef, TowerDef, Vec2 } from './types';
 import type { EnemyView, TowerView, WorldView } from './worldView';
@@ -39,18 +40,21 @@ export type DinoStats = Pick<
 
 /**
  * For a tower that is built, or one that is only picked. `tile` is where it stands or would stand, or null for a tower
- * anywhere. On a rock ledge it reaches further, and building it costs more. Mud on it shortens its range.
+ * anywhere. On a rock ledge it reaches further, and building it costs more. Mud on it shortens its range. On
+ * cold ground it throws more slowly.
  */
 export function towerStats(
-  { level }: WorldView,
+  world: WorldView,
   {
     def,
     tile,
     mud,
   }: { readonly def: TowerDef; readonly tile: Vec2 | null; readonly mud?: TowerView['mud'] },
 ): TowerStats {
+  const { level } = world;
   const ledge = tile && ledgeAt(level.map, tile);
-  if (!ledge && !mud) return def;
+  const cold = tile && level.map.cold && coldAt(world, tile);
+  if (!ledge && !mud && !cold) return def;
   let { cost, range } = def;
   if (ledge) {
     range = (range * (100 + ledge.furtherPercent)) / 100;
@@ -59,7 +63,7 @@ export function towerStats(
       cost = Math.round((cost * (100 + ledge.dearerPercent)) / 100);
   }
   if (mud) range = (range * mud.rangePercent) / 100;
-  return { cost, range, attack: def.attack };
+  return { cost, range, attack: cold ? chilled(def.attack, cold) : def.attack };
 }
 
 /** For a dino that is on the map, or one still to come. `health` is what it starts with, and what meals of bones added. */

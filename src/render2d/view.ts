@@ -1,5 +1,6 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isInAir } from '../sim/air';
+import { coldAt, warmthAt } from '../sim/cold';
 import { isDiving, isOnMap } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
 import { geyserState } from '../sim/geysers';
@@ -121,10 +122,16 @@ export class FlatView implements Renderer {
     context.textBaseline = 'middle';
   }
 
-  private drawMap({ level, pathTiles, obstacles, crew, flood }: WorldView): void {
+  private drawMap(world: WorldView): void {
+    const { level, pathTiles, obstacles, crew, flood } = world;
     const { width, height, path, river } = level.map;
-    const tileColor = (tile: Vec2) =>
-      pathTiles.has(tileKey(tile)) ? '#d9bd8b' : ledgeAt(level.map, tile) ? '#b0573a' : '#7fae62';
+    const tileColor = (tile: Vec2) => {
+      if (pathTiles.has(tileKey(tile))) return '#d9bd8b';
+      if (warmthAt(level.map, tile)) return '#ff8a2a';
+      if (ledgeAt(level.map, tile)) return '#b0573a';
+      if (level.map.cold) return coldAt(world, tile) ? '#cfe0ee' : '#c07a56';
+      return '#7fae62';
+    };
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
         this.drawSquare({ x, y }, 0.96, tileColor({ x, y }));

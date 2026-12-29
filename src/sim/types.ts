@@ -19,6 +19,7 @@ export interface MapDef {
   readonly flight?: readonly Vec2[];
   readonly ledges?: LedgesDef;
   readonly geysers?: GeysersDef;
+  readonly cold?: ColdDef;
 }
 
 /** One hot spring in the road. */
@@ -47,6 +48,19 @@ export interface GeysersDef {
 export interface SoftGround {
   readonly from: Vec2;
   readonly to: Vec2;
+}
+
+/** Ground under snow, on which towers that throw are slower. */
+export interface ColdDef {
+  /** How much longer they take from one shot to the next, in percent. */
+  readonly longerPercent: number;
+  /** What keeps the 8 tiles around it warm. Nothing can be built on it. */
+  readonly warmth: readonly WarmthDef[];
+}
+
+export interface WarmthDef {
+  readonly kind: 'fire' | 'spring';
+  readonly tile: Vec2;
 }
 
 /** Rocks that lift the tower on them above the others. */

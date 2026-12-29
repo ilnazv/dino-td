@@ -9,6 +9,8 @@ export interface Ground {
   readonly model: Object3D;
   /** Clears small things off these tiles, where towers stand, and puts back all others. */
   cover(tiles: readonly Vec2[]): void;
+  /** Melts the snow around these tiles and puts it back everywhere else, on a map that is cold. */
+  warm(places: readonly Vec2[]): void;
   /** Lets its water flow, if it has any. `flood` is how many tiles it covers beyond its banks. */
   update(seconds: number, flood: number): void;
 }

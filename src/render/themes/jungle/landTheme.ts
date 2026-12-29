@@ -3,6 +3,7 @@ import type { MapDef } from '../../../sim/types';
 import { Ripples } from '../../ripples';
 import { OBSTACLE_SIZE } from '../../sizes';
 import type { DinoChoice, Theme } from '../look';
+import { Warmth } from '../pass/warmth';
 import { plainTheme } from '../plain';
 import { Crew } from './clearing/crew';
 import { dirtRoad } from './dirtRoad';
@@ -50,10 +51,15 @@ export const landTheme = (
     if (ripples) ground.add(ripples.model);
     const flood = map.river?.floods ? new Flood(map, map.river.floods) : null;
     if (flood) ground.add(flood.model);
+    const warmth = map.cold && new Warmth(map);
+    if (warmth) ground.add(warmth.model);
+    const hearths = map.cold?.warmth.map(({ tile }) => tile) ?? [];
     return {
       model: ground,
-      cover: (tiles) => details.cover(tiles),
+      cover: (tiles) => details.cover([...tiles, ...hearths]),
+      warm: (places) => warmth?.warm(places),
       update: (seconds, height) => {
+        warmth?.update(seconds);
         ripples?.update(seconds);
         flood?.rise(height);
       },

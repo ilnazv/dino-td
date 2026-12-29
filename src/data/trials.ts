@@ -1,4 +1,5 @@
 import type { LevelDef, MapDef } from '../sim/types';
+import { coldWith, fireAt, springAt } from './cold';
 import { compy, oryctodromeus, pteranodon, triceratops } from './enemies';
 import { geysersAt } from './geysers';
 import { ledgesOn } from './ledges';
@@ -128,4 +129,24 @@ export const geyserTrial: LevelDef = {
   },
 };
 
-export const trialLevels: readonly LevelDef[] = [tunnelTrial, flightTrial, ledgeTrial, geyserTrial];
+/** Good but cold tiles in the bends, and warm ones a little further off. */
+export const coldTrial: LevelDef = {
+  ...ledgeTrial,
+  id: 'cold-trial',
+  name: 'Cold ground',
+  theme: 'pass',
+  map: {
+    ...ledgeTrial.map,
+    id: 'cold-trial',
+    ledges: undefined,
+    cold: coldWith(fireAt(3, 4), fireAt(9, 4), springAt(8, 8)),
+  },
+};
+
+export const trialLevels: readonly LevelDef[] = [
+  tunnelTrial,
+  flightTrial,
+  ledgeTrial,
+  geyserTrial,
+  coldTrial,
+];

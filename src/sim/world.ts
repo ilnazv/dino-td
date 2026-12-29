@@ -1,6 +1,7 @@
 import { dropLoads, isInAir } from './air';
 import { type Bones, eatBones } from './bones';
 import { swingClubs } from './club';
+import { warmthAt } from './cold';
 import {
   ageShots,
   brewEnemies,
@@ -419,6 +420,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
     !inWater(world, tile) &&
+    !warmthAt(world.level.map, tile) &&
     !towerAt(world, tile)
   );
 }
