@@ -18,6 +18,7 @@ import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
 import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
+import { hasLight } from './light';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, tileKey } from './path';
@@ -422,6 +423,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
+    !hasLight(world.level.map, tile) &&
     !inWater(world, tile) &&
     !warmthAt(world.level.map, tile) &&
     !isOnOpenBed(world, tile) &&

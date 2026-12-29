@@ -65,3 +65,18 @@ export const craterRimLevel: LevelDef = {
   map: craterRim,
   theme: 'crater-rim',
 };
+
+/** How far the lamp of a tower lights up the dark, and how far a campfire does. */
+const LAMP = 1.6;
+const FIRE = 2;
+const fires = (...tiles: readonly (readonly [x: number, y: number])[]) =>
+  tiles.map(([x, y]) => ({ at: { x, y }, radius: FIRE }));
+
+/** To try out the dark. */
+export const darkTrial: LevelDef = {
+  ...craterRimLevel,
+  id: 'dark-trial',
+  name: 'In the Dark',
+  startingMoney: 2000,
+  map: { ...craterRim, id: 'dark-trial', dark: { lamp: LAMP, lights: fires([5, 4], [10, 4]) } },
+};

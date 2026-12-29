@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { warmthAt } from '../sim/cold';
 import { bedAt, roadTiles } from '../sim/eruptions';
+import { hasLight } from '../sim/light';
 import { obstacleAt } from '../sim/obstacles';
 import { tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
@@ -26,7 +27,7 @@ const HEIGHT = 0.012;
 export type Grid = InstancedMesh<ShapeGeometry, MeshBasicMaterial>;
 
 /**
- * An outline of every tile that is not on the path, under an object or in a river, to show while a tower is being placed.
+ * An outline of every tile that is not on the path, under an object or a light, or in a river, to show while a tower is being placed.
  * `flood` is how many tiles the river covers beyond its banks, and `isOpenBed` says which tiles are in a lava bed that
  * has not cooled. Tiles that are warm where others are cold have another colour.
  */
@@ -47,6 +48,7 @@ export function createGrid(
       !isOpenBed(tile) &&
       !obstacleAt({ obstacles }, tile) &&
       !warmthAt(map, tile) &&
+      !hasLight(map, tile) &&
       tilesFromRiver(map, tile) >= flood,
   );
   const outline = new Shape(square(0.47));

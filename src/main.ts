@@ -1,6 +1,6 @@
 import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
-import { craterRimLevel, mossBedLevel } from './data/hollow';
+import { craterRimLevel, darkTrial, mossBedLevel } from './data/hollow';
 import { levels } from './data/levels';
 import { firstSnowLevel } from './data/pass';
 import { jungle } from './data/regions';
@@ -61,6 +61,8 @@ const trial = asked
       firstSnowLevel,
       mossBedLevel,
       craterRimLevel,
+
+      darkTrial,
     ].find(({ id }) => id === asked)
   : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
