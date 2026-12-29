@@ -105,7 +105,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   yet: they are for the Frozen Pass.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. It comes in
-  the Ashlands, and is not balanced yet.
+  Whistling Pines and in the Ashlands, and is not balanced yet.
 - Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, the lamp of
   any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on a campfire or a crystal. While a tower
@@ -486,12 +486,13 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
 Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
 
-| Level             | Map     | What is special                                                                                                                          |
-| ----------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Snow Line      | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                       |
-| 2. White Creek    | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                     |
-| 3. Warm Springs   | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off   |
-| 4. The Ice Bridge | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it |
+| Level              | Map     | What is special                                                                                                                          |
+| ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Snow Line       | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                       |
+| 2. White Creek     | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                     |
+| 3. Warm Springs    | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off   |
+| 4. The Ice Bridge  | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it |
+| 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them    |
 
 ## The Ashlands
 
