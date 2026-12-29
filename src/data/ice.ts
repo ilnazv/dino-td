@@ -7,3 +7,6 @@ export const ice: IceDef = {
   throwsPercent: 200,
   firmSeconds: 10,
 };
+
+/** Clicks that it takes to break the ice around a tower. */
+export const CLICKS_TO_BREAK = 3;

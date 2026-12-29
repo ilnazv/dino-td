@@ -203,6 +203,20 @@ export const feed: Effect = {
   },
 };
 
+/** Ice cracks like glass, and pieces fall. */
+export const chipIce: Effect = {
+  seconds: 0.42,
+  play: (rng) => {
+    const crack = crackOf(rng, [980, 1870, 2950], 22, 70);
+    const pieces = [0.06, 0.11, 0.17].map((at, i) => ({
+      at,
+      ring: crackOf(rng, [2300 + 520 * i, 3900 + 340 * i], 30, 90),
+    }));
+    return (t) =>
+      0.13 * (1.3 * crack(t) + pieces.reduce((sum, { at, ring }) => sum + 0.5 * ring(t - at), 0));
+  },
+};
+
 /** A long icy breath, and ice that creaks and closes with a snap. */
 export const freeze: Effect = {
   seconds: 1.2,

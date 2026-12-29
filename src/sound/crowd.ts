@@ -68,6 +68,7 @@ const limits: Readonly<Record<EffectName, Limit>> = {
   loot: { gap: 0.3, most: 2 },
   feed: { gap: 0.25, most: 2 },
   freeze: { gap: 0.15, most: 2 },
+  chipIce: { gap: 0.04, most: 3 },
   scatter: { gap: 0.4, most: 1 },
   plate: { gap: 0.2, most: 3 },
   lifeLost: { gap: 0.35, most: 1 },

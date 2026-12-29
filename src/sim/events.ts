@@ -57,6 +57,8 @@ type Happening =
   | { type: 'huddleBroken'; enemy: EnemySource }
   /** Its breath or its spikes cover the tower in ice, which stops it. */
   | { type: 'towerFrozen'; enemy: EnemySource; tower: TowerSource }
+  /** The player broke some ice off a tower, or the last of it. */
+  | { type: 'iceChipped'; tower: TowerSource }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It stands still, and snow blows over the map. */
