@@ -1,7 +1,7 @@
 import {
   BackSide,
   Color,
-  ConeGeometry,
+  CylinderGeometry,
   type DirectionalLight,
   Float32BufferAttribute,
   Fog,
@@ -22,7 +22,7 @@ import { createAmbientLight, createSun, GAME_CAMERA_OFFSET, middleOf, viewHeight
 import { themeLook } from '../themes';
 import { exitOf } from '../themes/jungle/jungleLayout';
 import { Village } from '../themes/jungle/village';
-import type { Ground } from '../themes/look';
+import type { Ground, Hills } from '../themes/look';
 import { Dust } from './dust';
 import { addMeadow } from './meadow';
 
@@ -44,7 +44,8 @@ const DEEP = 70;
 const GLOW = new Color(0xfff3c8);
 /** Tiles from the camera where the haze begins, and where it hides everything. */
 const HAZE = { from: 5, to: 48 };
-const HILLS = { count: 46, near: 34, far: 60, colors: [0x4d7a4c, 0x3f6b48] } as const;
+const DUSTY = { from: 2, to: 25 };
+const HILLS = { count: 46, near: 34, far: 60 } as const;
 /** Tiles around the end of the path where things cast shadows. */
 const SHADOWS = 16;
 /** A narrower window than this sees as far to the sides as this one, and more above and below. */
@@ -53,7 +54,7 @@ const NARROWEST = 1.3;
 /** A level for a camera near the ground, with a sky, haze, and a village that has all its sides. */
 export class FilmSet {
   readonly scene = new Scene();
-  private readonly map: MapDef;
+  readonly map: MapDef;
   private readonly village: Village;
   private readonly ground: Ground;
   /** Holds what plays on the road. Its x goes along the road from the end of the path, and its z to the right. */
@@ -92,14 +93,14 @@ export class FilmSet {
     this.morning.intensity = SUN.power;
     this.noon = createSun(middleOf(map), map);
     this.sun = createSun(middleOf(map), map);
-    addMeadow(this.meadow, map);
+    addMeadow(this.meadow, map, look.nearGround?.tufts);
     for (const { def, tile } of map.obstacles ?? []) {
       const object = look.createObstacle(def, 1);
       object.position.set(tile.x + (def.width - 1) / 2, 0, tile.y + (def.depth - 1) / 2);
       this.objects.add(object);
     }
     this.sky = createSky(new Vector3(...SUN.glow).applyEuler(this.road.rotation).normalize());
-    this.far = createFarLand(this.road.position, look.background);
+    this.far = createFarLand(this.road.position, look.background, look.nearGround?.hills);
     this.ground = look.createGround(map);
     this.scene.add(
       this.meadow,
@@ -122,15 +123,19 @@ export class FilmSet {
     this.aspect = aspect;
   }
 
-  /** Looks from one place to another. `angle` is how much it sees from top to bottom, and `roll` its tilt, in degrees and radians. */
-  look(from: RoadPoint, to: RoadPoint, angle: number, roll = 0): void {
+  /**
+   * Looks from one place to another. `angle` is how much it sees from top to bottom, and `roll` its tilt, in degrees and radians.
+   * `dusty` is for thicker haze, from 0 for the usual one to 1.
+   */
+  look(from: RoadPoint, to: RoadPoint, angle: number, roll = 0, dusty = 0): void {
     const { camera } = this;
     this.setLens(this.slopeOf(angle), 0.05, SKY.size * 1.1);
     camera.position.set(...from);
     camera.lookAt(this.road.localToWorld(new Vector3(...to)));
     camera.rotateZ(roll);
     camera.getWorldPosition(this.sky.position);
-    [this.haze.near, this.haze.far] = [HAZE.from, HAZE.to];
+    this.haze.near = mix(HAZE.from, DUSTY.from, dusty);
+    this.haze.far = mix(HAZE.to, DUSTY.to, dusty);
     this.shine(0, false);
   }
 
@@ -284,19 +289,20 @@ function createSky(sun: Vector3): Object3D {
 }
 
 /** The forest floor goes on to where hills stand in the haze. */
-function createFarLand(middle: Vector3, color: Color): Group {
+function createFarLand(middle: Vector3, color: Color, hills?: Hills): Group {
   const floor = new Mesh(
     new PlaneGeometry(2 * SKY.size, 2 * SKY.size).rotateX(-Math.PI / 2),
     new MeshBasicMaterial({ color }),
   );
   floor.position.y = -0.05;
   const land = new Group().add(floor);
-  const paints = HILLS.colors.map((color) => new MeshBasicMaterial({ color }));
-  for (let i = 0; i < HILLS.count; i++) {
+  const paints = (hills?.colors ?? []).map((color) => new MeshBasicMaterial({ color }));
+  for (let i = 0; hills && i < HILLS.count; i++) {
     const turn = (i / HILLS.count) * 2 * Math.PI;
     const away = mix(HILLS.near, HILLS.far, rand(i, 2, 8));
     const height = mix(4, 13, rand(i, 3, 8));
-    const shape = new ConeGeometry(mix(6, 13, rand(i, 4, 8)), height, 7);
+    const foot = mix(6, 13, rand(i, 4, 8));
+    const shape = new CylinderGeometry(foot * hills.top, foot, height, 7);
     const hill = new Mesh(shape, paints[i % paints.length]);
     hill.position.set(Math.cos(turn) * away, height / 2 - 1, Math.sin(turn) * away);
     hill.rotation.y = i;

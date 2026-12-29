@@ -13,6 +13,49 @@ export interface MapDef {
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
+  /** Stretches of the road where dinos that dig go below. Each starts and ends in the middle of the road, and none overlap. */
+  readonly softGround?: readonly SoftGround[];
+  /** The way of dinos that fly, across a bend of the road. It starts and ends on the road, which they follow before and after it. */
+  readonly flight?: readonly Vec2[];
+  readonly ledges?: LedgesDef;
+  readonly geysers?: GeysersDef;
+}
+
+/** One hot spring in the road. */
+export interface GeyserDef {
+  readonly tile: Vec2;
+  /** Seconds from when the first dinos of a wave start until it blows for the first time, so that two can take turns. */
+  readonly firstAfterSeconds: number;
+}
+
+/** Springs that blow again and again during a wave, and throw back the dinos on them. */
+export interface GeysersDef {
+  readonly places: readonly GeyserDef[];
+  readonly everySeconds: number;
+  /** How long it bubbles, and then steams, before it blows. */
+  readonly bubblesSeconds: number;
+  readonly steamsSeconds: number;
+  /** Tiles around its middle in which dinos are thrown back. */
+  readonly radius: number;
+  /** How many tiles it throws them. */
+  readonly throwsBack: number;
+  /** How long no geyser moves a dino that a geyser or a quake has thrown back. */
+  readonly firmSeconds: number;
+}
+
+/** Dinos go below at `from`, and come up at `to`. */
+export interface SoftGround {
+  readonly from: Vec2;
+  readonly to: Vec2;
+}
+
+/** Rocks that lift the tower on them above the others. */
+export interface LedgesDef {
+  readonly tiles: readonly Vec2[];
+  /** How much further a tower on one reaches, in percent. */
+  readonly furtherPercent: number;
+  /** How much more building there costs, in percent. Upgrades cost the same as anywhere. */
+  readonly dearerPercent: number;
 }
 
 /** A river that flows through a map. It does not follow the tiles. */
@@ -83,12 +126,43 @@ export interface Spit {
   readonly seconds: number;
 }
 
+/** Stops beside the nearest tower and hits it with its tail, again and again. The tower then stands still for a while. */
+export interface Club {
+  /** From one swing to the next at least, while it is on the map and nothing holds or stings it. */
+  readonly everySeconds: number;
+  /** How long it stands still for one, and when the blow lands. */
+  readonly standsSeconds: number;
+  readonly hitsAfterSeconds: number;
+  /** Tiles to the furthest tower that it hits. */
+  readonly reach: number;
+  /** How long the tower does nothing. */
+  readonly stopsSeconds: number;
+}
+
 /** Takes money from the player at every tower that it comes past, and loses all of it when it is defeated. */
 export interface Stealing {
   /** What it takes at each tower, if the player has that much. */
   readonly money: number;
   /** Tiles from it to the middle of a tower that it comes past. */
   readonly reach: number;
+}
+
+/** Stops at the bones of dinos that fell and eats them, which makes it bigger and tougher. */
+export interface Scavenging {
+  /** Tiles to bones that it stops for. */
+  readonly reach: number;
+  /** How long it stands still for one meal. */
+  readonly eatsSeconds: number;
+  /** Health that a meal adds, also to what it can have at most. */
+  readonly healthMore: number;
+  /** How much a meal adds to its size, in percent of what it was at first. Only for show. */
+  readonly biggerPercent: number;
+  /** Meals until it is full. */
+  readonly most: number;
+  /** From when a dino falls until its bones can be eaten. */
+  readonly bareAfterSeconds: number;
+  /** From when a dino falls until bones that nobody eats are gone. */
+  readonly lastSeconds: number;
 }
 
 /** Roars again and again, and the river comes over its banks. It does nothing on a map whose river cannot. */
@@ -100,6 +174,39 @@ export interface Flooding {
   readonly standsSeconds: number;
   /** From the roar until the water falls again. */
   readonly seconds: number;
+}
+
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
+  /** What each of them is once it lies on a tile. */
+  readonly leaves: ObstacleDef;
+}
+
+/** Lifts a foot again and again, and stamps. That stops all towers near it for a while. */
+export interface Stomp {
+  /** From when it comes onto the map until it first lifts a foot. */
+  readonly firstAfterSeconds: number;
+  readonly everySeconds: number;
+  /** How long it stands still with its foot up, until that lands. */
+  readonly raisesSeconds: number;
+  /** Tiles around it in which towers stop. */
+  readonly radius: number;
+  readonly stopsSeconds: number;
+}
+
+/** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
+export interface Digging {
+  /** How long it stands still when that happens. */
+  readonly stunnedSeconds: number;
+}
+
+/** Another dino that it brings. */
+export interface Load {
+  readonly enemy: EnemyDef;
+  /** How long that one falls. It stands still meanwhile. */
+  readonly fallSeconds: number;
 }
 
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
@@ -151,6 +258,7 @@ export interface EnemyDef {
   readonly charge?: Charge;
   readonly honk?: Honk;
   readonly spit?: Spit;
+  readonly club?: Club;
   readonly steals?: Stealing;
   /** Hard to see: no tower aims at it, unless something sticks to it. */
   readonly hides?: true;
@@ -160,9 +268,19 @@ export interface EnemyDef {
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  readonly digs?: Digging;
+  /** Is always in the air, where only what is thrown straight hits it, and takes the `flight` of the map. */
+  readonly flies?: boolean;
+  /** Drops it where the `flight` ends, unless it is defeated before. */
+  readonly carries?: Load;
+  readonly scavenges?: Scavenging;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
+  readonly sheds?: Shedding;
+  readonly stomps?: Stomp;
 }
 
 /** What towers that shoot have in common. */

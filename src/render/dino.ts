@@ -68,6 +68,9 @@ const flashing = new MeshStandardMaterial({
   emissiveIntensity: 0.18,
 });
 
+/** A dino that has lost its crust shines by itself, even when nothing covers it. */
+const glowing = new MeshStandardMaterial({ ...paint, emissive: 0xff4a10, emissiveIntensity: 0.2 });
+
 /** What a dino can be covered with. */
 export type Coat = 'tar' | 'poison' | 'hot' | 'brewed';
 const coats: Readonly<Record<Coat, MeshStandardMaterial>> = {
@@ -86,7 +89,20 @@ interface LegModel {
 }
 
 /** Made once for each look, and shared by all its dinos. */
-const builds = new Map<DinoLook, Build>();
+const builds = new Map<object, Build>();
+
+function buildOf(key: object, { build }: Pick<DinoLook, 'build'>): Build {
+  const known = builds.get(key) ?? build();
+  builds.set(key, known);
+  return known;
+}
+
+/** Every shape of a dino, in the order in which `DinoModel` makes its parts. */
+const shapesOf = ({ body, neck, head, jaw, tail, arms = [], plates = [], legs }: Build) => [
+  body,
+  ...[neck, head, jaw, ...tail, ...arms, ...plates].map(({ shape }) => shape),
+  ...legs.flatMap(({ shapes }) => [shapes.thigh, shapes.shin, shapes.foot]),
+];
 
 /** A dino with bending legs, neck, jaw, arms and tail. It faces +x and stands on y = 0. */
 export class DinoModel {
@@ -102,8 +118,15 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  /** Each with its arm and its hand. */
+  private readonly wings: readonly (readonly [Group, Group])[];
+  private readonly grip = new Group();
   private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
+  /** Whether it has lost its crust. */
+  isBare = false;
+  /** How big it is now, compared with how it was shaped. */
+  scale: number;
   private distance = 0;
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
@@ -112,14 +135,20 @@ export class DinoModel {
   private hidden = false;
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
+  /** How far the foot is up that it is about to stamp, from 0 to 1. */
+  private lifted = 0;
 
   /** `look` is the name of one of its looks. */
   constructor(id: string, look?: string) {
     this.look = dinoLook(id, look);
     this.gait = this.look.walk;
-    const build = builds.get(this.look) ?? this.look.build();
-    builds.set(this.look, build);
-    this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
+    this.scale = this.look.scale;
+    const build = buildOf(this.look, this.look);
+    this.size = {
+      halfWidth: this.look.halfWidth,
+      middle: build.middle,
+      flies: build.wings !== undefined,
+    };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
@@ -133,12 +162,18 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.wings = (build.wings ?? []).map(({ arm, hand }) => {
+      const upper = this.createJoint(this.body, arm);
+      return [upper, this.createJoint(upper, hand, arm)] as const;
+    });
+    this.grip.position.set(...(build.grip ?? [0, 0, 0]));
+    this.body.add(this.grip);
     this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
     this.fillBag(0);
     this.model.add(this.body);
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
-    this.model.scale.setScalar(this.look.scale);
+    this.model.scale.setScalar(this.scale);
     this.walk(0);
   }
 
@@ -154,6 +189,7 @@ export class DinoModel {
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
+    this.liftFoot();
   }
 
   /** How much it charges from now on, from 0 when it walks to 1. Shows in the next step. */
@@ -166,6 +202,17 @@ export class DinoModel {
     this.changeGait(this.look.honk, share);
   }
 
+  /** How much it stands to swing its tail from now on, in the same way. */
+  swing(share: number): void {
+    this.changeGait(this.look.swing, share);
+  }
+
+  /** How far it lifts a foot to stamp from now on, in the same way. */
+  stomp(share: number): void {
+    this.lifted = share;
+    this.changeGait(this.look.stomp?.stance, share);
+  }
+
   /** How much it swims from now on, in the same way, on the water or under it. */
   swim(share: number): void {
     this.changeGait(this.look.swim, share);
@@ -174,6 +221,20 @@ export class DinoModel {
   /** How much it crouches to lay eggs from now on, in the same way. */
   lay(share: number): void {
     this.changeGait(this.look.lay, share);
+  }
+
+  /** How far its head is down at its food from now on, in the same way. */
+  eat(share: number): void {
+    this.changeGait(this.look.eat, share);
+  }
+
+  /** Makes it bigger than its look says, where 1 is the same. */
+  grow(times: number): void {
+    const cycles = this.cyclesAt(this.distance);
+    this.scale = this.look.scale * times;
+    this.model.scale.setScalar(this.scale);
+    // Its legs go on from where they are.
+    this.ahead += cycles - this.cyclesAt(this.distance);
   }
 
   private changeGait(to: Walk | undefined, share: number): void {
@@ -187,7 +248,7 @@ export class DinoModel {
   /** How many times its legs have gone round after this distance. */
   private cyclesAt(distance: number): number {
     const { planted, reach } = this.gait;
-    return this.ahead + (distance * planted) / (2 * reach * this.look.scale);
+    return this.ahead + (distance * planted) / (2 * reach * this.scale);
   }
 
   /**
@@ -223,14 +284,38 @@ export class DinoModel {
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
     const bare = this.hidden ? faint : clean;
-    const material = sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : bare;
+    const material =
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : bare;
     for (const mesh of this.meshes) mesh.material = material;
+  }
+
+  /** Shows what is under its crust from now on, if its look has something there. */
+  shed(): void {
+    const { under } = this.look;
+    if (!under || this.isBare) return;
+    this.isBare = true;
+    const shapes = shapesOf(buildOf(under, under));
+    this.meshes.forEach((mesh, i) => {
+      mesh.geometry = shapes[i] ?? mesh.geometry;
+    });
+    this.paint(null);
   }
 
   /** Puts something in its mouth. */
   carry(load: Object3D): void {
     load.position.set(0.4, -0.05, 0);
     this.head.add(load);
+  }
+
+  /** Lets another dino hang from its feet, or nothing. */
+  hold(load: DinoModel | null): void {
+    this.grip.clear();
+    if (!load) return;
+    const { scale, healthBar } = load.look;
+    // That one stays as big as it is on the ground.
+    load.model.scale.setScalar(scale / this.look.scale);
+    load.model.position.set(-0.02, (-0.82 * healthBar.above) / this.look.scale, 0);
+    this.grip.add(load.model);
   }
 
   /** How full its bag is, from 0 to 1, if it has one. */
@@ -278,6 +363,12 @@ export class DinoModel {
     this.arms.forEach((arm, i) => {
       arm.rotation.z = pose.arms?.[i] ?? 0;
     });
+    const [raised, bent] = pose.wings ?? [0, 0];
+    this.wings.forEach(([arm, hand], i) => {
+      const side = i === 0 ? -1 : 1;
+      arm.rotation.x = side * raised;
+      hand.rotation.x = side * bent;
+    });
   }
 
   /** Keeps its feet where they are when it stands, and bends its legs to reach them. */
@@ -320,6 +411,17 @@ export class DinoModel {
       toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
     this.placeFoot(model, forward * reach, up, toes);
+  }
+
+  /** Raises the foot that it stamps with, wherever it was. */
+  private liftFoot(): void {
+    const { stomp } = this.look;
+    const model = stomp && this.legs[stomp.leg];
+    if (!model || this.lifted === 0) return;
+    const { position, rotation } = model.foot;
+    position.y += stomp.up * this.lifted;
+    rotation.z = MathUtils.lerp(rotation.z, -0.25, this.lifted);
+    this.bendLeg(model);
   }
 
   /** `forward` and `up` are from where it stands, and `toes` is how far it is tilted. */
