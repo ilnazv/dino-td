@@ -68,6 +68,45 @@ describe('progress', () => {
     expect(later.isFinished(second)).toBe(false);
   });
 
+  it('keeps the best stars of each level, also for the next visit', () => {
+    const store = memoryStore();
+    const progress = new Progress(() => store);
+    expect(progress.starsOf(first)).toBeNull();
+    progress.finish(first, 2);
+    progress.finish(first, 1);
+    expect(progress.starsOf(first)).toBe(2);
+    progress.finish(first, 3);
+    progress.finish(second, 1);
+    for (const visit of [progress, new Progress(() => store)])
+      expect([first, second, third].map((level) => visit.starsOf(level))).toEqual([3, 1, null]);
+  });
+
+  it('counts a win from before there were stars as one, until it is won with more', () => {
+    const store = memoryStore();
+    store.setItem('dino-td.finished-levels', '["first"]');
+    const progress = new Progress(() => store);
+    expect(progress.starsOf(first)).toBe(1);
+    progress.finish(first, 2);
+    expect(new Progress(() => store).starsOf(first)).toBe(2);
+  });
+
+  it('ignores stars that make no sense', () => {
+    const store = memoryStore();
+    store.setItem('dino-td.finished-levels', '["first"]');
+    for (const value of [
+      'not json',
+      'null',
+      '[]',
+      '{"first": 7}',
+      '{"first": "3"}',
+      '{"second": 3}',
+    ]) {
+      store.setItem('dino-td.stars', value);
+      const progress = new Progress(() => store);
+      expect([progress.starsOf(first), progress.starsOf(second)]).toEqual([1, null]);
+    }
+  });
+
   it('leads to the first level not won yet, and back to the first after all of them', () => {
     const store = memoryStore();
     const progress = new Progress(() => store);
@@ -170,14 +209,18 @@ describe('progress', () => {
   it('forgets all wins when the player starts over', () => {
     const store = memoryStore();
     const progress = new Progress(() => store);
-    progress.finish(first);
+    progress.finish(first, 3);
     progress.finish(second);
     progress.startOver(here);
     for (const visit of [progress, new Progress(() => store)]) {
+      expect(visit.starsOf(first)).toBeNull();
       expect(levels.map((level) => visit.stateOf(levels, level))).toEqual(['next', 'locked']);
       expect(visit.shouldOfferNewStart()).toBe(false);
       expect(visit.shouldGreet(here)).toBe(false);
     }
+    // The old stars do not come back with the next win.
+    progress.finish(first, 1);
+    expect(new Progress(() => store).starsOf(first)).toBe(1);
   });
 
   it('offers no new start to a player who has won nothing, also not after their first win', () => {

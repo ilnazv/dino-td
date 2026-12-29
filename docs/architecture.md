@@ -347,6 +347,10 @@ range. While a tower is selected, `main.ts` sends the number keys to the panel i
 of a published level. The next level is the first one not won yet, or the first of all once every one is won.
 The first level is always unlocked, and each other level once the one before it is won.
 
+It stores the best stars of each level under a key of their own, also in the released game, which does not show them until the gate
+`stars` is open. `starsFor` in `src/sim/stars.ts` works them out from the lives left. `src/ui/stars.ts` draws them for `Hud.showStars`
+and `Menu.showStars`, and `main.ts` compares them with those of the last look at the map to let new ones land.
+
 It also remembers the version of the game that was played last. `GAME_VERSION` there is the current one. If it is newer and
 the player has won a level, `main.ts` opens `NewStart` from `src/ui/newStart.ts` over the map, which offers to start over.
 Raise the number by one when a release has enough new for that question, not for every change.
