@@ -50,6 +50,18 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(icyRoad),
   },
+  'avalanche-gap': {
+    things: [
+      ['snow-heap', -0.35, 0.35, 1.1],
+      ['snow-heap', 0.5, 0.55, 0.8],
+    ],
+    plants: [
+      ['snowyRock', -1.1, -0.6, 1, 0.3],
+      ['snowyRock', 1.05, -0.65, 1.1, 0.7],
+      ['iceSpikes', 0.1, -0.9, 0.8, 0.5],
+      ['snowdrift', 1.2, 0.4, 0.28, 0.2],
+    ],
+  },
   'lost-camp': {
     things: [
       ['fire-pit', 0.45, 0.45, 0.8],

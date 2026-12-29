@@ -3,7 +3,7 @@ import type { GameEvent } from './events';
 import { iceUnder } from './ice';
 import { awayFrom, nearestTower } from './nearest';
 import { dinoStats } from './stats';
-import { stopTower } from './stopped';
+import { strikeTower } from './stopped';
 import { toSteps } from './time';
 import type { Club } from './types';
 import type { Enemy, Tower, World } from './world';
@@ -25,7 +25,7 @@ export function swingClubs(world: World, events: GameEvent[]): void {
       if (enemy.swinging !== toSteps(club.standsSeconds - club.hitsAfterSeconds)) continue;
       const tower = world.towers.find(({ id }) => id === enemy.clubbed);
       if (!tower || awayFrom(world, enemy, tower) > club.reach) continue;
-      stopTower(tower, 'blow', club.stopsSeconds);
+      strikeTower(tower, club.stopsSeconds);
       events.push({
         type: 'towerClubbed',
         enemy: { id: enemy.id, def: enemy.def },
