@@ -284,10 +284,13 @@ describe('the levels of the Great River', () => {
     'burnt-pines': 0,
     'first-lava': 0,
     'basalt-steps': 0,
+    'smoking-field': 0,
+    'glass-road': 0,
     'the-way-down': 0,
     'last-embers': 0,
     'glow-moss': 3,
     'mushroom-hall': 0,
+    'firefly-bridge': 1,
   };
 
   it.each(laterLevels)(

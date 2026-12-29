@@ -65,9 +65,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. He
   comes in the last wave of Thunder Mesa, so slabs cannot be cleared there: they take building space, and that is their point.
 - A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
-  Kentrosaurus, it bursts too. One that reaches the village does not burst. It comes in the Hollow, and is not balanced yet.
+  Kentrosaurus, it bursts too. One that reaches the village does not burst. It comes from Smoking Field on, and is not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
-  burn it, but heals it at the same rate. It comes in the Hollow, and is not balanced yet.
+  burn it, but heals it at the same rate. It comes from The Glass Road on, and is not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -116,7 +116,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   An Ankylosaurus glows there, and lights up 1.5 tiles around it as it walks. Where a Kentrosaurus has burst, the place stays lit for 6 seconds, as far as the burst
   reached. Both show even a Leaellynasaura.
 - Mushrooms on dark maps are asleep. A tap wakes one, and it lights up 2.5 tiles around it until that wave has ended. Each wave allows one, and before a wave a
-  tap counts for the next. One that is not used is lost. Those that may be woken pulse and have a ring around their foot, and pointing at one shows its light
+  tap counts for the next. One that is not used is lost. Those that may be woken pulse and have a ring around their foot, and pointing at one shows its light.
+- Fireflies light up 2 tiles around one of their places on a dark map. They change places as a wave starts, as the level says. The button for the next wave says so before,
+  and a few of them wait at the next place already. No tower can stand on any of their places
 - No tower aims at a Leaellynasaura until tar, lava, brew or poison is on it. It can only be seen as a faint shimmer until then. Stones and
   hornets that were meant for others harm it anyway. No level has one yet either, and its numbers are a first guess too.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
@@ -515,24 +517,27 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level           | Map     | What is special                                                                                                                                                             |
-| --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow   | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
-| 2. Burnt Pines  | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
-| 3. First Lava   | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
-| 4. Basalt Steps | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
+| Level             | Map     | What is special                                                                                                                                                             |
+| ----------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow     | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines    | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava     | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps   | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
+| 5. Smoking Field  | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
+| 6. The Glass Road | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
 
 ## The Hollow
 
 The sixth world is only in the beta until it is released. It opens when every level of the Ashlands is won. What is planned for it is in [plans/hollow.md](plans/hollow.md).
 Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked. Not balanced yet.
 
-| Level            | Map     | What is special                                                                                                                                    |
-| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. The Way Down  | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
-| 2. Last Embers   | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
-| 3. Glow Moss     | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
-| 4. Mushroom Hall | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
+| Level             | Map     | What is special                                                                                                                                    |
+| ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The Way Down   | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
+| 2. Last Embers    | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
+| 3. Glow Moss      | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
+| 4. Mushroom Hall  | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
+| 5. Firefly Bridge | 18 × 11 | The road goes through a stream. Fireflies light the bend before it or the one behind it, as the wave says                                          |
 
 ## Map of levels
 

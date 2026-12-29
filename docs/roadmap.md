@@ -210,7 +210,7 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
-- The Kentrosaurus, which bursts where it falls. The Hollow brings it, and no level of the Ashlands yet
+- The Kentrosaurus, which bursts where it falls. Smoking Field brings it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
 - Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
@@ -220,6 +220,9 @@ and other numbers are in [game-design.md](game-design.md).
 - First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
 - Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
   places are on its black rock. Not balanced yet
+- Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
+  is not. Not balanced yet
+- The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -228,6 +231,7 @@ and other numbers are in [game-design.md](game-design.md).
   burst light up the dark too, and villagers walk around campfires and crystals. Lamps reach 1 tile, so there plans that use the light win far more often than the same towers
   in the dark. Not balanced yet
 - Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave. Not balanced yet
+- Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -292,7 +296,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- The Dimetrodon, whose warmth heals the dinos near it. The Hollow brings it, and no level of the Ashlands yet
+- The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
@@ -424,11 +428,10 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
 
-### A11. Smoking Field
-
-- [ ] Kentrosaurus come, and a tower that is two tiles from the road keeps working where one next to it stops.
-
 ### A12. The Glass Road
+
+The level is done. With hornet nests its criterion holds, but harpoons and big boulders need hardly a tower more, so the numbers of the Dimetrodon are looked
+at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
 
@@ -532,10 +535,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D10. Fireflies, and Firefly Bridge
-
-- [ ] Fireflies change places between waves, and the button for the next wave says so before.
 
 ### D11. Crystal Steps
 

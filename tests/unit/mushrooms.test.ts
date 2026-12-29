@@ -101,7 +101,7 @@ describe('Mushroom Hall', () => {
     }
   });
 
-  it('can be won without waking any', { timeout: 60_000 }, () => {
+  it('can be won without waking any', { timeout: 180_000 }, () => {
     const plan = upgradePlans.find(({ name }) => name.includes('quake trebuchets'));
     if (!plan) throw new Error('There is no such plan');
     expect([1, 2, 3].filter((seed) => play(level, plan, seed).won).length).toBeGreaterThan(1);

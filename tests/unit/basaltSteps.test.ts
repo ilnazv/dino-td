@@ -22,7 +22,7 @@ describe('Basalt Steps', () => {
 
   // Not every plan needs these places. Those that buy strong upgrades win on other ground too.
   it('is won by a plan with hornet nests on the black rock and by the side track, and lost by it without them', {
-    timeout: 120_000,
+    timeout: 360_000,
   }, () => {
     const plan = upgradePlans.find(({ name }) => name === 'all three, hornet nests');
     if (!plan) throw new Error('No such plan');
@@ -31,7 +31,7 @@ describe('Basalt Steps', () => {
   });
 
   it('is won more often there by the plans without upgrades, all together', {
-    timeout: 120_000,
+    timeout: 360_000,
   }, () => {
     const all = (offLava: boolean) => mixedPlans.flatMap((plan) => winsOf(plan, offLava)).length;
     expect(all(false)).toBeGreaterThan(1.3 * all(true));

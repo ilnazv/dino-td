@@ -1,4 +1,4 @@
-import type { Vec2 } from './types';
+import type { MapDef, Vec2 } from './types';
 
 export interface PathPoint extends Vec2 {
   /** Direction of travel in radians: 0 is +x, a quarter turn is +y. */
@@ -77,4 +77,15 @@ export function pathTiles(path: readonly Vec2[]): Set<string> {
     tiles.add(tileKey({ x: Math.round(point.x), y: Math.round(point.y) }));
   }
   return tiles;
+}
+
+/** How far along the road the point of it is that lies nearest to a spot, in tiles. */
+export function alongRoad({ path }: Pick<MapDef, 'path'>, { x, y }: Vec2): number {
+  let [best, nearest] = [0, Number.POSITIVE_INFINITY];
+  for (let along = 0; along <= pathLength(path); along += 0.25) {
+    const point = pointAt(path, along);
+    const away = lengthOf(point.x - x, point.y - y);
+    if (away < nearest) [best, nearest] = [along, away];
+  }
+  return best;
 }

@@ -8,7 +8,14 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
-import { ankylosaurus, coelophysis, pachyrhinosaurus, triceratops } from './enemies';
+import {
+  ankylosaurus,
+  coelophysis,
+  dimetrodon,
+  kentrosaurus,
+  pachyrhinosaurus,
+  triceratops,
+} from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { rectangle } from './rectangle';
 import { placesFor, type Spot, spot } from './regions';
@@ -25,6 +32,8 @@ const group =
 const horns = group(triceratops);
 const clubs = group(ankylosaurus);
 const guards = group(pachyrhinosaurus);
+const powder = group(kentrosaurus);
+const fans = group(dimetrodon);
 /** A pack runs close together, and catches up with whoever left before it. */
 const pack = (count: number, start: number) => group(coelophysis)(count, start, 0.35);
 
@@ -270,11 +279,109 @@ export const basaltStepsLevel: LevelDef = {
   ],
 };
 
+/** The road bends so tightly that most places for towers are right beside it, where a burst reaches them. */
+const smokingField: MapDef = {
+  id: 'smoking-field',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 2 },
+    { x: 6, y: 2 },
+    { x: 6, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 3 },
+    { x: 12, y: 3 },
+    { x: 12, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  obstacles: [
+    at(boulder, 1, 2),
+    at(skeleton, 3, 9),
+    at(stones, 15, 4),
+    at(boulder, 9, 0),
+    at(log, 13, 10),
+  ],
+};
+export const smokingFieldLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'smoking-field',
+  name: 'Smoking Field',
+  theme: 'smoking-field',
+  map: smokingField,
+  startingMoney: 360,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [powder(1)],
+    [horns(1), powder(1, 4)],
+    [powder(3, 0, 3)],
+    [guards(1), powder(3, 1, 3)],
+    [horns(2, 0, 6), powder(4, 2, 4), pack(8, 10)],
+    [travellers(3, 7), powder(5, 3, 4)].flat(),
+    [travellers(5, 6.4), powder(7, 3, 4), pack(8, 12)].flat(),
+    [travellers(7, 5.8), powder(10, 3, 3.6), pack(12, 20)].flat(),
+    [travellers(9, 5.4), powder(14, 3, 3.2), pack(12, 10), pack(12, 32)].flat(),
+    [travellers(12, 4.8), powder(20, 3, 2.7), pack(14, 10), pack(14, 40)].flat(),
+  ],
+};
+
+/** One long straight, on which a herd stays close around whoever heals it. */
+const glassRoad: MapDef = {
+  id: 'glass-road',
+  width: 19,
+  height: 10,
+  path: [
+    { x: 0, y: 1 },
+    { x: 2, y: 1 },
+    { x: 2, y: 6 },
+    { x: 15, y: 6 },
+    { x: 15, y: 3 },
+    { x: 18, y: 3 },
+  ],
+  obstacles: [
+    at(boulder, 5, 3),
+    at(skeleton, 10, 2),
+    at(stones, 12, 8),
+    at(boulder, 4, 8),
+    at(log, 17, 7),
+  ],
+};
+/** A herd so close together that whoever heals in its middle reaches several. */
+const herd = (count: number, healers: number, start = 0): WaveDef => [
+  horns(count, start, 1.2),
+  guards(Math.ceil(count / 2), start + 0.6, 2.4),
+  fans(healers, start + 1.5, 2.4),
+];
+export const glassRoadLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'glass-road',
+  name: 'The Glass Road',
+  theme: 'glass-road',
+  map: glassRoad,
+  startingMoney: 380,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [fans(1)],
+    [horns(1), fans(1, 1)],
+    [guards(1), fans(1, 1), pack(5, 8)],
+    herd(2, 1),
+    [herd(3, 1), pack(8, 12)].flat(),
+    [herd(4, 2), powder(3, 14, 3)].flat(),
+    [herd(5, 2), herd(3, 1, 20), pack(10, 12)].flat(),
+    [herd(6, 2), herd(5, 2, 20), powder(4, 14, 3), pack(10, 36)].flat(),
+    [herd(7, 3), herd(7, 3, 20), herd(5, 2, 42), pack(12, 14), pack(12, 36)].flat(),
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
   firstLavaLevel,
   basaltStepsLevel,
+  smokingFieldLevel,
+  glassRoadLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [

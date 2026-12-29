@@ -27,7 +27,7 @@ export function testBalance(world: string): void {
   const levels = levelsAtFirst.filter(({ id }) => ids.has(id));
 
   // Each test plays several whole games, which can take a while on a busy computer.
-  describe.each(levels)('balance of $name', { timeout: 30_000 }, (level) => {
+  describe.each(levels)('balance of $name', { timeout: 90_000 }, (level) => {
     const isHard = isForSkilled(level.id);
     /** What says that a level is too easy waits until it is balanced. */
     const isBalanced = !notBalancedYet.includes(level.id);

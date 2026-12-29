@@ -15,6 +15,7 @@ import { type Lit, lightsOn, type Planned, roadInRange } from '../sim/light';
 import { canWake } from '../sim/mushrooms';
 import type { DarkDef, MapDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
+import { Fireflies } from './fireflies';
 import { Fumes } from './fumes';
 import { createLamp, createLight } from './lights';
 
@@ -47,6 +48,7 @@ export class Darkness {
   private readonly unlit: HTMLCanvasElement;
   private readonly texture: CanvasTexture;
   private readonly fires = new Fumes();
+  private readonly fireflies: Fireflies;
   private readonly fireplaces: { readonly at: Vector3; due: number }[];
   /** Where on the road a tower would work, and where not. */
   private readonly dots: InstancedMesh;
@@ -72,10 +74,11 @@ export class Darkness {
     cover.position.set((map.width - 1) / 2 + HEIGHT, HEIGHT, (map.height - 1) / 2 + HEIGHT);
     // Below the markers for tiles and ranges, which must show in the dark.
     cover.renderOrder = -1;
-    this.model.add(cover, this.fires.model, this.lamps);
+    this.fireflies = new Fireflies(dark);
+    this.model.add(cover, this.fires.model, this.lamps, this.fireflies.model);
     for (const { kind, at } of dark.lights) {
-      // `Mushrooms` draws those.
-      if (kind === 'mushroom') continue;
+      // `Mushrooms` and `Fireflies` draw those.
+      if (kind === 'mushroom' || kind === 'fireflies') continue;
       const light = createLight(kind);
       light.position.set(at.x, 0, at.y);
       this.model.add(light);
@@ -103,6 +106,7 @@ export class Darkness {
     for (const fire of this.fireplaces)
       fire.due = this.fires.rise('fire', fire.at, fire.due, seconds);
     this.fires.update(seconds);
+    this.fireflies.update(world, seconds);
     this.markRoad(world, shown);
     const lights: Lit[] = lightsOn(world, planned ? [...world.towers, planned] : world.towers);
     if (hovered && canWake(world, hovered)) {

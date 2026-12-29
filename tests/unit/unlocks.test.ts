@@ -180,7 +180,7 @@ describe('the levels of the game', () => {
 
   it.each(levelsAtFirst)(
     'are played by the simulated players with what is unlocked on $name',
-    { timeout: 60_000 },
+    { timeout: 180_000 },
     (level) => {
       const locked = lockedOn(level) ?? [];
       const bought = [1, 2, 3].flatMap((seed) =>

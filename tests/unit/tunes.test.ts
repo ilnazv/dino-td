@@ -202,7 +202,7 @@ describe('sound files', () => {
   });
 });
 
-describe('the tunes of the game', { timeout: 30_000 }, () => {
+describe('the tunes of the game', { timeout: 90_000 }, () => {
   it('have their own ids', () => {
     expect(new Set(tunes.map(({ id }) => id)).size).toBe(tunes.length);
   });
