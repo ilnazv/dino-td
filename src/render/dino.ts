@@ -53,6 +53,21 @@ const brewed = new MeshStandardMaterial({
   emissive: 0xa018c8,
   emissiveIntensity: 0.35,
 });
+/** One that is hard to see: a faint shimmer in the shape of a dino. */
+const faint = new MeshStandardMaterial({
+  ...paint,
+  emissive: 0x8fc8ff,
+  emissiveIntensity: 0.25,
+  transparent: true,
+  opacity: 0.3,
+});
+/** One in the dark, at which no tower can aim. Pale, as in the light of the moon, it still stands out from dark ground, also on a bad screen. */
+const dim = new MeshStandardMaterial({
+  ...paint,
+  color: 0x9fb4e0,
+  emissive: 0x5fa0e8,
+  emissiveIntensity: 0.4,
+});
 const flashing = new MeshStandardMaterial({
   ...paint,
   color: new Color().setScalar(1.7),
@@ -110,6 +125,9 @@ export class DinoModel {
   private readonly arms: readonly Group[];
   private readonly legs: readonly LegModel[];
   private readonly plates: readonly Group[];
+  /** Each with its arm and its hand. */
+  private readonly wings: readonly (readonly [Group, Group])[];
+  private readonly grip = new Group();
   private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
   /** Whether it has lost its crust. */
@@ -122,10 +140,15 @@ export class DinoModel {
   /** Cycles of its legs that it is ahead of its walk, from when its steps were longer or shorter. */
   private ahead = 0;
   private gait: Walk;
+  /** Whether it is hard to see. */
+  private hidden = false;
+  private dimmed = false;
   /** How many steps each leg had taken when that was last asked. */
   private steps: readonly number[] = [];
   /** How strongly it is jerked back by a hit, from 0 to 1. */
   private jerk = 0;
+  /** How far the foot is up that it is about to stamp, from 0 to 1. */
+  private lifted = 0;
 
   /** `look` is the name of one of its looks. */
   constructor(id: string, look?: string) {
@@ -133,7 +156,11 @@ export class DinoModel {
     this.gait = this.look.walk;
     this.scale = this.look.scale;
     const build = buildOf(this.look, this.look);
-    this.size = { halfWidth: this.look.halfWidth, middle: build.middle };
+    this.size = {
+      halfWidth: this.look.halfWidth,
+      middle: build.middle,
+      flies: build.wings !== undefined,
+    };
     this.middle = new Vector3(0, build.middle, 0);
     this.body = this.createGroup(build.body);
     this.neck = this.createJoint(this.body, build.neck);
@@ -148,6 +175,12 @@ export class DinoModel {
     });
     this.arms = (build.arms ?? []).map((arm) => this.createJoint(this.body, arm));
     this.plates = (build.plates ?? []).map((plate) => this.createJoint(this.body, plate));
+    this.wings = (build.wings ?? []).map(({ arm, hand }) => {
+      const upper = this.createJoint(this.body, arm);
+      return [upper, this.createJoint(upper, hand, arm)] as const;
+    });
+    this.grip.position.set(...(build.grip ?? [0, 0, 0]));
+    this.body.add(this.grip);
     this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
     this.fillBag(0);
     this.model.add(this.body);
@@ -169,6 +202,7 @@ export class DinoModel {
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
+    this.liftFoot();
   }
 
   /** Where its feet have come down since the last call, seen from what the dino's model is in. None the first time. */
@@ -198,6 +232,12 @@ export class DinoModel {
   /** How much it stands to swing its tail from now on, in the same way. */
   swing(share: number): void {
     this.changeGait(this.look.swing, share);
+  }
+
+  /** How far it lifts a foot to stamp from now on, in the same way. */
+  stomp(share: number): void {
+    this.lifted = share;
+    this.changeGait(this.look.stomp?.stance, share);
   }
 
   /** How much it swims from now on, in the same way, on the water or under it. */
@@ -278,10 +318,23 @@ export class DinoModel {
     });
   }
 
+  /** Lets it shimmer without a shadow, or shows it clearly again. Shows the next time that it is painted. */
+  hide(hidden: boolean): void {
+    if (hidden === this.hidden) return;
+    this.hidden = hidden;
+    for (const mesh of this.meshes) mesh.castShadow = !hidden;
+  }
+
+  /** Lets it look pale and blue, as one that stands in no light. Shows the next time that it is painted. */
+  dim(dimmed: boolean): void {
+    this.dimmed = dimmed;
+  }
+
   /** Covers the dino in something, or nothing, and makes it flash just after a hit. */
   paint(coat: Coat | null, sinceHit = Number.POSITIVE_INFINITY): void {
+    const bare = this.hidden ? faint : this.dimmed ? dim : clean;
     const material =
-      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : clean;
+      sinceHit < FLASH_SECONDS ? flashing : coat ? coats[coat] : this.isBare ? glowing : bare;
     for (const mesh of this.meshes) mesh.material = material;
   }
 
@@ -301,6 +354,17 @@ export class DinoModel {
   carry(load: Object3D): void {
     load.position.set(0.4, -0.05, 0);
     this.head.add(load);
+  }
+
+  /** Lets another dino hang from its feet, or nothing. */
+  hold(load: DinoModel | null): void {
+    this.grip.clear();
+    if (!load) return;
+    const { scale, healthBar } = load.look;
+    // That one stays as big as it is on the ground.
+    load.model.scale.setScalar(scale / this.look.scale);
+    load.model.position.set(-0.02, (-0.82 * healthBar.above) / this.look.scale, 0);
+    this.grip.add(load.model);
   }
 
   /** How full its bag is, from 0 to 1, if it has one. */
@@ -348,6 +412,12 @@ export class DinoModel {
     this.arms.forEach((arm, i) => {
       arm.rotation.z = pose.arms?.[i] ?? 0;
     });
+    const [raised, bent] = pose.wings ?? [0, 0];
+    this.wings.forEach(([arm, hand], i) => {
+      const side = i === 0 ? -1 : 1;
+      arm.rotation.x = side * raised;
+      hand.rotation.x = side * bent;
+    });
   }
 
   /** Keeps its feet where they are when it stands, and bends its legs to reach them. */
@@ -390,6 +460,17 @@ export class DinoModel {
       toes = -MathUtils.lerp(PUSH_OFF, TOES_DOWN, Math.min(1, share / 0.35)) * flatten;
     }
     this.placeFoot(model, forward * reach, up, toes);
+  }
+
+  /** Raises the foot that it stamps with, wherever it was. */
+  private liftFoot(): void {
+    const { stomp } = this.look;
+    const model = stomp && this.legs[stomp.leg];
+    if (!model || this.lifted === 0) return;
+    const { position, rotation } = model.foot;
+    position.y += stomp.up * this.lifted;
+    rotation.z = MathUtils.lerp(rotation.z, -0.25, this.lifted);
+    this.bendLeg(model);
   }
 
   /** `forward` and `up` are from where it stands, and `toes` is how far it is tilted. */

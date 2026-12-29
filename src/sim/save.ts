@@ -31,6 +31,7 @@ type SavedSpawn = Saved<
     readonly step: number;
     readonly from: number | null;
     readonly wave: number;
+    readonly falls: number;
   }
 >;
 
@@ -50,15 +51,22 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly swingIn: number;
+    readonly swinging: number;
+    readonly clubbed: number | null;
+    readonly stompIn: number;
+    readonly stomping: number;
+    readonly slabs: number;
+    readonly dugOut: number;
+    readonly stunned: number;
+    readonly falling: number;
+    readonly loaded: boolean;
     readonly loot: number;
     readonly robbed: readonly number[];
     readonly eating: number;
     readonly meals: number;
-    readonly swingIn: number;
-    readonly swinging: number;
-    readonly clubbed: number | null;
-    readonly dugOut: number;
-    readonly stunned: number;
+    readonly huddled: boolean;
+    readonly scattered: number;
     readonly roarIn: number;
     readonly roaring: number;
     readonly roarsTo: number;
@@ -70,9 +78,11 @@ type SavedEnemy = Saved<
     readonly laid: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
+    readonly firm: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
     readonly burning: number;
+    readonly warmed: number;
     readonly held: number;
     readonly holdable: number;
     readonly poison: {
@@ -82,6 +92,7 @@ type SavedEnemy = Saved<
     } | null;
     readonly distance: number;
     readonly previousDistance: number;
+    readonly sideTrack: number | null;
   }
 >;
 
@@ -153,6 +164,7 @@ type SavedBones = Saved<
     readonly id: number;
     readonly def: string;
     readonly distance: number;
+    readonly sideTrack: number | null;
     readonly bareIn: number;
     readonly stepsLeft: number;
     readonly eater: number | null;
@@ -200,6 +212,7 @@ export type SavedWorld = Saved<
     readonly piles: readonly SavedPile[];
     readonly bones: readonly SavedBones[];
     readonly obstacles: readonly SavedObstacle[];
+    readonly nextObstacleId: number;
     readonly crew: SavedCrew | null;
     readonly flood: number;
     readonly floodLeft: number;
@@ -256,10 +269,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
   }
   const enemyDef = finder('dino', dinosOf(level));
-  const obstacleDef = finder(
-    'object',
-    (level.map.obstacles ?? []).map(({ def }) => def),
-  );
+  const obstacleDef = finder('object', [
+    ...(level.map.obstacles ?? []).map(({ def }) => def),
+    ...dinosOf(level).flatMap(({ sheds }) => sheds?.leaves ?? []),
+  ]);
   const towerDef = finder('tower', level.towers.flatMap(formsOf));
   return {
     // For what the level decides. The seed does not matter, as the saved state replaces it.

@@ -2,6 +2,7 @@ import { isOnMap, isStung } from './combat';
 import { dinosOf } from './eggs';
 import type { GameEvent } from './events';
 import { inWater } from './flood';
+import { iceUnder } from './ice';
 import { lengthOf } from './path';
 import { placeOf } from './shortcut';
 import { dinoStats } from './stats';
@@ -17,6 +18,8 @@ export interface Bones {
   readonly def: EnemyDef;
   /** Its distance along the path, as the dino's. */
   readonly distance: number;
+  /** The lava bed whose side track it was on, as the dino's. */
+  readonly sideTrack: number | null;
   /** Steps until they can be eaten. */
   bareIn: number;
   /** Steps until they are gone, unless something eats them. */
@@ -47,6 +50,7 @@ export function leaveBones(world: World, enemy: Enemy): void {
     id: enemy.id,
     def: enemy.def,
     distance: enemy.distance,
+    sideTrack: enemy.sideTrack,
     bareIn: toSteps(scavenges.bareAfterSeconds),
     stepsLeft: toSteps(scavenges.lastSeconds),
     eater: null,
@@ -74,7 +78,7 @@ export function eatBones(world: World, events: GameEvent[]): void {
       continue;
     }
     if (enemy.meals >= scavenges.most || enemy.thrownBack > 0) continue;
-    if (!isOnMap(enemy) || isStung(world, enemy)) continue;
+    if (!isOnMap(enemy) || isStung(world, enemy) || iceUnder(world, enemy)) continue;
     const bones = bonesAt(world, enemy, scavenges.reach);
     if (!bones) continue;
     bones.eater = enemy.id;

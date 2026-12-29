@@ -249,7 +249,7 @@ export class Skewer implements Effect {
     const delay = Math.min(RELEASE_SECONDS, duration / 2);
     const share = (this.age - delay) / (duration - delay);
     const target = this.hasHit ? null : follow();
-    if (target) this.end.set(target.x, END_HEIGHT, target.y);
+    if (target) this.end.set(target.x, target.height ?? END_HEIGHT, target.y);
     this.model.visible = share >= 0;
     if (share < 0) return true;
 
@@ -257,7 +257,7 @@ export class Skewer implements Effect {
     else {
       // Goes on level, as it would soon be in the ground.
       const ahead = this.end.clone().sub(this.start).multiplyScalar(share).add(this.start);
-      this.model.position.copy(ahead.setY(END_HEIGHT));
+      this.model.position.copy(ahead.setY(this.end.y));
     }
     const way = this.end.clone().sub(this.start);
     if (share > 1) way.setY(0);

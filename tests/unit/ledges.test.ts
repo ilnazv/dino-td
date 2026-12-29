@@ -2,9 +2,9 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { triceratops } from '../../src/data/enemies';
 import { levels } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
 import { ledgeTrial, trialLevels } from '../../src/data/trials';
+import { laterLevels } from '../../src/data/worlds';
 import { Effects } from '../../src/render/effects';
 import { createLedges, groundHeight } from '../../src/render/ledges';
 import { createTower } from '../../src/render/tower';
@@ -120,7 +120,7 @@ describe('a tower on a rock ledge', () => {
 });
 
 describe('ledges on a map', () => {
-  it.each([...levels, ...riverLevels, ...trialLevels])('are on free tiles in $name', ({ map }) => {
+  it.each([...levels, ...laterLevels, ...trialLevels])('are on free tiles in $name', ({ map }) => {
     const road = pathTiles(map.path);
     for (const tile of map.ledges?.tiles ?? []) {
       expect(tile.x >= 0 && tile.y >= 0 && tile.x < map.width && tile.y < map.height).toBe(true);

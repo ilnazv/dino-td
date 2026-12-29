@@ -1,3 +1,5 @@
+import { coldAt, feelsCold } from '../sim/cold';
+import { isOnOpenBed, lavaWaves, openBedAt } from '../sim/eruptions';
 import { ledgeAt } from '../sim/ledges';
 import { towerStats } from '../sim/stats';
 import type { LedgesDef, LevelDef, TowerDef, Vec2 } from '../sim/types';
@@ -108,13 +110,14 @@ export class BuildPanel {
     const missing = towerStats(world, { def: shown, tile }).cost - world.money;
     const hint = missing > 0 ? `Needs ${missing} more money.` : 'Click to build.';
     const ledge = ledgeAt(world.level.map, tile);
-    setText(this.hint, ledge ? `${hint} ${onLedge(ledge)}` : hint);
+    const notes = [hint, ledge && onLedge(ledge), coldNote(world, shown, tile)];
+    setText(this.hint, notes.filter(Boolean).join(' '));
     placeBeside(this.details, fan, this.offers.find(({ def }) => def === shown)?.button);
   }
 
   /**
    * Shows the sign at the tile under the mouse: the tower that a click builds there, or how to build at all until there
-   * is a tower.
+   * is a tower. At a lava bed it says when the lava comes or goes.
    */
   updateSign(
     world: WorldView,
@@ -127,7 +130,8 @@ export class BuildPanel {
   ): void {
     const free = hovered !== null && isFree(world, hovered);
     const isNew = world.wave === 0 && world.towers.length === 0 && !selected && free;
-    const text = picked ? signFor(world, picked, hovered) : isNew ? 'Click to build here' : '';
+    const other = isNew ? 'Click to build here' : lavaSign(world, hovered);
+    const text = picked ? signFor(world, picked, hovered) : other;
     const visible = hovered !== null && text !== '' && !isOver(world);
     if (this.sign.hidden === visible) this.sign.hidden = !visible;
     if (!visible) return;
@@ -141,12 +145,34 @@ export class BuildPanel {
 const onLedge = ({ furtherPercent, dearerPercent }: LedgesDef) =>
   `On the rock it reaches ${furtherPercent}% further and costs ${dearerPercent}% more.`;
 
+/** Whether a tower would be cold or warm there. Empty where that does not matter to it. */
+function coldNote(world: WorldView, def: TowerDef, tile: Vec2): string {
+  const { cold } = world.level.map;
+  if (!cold || !feelsCold(def)) return '';
+  return coldAt(world, tile)
+    ? `It is cold here, so it takes ${cold.longerPercent}% longer between shots.`
+    : 'It is warm here.';
+}
+
+/** What happens to the lava bed under the mouse, or nothing. */
+function lavaSign(world: WorldView, tile: Vec2 | null): string {
+  const bed = openBedAt(world, tile);
+  if (bed === null) return '';
+  const { from, until } = lavaWaves(world.level, bed);
+  return world.wave < from
+    ? `Lava comes in wave ${from}. Dinos then take the side track`
+    : `Dinos take the side track until wave ${until} starts`;
+}
+
 function signFor(world: WorldView, picked: TowerDef, tile: Vec2 | null): string {
   const { cost } = towerStats(world, { def: picked, tile });
   const missing = cost - world.money;
   if (missing > 0) return `${picked.name}: needs ${missing} more money`;
+  if (tile && isOnOpenBed(world, tile)) return `${picked.name}: not before the lava has cooled`;
   if (!tile || !isFree(world, tile)) return `${picked.name}: not here`;
   const ledge = ledgeAt(world.level.map, tile);
+  const note = coldNote(world, picked, tile);
+  if (note) return `Build ${picked.name}. ${note.slice(0, -1)}`;
   return ledge
     ? `Build ${picked.name} for ${cost}. It reaches ${ledge.furtherPercent}% further here`
     : `Build ${picked.name}`;

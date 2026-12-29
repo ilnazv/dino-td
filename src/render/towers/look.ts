@@ -3,6 +3,12 @@ import type { Vec2 } from '../../sim/types';
 import type { Effects } from '../effects';
 import type { TowerModel } from '../tower';
 
+/** Where the dino is that a shot has to hit. */
+export interface Aim extends Vec2 {
+  /** Tiles above the ground, if it is in the air. */
+  readonly height?: number;
+}
+
 /** Where a tower stands. */
 export interface Foot extends Vec2 {
   /** Tiles above the ground, for one on a rock. */
@@ -25,7 +31,7 @@ export interface Launch {
   /** Tiles from the tower that it flies in a straight line through its target, or 0 if it stops there. */
   readonly lineLength: number;
   /** Where the target is now, or null once it is gone. */
-  readonly follow: () => Vec2 | null;
+  readonly follow: () => Aim | null;
 }
 
 /** The direction from one tile to another, in radians: 0 is +x, a quarter turn is +y. */

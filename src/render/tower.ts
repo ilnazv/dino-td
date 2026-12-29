@@ -1,7 +1,7 @@
 import type { Group } from 'three';
 import type { Vec2 } from '../sim/types';
 import { Effects } from './effects';
-import { PEOPLE_SIZE } from './sizes';
+import { DINO_MIDDLE, PEOPLE_SIZE } from './sizes';
 import { towerLook } from './towers';
 import type { DrawnStats, Launch } from './towers/look';
 
@@ -51,7 +51,9 @@ export class Shots extends Effects {
       lineLength: shot.lineLength / PEOPLE_SIZE,
       follow: () => {
         const target = shot.follow();
-        return target && outOfScale(target);
+        if (!target) return null;
+        const { height = DINO_MIDDLE } = target;
+        return { ...outOfScale(target), height: height / PEOPLE_SIZE };
       },
     });
   }

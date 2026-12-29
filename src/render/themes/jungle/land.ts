@@ -1,5 +1,7 @@
 import type { MapDef } from '../../../sim/types';
-import { patches, smooth } from '../../noise';
+import { noise, patches, smooth } from '../../noise';
+import { onScreen } from '../../screen';
+import type { Hills } from '../look';
 import { type Flora, jungleFlora, meadowFlora } from './flora';
 import type { Mix } from './mapDetails';
 import { blend, type Rgb } from './painting';
@@ -19,6 +21,13 @@ interface Bare {
   readonly wild: number;
 }
 
+/** Cracks that run through the ground. */
+interface Cracks {
+  readonly dark: Rgb;
+  /** In some places something glows in them, less of it on the map. */
+  readonly glow: Rgb;
+}
+
 /** The colours of a river. */
 export interface WaterColors {
   readonly deep: Rgb;
@@ -29,6 +38,8 @@ export interface WaterColors {
   readonly beach: Rgb;
   /** Where it is no longer painted. */
   readonly far: Rgb;
+  /** Whether it is ice, which does not flow. */
+  readonly frozen?: boolean;
 }
 
 /** Everything that makes a kind of land look the way it does. `wild` colours are for the floor around the map. */
@@ -42,12 +53,17 @@ export interface Land {
   /** The floor so far out that it is no longer painted. */
   readonly plain: Rgb;
   readonly bare?: Bare;
+  readonly cracks?: Cracks;
+  /** What lies on the objects of the map instead of green moss. */
+  readonly moss?: number;
   readonly water: WaterColors;
   /** The shade below plants. */
   readonly shade: Rgb;
   /** How much brighter it is than under the trees of the jungle, from 0 to 1. */
   readonly sun: number;
   readonly tufts: readonly number[];
+  /** What films show in the haze. Green hills, if there are none. */
+  readonly hills?: Hills;
   readonly pebbles: readonly number[];
   /** The share of the ferns and fallen leaves of the jungle that lie around the map. */
   readonly litter: { readonly fern: number; readonly leaf: number };
@@ -179,6 +195,14 @@ export function goingOver(from: Land, to: Land, { path }: MapDef): Country {
 
 export const forestEdge = (map: MapDef): Country => goingOver(jungleLand, meadowLand, map);
 
+/** The same on a map of levels: the land that the road comes from is still in sight on the left. */
+export const comingFrom = (from: Land, to: Land): Country => ({
+  from,
+  to,
+  share: (x, z) =>
+    smooth(-11.5, -7.5, onScreen(x, z).x + (patches(x * 0.5, z * 0.5, 34) - 0.5) * 4),
+});
+
 /** The land of a single thing somewhere. Where two meet, `chance` from 0 to 1 decides, so that things of both mingle. */
 export function landAt({ from, to, share }: Country, x: number, y: number, chance = 0.5): Land {
   return from === to || chance < share(x, y) ? to : from;
@@ -219,4 +243,23 @@ function addBare(
   const [one, other] = colors;
   const color = one === other ? one : blend(one, other, patches(x * 1.7, y * 1.7, 78));
   return blend(grass, color, much * share * (near + (bare.wild - near) * wild));
+}
+
+/** Adds the cracks of the ground, which are thinner where they glow. */
+export function withCracks(
+  ground: Rgb,
+  { from, to }: Country,
+  share: number,
+  wild: number,
+  x: number,
+  y: number,
+): Rgb {
+  const { cracks } = share < 0.5 ? from : to;
+  if (!cracks) return ground;
+  const [bentX, bentY] = [8, 9].map((seed) => 0.8 * noise(x * 1.7, y * 1.7, seed));
+  const away = Math.abs(noise((x + (bentX ?? 0)) * 0.75, (y + (bentY ?? 0)) * 0.75, 51) - 0.5);
+  if (away > 0.05) return ground;
+  const cracked = blend(ground, cracks.dark, 0.8 * smooth(0.05, 0.02, away));
+  const hot = smooth(0.5, 0.62, patches(x * 0.4, y * 0.4, 14)) * (0.15 + 0.85 * wild);
+  return blend(cracked, cracks.glow, hot * smooth(0.024, 0.006, away));
 }

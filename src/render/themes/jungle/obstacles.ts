@@ -40,6 +40,35 @@ const builders: Readonly<Record<string, (left: number) => Piece[]>> = {
     ...(left > 0.4 ? [rock(-0.33, 0.24, 0.1, 6)] : []),
     ...rubble(0, 0, 0.34, left),
   ],
+  rubble: (left) => {
+    const layers = [0xa4583a, 0xd08a58, 0xb5663e, 0xe0a870];
+    return [
+      ...layers.slice(0, Math.ceil(4 * left)).map((color, i): Piece => {
+        const layer = new CylinderGeometry(0.33 - i * 0.035, 0.35 - i * 0.035, 0.11, 7);
+        return [
+          layer
+            .translate(0, 0.07 + i * 0.105, 0)
+            .rotateZ(0.16)
+            .rotateY(0.6),
+          color,
+        ];
+      }),
+      ...(left === 1
+        ? [
+            [
+              new CylinderGeometry(0.2, 0.23, 0.03, 7)
+                .translate(0, 0.45, 0)
+                .rotateZ(0.16)
+                .rotateY(0.6),
+              0xdcb862,
+            ] as const,
+          ]
+        : []),
+      rock(0.33, 0.24, 0.13, 5, 0xb5663e),
+      rock(-0.32, 0.27, 0.11, 6, 0xd08a58),
+      rock(0.12, -0.37, 0.1, 8, 0xa4583a),
+    ];
+  },
   stump: (left) => [
     [
       rough(new CylinderGeometry(0.27, 0.34, 0.38, 9), 0.03, 2)
@@ -313,12 +342,12 @@ const material = new MeshStandardMaterial({ vertexColors: true, flatShading: tru
 
 /**
  * The object with this id as one shape, or null if the jungle has none. `left` is the share of it that is not
- * cleared yet, above 0. `size` is how big it is, where 1 fills its tiles.
+ * cleared yet, above 0. `size` is how big it is, where 1 fills its tiles. `moss` colours all the moss on it.
  */
-export function createJungleObstacle(id: string, left = 1, size = 1): Mesh | null {
+export function createJungleObstacle(id: string, left = 1, size = 1, moss?: number): Mesh | null {
   const pieces = builders[id]?.(left);
   if (!pieces) return null;
-  const mesh = new Mesh(join(pieces).scale(size, size, size), material);
+  const mesh = new Mesh(join(pieces, moss).scale(size, size, size), material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
@@ -349,7 +378,7 @@ function skeletonSpine(left: number): Piece[] {
   return [[spine.translate(-0.18, left > 0.25 ? 0.42 : 0.14, 0), OLD_BONE]];
 }
 
-function join(pieces: readonly Piece[]): BufferGeometry {
+function join(pieces: readonly Piece[], mossColor?: number): BufferGeometry {
   const [positions, colors]: [number[], number[]] = [[], []];
   for (const [shape, color, moss] of pieces) {
     const corners = (shape.index ? shape.toNonIndexed() : shape).getAttribute('position');
@@ -357,7 +386,7 @@ function join(pieces: readonly Piece[]): BufferGeometry {
       const corner = (offset: number) => new Vector3().fromBufferAttribute(corners, i + offset);
       const [a, b, c] = [corner(0), corner(1), corner(2)];
       const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-      const shown = new Color(moss && normal.y > moss.above ? moss.color : color);
+      const shown = new Color(moss && normal.y > moss.above ? (mossColor ?? moss.color) : color);
       for (const { x, y, z } of [a, b, c]) {
         positions.push(x, y, z);
         colors.push(shown.r, shown.g, shown.b);
