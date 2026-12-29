@@ -223,6 +223,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
   is not. Not balanced yet
 - The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
+- Two Eruptions, the seventh level of the Ashlands. The second bed erupts in the wave in which the first one cools. Behind every fork before a lava bed three arrows on the
+  road show the way that the next dino takes. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -436,10 +438,6 @@ The level is done. With hornet nests its criterion holds, but harpoons and big b
 at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
-
-### A13. Two Eruptions
-
-- [ ] Two beds erupt one after the other, and at every moment it can be seen which way the dinos will take.
 
 ### A14. Ember Night
 
