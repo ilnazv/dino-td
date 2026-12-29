@@ -211,11 +211,15 @@ and other numbers are in [game-design.md](game-design.md).
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
+- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
+  `/beta/?level=cinder-field`
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
   and knows better what poison does and that some dinos charge
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
   once or a level that one kind of tower wins alone
 - It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
+- The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
+  It can be seen with `/beta/?level=first-snow`
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -244,7 +248,6 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
-- The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it: `/?level=cinder-field`
 
 ## Next: three new dinos
 
@@ -406,12 +409,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 - [ ] It can be seen in the Playground, with a crown of icicles, a pale mask and three scythes of ice on each hand.
 
-### P5. A look for the pass
-
-- [ ] A test level has blue-white snow with bare red patches, a frozen stream, snowy conifers, cliffs under snow and hot springs.
-- [ ] Every dino and its health bar can be told from the snow in a big wave.
-- [ ] The worlds before look as they did.
-
 ### P6. The fourth page, and Snow Line
 
 - [ ] When every level of the highlands is won, the road leads on to a fourth page of the map, and back.
@@ -510,11 +507,6 @@ approved on 2026-12-28. The map page and the levels start once the world before 
 
 - [ ] He can be seen in the Playground, in a crust of cooled lava with a crown of horns, one of them broken.
 - [ ] Below half health the crust falls off, and he glows underneath.
-
-### A5. A look for the Ashlands
-
-- [ ] A test level has ash, black cliffs, basalt, burnt trunks, glowing cracks and a stream of lava.
-- [ ] The worlds before look as they did.
 
 ### A6. The fifth page, and Black Snow
 

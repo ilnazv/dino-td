@@ -2,6 +2,7 @@ import { ashlandsTheme } from './ashlands/theme';
 import { goldenEdgeTheme, highlandsTheme } from './highlands/theme';
 import { forestEdgeTheme, jungleTheme, riverTheme } from './jungle/theme';
 import type { Theme } from './look';
+import { passTheme } from './pass/theme';
 import { plainTheme } from './plain';
 
 export { plainTheme };
@@ -12,6 +13,7 @@ const themes: ReadonlyMap<string, Theme> = new Map([
   ['forest-edge', forestEdgeTheme],
   ['highlands', highlandsTheme],
   ['golden-edge', goldenEdgeTheme],
+  ['pass', passTheme],
   ['ashlands', ashlandsTheme],
 ]);
 
