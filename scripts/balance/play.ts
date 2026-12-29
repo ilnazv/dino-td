@@ -1,7 +1,9 @@
 import { formsOf } from '../../src/sim/forms';
+import { ledgeAt } from '../../src/sim/ledges';
 import { GameSession } from '../../src/sim/session';
 import { towerStats } from '../../src/sim/stats';
-import type { LevelDef, TowerDef } from '../../src/sim/types';
+import type { LevelDef, TowerDef, Vec2 } from '../../src/sim/types';
+import { lockOf } from '../../src/sim/unlocks';
 import { canStartWave, isOver, towerAt } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
 import { nextUpgrades, rankObjects, rankTiles } from './tiles';
@@ -15,6 +17,8 @@ export interface Plan {
   readonly buy: readonly string[];
   /** How many towers to build at most. The rest of the money goes into their upgrades. */
   readonly most?: number;
+  /** Never builds on rock ledges, to show what they are worth. */
+  readonly offLedges?: boolean;
 }
 
 /** When a player starts the next wave: never but the first, or for the bonus when only one dino is left. */
@@ -42,6 +46,8 @@ export interface Result {
   /** The last wave that was started. */
   readonly wave: number;
   readonly towers: number;
+  /** How many of them stand on rock ledges. */
+  readonly onLedges: number;
   /** The ids of the upgrades bought, in order. */
   readonly upgrades: readonly string[];
   /** How many objects the villagers cleared. */
@@ -54,10 +60,14 @@ export function clearedIn({ level, obstacles }: WorldView): number {
   return (level.map.obstacles?.length ?? 0) - obstacles.length;
 }
 
+/** How many towers stand on rock ledges. */
+export const onLedgesIn = ({ level, towers }: WorldView) =>
+  towers.filter(({ tile }) => ledgeAt(level.map, tile)).length;
+
 /**
  * Plays a whole level, building the towers of the plan in order, each on the best tile as soon as there is
- * money for it, and clearing the object that frees the best tile soonest. With a `share` below 1 only that share of the money earned is spent, which shows how much of
- * it a level needs.
+ * money for it, and clearing the object that frees the best tile soonest. If the best tile is a rock ledge, it saves
+ * for that. With a `share` below 1 only that share of the money earned is spent, which shows how much of it a level needs.
  */
 export function play(
   level: LevelDef,
@@ -72,6 +82,18 @@ export function play(
   let useful = plan.buy.map((id) => offered(level, id));
   let queue: readonly TowerDef[] = [];
   let spent = 0;
+  /** Where the next tower goes, once there is money for it. */
+  let aim: Vec2 | undefined;
+  /** What the plan will spend on upgrades for each tower of this kind. */
+  const laterFor = (tower: TowerDef) => {
+    const own = new Set(formsOf(tower).slice(1));
+    const costs = useful
+      .filter((one) => own.has(one) && !lockOf(level, one))
+      .map((def) => costOf(def));
+    const count = useful.filter((one) => one === tower).length;
+    return costs.reduce((sum, cost) => sum + cost, 0) / Math.max(1, count);
+  };
+  const costOf = (def: TowerDef, tile: Vec2 | null = null) => towerStats(world, { def, tile }).cost;
   const upgrades: string[] = [];
   const earned = () => world.money + spent;
   const waves: WaveResult[] = [];
@@ -90,10 +112,16 @@ export function play(
         leftOut++;
         continue;
       }
-      const { cost } = towerStats(world, { def: tower, tile: null });
-      if (spent + cost > earned() * share) return;
+      const canPay = (cost: number) => spent + cost <= earned() * share;
+      if (!canPay(costOf(tower))) return;
+      const { offLedges } = plan;
+      aim ??= rankTiles(world, tower, { later: laterFor(tower), offLedges })[0]?.tile;
+      const tile = aim;
+      const cost = costOf(tower, tile);
+      // On a rock ledge it costs more.
+      if (!canPay(cost)) return;
+      aim = undefined;
       queue = rest;
-      const tile = rankTiles(world, tower)[0]?.tile;
       const standing = tile && towerAt(world, tile);
       if (standing) {
         session.apply({ type: 'upgradeTower', id: standing.id, to: tower.id });
@@ -130,6 +158,7 @@ export function play(
     lives: world.lives,
     wave: world.wave,
     towers: world.towers.length,
+    onLedges: onLedgesIn(world),
     upgrades,
     cleared: clearedIn(world),
     waves,

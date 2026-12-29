@@ -202,6 +202,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Waves that start by themselves sooner made some levels harder for casual players, above all Stampede, Last of the Jungle, High Water,
   Driftwood Island and Loop, and Crossing and Spiral for experienced ones. Only Valley and Horseshoe are balanced for it: raptors open the last wave of
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
+- The simulated players and building plans use rock ledges where they are worth their price
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
@@ -311,10 +312,9 @@ and are balanced together in H16.
 
 ### H3. Creek Bed
 
-The rule of the ledges is done.
+The rule of the ledges is done, and the simulated players know it.
 
 - [ ] Its one ledge is near the village.
-- [ ] The simulated players use ledges when it is worth it.
 
 ### H4. Red Steps
 
