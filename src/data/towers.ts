@@ -55,6 +55,7 @@ const huntingPair = {
       'raptor',
       'parasaurolophus',
       'stegosaurus',
+      'pteranodon',
       'troodon',
       'oldSailjaw',
       'coelophysis',
@@ -129,7 +130,10 @@ const bigBoulder = {
     'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
   cost: 80,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'baryonyx', 'oldSailjaw'] },
+  branch: {
+    name: 'Giant boulders',
+    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'thunderfoot'],
+  },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;
@@ -167,6 +171,7 @@ const stoneNet = {
       'stegosaurus',
       'halszkaraptor',
       'oryctodromeus',
+
       'coelophysis',
     ],
   },

@@ -100,7 +100,7 @@ export class TowerPanel {
       this.nodes = [];
       this.layout = '';
       this.branches.replaceChildren();
-      if (tower) this.build(world, tower.def);
+      if (tower) this.build(world, tower);
       if (tower && hadFocus) (this.nodes[0]?.button ?? this.sell).focus();
     }
     if (!tower) return;
@@ -110,7 +110,7 @@ export class TowerPanel {
     for (const { def, button, step } of this.nodes) {
       button.classList.toggle(
         'poor',
-        step === 0 && !lockOf(world.level, def) && missing(world, def) > 0,
+        step === 0 && !lockOf(world.level, def) && missing(world, { ...tower, def }) > 0,
       );
       setPressed(button, def === this.held);
     }
@@ -165,7 +165,7 @@ export class TowerPanel {
     if (!visible) return;
     const [, start] = pathTo(world.level.towers, shown ?? tower.def);
     setText(this.branchName, start?.branch?.name ?? '');
-    if (shown) this.card.show(world, { def: shown }, comesBefore(world, shown));
+    if (shown) this.card.show(world, { def: shown, tile: tower.tile }, comesBefore(world, shown));
     else this.card.show(world, tower);
     setText(this.hint, hintFor(world, tower, shown, shown !== null && shown === this.held));
 
@@ -180,12 +180,12 @@ export class TowerPanel {
   }
 
   /** Makes a branch for each upgrade that can come next. Branches that start with a locked one or that the tower did not take are not shown. */
-  private build(world: WorldView, def: TowerDef): void {
+  private build(world: WorldView, { def, tile }: TowerView): void {
     setText(this.name, def.name);
     this.nodes = shownUpgrades(world, def).flatMap((next, branch) =>
       formsOf(next).map((each, step) => ({
         def: each,
-        button: this.createButton(world, each, branch, step),
+        button: this.createButton(world, { def: each, tile }, branch, step),
         branch,
         step,
       })),
@@ -195,11 +195,11 @@ export class TowerPanel {
 
   private createButton(
     world: WorldView,
-    def: TowerDef,
+    { def, tile }: Pick<TowerView, 'def' | 'tile'>,
     branch: number,
     step: number,
   ): HTMLButtonElement {
-    const { cost } = towerStats(world, { def });
+    const { cost } = towerStats(world, { def, tile });
     const lock = lockOf(world.level, def);
     const button = document.createElement('button');
     button.type = 'button';
@@ -255,14 +255,14 @@ function shownUpgrades({ level }: WorldView, { upgrades = [] }: TowerDef): reado
   return upgrades.filter((upgrade) => !upgrade.branch || !lockOf(level, upgrade));
 }
 
-function missing(world: WorldView, def: TowerDef): number {
-  return Math.max(0, towerStats(world, { def }).cost - world.money);
+function missing(world: WorldView, upgrade: Pick<TowerView, 'def' | 'tile'>): number {
+  return Math.max(0, towerStats(world, upgrade).cost - world.money);
 }
 
 /** What to know before buying `shown`, which can be an upgrade that is not for sale yet. */
 function hintFor(
   world: WorldView,
-  { def }: TowerView,
+  { def, tile }: TowerView,
   shown: TowerDef | null,
   isHeld: boolean,
 ): string {
@@ -274,7 +274,7 @@ function hintFor(
   const lock = lockOf(world.level, shown);
   if (lock) return `Win ${lock.opensWith} to unlock it.`;
   if (!next.includes(shown)) return `Needs ${comesBefore(world, shown)?.name} first.`;
-  const more = missing(world, shown);
+  const more = missing(world, { def: shown, tile });
   if (more > 0) return `Needs ${more} more money.`;
   const closes = next.length > 1 ? ' It closes the other branches.' : '';
   return `${isHeld ? 'Click again to buy.' : 'Click to choose, click again to buy.'}${closes}`;

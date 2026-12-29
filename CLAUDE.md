@@ -5,14 +5,14 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 
 ## Commands
 
-- `npm run dev`: play locally; `/playground.html` shows single models,
+- `npm run dev`: play locally; `/beta/` has the work that is not released, `/playground.html` shows single models,
   `/?renderer=2d` plays with the rules drawn flat
 - `npm run check`: types, lint and unit tests
 - `npm run test:e2e`: build the game and test it in Chromium
 - `npm run balance`: simulate whole games and show which building plans win and how much of the money they need;
   `npm run balance -- spear.damage=12` shows the results before and after changing numbers, and adding
   `level=spiral` shows one level. It remembers results and plays only what changed.
-  `npm run balance -- suggest level=spiral` looks for better money and waves
+  `npm run balance -- suggest level=spiral` looks for better money and waves, and prints them to copy
 - `npm run tune`: describe the tunes in numbers, list what is likely to sound wrong and write them to `tunes/` as
   sound files; `npm run tune -- level` takes only that one, and `effects` the sound effects
 - `npm run record-games`: record the fixed test games again, only when the rules are meant to change
@@ -54,6 +54,7 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 | `src/input/`      | Mouse and keyboard                             | nothing                         |
 | `src/ui/`         | HTML overlay                                   | `sim`                           |
 | `src/playground/` | Page for looking at models, published too      | everything                      |
+| `src/gates.ts`    | Which work is released, and which only in beta | `sim` types                     |
 | `src/progress.ts` | Which levels are won, kept in the browser      | `sim`                           |
 | `src/main.ts`     | Wires it together and runs the loop            | everything                      |
 
@@ -67,6 +68,12 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
   and say in the roadmap that they are not balanced. Run `npm run balance` once, when all planned tasks of the session are done.
 - A dino has the same stats in every wave and level, its reward included. Balance levels with how many dinos come, how
   close together, and money, never by changing a dino for one of them (`docs/decisions/0006-constant-dino-stats.md`).
+- New worlds and any other work in progress must not be available to players, only at `/beta/`
+  (`docs/decisions/0010-beta-and-gates.md`):
+  - Every world has a gate of its own in `src/gates.ts`, and so has every other chunk of work that players would notice before it is
+    ready. New gates start as `beta`, before or together with the first pull request that needs them.
+  - Change a gate to `released` only when the user says so, in a pull request of its own.
+  - Look at such work, and link to it in pull requests, at `/beta/`. Prove in the browser tests that `/` does not have it.
 - A new game rule needs a unit test in `tests/unit/`.
 - Ask before adding a runtime dependency.
 

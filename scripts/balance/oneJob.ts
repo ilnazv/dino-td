@@ -1,4 +1,5 @@
 import {
+  ankylosaurus,
   baryonyx,
   broodMother,
   coelophysis,
@@ -9,8 +10,10 @@ import {
   oryctodromeus,
   pachycephalosaurus,
   parasaurolophus,
+  pteranodon,
   raptor,
   stegosaurus,
+  thunderfoot,
   triceratops,
   troodon,
 } from '../../src/data/enemies';
@@ -39,14 +42,17 @@ export const crowds = {
   baryonyx: [crowd(baryonyx, 45, 0.7)],
   halszkaraptor: [crowd(halszkaraptor, 260, 0.07)],
   dilophosaurus: [crowd(dilophosaurus, 70, 0.5)],
-  /** That of the highlands. */
+  /** Those of the highlands, on roads without soft ground. */
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
+  ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
+  pteranodon: [crowd(pteranodon, 60, 0.4)],
   /** One of the last world, which has nothing to steal here once the money is spent. */
   troodon: [crowd(troodon, 80, 0.45)],
   /** With others among them, whose bones they eat. */
   coelophysis: [crowd(coelophysis, 60, 0.5), crowd(compy, 120, 0.25)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
+  thunderfoot: [crowd(thunderfoot, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
   compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],
 } as const satisfies Record<string, readonly EnemyGroup[]>;
