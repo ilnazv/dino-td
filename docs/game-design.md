@@ -497,11 +497,12 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level          | Map     | What is special                                                                                                                     |
-| -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
-| 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
-| 3. First Lava  | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                       |
+| Level           | Map     | What is special                                                                                                                                                             |
+| --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow   | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines  | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava   | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
 
 ## The Hollow
 

@@ -213,7 +213,69 @@ export const firstLavaLevel: LevelDef = {
   ],
 };
 
-export const ashLevels: readonly LevelDef[] = [blackSnowLevel, burntPinesLevel, firstLavaLevel];
+/** The road goes around a bed of lava on three sides. While it is full, the dinos leave out the whole bend. */
+const basaltSteps: MapDef = {
+  id: 'basalt-steps',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 9 },
+    { x: 2, y: 9 },
+    { x: 2, y: 6 },
+    { x: 5, y: 6 },
+    { x: 5, y: 2 },
+    { x: 11, y: 2 },
+    { x: 11, y: 6 },
+    { x: 14, y: 6 },
+    { x: 14, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 7, y: 0 }, { x: 9, y: 4 }),
+      sideTrack: [
+        { x: 5, y: 6 },
+        { x: 11, y: 6 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 2, 3),
+    at(skeleton, 6, 9),
+    at(stones, 14, 3),
+    at(boulder, 11, 9),
+    at(log, 0, 5),
+  ],
+};
+export const basaltStepsLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'basalt-steps',
+  name: 'Basalt Steps',
+  theme: 'ashlands',
+  map: basaltSteps,
+  eruptions: [4],
+  startingMoney: 360,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [guards(1)],
+    [pack(6, 0)],
+    [horns(2, 0, 7)],
+    [clubs(1), guards(2, 3, 5), pack(8, 8)],
+    [travellers(3, 7), pack(8, 10)].flat(),
+    [travellers(5, 6.4), pack(10, 8), pack(8, 24)].flat(),
+    [travellers(9, 5.4), pack(12, 8), pack(12, 26)].flat(),
+    [travellers(13, 4.6), pack(14, 8), pack(14, 24), pack(14, 40)].flat(),
+    [travellers(19, 3.8), pack(16, 8), pack(16, 26), pack(16, 44)].flat(),
+  ],
+};
+
+export const ashLevels: readonly LevelDef[] = [
+  blackSnowLevel,
+  burntPinesLevel,
+  firstLavaLevel,
+  basaltStepsLevel,
+];
 
 export const ashSpots: readonly Spot[] = [
   // Down from the pass along the top,
