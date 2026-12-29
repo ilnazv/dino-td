@@ -230,14 +230,16 @@ place. The view tells where the places are on the page whenever the window chang
 place from `src/progress.ts`: won, next, open or locked. Flags, clouds and smoke move, but not
 without a graphics card or for players who ask for less motion. There it is drawn only when something changed. It stays in memory during a game, so that it is back at once.
 
-The jungle's map is in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
+All maps of levels are drawn by the code in `src/render/themes/jungle/`. `trailLayout.ts` works out the road, the clearings and where plants
 stand without hiding them, and `trail.ts` draws it with the plants and paint of the levels. The road is painted apart
 from the grass and shown in one piece for each place. `src/render/placeMarks.ts` has the flags, clouds and smoke. What
 stands at each place is in `landmarks.ts`, by the level's id, made from the objects of the levels. A test fails while a
-level has nothing there. A world
-with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
+level has nothing there. `src/render/themes/worldMaps.ts` says for each world's theme which country its map shows, and which big things
+stand on it. The plants there can be named in `onMap` of a land's `Flora`. A world with a `river` gets water and reeds too.
 
-`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. To add one, give it a `RegionDef` with
+`comesFrom`, give the one before it `goesOn`, and add it to `worlds`, `worldMaps` and the tests of maps in `trail.test.ts`. A world without a film
+in `films.ts` has no button for its intro. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
@@ -609,6 +611,8 @@ first four waves need upgrades, or if on a level for skilled players (`isForSkil
 (`fewTowersPlans`) or more than one plan wins without any upgrade. The targets are not tested.
 It also fails if any mix, with upgrades or without, wins with too small a share of the money;
 that share never falls from one level to the next, so that later levels stay harder.
+Levels in `notBalancedYet`, whose numbers are a first guess, may be too easy for now: one kind of tower may win there, and so may little
+money. Everything else is tested there too. The list must be empty after the complete balancing.
 
 ## Tunes
 

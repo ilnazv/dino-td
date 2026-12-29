@@ -213,6 +213,8 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
   once or a level that one kind of tower wins alone
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+- The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
+  meadow on the side that players come from
 
 ## Releasing worlds
 
@@ -303,10 +305,8 @@ The numbers are done: the simulated players are within their targets on all ten 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
 
-### H2. The third page, and Where the Grass Dries
+### H2. The travellers' looks
 
-- [ ] When every level of the river is won, the road leads on to a third page of the map, and back.
-- [ ] Its first level can be played, with green meadow on the side that players come from.
 - [ ] Triceratops, Stegosaurus, Baryonyx and Dilophosaurus have their new looks there, and the same numbers.
 
 ### H3. Creek Bed
@@ -373,6 +373,7 @@ The rule of the ledges is done.
 ### H16. Balance
 
 - [ ] The simulated players are within their targets on all ten levels.
+- [ ] `notBalancedYet` in `scripts/balance/targets.ts` is empty, so the balance test checks every level in full again.
 
 ## Next: the Frozen Pass
 
