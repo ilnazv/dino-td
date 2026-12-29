@@ -349,12 +349,12 @@ const mushroomHallLevel: LevelDef = {
     [fans(1), spores(2, 2, 4)],
     [guards(2, 0, 5), spores(2, 2, 5)],
     [clubs(1), fans(1, 3), spores(3, 5, 3)],
-    travellers(3, 8),
-    travellers(5, 7.4),
-    travellers(7, 6.8),
-    travellers(9, 6.2),
-    travellers(11, 5.7),
-    travellers(14, 5.2),
+    travellers(2, 8),
+    travellers(4, 7.4),
+    travellers(6, 6.8),
+    travellers(7, 6.2),
+    travellers(9, 5.7),
+    travellers(11, 5.2),
   ],
 };
 
