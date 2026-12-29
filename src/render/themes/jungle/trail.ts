@@ -11,7 +11,7 @@ import {
 import type { PlaceState, RegionDef } from '../../../sim/types';
 import { Blocks } from '../../blocks';
 import { smooth } from '../../noise';
-import { Clouds, Flag, Smoke } from '../../placeMarks';
+import { Clouds, Flag, Smoke, Stars } from '../../placeMarks';
 import { Ripples } from '../../ripples';
 import type { UnlockStage } from '../../unlock';
 import type { DirtRoad } from './dirtRoad';
@@ -33,6 +33,8 @@ const SPOTS_PER_TILE = { grass: 10, road: 18 } as const;
 /** From the middle of the road to the edge of the strip it is drawn on. */
 const HALF_STRIP = 0.75;
 const STRIP_PIECES = 160;
+/** Over the landmark. */
+const STARS_AT = new Vector3(0, 2.1, 0);
 const FLAG_AT = new Vector3(1.55, 0, -0.55);
 /** Landmarks stand a little back, so that the road passes in front of them. */
 const LANDMARK_AT = new Vector3(-0.15, 0, -0.15);
@@ -49,6 +51,8 @@ export interface Trail {
   show(states: readonly PlaceState[]): void;
   /** Shows a moment of a place being won, and of the place it opens, if any. Call after `show`. */
   unlock(won: number, opens: number | null, stage: UnlockStage): void;
+  /** Shows the stars of each place, or none where it is null. Those of `lands` land one by one. */
+  award(stars: readonly (number | null)[], lands?: number): void;
   /** Moves flags, clouds and smoke to where they are after this many seconds. */
   move(seconds: number): void;
 }
@@ -81,13 +85,14 @@ export function createTrail(region: RegionDef): Trail {
     );
 
   const marks = layout.clearings.map((clearing, i) => {
-    const [flag, clouds] = [new Flag(), new Clouds(i + 1)];
+    const [flag, clouds, stars] = [new Flag(), new Clouds(i + 1), new Stars()];
+    stars.model.position.copy(clearing).add(STARS_AT);
     const landmark = createLandmark(region.places[i]?.level.id ?? '');
     flag.model.position.copy(clearing).add(FLAG_AT);
     landmark.position.copy(clearing).add(LANDMARK_AT);
     clouds.model.position.copy(clearing);
-    model.add(landmark, flag.model, clouds.model);
-    return { landmark, flag, clouds };
+    model.add(landmark, flag.model, clouds.model, stars.model);
+    return { landmark, flag, clouds, stars };
   });
   const [home, smoke] = [createHome(), new Smoke()];
   home.position.copy(layout.home).add(LANDMARK_AT);
@@ -122,11 +127,15 @@ export function createTrail(region: RegionDef): Trail {
       next.landmark.visible = stage.clouds > 0;
       next.clouds.part(stage.clouds);
     },
+    award: (earned, lands) => {
+      for (const [i, { stars }] of marks.entries()) stars.show(earned[i] ?? null, i === lands);
+    },
     move: (seconds) => {
       smoke.move(seconds);
       ripples?.update(seconds - flowed);
       flowed = seconds;
-      for (const { flag, clouds } of marks) {
+      for (const { flag, clouds, stars } of marks) {
+        stars.move(seconds);
         flag.wave(seconds);
         clouds.move(seconds);
       }

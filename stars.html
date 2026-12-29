@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino TD star options</title>
+    <meta name="claude:search" content="Playable prototype of a star rating for the tower defense game Dino TD. Compare three ways to show stars on the level map and three win messages, by clicking a level and winning it with one, two or three stars. A low-poly jungle map with wooden signs." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/themes.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <link rel="stylesheet" href="/src/ui/menu.css" />
+    <link rel="stylesheet" href="/src/ui/towerPanel.css" />
+    <link rel="stylesheet" href="/src/ui/loading.css" />
+    <link rel="stylesheet" href="/prototype/stars/stars.css" />
+  </head>
+  <body data-map="a" data-win="1">
+    <section id="game" aria-label="Game map"></section>
+    <main id="menu" hidden>
+      <h1>Dino TD</h1>
+      <div class="panel" id="map-actions">
+        <span id="total" role="status"></span>
+        <button type="button" id="watch-intro" hidden></button>
+      </div>
+      <button type="button" class="signpost" id="world-before" hidden></button>
+      <ol id="places" aria-label="Levels"></ol>
+      <button type="button" class="signpost" id="world-after" hidden></button>
+      <p class="panel" id="place-hint" role="status" hidden></p>
+    </main>
+    <div id="loading" role="status">
+      <p id="loading-level"></p>
+      <div id="loading-tracks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <section id="win" role="status" hidden>
+      <div id="ropes" aria-hidden="true"></div>
+      <div class="panel" id="win-card">
+        <div id="win-stars"></div>
+        <p id="win-title"></p>
+        <div id="win-lives"></div>
+        <p id="win-reason"></p>
+        <div class="upgrades-card" id="unlocked" hidden></div>
+        <div id="win-buttons">
+          <button type="button" id="win-continue">Continue</button>
+          <button type="button" id="win-again">Play again</button>
+        </div>
+      </div>
+    </section>
+    <form id="options">
+      <fieldset id="map-options"><legend>Map</legend></fieldset>
+      <fieldset id="win-options"><legend>Win message</legend></fieldset>
+      <fieldset id="star-options"><legend>Win with</legend></fieldset>
+      <button type="button" id="show">Show the win message</button>
+    </form>
+    <script type="module" src="/prototype/stars/main.ts"></script>
+  </body>
+</html>

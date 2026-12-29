@@ -1,5 +1,16 @@
-import { Group, IcosahedronGeometry, Mesh, MeshLambertMaterial, Vector3 } from 'three';
+import {
+  BackSide,
+  BufferGeometry,
+  Float32BufferAttribute,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  Vector3,
+} from 'three';
 import { mix, rand, smooth } from './noise';
+import { GAME_CAMERA_OFFSET } from './stage';
 import { colors, Kit, once } from './towers/kit';
 
 /** What shows how far the player is, at the places on the map of levels. */
@@ -59,6 +70,81 @@ export class Flag {
 function overshoot(share: number): number {
   const left = Math.min(1, Math.max(0, share)) - 1;
   return 1 + 2.7 * left ** 3 + 1.7 * left ** 2;
+}
+
+/** A star with a ridge to each point, `radius` big. */
+function starShape(radius: number): BufferGeometry {
+  const rim = Array.from({ length: 10 }, (_, i) => {
+    const angle = ((i + 2.5) / 10) * 2 * Math.PI;
+    const out = i % 2 ? radius * 0.52 : radius;
+    return [Math.cos(angle) * out, Math.sin(angle) * out, 0];
+  });
+  const [front, back] = [
+    [0, 0, radius * 0.42],
+    [0, 0, -radius * 0.42],
+  ];
+  const corners = rim.flatMap((point, i) => {
+    const next = rim[(i + 1) % 10] ?? point;
+    return [...point, ...next, ...front, ...next, ...point, ...back];
+  });
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new Float32BufferAttribute(corners, 3));
+  shape.computeVertexNormals();
+  return shape;
+}
+const [starBody, starEdge] = [starShape(0.42), starShape(0.53)];
+const gold = new MeshLambertMaterial({ color: 0xffc928, emissive: 0x8a5200, flatShading: true });
+const stone = new MeshLambertMaterial({ color: 0x8b9189, emissive: 0x23282a, flatShading: true });
+const outline = new MeshBasicMaterial({ color: 0x3a281c, side: BackSide });
+/** Seconds between two stars that land. */
+const NEXT_STAR = 0.28;
+
+/** Three stars that stand over a place: gold ones for those that were earned, and stone ones for the rest. */
+export class Stars {
+  readonly model = new Group();
+  private readonly each: { group: Group; body: Mesh; x: number; y: number }[] = [];
+  private earned = 0;
+  private landing = 9;
+  private last = 0;
+
+  constructor() {
+    const arc = new Group();
+    arc.lookAt(GAME_CAMERA_OFFSET);
+    for (const i of [-1, 0, 1]) {
+      const body = new Mesh(starBody, stone);
+      const group = new Group().add(body, new Mesh(starEdge, outline));
+      const [x, y] = [i * 0.86, i === 0 ? 0.2 : 0];
+      group.rotation.z = i * -0.2;
+      arc.add(group);
+      this.each.push({ group, body, x, y });
+    }
+    this.model.add(arc);
+    this.model.visible = false;
+  }
+
+  /** `null` shows none. */
+  show(earned: number | null, lands = false): void {
+    this.model.visible = earned !== null;
+    this.earned = earned ?? 0;
+    this.landing = lands ? 0 : 9;
+    this.move(this.last);
+  }
+
+  move(seconds: number): void {
+    this.landing += Math.max(0, seconds - this.last);
+    this.last = seconds;
+    for (const [i, { group, body, x, y }] of this.each.entries()) {
+      const since = (this.landing - 0.3 - i * NEXT_STAR) / 0.45;
+      const on = i < this.earned && since > 0;
+      body.material = on ? gold : stone;
+      const pop = on && since < 1 ? 1 + Math.sin(Math.PI * since) * 0.7 : 1;
+      group.scale.setScalar(on ? pop : 0.8);
+      group.rotation.y = on
+        ? Math.max(0, 1 - since) * 2 * Math.PI + Math.sin(seconds * 1.4 + i) * 0.25
+        : 0;
+      group.position.set(x, y + (on ? Math.sin(seconds * 1.8 + i * 0.9) * 0.04 : 0), 0);
+    }
+  }
 }
 
 /** Clouds that hide a place that is still locked. Each seed gives others. */

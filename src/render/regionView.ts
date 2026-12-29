@@ -108,6 +108,12 @@ export class RegionView {
     this.fit();
   }
 
+  /** Shows stars over the places, see `Trail.award`. */
+  award(stars: readonly (number | null)[], lands?: number): void {
+    this.trail.award(stars, lands);
+    this.renderer.render(this.scene, this.camera);
+  }
+
   /** Goes straight to the end of what is being shown. Returns whether there was anything to skip. */
   skip(): boolean {
     if (!this.unlocking) return false;

@@ -1,0 +1,449 @@
+.star {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#menu h1 {
+  font-size: clamp(26px, 4vw, 52px);
+}
+
+#total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#total .star {
+  width: 26px;
+  height: 26px;
+}
+
+/* A. Three stars hang from the lower edge of the name. */
+.place .stars {
+  display: none;
+}
+
+[data-map="a"] .place .stars {
+  position: absolute;
+  top: calc(100% - 7px);
+  left: 50%;
+  display: flex;
+  translate: -50%;
+}
+
+[data-map="a"] .place .stars .star {
+  width: 29px;
+  height: 29px;
+  margin: 0 -1px;
+}
+
+[data-map="a"] .place .stars .star:nth-child(2) {
+  margin-top: 4px;
+}
+
+/* C. The number stands in a star, on a sign framed in bronze, silver or gold. */
+[data-map="c"] .place[data-stars] {
+  --metal: #c97b3d;
+  --shine: #f0b27c;
+  padding: 3px 14px 3px 38px;
+  box-shadow:
+    0 0 0 3px var(--metal),
+    0 0 0 4.5px #3a281c,
+    0 6px 0 2px #3a281c;
+}
+
+[data-map="c"] .place[data-stars="2"] {
+  --metal: #b9c4cc;
+  --shine: #f4f9fc;
+}
+
+[data-map="c"] .place[data-stars="3"] {
+  --metal: #ffc928;
+  --shine: #fff0a8;
+}
+
+[data-map="c"] .place[data-stars] b {
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  width: 50px;
+  height: 50px;
+  padding-top: 3px;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: linear-gradient(160deg, var(--shine), var(--metal) 60%);
+  clip-path: polygon(
+    50% 0,
+    65% 29%,
+    98% 35%,
+    75% 59%,
+    79% 92%,
+    50% 78%,
+    21% 92%,
+    25% 59%,
+    2% 35%,
+    35% 29%
+  );
+  color: #3a281c;
+  font-size: 15px;
+  font-weight: 900;
+  translate: 0 -50%;
+  filter: none;
+}
+
+/* The options, which are not a part of the game. */
+#options {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 8px 12px;
+  background: #f4f1e6;
+  color: #23272a;
+  font-size: 14px;
+}
+
+#options fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#options legend {
+  float: left;
+  margin-right: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
+#options input {
+  position: absolute;
+  opacity: 0;
+}
+
+#options label span {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #ddd8c6;
+  cursor: pointer;
+}
+
+#options input:checked + span {
+  background: #23272a;
+  color: #fff;
+}
+
+#options input:focus-visible + span {
+  outline: 3px solid #d9480f;
+}
+
+#menu:not([hidden]),
+#game {
+  bottom: var(--bar, 54px);
+  height: auto;
+}
+
+#game {
+  position: fixed;
+  inset: 0 0 var(--bar, 54px);
+}
+
+#loading {
+  z-index: 10;
+}
+
+/* The win message. */
+#win:not([hidden]) {
+  position: fixed;
+  inset: 0 0 var(--bar, 54px);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+
+#win-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 24px));
+  padding: 24px 32px;
+  text-align: center;
+}
+
+#win-card p {
+  margin: 0;
+}
+
+#win #win-title {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+#win #win-reason {
+  margin: 4px 0 18px;
+}
+
+#win-stars {
+  display: flex;
+  justify-content: center;
+}
+
+#win-lives,
+#ropes {
+  display: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 1. Three big stars over the edge of the message, which slam in one after the other. */
+[data-win="1"] #win-card {
+  margin-top: 90px;
+  padding-top: 66px;
+  animation: appear 0.25s;
+}
+
+[data-win="1"] #win-stars {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 62px);
+  left: 0;
+  align-items: flex-end;
+}
+
+[data-win="1"] #win-stars .star {
+  width: 104px;
+  height: 104px;
+  margin: 0 -2px;
+  rotate: -12deg;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 40%));
+}
+
+[data-win="1"] #win-stars .star:nth-child(2) {
+  width: 134px;
+  height: 134px;
+  margin-bottom: 14px;
+  rotate: none;
+}
+
+[data-win="1"] #win-stars .star:nth-child(3) {
+  rotate: 12deg;
+}
+
+:is([data-win="1"], [data-win="3"]) #win-stars .star.on {
+  animation: slam 0.45s cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+}
+
+#win-stars .star:nth-child(1) {
+  --at: 0.35s;
+}
+
+#win-stars .star:nth-child(2) {
+  --at: 0.75s;
+}
+
+#win-stars .star:nth-child(3) {
+  --at: 1.15s;
+}
+
+#win #win-stars .star.on {
+  animation-delay: var(--at);
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.88;
+  }
+}
+
+/* 2. The lives that are left run along a trail, and light each star that they reach. */
+[data-win="2"] #win-stars {
+  display: none;
+}
+
+[data-win="2"] #win-card {
+  animation: appear 0.25s;
+}
+
+[data-win="2"] #win-lives {
+  position: relative;
+  display: block;
+  height: 104px;
+  margin: 14px 34px 6px;
+}
+
+#win-lives .track {
+  position: absolute;
+  top: 30px;
+  right: 0;
+  left: 0;
+  height: 16px;
+  border-radius: 9px;
+  background: #171d19;
+  box-shadow: 0 0 0 3px #3a281c;
+  overflow: hidden;
+}
+
+#win-lives .track i {
+  display: block;
+  width: var(--to);
+  height: 100%;
+  background: linear-gradient(#ff9c8c, #e0483a);
+  animation: run 1.4s 0.3s cubic-bezier(0.3, 0, 0.5, 1) backwards;
+}
+
+@keyframes run {
+  from {
+    width: 0;
+  }
+}
+
+#win-lives .goal {
+  position: absolute;
+  top: 0;
+  width: 76px;
+  translate: -50%;
+}
+
+#win-lives .goal .star {
+  width: 76px;
+  height: 76px;
+}
+
+#win-lives .goal .on {
+  animation: lights 0.45s calc(0.05s + var(--n) * 0.42s) backwards;
+}
+
+#win-lives small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes lights {
+  from {
+    filter: grayscale(1) brightness(0.45);
+  }
+  50% {
+    scale: 1.35;
+  }
+}
+
+/* 3. A plank sign on ropes swings down, and the stars are hammered into it. */
+[data-win="3"] #win:not([hidden]) {
+  place-items: start center;
+  animation: swing 1.5s ease-out;
+  transform-origin: 50% -200px;
+  overflow: visible;
+}
+
+[data-win="3"] #ropes {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  box-sizing: border-box;
+  width: min(330px, 70vw);
+  height: 100px;
+  border: solid #c9a26a;
+  border-width: 0 7px;
+  filter: drop-shadow(2px 0 0 #5c4126);
+  translate: -50%;
+}
+
+[data-win="3"] #win-card {
+  margin-top: 84px;
+  padding-top: 26px;
+  border: 7px solid #3a281c;
+  border-radius: 12px;
+  background:
+    linear-gradient(rgb(40 24 12 / 38%), rgb(40 24 12 / 38%)),
+    var(--button-face) #6e4629;
+  box-shadow: 0 12px 20px rgb(0 0 0 / 45%);
+  color: #fff1cf;
+  text-shadow: 0 1px 2px rgb(40 24 12 / 80%);
+}
+
+[data-win="3"] #win-stars {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+[data-win="3"] #win-stars .star {
+  width: 88px;
+  height: 88px;
+}
+
+[data-win="3"] #win-stars .off {
+  opacity: 0.55;
+}
+
+@keyframes swing {
+  from {
+    translate: 0 -110%;
+    rotate: 5deg;
+  }
+  35% {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  60% {
+    rotate: 1.8deg;
+  }
+  80% {
+    rotate: -0.8deg;
+  }
+}
+
+/* On the map, the stars of the level that was just won. */
+.lands .star.on {
+  animation: slam 0.4s cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+}
+
+.lands .star:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.lands .star:nth-child(2) {
+  animation-delay: 0.55s;
+}
+
+.lands .star:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+[data-map="c"] .place.lands b {
+  animation: slam 0.5s 0.3s cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #win,
+  #win *,
+  .place *,
+  .place {
+    animation: none !important;
+  }
+}
