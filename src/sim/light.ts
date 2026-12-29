@@ -37,9 +37,12 @@ function someLight(
   return (
     dark.lights.some(({ kind, at, radius }) => kind !== 'mushroom' && test(kind, at, radius)) ||
     towers.some((tower) => {
+      if (test('lamp', tower.tile, dark.lamp)) return true;
+      // Working out the numbers of a tower takes long, and only lava needs them.
+      if (tower.def.attack.kind !== 'slow') return false;
       const { attack, range } = towerStats(world, tower);
       const burns = attack.kind === 'slow' && attack.burns !== undefined;
-      return test('lamp', tower.tile, dark.lamp) || (burns && test('lava', tower.tile, range));
+      return burns && test('lava', tower.tile, range);
     }) ||
     (passing && someGlow(world, test))
   );
