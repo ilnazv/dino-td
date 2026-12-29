@@ -94,7 +94,7 @@ export class Darkness {
       fire.due = this.fires.rise('fire', fire.at, fire.due, seconds);
     this.fires.update(seconds);
     this.markRoad(world, shown);
-    const lights = lightsOn(world, planned);
+    const lights = lightsOn(world, planned ? [...world.towers, planned] : world.towers);
     const wanted = lights.map(({ at, radius }) => `${at.x},${at.y},${radius}`).join();
     if (wanted === this.painted) return;
     this.painted = wanted;
