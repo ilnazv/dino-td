@@ -1,5 +1,6 @@
 import { dropLoads, isInAir } from './air';
 import { type Bones, eatBones } from './bones';
+import { burstFallen } from './burst';
 import { swingClubs } from './club';
 import { warmthAt } from './cold';
 import {
@@ -526,6 +527,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
+  burstFallen(world, events);
   fireTowers(world, events);
   dropSlabs(world, enemies, events);
   if (world.lives === 0) {

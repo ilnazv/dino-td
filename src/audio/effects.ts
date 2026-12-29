@@ -9,6 +9,7 @@ import {
   dilophosaurusCalls,
   dimetrodonCalls,
   halszkaraptorCalls,
+  kentrosaurusCalls,
   leaellynasauraCalls,
   oryctodromeusCalls,
   pachycephalosaurusCalls,
@@ -21,6 +22,7 @@ import {
   troodonCalls,
 } from './dinoCalls';
 import {
+  burst,
   charge,
   club,
   dig,
@@ -123,6 +125,7 @@ export const effects = {
   pachyrhinosaurusDefeat: pachyrhinosaurusCalls,
   leaellynasauraDefeat: leaellynasauraCalls,
   dimetrodonDefeat: dimetrodonCalls,
+  kentrosaurusDefeat: kentrosaurusCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
@@ -147,6 +150,8 @@ export const effects = {
   /** A dino drives the others on. */
   honk,
   spit,
+  /** A dino bursts where it falls. */
+  burst,
   /** A tail with a club hits a tower. */
   club,
   /** A dino goes below. */

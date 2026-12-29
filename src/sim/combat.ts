@@ -551,6 +551,22 @@ function chase(active: ActiveSwarm, present: readonly { place: Vec2 }[], reach: 
   active.at = { x: x + (goal.x - x) * share, y: y + (goal.y - y) * share };
 }
 
+/** Harms an enemy near something that bursts, whatever its armor and plates. `tower` is what caused it. */
+export function blast(
+  world: World,
+  enemy: Enemy,
+  damage: number,
+  tower: Source,
+  events: GameEvent[],
+): void {
+  if (!isInReach(world, enemy)) return;
+  const harm = Math.min(enemy.health, weakened(enemy, damage));
+  events.push({ type: 'dinoHit', enemy: { id: enemy.id, def: enemy.def }, tower, harm });
+  enemy.health -= harm;
+  if (enemy.health <= 0) defeat(world, enemy, tower, events);
+  else startCharge(world, enemy, events);
+}
+
 /** Pays for an enemy that has just lost its last health, and gives back what it stole. Poison that spreads goes on to those near it. */
 function defeat(world: World, enemy: Enemy, tower: Source, events: GameEvent[]): void {
   const { reward } = dinoStats(world, enemy);

@@ -221,3 +221,23 @@ export const plate: Effect = {
     return (t) => 0.15 * (1.1 * clang(t) + 1.1 * thud(t) + (t < 0.08 ? 0 : 0.7 * growl(t - 0.08)));
   },
 };
+
+/** A deep bang, a roar of fire that dies down, and spikes that rattle to the ground. */
+export const burst: Effect = {
+  seconds: 1.4,
+  play: (rng) => {
+    const fire = softNoise(rng);
+    const spray = softNoise(rng);
+    const shell = crackOf(rng, [143, 251, 407], 14, 40);
+    const spike = crackOf(rng, [523, 871, 1310], 30, 45);
+    return (t) =>
+      0.55 * thud(t) +
+      0.3 * thud(t - 0.05) +
+      0.16 * shell(t) +
+      1.4 * fire(420) * Math.min(1, t / 0.01) * Math.exp(-4.5 * t) +
+      0.45 * spray(2400) * Math.min(1, t / 0.01) * Math.exp(-9 * t) +
+      0.05 * spike(t - 0.5) +
+      0.04 * spike(t - 0.66) +
+      0.03 * spike(t - 0.78);
+  },
+};

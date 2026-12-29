@@ -14,6 +14,7 @@ import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
 import { createCrustLoop } from './crustLoop';
@@ -77,6 +78,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     carries,
     floods,
     warms,
+    bursts,
     guards,
     scavenges,
     sheds,
@@ -96,6 +98,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
       ...(warms ? [{ name: 'Warm', create: () => createWarmLoop(def, name, warms) }] : []),
+      ...(bursts ? [{ name: 'Blow up', create: () => createBurstLoop(def, name, bursts) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

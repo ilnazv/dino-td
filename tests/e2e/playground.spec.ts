@@ -30,6 +30,7 @@ test('every model can be shown', async ({ page }) => {
     'Pachyrhinosaurus',
     'Leaellynasaura',
     'Dimetrodon',
+    'Kentrosaurus',
     'Brood Mother',
     'Old Sailjaw',
     'Thunderfoot',

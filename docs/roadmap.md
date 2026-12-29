@@ -208,6 +208,7 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
+- The Kentrosaurus, which bursts where it falls. No level has it yet, but the Playground shows it
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a

@@ -64,6 +64,7 @@ const huntingPair = {
       'coelophysis',
       'tyrantKing',
       'dimetrodon',
+      'kentrosaurus',
     ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
@@ -91,7 +92,10 @@ const poisonSpears = {
   description: 'Frog poison goes through armor. Aims at dinos that are not poisoned yet.',
   cost: 60,
   range: 2.5,
-  branch: { name: 'Poison frogs', goodAgainst: ['pachycephalosaurus', 'dilophosaurus'] },
+  branch: {
+    name: 'Poison frogs',
+    goodAgainst: ['pachycephalosaurus', 'dilophosaurus', 'kentrosaurus'],
+  },
   attack: {
     kind: 'direct',
     damage: 3,
@@ -236,6 +240,7 @@ const hornetNest = {
       'coelophysis',
       'pachyrhinosaurus',
       'dimetrodon',
+      'kentrosaurus',
     ],
   },
   attack: {
