@@ -18,9 +18,9 @@ const DARK = [
 ] as const;
 /** Spots on the screen and height of the great crystals, most of them around the last place. */
 const CRYSTALS = [
-  [-2.6, 1.4, 1.3],
-  [1.6, 1.6, 1],
-  [6, 0.8, 1.2],
+  [4.6, 0.9, 1.3],
+  [1.7, 1.6, 1],
+  [4.4, -1.9, 1.1],
 ] as const;
 
 const onMap = (across: number, up: number, make: (x: number, z: number) => Sight): Sight => {

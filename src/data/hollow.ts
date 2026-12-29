@@ -181,7 +181,7 @@ export const hollowSpots: readonly Spot[] = [
   { at: spot(-6.8, -3.6), via: [spot(-4.2, -4.6)] },
   // and inwards to its middle.
   { at: spot(-5.4, 0.2), via: [spot(-8.4, -1.4)] },
-  { at: spot(0, -0.8), via: [spot(-2.8, -0.6)] },
+  { at: spot(1.8, -0.6), via: [spot(-1.8, -0.5)] },
 ];
 
 export const theHollow: RegionDef = {
@@ -197,10 +197,11 @@ export const theHollow: RegionDef = {
       spot(1.8, 9),
       spot(1.3, 5.4),
       spot(1.4, 3.4),
-      spot(3.2, 1.9),
-      spot(3.9, 0),
-      spot(3, -1.9),
-      spot(1.3, -3.4),
+      spot(-0.6, 2),
+      spot(-2.1, 0.7),
+      spot(-2.1, -1.2),
+      spot(-0.2, -2.8),
+      spot(1.1, -3.8),
       spot(1.2, -5),
       spot(2, -9),
       spot(1.5, -20),
