@@ -476,8 +476,9 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 5. Painted Cliffs        | 18 × 10 | Tight bends. Ankylosaurus come singly or in pairs, and a cheap tower close to the road is a bait for them                         |
 | 6. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
 | 7. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
-| 8. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
-| 9. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
+| 8. Echo Canyon           | 17 × 11 | Two bends that mirror each other. Flyers cross the first and drop their load before soft ground, and a geyser blows in the second |
+| 9. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
+| 10. Thunder Mesa         | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
 
 ## The Frozen Pass
 

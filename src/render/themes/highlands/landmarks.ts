@@ -71,6 +71,16 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
       ['redRock', 0.9, 0.5, 0.45, 0.4],
     ],
   },
+  'echo-canyon': {
+    things: [['boulder', 1.2, 0.45, 0.6]],
+    plants: [
+      ['umbrella', -1.25, -0.75, 1.5, 0.4],
+      ['cycad', 1.2, -0.7, 0.8, 0.2],
+      ['dryGrass', -1.15, 0.6, 0.5, 0.5],
+      ['dryGrass', 0.15, 0.95, 0.45, 0.8],
+    ],
+    extra: once(rockArch),
+  },
   'first-frost': {
     things: [['boulder', 0.05, 0.1, 0.8]],
     plants: [
@@ -195,6 +205,25 @@ function paintedPair(): Kit {
       [0.62, -0.72, 0.36, 7],
     ],
   );
+}
+
+/** Two cliffs that a bridge of rock joins, with a way through below it. */
+function rockArch(): Kit {
+  const kit = layered(
+    [0x9c4a30, 0xd98a56, 0xb0573a, 0xe0a870],
+    [
+      [-0.66, 0.05, 0.4, 7],
+      [0.66, -0.05, 0.36, 7],
+    ],
+  );
+  const over = [
+    [-0.75, 0.98, 0.05],
+    [-0.35, 1.2, 0.03],
+    [0, 1.27, 0],
+    [0.35, 1.2, -0.03],
+    [0.75, 0.98, -0.05],
+  ] as const;
+  return kit.bend(over, () => 0.21, 0xb0573a, 7);
 }
 
 /** Rocks: how far right and in front, how wide, and of how many layers. */

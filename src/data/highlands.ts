@@ -561,6 +561,65 @@ const thunderMesaLevel: LevelDef = {
   ],
 };
 
+/**
+ * Two bends of the same shape, turned around: what is in one answers what is in the other. Pteranodons cross the first and drop
+ * their load right before the soft ground, and the geyser waits where the tunnel is behind them.
+ */
+const echoCanyon: MapDef = {
+  id: 'echo-canyon',
+  width: 17,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 3, y: 5 },
+    { x: 3, y: 1 },
+    { x: 8, y: 1 },
+    { x: 8, y: 9 },
+    { x: 13, y: 9 },
+    { x: 13, y: 5 },
+    { x: 16, y: 5 },
+  ],
+  softGround: [{ from: { x: 8, y: 5 }, to: { x: 8, y: 8 } }],
+  flight: [
+    { x: 3, y: 3 },
+    { x: 8, y: 3 },
+  ],
+  geysers: geysersAt({ tile: { x: 11, y: 9 }, firstAfterSeconds: 10 }),
+  ledges: ledgesOn({ x: 5, y: 3 }, { x: 6, y: 6 }, { x: 10, y: 4 }, { x: 11, y: 7 }),
+  obstacles: [
+    at(stones, 0, 1),
+    at(stones, 15, 8),
+    at(boulder, 4, 7),
+    at(boulder, 12, 3),
+    at(skeleton, 4, 9),
+    at(log, 11, 1),
+    at(bush, 1, 8),
+    at(mound, 15, 2),
+  ],
+};
+/** The kinds that are new in the highlands come in pairs of two first, and then all together with the travellers. */
+const echoCanyonLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'echo-canyon',
+  name: 'Echo Canyon',
+  theme: 'highlands',
+  map: echoCanyon,
+  startingMoney: 330,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [flyers(1), diggers(6, 4)],
+    [clubs(1), diggers(6, 4)],
+    [shields(2, 0, 3), clubs(1, 5), flyers(2, 7, 3)],
+    [travellers(4, 7), flyers(4, 3, 5)].flat(),
+    [travellers(6, 6.6), clubs(1, 10), diggers(10, 14)].flat(),
+    [travellers(8, 6), flyers(6, 3, 5), diggers(12, 22)].flat(),
+    [travellers(10, 5.4), clubs(2, 10, 22), flyers(8, 5, 5)].flat(),
+    [travellers(13, 4.8), clubs(2, 12, 24), diggers(12, 8), diggers(12, 34)].flat(),
+    [travellers(15, 4.6), clubs(2, 12, 26), flyers(10, 5, 5), diggers(12, 24)].flat(),
+  ],
+};
+
 /** Bends so tight that a tower next to the road is close to it on several sides, which also puts it in reach of a club. */
 const paintedCliffs: MapDef = {
   id: 'painted-cliffs',
@@ -618,6 +677,7 @@ export const highlandLevels: readonly LevelDef[] = [
   paintedCliffsLevel,
   longLedgeLevel,
   boneValleyLevel,
+  echoCanyonLevel,
   firstFrostLevel,
   thunderMesaLevel,
 ];
