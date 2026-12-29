@@ -13,7 +13,15 @@ export interface MapDef {
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
+  /** Stretches of the road where dinos that dig go below. Each starts and ends in the middle of the road, and none overlap. */
+  readonly softGround?: readonly SoftGround[];
   readonly ledges?: LedgesDef;
+}
+
+/** Dinos go below at `from`, and come up at `to`. */
+export interface SoftGround {
+  readonly from: Vec2;
+  readonly to: Vec2;
 }
 
 /** Rocks that lift the tower on them above the others. */
@@ -104,6 +112,12 @@ export interface Flooding {
   readonly seconds: number;
 }
 
+/** Goes below on soft ground, where nothing reaches it, unless a stone brings its tunnel down. */
+export interface Digging {
+  /** How long it stands still when that happens. */
+  readonly stunnedSeconds: number;
+}
+
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
 export interface Boss {
   /** How much of what slows others works on it, in percent. */
@@ -159,6 +173,7 @@ export interface EnemyDef {
   readonly dives?: boolean;
   /** Leaves the road where the river has a shortcut, and swims along it. */
   readonly swims?: boolean;
+  readonly digs?: Digging;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

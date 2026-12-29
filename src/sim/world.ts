@@ -7,6 +7,7 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
@@ -75,6 +76,10 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
+  dugOut: number;
+  /** Steps that it still stands still after that. */
+  stunned: number;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -453,6 +458,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   hatchEggs(world, events);
   layEggs(world, events);
   moveEnemies(world, events);
+  digTunnels(world, events);
   removeEscaped(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
@@ -631,6 +637,8 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      dugOut: 0,
+      stunned: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -660,7 +668,7 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0;
+    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.stunned > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
@@ -714,7 +722,7 @@ function strongestSlow(
 ): number {
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
-  if (inWater(world, { x, y })) {
+  if (isBelow(world, enemy) || inWater(world, { x, y })) {
     enemy.tar = null;
     return 0;
   }
