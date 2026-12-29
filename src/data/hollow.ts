@@ -186,8 +186,8 @@ const lastEmbers: MapDef = {
     lights: [
       light('lava', 2, 5),
       light('lava', 6, 4),
-      light('campfire', 10, 4),
-      light('lava', 11, 8),
+      light('campfire', 10, 3),
+      light('lava', 10, 7),
     ],
   },
   obstacles: [
