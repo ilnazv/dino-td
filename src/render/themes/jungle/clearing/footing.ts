@@ -56,7 +56,8 @@ export class Footing {
   /** Takes in what stands on the map now, and returns whether that changed. */
   look({ towers, obstacles }: Pick<WorldView, 'towers' | 'obstacles'>): boolean {
     const taken = [...towers.map(({ tile }) => tile), ...obstacles.flatMap(tilesOf)];
-    const tiles = [...taken, ...(this.map.ledges?.tiles ?? [])].map(tileKey);
+    const lights = this.map.dark?.lights.map(({ at }) => at) ?? [];
+    const tiles = [...taken, ...lights, ...(this.map.ledges?.tiles ?? [])].map(tileKey);
     const known = tiles.join(' ');
     if (known === this.known) return false;
     this.known = known;

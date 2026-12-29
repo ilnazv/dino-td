@@ -1,5 +1,6 @@
 import type { Storm } from './blizzard';
 import type { Bones } from './bones';
+import type { Glow } from './burst';
 import type { Spikes } from './claws';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
@@ -233,6 +234,7 @@ export type SavedWorld = Saved<
     readonly floodLeft: number;
     readonly blizzard: Readonly<Storm> | null;
     readonly spikes: readonly SavedSpikes[];
+    readonly glows: readonly Glow[];
   }
 >;
 
@@ -244,6 +246,7 @@ export function saveWorld(world: World): SavedWorld {
     rng: { ...state.rng },
     crew: state.crew && { ...state.crew },
     blizzard: state.blizzard && { ...state.blizzard },
+    glows: state.glows.map((glow) => ({ ...glow })),
     spikes: state.spikes.map(({ enemy, ...spikes }) => ({
       ...spikes,
       enemy: { id: enemy.id, def: enemy.def.id },
@@ -304,6 +307,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     rng: { ...saved.rng },
     crew: saved.crew && { ...saved.crew },
     blizzard: saved.blizzard && { ...saved.blizzard },
+    glows: saved.glows.map((glow) => ({ ...glow })),
     spikes: saved.spikes.map(({ enemy, ...spikes }) => ({
       ...spikes,
       enemy: { id: enemy.id, def: enemyDef(enemy.def) },

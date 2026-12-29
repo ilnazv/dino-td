@@ -8,9 +8,10 @@ import { Crew } from '../../src/render/themes/jungle/clearing/crew';
 import { Footing } from '../../src/render/themes/jungle/clearing/footing';
 import { jobFor } from '../../src/render/themes/jungle/clearing/jobs';
 import type { Spot } from '../../src/render/themes/jungle/clearing/worker';
+import { hasLight } from '../../src/sim/light';
 import { wavesToClear } from '../../src/sim/obstacles';
 import { pathTiles, tileKey } from '../../src/sim/path';
-import type { LevelDef, ObstacleDef, Vec2 } from '../../src/sim/types';
+import type { LevelDef, MapDef, ObstacleDef, Vec2 } from '../../src/sim/types';
 import {
   applyCommand,
   canBuild,
@@ -118,6 +119,43 @@ describe.each(levels)('the ground on $name', (level) => {
           }
         });
       }
+    }
+  });
+});
+
+it('walks around campfires and crystals', () => {
+  const map: MapDef = {
+    ...valleyLevel.map,
+    path: [
+      { x: 0, y: 6 },
+      { x: 9, y: 6 },
+    ],
+    width: 10,
+    height: 7,
+    obstacles: [],
+    // A row of them, with a gap on the far side.
+    dark: {
+      lamp: 1.6,
+      lights: [3, 4, 5, 6, 7, 8, 9].map((x) => ({
+        kind: x % 2 ? 'crystal' : 'campfire',
+        at: { x, y: 3 },
+        radius: 2,
+      })),
+    },
+  };
+  const footing = new Footing(map);
+  footing.look({ towers: [], obstacles: [] });
+  const [from, to] = [
+    { x: 7, z: 5 },
+    { x: 7, z: 1 },
+  ];
+  const route = [from, ...footing.route(from, to)];
+  expect(route.at(-1)).toEqual(to);
+  route.slice(1).forEach((next, i) => {
+    const last = route[i] ?? next;
+    for (let t = 0; t <= 1; t += 0.05) {
+      const spot = { x: last.x + (next.x - last.x) * t, z: last.z + (next.z - last.z) * t };
+      expect(hasLight(map, tileAt(spot))).toBe(false);
     }
   });
 });

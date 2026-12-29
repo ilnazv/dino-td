@@ -21,6 +21,8 @@ export interface Plan {
   readonly offLedges?: boolean;
   /** Builds only on warm or only on cold tiles, to show what warmth is worth. */
   readonly ground?: 'warm' | 'cold';
+  /** On a dark map, builds only where its lights show some road in range, or only where they show none. */
+  readonly light?: 'lit' | 'dark';
 }
 
 /** When a player starts the next wave: never but the first, or for the bonus when only one dino is left. */
@@ -116,8 +118,8 @@ export function play(
       }
       const canPay = (cost: number) => spent + cost <= earned() * share;
       if (!canPay(costOf(tower))) return;
-      const { offLedges, ground } = plan;
-      aim ??= rankTiles(world, tower, { later: laterFor(tower), offLedges, ground })[0]?.tile;
+      const taste = { later: laterFor(tower), ...plan };
+      aim ??= rankTiles(world, tower, taste)[0]?.tile;
       const tile = aim;
       const cost = costOf(tower, tile);
       // On a rock ledge it costs more.

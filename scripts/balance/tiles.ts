@@ -54,6 +54,8 @@ export interface Taste {
   readonly offLedges?: boolean;
   /** Builds only on warm or only on cold tiles. */
   readonly ground?: 'warm' | 'cold';
+  /** On a dark map, builds only where the lights of the map show some road in range, or only where they show none. */
+  readonly light?: 'lit' | 'dark';
 }
 
 /**
@@ -64,7 +66,7 @@ export interface Taste {
 export function rankTiles(
   world: WorldView,
   tower: TowerDef,
-  { later = nextCost(world, tower), offLedges = false, ground }: Taste = {},
+  { later = nextCost(world, tower), offLedges = false, ground, light }: Taste = {},
 ): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
@@ -122,6 +124,7 @@ export function rankTiles(
       const tile = { x, y };
       if (offLedges && ledgeAt(map, tile)) continue;
       if (ground && ground !== (coldAt(world, tile) ? 'cold' : 'warm')) continue;
+      if (light && light !== (seesLight(world, usual.range, tile) ? 'lit' : 'dark')) continue;
       if (canBuild(rich, tower.id, tile)) rank(tile, values);
     }
   }
@@ -303,8 +306,16 @@ export function seenAlong(
     return attack.kind === 'slow' ? [coverage(world, range, tile, points)] : [];
   });
   return points.map(
-    (point, i) => pouring.some((covered) => covered[i]) || isLit(world, point, hides, towers),
+    (point, i) =>
+      pouring.some((covered) => covered[i]) || isLit(world, point, hides, towers, false),
   );
+}
+
+/** Whether the lights of a map show some of the road in this range around a tile, without any lamps. */
+function seesLight(world: WorldView, range: number, tile: Vec2): boolean {
+  const points = samplePath(world);
+  const covered = coverage(world, range, tile, points);
+  return points.some((point, i) => covered[i] && isLit(world, point, false, [], false));
 }
 
 const coverages = new WeakMap<object, Map<string, readonly boolean[]>>();
