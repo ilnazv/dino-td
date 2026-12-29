@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  codeOf,
   describeTweak,
   effortOf,
   missOf,
@@ -9,7 +10,9 @@ import {
   uselessness,
 } from '../../scripts/balance/suggest';
 import { problemsOf, withTweak } from '../../scripts/balance/trials';
-import { levels } from '../../src/data/levels';
+import * as enemies from '../../src/data/enemies';
+import { levels, spiralLevel } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
 import { createRng } from '../../src/sim/rng';
 
 const [valley] = levels;
@@ -20,14 +23,19 @@ const games = (won: number, lost: number, ease = 0.5) => [
 ];
 
 describe('a tweak', () => {
-  it('without changes leaves the level as it is', () => {
-    expect(withTweak(valley, none)).toEqual(valley);
+  it.each([...levels, ...riverLevels])('without changes leaves $name as it is', (level) => {
+    expect(withTweak(level, noTweak(level))).toEqual(level);
+    expect(codeOf(level, withTweak(level, noTweak(level)))).toEqual([]);
+  });
+
+  it('without changes has nothing to say', () => {
     expect(describeTweak(valley, none)).toEqual([]);
     expect(effortOf(valley, none)).toBe(0);
   });
 
   it('changes money and how many dinos come, and says so', () => {
     const tweak = {
+      ...none,
       money: -50,
       pay: 5,
       sizes: none.sizes.with(0, 2),
@@ -44,6 +52,70 @@ describe('a tweak', () => {
       `money for the waves: ${valley.waveRewards.join(', ')} → ${level.waveRewards.join(', ')}`,
       `dinos in wave 1: ${group?.enemy.name} ${group?.count} → ${2 * (group?.count ?? 0)}`,
     ]);
+  });
+
+  it('changes the pay of one wave, and one group of dinos', () => {
+    const [groups = []] = none.groups;
+    const tweak = {
+      ...none,
+      pays: none.pays.with(1, 10),
+      groups: none.groups.with(0, groups.with(0, { size: 2, later: 3, apart: 2 })),
+    };
+    const level = withTweak(valley, tweak);
+    expect(level.waveRewards).toEqual(
+      valley.waveRewards.with(1, (valley.waveRewards[1] ?? 0) + 10),
+    );
+    expect(level.waves.slice(1)).toEqual(valley.waves.slice(1));
+    const [before, after] = [valley.waves[0]?.[0], level.waves[0]?.[0]];
+    if (!before) throw new Error('No dinos');
+    expect(after).toEqual({
+      ...before,
+      count: 2 * before.count,
+      start: before.start + 3,
+      interval: 2 * before.interval,
+    });
+    expect(undone(tweak)).toHaveLength(2);
+  });
+
+  it('leaves a boss alone', () => {
+    const own = noTweak(spiralLevel);
+    const twice = { ...own, sizes: own.sizes.map(() => 2) };
+    const bosses = withTweak(spiralLevel, twice).waves.flat();
+    expect(bosses.filter(({ enemy }) => enemy.boss).map(({ count }) => count)).toEqual([1]);
+  });
+
+  it('can be copied into the game, which gives the same level', () => {
+    const rng = createRng(3);
+    let tweak = noTweak(spiralLevel);
+    for (let i = 0; i < 60; i++) tweak = mutate(spiralLevel, tweak, rng);
+    const after = withTweak(spiralLevel, tweak);
+    const code = codeOf(spiralLevel, after).join('\n');
+    const read = (pattern: RegExp) => code.match(pattern)?.[1];
+    expect(Number(read(/startingMoney: (\d+),/) ?? spiralLevel.startingMoney)).toBe(
+      after.startingMoney,
+    );
+    expect(read(/waveRewards: \[(.*)\],/)).toBe(after.waveRewards.join(', '));
+    const waves = [...spiralLevel.waves];
+    for (const [, wave, text] of code.matchAll(/\/\/ Wave (\d+)\n(\[[\s\S]*?\n\]),/g)) {
+      const names = Object.keys(enemies);
+      waves[Number(wave) - 1] = new Function(...names, `return ${text}`)(...Object.values(enemies));
+    }
+    expect(waves).toEqual(after.waves);
+  });
+
+  it('leans towards what the level needs', () => {
+    const rng = createRng(1);
+    const steps = (lean: number) =>
+      Array.from({ length: 400 }, () => withTweak(valley, mutate(valley, none, rng, lean)));
+    const dinos = (level: typeof valley) => level.waves.flat().reduce((sum, g) => sum + g.count, 0);
+    const harder = (lean: number) =>
+      steps(lean).filter(
+        (level) =>
+          level.startingMoney < valley.startingMoney ||
+          level.waveRewards.some((pay, i) => pay < (valley.waveRewards[i] ?? 0)) ||
+          dinos(level) > dinos(valley),
+      ).length;
+    expect(harder(1)).toBeGreaterThan(2 * harder(-1));
   });
 
   it('can be undone one change at a time', () => {
