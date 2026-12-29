@@ -543,6 +543,56 @@ const theQuietRoadLevel: LevelDef = {
   ],
 };
 
+/** Two loops under the palms, where the road crosses itself. */
+const rootsOfTheJungle: MapDef = {
+  id: 'roots-of-the-jungle',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 4 },
+    { x: 6, y: 4 },
+    { x: 6, y: 8 },
+    { x: 2, y: 8 },
+    { x: 2, y: 1 },
+    { x: 14, y: 1 },
+    { x: 14, y: 8 },
+    { x: 10, y: 8 },
+    { x: 10, y: 5 },
+    { x: 17, y: 5 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [light('crystal', 5, 5), light('mushroom', 8, 2), light('crystal', 13, 7)],
+  },
+  obstacles: [
+    at(log, 4, 2),
+    at(boulder, 8, 6),
+    at(stones, 12, 3),
+    at(skeleton, 16, 9),
+    at(boulder, 4, 10),
+  ],
+};
+const rootsOfTheJungleLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'roots-of-the-jungle',
+  name: 'Roots of the Jungle',
+  map: rootsOfTheJungle,
+  // Thieves run ahead. Leaellynasauras catch up with an Ankylosaurus, which shows them.
+  waves: [
+    [spores(3, 0, 3)],
+    [thieves(2, 0, 3), clubs(1, 1), wisps(4, 8, 1)],
+    [thieves(1), fans(2, 2, 5), wisps(5, 8, 1)],
+    [thieves(2, 0, 3), clubs(1, 2), guards(2, 4, 5), wisps(6, 10, 1)],
+    [thieves(2, 0, 3), ...travellers(3, 8), wisps(6, 12, 0.9)],
+    [thieves(2, 0, 3), ...travellers(4, 7.2), wisps(8, 12, 0.9)],
+    [thieves(3, 0, 3), ...travellers(5, 6.6), wisps(9, 12, 0.9)],
+    [thieves(3, 0, 3), ...travellers(7, 6), wisps(10, 12, 0.8)],
+    [thieves(4, 0, 2.5), ...travellers(8, 5.5), wisps(12, 14, 0.8)],
+    [thieves(5, 0, 2.5), ...travellers(10, 5), wisps(8, 10, 0.8), wisps(8, 28, 0.8)],
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
@@ -551,6 +601,7 @@ export const hollowLevels: readonly LevelDef[] = [
   fireflyBridgeLevel,
   crystalStepsLevel,
   theQuietRoadLevel,
+  rootsOfTheJungleLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [
