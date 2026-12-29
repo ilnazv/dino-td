@@ -90,8 +90,8 @@ A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and 
 erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
 when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
 `placeOf` where it is. Bones keep the `sideTrack` of their dino. Other things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
-them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/beta/?level=eruption-trial` shows
-them. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. First Lava has one, and `/beta/?level=eruption-trial` has
+two. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
 dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` shows where one leads while
 a player points at its bed.
 

@@ -158,7 +158,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
-  track. Each bed erupts once. No level has any beds yet.
+  track. Each bed erupts once. First Lava is the first level with one.
 - A river of the fourth world can be frozen. Where the road leads over it or along it, dinos slide: tar slows them half as much, also tar that
   sticks to them, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far. No dino uses a skill there for
   which it stands still, but waits until the ice ends. One that was thrown back is not thrown again for 10 seconds, anywhere on such a map,
@@ -500,10 +500,12 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level          | Map     | What is special                                                                                                                     |
-| -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
-| 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
+| Level           | Map     | What is special                                                                                                                                                             |
+| --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow   | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines  | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava   | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
 
 ## The Hollow
 
