@@ -457,10 +457,11 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                                             |
 | 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little                 |
 | 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                                           |
-| 4. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
-| 5. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
-| 6. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
-| 7. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
+| 4. Painted Cliffs        | 18 × 10 | Tight bends. Ankylosaurus come singly or in pairs, and a cheap tower close to the road is a bait for them                         |
+| 5. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                                           |
+| 6. Bone Valley           | 18 × 11 | A wide bend around bones, which Pteranodons cross, and a ledge below their way                                                    |
+| 7. First Frost           | 18 × 11 | The first snow on rock ledges and cliffs. One last ford, a line for flyers across it, soft ground, and all dinos of the highlands |
+| 8. Thunder Mesa          | 18 × 11 | The road goes around a mesa of rock ledges, with soft ground, a line for flyers over its edge, and Thunderfoot in the last wave   |
 
 ## Map of levels
 

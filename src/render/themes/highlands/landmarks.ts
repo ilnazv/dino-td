@@ -81,6 +81,15 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(snowyMesa),
   },
+  'painted-cliffs': {
+    things: [],
+    plants: [
+      ['umbrella', 1.25, -0.8, 1.5, 0.3],
+      ['dryGrass', -1.15, 0.75, 0.5, 0.2],
+      ['dryGrass', 1.15, 0.6, 0.45, 0.6],
+    ],
+    extra: once(paintedPair),
+  },
 };
 
 /** A thin stream between stones that it left dry, and a rock ledge beside it. */
@@ -136,13 +145,35 @@ function snowyMesa(): Kit {
 
 /** Rocks in layers, each higher than the one before it, like stairs for a giant. */
 function steps(): Kit {
-  const layers = [0x9c4a30, 0xc9794a, 0xb0573a, 0xd99a62];
+  return layered(
+    [0x9c4a30, 0xc9794a, 0xb0573a, 0xd99a62],
+    [
+      [-0.55, 0.45, 0.4, 2],
+      [0.1, 0.05, 0.46, 4],
+      [0.5, -0.65, 0.52, 7],
+    ],
+  );
+}
+
+/** Two cliffs in bright bands with a narrow way between them. */
+function paintedPair(): Kit {
+  return layered(
+    [0xc04a26, 0xffb888, 0xf57f46, 0xf3dcb4, 0x8f3420, 0xff9a5c],
+    [
+      [-0.62, -0.3, 0.55, 8],
+      [0.55, 0.2, 0.5, 5],
+      [0.62, -0.72, 0.36, 7],
+    ],
+  );
+}
+
+/** Rocks: how far right and in front, how wide, and of how many layers. */
+function layered(
+  layers: readonly number[],
+  rocks: readonly (readonly [x: number, z: number, reach: number, count: number])[],
+): Kit {
   const kit = new Kit();
-  for (const [x, z, reach, count] of [
-    [-0.55, 0.45, 0.4, 2],
-    [0.1, 0.05, 0.46, 4],
-    [0.5, -0.65, 0.52, 7],
-  ] as const) {
+  for (const [x, z, reach, count] of rocks) {
     for (let i = 0; i < count; i++) {
       const r = reach * (1.04 - 0.02 * i + (i % 2 ? 0.05 : 0));
       const color = layers[i % layers.length] ?? 0xb0573a;

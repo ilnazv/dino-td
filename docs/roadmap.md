@@ -218,7 +218,7 @@ and other numbers are in [game-design.md](game-design.md).
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
 - The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
-- The Ankylosaurus, which stops towers with the club on its tail
+- The Ankylosaurus, which stops towers with the club on its tail. It comes in Painted Cliffs for the first time
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
   `/beta/?level=cinder-field`
 - The simulated expert is gone. The experienced player checks what levels teach in one and a half minutes instead of half an hour,
@@ -246,6 +246,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 - First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
+- Painted Cliffs, a level of the highlands with tight bends, where a cheap tower close to the road is a bait for the Ankylosaurus. Not balanced yet
 
 ## Releasing worlds
 
@@ -356,10 +357,6 @@ The rule of the ledges is done, and the simulated players know it.
 The rule of the geysers is done.
 
 - [ ] Its long road leads over two geysers.
-
-### H6. Painted Cliffs
-
-- [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
 
 ### H9. Echo Canyon
 
