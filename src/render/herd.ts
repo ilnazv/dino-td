@@ -1,14 +1,23 @@
 import { Group, MathUtils, type Quaternion, Vector3 } from 'three';
 import { isInAir } from '../sim/air';
+import { sizeOf } from '../sim/bones';
+import { isDiving } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
+import { bedInWave, sideTracksOf } from '../sim/eruptions';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { tilesFromRiver } from '../sim/river';
+import { shortcutOf } from '../sim/shortcut';
+import { isSeen } from '../sim/sight';
 import { slabsLeft } from '../sim/slabs';
 import { dinoStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { EnemyView, WorldView } from '../sim/worldView';
+import { BonesOnRoad, bonesAside, peckAt } from './bones';
 import { Burrower } from './burrow';
+import { StolenCoins, spilledCoins } from './coins';
+import { breakCrust } from './crust';
 import { DefeatShow } from './defeat';
 import { type Coat, DinoModel } from './dino';
 import { Dripper } from './drip';
@@ -18,16 +27,28 @@ import { besideDino, FallingSlab } from './fallingSlab';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { laneOf, waySpot } from './lanes';
+import {
+  CORNER,
+  laneOf,
+  roadSpot,
+  type SideWay,
+  sideWayOf,
+  walkedOn,
+  waySpot,
+  widestLane,
+} from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
+import { Pressing } from './pressing';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
+import { shieldHit } from './shieldHit';
 import { footAt, StompShadow, stompEffects } from './stomp';
 import { stanceAt, swingTail } from './swing';
 import { TarHands } from './tarHands';
 import type { DinoChoice, RoadEnd } from './themes/look';
 import type { Aim } from './towers/look';
 import { type FromWater, Wader, type Wading } from './wade';
+import { WarmGround } from './warmth';
 
 /** Sums of small numbers are not exact. */
 const ROUNDING = 1e-6;
@@ -38,7 +59,15 @@ const ROAR_RINGS = 5;
 const GAIT_CHANGE = 0.18;
 /** Tiles that its feet step for each radian that it turns on the spot. */
 const TURN_STEPS = 0.25;
+/** Tiles from one that eats bones to them. */
+const FOOD_AHEAD = 0.4;
+/** Seconds in which one that eats bones grows from one size to the next. */
+const GROWS = 0.35;
+/** The part of the way over ice that a dino slides, without steps. */
+const SLIDES = 0.65;
 const DUST = 9;
+/** Money in a bag that looks full. */
+const FULL_BAG = 16;
 const dust: PuffKind = {
   shape: roundPuff,
   colors: [0xd9c7a2, 0xb9a783],
@@ -77,9 +106,17 @@ interface Dino {
   /** Steps that it falls in all, if it was dropped. */
   readonly falls: number;
   /** How far to the side of the middle of the road it walks. Only for show. */
-  readonly aside: number;
+  aside: number;
+  readonly pressing: Pressing;
   /** Tiles walked along the path, as drawn. */
   distance: number;
+  /** The way around a lava bed that it takes now. */
+  sideWay: SideWay | null;
+  /** Tiles that it has walked more than its distance says, on earlier side tracks. */
+  further: number;
+  /** The same when it was last put in its place, and how much of it the dino has slid over ice. */
+  placedAt: number;
+  slid: number;
   /** Its health in the previous frame, with what it lost to harm over time, to notice when a hit takes some. */
   health: number;
   /** Seconds since that last happened. */
@@ -92,6 +129,9 @@ interface Dino {
   fumes: number;
   flames: number;
   magic: number;
+  healing: number;
+  /** The ground that it warms, if it is one that does. */
+  readonly ground: WarmGround | null;
   /** How much it charges, from 0 to 1. */
   charge: number;
   /** How much it honks, from 0 to 1. */
@@ -104,6 +144,13 @@ interface Dino {
   stomping: boolean;
   /** How much it crouches to lay eggs, from 0 to 1. */
   crouch: number;
+  /** The money in its bag in the previous frame. */
+  loot: number;
+  /** How far its head is down at its food, from 0 to 1, and how far to the side that is. */
+  pecks: number;
+  foodAside: number;
+  /** How big it is, where 1 is what it was when it came. */
+  size: number;
   /** Whether brew has broken its armor before. */
   cracked: boolean;
 }
@@ -144,6 +191,7 @@ export class Herd {
   /** Drawn on its own, next to the dinos. */
   readonly fumes = new Fumes();
   readonly earth = new LooseEarth();
+  readonly bones: BonesOnRoad;
   private readonly dinos = new Map<number, Dino>();
   /** The tiles on which slabs land that have just come off, by the id of the dino. Null for one that lands nowhere. */
   private readonly landings = new Map<number, (Vec2 | null)[]>();
@@ -152,7 +200,7 @@ export class Herd {
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
-  private readonly land: Pick<MapDef, 'river' | 'softGround' | 'flight'>;
+  private readonly land: Pick<MapDef, 'river' | 'softGround' | 'flight' | 'lavaBeds'>;
   /** As it is in the latest frame. */
   private fromWater: FromWater = () => Number.POSITIVE_INFINITY;
 
@@ -163,7 +211,7 @@ export class Herd {
     facing: Quaternion,
     roadEnd: RoadEnd,
     looks: DinoChoice = {},
-    land: Pick<MapDef, 'river' | 'softGround' | 'flight'> = {},
+    land: Pick<MapDef, 'river' | 'softGround' | 'flight' | 'lavaBeds'> = {},
   ) {
     this.path = path;
     this.effects = effects;
@@ -171,6 +219,7 @@ export class Herd {
     this.roadEnd = roadEnd;
     this.looks = looks;
     this.land = land;
+    this.bones = new BonesOnRoad({ path, ...land }, effects, looks);
   }
 
   /**
@@ -185,11 +234,16 @@ export class Herd {
       this.charge(dino, seconds);
       this.honk(world, dino, seconds);
       this.lay(world, dino);
-      dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
+      this.steal(world, dino);
+      this.eat(world, dino, seconds);
+      this.press(world, dino, seconds);
+      dino.distance =
+        MathUtils.lerp(enemy.previousDistance, enemy.distance, blend) + dino.pressing.along;
+      this.takeSideWay(world, dino);
       this.place(world, dino, blend);
       this.swingClub(world, dino, blend);
-      this.stomp(world, dino, blend);
       this.swing(dino);
+      this.stomp(world, dino, blend);
       this.dig(world, dino, seconds);
     }
     for (const [id, dino] of this.dinos) {
@@ -202,25 +256,38 @@ export class Herd {
       const escaped = !defeated && !alive.has(enemy);
       // One that falls or leaves does not flinch as well, or it would be stuck like that.
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
+      // One that falls or gets through is in plain view.
+      const hidden = !defeated && !escaped && !isSeen(world, enemy);
+      body.hide(hidden && dinoStats(world, enemy).hides === true);
+      body.dim(hidden);
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
+      const share = enemy.health / dinoStats(world, enemy).health;
+      const { under } = body.look;
+      if (under && share < under.health && !defeated && !body.isBare)
+        breakCrust(body, this.effects);
       const { x, z } = body.model.position;
-      bar.update(x, z, enemy.health / dinoStats(world, enemy).health);
+      bar.update(x, z, share, dino.size);
       // Nothing harms it there, and the bar would float on the water or the ground.
       if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
         bar.model.visible = false;
+      if (hidden && dinoStats(world, enemy).hides) bar.model.visible = false;
       const at = new Vector3(x, heightOf(body) * 0.75, z);
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);
       if (enemy.brew) dino.magic = this.fumes.rise('magic', at, dino.magic, seconds);
+      if (enemy.warmed > 0) dino.healing = this.fumes.rise('health', at, dino.healing, seconds);
+      dino.ground?.update(at, seconds, isDiving(world, enemy) ? 0 : 1);
       if (enemy.brew && !dino.cracked) this.crack(world, dino);
       if (enemy.held > 0 && !dino.held) this.hold(dino);
       dino.held = enemy.held > 0;
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
+      this.cool(dino);
       if (defeated) {
+        if (enemy.loot > 0) this.effects.add(spilledCoins(body.bagAt(), enemy.loot));
         const spreads = enemy.poison?.poison.spreads;
         if (spreads) this.fumes.burst(at, spreads);
         const { defeats } = body.look;
@@ -232,6 +299,7 @@ export class Herd {
         this.roadEnd.enter(body, enemy, { distance, aside: dino.aside }, world);
       }
     }
+    this.bones.update(world);
     this.fumes.update(seconds);
     this.earth.update(seconds);
   }
@@ -258,6 +326,12 @@ export class Herd {
     return body.model.localToWorld(new Vector3(0.5, healthBar.above * 0.72, 0));
   }
 
+  /** Lets splinters fly off the shield of a dino, if it has one and is still there. */
+  strikeShield(id: number): void {
+    const body = this.dinos.get(id)?.body;
+    if (body?.look.shield) this.effects.add(shieldHit(body.model, body.look.shield));
+  }
+
   /** Tiles between the end of the path and the dino closest to it, or Infinity if there is none. */
   nearestToEnd(): number {
     const furthest = Math.max(...[...this.dinos.values()].map(({ distance }) => distance));
@@ -265,16 +339,25 @@ export class Herd {
   }
 
   clear(): void {
+    for (const dino of this.dinos.values()) this.cool(dino);
     this.dinos.clear();
     this.landings.clear();
     this.model.clear();
     this.fumes.clear();
     this.earth.clear();
+    this.bones.clear();
+  }
+
+  /** Takes away the ground that it warmed. */
+  private cool({ ground }: Dino): void {
+    if (!ground) return;
+    this.model.remove(ground.model);
+    ground.dispose();
   }
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
-    const { dives, swims, digs, carries, health } = dinoStats(world, enemy);
+    const { dives, swims, digs, carries, health, warms } = dinoStats(world, enemy);
     const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
     const load =
@@ -287,7 +370,7 @@ export class Herd {
       body,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
-      wader: new Wader(wading, body.look.scale),
+      wader: new Wader(wading, body.scale),
       wading,
       burrower: digs
         ? new Burrower(tunnelsOf({ path: this.path, ...this.land }), body.look.scale)
@@ -295,9 +378,14 @@ export class Herd {
       below: 0,
       load,
       falls: enemy.falling,
-      aside: laneOf(enemy.id, body.look.halfWidth * body.look.scale),
+      aside: laneOf(enemy.id, body.look.halfWidth * body.scale),
+      pressing: new Pressing(),
       wet: 0,
       distance: 0,
+      sideWay: null,
+      further: 0,
+      placedAt: 0,
+      slid: 0,
       health,
       sinceHit: Number.POSITIVE_INFINITY,
       sincePlate: Number.POSITIVE_INFINITY,
@@ -305,17 +393,43 @@ export class Herd {
       fumes: 0,
       flames: 0,
       magic: 0,
+      healing: 0,
+      ground: warms ? new WarmGround(warms.radius) : null,
       charge: 0,
       honk: 0,
       stance: 0,
       foot: 0,
       stomping: false,
       crouch: 0,
+      loot: 0,
+      pecks: 0,
+      foodAside: 0,
+      size: 1,
       cracked: false,
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
+    if (dino.ground) this.model.add(dino.ground.model);
     return dino;
+  }
+
+  /** Finds out whether it walks around a lava bed, from the bend before the fork to the one after the way back. */
+  private takeSideWay(world: WorldView, dino: Dino): void {
+    const { map } = world.level;
+    const { distance, enemy, sideWay } = dino;
+    const stats = dinoStats(world, enemy);
+    if (!map.lavaBeds || stats.flies || shortcutOf(map, stats)) return;
+    const taken = sideTracksOf(map).find((track, bed) => {
+      const { leaves, returns } = track;
+      if (distance <= leaves - CORNER || distance >= returns + CORNER) return false;
+      if (distance <= leaves) return bedInWave(world.level, bed, world.wave) === 'lava';
+      return enemy.sideTrack === bed || (distance >= returns && sideWay?.track === track);
+    });
+    const way = taken ? sideWayOf(map.path, taken) : null;
+    if (way === sideWay) return;
+    // Its legs must not jump when it is back on the road.
+    if (sideWay) dino.further += walkedOn(sideWay, distance) - distance;
+    dino.sideWay = way;
   }
 
   /** Lets what it carries kick and look around, until it lets go. */
@@ -327,6 +441,16 @@ export class Herd {
       body.hold(null);
       dino.load = null;
     }
+  }
+
+  /** Keeps one that huddles close to the others. */
+  private press(world: WorldView, dino: Dino, seconds: number): void {
+    const { enemy, body, pressing } = dino;
+    const halfWidth = body.look.halfWidth * body.scale;
+    const alone = laneOf(enemy.id, halfWidth);
+    pressing.update(world, enemy, alone, widestLane(halfWidth), seconds);
+    pressing.shed(enemy, body.model.position, this.effects);
+    dino.aside = alone + pressing.across;
   }
 
   /** Lets it start and stop charging smoothly. It kicks up dust when it starts. */
@@ -435,6 +559,37 @@ export class Herd {
     body.lay(crouch);
   }
 
+  /** Lets coins fly into its bag from the tower where it has just stolen. */
+  private steal(world: WorldView, dino: Dino): void {
+    const { enemy, body } = dino;
+    if (enemy.loot === dino.loot) return;
+    dino.loot = enemy.loot;
+    body.fillBag(Math.min(1, enemy.loot / FULL_BAG));
+    const tower = world.towers.find(({ id }) => id === enemy.robbed.at(-1));
+    if (!tower) return;
+    const bag = () => (this.dinos.get(enemy.id) === dino ? body.bagAt() : null);
+    this.effects.add(new StolenCoins(tower.tile, bag));
+  }
+
+  /** Lets it peck at bones, and grow with each meal. */
+  private eat(world: WorldView, dino: Dino, seconds: number): void {
+    const { enemy, body } = dino;
+    const { scavenges } = dinoStats(world, enemy);
+    if (!scavenges) return;
+    const left = enemy.eating * STEP_SECONDS;
+    const pecks = left > 0 ? peckAt(scavenges.eatsSeconds - left, left) : 0;
+    if (pecks !== dino.pecks) {
+      const food = world.bones.find(({ eater }) => eater === enemy.id);
+      if (food) dino.foodAside = bonesAside(food, this.looks);
+      dino.pecks = pecks;
+      body.eat(pecks);
+    }
+    const size = sizeOf(world, enemy);
+    if (size === dino.size) return;
+    dino.size = Math.min(size, dino.size + ((size - 1) / enemy.meals) * (seconds / GROWS));
+    body.grow(dino.size);
+  }
+
   /** Lets the plates or slabs fall that hits have knocked off, and tells whether there were any. */
   private losePlates(world: WorldView, { enemy, body }: Dino): boolean {
     const { sheds } = dinoStats(world, enemy);
@@ -466,26 +621,40 @@ export class Herd {
 
   /** Shows tar holding on to its feet for as long as that lasts. */
   private hold({ enemy, body }: Dino): void {
-    const { halfWidth, scale } = body.look;
+    const { look, scale } = body;
     const isHeld = () => enemy.held > 0 && this.dinos.has(enemy.id);
-    this.effects.add(new TarHands(body.model.position, halfWidth * scale, isHeld));
+    this.effects.add(new TarHands(body.model.position, look.halfWidth * scale, isHeld));
   }
 
   private place(world: WorldView, dino: Dino, blend: number): void {
-    const { enemy, body, dripper, wader, aside, distance } = dino;
+    const { enemy, body, dripper, wader, pecks, foodAside, distance, sideWay } = dino;
+    // It leans over to its food, and turns to it.
+    const beside = pecks * (foodAside - dino.aside);
+    const aside = dino.aside + 0.5 * beside;
     const { path, land } = this;
-    const point = waySpot({ path, ...land }, dinoStats(world, enemy), distance, aside);
+    const point = sideWay
+      ? roadSpot(sideWay.path, walkedOn(sideWay, distance), aside)
+      : waySpot({ path, ...land }, dinoStats(world, enemy), distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
-    body.model.rotation.set(0, -point.heading, 0);
-    body.walk(distance);
+    body.model.rotation.set(0, -point.heading - Math.atan2(0.5 * beside, FOOD_AHEAD), 0);
+    if (land.river?.ice && tilesFromRiver(land, { x: point.x, y: point.y }) < 0)
+      dino.slid += SLIDES * (distance - dino.placedAt);
+    dino.placedAt = distance;
+    body.walk(dino.further + (sideWay ? walkedOn(sideWay, distance) : distance) - dino.slid);
     if (isInAir(world, enemy)) {
       this.fall(dino, blend);
       return;
     }
     dripper.update(body.model, distance, drips, this.effects);
-    const { halfWidth, scale } = body.look;
-    const wet = wader.update(body.model, this.fromWater, distance, halfWidth * scale, this.effects);
+    const { look, scale } = body;
+    const wet = wader.update(
+      body.model,
+      this.fromWater,
+      distance,
+      look.halfWidth * scale,
+      this.effects,
+    );
     if (wet === dino.wet) return;
     dino.wet = wet;
     body.swim(wet);
