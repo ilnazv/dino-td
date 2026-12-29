@@ -40,6 +40,9 @@ export function strikeTower(tower: Tower, seconds: number): void {
   else stopTower(tower, 'blow', seconds);
 }
 
+/** The share of the ice around a tower that is left after so many clicks. */
+export const iceLeft = (clicks: number): number => 1 - clicks / CLICKS_TO_BREAK;
+
 /** Breaks some ice off a frozen tower, which is free after the last click. New ice over the old is whole again. */
 export function chipIce(world: World, id: number, events: GameEvent[]): void {
   const tower = world.towers.find((each) => each.id === id);

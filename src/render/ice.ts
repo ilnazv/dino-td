@@ -9,7 +9,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { CLICKS_TO_BREAK } from '../data/ice';
+import { iceLeft } from '../sim/stopped';
 import type { Vec2 } from '../sim/types';
 import type { Effect } from './effects';
 import { rand } from './noise';
@@ -117,7 +117,7 @@ export class IceBlock {
     const isNew = clicks > this.clicks;
     this.clicks = clicks;
     // The one in the middle is the last.
-    const standing = Math.ceil(SPIKES * (1 - clicks / CLICKS_TO_BREAK));
+    const standing = Math.ceil(SPIKES * iceLeft(clicks));
     for (const [i, one] of this.ice.children.entries()) if (i < SPIKES) one.visible = i < standing;
     if (!isNew) return null;
     this.jolt = JOLT;
