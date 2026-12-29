@@ -91,7 +91,7 @@ export const craterRimLevel: LevelDef = {
 
 /** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
 const LAMP = 1;
-const REACH = { campfire: 2, crystal: 2, lava: 3, mushroom: 2.5 } as const;
+const REACH = { campfire: 2, crystal: 2, lava: 3, mushroom: 2.5, fireflies: 2 } as const;
 const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   kind,
   at: { x, y },
@@ -358,11 +358,76 @@ const mushroomHallLevel: LevelDef = {
   ],
 };
 
+/** The road goes through a stream. Fireflies light the bend on one side of it or the other, as the wave says. */
+const fireflyBridge: MapDef = {
+  id: 'firefly-bridge',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 3 },
+    { x: 5, y: 3 },
+    { x: 5, y: 8 },
+    { x: 12, y: 8 },
+    { x: 12, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  river: {
+    line: [
+      { x: 6, y: -40 },
+      { x: 8, y: -10 },
+      { x: 9.4, y: -2 },
+      { x: 8.2, y: 2.5 },
+      { x: 9, y: 6 },
+      { x: 8.4, y: 10 },
+      { x: 9.4, y: 18 },
+      { x: 7, y: 40 },
+    ],
+    width: 1.1,
+  },
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [
+      light('crystal', 4, 4),
+      light('fireflies', 6, 7),
+      light('fireflies', 11, 7),
+      light('crystal', 13, 4),
+    ],
+    firefliesAt: [0, 0, 1, 1, 0, 1, 0, 1, 0, 1],
+  },
+  obstacles: [
+    at(boulder, 2, 7),
+    at(log, 6, 1),
+    at(stones, 15, 7),
+    at(boulder, 10, 1),
+    at(skeleton, 14, 9),
+  ],
+};
+const fireflyBridgeLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'firefly-bridge',
+  name: 'Firefly Bridge',
+  map: fireflyBridge,
+  waves: [
+    [spores(3, 0, 3)],
+    [clubs(1), spores(2, 3, 4)],
+    [fans(2, 0, 5), spores(2, 2, 5)],
+    [guards(2, 0, 5), clubs(1, 4), spores(2, 6, 4)],
+    travellers(3, 8),
+    travellers(4, 7.2),
+    travellers(6, 6.6),
+    travellers(8, 6),
+    travellers(10, 5.5),
+    travellers(12, 5),
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
   glowMossLevel,
   mushroomHallLevel,
+  fireflyBridgeLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [

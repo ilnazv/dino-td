@@ -7,6 +7,7 @@ import {
   type Object3D,
 } from 'three';
 import type { LightDef } from '../sim/types';
+import type { PlantKind } from './themes/jungle/flora';
 import { plantShape } from './themes/jungle/plants';
 import { colors, glow, Kit, once } from './towers/kit';
 
@@ -14,7 +15,7 @@ const CRYSTAL = { height: 1.15, width: 0.52 } as const;
 const shining = new MeshBasicMaterial({ vertexColors: true });
 
 /** What gives light on a dark map, around the middle of its tile. */
-export function createLight(kind: Exclude<LightDef['kind'], 'mushroom'>): Object3D {
+export function createLight(kind: Exclude<LightDef['kind'], 'mushroom' | 'fireflies'>): Object3D {
   if (kind === 'campfire') return new Group().add(hearth(), flames());
   return kind === 'lava' ? new Group().add(crust(), pool()) : crystal();
 }
@@ -22,12 +23,18 @@ export function createLight(kind: Exclude<LightDef['kind'], 'mushroom'>): Object
 /** The lamp of a tower. */
 export const createLamp = (): Object3D => new Group().add(post(), light());
 
-function crystal(): Object3D {
-  const { positions, colors: tints } = plantShape('crystal', 0);
+const crystal = () => createPlantModel('crystal', CRYSTAL);
+
+/** A plant that shines by itself, so high and so wide. */
+export function createPlantModel(
+  kind: PlantKind,
+  { height, width }: { readonly height: number; readonly width: number },
+): Object3D {
+  const { positions, colors: tints } = plantShape(kind, 0);
   const shape = new BufferGeometry()
     .setAttribute('position', new Float32BufferAttribute(positions, 3))
     .setAttribute('color', new Float32BufferAttribute(tints, 3))
-    .scale(CRYSTAL.width, CRYSTAL.height, CRYSTAL.width);
+    .scale(width, height, width);
   return new Mesh(shape, shining);
 }
 
