@@ -1,6 +1,8 @@
 import { comingWave } from '../sim/comingWave';
 import { bedInWave } from '../sim/eruptions';
+import { firefliesIn } from '../sim/fireflies';
 import { tideOf } from '../sim/flood';
+import { alongRoad } from '../sim/path';
 import { dinoStats } from '../sim/stats';
 import { canStartWave, earlyStartBonus, waitShare } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
@@ -76,7 +78,7 @@ export class WaveButton {
     this.tip.style.top = `${fits ? below : y - ROOM - offsetHeight}px`;
   }
 
-  /** Says so if the river will rise or fall, or if lava will come or cool. */
+  /** Says so if the river will rise or fall, if lava will come or cool, or if fireflies change places. */
   private showGround({ level, wave }: WorldView): void {
     const [now, next] = [tideOf(level, wave), tideOf(level, wave + 1)];
     const news = now === next ? [] : [next > now ? 'The river rises' : 'The river falls'];
@@ -85,6 +87,11 @@ export class WaveButton {
       if (before === after) continue;
       if (after === 'lava') news.push('Lava comes, and dinos walk around it');
       if (after === 'rock') news.push('Lava cools to rock that you can build on');
+    }
+    const [here, there] = [firefliesIn(level, wave), firefliesIn(level, wave + 1)];
+    if (here && there && here !== there) {
+      const isOnward = alongRoad(level.map, there.at) > alongRoad(level.map, here.at);
+      news.push(`The fireflies fly ${isOnward ? 'on towards the village' : 'back up the road'}`);
     }
     this.tipGround.hidden = news.length === 0;
     this.tipGround.classList.toggle('lava', level.map.lavaBeds !== undefined);
