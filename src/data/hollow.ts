@@ -91,7 +91,7 @@ export const craterRimLevel: LevelDef = {
 
 /** How far the lamp of a tower lights up the dark, and how far what stands on a map does. */
 const LAMP = 1;
-const REACH = { campfire: 2, crystal: 2, lava: 3 } as const;
+const REACH = { campfire: 2, crystal: 2, lava: 3, mushroom: 2.5 } as const;
 const light = (kind: LightDef['kind'], x: number, y: number): LightDef => ({
   kind,
   at: { x, y },
@@ -304,7 +304,54 @@ const glowMossLevel: LevelDef = {
   ],
 };
 
-export const hollowLevels: readonly LevelDef[] = [theWayDownLevel, lastEmbersLevel, glowMossLevel];
+/** Between two bends with crystals, the road runs past three mushrooms that are asleep. The player can wake one for each wave. */
+const mushroomHall: MapDef = {
+  id: 'mushroom-hall',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 4, y: 8 },
+    { x: 4, y: 2 },
+    { x: 8, y: 2 },
+    { x: 8, y: 8 },
+    { x: 12, y: 8 },
+    { x: 12, y: 3 },
+    { x: 17, y: 3 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [
+      light('mushroom', 3, 7),
+      light('crystal', 5, 3),
+      light('mushroom', 9, 5),
+      light('crystal', 11, 7),
+      light('mushroom', 13, 4),
+    ],
+  },
+  obstacles: [
+    at(boulder, 1, 4),
+    at(log, 6, 9),
+    at(stones, 10, 1),
+    at(skeleton, 14, 8),
+    at(boulder, 16, 6),
+  ],
+};
+const mushroomHallLevel: LevelDef = {
+  ...glowMossLevel,
+  id: 'mushroom-hall',
+  name: 'Mushroom Hall',
+  map: mushroomHall,
+  startingMoney: 420,
+};
+
+export const hollowLevels: readonly LevelDef[] = [
+  theWayDownLevel,
+  lastEmbersLevel,
+  glowMossLevel,
+  mushroomHallLevel,
+];
 
 export const hollowSpots: readonly Spot[] = [
   // Along the rim of the crater,

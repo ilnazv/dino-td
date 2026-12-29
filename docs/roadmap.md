@@ -227,6 +227,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Glow Moss, the third level of the Hollow, with crystals at two bends and a stream along the dark road. A Glowcap and the place where a Sporeback
   burst light up the dark too, and villagers walk around campfires and crystals. Lamps reach 1 tile, so there plans that use the light win far more often than the same towers
   in the dark. Not balanced yet
+- Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -543,11 +544,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D9. Mushrooms, and Mushroom Hall
-
-- [ ] A tap wakes a sleeping mushroom until its wave has ended, once for each wave, and it can be seen whether one may be woken.
-- [ ] The level can be won without waking any.
 
 ### D10. Fireflies, and Firefly Bridge
 

@@ -112,7 +112,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on any of these lights. While a tower
   is picked, its lamp shines already, and bright dots on the road show where it would aim. Last Embers has it first.
   An Ankylosaurus glows there, and lights up 1.5 tiles around it as it walks. Where a Kentrosaurus has burst, the place stays lit for 6 seconds, as far as the burst
-  reached. Both show even a Leaellynasaura
+  reached. Both show even a Leaellynasaura.
+- Mushrooms on dark maps are asleep. A tap wakes one, and it lights up 2.5 tiles around it until that wave has ended. Each wave allows one, and before a wave a
+  tap counts for the next. One that is not used is lost. Those that may be woken pulse and have a ring around their foot, and pointing at one shows its light
 - No tower aims at a Leaellynasaura until tar, lava, brew or poison is on it. It can only be seen as a faint shimmer until then. Stones and
   hornets that were meant for others harm it anyway. No level has one yet either, and its numbers are a first guess too.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
@@ -520,11 +522,12 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 The sixth world is only in the beta until it is released. It opens when every level of the Ashlands is won. What is planned for it is in [plans/hollow.md](plans/hollow.md).
 Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked. Not balanced yet.
 
-| Level           | Map     | What is special                                                                                                                                    |
-| --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. The Way Down | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
-| 2. Last Embers  | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
-| 3. Glow Moss    | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
+| Level            | Map     | What is special                                                                                                                                    |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The Way Down  | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
+| 2. Last Embers   | 18 × 10 | The first dark, where it matters little: pools of lava and a campfire light the road, but not its last quarter                                     |
+| 3. Glow Moss     | 18 × 11 | Crystals light two bends. Elsewhere the road is dark, and a stream on both sides keeps towers two tiles off, too far for their lamps               |
+| 4. Mushroom Hall | 18 × 11 | Winds between two crystals and three sleeping mushrooms. The player wakes one for each wave, but can win without                                   |
 
 ## Map of levels
 

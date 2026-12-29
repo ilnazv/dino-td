@@ -4,6 +4,7 @@ import type { Glow } from './burst';
 import type { Spikes } from './claws';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
+import type { Awake } from './mushrooms';
 import type { RngState } from './rng';
 import type { Stop } from './stopped';
 import type { Brew, Hold, LevelDef, Line, Poison, Swarm, Vec2 } from './types';
@@ -235,6 +236,7 @@ export type SavedWorld = Saved<
     readonly blizzard: Readonly<Storm> | null;
     readonly spikes: readonly SavedSpikes[];
     readonly glows: readonly Glow[];
+    readonly awake: readonly Awake[];
   }
 >;
 
@@ -247,6 +249,7 @@ export function saveWorld(world: World): SavedWorld {
     crew: state.crew && { ...state.crew },
     blizzard: state.blizzard && { ...state.blizzard },
     glows: state.glows.map((glow) => ({ ...glow })),
+    awake: [...state.awake],
     spikes: state.spikes.map(({ enemy, ...spikes }) => ({
       ...spikes,
       enemy: { id: enemy.id, def: enemy.def.id },
@@ -308,6 +311,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     crew: saved.crew && { ...saved.crew },
     blizzard: saved.blizzard && { ...saved.blizzard },
     glows: saved.glows.map((glow) => ({ ...glow })),
+    awake: [...saved.awake],
     spikes: saved.spikes.map(({ enemy, ...spikes }) => ({
       ...spikes,
       enemy: { id: enemy.id, def: enemyDef(enemy.def) },

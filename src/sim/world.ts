@@ -27,6 +27,7 @@ import { huddleEnemies } from './huddle';
 import { iceAt, iceUnder } from './ice';
 import { hasLight } from './light';
 import { spitMud } from './mud';
+import { type Awake, sleepMushrooms, wakeMushroom } from './mushrooms';
 import { obstacleAt, wavesToClear } from './obstacles';
 import { lengthOf, pathLength, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
@@ -344,6 +345,8 @@ export interface World {
   spikes: Spikes[];
   /** Places on a dark map where dinos have burst. */
   glows: Glow[];
+  /** Mushrooms that glow on a dark map. */
+  awake: Awake[];
 }
 
 export type Command =
@@ -355,7 +358,9 @@ export type Command =
   | { readonly type: 'sellTower'; readonly id: number }
   /** Sends the crew to the object with this id, also from another one. */
   | { readonly type: 'sendCrew'; readonly obstacle: number }
-  | { readonly type: 'callCrewBack' };
+  | { readonly type: 'callCrewBack' }
+  /** Wakes the mushroom on this tile, one for each wave. */
+  | { readonly type: 'wakeMushroom'; readonly tile: Vec2 };
 
 export function createWorld(level: LevelDef, seed: number): World {
   return {
@@ -397,6 +402,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     blizzard: null,
     spikes: [],
     glows: [],
+    awake: [],
   };
 }
 
@@ -519,6 +525,9 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
     case 'callCrewBack':
       if (world.status === 'ready' || world.status === 'wave') world.crew = null;
       break;
+    case 'wakeMushroom':
+      wakeMushroom(world, command.tile);
+      break;
   }
   return events;
 }
@@ -595,6 +604,7 @@ function endWaves(world: World, events: GameEvent[]): void {
   )
     world.wavesEnded++;
   if (world.wavesEnded === before) return;
+  sleepMushrooms(world);
   const paid = isLost ? [] : world.level.waveRewards.slice(before, world.wavesEnded);
   const reward = paid.reduce((sum, each) => sum + each, 0);
   world.money += reward;

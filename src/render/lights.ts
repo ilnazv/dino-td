@@ -14,7 +14,7 @@ const CRYSTAL = { height: 1.15, width: 0.52 } as const;
 const shining = new MeshBasicMaterial({ vertexColors: true });
 
 /** What gives light on a dark map, around the middle of its tile. */
-export function createLight(kind: LightDef['kind']): Object3D {
+export function createLight(kind: Exclude<LightDef['kind'], 'mushroom'>): Object3D {
   if (kind === 'campfire') return new Group().add(hearth(), flames());
   return kind === 'lava' ? new Group().add(crust(), pool()) : crystal();
 }

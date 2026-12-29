@@ -14,6 +14,7 @@ import { RegionView } from './render/regionView';
 import type { Renderer } from './render/renderer';
 import { hasGraphicsCard } from './render/stage';
 import { GameView } from './render/view';
+import { canWake } from './sim/mushrooms';
 import { obstacleAt } from './sim/obstacles';
 import { GameSession } from './sim/session';
 import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
@@ -386,7 +387,10 @@ const controls = new Controls(host, {
   onSelect: (clientX, clientY) => {
     if (!game) return;
     const tile = tileUnder(game.view, clientX, clientY);
-    if (!picked) selected = tile;
+    if (!picked && tile && canWake(game.session.world, tile)) {
+      game.session.apply({ type: 'wakeMushroom', tile });
+      selected = null;
+    } else if (!picked) selected = tile;
     else if (tile) build(game.session, picked, tile);
   },
   onCancel: () => {
