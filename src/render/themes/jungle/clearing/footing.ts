@@ -1,5 +1,6 @@
+import { roadTiles } from '../../../../sim/eruptions';
 import { tilesOf } from '../../../../sim/obstacles';
-import { pathTiles, tileKey } from '../../../../sim/path';
+import { tileKey } from '../../../../sim/path';
 import type { MapDef, Vec2 } from '../../../../sim/types';
 import type { ObstacleView, WorldView } from '../../../../sim/worldView';
 import { besideRoad, exitOf } from '../jungleLayout';
@@ -43,7 +44,7 @@ export class Footing {
 
   constructor(map: MapDef) {
     this.map = map;
-    this.road = pathTiles(map.path);
+    this.road = roadTiles(map);
     const exit = exitOf(map);
     this.lane = LANE.map(([along, aside]) => {
       const { x, y } = besideRoad(exit, along, aside);
@@ -54,7 +55,8 @@ export class Footing {
 
   /** Takes in what stands on the map now, and returns whether that changed. */
   look({ towers, obstacles }: Pick<WorldView, 'towers' | 'obstacles'>): boolean {
-    const tiles = [...towers.map(({ tile }) => tile), ...obstacles.flatMap(tilesOf)].map(tileKey);
+    const taken = [...towers.map(({ tile }) => tile), ...obstacles.flatMap(tilesOf)];
+    const tiles = [...taken, ...(this.map.ledges?.tiles ?? [])].map(tileKey);
     const known = tiles.join(' ');
     if (known === this.known) return false;
     this.known = known;

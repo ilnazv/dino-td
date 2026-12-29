@@ -2,6 +2,7 @@ import { Color, Group, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 't
 import type { MapDef } from '../../../sim/types';
 import { patches, smooth } from '../../noise';
 import { bakeLight } from '../../stage';
+import { lightOf } from '../worldPlants';
 import { dirtRoad } from './dirtRoad';
 import {
   type Area,
@@ -23,13 +24,15 @@ const MARGIN = 14;
 const SHADOWS = 2;
 /** Tiles around the map with brush strokes. Further out hardly any would be seen. */
 const STROKES = 8;
+/** How far a plant that glows lights the ground, for a radius of 1. */
+const LIT = 2;
 /** Below the map's own ground, which covers it. */
 const LEVEL = -0.006;
 const PIXELS_PER_TILE = 44;
 const SPOTS_PER_TILE = 22;
 
-/** What casts soft shade around its foot. */
-type Shady = Pick<Plant, 'x' | 'z' | 'radius' | 'height'>;
+/** What casts soft shade around its foot, or light if it is of a kind that glows. */
+type Shady = Pick<Plant, 'x' | 'z' | 'radius' | 'height'> & Partial<Pick<Plant, 'kind'>>;
 
 /** The floor of the jungle, with a clearing around the map, and the road and the village's yard. */
 export function createJungleFloor(
@@ -127,7 +130,7 @@ function wildness(out: number, x: number, y: number): number {
   return smooth(0.3, 0.75, ragged) * smooth(0, 0.3, out);
 }
 
-/** Soft shade below the plants, on the side away from the sun. It ends before the clearing. */
+/** Soft shade below the plants, on the side away from the sun, and light around those that glow. It ends before the clearing. */
 function addShade(
   painting: CanvasRenderingContext2D,
   area: Area,
@@ -137,11 +140,12 @@ function addShade(
 ): void {
   const shade = createPainting(area, PIXELS_PER_TILE / 4);
   if (!shade) return;
-  const rgba = (solid: number) => `rgba(${color.join()}, ${solid})`;
-  for (const { x, z, radius, height } of plants) {
+  for (const { x, z, radius, height, kind } of plants) {
     if (tilesOutside(map, x, z) > MARGIN) continue;
-    const reach = radius * 1.15;
-    const [middleX, middleY] = [x + height * 0.12, z - height * 0.1];
+    const light = kind && lightOf(kind);
+    const rgba = (solid: number) => `rgba(${(light ?? color).join()}, ${solid})`;
+    const reach = radius * (light ? LIT : 1.15);
+    const [middleX, middleY] = light ? [x, z] : [x + height * 0.12, z - height * 0.1];
     const soft = shade.createRadialGradient(middleX, middleY, 0, middleX, middleY, reach);
     soft.addColorStop(0, rgba(0.6));
     soft.addColorStop(0.55, rgba(0.4));

@@ -1,4 +1,8 @@
+import { dropLoads, isInAir } from './air';
 import { type Bones, eatBones } from './bones';
+import { burstFallen } from './burst';
+import { swingClubs } from './club';
+import { warmthAt } from './cold';
 import {
   ageShots,
   brewEnemies,
@@ -8,18 +12,24 @@ import {
   moveSwarms,
   sufferPoison,
 } from './combat';
+import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
+import { isOnOpenBed, roadTiles, takeSideTracks } from './eruptions';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { huddleEnemies } from './huddle';
+import { hasLight } from './light';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
-import { lengthOf, pathLength, pathTiles, tileKey } from './path';
+import { lengthOf, pathLength, tileKey } from './path';
 import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
+import { dropSlabs } from './slabs';
 import { dinoStats, towerStats } from './stats';
 import { stealMoney } from './stealing';
+import { stompEnemies } from './stomp';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -36,6 +46,7 @@ import type {
   Vec2,
 } from './types';
 import { lockOf } from './unlocks';
+import { warmEnemies } from './warmth';
 import type { ObstacleView, TowerView, WorldView } from './worldView';
 
 /** Each enemy's speed varies by up to this fraction either way. */
@@ -60,6 +71,8 @@ export interface Enemy {
   brew: Brew | null;
   /** Health it lost to lava in the latest step, per second. */
   burning: number;
+  /** Health it got from warmth in the latest step, per second. */
+  warmed: number;
   /** Tar that sticks to it after it has left. */
   tar: StickingTar | null;
   /** Steps that it is still held in place. */
@@ -78,6 +91,26 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Steps until it may swing its club again, if it has one. */
+  swingIn: number;
+  /** Steps that it still stands and swings. */
+  swinging: number;
+  /** The id of the tower that it swings at, or did last. */
+  clubbed: number | null;
+  /** Steps until it may lift a foot again, if it stomps. */
+  stompIn: number;
+  /** Steps until the foot that it has lifted lands. */
+  stomping: number;
+  /** Slabs on its back that have not fallen yet. */
+  slabs: number;
+  /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
+  dugOut: number;
+  /** Steps that it still stands still after that. */
+  stunned: number;
+  /** Steps until it lands, if another dino has just dropped it. */
+  falling: number;
+  /** Whether it still carries another dino. */
+  loaded: boolean;
   /** Money that it carries, if it is one that steals. */
   loot: number;
   /** The ids of the towers where it has stolen. */
@@ -102,10 +135,14 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
-  /** Tiles travelled along the path. Below 0 it is still walking towards the start. For a swimmer see `swimmerAt`. */
+  /** Steps in which no geyser throws it back. */
+  firm: number;
+  /** Tiles travelled along the path. Below 0 it is still walking towards the start. For one that swims or flies see `wayAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
+  /** The number of the lava bed whose side track it walks, or null while it is on the road. */
+  sideTrack: number | null;
 }
 
 export interface StickingTar {
@@ -226,6 +263,8 @@ export interface Spawn {
   readonly from: number | null;
   /** The number of the wave it belongs to. */
   readonly wave: number;
+  /** Steps that it falls first, which is 0 unless another dino drops it. */
+  readonly falls: number;
 }
 
 /** `ready` means that no dino is left and the next wave has not started. */
@@ -271,6 +310,7 @@ export interface World {
   bones: Bones[];
   /** Objects that are not cleared yet. */
   obstacles: Obstacle[];
+  nextObstacleId: number;
   /** Null while they are in the village. */
   crew: Crew | null;
   /** Tiles that the river covers beyond its banks right now. */
@@ -294,7 +334,7 @@ export function createWorld(level: LevelDef, seed: number): World {
   return {
     level,
     pathLength: pathLength(level.map.path),
-    pathTiles: pathTiles(level.map.path),
+    pathTiles: roadTiles(level.map),
     rng: seedRng(seed),
     status: 'ready',
     paused: false,
@@ -323,6 +363,7 @@ export function createWorld(level: LevelDef, seed: number): World {
       tile,
       wavesLeft: wavesToClear(def),
     })),
+    nextObstacleId: (level.map.obstacles ?? []).length + 1,
     crew: null,
     flood: 0,
     floodLeft: 0,
@@ -388,7 +429,10 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     tile.y < height &&
     !world.pathTiles.has(tileKey(tile)) &&
     !obstacleAt(world, tile) &&
+    !hasLight(world.level.map, tile) &&
     !inWater(world, tile) &&
+    !warmthAt(world.level.map, tile) &&
+    !isOnOpenBed(world, tile) &&
     !towerAt(world, tile)
   );
 }
@@ -399,19 +443,19 @@ export function canBuild(world: WorldView, id: string, tile: Vec2): boolean {
   return (
     tower !== undefined &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: tower }).cost &&
+    world.money >= towerStats(world, { def: tower, tile }).cost &&
     isFree(world, tile)
   );
 }
 
 /** Whether the player can turn this tower into the upgrade with this id right now: it is unlocked and there is money. */
-export function canUpgrade(world: WorldView, { def }: TowerView, to: string): boolean {
+export function canUpgrade(world: WorldView, { def, tile }: TowerView, to: string): boolean {
   const upgrade = def.upgrades?.find(({ id }) => id === to);
   return (
     upgrade !== undefined &&
     !lockOf(world.level, upgrade) &&
     (world.status === 'ready' || world.status === 'wave') &&
-    world.money >= towerStats(world, { def: upgrade }).cost
+    world.money >= towerStats(world, { def: upgrade, tile }).cost
   );
 }
 
@@ -464,15 +508,24 @@ export function stepWorld(world: World): readonly GameEvent[] {
   spawnDueEnemies(world);
   world.waveStep++;
   for (const tower of world.towers) tower.fullRefund = Math.max(0, tower.fullRefund - 1);
+  warmEnemies(world);
   honkEnemies(world, events);
   spitMud(world, events);
   wakeTowers(world);
+  swingClubs(world, events);
+  stompEnemies(world, events);
   eatBones(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
+  blowGeysers(world, events);
   moveEnemies(world, events);
+  takeSideTracks(world);
+  digTunnels(world, events);
+  dropLoads(world, events);
   removeEscaped(world, events);
+  // Also those that are defeated in this step.
+  const { enemies } = world;
   stealMoney(world, events);
   huddleEnemies(world);
   brewEnemies(world);
@@ -480,7 +533,9 @@ export function stepWorld(world: World): readonly GameEvent[] {
   burnEnemies(world, events);
   moveSwarms(world, events);
   ageShots(world, events);
+  burstFallen(world, events);
   fireTowers(world, events);
+  dropSlabs(world, enemies, events);
   if (world.lives === 0) {
     world.status = 'lost';
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
@@ -528,6 +583,7 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
       step: world.waveStep + toSteps(group.start + i * group.interval),
       from: null,
       wave: world.wave,
+      falls: 0,
     })),
   );
   // Joins the dinos of a wave that is still running.
@@ -545,7 +601,7 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
 function buildTower(world: World, towerId: string, tile: Vec2, events: GameEvent[]): void {
   const def = offeredTower(world.level, towerId);
   if (!def || !canBuild(world, towerId, tile)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile });
   world.money -= cost;
   const id = world.nextTowerId++;
   const fullRefund = toSteps(world.level.fullRefundSeconds);
@@ -568,7 +624,7 @@ function upgradeTower(world: World, id: number, to: string, events: GameEvent[])
   const tower = world.towers.find((built) => built.id === id);
   const def = tower?.def.upgrades?.find((upgrade) => upgrade.id === to);
   if (!tower || !def || !canUpgrade(world, tower, to)) return;
-  const { cost } = towerStats(world, { def });
+  const { cost } = towerStats(world, { def, tile: tower.tile });
   world.money -= cost;
   tower.spent += cost;
   tower.def = def;
@@ -627,9 +683,10 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
-    const { def, from, wave } = world.spawns[0];
+    const { def, from, wave, falls } = world.spawns[0];
     const distance = from ?? -world.level.approach;
-    const { speed, health, honk, lays, floods, plates = 0 } = dinoStats(world, world.spawns[0]);
+    const stats = dinoStats(world, world.spawns[0]);
+    const { speed, health, honk, lays, floods, sheds, stomps, carries, plates = 0 } = stats;
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -643,6 +700,7 @@ function spawnDueEnemies(world: World): void {
       poison: null,
       brew: null,
       burning: 0,
+      warmed: 0,
       tar: null,
       held: 0,
       holdable: 0,
@@ -652,6 +710,16 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      swingIn: 0,
+      swinging: 0,
+      clubbed: null,
+      stompIn: stomps ? toSteps(stomps.firstAfterSeconds) : 0,
+      stomping: 0,
+      slabs: sheds?.slabs ?? 0,
+      dugOut: 0,
+      stunned: 0,
+      falling: falls,
+      loaded: carries !== undefined,
       loot: 0,
       robbed: [],
       eating: 0,
@@ -664,8 +732,10 @@ function spawnDueEnemies(world: World): void {
       laid: 0,
       hurry: null,
       thrownBack: 0,
+      firm: 0,
       distance,
       previousDistance: distance,
+      sideTrack: null,
     });
   }
 }
@@ -687,7 +757,15 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.eating > 0;
+    const { honking, laying, aiming, swinging, stunned, stomping } = enemy;
+    const isBusy = honking > 0 || laying > 0 || aiming > 0;
+    const stands =
+      isBusy ||
+      swinging > 0 ||
+      stunned > 0 ||
+      enemy.falling > 0 ||
+      stomping > 0 ||
+      enemy.eating > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
@@ -739,9 +817,10 @@ function strongestSlow(
   speed: number,
   slowing: readonly Slowing[],
 ): number {
+  if (isInAir(world, enemy)) return 0;
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
-  if (inWater(world, { x, y })) {
+  if (isBelow(world, enemy) || inWater(world, { x, y })) {
     enemy.tar = null;
     return 0;
   }
