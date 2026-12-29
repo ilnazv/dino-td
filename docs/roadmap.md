@@ -222,6 +222,7 @@ and other numbers are in [game-design.md](game-design.md).
   places are on its black rock. Not balanced yet
 - Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
   is not. Not balanced yet
+- The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -289,7 +290,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- The Dimetrodon, whose warmth heals the dinos near it. The Hollow brings it, and no level of the Ashlands yet
+- The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
@@ -436,6 +437,9 @@ The fifth world. Its rules, the ten levels, the choice of the boss's skills and 
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
 
 ### A12. The Glass Road
+
+The level is done. With hornet nests its criterion holds, but harpoons and big boulders need hardly a tower more, so the numbers of the Dimetrodon are looked
+at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
 
