@@ -160,6 +160,11 @@ export class DinoModel {
     this.changeGait(this.look.honk, share);
   }
 
+  /** How much it stands to swing its tail from now on, in the same way. */
+  swing(share: number): void {
+    this.changeGait(this.look.swing, share);
+  }
+
   /** How much it swims from now on, in the same way, on the water or under it. */
   swim(share: number): void {
     this.changeGait(this.look.swim, share);

@@ -1,4 +1,5 @@
 import { isInAir } from './air';
+import { swingClubs } from './club';
 import {
   ageShots,
   brewEnemies,
@@ -12,6 +13,7 @@ import { digTunnels, isBelow } from './dig';
 import { hatchEggs, layEggs } from './eggs';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { spitMud } from './mud';
 import { obstacleAt, wavesToClear } from './obstacles';
@@ -77,6 +79,12 @@ export interface Enemy {
   spitIn: number;
   /** Steps that it still stands and aims before it spits. */
   aiming: number;
+  /** Steps until it may swing its club again, if it has one. */
+  swingIn: number;
+  /** Steps that it still stands and swings. */
+  swinging: number;
+  /** The id of the tower that it swings at, or did last. */
+  clubbed: number | null;
   /** Tiles along the road that it has to get to before it digs again, since its tunnel was brought down. */
   dugOut: number;
   /** Steps that it still stands still after that. */
@@ -93,6 +101,8 @@ export interface Enemy {
   hurry: { readonly fasterPercent: number; stepsLeft: number } | null;
   /** Tiles that it is still being thrown back. It does not walk meanwhile. */
   thrownBack: number;
+  /** Steps in which no geyser throws it back. */
+  firm: number;
   /** Tiles travelled along the path. Below 0 it is still walking towards the start. For a swimmer see `swimmerAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
@@ -455,9 +465,11 @@ export function stepWorld(world: World): readonly GameEvent[] {
   honkEnemies(world, events);
   spitMud(world, events);
   wakeTowers(world);
+  swingClubs(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
+  blowGeysers(world, events);
   moveEnemies(world, events);
   digTunnels(world, events);
   removeEscaped(world, events);
@@ -638,6 +650,9 @@ function spawnDueEnemies(world: World): void {
       honking: 0,
       spitIn: 0,
       aiming: 0,
+      swingIn: 0,
+      swinging: 0,
+      clubbed: null,
       dugOut: 0,
       stunned: 0,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
@@ -646,6 +661,7 @@ function spawnDueEnemies(world: World): void {
       laid: 0,
       hurry: null,
       thrownBack: 0,
+      firm: 0,
       distance,
       previousDistance: distance,
     });
@@ -669,7 +685,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
-    const stands = enemy.honking > 0 || enemy.laying > 0 || enemy.aiming > 0 || enemy.stunned > 0;
+    const { honking, laying, aiming, swinging, stunned } = enemy;
+    const stands = honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stunned > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);

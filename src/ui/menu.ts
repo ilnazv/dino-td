@@ -23,10 +23,11 @@ interface Spots {
   /** The width of a tile in pixels. */
   readonly tile: number;
 }
-/** The worlds that the road leads to. */
+/** The worlds that the road leads to, and whether this one has an intro to watch. */
 export interface Neighbours {
   readonly before: RegionDef | undefined;
   readonly after: RegionDef | undefined;
+  readonly hasIntro: boolean;
 }
 
 /** The names of the levels on their map, which are the buttons that start them, and the ways to other worlds. */
@@ -37,12 +38,18 @@ export class Menu {
   private readonly back = getElement('world-before', HTMLButtonElement);
   private readonly on = getElement('world-after', HTMLButtonElement);
   private region: RegionDef | null = null;
-  private around: Neighbours = { before: undefined, after: undefined };
+  private around: Neighbours = {
+    before: undefined,
+    after: undefined,
+    hasIntro: false,
+  };
   private places: readonly HTMLButtonElement[] = [];
   private states: readonly PlaceState[] = [];
 
+  private readonly watch = getElement('watch-intro', HTMLButtonElement);
+
   constructor(private readonly actions: MenuActions) {
-    const watch = getElement('watch-intro', HTMLButtonElement);
+    const { watch } = this;
     setIcon(watch, 'film');
     setName(watch, 'Watch the intro');
     watch.addEventListener('click', (event) => {
@@ -60,6 +67,7 @@ export class Menu {
   /** Puts up the names of a world's levels, and signs to the worlds beside it. */
   private goTo(region: RegionDef, around: Neighbours): void {
     this.around = around;
+    this.watch.hidden = !around.hasIntro;
     this.back.hidden = !around.before;
     this.back.textContent = `\u2190 ${around.before?.name}`;
     this.on.textContent = `${around.after?.name} \u2192`;

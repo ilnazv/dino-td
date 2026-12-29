@@ -1,6 +1,7 @@
 import { tunnelsOf } from '../../src/sim/dig';
 import { dinosOf } from '../../src/sim/eggs';
 import { tideOf } from '../../src/sim/flood';
+import { ledgeAt } from '../../src/sim/ledges';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
@@ -42,16 +43,28 @@ export interface RankedTile {
   readonly score: number;
 }
 
+/** How to choose a tile. */
+export interface Taste {
+  /** Money that upgrades of this one tower will cost later. By default, what a usual next one costs. */
+  readonly later?: number;
+  /** Never builds on rock ledges. */
+  readonly offLedges?: boolean;
+}
+
 /**
  * The free tiles where a tower would help, best first. For an upgrade, the tiles of the towers that could get it.
- * Attackers go where they cover the most path;
- * tar goes where it helps the most attackers. Whether there is money for the tower does not matter.
+ * Attackers go where they cover the most path; tar goes where it helps the most attackers. Whether there is money for the
+ * tower does not matter, but on a rock ledge, where it costs more, it has to help more too.
  */
-export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
+export function rankTiles(
+  world: WorldView,
+  tower: TowerDef,
+  { later = nextCost(world, tower), offLedges = false }: Taste = {},
+): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
   const open = openShares(world, ways.length);
-  const stats = towerStats(world, { def: tower, tile: null });
+  const usual = towerStats(world, { def: tower, tile: null });
   const built = world.towers.map(({ def, tile }) => {
     const { attack, range } = towerStats(world, { def, tile });
     return { attack, covered: coverage(world, range, tile, ways) };
@@ -62,16 +75,20 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
       const covering = others.filter(({ covered }) => covered[i]);
       const tarred = covering.some(({ attack }) => attack.kind === 'slow');
       // The small base value lets a first tar sprayer be placed before any attacker.
-      if (stats.attack.kind === 'slow') return tarred ? 0 : 0.01 + covering.length;
+      if (usual.attack.kind === 'slow') return tarred ? 0 : 0.01 + covering.length;
       return tarred ? 1.5 : 1;
     });
+  // The upgrades to come cost the same everywhere, so the more of them, the less the price of building counts.
+  const worthOf = (cost: number) =>
+    cost === usual.cost ? 1 : (usual.cost + later) / (cost + later);
   const ranked: RankedTile[] = [];
   const rank = (tile: Vec2, values: readonly number[]) => {
+    const { range, cost } = towerStats(world, { def: tower, tile });
     let score = 0;
-    coverage(world, stats.range, tile, ways).forEach((isCovered, i) => {
+    coverage(world, range, tile, ways).forEach((isCovered, i) => {
       if (isCovered) score += (values[i] ?? 0) * (open[i] ?? 1);
     });
-    if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) });
+    if (score > 0) ranked.push({ tile, score: score * dryShare(world, tile) * worthOf(cost) });
   };
   if (!world.level.towers.includes(tower)) {
     world.towers.forEach(({ def, tile }, i) => {
@@ -85,10 +102,18 @@ export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const tile = { x, y };
+      if (offLedges && ledgeAt(map, tile)) continue;
       if (canBuild(rich, tower.id, tile)) rank(tile, values);
     }
   }
   return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** What an upgrade of this tower that is not locked costs on average. */
+function nextCost(world: WorldView, { upgrades = [] }: TowerDef): number {
+  const open = upgrades.filter((upgrade) => !lockOf(world.level, upgrade));
+  const costs = open.map((def) => towerStats(world, { def, tile: null }).cost);
+  return costs.reduce((sum, cost) => sum + cost, 0) / Math.max(1, costs.length);
 }
 
 /** For each of the first points of the ways, the share of the kinds of dinos that are not below ground there. */
@@ -127,9 +152,10 @@ export function rankObjects(world: WorldView): RankedObject[] {
     y: Math.floor(i / map.width),
   }));
   const kinds = towers.map((def) => {
-    const { range } = towerStats(world, { def, tile: null });
-    const covered = (tile: Vec2) =>
-      coverage(world, range, tile, sampleWays(world)).filter(Boolean).length;
+    const covered = (tile: Vec2) => {
+      const { range } = towerStats(world, { def, tile });
+      return coverage(world, range, tile, sampleWays(world)).filter(Boolean).length;
+    };
     const free = all.filter((tile) => canBuild(rich, def.id, tile));
     return { covered, best: Math.max(1, ...free.map(covered)) };
   });

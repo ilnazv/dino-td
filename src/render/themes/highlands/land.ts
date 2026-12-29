@@ -63,6 +63,14 @@ export const highlandLand: Land = {
     entrance: 'umbrella',
     reeds: true,
     lilies: false,
+    onMap: {
+      trees: ['umbrella', 'umbrella', 'umbrella', 'umbrella', 'conifer', 'cycad'],
+      low: [
+        ...(['dryGrass', 'dryGrass', 'dryGrass', 'dryGrass', 'cycad'] as const),
+        ...(['redRock', 'redRock', 'shrub', 'flowers'] as const),
+      ],
+      share: { trees: 0.28, low: 0.5 },
+    },
   },
   details: { tuft: 6, pebble: 1.4, twig: 0.08, bone: 0.05 },
   sights: highlandSights,

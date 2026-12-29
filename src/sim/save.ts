@@ -49,6 +49,9 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly swingIn: number;
+    readonly swinging: number;
+    readonly clubbed: number | null;
     readonly dugOut: number;
     readonly stunned: number;
     readonly roarIn: number;
@@ -57,6 +60,7 @@ type SavedEnemy = Saved<
     readonly laid: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
+    readonly firm: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
     readonly burning: number;

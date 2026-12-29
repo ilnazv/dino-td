@@ -113,6 +113,22 @@ export const tunnelFalls: Effect = {
   },
 };
 
+/** A dull blow on wood that cracks, and splinters that rain down. */
+export const club: Effect = {
+  seconds: 0.9,
+  play: (rng) => {
+    const wood = crackOf(rng, [118, 203, 337, 512], 16, 30);
+    const creak = crackOf(rng, [171, 389], 22, 60);
+    const rain = softNoise(rng);
+    return (t) =>
+      0.2 * wood(t) +
+      0.36 * thud(t) +
+      0.06 * creak(t - 0.17) +
+      0.05 * creak(t - 0.31) +
+      0.5 * rain(1800) * Math.min(1, t / 0.05) * Math.exp(-6 * t);
+  },
+};
+
 /** A blow on a dented gong, and a short growl under it. */
 export const plate: Effect = {
   seconds: 1.1,
