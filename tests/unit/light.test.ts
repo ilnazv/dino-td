@@ -4,7 +4,7 @@ import { darkTrial } from '../../src/data/hollow';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { catapult, spearThrower, tarSprayer } from '../../src/data/towers';
-import { isLit, lightsOn } from '../../src/sim/light';
+import { isLit, lightsOn, roadInRange } from '../../src/sim/light';
 import { isSeen } from '../../src/sim/sight';
 import type { DarkDef, EnemyDef, TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, isFree, stepWorld, type World } from '../../src/sim/world';
@@ -45,7 +45,7 @@ describe('on a dark map', () => {
   });
 
   it('a campfire shows dinos to every tower in range', () => {
-    const fire = { at: { x: 5, y: 1 }, radius: 2 };
+    const fire = { kind: 'campfire', at: { x: 5, y: 1 }, radius: 2 } as const;
     for (const tower of [spearThrower, catapult])
       expect(shotsIn(inTheDark(tower, [5], [fire]), 4)).toBeGreaterThan(0);
     expect(seen(inTheDark(spearThrower, [2.9, 5], [fire]))).toEqual([false, true]);
@@ -73,8 +73,10 @@ describe('on a dark map', () => {
 
   it('lava burns and lights up as far as it reaches', () => {
     const world = inTheDark(boilingLava, [5]);
-    expect(lightsOn(world)).toContainEqual({ at: TILE, radius: boilingLava.range, strong: true });
-    expect(isLit(world, { x: TILE.x - boilingLava.range + 0.01, y: 0 }, true)).toBe(true);
+    expect(lightsOn(world)).toContainEqual({ kind: 'lava', at: TILE, radius: boilingLava.range });
+    expect(isLit(world, { x: TILE.x - boilingLava.range + 0.01, y: 0 }, { strongly: true })).toBe(
+      true,
+    );
     expect(isLit(world, { x: TILE.x - boilingLava.range - 0.01, y: 0 })).toBe(false);
   });
 
@@ -90,8 +92,25 @@ describe('on a dark map', () => {
 
   it('a lamp is too weak to show one that hides, and a campfire is not', () => {
     expect(seen(inTheDark(spearThrower, [5.5], [], leaellynasaura))).toEqual([false]);
-    const fire = { at: { x: 5, y: 1 }, radius: 2 };
+    const fire = { kind: 'campfire', at: { x: 5, y: 1 }, radius: 2 } as const;
     expect(seen(inTheDark(spearThrower, [5.5], [fire], leaellynasaura))).toEqual([true]);
+  });
+
+  it('says where on the road a planned tower would work, with its own lamp and all other light', () => {
+    const crystal = { kind: 'crystal', at: { x: 3, y: 1 }, radius: 1.2 } as const;
+    const world = inTheDark(spearThrower, [5], [crystal]);
+    world.towers = [];
+    const works = (tower: TowerDef, x: number) =>
+      roadInRange(world, { def: tower, tile: { x: 5, y: 1 } }).find(
+        ({ at }) => at.y === 0 && Math.abs(at.x - x) < 0.21,
+      )?.works;
+    const long = { ...spearThrower, range: 3.5 };
+    expect(works(long, 5)).toBe(true);
+    expect(works(long, 3)).toBe(true);
+    expect(works(long, 2)).toBe(false);
+    expect(works({ ...tarSprayer, range: 3.5 }, 2)).toBe(true);
+    // Nothing is lit before it is built.
+    expect(isLit(world, { x: 5, y: 0 })).toBe(false);
   });
 
   it('no tower can stand on a campfire', () => {
@@ -108,4 +127,5 @@ it('has no dark on the maps of the other worlds, where every dino is seen', () =
   const world = fight(spearThrower, TILE, [1, 5]);
   expect(seen(world)).toEqual([true, true]);
   expect(lightsOn(world)).toEqual([]);
+  expect(roadInRange(world, { def: spearThrower, tile: TILE })).toEqual([]);
 });

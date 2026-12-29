@@ -20,13 +20,14 @@ import { findTarget } from '../sim/combat';
 import { isOnOpenBed } from '../sim/eruptions';
 import type { GameEvent } from '../sim/events';
 import { isFlooded } from '../sim/flood';
+import type { Planned } from '../sim/light';
 import { obstacleAt, wavesToClear } from '../sim/obstacles';
 import { tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
 import { towerStats } from '../sim/stats';
 import { STEP_SECONDS } from '../sim/time';
 import type { LevelDef, MapDef, PlacedObstacle, Vec2 } from '../sim/types';
-import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
+import { canBuild, isFree, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Darkness } from './darkness';
 import { Blow, Dazed } from './dazed';
@@ -277,7 +278,7 @@ export class GameView implements Renderer {
     this.crew.update(seconds, world, this.drawnFor(world.crew?.obstacle));
     this.updateMarkers(world, pointing);
     this.updateTowers(world, seconds);
-    this.darkness?.update(world, seconds);
+    this.lightUp(world, seconds, pointing);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
     this.geysers.update(world, seconds, events);
@@ -345,6 +346,17 @@ export class GameView implements Renderer {
     this.hoverMarker.material.color.set(color);
     this.hoverMarker.material.opacity = picked ? 0.7 : 0.35;
     this.rangeMarker.material.color.set(color);
+  }
+
+  /** On a dark map, shows the light of a tower about to be built, and where on the road it or the selected one works. */
+  private lightUp(world: WorldView, seconds: number, pointing: Pointing): void {
+    if (!this.darkness) return;
+    const { hovered, selected, picked, upgrade } = pointing;
+    const tower = (selected && towerAt(world, selected)) ?? null;
+    let planned: Planned | null = null;
+    if (picked && hovered && isFree(world, hovered)) planned = { def: picked, tile: hovered };
+    else if (tower && upgrade) planned = { def: upgrade, tile: tower.tile };
+    this.darkness.update(world, seconds, planned, planned ?? (picked ? null : tower));
   }
 
   private markTile(world: WorldView, marker: Mesh, tile: Vec2 | null, whole: boolean): void {

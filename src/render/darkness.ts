@@ -1,17 +1,21 @@
 import {
   CanvasTexture,
+  CircleGeometry,
+  Color,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { type Lit, lightsOn } from '../sim/light';
+import { type Lit, lightsOn, type Planned, roadInRange } from '../sim/light';
 import type { DarkDef, MapDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { Fumes } from './fumes';
-import { colors, glow, Kit, once } from './towers/kit';
+import { createLamp, createLight } from './lights';
 
 /** Tiles around the map over which the dark fades out. */
 const MARGIN = 3.5;
@@ -25,21 +29,31 @@ const EDGE_WIDTH = 0.05;
 /** From the middle of a tower to its lamp, which stands to the right of it on the screen. */
 const LAMP_ASIDE = { x: 0.44, z: -0.28 } as const;
 const WARM = 'rgba(255, 190, 96, 0.1)';
+const COLD = 'rgba(120, 220, 255, 0.14)';
 
-/** The dark on a map, with a clear edge around everything that is lit, and the fires that stand on it. */
+/** Above the dark. */
+const DOTS_HEIGHT = 0.14;
+const MOST_DOTS = 200;
+const dotPaint = new MeshBasicMaterial();
+const BRIGHT = new Color(0xffe58a);
+const DIM = new Color(0x7a86c8);
+
+/** The dark on a map, with a clear edge around everything that is lit, and what gives light there. */
 export class Darkness {
   readonly model = new Group();
   private readonly context: CanvasRenderingContext2D | null;
   private readonly texture: CanvasTexture;
   private readonly fires = new Fumes();
-  private readonly due: number[];
+  private readonly fireplaces: { readonly at: Vector3; due: number }[];
+  /** Where on the road a tower would work, and where not. */
+  private readonly dots: InstancedMesh;
   /** One beside each tower. */
   private readonly lamps = new Group();
   private painted = '';
 
   constructor(
     private readonly map: MapDef,
-    private readonly dark: DarkDef,
+    dark: DarkDef,
   ) {
     const [width, height] = [map.width + 2 * MARGIN, map.height + 2 * MARGIN];
     const canvas = document.createElement('canvas');
@@ -57,31 +71,55 @@ export class Darkness {
     // Below the markers for tiles and ranges, which must show in the dark.
     cover.renderOrder = -1;
     this.model.add(cover, this.fires.model, this.lamps);
-    for (const { at } of dark.lights) {
-      const fire = new Group().add(hearth(), flames());
-      fire.position.set(at.x, 0, at.y);
-      this.model.add(fire);
+    for (const { kind, at } of dark.lights) {
+      const light = createLight(kind);
+      light.position.set(at.x, 0, at.y);
+      this.model.add(light);
     }
-    this.due = dark.lights.map(() => 0);
+    this.fireplaces = dark.lights
+      .filter(({ kind }) => kind === 'campfire')
+      .map(({ at }) => ({ at: new Vector3(at.x, 0, at.y), due: 0 }));
+    const dot = new CircleGeometry(1, 12).rotateX(-Math.PI / 2);
+    this.dots = new InstancedMesh(dot, dotPaint, MOST_DOTS);
+    this.dots.frustumCulled = false;
+    this.model.add(this.dots);
   }
 
-  update(world: WorldView, seconds: number): void {
-    this.dark.lights.forEach(({ at }, i) => {
-      this.due[i] = this.fires.rise('fire', new Vector3(at.x, 0, at.y), this.due[i] ?? 0, seconds);
-    });
+  /**
+   * `planned` is a tower about to be built, whose light shows already, and `shown` the one for which the road shows where it
+   * works.
+   */
+  update(world: WorldView, seconds: number, planned: Planned | null, shown: Planned | null): void {
+    for (const fire of this.fireplaces)
+      fire.due = this.fires.rise('fire', fire.at, fire.due, seconds);
     this.fires.update(seconds);
-    const lights = lightsOn(world);
+    this.markRoad(world, shown);
+    const lights = lightsOn(world, planned);
     const wanted = lights.map(({ at, radius }) => `${at.x},${at.y},${radius}`).join();
     if (wanted === this.painted) return;
     this.painted = wanted;
     this.paint(lights);
     this.lamps.clear();
-    for (const { at, strong } of lights) {
-      if (strong) continue;
-      const lamp = new Group().add(post(), light());
+    for (const { kind, at } of lights) {
+      if (kind !== 'lamp') continue;
+      const lamp = createLamp();
       lamp.position.set(at.x + LAMP_ASIDE.x, 0, at.y + LAMP_ASIDE.z);
       this.lamps.add(lamp);
     }
+  }
+
+  private markRoad(world: WorldView, shown: Planned | null): void {
+    const spots = shown ? roadInRange(world, shown).slice(0, MOST_DOTS) : [];
+    this.dots.count = spots.length;
+    if (spots.length === 0) return;
+    const place = new Matrix4();
+    for (const [i, { at, works }] of spots.entries()) {
+      const size = works ? 0.085 : 0.055;
+      this.dots.setMatrixAt(i, place.makeScale(size, 1, size).setPosition(at.x, DOTS_HEIGHT, at.y));
+      this.dots.setColorAt(i, works ? BRIGHT : DIM);
+    }
+    this.dots.instanceMatrix.needsUpdate = true;
+    if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
   }
 
   private paint(lights: readonly Lit[]): void {
@@ -102,10 +140,10 @@ export class Darkness {
     context.fillRect(-0.5 - wide - away, -0.5 - wide, map.width + 2 * wide, map.height + 2 * wide);
     context.shadowColor = 'transparent';
 
-    const circles = (grow: number, color: string) => {
+    const circles = (grow: number, color: string, some = lights) => {
       context.fillStyle = color;
       context.beginPath();
-      for (const { at, radius } of lights) {
+      for (const { at, radius } of some) {
         context.moveTo(at.x + radius + grow, at.y);
         context.arc(at.x, at.y, radius + grow, 0, 2 * Math.PI);
       }
@@ -116,37 +154,13 @@ export class Darkness {
     context.globalCompositeOperation = 'destination-out';
     circles(-EDGE_WIDTH, '#000');
     context.globalCompositeOperation = 'source-over';
-    circles(-EDGE_WIDTH, WARM);
+    const isCold = ({ kind }: Lit) => kind === 'crystal';
+    circles(-EDGE_WIDTH, COLD, lights.filter(isCold));
+    circles(
+      -EDGE_WIDTH,
+      WARM,
+      lights.filter((light) => !isCold(light)),
+    );
     this.texture.needsUpdate = true;
   }
 }
-
-/** Stones around crossed logs. */
-const hearth = once(() => {
-  const kit = new Kit();
-  for (let i = 0; i < 10; i++) {
-    const turn = (i / 5) * Math.PI;
-    const color = i % 2 ? colors.stone : colors.darkStone;
-    kit.rock([Math.cos(turn) * 0.36, 0.05, Math.sin(turn) * 0.36], 0.1, color, { seed: i });
-  }
-  for (let i = 0; i < 4; i++) {
-    const turn = (i * Math.PI) / 2;
-    const foot = [Math.cos(turn) * 0.25, 0.04, Math.sin(turn) * 0.25] as const;
-    kit.log([...foot], [0, 0.16, 0], 0.045, colors.darkWood, { sides: 5 });
-  }
-  return kit;
-});
-const flames = glow(() =>
-  new Kit()
-    .cone([0, 0.08, 0], 0.19, 0.6, 0xff8a2a)
-    .cone([0.09, 0.08, 0.06], 0.12, 0.42, 0xffd84a, undefined, 5)
-    .cone([-0.05, 0.08, 0.11], 0.1, 0.32, 0xff6a2a, undefined, 5),
-);
-
-/** A lamp on a post, with a roof of wood. */
-const post = once(() =>
-  new Kit()
-    .log([0, 0, 0], [0, 0.42, 0], 0.03, colors.darkWood, { sides: 5 })
-    .cone([0, 0.6, 0], 0.13, 0.11, colors.wood),
-);
-const light = glow(() => new Kit().ball([0, 0.51, 0], 0.095, 0xffd884, [1, 1.1, 1]));

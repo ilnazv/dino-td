@@ -90,8 +90,9 @@ export interface DarkDef {
   readonly lights: readonly LightDef[];
 }
 
-/** A campfire, on a tile where no tower can stand. */
+/** It takes up a tile, where no tower can stand. */
 export interface LightDef {
+  readonly kind: 'campfire' | 'crystal';
   readonly at: Vec2;
   /** Tiles that it lights up around it. */
   readonly radius: number;
