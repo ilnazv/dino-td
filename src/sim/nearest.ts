@@ -4,7 +4,7 @@ import type { Enemy, Tower, World } from './world';
 
 /** Tiles from a dino to a tower. `ahead` looks from that many tiles further along the road. */
 export function awayFrom(world: World, enemy: Enemy, { tile }: Tower, ahead = 0): number {
-  const { x, y } = placeOf(world, { def: enemy.def, distance: enemy.distance + ahead });
+  const { x, y } = placeOf(world, { ...enemy, distance: enemy.distance + ahead });
   return lengthOf(tile.x - x, tile.y - y);
 }
 

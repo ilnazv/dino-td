@@ -9,8 +9,9 @@ import {
   Vector2,
 } from 'three';
 import { warmthAt } from '../sim/cold';
+import { roadTiles } from '../sim/eruptions';
 import { obstacleAt } from '../sim/obstacles';
-import { pathTiles, tileKey } from '../sim/path';
+import { tileKey } from '../sim/path';
 import { tilesFromRiver } from '../sim/river';
 import type { MapDef, PlacedObstacle, Vec2 } from '../sim/types';
 import { groundHeight } from './ledges';
@@ -34,7 +35,7 @@ export function createGrid(
   flood = 0,
   isWarm: (tile: Vec2) => boolean = () => false,
 ): Grid {
-  const onPath = pathTiles(map.path);
+  const onPath = roadTiles(map);
   const tiles = Array.from({ length: map.width * map.height }, (_, i) => ({
     x: i % map.width,
     y: Math.floor(i / map.width),

@@ -177,7 +177,7 @@ export class Herd {
   private readonly facing: Quaternion;
   private readonly roadEnd: RoadEnd;
   private readonly looks: DinoChoice;
-  private readonly land: Pick<MapDef, 'river' | 'softGround' | 'flight'>;
+  private readonly land: Pick<MapDef, 'river' | 'softGround' | 'flight' | 'lavaBeds'>;
   /** As it is in the latest frame. */
   private fromWater: FromWater = () => Number.POSITIVE_INFINITY;
 
@@ -188,7 +188,7 @@ export class Herd {
     facing: Quaternion,
     roadEnd: RoadEnd,
     looks: DinoChoice = {},
-    land: Pick<MapDef, 'river' | 'softGround' | 'flight'> = {},
+    land: Pick<MapDef, 'river' | 'softGround' | 'flight' | 'lavaBeds'> = {},
   ) {
     this.path = path;
     this.effects = effects;

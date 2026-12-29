@@ -53,6 +53,7 @@ function start(map = valley) {
       health: 1,
       distance: 20,
       previousDistance: 20,
+      sideTrack: null,
       slowPercent: 0,
       suffered: 0,
       charging: null,

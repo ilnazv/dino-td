@@ -86,6 +86,12 @@ A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/da
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
 dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
 `geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
+A map can have `lavaBeds`, each with its tiles and a `sideTrack` around it, and the level's `eruptions` say in which wave each one
+erupts. `src/sim/eruptions.ts` works out from the number of the wave what is in a bed, so nothing about it is saved. A dino chooses its way
+when it passes the fork, and `sideTrack` on it says which one it is on. Its `distance` goes on counting tiles of the road, as for swimmers, so ask
+`placeOf` where it is. Things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
+them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. No level has any yet: `/beta/?level=eruption-trial&renderer=2d` shows
+them. The 3D view does not draw beds or dinos on side tracks yet.
 
 A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
 a tile is cold, for which it looks at the towers with lava too, and `towerStats` applies it. The view tells the theme's `Ground` which places are

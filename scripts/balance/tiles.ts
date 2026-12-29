@@ -1,12 +1,13 @@
 import { coldAt, feelsCold } from '../../src/sim/cold';
 import { tunnelsOf } from '../../src/sim/dig';
 import { dinosOf } from '../../src/sim/eggs';
+import { bedInWave, routeIn, sideTracksOf } from '../../src/sim/eruptions';
 import { tideOf } from '../../src/sim/flood';
 import { ledgeAt } from '../../src/sim/ledges';
 import { tilesOf } from '../../src/sim/obstacles';
-import { lengthOf, pointAt } from '../../src/sim/path';
+import { lengthOf, pathLength, pointAt } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
-import { type Shortcut, shortcutOf, wayAt } from '../../src/sim/shortcut';
+import { isOnShortcut, type Shortcut, shortcutOf, wayAt } from '../../src/sim/shortcut';
 import { towerStats } from '../../src/sim/stats';
 import type { EnemyDef, MapDef, TowerDef, Vec2 } from '../../src/sim/types';
 import { lockOf } from '../../src/sim/unlocks';
@@ -64,6 +65,7 @@ export function rankTiles(
 ): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
+  const shares = walkedShares(world, ways.length);
   const open = openShares(world, tower, ways.length);
   const usual = towerStats(world, { def: tower, tile: null });
   const built = world.towers.map(({ def, tile }) => {
@@ -87,7 +89,7 @@ export function rankTiles(
     const { range, cost } = towerStats(world, { def: tower, tile });
     let score = 0;
     coverage(world, range, tile, ways).forEach((isCovered, i) => {
-      if (isCovered) score += (values[i] ?? 0) * (open[i] ?? 1);
+      if (isCovered) score += (values[i] ?? 0) * (shares[i] ?? 0) * (open[i] ?? 1);
     });
     if (score > 0)
       ranked.push({
@@ -197,28 +199,59 @@ export const SAMPLE_GAP = 0.25;
 
 const samples = new WeakMap<object, readonly Vec2[]>();
 
-/** Points along the path, worked out once for each map. */
-export function samplePath({ level, pathLength }: WorldView): readonly Vec2[] {
-  const known = samples.get(level.map);
+/** Points along the way that dinos walk in the next wave, worked out once for each way. */
+export function samplePath({ level, wave }: WorldView): readonly Vec2[] {
+  return sample(routeIn(level, Math.min(wave + 1, level.waves.length)));
+}
+
+function sample(route: readonly Vec2[]): readonly Vec2[] {
+  const known = samples.get(route);
   if (known) return known;
-  const count = Math.floor(pathLength / SAMPLE_GAP) + 1;
-  const points = Array.from({ length: count }, (_, i) => pointAt(level.map.path, i * SAMPLE_GAP));
-  samples.set(level.map, points);
+  const count = Math.floor(pathLength(route) / SAMPLE_GAP) + 1;
+  const points = Array.from({ length: count }, (_, i) => pointAt(route, i * SAMPLE_GAP));
+  samples.set(route, points);
   return points;
 }
 
 const ways = new WeakMap<object, readonly Vec2[]>();
 
-/** The same, followed by those along the ways of swimmers and of flyers, if the map has them. */
+/**
+ * Points along the road, followed by those along the side tracks around lava and the ways of swimmers and of flyers, if the map
+ * has them.
+ */
 function sampleWays(world: WorldView): readonly Vec2[] {
   const { map } = world.level;
   const known = ways.get(map);
   if (known) return known;
-  const road = samplePath(world);
-  const others = [...pointsOf(shortcutOf(map, { swims: true })), ...flightPoints(map)];
+  const road = sample(map.path);
+  const others = [
+    ...sideTracksOf(map).flatMap(pointsOf),
+    ...pointsOf(shortcutOf(map, { swims: true })),
+    ...flightPoints(map),
+  ];
   const points = others.length > 0 ? [...road, ...others] : road;
   ways.set(map, points);
   return points;
+}
+
+/** For each point of `sampleWays`, the share of the waves still to come in which dinos walk there. */
+function walkedShares({ level, wave }: WorldView, count: number): readonly number[] {
+  const { map, waves } = level;
+  const next = Math.min(wave + 1, waves.length);
+  const coming = waves.slice(next - 1).map((_, i) => next + i);
+  const tracks = sideTracksOf(map).map((track, bed) => ({
+    track,
+    share: coming.filter((each) => bedInWave(level, bed, each) === 'lava').length / coming.length,
+  }));
+  const shares = [
+    ...sample(map.path).map((_, i) => {
+      const around = tracks.find(({ track }) => isOnShortcut(track, i * SAMPLE_GAP));
+      return 1 - (around?.share ?? 0);
+    }),
+    ...tracks.flatMap(({ track, share }) => pointsOf(track).map(() => share)),
+  ];
+  // Swimmers and flyers keep to their ways in every wave.
+  return Array.from({ length: count }, (_, i) => shares[i] ?? 1);
 }
 
 function pointsOf(shortcut: Shortcut | null): readonly Vec2[] {

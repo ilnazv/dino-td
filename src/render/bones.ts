@@ -1,7 +1,6 @@
 import { DodecahedronGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { scavengingOn } from '../sim/bones';
-import type { Ways } from '../sim/shortcut';
-import { dinoStats } from '../sim/stats';
+import { leaverOf, type Ways } from '../sim/shortcut';
 import { toSteps } from '../sim/time';
 import type { WorldView } from '../sim/worldView';
 import { dinoLook } from './dinos';
@@ -131,7 +130,7 @@ export class BonesOnRoad {
     const bones = new Skeleton(dinoLook(each.def.id, this.looks[each.def.id]).scale);
     const { map, looks } = this;
     const aside = bonesAside(each, looks);
-    const { x, y, heading } = waySpot(map, dinoStats(world, each), each.distance, aside);
+    const { x, y, heading } = waySpot(map, leaverOf(world, each), each.distance, aside);
     bones.model.position.set(x, 0, y);
     // No two lie the same way.
     bones.model.rotation.y = -heading + 2.4 * each.id;

@@ -127,6 +127,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - The ground of a map of the fourth world can be cold. A tower that throws takes a third longer between two shots there. Tar, brew and lava stand on
   their own fire and work as always. The 8 tiles around a campfire, a hot spring or a tower with lava are warm: the snow there has melted, and the
   grid outlines them in orange while a tower is picked. Two fires warm no more than one. Nothing can be built on a fire or a spring. No level is cold yet.
+- A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
+  the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
+  bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
+  track. Each bed erupts once. No level has any beds yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already

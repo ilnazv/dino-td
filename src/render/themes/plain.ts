@@ -7,7 +7,8 @@ import {
   Mesh,
   MeshStandardMaterial,
 } from 'three';
-import { pathLength, pathTiles, pointAt, tileKey } from '../../sim/path';
+import { roadTiles } from '../../sim/eruptions';
+import { pathLength, pointAt, tileKey } from '../../sim/path';
 import type { MapDef } from '../../sim/types';
 import type { Theme } from './look';
 
@@ -68,7 +69,7 @@ function createTiles(map: MapDef): InstancedMesh {
     new MeshStandardMaterial(),
     map.width * map.height,
   );
-  const onPath = pathTiles(map.path);
+  const onPath = roadTiles(map);
   const shades = [new Color(0xa9aba6), new Color(0x9fa19c)] as const;
   const path = new Color(0xd6d1c4);
   const matrix = new Matrix4();

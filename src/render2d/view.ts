@@ -3,6 +3,7 @@ import { isInAir } from '../sim/air';
 import { coldAt, warmthAt } from '../sim/cold';
 import { isDiving, isOnMap } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
+import { type BedState, bedAt, bedInWave, isUnderLava, routeIn } from '../sim/eruptions';
 import { geyserState } from '../sim/geysers';
 import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
@@ -95,8 +96,8 @@ export class FlatView implements Renderer {
       this.drawCircle(pointAt(world.level.map.path, pile.distance), 0.2 + 0.3 * share, '#e8e4d0');
       this.stroke('#4b1a1c', 0.05);
     }
-    for (const { def, distance } of world.bones) {
-      this.drawCircle(placeOf(world, { def, distance }), 0.12, '#f4ecd6');
+    for (const bones of world.bones) {
+      this.drawCircle(placeOf(world, bones), 0.12, '#f4ecd6');
       this.stroke('#3a3034', 0.03);
     }
     // Between waves no steps are taken, so shots still in the air would hang there.
@@ -126,7 +127,10 @@ export class FlatView implements Renderer {
     const { level, pathTiles, obstacles, crew, flood } = world;
     const { width, height, path, river } = level.map;
     const tileColor = (tile: Vec2) => {
+      if (isUnderLava(world, tile)) return '#ff7a1f';
       if (pathTiles.has(tileKey(tile))) return '#d9bd8b';
+      const bed = bedColor(world, tile);
+      if (bed) return bed;
       if (warmthAt(level.map, tile)) return '#ff8a2a';
       if (ledgeAt(level.map, tile)) return '#b0573a';
       if (level.map.cold) return coldAt(world, tile) ? '#cfe0ee' : '#c07a56';
@@ -150,14 +154,21 @@ export class FlatView implements Renderer {
     for (const { starts, ends } of tunnelsOf(level.map))
       for (let along = starts; along <= ends; along += 0.25)
         this.drawCircle(pointAt(path, along), 0.12, '#7a4a2a');
-    // The route, from where dinos first appear.
     for (const { x, y } of level.map.flight ?? []) this.drawCircle({ x, y }, 0.12, '#ffffff');
-    const start = pointAt(path, -level.approach);
+    // The ways that no dino takes now are faint.
+    for (const { sideTrack } of level.map.lavaBeds ?? []) this.drawWay(sideTrack, '#8a6f4550');
+    this.drawWay([pointAt(path, -level.approach), ...path], '#8a6f4550');
+    // From where dinos first appear.
+    const route = routeIn(level, world.wave);
+    this.drawWay([pointAt(route, -level.approach), ...route], '#8a6f45');
+  }
+
+  private drawWay(corners: readonly Vec2[], color: string): void {
+    const { context } = this;
     context.beginPath();
-    context.moveTo(start.x, start.y);
-    for (const corner of path) context.lineTo(corner.x, corner.y);
+    for (const { x, y } of corners) context.lineTo(x, y);
     context.setLineDash([0.15, 0.15]);
-    this.stroke('#8a6f45', 0.05);
+    this.stroke(color, 0.05);
     context.setLineDash([]);
   }
 
@@ -228,9 +239,9 @@ export class FlatView implements Renderer {
 
   private drawDino(world: WorldView, enemy: EnemyView, blend: number): void {
     const { context } = this;
-    const { def, previousDistance, distance } = enemy;
+    const { def, previousDistance, distance, sideTrack } = enemy;
     const walked = previousDistance + (distance - previousDistance) * blend;
-    const place = placeOf(world, { def, distance: walked });
+    const place = placeOf(world, { def, sideTrack, distance: walked });
     // In the air it is drawn above its shadow.
     const isFlying = isInAir(world, enemy);
     if (isFlying) this.drawCircle(place, 0.2, '#00000050');
@@ -309,6 +320,19 @@ export class FlatView implements Renderer {
     this.context.fillStyle = '#ffffff';
     this.context.fillText(word.charAt(0).toUpperCase(), x, y);
   }
+}
+
+const bedColors: Readonly<Record<BedState, string>> = {
+  quiet: '#7d6a62',
+  glows: '#a8532a',
+  lava: '#ff7a1f',
+  rock: '#4a4346',
+};
+
+/** The colour of a tile in a lava bed, or null for others. */
+function bedColor({ level, wave }: WorldView, tile: Vec2): string | null {
+  const bed = bedAt(level.map, tile);
+  return bed === null ? null : bedColors[bedInWave(level, bed, wave)];
 }
 
 /** A colour of its own for any id, so that a new dino or tower needs nothing here. */
