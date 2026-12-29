@@ -1,3 +1,4 @@
+import { ankylosaurusLooks } from './ankylosaurus';
 import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
 import { compyLooks } from './compy';
@@ -25,6 +26,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['halszkaraptor', halszkaraptorLooks],
   ['dilophosaurus', dilophosaurusLooks],
   ['oryctodromeus', oryctodromeusLooks],
+  ['ankylosaurus', ankylosaurusLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
 ]);
