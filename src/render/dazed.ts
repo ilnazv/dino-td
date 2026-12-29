@@ -7,13 +7,16 @@ import {
   type Object3D,
   Shape,
   ShapeGeometry,
+  Vector3,
 } from 'three';
 import type { Vec2 } from '../sim/types';
+import { type Effect, Effects } from './effects';
+import { grit, type PuffKind, Puffs, Ring } from './puffs';
 import { GAME_CAMERA_OFFSET } from './stage';
 
 const STARS = 5;
 const STAR_SIZE = 0.15;
-/** How high they circle above the ground, how far out, and how fast, in radians per second. */
+/** How high they circle above the ground of the tower, how far out, and how fast, in radians per second. */
 const HIGH = 1.3;
 const OUT = 0.44;
 const SPEED = 2.6;
@@ -45,8 +48,9 @@ export class Dazed {
   readonly model = new Group();
   private age = 0;
 
-  constructor(tower: Vec2) {
-    this.model.position.set(tower.x, HIGH, tower.y);
+  /** `ground` is how high the ground is that the tower stands on. */
+  constructor(tower: Vec2, ground: number) {
+    this.model.position.set(tower.x, ground + HIGH, tower.y);
     for (let i = 0; i < STARS; i++) {
       const each = new Group().add(new Mesh(rim, dark), new Mesh(star, yellow));
       each.lookAt(GAME_CAMERA_OFFSET);
@@ -71,5 +75,51 @@ export class Dazed {
     // Rocks back and forth at first.
     const rocks = 1 + 1.4 * Math.exp(-5 * age) * Math.cos(18 * age);
     tower.rotation.z = -LEANS * rocks * MathUtils.clamp(on, 0, 1);
+  }
+}
+
+const rubble: PuffKind = {
+  shape: grit,
+  colors: [0xf0d8b0, 0xc98a55, 0x8a5a34, 0xfff0d4],
+  size: 0.1,
+  life: 0.65,
+  gravity: 6,
+};
+const CHIPS = 16;
+
+/** A big star, a ring and chips where a club hits a tower. */
+export class Blow implements Effect {
+  readonly model = new Group();
+  private readonly parts = new Effects();
+  private readonly star = new Group().add(new Mesh(rim, dark), new Mesh(star, yellow));
+  private age = 0;
+
+  /** `ground` is how high the ground is that the tower stands on. */
+  constructor({ x, y }: Vec2, ground: number) {
+    const at = new Vector3(x, ground + 0.45, y);
+    const chips = new Puffs(rubble, CHIPS);
+    chips.burst(at, CHIPS, 1.7, 2);
+    chips.finish();
+    this.parts.add(chips);
+    this.parts.add(new Ring(new Vector3(x, ground + 0.03, y), 0.75, 0.4, 0xfff2d0));
+    // In front of the tower, as the player sees it.
+    this.star.position
+      .copy(at)
+      .addScaledVector(GAME_CAMERA_OFFSET, 0.6 / GAME_CAMERA_OFFSET.length());
+    this.star.quaternion.setFromUnitVectors(
+      new Vector3(0, 0, 1),
+      GAME_CAMERA_OFFSET.clone().normalize(),
+    );
+    this.model.add(this.parts.model, this.star);
+    this.update(0);
+  }
+
+  update(seconds: number): boolean {
+    this.age += seconds;
+    this.parts.update(seconds);
+    const share = Math.min(1, this.age / 0.24);
+    this.star.visible = share < 1;
+    this.star.scale.setScalar(0.01 + 3.6 * Math.sin(Math.PI * (0.25 + 0.75 * share)));
+    return this.age < rubble.life;
   }
 }

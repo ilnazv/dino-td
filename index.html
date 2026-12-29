@@ -27,6 +27,11 @@
       <ol id="places" aria-label="Levels"></ol>
       <button type="button" class="signpost" id="world-after" hidden></button>
       <p class="panel" id="place-hint" role="status" hidden></p>
+      <!-- Only in the beta. -->
+      <details class="panel" id="tryouts" hidden>
+        <summary>Try out</summary>
+        <ul></ul>
+      </details>
     </main>
     <!-- Plays before the map on a first visit. -->
     <section id="intro" aria-label="Intro" hidden>
@@ -50,7 +55,7 @@
       <div class="panel" id="start-tip" role="tooltip">
         <strong id="tip-title"></strong>
         <span id="tip-bonus"></span>
-        <span id="tip-water" hidden></span>
+        <span id="tip-ground" hidden></span>
         <ul id="tip-dinos"></ul>
       </div>
       <span id="start-bonus" aria-hidden="true"></span>

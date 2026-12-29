@@ -2,7 +2,7 @@ import { type BufferGeometry, Group, MathUtils, Matrix4, type Object3D, Vector3 
 import type { Vec2 } from '../../sim/types';
 import type { Effect, Effects } from '../effects';
 import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
-import { PEOPLE_SIZE } from '../sizes';
+import { DINO_MIDDLE, PEOPLE_SIZE } from '../sizes';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { Crew } from './crew';
@@ -16,7 +16,7 @@ import {
   PLATFORM,
 } from './hunter';
 import { colors, Kit } from './kit';
-import { headingTo, type Launch, overshoot, type TowerLook } from './look';
+import { type Aim, type Foot, headingTo, type Launch, overshoot, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -40,6 +40,11 @@ const LUNGE = 0.46;
 const WIND_UP = -0.14;
 const HOP_HEIGHT = 0.11;
 const STEP_FORWARD = 0.09;
+/** How a frightened hunter leans forwards, how much lower he gets, and where his arms go: over his head. */
+const CROUCH = 0.34;
+const LOWER = 0.38;
+const HANDS_UP = -0.12;
+const ARM_IN = 0.42;
 /** The hunter is a little larger than life, to be seen from the game's camera. */
 const HUNTER_SCALE = 1.12;
 
@@ -55,6 +60,7 @@ export class Hunter implements TowerModel {
   private sinceThrow = Number.POSITIVE_INFINITY;
   /** Runs on, for small movements while there is nothing to do. */
   private clock = 0;
+  private ducks = 0;
 
   /** `load` lies in the hand. `pace` is how many times longer than usual a throw takes. */
   constructor(
@@ -91,6 +97,11 @@ export class Hunter implements TowerModel {
     this.pose();
   }
 
+  duck(share: number): void {
+    this.ducks = share;
+    this.pose();
+  }
+
   /** Where the hand is now, as seen from the middle of the tower. */
   hand(): Vector3 {
     this.model.updateMatrixWorld(true);
@@ -98,7 +109,7 @@ export class Hunter implements TowerModel {
   }
 
   private pose(): void {
-    const { body, head, throwing, aiming, spear, clock } = this;
+    const { body, head, throwing, aiming, spear, clock, ducks } = this;
     const time = this.sinceThrow / this.pace;
     // How far the arm is drawn back: 1 is ready, 0 is thrown.
     const drawn =
@@ -106,24 +117,26 @@ export class Hunter implements TowerModel {
     const lunge = smoothstep(time, 0, SWUNG) - smoothstep(time, 0.16, ARMED);
     const windUp =
       time < LEAN_BACK ? 1 - smoothstep(time, 0, SWUNG) : smoothstep(time, LEAN_BACK, READY);
-    const lean = LUNGE * lunge + WIND_UP * windUp;
+    const lean = lerp(LUNGE * lunge + WIND_UP * windUp, CROUCH, ducks);
 
     body.rotation.z = -lean;
     body.position.x = STEP_FORWARD * lunge;
     body.position.y = HOP_HEIGHT * Math.sin(Math.PI * clamp(time / LANDED, 0, 1));
     // Gives way when landing, and breathes.
-    const height = 1 - 0.12 * wobble(time - LANDED) + 0.02 * Math.sin(clock * 3);
+    const height =
+      (1 - 0.12 * wobble(time - LANDED) + 0.02 * Math.sin(clock * 3)) * (1 - LOWER * ducks);
     body.scale.set(1 / Math.sqrt(height), height, 1 / Math.sqrt(height));
 
-    throwing.rotation.set(ARM_ASIDE, 0, lerp(THROWN, COCKED, drawn), 'ZXY');
-    aiming.rotation.z = lerp(-1.4, 0.24, drawn);
+    const arm = lerp(lerp(THROWN, COCKED, drawn), HANDS_UP, ducks);
+    throwing.rotation.set(lerp(ARM_ASIDE, -ARM_IN, ducks), 0, arm, 'ZXY');
+    aiming.rotation.set(ARM_IN * ducks, 0, lerp(lerp(-1.4, 0.24, drawn), HANDS_UP, ducks), 'ZXY');
     head.rotation.set(0.05 * Math.sin(clock * 1.3), 0.12 * Math.sin(clock * 0.9), lean * 0.7);
 
     // Keeps the spear level while body and arm lean.
     spear.quaternion.setFromEuler(throwing.rotation).invert();
     spear.quaternion.multiply(body.quaternion.clone().invert());
     const grown = overshoot(smoothstep(time, NEW_SPEAR, ARMED));
-    spear.visible = grown > 0.01;
+    spear.visible = grown > 0.01 && ducks < 0.5;
     spear.scale.setScalar(Math.max(0.01, grown));
   }
 }
@@ -136,7 +149,7 @@ function wobble(time: number): number {
 let hand: Vector3 | undefined;
 
 /** Where the spear leaves the hand of a hunter on this tile. */
-export function releasePoint(tile: Vec2, heading: number): Vector3 {
+export function releasePoint(tile: Foot, heading: number): Vector3 {
   if (!hand) {
     const hunter = new Hunter();
     hunter.fire(0);
@@ -146,11 +159,11 @@ export function releasePoint(tile: Vec2, heading: number): Vector3 {
   return hand
     .clone()
     .applyAxisAngle(up, -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
+    .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
 }
 
-/** Roughly the middle of a dino, which does not get smaller with the towers and their shots. */
-export const END_HEIGHT = 0.42 / PEOPLE_SIZE;
+/** Where a shot heads until it follows its target. Dinos do not get smaller with the towers and their shots. */
+export const END_HEIGHT = DINO_MIDDLE / PEOPLE_SIZE;
 /** How far a spear rises above a straight line. */
 const ARC_HEIGHT = 0.16;
 
@@ -167,7 +180,7 @@ export interface SpearThrow {
   /** Seconds in the air after that. */
   readonly duration: number;
   /** Where the target is now, so that the spear meets it, or null once it is gone. */
-  readonly follow: () => Vec2 | null;
+  readonly follow: () => Aim | null;
   /** What flies, if not a spear. It points along +x. */
   readonly model?: Object3D;
   /** Called with where the spear is, while it flies. */
@@ -196,7 +209,7 @@ export class SpearFlight implements Effect {
     this.age += seconds;
     const { delay, duration, follow, onFly, onHit } = this.plan;
     const target = follow();
-    if (target) this.end.set(target.x, END_HEIGHT, target.y);
+    if (target) this.end.set(target.x, target.height ?? END_HEIGHT, target.y);
     const flying = this.age - delay;
     this.model.visible = flying >= 0;
     const progress = clamp(flying / duration, 0, 1);
@@ -292,7 +305,7 @@ export function launchSpear(
   effects.add(
     new SpearFlight({
       model: ammo.create(),
-      start: hand.add(place.at).add(new Vector3(from.x, 0, from.y)),
+      start: hand.add(place.at).add(new Vector3(from.x, from.height ?? 0, from.y)),
       to,
       delay,
       duration: duration - delay,

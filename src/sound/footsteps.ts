@@ -3,6 +3,10 @@ import type { WorldView } from '../sim/worldView';
 
 /** Tiles from one step of a boss to the next, as they are drawn. */
 export const STRIDE = 0.871;
+/** For those that walk another way. */
+const strides: Readonly<Record<string, number>> = { thunderfoot: 0.403 };
+
+export const strideOf = (id: string): number => strides[id] ?? STRIDE;
 
 /** Notices when a foot of a boss lands. Other dinos are too light to be heard. */
 export class Footsteps {
@@ -15,7 +19,7 @@ export class Footsteps {
     const taken = new Map<number, number>();
     for (const enemy of enemies) {
       if (!enemy.def.boss || !isOnMap(enemy)) continue;
-      const steps = Math.floor(enemy.distance / STRIDE);
+      const steps = Math.floor(enemy.distance / strideOf(enemy.def.id));
       const before = this.taken.get(enemy.id);
       if (before !== undefined && steps > before) landed = true;
       taken.set(enemy.id, steps);

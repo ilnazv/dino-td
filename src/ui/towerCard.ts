@@ -1,3 +1,4 @@
+import { coldAt, feelsCold } from '../sim/cold';
 import { isFlooded } from '../sim/flood';
 import { pathTo } from '../sim/forms';
 import { type TowerStats, towerStats } from '../sim/stats';
@@ -19,7 +20,7 @@ interface Fact {
 function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
   const facts: Fact[] = [
     { name: 'Cost', value: cost },
-    { name: 'Range', value: range, unit: 'tiles' },
+    { name: 'Range', value: Math.round(range * 100) / 100, unit: 'tiles' },
   ];
   if (attack.kind === 'slow') {
     const {
@@ -57,7 +58,7 @@ function factsOf({ cost, range, attack }: TowerStats): readonly Fact[] {
     { name: 'Ignores armor', value: attack.ignoresArmor ? 1 : 0, unit: 'yes or no', usual: 0 },
     {
       name: 'Shots per second',
-      value: attack.shotsPerSecond,
+      value: Math.round(attack.shotsPerSecond * 100) / 100,
       ...(throwers > 1 && { unit: 'each' }),
     },
   );
@@ -146,7 +147,9 @@ export function goodAgainst({ towers, waves }: LevelDef, def: TowerDef): readonl
 
 /** What the player is told about a tower that is stopped. */
 const stopNotes: Readonly<Record<StopCause, string>> = {
+  ice: 'It is covered in ice and does nothing until that melts.',
   blow: 'A heavy blow has stopped it. It does nothing for a few seconds.',
+  fright: 'A roar has frightened the people on it. They do nothing for a few seconds.',
 };
 
 /** Describes a tower in an element of the page: its name, what it is good at, and its numbers in this game. */
@@ -167,7 +170,7 @@ export class TowerCard {
     tower: {
       readonly def: TowerDef;
       readonly spent?: number;
-      readonly tile?: Vec2;
+      readonly tile: Vec2;
       readonly mud?: TowerView['mud'];
       readonly stopped?: TowerView['stopped'];
     },
@@ -176,7 +179,7 @@ export class TowerCard {
     const { name, description } = tower.def;
     const stats = towerStats(world, tower);
     const facts: readonly Change[] = before
-      ? compareTowers(towerStats(world, { def: before }), stats)
+      ? compareTowers(towerStats(world, { ...tower, def: before }), stats)
       : towerFacts({ ...stats, cost: tower.spent ?? stats.cost }).map(([fact, after]) => ({
           name: fact,
           before: null,
@@ -185,14 +188,16 @@ export class TowerCard {
         }));
     const dinos = goodAgainst(world.level, tower.def);
     const { tile, mud, stopped } = tower;
-    const wet = tile !== undefined && isFlooded(world, { tile });
+    const wet = isFlooded(world, { tile });
     const trouble = wet
       ? 'It stands in the water and does nothing until the river falls.'
       : stopped
         ? stopNotes[stopped.by]
         : mud
           ? 'It is covered in mud and sees less far until that dries.'
-          : null;
+          : tower.spent !== undefined && feelsCold(tower.def) && coldAt(world, tile)
+            ? 'It is cold here, so it throws more slowly. A fire next to it keeps a tower warm.'
+            : null;
     const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), trouble]);
     if (content === this.shown) return;
     this.shown = content;

@@ -31,12 +31,23 @@ const CLIFFS = 28;
 /** Leaves of grass that hang over each side of the edge. */
 const FRINGE = 4;
 
-/** The tiles that the bones take up around their middle. */
-const BONES_REACH = 2.5;
+/** The tiles that the bones take up around their middle, for a size of 1. */
+const BONES_REACH = 2.95;
 const BONE = [0xf3ead2, 0xdccfae] as const;
 
+/** The same rock higher up, with the snow of the Frozen Pass on top. */
+const snowyCliffs: CliffLook = {
+  ...redCliffs,
+  top: [0xe6f0f9, 0xffffff],
+  plants: ['snowyConifer', 'conifer', 'snowdrift', 'snowyRock', 'redRock'],
+};
+
 /** Cliffs all around, hot springs, and the bones of a giant. */
-export function highlandSights(site: Site): void {
+export const highlandSights = (site: Site): void => sightsWith(site, redCliffs);
+/** The same with snow on the cliffs. */
+export const firstSnowSights = (site: Site): void => sightsWith(site, snowyCliffs);
+
+function sightsWith(site: Site, look: CliffLook): void {
   // Those worth a look come first and get the best spots.
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   for (const [i, size] of [1.05, 0.75].entries())
@@ -45,7 +56,7 @@ export function highlandSights(site: Site): void {
       from: 0.1,
       near: true,
     });
-  cliffsAround(site, redCliffs);
+  cliffsAround(site, look);
 }
 
 /** Many cliffs of all sizes, with their feet off the map. */
@@ -264,5 +275,5 @@ export function giantBones(x: number, z: number, size: number, turn = -0.6): Sig
     solid.ball(at(2.62, 0.2, 0), size * 0.25, BONE[0], [1.25, 0.7, 0.9]);
     for (const side of [-1, 1]) solid.ball(at(2.36, 0.42, side * 0.2), size * 0.1, 0x3b2a20);
   };
-  return { x, z, radius: BONES_REACH, height: 0.95 * size, shown: true, build };
+  return { x, z, radius: BONES_REACH * size, height: 0.95 * size, shown: true, build };
 }

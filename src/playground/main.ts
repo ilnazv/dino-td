@@ -1,4 +1,5 @@
 import { enemies } from '../data/enemies';
+import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
@@ -13,20 +14,33 @@ import { formsOf } from '../sim/forms';
 import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
+import { createBurstLoop } from './burstLoop';
 import { createChargeLoop } from './chargeLoop';
+import { createClubLoop } from './clubLoop';
+import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDevourLoop } from './devourLoop';
+import { createDigLoop } from './digLoop';
+import { createDropLoop } from './dropLoop';
+import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
 import { createFlight, createStalk, createTakeOff } from './flyLoop';
+import { createFreezeLoop } from './freezeLoop';
+import { createGuardLoop } from './guardLoop';
 import { createHideLoop } from './hideLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
+import { createHuddleLoop } from './huddleLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createRoarLoop } from './roarLoop';
 import { createStealLoop } from './stealLoop';
+import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
+import { createWarmLoop } from './warmLoop';
 
 /** Something the Playground can show. */
 interface Exhibit {
@@ -51,19 +65,48 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, steals, hides, lays, plates, dives, swims, floods } = def;
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }: DinoLook): Look {
+  const {
+    charge,
+    honk,
+    spit,
+    steals,
+    club,
+    hides,
+    lays,
+    plates,
+    dives,
+    swims,
+    digs,
+    flies,
+    carries,
+    floods,
+    warms,
+    bursts,
+    guards,
+    huddles,
+    scavenges,
+    sheds,
+    stomps,
+    freezes,
+    terrifies,
+    devours,
+  } = def;
   return {
     name,
     height: healthBar.above,
     actions: [
-      { name: 'Walk', create: () => createWalker(def, name) },
+      { name: flies ? 'Fly' : 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
+      ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
+      ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(hides ? [{ name: 'Hide', create: () => createHideLoop(def, name) }] : []),
+      ...(warms ? [{ name: 'Warm', create: () => createWarmLoop(def, name, warms) }] : []),
+      ...(bursts ? [{ name: 'Blow up', create: () => createBurstLoop(def, name, bursts) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [
@@ -73,11 +116,25 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
             },
           ]
         : []),
+      ...(terrifies ? [{ name: 'Roar', create: () => createRoarLoop(def, name, terrifies) }] : []),
+      ...(devours ? [{ name: 'Devour', create: () => createDevourLoop(def, name, devours) }] : []),
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
+      ...(stomps ? [{ name: 'Stomp', create: () => createStompLoop(def, name, stomps) }] : []),
+      ...(sheds
+        ? [{ name: 'Lose slabs', create: () => createPlateLoop(def, name, sheds.slabs) }]
+        : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
+      ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
+      ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
+      ...(freezes
+        ? [{ name: 'Breathe ice', create: () => createFreezeLoop(def, name, freezes) }]
+        : []),
+      ...(huddles ? [{ name: 'Huddle', create: () => createHuddleLoop(def, name, huddles) }] : []),
+      ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
@@ -87,6 +144,14 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
   };
 }
 
+const isBeta = isBetaPage();
+const isOpen = gatesOf(isBeta);
+const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
+  places.map(({ level }) => level),
+);
+const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
+/** Dinos that no player can meet yet are only in the beta. */
+const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
 /** The boss of the last world. It only has a look so far, and no rules. */
 const nightwing: Exhibit = {
   id: 'nightwing',
@@ -103,14 +168,6 @@ const nightwing: Exhibit = {
     },
   ],
 };
-const isBeta = isBetaPage();
-const isOpen = gatesOf(isBeta);
-const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
-  places.map(({ level }) => level),
-);
-const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
-/** Dinos that no player can meet yet are only in the beta. */
-const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
 const ordinary = shownDinos.map((def): Exhibit => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(def, look));
@@ -146,6 +203,13 @@ const allIntros = [
     label: "The river's intro",
     level: riverLevels[0],
     create: films.get('great-river'),
+  },
+  {
+    id: 'highlands-intro',
+    of: 'red-highlands',
+    label: "The highlands' intro",
+    level: highlandLevels[0],
+    create: films.get('red-highlands'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));

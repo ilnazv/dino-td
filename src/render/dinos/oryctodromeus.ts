@@ -3,7 +3,7 @@ import { backflip, dizzyFaint, skid } from './defeats';
 import type { DinoLooks } from './look';
 import { v } from './sculpt';
 import { both, type Shape, theropod } from './theropod';
-import { sniffingTrot } from './walks';
+import { dazed, digging, sniffingTrot } from './walks';
 
 /** Small and stocky, with the arms of a mole and a blunt beak. */
 const shape: Shape = {
@@ -55,6 +55,8 @@ export const oryctodromeusLooks: DinoLooks = [
     scale: 0.54,
     build: digger,
     walk: sniffingTrot,
+    swim: digging,
+    honk: dazed,
     defeats: [skid(0.3), backflip(0.42, 0.5), dizzyFaint(0.25)],
     halfWidth: 0.19,
     healthBar: { width: 0.4, above: 0.74 },

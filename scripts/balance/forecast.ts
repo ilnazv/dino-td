@@ -1,9 +1,9 @@
 import { stingHarm } from '../../src/sim/combat';
 import { type DinoStats, dinoStats, type TowerStats, towerStats } from '../../src/sim/stats';
-import type { Brew, EnemyGroup, LobbedAttack, TowerDef, WaveDef } from '../../src/sim/types';
+import type { Brew, EnemyGroup, LobbedAttack, TowerDef, Vec2, WaveDef } from '../../src/sim/types';
 import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { coverage, type Placed, SAMPLE_GAP, seenAlong } from './tiles';
+import { coverage, isSoftAt, type Placed, SAMPLE_GAP, sampleFlight, seenAlong } from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for
@@ -11,20 +11,26 @@ import { coverage, type Placed, SAMPLE_GAP, seenAlong } from './tiles';
  */
 export function forecast(world: WorldView, towers: readonly Placed[], wave: WaveDef): number {
   const placed = towers.map(({ def, tile }) => {
-    const stats = towerStats(world, { def });
-    return { stats, covered: coverage(world, stats.range, tile) };
+    const stats = towerStats(world, { def, tile });
+    return { stats, tile, covered: coverage(world, stats.range, tile) };
   });
-  const brews = brewsAlong(placed);
+  const allBrews = brewsAlong(placed);
   const alone = swarmsAlone(placed);
-  const seen = seenAlong(world, towers);
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
-    const slowed = withCharge(placed, slowsAlong(placed, dino.speed), dino);
-    const working = inSight(placed, dino.hides ? seenAlong(world, towers, true) : seen);
+    const reaching = dino.flies
+      ? throwingUp(world, placed)
+      : dino.digs
+        ? aboveGround(world, placed)
+        : placed;
+    const seen = seenAlong(world, towers, dino.hides, dino.flies ? sampleFlight(world) : undefined);
+    const working = inSight(reaching, seen);
+    const brews = dino.flies ? [] : allBrews;
+    const slowed = withCharge(reaching, slowsAlong(reaching, dino.speed), dino);
     let harm =
       group.count *
-      (burnsAlong(placed, slowed, dino.speed, wave) +
+      (burnsAlong(reaching, slowed, dino.speed, wave) +
         poisonAlong(working, slowed, dino.speed, group));
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
@@ -78,6 +84,31 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
     total += danger * Math.log(1 + harm / (group.count * dino.health));
   }
   return total;
+}
+
+/** What towers cover where a dino that digs is above ground. */
+function aboveGround<T extends { readonly covered: readonly boolean[] }>(
+  { level }: WorldView,
+  placed: readonly T[],
+): readonly T[] {
+  if (!level.map.softGround) return placed;
+  return placed.map((tower) => ({
+    ...tower,
+    covered: tower.covered.map((isIn, i) => isIn && !isSoftAt(level.map, i)),
+  }));
+}
+
+/** The towers that reach a dino in the air, and what they cover of its way. */
+function throwingUp<T extends { readonly stats: TowerStats; readonly tile: Vec2 }>(
+  world: WorldView,
+  placed: readonly T[],
+) {
+  return placed
+    .filter(({ stats }) => stats.attack.kind === 'direct')
+    .map(({ stats, tile }) => ({
+      stats,
+      covered: coverage(world, stats.range, tile, sampleFlight(world)),
+    }));
 }
 
 /** The same towers, where those that aim cover only what is `seen` of the path. What pours tar or lava needs no light. */

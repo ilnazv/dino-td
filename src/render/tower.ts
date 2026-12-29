@@ -1,10 +1,9 @@
 import type { Group } from 'three';
-import type { TowerStats } from '../sim/stats';
 import type { Vec2 } from '../sim/types';
 import { Effects } from './effects';
-import { PEOPLE_SIZE } from './sizes';
+import { DINO_MIDDLE, PEOPLE_SIZE } from './sizes';
 import { towerLook } from './towers';
-import type { Launch } from './towers/look';
+import type { DrawnStats, Launch } from './towers/look';
 
 /** A tower as it is drawn. Headings are in radians: 0 is +x, a quarter turn is +z. */
 export interface TowerModel {
@@ -16,12 +15,19 @@ export interface TowerModel {
   update(heading: number | null, seconds: number, inRange?: boolean): void;
   /** Shows it attacking. `thrower` says which one does, if several take turns. */
   fire(heading: number, thrower?: number): void;
+  /** How low its people duck from now on, from 0 to 1, if it has any. */
+  duck?(share: number): void;
 }
 
-/** Built from boxes, for a tower with these numbers. It aims along +x at first and stands on y = 0. */
-export function createTower(id: string, stats: TowerStats): TowerModel {
+/** Built from boxes, for a tower with these numbers. It aims along +x at first and stands on y = 0, wherever the ground is. */
+export function createTower(id: string, stats: DrawnStats): TowerModel {
+  const { range, height = 0 } = stats;
   // Drawn smaller, it still has to spray as far.
-  const tower = towerLook(id).create({ ...stats, range: stats.range / PEOPLE_SIZE });
+  const tower = towerLook(id).create({
+    ...stats,
+    range: range / PEOPLE_SIZE,
+    height: height / PEOPLE_SIZE,
+  });
   tower.model.scale.multiplyScalar(PEOPLE_SIZE);
   return tower;
 }
@@ -39,13 +45,15 @@ export class Shots extends Effects {
   launch(id: string, shot: Launch): void {
     towerLook(id).launch(this, {
       ...shot,
-      from: outOfScale(shot.from),
+      from: { ...outOfScale(shot.from), height: (shot.from.height ?? 0) / PEOPLE_SIZE },
       to: outOfScale(shot.to),
       splashRadius: shot.splashRadius / PEOPLE_SIZE,
       lineLength: shot.lineLength / PEOPLE_SIZE,
       follow: () => {
         const target = shot.follow();
-        return target && outOfScale(target);
+        if (!target) return null;
+        const { height = DINO_MIDDLE } = target;
+        return { ...outOfScale(target), height: height / PEOPLE_SIZE };
       },
     });
   }

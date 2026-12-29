@@ -13,6 +13,8 @@ const ease = (share: number) => MathUtils.smoothstep(share, 0, 1);
 export interface Size {
   readonly halfWidth: number;
   readonly middle: number;
+  /** Whether it is in the air. */
+  readonly flies: boolean;
 }
 
 /** One moment of a defeat. Lengths are before scaling, and angles are in radians. */
@@ -179,6 +181,70 @@ export const poof: Defeat = {
       squash: [max(0.01, tall * size), max(0.01, (1 + 0.35 * flat) * size)],
       pose: { jaw: 0.7, neck: 0.3 * pop, arms: [-1.4 * pop, -1.4 * pop] },
     };
+  },
+};
+
+/** One wing gives out, and it spins down like a leaf until it lies flat on the ground. For dinos that fly. */
+export const spinDown = (seconds: number): Defeat => ({
+  name: 'Spin down',
+  down: seconds + 0.3,
+  dust: [[seconds, 0.5, 0]],
+  frame: (age, { halfWidth, middle }, side) => {
+    const t = min(1, age / seconds);
+    const land = during(age, seconds, seconds + 0.25);
+    const air = sin(PI * t);
+    return {
+      up: (halfWidth - middle) * t ** 1.8 + 0.05 * sin(PI * land),
+      yaw: side * 4.5 * t,
+      roll: side * 0.7 * air,
+      pose: {
+        neck: 0.4 * air - 0.3 * land,
+        head: 0.3 * air,
+        jaw: 0.6 * t,
+        wings: [air - 0.02 - 0.05 * land, 0.5 * air - 0.03 * land],
+        tail: () => [0, 0.5 * air],
+      },
+    };
+  },
+});
+
+/** Folds its wings, falls head first and slides along on its belly. For dinos that fly. */
+export const nosedive = (seconds: number): Defeat => ({
+  name: 'Nosedive',
+  down: seconds + 0.4,
+  dust: [
+    [seconds, 0.45, 0.7],
+    [seconds + 0.15, 0.3, 0.9],
+  ],
+  frame: (age, { halfWidth, middle }, side) => {
+    const t = min(1, age / seconds);
+    const slide = 1 - (1 - during(age, seconds, seconds + 0.4)) ** 2;
+    const dives = max(0, sin(PI * t)) ** 0.7;
+    return {
+      x: 0.6 * t + 0.3 * slide,
+      up: (halfWidth - middle) * t ** 2,
+      pitch: -0.95 * dives,
+      roll: side * 0.25 * dives,
+      pose: {
+        neck: 0.35 * slide,
+        jaw: 0.5 * t,
+        wings: [0.75 * dives - 0.05 * slide, 0.55 * dives - 0.02 * slide],
+        tail: () => [0, -0.3 * dives],
+      },
+    };
+  },
+});
+
+/** Swells and is gone. What flies apart is drawn by what makes it burst. */
+export const burstApart: Defeat = {
+  name: 'Burst',
+  down: 0.12,
+  dust: [],
+  vanishes: true,
+  frame: (age) => {
+    const t = during(age, 0, 0.12);
+    const size = max(0.01, (1 + 0.5 * sin(PI * min(1, 1.3 * t))) * (1 - t ** 4));
+    return { up: 0.1 * t, squash: [size, size], pose: { jaw: 0.8, neck: 0.3 * t } };
   },
 };
 

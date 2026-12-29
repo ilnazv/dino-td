@@ -1,5 +1,7 @@
-import type { EnemyDef, TowerDef } from './types';
-import type { TowerView, WorldView } from './worldView';
+import { chilled, coldAt } from './cold';
+import { ledgeAt } from './ledges';
+import type { EnemyDef, TowerDef, Vec2 } from './types';
+import type { EnemyView, TowerView, WorldView } from './worldView';
 
 /**
  * The numbers of towers and dinos in one game. The rules, the renderer and the interface read them only
@@ -17,27 +19,63 @@ export type DinoStats = Pick<
   | 'charge'
   | 'honk'
   | 'spit'
+  | 'club'
   | 'steals'
   | 'hides'
   | 'plates'
   | 'dives'
   | 'swims'
+  | 'digs'
+  | 'flies'
+  | 'carries'
+  | 'scavenges'
+  | 'guards'
+  | 'warms'
+  | 'bursts'
+  | 'huddles'
+  | 'freezes'
   | 'boss'
   | 'lays'
   | 'floods'
+  | 'sheds'
+  | 'stomps'
+  | 'terrifies'
+  | 'devours'
 >;
 
-/** For a tower that is built, or one that is only picked. Mud on it shortens its range. */
+/**
+ * For a tower that is built, or one that is only picked. `tile` is where it stands or would stand, or null for a tower
+ * anywhere. On a rock ledge it reaches further, and building it costs more. Mud on it shortens its range. On
+ * cold ground it throws more slowly.
+ */
 export function towerStats(
-  _world: WorldView,
-  { def, mud }: { readonly def: TowerDef; readonly mud?: TowerView['mud'] },
+  world: WorldView,
+  {
+    def,
+    tile,
+    mud,
+  }: { readonly def: TowerDef; readonly tile: Vec2 | null; readonly mud?: TowerView['mud'] },
 ): TowerStats {
-  if (!mud) return def;
-  const { cost, range, attack } = def;
-  return { cost, range: (range * mud.rangePercent) / 100, attack };
+  const { level } = world;
+  const ledge = tile && ledgeAt(level.map, tile);
+  const cold = tile && level.map.cold && coldAt(world, tile);
+  if (!ledge && !mud && !cold) return def;
+  let { cost, range } = def;
+  if (ledge) {
+    range = (range * (100 + ledge.furtherPercent)) / 100;
+    // An upgrade is not one of the towers that can be built.
+    if (level.towers.some(({ id }) => id === def.id))
+      cost = Math.round((cost * (100 + ledge.dearerPercent)) / 100);
+  }
+  if (mud) range = (range * mud.rangePercent) / 100;
+  return { cost, range, attack: cold ? chilled(def.attack, cold) : def.attack };
 }
 
-/** For a dino that is on the map, or one still to come. `health` is what it starts with. */
-export function dinoStats(_world: WorldView, { def }: { readonly def: EnemyDef }): DinoStats {
-  return def;
+/** For a dino that is on the map, or one still to come. `health` is what it starts with, and what meals of bones added. */
+export function dinoStats(
+  _world: WorldView,
+  { def, meals = 0 }: { readonly def: EnemyDef; readonly meals?: EnemyView['meals'] },
+): DinoStats {
+  if (!def.scavenges || meals === 0) return def;
+  return { ...def, health: def.health + meals * def.scavenges.healthMore };
 }

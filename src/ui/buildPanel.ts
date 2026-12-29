@@ -1,5 +1,8 @@
+import { coldAt, feelsCold } from '../sim/cold';
+import { isOnOpenBed, lavaWaves, openBedAt } from '../sim/eruptions';
+import { ledgeAt } from '../sim/ledges';
 import { towerStats } from '../sim/stats';
-import type { LevelDef, TowerDef, Vec2 } from '../sim/types';
+import type { LedgesDef, LevelDef, TowerDef, Vec2 } from '../sim/types';
 import { isFree, isOver } from '../sim/world';
 import type { WorldView } from '../sim/worldView';
 import { blurAfterMouse, getElement, setEnabled, setText } from './dom';
@@ -69,8 +72,8 @@ export class BuildPanel {
     const at = tile && !isOver(world) && isFree(world, tile) ? tile : null;
     if (this.root.hidden === Boolean(at)) this.root.hidden = !at;
     for (const [index, { def, button, price }] of this.offers.entries()) {
-      // The price is the one in this game.
-      const { cost } = towerStats(world, { def });
+      // The price is the one in this game, on this tile.
+      const { cost } = towerStats(world, { def, tile: at });
       setText(price, String(cost));
       const name = `${index + 1}: ${def.name} (${cost})`;
       if (button.ariaLabel !== name) button.ariaLabel = name;
@@ -78,7 +81,7 @@ export class BuildPanel {
       // Also disabled while hidden, so that it gives up focus.
       setEnabled(button, at !== null);
     }
-    if (at) this.describe(world, this.place(at, pageAt));
+    if (at) this.describe(world, at, this.place(at, pageAt));
   }
 
   private place(tile: Vec2, pageAt: (spot: Vec2) => Place): Fan {
@@ -98,20 +101,23 @@ export class BuildPanel {
     return fan;
   }
 
-  private describe(world: WorldView, fan: Fan): void {
+  private describe(world: WorldView, tile: Vec2, fan: Fan): void {
     const { shown } = this;
     for (const { def, button } of this.offers) button.classList.toggle('lit', def === shown);
     if (this.details.hidden === Boolean(shown)) this.details.hidden = !shown;
     if (!shown) return;
-    this.card.show(world, { def: shown });
-    const missing = towerStats(world, { def: shown }).cost - world.money;
-    setText(this.hint, missing > 0 ? `Needs ${missing} more money.` : 'Click to build.');
+    this.card.show(world, { def: shown, tile });
+    const missing = towerStats(world, { def: shown, tile }).cost - world.money;
+    const hint = missing > 0 ? `Needs ${missing} more money.` : 'Click to build.';
+    const ledge = ledgeAt(world.level.map, tile);
+    const notes = [hint, ledge && onLedge(ledge), coldNote(world, shown, tile)];
+    setText(this.hint, notes.filter(Boolean).join(' '));
     placeBeside(this.details, fan, this.offers.find(({ def }) => def === shown)?.button);
   }
 
   /**
    * Shows the sign at the tile under the mouse: the tower that a click builds there, or how to build at all until there
-   * is a tower.
+   * is a tower. At a lava bed it says when the lava comes or goes.
    */
   updateSign(
     world: WorldView,
@@ -124,7 +130,8 @@ export class BuildPanel {
   ): void {
     const free = hovered !== null && isFree(world, hovered);
     const isNew = world.wave === 0 && world.towers.length === 0 && !selected && free;
-    const text = picked ? signFor(world, picked, free) : isNew ? 'Click to build here' : '';
+    const other = isNew ? 'Click to build here' : lavaSign(world, hovered);
+    const text = picked ? signFor(world, picked, hovered) : other;
     const visible = hovered !== null && text !== '' && !isOver(world);
     if (this.sign.hidden === visible) this.sign.hidden = !visible;
     if (!visible) return;
@@ -135,8 +142,38 @@ export class BuildPanel {
   }
 }
 
-function signFor(world: WorldView, picked: TowerDef, free: boolean): string {
-  const missing = towerStats(world, { def: picked }).cost - world.money;
+const onLedge = ({ furtherPercent, dearerPercent }: LedgesDef) =>
+  `On the rock it reaches ${furtherPercent}% further and costs ${dearerPercent}% more.`;
+
+/** Whether a tower would be cold or warm there. Empty where that does not matter to it. */
+function coldNote(world: WorldView, def: TowerDef, tile: Vec2): string {
+  const { cold } = world.level.map;
+  if (!cold || !feelsCold(def)) return '';
+  return coldAt(world, tile)
+    ? `It is cold here, so it takes ${cold.longerPercent}% longer between shots.`
+    : 'It is warm here.';
+}
+
+/** What happens to the lava bed under the mouse, or nothing. */
+function lavaSign(world: WorldView, tile: Vec2 | null): string {
+  const bed = openBedAt(world, tile);
+  if (bed === null) return '';
+  const { from, until } = lavaWaves(world.level, bed);
+  return world.wave < from
+    ? `Lava comes in wave ${from}. Dinos then take the side track`
+    : `Dinos take the side track until wave ${until} starts`;
+}
+
+function signFor(world: WorldView, picked: TowerDef, tile: Vec2 | null): string {
+  const { cost } = towerStats(world, { def: picked, tile });
+  const missing = cost - world.money;
   if (missing > 0) return `${picked.name}: needs ${missing} more money`;
-  return free ? `Build ${picked.name}` : `${picked.name}: not here`;
+  if (tile && isOnOpenBed(world, tile)) return `${picked.name}: not before the lava has cooled`;
+  if (!tile || !isFree(world, tile)) return `${picked.name}: not here`;
+  const ledge = ledgeAt(world.level.map, tile);
+  const note = coldNote(world, picked, tile);
+  if (note) return `Build ${picked.name}. ${note.slice(0, -1)}`;
+  return ledge
+    ? `Build ${picked.name} for ${cost}. It reaches ${ledge.furtherPercent}% further here`
+    : `Build ${picked.name}`;
 }

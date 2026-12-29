@@ -3,6 +3,7 @@ import { highlandPlants } from './highlands/plants';
 import { hollowPlants } from './hollow/plants';
 import type { Species } from './jungle/foliage';
 import type { Rgb } from './jungle/painting';
+import { passPlants } from './pass/plants';
 
 /** A plant or rock of a later world: how to build it, how high it gets around a level, and its height per radius. */
 export interface WorldPlant extends Species {
@@ -17,6 +18,8 @@ export interface WorldPlant extends Species {
 export const worldPlants = {
   ...highlandPlants,
   ...ashPlants,
+  ...ashPlants,
+  ...passPlants,
   ...hollowPlants,
 } as const satisfies Record<string, WorldPlant>;
 
