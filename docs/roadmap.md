@@ -223,6 +223,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
   once or a level that one kind of tower wins alone
 - It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
+- Ten levels of the jungle and the river balanced again, so that on every released level each player wins as often as planned
 - The look of the Frozen Pass: blue-white snow with red earth between it, a frozen stream, snowy conifers, cliffs under snow and hot springs.
   It can be seen with `/beta/?level=first-snow`
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
@@ -771,8 +772,7 @@ Build it after U4, which changes the same files.
 - [x] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
 - [x] Before the expert is removed, both check the levels. They agree on which upgrades help, or the plan says
       for each difference who is right and why. Where the experienced player misjudges an upgrade, its estimate is fixed.
-- [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
-      sooner, not because of F1, and wait for the round of balancing at the end.
+- [x] The experienced player still wins 95 to 100% on every level.
 
 F2, estimating the share of wins from fewer games, was dropped: a test showed that nothing beats plain games.
 
