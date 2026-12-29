@@ -26,6 +26,7 @@ import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
+import { createStealLoop } from './stealLoop';
 import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
@@ -58,6 +59,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
     charge,
     honk,
     spit,
+    steals,
     club,
     lays,
     plates,
@@ -80,6 +82,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
       ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
+      ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
       ...(floods
         ? [

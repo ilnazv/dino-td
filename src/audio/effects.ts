@@ -14,8 +14,9 @@ import {
   raptorCalls,
   stegosaurusCalls,
   triceratopsCalls,
+  troodonCalls,
 } from './dinoCalls';
-import { charge, club, dig, drop, honk, plate, spit, tunnelFalls } from './dinoMoves';
+import { charge, club, dig, drop, honk, loot, plate, spit, steal, tunnelFalls } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
@@ -100,6 +101,7 @@ export const effects = {
   oryctodromeusDefeat: oryctodromeusCalls,
   ankylosaurusDefeat: ankylosaurusCalls,
   pteranodonDefeat: pteranodonCalls,
+  troodonDefeat: troodonCalls,
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
@@ -131,6 +133,9 @@ export const effects = {
   tunnelFalls,
   /** A dino lets go of the one it carried. */
   drop,
+  /** A dino takes money, and loses it again when it is defeated. */
+  steal,
+  loot,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

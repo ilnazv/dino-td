@@ -71,6 +71,8 @@ function start(map = valley) {
       stunned: 0,
       falling: 0,
       loaded: false,
+      loot: 0,
+      robbed: [],
       roarIn: 0,
       layIn: 0,
       laying: 0,

@@ -22,6 +22,7 @@ import { nextRandom, type RngState, seedRng } from './rng';
 import { gainOf, placeOf } from './shortcut';
 import { dropSlabs } from './slabs';
 import { dinoStats, towerStats } from './stats';
+import { stealMoney } from './stealing';
 import { stompEnemies } from './stomp';
 import { type Stop, wakeTowers, workingTowers } from './stopped';
 import { STEP_SECONDS, toSteps } from './time';
@@ -101,6 +102,10 @@ export interface Enemy {
   falling: number;
   /** Whether it still carries another dino. */
   loaded: boolean;
+  /** Money that it carries, if it is one that steals. */
+  loot: number;
+  /** The ids of the towers where it has stolen. */
+  robbed: readonly number[];
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -493,6 +498,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   removeEscaped(world, events);
   // Also those that are defeated in this step.
   const { enemies } = world;
+  stealMoney(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
   burnEnemies(world, events);
@@ -683,6 +689,8 @@ function spawnDueEnemies(world: World): void {
       stunned: 0,
       falling: falls,
       loaded: carries !== undefined,
+      loot: 0,
+      robbed: [],
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,

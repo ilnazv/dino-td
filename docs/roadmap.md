@@ -237,6 +237,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus. No level brings it yet
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back. No level has him yet, but the Playground shows him
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
+- The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 
 ## Next: three new dinos
 

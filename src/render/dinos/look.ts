@@ -59,6 +59,8 @@ export interface Build {
   readonly wings?: readonly Wing[];
   /** Where its feet hold what it carries, in the coordinates of the whole dino. */
   readonly grip?: Triple;
+  /** On its body, for a kind that steals. It hangs from its pivot and gets bigger with what is in it. */
+  readonly bag?: Joint;
 }
 
 /** A kind of thing in the village. */

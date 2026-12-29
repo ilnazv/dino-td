@@ -159,6 +159,19 @@ export const pteranodon = {
   carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
+/** Costs money for every tower that it gets past, so it has to go down while it is still on the map. */
+export const troodon = {
+  id: 'troodon',
+  name: 'Troodon',
+  description: 'Steals 2 money at every tower next to its way. Defeat it, and all of it comes back',
+  speed: 1.9,
+  health: 130,
+  armor: 1,
+  reward: 1,
+  livesLost: 1,
+  steals: { money: 2, reach: 1.5 },
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -249,6 +262,7 @@ export const enemies: readonly EnemyDef[] = [
   oryctodromeus,
   ankylosaurus,
   pteranodon,
+  troodon,
   broodMother,
   oldSailjaw,
   thunderfoot,

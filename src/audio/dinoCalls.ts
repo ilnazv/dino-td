@@ -239,6 +239,38 @@ export const pteranodonCalls = [
   }),
 ];
 
+const chatter = callOf({ volume: 0.24, width: 140, air: 5200, torn: 0.35, strain: 1.8 });
+/** Chatters like a magpie: a quick row of hard, dry sounds. */
+export const troodonCalls = [
+  // Five in a row, each lower.
+  chatter({
+    pitch: '0:520 0.06:470 0.08:500 0.14:440 0.16:470 0.22:410 0.24:440 0.3:380 0.32:400 0.42:300',
+    loud: '0:0 0.008:1 0.05:0.5 0.07:0 0.088:1 0.13:0.5 0.15:0 0.168:1 0.21:0.5 0.23:0 0.248:0.9 0.29:0.4 0.31:0 0.328:0.9 0.44:0',
+    throat: '0:1150 0.42:850',
+    mouth: '0:2700 0.42:2100',
+    rough: 0.75,
+    breath: 0.55,
+  }),
+  // Three, and a long one that sinks.
+  chatter({
+    pitch: '0:470 0.07:430 0.1:480 0.17:430 0.2:560 0.28:480 0.52:260',
+    loud: '0:0 0.008:1 0.06:0.5 0.085:0 0.105:1 0.16:0.5 0.185:0 0.21:1 0.36:0.7 0.54:0',
+    throat: '0:1050 0.22:1400 0.52:800',
+    mouth: '0:2500 0.22:3000 0.52:1900',
+    rough: 0.8,
+    breath: 0.6,
+  }),
+  // A cry that breaks into a rattle.
+  chatter({
+    pitch: '0:380 0.1:620 0.2:500 0.24:440 0.42:330',
+    loud: '0:0 0.03:0.9 0.16:1 0.2:0.2 0.22:0.9 0.25:0.2 0.27:0.8 0.3:0.2 0.32:0.7 0.35:0.15 0.37:0.5 0.44:0',
+    throat: '0:900 0.12:1500 0.42:850',
+    mouth: '0:2200 0.12:3100 0.42:2000',
+    rough: 0.65,
+    breath: 0.5,
+  }),
+];
+
 const screech = callOf({ volume: 0.21, width: 190, air: 4200, torn: 0.6, strain: 2 });
 /** Screeches of a big bird of prey, torn and deep. */
 export const raptorCalls = [

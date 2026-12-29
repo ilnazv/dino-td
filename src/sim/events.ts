@@ -45,6 +45,10 @@ type Happening =
   | { type: 'stomped'; enemy: EnemySource }
   /** It has lost a slab, which now blocks a tile, or nothing if none was free. */
   | { type: 'slabFell'; enemy: EnemySource; obstacle: Obstacle | null }
+  /** It came past the tower and took money from the player. */
+  | { type: 'moneyStolen'; enemy: EnemySource; tower: TowerSource; money: number }
+  /** It was defeated, and the player got back all that it had stolen. */
+  | { type: 'lootDropped'; enemy: EnemySource; money: number }
   /** It stands still, and the river comes over its banks. */
   | { type: 'floodRoared'; enemy: EnemySource }
   /** It throws back the dinos on this tile. */

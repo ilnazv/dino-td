@@ -14,6 +14,7 @@ import {
   stegosaurus,
   thunderfoot,
   triceratops,
+  troodon,
 } from '../../src/data/enemies';
 import { horseshoeLevel, valleyLevel } from '../../src/data/levels';
 import type { EnemyDef, EnemyGroup, LevelDef, TowerDef } from '../../src/sim/types';
@@ -44,6 +45,8 @@ export const crowds = {
   oryctodromeus: [crowd(oryctodromeus, 260, 0.07)],
   ankylosaurus: [crowd(ankylosaurus, 14, 2.5)],
   pteranodon: [crowd(pteranodon, 60, 0.4)],
+  /** One of the last world, which has nothing to steal here once the money is spent. */
+  troodon: [crowd(troodon, 80, 0.45)],
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   thunderfoot: [crowd(thunderfoot, 1, 0)],

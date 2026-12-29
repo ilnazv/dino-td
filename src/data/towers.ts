@@ -51,7 +51,14 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'pteranodon', 'oldSailjaw'],
+    goodAgainst: [
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'pteranodon',
+      'troodon',
+      'oldSailjaw',
+    ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -209,6 +216,7 @@ const hornetNest = {
       'baryonyx',
       'halszkaraptor',
       'dilophosaurus',
+      'troodon',
     ],
   },
   attack: {
