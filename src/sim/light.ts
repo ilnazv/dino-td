@@ -38,8 +38,6 @@ function someLight(
     dark.lights.some(({ kind, at, radius }) => kind !== 'mushroom' && test(kind, at, radius)) ||
     towers.some((tower) => {
       if (test('lamp', tower.tile, dark.lamp)) return true;
-      // Working out the numbers of a tower takes long, and only lava needs them.
-      if (tower.def.attack.kind !== 'slow') return false;
       const { attack, range } = towerStats(world, tower);
       const burns = attack.kind === 'slow' && attack.burns !== undefined;
       return burns && test('lava', tower.tile, range);
@@ -65,14 +63,21 @@ function someGlow(world: WorldView, test: Test): boolean {
   });
 }
 
-/** Every light of a dark map with these towers on it, and none on one that is not dark. */
-export function lightsOn(world: WorldView, towers: readonly Planned[] = world.towers): Lit[] {
+/**
+ * Every light of a dark map with these towers on it, and none on one that is not dark. Whoever plans ahead leaves out what is
+ * only `passing`.
+ */
+export function lightsOn(
+  world: WorldView,
+  towers: readonly Planned[] = world.towers,
+  passing = true,
+): Lit[] {
   const lights: Lit[] = [];
   const collect: Test = (kind, at, radius) => {
     lights.push({ kind, at, radius });
     return false;
   };
-  someLight(world, collect, towers, true);
+  someLight(world, collect, towers, passing);
   return lights;
 }
 
@@ -88,9 +93,13 @@ export function isLit(
   passing = true,
 ): boolean {
   if (!world.level.map.dark) return !strongly;
-  const reaches: Test = (kind, { x, y }, radius) =>
-    (kind !== 'lamp' || !strongly) && (x - spot.x) ** 2 + (y - spot.y) ** 2 <= radius ** 2;
+  const reaches: Test = (kind, at, radius) => shows({ kind, at, radius }, spot, strongly);
   return someLight(world, reaches, towers, passing);
+}
+
+/** Whether a light reaches a spot, or with `strongly` whether it also is stronger than a lamp. */
+export function shows({ kind, at, radius }: Lit, { x, y }: Vec2, strongly = false): boolean {
+  return (kind !== 'lamp' || !strongly) && (at.x - x) ** 2 + (at.y - y) ** 2 <= radius ** 2;
 }
 
 /** Whether a light stands on a tile, so that no tower can. */

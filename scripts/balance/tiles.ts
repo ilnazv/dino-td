@@ -4,7 +4,7 @@ import { dinosOf } from '../../src/sim/eggs';
 import { bedAt, bedInWave, roadTiles, routeIn, sideTracksOf } from '../../src/sim/eruptions';
 import { tideOf } from '../../src/sim/flood';
 import { ledgeAt } from '../../src/sim/ledges';
-import { isLit } from '../../src/sim/light';
+import { isLit, lightsOn, shows } from '../../src/sim/light';
 import { tilesOf } from '../../src/sim/obstacles';
 import { lengthOf, pathLength, pathTiles, pointAt, tileKey } from '../../src/sim/path';
 import { tilesFromRiver } from '../../src/sim/river';
@@ -347,9 +347,11 @@ export function seenAlong(
     const { attack, range } = towerStats(world, { def, tile });
     return attack.kind === 'slow' ? [coverage(world, range, tile, points)] : [];
   });
+  // Collected once, as there are many points.
+  const lights = lightsOn(world, towers, false);
   return points.map(
     (point, i) =>
-      pouring.some((covered) => covered[i]) || isLit(world, point, hides, towers, false),
+      pouring.some((covered) => covered[i]) || lights.some((light) => shows(light, point, hides)),
   );
 }
 
