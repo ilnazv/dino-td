@@ -239,7 +239,8 @@ export class Herd {
       const sinceHit = defeated || escaped ? Number.POSITIVE_INFINITY : dino.sinceHit;
       // One that falls or gets through is in plain view.
       const hidden = !defeated && !escaped && !isSeen(world, enemy);
-      body.hide(hidden);
+      body.hide(hidden && dinoStats(world, enemy).hides === true);
+      body.dim(hidden);
       body.paint(coatOf(enemy), sinceHit);
       // Only what harms it makes it flash.
       body.flinch(defeated || escaped ? sinceHit : Math.min(sinceHit, dino.sincePlate));
@@ -252,7 +253,7 @@ export class Herd {
       // Nothing harms it there, and the bar would float on the water or the ground.
       if ((dino.wading === 'dives' && dino.wet > 0.5) || dino.below > 0.5)
         bar.model.visible = false;
-      if (hidden) bar.model.visible = false;
+      if (hidden && dinoStats(world, enemy).hides) bar.model.visible = false;
       const at = new Vector3(x, heightOf(body) * 0.75, z);
       if (enemy.poison) dino.fumes = this.fumes.rise('poison', at, dino.fumes, seconds);
       if (enemy.burning > 0) dino.flames = this.fumes.rise('fire', at, dino.flames, seconds);

@@ -253,6 +253,8 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
 - The Dimetrodon, whose warmth heals the dinos near it. No level has it yet, but the Playground shows it
+- Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
+  `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
 
 ## Next: three new dinos

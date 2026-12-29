@@ -83,6 +83,10 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. No level has it yet: it is for the Frozen
   Pass.
+- Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, the lamp of
+  any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
+  something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on a campfire or a crystal. While a tower
+  is picked, its lamp shines already, and bright dots on the road show where it would aim. No level has this yet
 - No tower aims at a Leaellynasaura until tar, lava, brew or poison is on it. It can only be seen as a faint shimmer until then. Stones and
   hornets that were meant for others harm it anyway. No level has one yet either, and its numbers are a first guess too.
 - From High Water on the river rises in some waves and falls again. It moves slowly, and already before a wave if the map is clear. A tower
