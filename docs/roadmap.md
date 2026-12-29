@@ -230,6 +230,7 @@ and other numbers are in [game-design.md](game-design.md).
   burst light up the dark too, and villagers walk around campfires and crystals. Lamps reach 1 tile, so there plans that use the light win far more often than the same towers
   in the dark. Not balanced yet
 - Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave. Not balanced yet
+- Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -269,6 +270,9 @@ and other numbers are in [game-design.md](game-design.md).
   balanced yet
 - Avalanche Gap, the seventh level of the Frozen Pass, with heaps of snow on the best tiles and Cryolophosaurus. Ice around a tower melts in half the
   time where it is warm, and the club of an Ankylosaurus breaks it. Not balanced yet
+- Ice around a tower breaks after three clicks, each of which shows and is heard. No level needs it: the simulated players win without
+- Blue Cave, the eighth level of the Frozen Pass, where the road goes over ice twice, and the Pteranodon of the pass, which drops a
+  Sinosauropteryx behind the ice. The numbers are not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -398,16 +402,6 @@ and were balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P13. Breaking ice by hand
-
-- [ ] Three clicks on a frozen tower free it, and each one shows and is heard.
-- [ ] Every level can be won without it.
-
-### P14. Blue Cave
-
-- [ ] The Pteranodon has its new look in the pass, and the same numbers.
-- [ ] Pteranodons drop Sinosauropteryx behind the ice, unless they are defeated first.
 
 ### P15. Grey Snow
 
@@ -539,10 +533,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D10. Fireflies, and Firefly Bridge
-
-- [ ] Fireflies change places between waves, and the button for the next wave says so before.
 
 ### D11. Crystal Steps
 

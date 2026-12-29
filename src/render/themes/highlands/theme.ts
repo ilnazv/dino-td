@@ -10,6 +10,7 @@ const SNOW = [0xdce8f5, 0xf6faff] as const;
 export const highlandDinos: DinoChoice = {
   ...riverDinos,
   ankylosaurus: 'Redrock',
+  pteranodon: 'Sky porter',
   triceratops: 'Sunset',
   stegosaurus: 'Shieldbearer',
   baryonyx: 'Redfin',

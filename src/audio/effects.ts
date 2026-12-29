@@ -26,6 +26,7 @@ import {
 import {
   burst,
   charge,
+  chipIce,
   club,
   dig,
   drop,
@@ -185,6 +186,8 @@ export const effects = {
   feed,
   scatter,
   freeze,
+  /** The player breaks ice off a tower. */
+  chipIce,
   /** A plate of a dino blocks a hit and falls off. */
   plate,
   /** A dino got through to the village: two low warnings of a horn. */

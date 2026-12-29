@@ -69,6 +69,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'painted-cliffs': { tuft: 4.4, pebble: 3.6, twig: 0.12, bone: 0.1 },
   // Hardly any small bones in Burnt Pines, so that they are not taken for those that dinos leave.
   'black-snow': { tuft: 2, pebble: 3, twig: 0.3, bone: 0.05 },
+  'firefly-bridge': { tuft: 5.2, pebble: 2, twig: 0.05, bone: 0.03 },
   'mushroom-hall': { tuft: 5.4, pebble: 1.4, twig: 0.05, bone: 0.03 },
   'glow-moss': { tuft: 5, pebble: 1.8, twig: 0.05, bone: 0.04 },
   'last-embers': { tuft: 3.4, pebble: 3, twig: 0.15, bone: 0.05 },
@@ -93,6 +94,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'lost-camp': { tuft: 1.4, pebble: 1.8, twig: 0.4, bone: 0.12 },
   // Stones that came down with the snow.
   'avalanche-gap': { tuft: 1.2, pebble: 2.8, twig: 0.3, bone: 0.05 },
+  'blue-cave': { tuft: 0.5, pebble: 2.4, twig: 0.1, bone: 0.05 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 

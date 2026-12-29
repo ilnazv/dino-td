@@ -197,7 +197,8 @@ export const coelophysis = {
 export const cryolophosaurus = {
   id: 'cryolophosaurus',
   name: 'Cryolophosaurus',
-  description: 'Stops, breathes in and covers the nearest tower in ice, which stops it for a while',
+  description:
+    'Breathes in and covers the nearest tower in ice, until that melts or you click it to pieces',
   speed: 1.4,
   health: 170,
   armor: 2,

@@ -70,6 +70,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   'whistling-pines': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
   'lost-camp': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
   'avalanche-gap': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
+  'blue-cave': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
   'black-snow': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100] },
   'burnt-pines': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
   'first-lava': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
@@ -79,6 +80,7 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   'last-embers': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
   'glow-moss': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'mushroom-hall': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'firefly-bridge': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -107,6 +109,7 @@ export const notBalancedYet: readonly string[] = [
   'whistling-pines',
   'lost-camp',
   'avalanche-gap',
+  'blue-cave',
   'black-snow',
   'burnt-pines',
   'first-lava',
@@ -116,6 +119,7 @@ export const notBalancedYet: readonly string[] = [
   'last-embers',
   'glow-moss',
   'mushroom-hall',
+  'firefly-bridge',
 ];
 
 /**
@@ -168,6 +172,7 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'whistling-pines': 0.4,
   'lost-camp': 0.4,
   'avalanche-gap': 0.4,
+  'blue-cave': 0.4,
   'black-snow': 0.4,
   'burnt-pines': 0.4,
   'first-lava': 0.4,
@@ -177,4 +182,5 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'last-embers': 0.4,
   'glow-moss': 0.4,
   'mushroom-hall': 0.4,
+  'firefly-bridge': 0.4,
 };
