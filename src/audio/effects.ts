@@ -34,6 +34,7 @@ import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as sailjaw from './sailjawCalls';
 import * as thunderfoot from './thunderfootCalls';
+import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 
 export interface Effect {
@@ -119,6 +120,7 @@ export const effects = {
   broodMotherDefeat: broodMother.defeats,
   sailjawDefeat: sailjaw.defeats,
   thunderfootDefeat: thunderfoot.defeats,
+  tyrantDefeat: tyrant.defeats,
   /** A boss comes onto the map. */
   sailjawArrives: sailjaw.arrives,
   thunderfootArrives: thunderfoot.arrives,

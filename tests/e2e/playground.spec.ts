@@ -30,6 +30,7 @@ test('every model can be shown', async ({ page }) => {
     'Brood Mother',
     'Old Sailjaw',
     'Thunderfoot',
+    'Tyrant King',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',

@@ -239,6 +239,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. It waits for the last world
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
+- The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health. He has no skills yet
 
 ## Next: three new dinos
 

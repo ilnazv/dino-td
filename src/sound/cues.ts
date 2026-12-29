@@ -20,6 +20,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
   thunderfoot: 'thunderfootDefeat',
+  tyrantKing: 'tyrantDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */

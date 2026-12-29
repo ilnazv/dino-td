@@ -16,6 +16,7 @@ import {
   thunderfoot,
   triceratops,
   troodon,
+  tyrantKing,
 } from '../../src/data/enemies';
 import { horseshoeLevel, valleyLevel } from '../../src/data/levels';
 import type { EnemyDef, EnemyGroup, LevelDef, TowerDef } from '../../src/sim/types';
@@ -53,6 +54,7 @@ export const crowds = {
   broodMother: [crowd(broodMother, 1, 0)],
   oldSailjaw: [crowd(oldSailjaw, 1, 0)],
   thunderfoot: [crowd(thunderfoot, 1, 0)],
+  tyrantKing: [crowd(tyrantKing, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
   compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],
 } as const satisfies Record<string, readonly EnemyGroup[]>;

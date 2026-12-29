@@ -16,6 +16,7 @@ import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
 import { createClubLoop } from './clubLoop';
+import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
 import { createDigLoop } from './digLoop';
 import { createDropLoop } from './dropLoop';
@@ -55,7 +56,7 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }: DinoLook): Look {
   const {
     charge,
     honk,
@@ -106,6 +107,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
       ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
+      ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,
