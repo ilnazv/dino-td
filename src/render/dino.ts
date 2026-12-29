@@ -410,7 +410,8 @@ export class DinoModel {
       part.rotation.set(0, side, -up);
     });
     this.arms.forEach((arm, i) => {
-      arm.rotation.z = pose.arms?.[i] ?? 0;
+      const outward = i === 0 ? -1 : 1;
+      arm.rotation.set(outward * (pose.spread ?? 0), 0, pose.arms?.[i] ?? 0);
     });
     const [raised, bent] = pose.wings ?? [0, 0];
     this.wings.forEach(([arm, hand], i) => {

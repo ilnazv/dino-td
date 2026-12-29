@@ -7,6 +7,7 @@ import {
   cryolophosaurus,
   dilophosaurus,
   parasaurolophus,
+  pteranodon,
   triceratops,
 } from '../../src/data/enemies';
 import { ice } from '../../src/data/ice';
@@ -100,11 +101,17 @@ describe('ice', () => {
   it('is only where the road crosses the frozen river', () => {
     const world = start(triceratops);
     const on = [3, 5.9, 6.1, 10, 13.9, 14.1].map(
-      (distance) => iceUnder(world, { def: triceratops, distance, sideTrack: null }) !== null,
+      (distance) =>
+        iceUnder(world, { def: triceratops, distance, sideTrack: null, falling: 0 }) !== null,
     );
     expect(on).toEqual([false, false, true, true, true, false]);
     expect(
-      iceUnder(start(triceratops, 1, null), { def: triceratops, distance: 10, sideTrack: null }),
+      iceUnder(start(triceratops, 1, null), {
+        def: triceratops,
+        distance: 10,
+        sideTrack: null,
+        falling: 0,
+      }),
     ).toBeNull();
   });
 
@@ -204,6 +211,19 @@ describe('ice', () => {
       expect(standsOn(null).ground, kind.name).toBe(true);
       expect(standsOn(ice).ice, kind.name).toBe(false);
     }
+  });
+
+  it('is nothing to a dino in the air', () => {
+    const under = (def: EnemyDef, falling = 0) => {
+      const world = start(def);
+      stepWorld(world);
+      const enemy = first(world);
+      [enemy.distance, enemy.falling] = [9, falling];
+      return iceUnder(world, enemy);
+    };
+    expect(under(triceratops)).toBe(ice);
+    expect(under(triceratops, 5)).toBeNull();
+    expect(under(pteranodon)).toBeNull();
   });
 
   it('goes on in the same way in a saved game', () => {

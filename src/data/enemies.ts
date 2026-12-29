@@ -379,18 +379,25 @@ export const tyrantKing = {
   },
 } satisfies EnemyDef;
 
-/** The boss of the pass. Its look comes first: it has no skills yet, and no level brings it. */
+/** The boss of the pass: towers belong at a fire while it is there. No level brings it yet. */
 export const winterclaw = {
   id: 'winterclaw',
   name: 'Winterclaw',
   description:
-    'Six long claws of ice. Tar slows it half as much, and nothing holds it or throws it back',
+    'Raises blizzards, in which towers in the cold see half as far. A fire helps. Tar slows it half as much, and nothing holds it or throws it back',
   speed: 0.5,
   health: 7000,
   armor: 6,
   reward: 0,
   livesLost: 10,
   boss: { slowedPercent: 50 },
+  blizzard: {
+    firstAfterSeconds: 9,
+    everySeconds: 20,
+    standsSeconds: 1.6,
+    seconds: 7,
+    rangePercent: 50,
+  },
 } satisfies EnemyDef;
 
 /** Every kind of dino. */

@@ -1,4 +1,5 @@
 import { dropLoads, isInAir } from './air';
+import { raiseBlizzards, type Storm } from './blizzard';
 import { type Bones, eatBones } from './bones';
 import { burstFallen } from './burst';
 import { swingClubs } from './club';
@@ -127,6 +128,8 @@ export interface Enemy {
   huddled: boolean;
   /** Steps that it still runs alone. */
   scattered: number;
+  /** Steps until it may raise a blizzard, if it can. */
+  blizzardIn: number;
   /** Steps until it may roar, if it is one that floods the banks or frightens people. */
   roarIn: number;
   /** Steps that it still stands to frighten people, and the direction in which it does or last did, in radians. */
@@ -330,6 +333,8 @@ export interface World {
   flood: number;
   /** Steps that a roar still keeps it as high as it gets. */
   floodLeft: number;
+  /** Null while there is none. */
+  blizzard: Storm | null;
 }
 
 export type Command =
@@ -380,6 +385,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     crew: null,
     flood: 0,
     floodLeft: 0,
+    blizzard: null,
   };
 }
 
@@ -533,6 +539,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   roarFloods(world, events);
   roarAtTowers(world, events);
   devourOthers(world, events);
+  raiseBlizzards(world, events);
   hatchEggs(world, events);
   layEggs(world, events);
   blowGeysers(world, events);
@@ -558,7 +565,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave') [world.swarms, world.bones] = [[], []];
+  if (world.status !== 'wave') [world.swarms, world.bones, world.blizzard] = [[], [], null];
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;
@@ -709,6 +716,7 @@ function spawnDueEnemies(world: World): void {
       honk,
       lays,
       floods,
+      blizzard,
       terrifies,
       sheds,
       stomps,
@@ -756,6 +764,7 @@ function spawnDueEnemies(world: World): void {
       meals: 0,
       huddled: false,
       scattered: 0,
+      blizzardIn: blizzard ? toSteps(blizzard.firstAfterSeconds) : 0,
       roarIn: roars ? toSteps(roars.firstAfterSeconds) : 0,
       roaring: 0,
       roarsTo: 0,

@@ -52,6 +52,21 @@ export const arrives = sound(
   cracks([1.3, 1.42, 1.5, 1.95], 0.5),
 );
 
+/** A scream that the wind carries away, and then the storm. */
+export const blizzard = sound(
+  5.2,
+  0.12,
+  voice({
+    ...scream,
+    pitch: '0:110 0.35:240 1:220 1.7:120',
+    loud: '0:0 0.12:0.9 0.9:1 1.7:0',
+    flutter: ['0:21 1.7:12', 0.5],
+  }),
+  wind(0.2, 3.2, 1),
+  wind(1.9, 3.2, 0.9),
+  cracks([0.5, 0.62], 0.3),
+);
+
 /** A last scream that loses its strength, the fall, and all its ice that breaks. */
 const dies = (pitch: string, loud: string) =>
   sound(

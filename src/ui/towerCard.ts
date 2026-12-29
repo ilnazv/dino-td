@@ -195,9 +195,11 @@ export class TowerCard {
         ? stopNotes[stopped.by]
         : mud
           ? 'It is covered in mud and sees less far until that dries.'
-          : tower.spent !== undefined && feelsCold(tower.def) && coldAt(world, tile)
-            ? 'It is cold here, so it throws more slowly. A fire next to it keeps a tower warm.'
-            : null;
+          : world.blizzard && tower.spent !== undefined && coldAt(world, tile)
+            ? 'It cannot see far in the blizzard. A fire next to it keeps a tower warm, and then it sees as always.'
+            : tower.spent !== undefined && feelsCold(tower.def) && coldAt(world, tile)
+              ? 'It is cold here, so it throws more slowly. A fire next to it keeps a tower warm.'
+              : null;
     const content = JSON.stringify([name, description, facts, dinos.map(({ id }) => id), trouble]);
     if (content === this.shown) return;
     this.shown = content;

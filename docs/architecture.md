@@ -168,6 +168,8 @@ tower has one attack with its own numbers.
   only when a light comes or goes, puts dots on the road where the picked or selected tower would work (`roadInRange`), and `Herd` shows the dinos that no tower sees pale and blue. `/beta/?level=dark-trial` shows it.
 - A dino can have `steals`. `src/sim/stealing.ts` moves money from the player to its `loot` at each tower that it comes past, and `defeat` gives it
   back. `Herd` fills the `bag` in the `Build` of its look, and `src/render/coins.ts` draws the coins.
+- A dino can have a `blizzard`. `src/sim/blizzard.ts` keeps the one that blows in `world.blizzard`, and `towerStats` shortens the range of
+  towers that are built on cold tiles. `src/render/blizzard.ts` draws the snow, the dusk and a ring around each tower. `/beta/?level=winterclaw-trial` shows it.
 - A dino can have `freezes`. `src/sim/freeze.ts` stops the nearest tower with `stopTower(tower, 'ice', seconds)`, and `src/render/ice.ts` draws the breath
   and the ice. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
 - A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and

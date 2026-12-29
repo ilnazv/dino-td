@@ -103,6 +103,23 @@ describe('Sinosauropteryx', () => {
     expect(world.enemies.every(({ scattered }) => scattered === 0)).toBe(true);
   });
 
+  it('take less harm from the swarm in a ball', () => {
+    const { swarm } = hornetNest.attack;
+    /** What a swarm does in a second to those at these places. */
+    const stung = (distances: readonly number[]) => {
+      const world = start(distances, hornetNest);
+      world.towers = [];
+      stepWorld(world);
+      const tower = { id: 1, def: hornetNest };
+      world.swarms = [{ id: 1, swarm, tower, at: { x: 6, y: 0 }, stepsLeft: 1000 }];
+      for (let i = 0; i < toSteps(0.5); i++) stepWorld(world);
+      return world.enemies.map(({ suffered }) => suffered);
+    };
+    const [alone = 0] = stung([6]);
+    expect(alone).toBeGreaterThan(0);
+    for (const harm of stung(ball)) expect(harm).toBeCloseTo(alone * reaches);
+  });
+
   it('stay scattered in a saved game', () => {
     const world = start(ball, catapult);
     firstHits(world);

@@ -1,3 +1,4 @@
+import type { Storm } from './blizzard';
 import type { Bones } from './bones';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
@@ -67,6 +68,7 @@ type SavedEnemy = Saved<
     readonly meals: number;
     readonly huddled: boolean;
     readonly scattered: number;
+    readonly blizzardIn: number;
     readonly roarIn: number;
     readonly roaring: number;
     readonly roarsTo: number;
@@ -216,6 +218,7 @@ export type SavedWorld = Saved<
     readonly crew: SavedCrew | null;
     readonly flood: number;
     readonly floodLeft: number;
+    readonly blizzard: Readonly<Storm> | null;
   }
 >;
 
@@ -226,6 +229,7 @@ export function saveWorld(world: World): SavedWorld {
     level: level.id,
     rng: { ...state.rng },
     crew: state.crew && { ...state.crew },
+    blizzard: state.blizzard && { ...state.blizzard },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     piles: state.piles.map((pile) => ({ ...pile, def: pile.def.id })),
     bones: state.bones.map((bones) => ({ ...bones, def: bones.def.id })),
@@ -281,6 +285,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     level,
     rng: { ...saved.rng },
     crew: saved.crew && { ...saved.crew },
+    blizzard: saved.blizzard && { ...saved.blizzard },
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     piles: saved.piles.map((pile) => ({ ...pile, def: enemyDef(pile.def) })),
     bones: saved.bones.map((bones) => ({ ...bones, def: enemyDef(bones.def) })),
