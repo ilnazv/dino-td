@@ -1,3 +1,4 @@
+import type { Triple } from '../../dinos/look';
 import { type CliffLook, cliffsAround, hotSpring } from '../highlands/sights';
 import type { Sight, Site } from '../jungle/sights';
 
@@ -17,53 +18,49 @@ const blueCliffs: CliffLook = {
   plants: ['iceSpikes', 'iceSpikes', 'snowdrift', 'snowyConifer'],
 };
 
-/** A mountain of the same rock, with snow from halfway up and ice on its ridges. */
-function mountain(x: number, z: number, radius: number, high: number): Sight {
-  const outline = [
-    [1, 0],
-    [0.82, 0.18],
-    [0.62, 0.4],
-    [0.44, 0.62],
-    [0.22, 0.86],
-    [0, 1],
-  ] as const;
-  const [snow, shaded] = [0xffffff, 0xdcebf8];
+/** Its summits: how far aside, forwards, how wide and how high, for a size of 1. */
+const SUMMITS = [
+  [0, 0, 0.72, 1.5],
+  [-0.5, 0.28, 0.5, 0.95],
+  [0.48, 0.34, 0.46, 0.75],
+] as const;
+
+/** A mountain with three steep summits, white from halfway up. */
+function mountain(x: number, z: number, size: number): Sight {
   return {
     x,
     z,
-    radius: radius * 1.1,
-    height: high,
+    radius: size,
+    height: 1.5 * size,
+    shown: true,
     build: ({ solid }) => {
-      solid.lathe(
-        outline.map(([out, up]) => [out * radius, up * high] as const),
-        // The edge of the snow is ragged.
-        (ring, side) =>
-          ring + ((side * 7) % 3) > 2
-            ? side % 2
-              ? snow
-              : shaded
-            : (coldCliffs.layers[(ring * 2 + side) % 5] ?? shaded),
-        11,
-      );
-      for (let i = 0; i < 7; i++) {
-        const turn = i * 0.9;
-        const out = radius * (0.95 - 0.1 * (i % 3));
-        solid.rock(
-          [Math.cos(turn) * out, 0.1, Math.sin(turn) * out],
-          0.3 + 0.08 * (i % 3),
-          0x957c88,
-          {
-            seed: i,
-          },
-        );
+      for (const [i, [aside, ahead, wide, high]] of SUMMITS.entries()) {
+        const at = (up: number): Triple => [aside * size, up * high * size, ahead * size];
+        // Each part is turned a little, so that neither the rock nor the edge of the snow is even.
+        for (const [k, [from, color]] of (
+          [
+            [0, 0x7c6a78],
+            [0.24, 0x9c8390],
+            [0.46, 0xc9dcee],
+            [0.6, 0xffffff],
+          ] as const
+        ).entries())
+          solid.cone(
+            at(from),
+            wide * size * (1.03 - from + 0.03 * k),
+            high * size * (1 - from + 0.02 * k),
+            color,
+            [0, 0.5 * k + i, 0],
+            7,
+          );
       }
     },
   };
 }
-/** The mountain first, as it needs the most room, and cliffs around it. */
+/** The mountains first, so that they get the best spots, and cliffs around it. */
 export function peakSights(site: Site): void {
-  site.add((x, z) => mountain(x, z, 3, 5.2), { seed: 9, near: true });
-  site.add((x, z) => mountain(x, z, 2, 3.4), { seed: 11, near: true });
+  for (const [i, size] of [2.3, 1.9, 1.6].entries())
+    site.add((x, z) => mountain(x, z, size), { seed: 9 + 2 * i, near: true });
   cliffsAround(site, coldCliffs);
 }
 
