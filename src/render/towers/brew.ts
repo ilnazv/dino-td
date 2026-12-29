@@ -1,11 +1,10 @@
 import { Group, MathUtils, MeshBasicMaterial, Vector3 } from 'three';
-import type { TowerStats } from '../../sim/stats';
 import { Motes, magicMotes } from '../motes';
 import type { TowerModel } from '../tower';
 import { createCauldron, potOf } from './cauldron';
 import { createBody, createThrowingArm } from './hunter';
 import { colors, glow, Kit, once } from './kit';
-import type { TowerLook } from './look';
+import type { DrawnStats, TowerLook } from './look';
 import { type Liquid, Sprayer, type SprayPlan } from './sprayer';
 
 const sides = [1, -1] as const;
@@ -48,7 +47,7 @@ class Brewer implements TowerModel {
   private readonly sparks = new Motes(magicMotes);
   private due = 0;
 
-  constructor(plan: Omit<SprayPlan, 'rig' | 'liquid'>, stats: TowerStats, doctor?: Doctor) {
+  constructor(plan: Omit<SprayPlan, 'rig' | 'liquid'>, stats: DrawnStats, doctor?: Doctor) {
     this.sprayer = new Sprayer({ ...plan, rig: createBrewPot, liquid: brew }, stats);
     this.doctor = doctor ?? null;
     this.model = this.sprayer.model;

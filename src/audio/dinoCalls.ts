@@ -207,6 +207,38 @@ export const oryctodromeusCalls = [
   }),
 ];
 
+const skirl = callOf({ volume: 0.2, width: 150, air: 5600, torn: 0.6, strain: 2.2 });
+/** Shrill cries like those of a big gull, that fall as it does. */
+export const pteranodonCalls = [
+  // One long cry that sinks.
+  skirl({
+    pitch: '0:520 0.08:880 0.3:760 0.7:300',
+    loud: '0:0 0.03:1 0.35:0.9 0.72:0',
+    throat: '0:1300 0.1:1800 0.7:900',
+    mouth: '0:2700 0.1:3300 0.7:2100',
+    rough: 0.5,
+    breath: 0.5,
+  }),
+  // Two, the second one lower.
+  skirl({
+    pitch: '0:640 0.06:900 0.22:620 0.3:560 0.36:700 0.66:270',
+    loud: '0:0 0.02:1 0.2:0.6 0.26:0 0.32:0.95 0.68:0',
+    throat: '0:1700 0.66:900',
+    mouth: '0:3200 0.66:2000',
+    rough: 0.6,
+    breath: 0.5,
+  }),
+  // It cracks and flutters out.
+  skirl({
+    pitch: '0:900 0.12:700 0.6:240',
+    loud: '0:0 0.01:1 0.12:0.5 0.18:0.95 0.3:0.35 0.36:0.75 0.62:0',
+    throat: '0:1800 0.6:800',
+    mouth: '0:3400 0.6:1900',
+    rough: 0.85,
+    breath: 0.7,
+  }),
+];
+
 const chatter = callOf({ volume: 0.24, width: 140, air: 5200, torn: 0.35, strain: 1.8 });
 /** Chatters like a magpie: a quick row of hard, dry sounds. */
 export const troodonCalls = [
@@ -236,6 +268,38 @@ export const troodonCalls = [
     mouth: '0:2200 0.12:3100 0.42:2000',
     rough: 0.65,
     breath: 0.5,
+  }),
+];
+
+const croak = callOf({ volume: 0.23, width: 170, air: 5200, torn: 0.7, strain: 1.8 });
+/** Hoarse croaks and hisses, like those of vultures that fight over food. */
+export const coelophysisCalls = [
+  // A croak that runs out of air.
+  croak({
+    pitch: '0:240 0.06:300 0.2:210 0.46:130',
+    loud: '0:0 0.015:1 0.18:0.7 0.5:0',
+    throat: '0:820 0.07:1150 0.46:620',
+    mouth: '0:1900 0.2:2300 0.46:2700',
+    rough: 1,
+    breath: 1.2,
+  }),
+  // Three quick ones that sink.
+  croak({
+    pitch: '0:310 0.08:250 0.13:280 0.21:220 0.26:240 0.42:140',
+    loud: '0:0 0.01:1 0.07:0.7 0.1:0 0.13:0.9 0.2:0.6 0.23:0 0.26:0.8 0.45:0',
+    throat: '0:1050 0.42:650',
+    mouth: '0:2200 0.42:1700',
+    rough: 0.85,
+    breath: 0.8,
+  }),
+  // A hiss that breaks into a croak.
+  croak({
+    pitch: '0:150 0.16:180 0.2:330 0.42:170',
+    loud: '0:0 0.05:0.5 0.16:0.6 0.2:1 0.46:0',
+    throat: '0:600 0.2:1250 0.42:700',
+    mouth: '0:2900 0.2:2300 0.42:1800',
+    rough: 0.95,
+    breath: 1.6,
   }),
 ];
 
@@ -406,6 +470,46 @@ export const pachycephalosaurusCalls = [
   }),
 ];
 
+/** Low bellows with a shiver in them, as of a musk ox in the cold. */
+export const pachyrhinosaurusCalls = [
+  // One long bellow that sinks.
+  torn(0.14, 0.62, {
+    pitch: '0:78 0.15:96 0.5:80 1.1:40',
+    loud: '0:0 0.05:1 0.5:0.9 1.15:0',
+    throat: '0:300 0.2:460 1.1:230',
+    mouth: '0:900 0.2:1150 1.1:650',
+    rough: 0.5,
+    under: 0.45,
+    drive: 3.6,
+    breath: 1,
+    flutter: [11, 0.6],
+  }),
+  // Snorts, and then bellows.
+  torn(0.14, 0.7, {
+    pitch: '0:140 0.09:100 0.24:86 0.4:104 1.15:42',
+    loud: '0:0 0.015:0.9 0.09:0.5 0.14:0 0.22:0 0.32:1 0.7:0.8 1.2:0',
+    throat: '0:620 0.1:420 0.4:480 1.15:240',
+    mouth: '0:1900 0.1:1200 0.4:1100 1.15:650',
+    rough: 0.6,
+    under: 0.4,
+    drive: 3.8,
+    breath: 1.5,
+    flutter: [9, 0.5],
+  }),
+  // Rises against the weight, and gives out.
+  torn(0.14, 0.6, {
+    pitch: '0:60 0.35:112 0.5:98 1:44',
+    loud: '0:0 0.1:0.7 0.35:1 0.6:0.75 1.05:0',
+    throat: '0:280 0.35:540 1:240',
+    mouth: '0:800 0.35:1300 1:680',
+    rough: 0.55,
+    under: 0.5,
+    drive: 3.8,
+    breath: 0.9,
+    flutter: [13, 0.6],
+  }),
+];
+
 /** Blasts of a huge horn that sink and break. */
 export const parasaurolophusCalls = [
   // Sinks until it gives out.
@@ -550,5 +654,45 @@ export const baryonyxCalls = [
     drive: 4.8,
     breath: 0.8,
     flutter: [14, 0.8],
+  }),
+];
+
+/** Deep bellows from a wide chest, as of a bull, and then a heavy fall. */
+export const ankylosaurusCalls = [
+  // One bellow that sinks.
+  torn(0.13, 0.7, {
+    pitch: '0:78 0.18:96 0.6:64 1.1:36',
+    loud: '0:0 0.06:1 0.55:0.85 1.15:0',
+    throat: '0:300 0.2:430 1.1:210',
+    mouth: '0:820 0.2:1050 1.1:620',
+    rough: 0.5,
+    under: 0.5,
+    drive: 3.8,
+    breath: 0.6,
+    flutter: [12, 0.35],
+  }),
+  // Snorts, and bellows once more.
+  torn(0.13, 0.75, {
+    pitch: '0:120 0.12:84 0.24:70 0.45:92 1.15:38',
+    loud: '0:0 0.02:0.9 0.14:0.1 0.26:0.5 0.45:1 1.2:0',
+    throat: '0:520 0.14:340 0.45:440 1.15:210',
+    mouth: '0:1350 0.14:900 0.45:1080 1.15:640',
+    rough: 0.65,
+    under: 0.5,
+    drive: 3.8,
+    breath: 1.1,
+    flutter: [15, 0.3],
+  }),
+  // Groans louder and louder, and is cut off.
+  torn(0.13, 0.55, {
+    pitch: '0:52 0.35:80 0.55:88 0.8:46',
+    loud: '0:0 0.1:0.6 0.5:1 0.62:0.5 0.85:0',
+    throat: '0:260 0.5:460 0.8:240',
+    mouth: '0:760 0.5:1120 0.8:680',
+    rough: 0.6,
+    under: 0.6,
+    drive: 4.2,
+    breath: 0.7,
+    flutter: [10, 0.4],
   }),
 ];

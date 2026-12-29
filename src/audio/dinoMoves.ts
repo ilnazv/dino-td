@@ -1,6 +1,6 @@
 import type { Effect } from './effects';
 import { voiceOf } from './throat';
-import { crackOf, ping, thud } from './waves';
+import { crackOf, ping, rise, softNoise, thud } from './waves';
 
 /** What dinos sound like when they do what only they do. */
 
@@ -85,6 +85,73 @@ export const spit: Effect = {
   },
 };
 
+/** Claws that shovel earth aside, quicker and quicker. */
+export const dig: Effect = {
+  seconds: 0.5,
+  play: (rng) => {
+    const earth = softNoise(rng);
+    const scoops = [0, 0.13, 0.24, 0.33];
+    return (t) => {
+      let loud = 0;
+      for (const at of scoops) if (t >= at) loud += rise(t - at, 0.012) * Math.exp(-20 * (t - at));
+      const scrape = earth(1500 + 900 * loud) * loud * rise(0.5 - t, 0.06);
+      return 1.25 * scrape + 0.08 * thud(t - 0.02);
+    };
+  },
+};
+
+/** One beat of big wings, a small shriek, and feet that land. */
+export const drop: Effect = {
+  seconds: 0.75,
+  play: (rng) => {
+    const air = softNoise(rng);
+    const shriek = voiceOf(rng, {
+      pitch: '0:700 0.08:820 0.32:520',
+      loud: '0:0 0.02:0.9 0.2:0.7 0.36:0',
+      throat: '0:1500 0.32:1000',
+      mouth: '0:2900 0.32:2300',
+      rough: 0.4,
+      under: 0.1,
+      drive: 2.5,
+      breath: 0.6,
+    });
+    const LANDS = 0.45;
+    return (t) =>
+      0.9 * air(500 + 500 * Math.exp(-8 * t)) * rise(t, 0.05) * Math.exp(-9 * t) +
+      0.045 * shriek(t) +
+      0.14 * thud(t - LANDS);
+  },
+};
+
+/** The ground gives way with a dull thump, and earth and small stones run after it. */
+export const tunnelFalls: Effect = {
+  seconds: 0.8,
+  play: (rng) => {
+    const [earth, stones] = [softNoise(rng), crackOf(rng, [640, 910], 60, 70)];
+    return (t) =>
+      0.34 * thud(t) +
+      0.2 * thud(t - 0.09) +
+      0.05 * (stones(t - 0.16) + stones(t - 0.27)) +
+      1.1 * earth(700 * Math.exp(-4 * t) + 180) * rise(t, 0.01) * Math.exp(-6 * t);
+  },
+};
+
+/** A dull blow on wood that cracks, and splinters that rain down. */
+export const club: Effect = {
+  seconds: 0.9,
+  play: (rng) => {
+    const wood = crackOf(rng, [118, 203, 337, 512], 16, 30);
+    const creak = crackOf(rng, [171, 389], 22, 60);
+    const rain = softNoise(rng);
+    return (t) =>
+      0.2 * wood(t) +
+      0.36 * thud(t) +
+      0.06 * creak(t - 0.17) +
+      0.05 * creak(t - 0.31) +
+      0.5 * rain(1800) * Math.min(1, t / 0.05) * Math.exp(-6 * t);
+  },
+};
+
 /** A few coins that slip into a bag, quieter than when the player sells something. */
 export const steal: Effect = {
   seconds: 0.4,
@@ -109,6 +176,30 @@ export const loot: Effect = {
     return (t) =>
       0.07 * coins.reduce((sum, { at, hertz, loud }) => sum + loud * ping(t - at, hertz, 15), 0) +
       0.08 * burst(t);
+  },
+};
+
+/** Bones crack between teeth, three bites long, with a greedy growl under it. */
+export const feed: Effect = {
+  seconds: 0.85,
+  play: (rng) => {
+    const bites = [0.06, 0.32, 0.58].map((at, i) => ({
+      at,
+      crack: crackOf(rng, [420 + 90 * i, 1010 - 120 * i, 1730, 2600], 48, 60),
+    }));
+    const growl = voiceOf(rng, {
+      pitch: '0:130 0.3:105 0.5:125 0.8:85',
+      loud: '0:0 0.05:0.6 0.12:0.25 0.3:0.7 0.4:0.25 0.58:0.7 0.82:0',
+      throat: '0:560 0.3:680 0.8:420',
+      mouth: '0:1500 0.8:1100',
+      rough: 1,
+      under: 0.5,
+      drive: 3,
+      breath: 1,
+      flutter: [29, 0.6],
+    });
+    return (t) =>
+      0.13 * (0.6 * growl(t) + bites.reduce((sum, { at, crack }) => sum + crack(t - at), 0));
   },
 };
 

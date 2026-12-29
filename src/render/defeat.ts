@@ -6,6 +6,8 @@ import { type Effect, puffMaterial } from './effects';
 /** Seconds it lies still, and then takes to sink into the ground. */
 const LIE = 0.3;
 const SINK = 0.35;
+/** Seconds in which one gets to the ground that was above it. */
+const LANDS = 0.2;
 /** How much deeper it sinks than it is thick, for what sticks out, such as horns and crests. */
 const SPARE = 0.8;
 
@@ -35,7 +37,7 @@ export class DefeatShow implements Effect {
     this.side = side;
     this.start = dino.model.position.clone();
     this.heading = dino.model.quaternion.clone();
-    const { scale } = dino.look;
+    const { scale } = dino;
     this.dust = defeat.dust.map(([at, size, ahead]) => {
       const from = new Vector3(ahead * scale, 0.05, 0).applyQuaternion(this.heading);
       return new Dust(from.add(this.start), at, size, scale);
@@ -56,7 +58,7 @@ export class DefeatShow implements Effect {
   private place(): void {
     const { age, defeat, dino, heading, start } = this;
     const { model, size } = dino;
-    const { scale } = dino.look;
+    const { scale } = dino;
     const frame = defeat.frame(age, size, this.side);
     const { x = 0, up = 0, roll = 0, pitch = 0, yaw = 0, squash = [1, 1] } = frame;
     dino.pose(frame.pose);
@@ -78,6 +80,8 @@ export class DefeatShow implements Effect {
       .add(start)
       .sub(new Vector3(0, middle * tall, 0).applyQuaternion(model.quaternion));
     const sunk = defeat.vanishes ? 0 : MathUtils.clamp((age - defeat.down - LIE) / SINK, 0, 1);
+    // One that was still falling lands.
+    model.position.y -= Math.max(0, start.y) * Math.min(1, age / LANDS) ** 2;
     model.position.y += middle + up * scale - (2 * size.halfWidth + SPARE) * scale * sunk ** 2;
   }
 }

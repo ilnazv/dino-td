@@ -12,7 +12,14 @@ import {
   type World,
 } from '../../src/sim/world';
 import { forecast } from './forecast';
-import { clearedIn, isAlmostOver, type Result, type Start, type WaveResult } from './play';
+import {
+  clearedIn,
+  isAlmostOver,
+  onLedgesIn,
+  type Result,
+  type Start,
+  type WaveResult,
+} from './play';
 import { nextUpgrades, type Placed, place, rankObjects, rankTiles } from './tiles';
 
 /** People of different skill, simulated. Weakest first. */
@@ -132,6 +139,7 @@ export function playAs(
     lives: world.lives,
     wave: world.wave,
     towers: world.towers.length,
+    onLedges: onLedgesIn(world),
     upgrades: mind.upgrades,
     cleared: clearedIn(world),
     waves,
@@ -223,7 +231,7 @@ function bestFor(world: World, towers: readonly TowerDef[], wave: WaveDef): Towe
       const tile = rankTiles(world, def)[0]?.tile;
       if (!tile) return [];
       const gain = forecast(world, towersWith(world, { def, tile }), wave) - now;
-      return [{ def, worth: gain / towerStats(world, { def }).cost }];
+      return [{ def, worth: gain / towerStats(world, { def, tile }).cost }];
     })
     .filter(({ worth }) => worth > 0)
     .sort((a, b) => b.worth - a.worth);

@@ -10,10 +10,10 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { TowerStats } from '../../sim/stats';
 import { rand } from '../noise';
 import type { TowerModel } from '../tower';
 import { colors } from './kit';
+import type { DrawnStats } from './look';
 import { type PuddlePlan, Puddles } from './puddles';
 
 const { lerp, smoothstep } = MathUtils;
@@ -101,6 +101,8 @@ export class Sprayer implements TowerModel {
   private readonly plan: SprayPlan;
   private readonly rig: SprayRig;
   private readonly range: number;
+  /** The height of the ground, as seen from the tower. */
+  private readonly ground: number;
   private readonly bubbles: InstancedMesh;
   private readonly spray: InstancedMesh;
   private readonly puddles: Puddles | null;
@@ -114,10 +116,11 @@ export class Sprayer implements TowerModel {
   private due = 0;
   private sprayed = 0;
 
-  constructor(plan: SprayPlan, { range }: TowerStats) {
+  constructor(plan: SprayPlan, { range, height = 0 }: DrawnStats) {
     const { liquid, puddles, scale = 1 } = plan;
     this.plan = plan;
     this.range = range;
+    this.ground = -height;
     this.rig = plan.rig();
     this.rig.model.scale.setScalar(scale);
     this.bubbles = createSwarm(liquid.bubble, BUBBLES);
@@ -126,7 +129,10 @@ export class Sprayer implements TowerModel {
     this.spray.castShadow = true;
     this.puddles = puddles ? new Puddles(range, puddles, liquid) : null;
     this.model.add(this.rig.model, this.spray);
-    if (this.puddles) this.model.add(this.puddles.model);
+    if (this.puddles) {
+      this.puddles.model.position.y = this.ground;
+      this.model.add(this.puddles.model);
+    }
     this.update(null, 0);
   }
 
@@ -185,7 +191,7 @@ export class Sprayer implements TowerModel {
         spouts.height,
         Math.sin(spout) * spouts.reach,
       ).multiplyScalar(size),
-      to: new Vector3(Math.cos(angle) * reach, SPOT_HEIGHT, Math.sin(angle) * reach),
+      to: new Vector3(Math.cos(angle) * reach, this.ground + SPOT_HEIGHT, Math.sin(angle) * reach),
       arc,
       radius: dropRadius * (0.65 + 0.6 * rand(n, 3, 31)),
       flight: FLIGHT_SECONDS * (0.7 + (0.45 * reach) / this.range),
