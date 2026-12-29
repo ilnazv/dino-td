@@ -29,7 +29,7 @@ const tunnels: MapDef = {
 const tunnelTrial: LevelDef = {
   ...valleyLevel,
   id: 'tunnel-trial',
-  name: 'Trial: soft ground',
+  name: 'Soft ground',
   theme: 'river',
   map: tunnels,
   startingMoney: 500,
@@ -66,7 +66,7 @@ const flight: MapDef = {
 const flightTrial: LevelDef = {
   ...valleyLevel,
   id: 'flight-trial',
-  name: 'Trial: flight',
+  name: 'Flight',
   theme: 'river',
   map: flight,
   startingMoney: 500,
