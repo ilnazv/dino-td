@@ -51,7 +51,14 @@ const huntingPair = {
   range: 2.5,
   branch: {
     name: 'Hunting party',
-    goodAgainst: ['raptor', 'parasaurolophus', 'stegosaurus', 'troodon', 'oldSailjaw'],
+    goodAgainst: [
+      'raptor',
+      'parasaurolophus',
+      'stegosaurus',
+      'pteranodon',
+      'troodon',
+      'oldSailjaw',
+    ],
   },
   attack: { kind: 'direct', damage: 9, shotsPerSecond: 7.5, flightTime: 0.15, throwers: 2 },
   upgrades: [huntingParty],
@@ -122,7 +129,10 @@ const bigBoulder = {
     'Throws a huge boulder high up. It crushes herds, but fast dinos are gone before it lands.',
   cost: 80,
   range: 3.5,
-  branch: { name: 'Giant boulders', goodAgainst: ['triceratops', 'baryonyx', 'oldSailjaw'] },
+  branch: {
+    name: 'Giant boulders',
+    goodAgainst: ['triceratops', 'baryonyx', 'ankylosaurus', 'oldSailjaw', 'thunderfoot'],
+  },
   attack: { kind: 'lobbed', damage: 110, shotsPerSecond: 0.4, splashRadius: 1.4, flightTime: 1.1 },
   upgrades: [quakeTrebuchet],
 } as const satisfies TowerDef;

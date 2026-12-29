@@ -1,3 +1,4 @@
+import { ankylosaurusLooks } from './ankylosaurus';
 import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
 import { compyLooks } from './compy';
@@ -8,8 +9,10 @@ import { oldSailjawLooks } from './oldSailjaw';
 import { oryctodromeusLooks } from './oryctodromeus';
 import { pachycephalosaurusLooks } from './pachycephalosaurus';
 import { parasaurolophusLooks } from './parasaurolophus';
+import { pteranodonLooks } from './pteranodon';
 import { raptorLooks } from './raptor';
 import { stegosaurusLooks } from './stegosaurus';
+import { thunderfootLooks } from './thunderfoot';
 import { triceratopsLooks } from './triceratops';
 import { troodonLooks } from './troodon';
 
@@ -26,9 +29,12 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['halszkaraptor', halszkaraptorLooks],
   ['dilophosaurus', dilophosaurusLooks],
   ['oryctodromeus', oryctodromeusLooks],
+  ['ankylosaurus', ankylosaurusLooks],
+  ['pteranodon', pteranodonLooks],
   ['troodon', troodonLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
+  ['thunderfoot', thunderfootLooks],
 ]);
 
 /** Every look of a kind of dino. */
