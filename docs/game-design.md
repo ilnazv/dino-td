@@ -486,11 +486,12 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
 Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
 
-| Level           | Map     | What is special                                                                                                                        |
-| --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Snow Line    | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                     |
-| 2. White Creek  | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                   |
-| 3. Warm Springs | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off |
+| Level             | Map     | What is special                                                                                                                          |
+| ----------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Snow Line      | 18 × 10 | The golden grass ends in snow. The road doubles back early on, and an Ankylosaurus comes now and then. No cold yet                       |
+| 2. White Creek    | 18 × 10 | The first cold, where it matters little: the road follows a frozen creek, with a fire by the best place in each bend                     |
+| 3. Warm Springs   | 18 × 11 | The cold decides: the middle of each bend sees the most of the road but is cold, and four hot springs warm places a little further off   |
+| 4. The Ice Bridge | 18 × 10 | One long stretch of ice in the middle, where dinos slide: hard to slow there, but easy to throw back. Fires burn beside it and behind it |
 
 ## The Ashlands
 

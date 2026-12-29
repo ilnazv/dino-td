@@ -39,6 +39,17 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(twoSprings),
   },
+  'the-ice-bridge': {
+    things: [],
+    plants: [
+      ['snowyConifer', -1.05, -0.95, 1.6, 0.5],
+      ['iceSpikes', 0.95, -0.95, 0.9, 0.2],
+      ['iceSpikes', -1.2, 0.55, 0.55, 0.7],
+      ['snowyRock', 1.25, 0.55, 0.45, 0.1],
+      ['snowdrift', -0.5, 1.15, 0.24, 0.5],
+    ],
+    extra: once(icyRoad),
+  },
 };
 
 /** A pile of flat stones that marks the way, with the first snow on it and beside it. */
@@ -99,5 +110,25 @@ function twoSprings(): Kit {
     ).entries())
       kit.ball([x, 0.03 + i * 0.012, z], size * share, color, [1, 0.09, 0.85]);
   }
+  return kit;
+}
+
+/** A piece of road that ends in ice and goes on behind it. */
+function icyRoad(): Kit {
+  const kit = new Kit()
+    .ball([0, -0.01, 0], 1, 0x9a7468, [1.25, 0.04, 0.34])
+    .ball([0, 0, 0], 0.72, 0xeef7fc, [0.95, 0.07, 1.05])
+    .ball([0, 0.012, 0], 0.62, 0x9fd2ea, [0.95, 0.08, 1.05]);
+  // Cracks, and floes that have been pushed up at the edge.
+  kit
+    .log([-0.38, 0.065, -0.2], [0.1, 0.068, 0.05], 0.012, 0xf6fbff)
+    .log([0.1, 0.068, 0.05], [0.42, 0.06, -0.12], 0.012, 0xf6fbff)
+    .log([0.1, 0.068, 0.05], [0.02, 0.06, 0.42], 0.012, 0xf6fbff);
+  for (const [x, z, turn] of [
+    [-0.6, -0.42, 0.5],
+    [0.62, 0.4, 2.2],
+    [-0.45, 0.6, 4],
+  ] as const)
+    kit.box([0.3, 0.06, 0.22], [x, 0.1, z], 0xc6e9f7, [0.35, turn, 0.2]);
   return kit;
 }
