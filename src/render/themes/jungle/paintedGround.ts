@@ -5,7 +5,7 @@ import { noise, patches, rand, smooth } from '../../noise';
 import { hasGraphicsCard } from '../../stage';
 import { type DirtRoad, dirtRoad } from './dirtRoad';
 import { type Area, besideRoad, playableArea } from './jungleLayout';
-import { type Country, type Land, landColor, theJungle, withBare } from './land';
+import { type Country, type Land, landColor, theJungle, withBare, withCracks } from './land';
 import { blend, createPainting, fill, layDown, type Rgb, toTexture } from './painting';
 import { type Bank, bankOf, soaked, waterColor } from './water';
 
@@ -85,7 +85,8 @@ function grassColor(x: number, y: number, wild: number, country: Country, share:
     if (wild === 0) return shade(land.grass);
     return wild === 1 ? shade(land.wild) : blend(shade(land.grass), shade(land.wild), wild);
   });
-  return withBare(grass, country, share, wild, x, y);
+  const ground = withBare(grass, country, share, wild, x, y);
+  return withCracks(ground, country, share, wild, x, y);
 }
 
 /** Where the grass is dark and where light, around a half. */

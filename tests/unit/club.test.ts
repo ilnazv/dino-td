@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { ankylosaurus } from '../../src/data/enemies';
-import { levels } from '../../src/data/levels';
+import { highlandLevels } from '../../src/data/highlands';
+import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
-import { spearThrower } from '../../src/data/towers';
+import { catapult, spearThrower } from '../../src/data/towers';
+import { pathLength } from '../../src/sim/path';
 import { loadWorld, saveWorld } from '../../src/sim/save';
 import { toSteps } from '../../src/sim/time';
 import type { TowerDef, Vec2 } from '../../src/sim/types';
-import { type Enemy, stepWorld, type Tower, type World } from '../../src/sim/world';
+import {
+  applyCommand,
+  createWorld,
+  type Enemy,
+  stepWorld,
+  type Tower,
+  type World,
+} from '../../src/sim/world';
 import { fight } from './helpers/fight';
 
 const { everySeconds, standsSeconds, hitsAfterSeconds } = ankylosaurus.club;
@@ -105,9 +114,39 @@ describe('an Ankylosaurus', () => {
     expect(blows(world, hits * 2)).toEqual([]);
   });
 
-  it('comes in no level yet', () => {
-    const dinos = [...levels, ...riverLevels].flatMap(({ waves }) => waves.flat());
-    expect(dinos.map(({ enemy }) => enemy)).not.toContain(ankylosaurus);
+  it('comes in Painted Cliffs for the first time, and then two at most are on the road', () => {
+    const all = [...levels, ...riverLevels, ...highlandLevels];
+    const first = all.find(({ waves }) => waves.flat().some(({ enemy }) => enemy === ankylosaurus));
+    expect(first?.id).toBe('painted-cliffs');
+    // It also stands still for each blow.
+    const walks = 1 - standsSeconds / everySeconds;
+    const takes = pathLength(first?.map.path ?? []) / ankylosaurus.speed / walks;
+    for (const { enemy, interval } of first?.waves.flat() ?? [])
+      if (enemy === ankylosaurus) expect(interval * 2).toBeGreaterThan(takes);
+  });
+
+  it('leaves a catapult in Painted Cliffs alone for longer if a cheap tower stands closer to the road', () => {
+    const level = highlandLevels.find(({ id }) => id === 'painted-cliffs') ?? valleyLevel;
+    const one = { enemy: { ...ankylosaurus, health: 99999 }, count: 1, start: 0, interval: 1 };
+    const harmless = { ...catapult, attack: { ...catapult.attack, damage: 0 } } as TowerDef;
+    /** Steps in which the catapult is stopped while one walks by. */
+    const stopped = (bait: readonly Vec2[]) => {
+      const towers = [harmless, spears];
+      const world = createWorld({ ...level, towers, startingMoney: 9999, waves: [[one]] }, 1);
+      applyCommand(world, { type: 'buildTower', tower: harmless.id, tile: { x: 5, y: 2 } });
+      for (const tile of bait) applyCommand(world, { type: 'buildTower', tower: spears.id, tile });
+      expect(world.towers.length).toBe(1 + bait.length);
+      applyCommand(world, { type: 'startWave' });
+      let steps = 0;
+      for (let i = 0; i < toSteps(30); i++) {
+        stepWorld(world);
+        if (world.towers[0]?.stopped) steps++;
+      }
+      return steps;
+    };
+    const alone = stopped([]);
+    expect(alone).toBeGreaterThan(0);
+    expect(stopped([{ x: 5, y: 3 }])).toBeLessThan(alone);
   });
 
   it('is saved while it swings', () => {

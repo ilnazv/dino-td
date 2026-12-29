@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
+import { redHighlands } from '../../src/data/highlands';
 import { levels } from '../../src/data/levels';
+import { riverLevels } from '../../src/data/river';
 import { expectRoomForPlaces } from './helpers/map';
 
 /** Opens the map for a player who has won these levels. */
@@ -47,4 +49,32 @@ test('every place of the river fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openMap(page, all);
   await expectRoomForPlaces(page, 10);
+});
+
+// The highlands are not released, so these tests play the beta, where every world is open.
+test('the road leads from the river to the highlands and back, and their first level opens', async ({
+  page,
+}) => {
+  // Then no intro comes before the first level, with or without a graphics card.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/beta/');
+  const places = page.locator('#places button');
+  await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
+  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeVisible();
+  await page.getByRole('button', { name: '← The Great River' }).click();
+  await expect(places).toHaveCount(riverLevels.length);
+  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeVisible();
+  await page.getByRole('button', { name: 'The Red Highlands' }).click();
+  await expect(places).toHaveCount(redHighlands.places.length);
+  await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
+  await places.first().click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'golden-edge');
+});
+
+test('every place of the highlands fits in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto('/beta/');
+  await expectRoomForPlaces(page, redHighlands.places.length);
 });
