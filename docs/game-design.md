@@ -510,6 +510,7 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 | 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
 | 7. Avalanche Gap   | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
 | 8. Blue Cave       | 18 × 11 | Two stretches of ice between cliffs of blue ice, one of them a bend. Pteranodons fly over both and drop Sinosauropteryx behind them                      |
+| 9. Grey Snow       | 18 × 11 | A camp in grey snow that turns to ash, with one fire that burns and two that have burned out. All dinos of the pass come                                 |
 
 ## The Ashlands
 
