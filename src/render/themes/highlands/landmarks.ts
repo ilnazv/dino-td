@@ -1,3 +1,4 @@
+import { poolKit } from '../../geysers';
 import { colors, Kit, once } from '../../towers/kit';
 import type { Landmark } from '../jungle/landmarks';
 
@@ -34,6 +35,16 @@ export const highlandLandmarks: Readonly<Record<string, Landmark>> = {
       ['dryGrass', 1.3, -0.5, 0.45, 0.4],
     ],
     extra: once(steps),
+  },
+  'geyser-road': {
+    things: [['boulder', 1.15, -0.35, 0.6]],
+    plants: [
+      ['umbrella', -1, -0.95, 1.6, 0.3],
+      ['fern', -1.15, 0.45, 0.45, 0.6],
+      ['dryGrass', 0.95, 0.75, 0.5, 0.2],
+      ['dryGrass', 0.5, -1.15, 0.45, 0.8],
+    ],
+    extra: once(blowingGeyser),
   },
   'the-long-ledge': {
     things: [
@@ -153,6 +164,25 @@ function steps(): Kit {
       [0.5, -0.65, 0.52, 7],
     ],
   );
+}
+
+/** Its water stands in the air, as nothing on the map of levels moves. */
+function blowingGeyser(): Kit {
+  const [water, foam] = [0xa9e6e6, 0xffffff];
+  const kit = poolKit().log([0, 0.03, 0], [0, 1.15, 0], 0.1, water, { r2: 0.17, sides: 8 });
+  for (const [x, y, z, r] of [
+    [0, 1.25, 0, 0.27],
+    [0.24, 1.1, 0.08, 0.17],
+    [-0.22, 1.12, 0.12, 0.18],
+    [0.02, 1.08, 0.26, 0.16],
+    [0.36, 0.8, 0.16, 0.08],
+    [-0.36, 0.84, 0.16, 0.09],
+    [0.2, 0.1, 0.16, 0.12],
+    [-0.18, 0.1, 0.18, 0.13],
+    [0.02, 0.1, -0.2, 0.12],
+  ] as const)
+    kit.ball([x, y, z], r, foam);
+  return kit;
 }
 
 /** Two cliffs in bright bands with a narrow way between them. */

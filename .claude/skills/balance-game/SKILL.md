@@ -14,7 +14,7 @@ about them: numbers can be on target while the game is no fun.
 **At most 60 dinos on the map at once.** It is counted as if nobody stopped them. The boss and the dinos that hatch from
 her eggs do not count.
 
-- It is `CROWD_LIMIT` in `scripts/balance/targets.ts`. `tests/unit/balance.test.ts` fails when a wave has more.
+- It is `CROWD_LIMIT` in `scripts/balance/targets.ts`. `tests/unit/helpers/balance.ts` fails when a wave has more.
 - Never go over it just to make a level harder. Use one of the other ways below.
 - The limit is not hard. A level whose map or idea needs more dinos may have its own number in `crowdLimits`, with a
   comment that says why. Tell the user when you add one.
