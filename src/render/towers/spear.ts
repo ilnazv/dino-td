@@ -2,7 +2,7 @@ import { type BufferGeometry, Group, MathUtils, Matrix4, type Object3D, Vector3 
 import type { Vec2 } from '../../sim/types';
 import type { Effect, Effects } from '../effects';
 import { Flash, type PuffKind, Puffs, roundPuff, splinter, Trail } from '../puffs';
-import { PEOPLE_SIZE } from '../sizes';
+import { DINO_MIDDLE, PEOPLE_SIZE } from '../sizes';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { Crew } from './crew';
@@ -16,7 +16,7 @@ import {
   PLATFORM,
 } from './hunter';
 import { colors, Kit } from './kit';
-import { headingTo, type Launch, overshoot, type TowerLook } from './look';
+import { type Aim, type Foot, headingTo, type Launch, overshoot, type TowerLook } from './look';
 
 const { clamp, lerp, smoothstep } = MathUtils;
 
@@ -136,7 +136,7 @@ function wobble(time: number): number {
 let hand: Vector3 | undefined;
 
 /** Where the spear leaves the hand of a hunter on this tile. */
-export function releasePoint(tile: Vec2, heading: number): Vector3 {
+export function releasePoint(tile: Foot, heading: number): Vector3 {
   if (!hand) {
     const hunter = new Hunter();
     hunter.fire(0);
@@ -146,11 +146,11 @@ export function releasePoint(tile: Vec2, heading: number): Vector3 {
   return hand
     .clone()
     .applyAxisAngle(up, -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
+    .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
 }
 
-/** Roughly the middle of a dino, which does not get smaller with the towers and their shots. */
-export const END_HEIGHT = 0.42 / PEOPLE_SIZE;
+/** Where a shot heads until it follows its target. Dinos do not get smaller with the towers and their shots. */
+export const END_HEIGHT = DINO_MIDDLE / PEOPLE_SIZE;
 /** How far a spear rises above a straight line. */
 const ARC_HEIGHT = 0.16;
 
@@ -167,7 +167,7 @@ export interface SpearThrow {
   /** Seconds in the air after that. */
   readonly duration: number;
   /** Where the target is now, so that the spear meets it, or null once it is gone. */
-  readonly follow: () => Vec2 | null;
+  readonly follow: () => Aim | null;
   /** What flies, if not a spear. It points along +x. */
   readonly model?: Object3D;
   /** Called with where the spear is, while it flies. */
@@ -196,7 +196,7 @@ export class SpearFlight implements Effect {
     this.age += seconds;
     const { delay, duration, follow, onFly, onHit } = this.plan;
     const target = follow();
-    if (target) this.end.set(target.x, END_HEIGHT, target.y);
+    if (target) this.end.set(target.x, target.height ?? END_HEIGHT, target.y);
     const flying = this.age - delay;
     this.model.visible = flying >= 0;
     const progress = clamp(flying / duration, 0, 1);
@@ -292,7 +292,7 @@ export function launchSpear(
   effects.add(
     new SpearFlight({
       model: ammo.create(),
-      start: hand.add(place.at).add(new Vector3(from.x, 0, from.y)),
+      start: hand.add(place.at).add(new Vector3(from.x, from.height ?? 0, from.y)),
       to,
       delay,
       duration: duration - delay,

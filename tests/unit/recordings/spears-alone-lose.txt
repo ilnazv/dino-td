@@ -22,18 +22,18 @@ step 4440: build spear at 8,5: done
 step 4800: fingerprint c81013e7
 step 5400: fingerprint 95acfb47
 step 5429: wave 7 ended, lives 14, money 602
-step 6000: fingerprint 1b5f5344
+step 6000: fingerprint 7de9491a
 step 6300: build spear at 10,5: done
-step 6600: fingerprint 96c7d2fc
-step 6649: wave 8 ended, lives 14, money 708
+step 6578: wave 8 ended, lives 14, money 705
+step 6600: fingerprint 64c70cbe
 step 6810: build spear at 2,3: done
-step 7200: fingerprint 7661f2b9
-step 7800: fingerprint 25eee27a
-step 8168: wave 9 ended, lives 5, money 795
-step 8400: fingerprint c954092f
-step 9000: fingerprint 4399f3c5
-step 9600: fingerprint e51361d9
-step 9712: wave 10 ended, lives 0, money 840
-result: lost, wave 10, lives 0, money 840
-steps: 9712
-fingerprint: 10f34740
+step 7200: fingerprint 8d087464
+step 7800: fingerprint 5efe7b02
+step 8114: wave 9 ended, lives 5, money 791
+step 8400: fingerprint c88fad69
+step 9000: fingerprint c074eede
+step 9600: fingerprint ddca4094
+step 9672: wave 10 ended, lives 0, money 834
+result: lost, wave 10, lives 0, money 834
+steps: 9672
+fingerprint: 4d3f7009

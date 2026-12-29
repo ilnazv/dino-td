@@ -478,7 +478,7 @@ const group =
   (enemy: EnemyDef) =>
   (count: number, start = 0, interval = 2): EnemyGroup => ({ enemy, count, start, interval });
 /** The four hardest dinos of the jungle came along, and the others live here. */
-const [tanks, shields, trumpeters, brawlers, divers, swimmers, spitters] = [
+export const [tanks, shields, trumpeters, brawlers, divers, swimmers, spitters] = [
   group(triceratops),
   group(stegosaurus),
   group(parasaurolophus),
@@ -541,7 +541,7 @@ export const reedBankLevel: LevelDef = {
   ]),
 };
 
-const firstFordLevel: LevelDef = {
+export const firstFordLevel: LevelDef = {
   ...lastOfTheJungleLevel,
   id: 'first-ford',
   name: 'The First Ford',
@@ -568,7 +568,7 @@ const lilyPoolsLevel: LevelDef = {
   theme: 'river',
   map: lilyPools,
   startingMoney: 260,
-  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
   waves: [
     [trumpeters(3, 0, 2)],
     [divers(2, 0, 4)],
@@ -591,7 +591,7 @@ const twinFordsLevel: LevelDef = {
   map: twinFords,
   startingMoney: 250,
   // More, as nothing but the meadow between the fords is of full use.
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [60, 65, 70, 75, 80, 80, 80, 80, 80],
 };
 
 /** Flocks that swim past whatever stands at the first bends, alone first and then among the others. */
@@ -750,7 +750,7 @@ export const riverSpots: readonly Spot[] = [
   { at: spot(7.2, 4), via: [spot(4.6, 4)] },
   // and back.
   { at: spot(7.1, -2.5), via: [spot(7.2, 1.8), spot(6.7, 0)] },
-  { at: spot(9.6, -5), via: [spot(7.4, -4.4)] },
+  { at: spot(9.6, -4.9), via: [spot(7.4, -4.4)] },
 ];
 
 export const greatRiver: RegionDef = {
@@ -760,6 +760,7 @@ export const greatRiver: RegionDef = {
   comesFrom: [spot(-20, -3.4), spot(-16.5, -3.4), spot(-13, -3.3)],
   home: spot(-10.6, -3),
   places: placesFor(riverLevels, riverSpots),
+  goesOn: [spot(11.4, -6), spot(13.6, -6.6), spot(16.5, -6.65), spot(21, -6.6)],
   river: {
     line: [
       spot(18, 17),

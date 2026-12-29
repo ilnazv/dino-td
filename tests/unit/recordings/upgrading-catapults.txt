@@ -32,18 +32,18 @@ step 5500: sell at 6,4: done
 step 5505: wave 7 ended, lives 17, money 447
 step 5550: build catapult at 6,4: done
 step 5600: build catapult at 6,5: done
-step 6000: fingerprint 4d0c47de
-step 6600: fingerprint 12409bf7
-step 6637: wave 8 ended, lives 17, money 498
+step 6000: fingerprint 54a2e3cc
+step 6600: fingerprint d16ee327
+step 6658: wave 8 ended, lives 17, money 495
 step 6800: upgrade to stoneNet at 6,4: done
 step 7000: build tar at 10,5: done
-step 7200: fingerprint 7758ca4d
-step 7800: fingerprint 43a56228
-step 7927: wave 9 ended, lives 17, money 531
-step 8400: fingerprint bce47264
-step 9000: fingerprint 1b528279
-step 9600: fingerprint 2e0001d5
-step 9675: wave 10 ended, lives 17, money 603
-result: won, wave 10, lives 17, money 603
-steps: 9675
-fingerprint: b31254e6
+step 7200: fingerprint 22602b4a
+step 7800: fingerprint 70f297a2
+step 7937: wave 9 ended, lives 17, money 527
+step 8400: fingerprint b963849e
+step 9000: fingerprint 5dd7f592
+step 9600: fingerprint c4beec32
+step 9645: wave 10 ended, lives 17, money 592
+result: won, wave 10, lives 17, money 592
+steps: 9645
+fingerprint: da563773

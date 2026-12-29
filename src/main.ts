@@ -1,9 +1,12 @@
+import { cinderFieldLevel } from './data/ashlands';
 import { redEarthLevel } from './data/highlands';
+import { craterRimLevel, darkTrial, mossBedLevel } from './data/hollow';
 import { levels } from './data/levels';
+import { firstSnowLevel } from './data/pass';
 import { jungle } from './data/regions';
-import { riverLevels } from './data/river';
+import { trialLevels } from './data/trials';
 import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
-import { worlds as allWorlds } from './data/worlds';
+import { worlds as allWorlds, laterLevels } from './data/worlds';
 import { gatesOf, isBetaPage, openWorlds } from './gates';
 import { Controls } from './input/controls';
 import { newsSince, Progress } from './progress';
@@ -49,7 +52,19 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 const isBeta = isBetaPage();
 /** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
 const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
-const trial = asked ? [...riverLevels, redEarthLevel].find(({ id }) => id === asked) : undefined;
+const trial = asked
+  ? [
+      ...laterLevels,
+      redEarthLevel,
+      cinderFieldLevel,
+      ...trialLevels,
+      firstSnowLevel,
+      mossBedLevel,
+      craterRimLevel,
+
+      darkTrial,
+    ].find(({ id }) => id === asked)
+  : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */
 const worlds = openWorlds(allWorlds, gatesOf(isBeta));
@@ -272,7 +287,11 @@ function openMenu(): void {
   preparePictures(world);
   seen.set(world, states);
   const i = worlds.indexOf(world);
-  const around = { before: worlds[i - 1], after: worlds[i + 1] };
+  const around = {
+    before: worlds[i - 1],
+    after: worlds[i + 1],
+    hasIntro: filmOf(world) !== null,
+  };
   if (!news) {
     menu.open(world, states, around);
     menu.focusNext();

@@ -13,13 +13,20 @@ const defeats: Readonly<Record<string, EffectName>> = {
   halszkaraptor: 'halszkaraptorDefeat',
   dilophosaurus: 'dilophosaurusDefeat',
   oryctodromeus: 'oryctodromeusDefeat',
+  ankylosaurus: 'ankylosaurusDefeat',
+  pteranodon: 'pteranodonDefeat',
   troodon: 'troodonDefeat',
   coelophysis: 'coelophysisDefeat',
   cryolophosaurus: 'cryolophosaurusDefeat',
   sinosauropteryx: 'sinosauropteryxDefeat',
   pachyrhinosaurus: 'pachyrhinosaurusDefeat',
+  leaellynasaura: 'leaellynasauraDefeat',
+  dimetrodon: 'dimetrodonDefeat',
+  kentrosaurus: 'kentrosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
+  thunderfoot: 'thunderfootDefeat',
+  tyrantKing: 'tyrantDefeat',
   winterclaw: 'winterclawDefeat',
 };
 
@@ -27,6 +34,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
 const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
+  thunderfoot: 'thunderfootArrives',
   winterclaw: 'winterclawArrives',
 };
 
@@ -45,12 +53,26 @@ export function cueOf(event: GameEvent): EffectName | null {
       return event.tower.def.attack.kind === 'direct' ? 'hit' : null;
     case 'dinoDefeated':
       return defeats[event.enemy.def.id] ?? null;
+    case 'dinoBurst':
+      return 'burst';
     case 'dinoCharged':
       return 'charge';
     case 'dinoHonked':
       return 'honk';
     case 'mudSpat':
       return 'spit';
+    case 'towerClubbed':
+      return 'club';
+    case 'dinoDug':
+      return 'dig';
+    case 'tunnelFell':
+      return 'tunnelFalls';
+    case 'loadDropped':
+      return 'drop';
+    case 'stomped':
+      return 'stomp';
+    case 'slabFell':
+      return 'slab';
     case 'moneyStolen':
       return 'steal';
     case 'lootDropped':
@@ -67,6 +89,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'geyserBlew':
+      return 'geyser';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':
