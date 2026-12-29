@@ -596,14 +596,19 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
-dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
-checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. Those of them that would win are then checked for what they teach: how many more steps of ever tougher dinos
-an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It never suggests numbers that bring
-too many dinos at once or let one kind of tower win alone. It took six to eight minutes for a level when tried: three for the search, and the rest
-to finish its last round, leave out needless changes and check the result. `minutes=5` searches for longer.
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far:
+the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
+apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
+dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
+building plans as in `balance.test.ts`, and by how small the changes are.
+
+It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
+better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
+ever tougher dinos an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops
+changes that make no clear difference, and checks the result in many games that it was not chosen by. If something is off target there,
+it goes on from that result while there is time. It never suggests numbers that bring too many dinos at once or let one kind of tower win
+alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
+takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the

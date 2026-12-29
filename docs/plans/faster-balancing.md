@@ -1,6 +1,6 @@
 # Plan: faster balancing
 
-**Status:** F1 and F3 are built, and F2 is dropped. The steps F1 to F6 are in [roadmap.md](../roadmap.md).
+**Status:** F1, F3 and F4 are built, and F2 is dropped. The steps F1 to F6 are in [roadmap.md](../roadmap.md).
 
 Balancing all ten levels for the pairs of upgrades took about 25 rounds of guessing numbers, waiting and guessing again.
 `npm run balance -- branches taught`, which shows whether levels teach their upgrades, took about half an hour on a processor

@@ -74,7 +74,8 @@ them against at least two kinds of dino. `tests/unit/oneJob*.test.ts` prove both
    3. Spacing: closer together is harder, but puts more on the map at once.
    4. How long a wave goes on.
 
-   `npm run balance -- suggest level=spiral` searches by itself, and keeps to the limit. It also says
+   `npm run balance -- suggest level=spiral` searches by itself, keeps to the limit, and prints code to copy
+   into `src/data/`. Start with it. It also says
    whether each upgrade that the level teaches helps. It misjudges the Volcano: see `docs/plans/faster-balancing.md`.
 
 5. Run `npm test -- balance oneJob players`, then everything in "Done means" in `CLAUDE.md`.

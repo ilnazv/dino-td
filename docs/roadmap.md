@@ -212,6 +212,7 @@ and other numbers are in [game-design.md](game-design.md).
   and knows better what poison does and that some dinos charge
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
   once or a level that one kind of tower wins alone
+- It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -787,9 +788,9 @@ F2, estimating the share of wins from fewer games, was dropped: a test showed th
 
 ### F4. Suggest changes to single waves
 
-- [ ] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
-- [ ] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
-- [ ] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
+- [x] `suggest` can change the pay of a single wave, and how many dinos a group has, when it comes and how far apart they walk.
+- [x] From a level that was made too easy on purpose, it finds numbers within 10 minutes that meet every target.
+- [x] It prints them so that they can be copied into `src/data/levels.ts`, and never changes the files itself.
 
 ### F5. The experienced player thinks less often
 
