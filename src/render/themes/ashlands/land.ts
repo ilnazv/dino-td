@@ -86,6 +86,18 @@ export const burntPinesLand: Land = {
   sights: openSights,
 };
 
+/** Open ground with little on it but small vents, side by side. */
+export const smokingLand: Land = {
+  ...ashLand,
+  flora: {
+    ...ashLand.flora,
+    trees: ['burntTree', 'basalt'],
+    low: ['vent', 'vent', 'vent', 'vent', 'obsidian', 'greyGrass'],
+    groves: 0.25,
+  },
+};
+export const theSmokingField = allOf(smokingLand);
+
 /** Snow at the start of the road, and ash at its end. */
 export const blackSnow = (map: MapDef): Country => goingOver(passLand, ashLand, map);
 

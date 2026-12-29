@@ -210,7 +210,7 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
-- The Kentrosaurus, which bursts where it falls. The Hollow brings it, and no level of the Ashlands yet
+- The Kentrosaurus, which bursts where it falls. Smoking Field brings it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
 - Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
@@ -220,6 +220,8 @@ and other numbers are in [game-design.md](game-design.md).
 - First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
 - Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
   places are on its black rock. Not balanced yet
+- Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
+  is not. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -432,10 +434,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
-
-### A11. Smoking Field
-
-- [ ] Kentrosaurus come, and a tower that is two tiles from the road keeps working where one next to it stops.
 
 ### A12. The Glass Road
 
