@@ -30,6 +30,9 @@ export interface Neighbours {
   readonly hasIntro: boolean;
 }
 
+/** How far down a sign stands. A road can leave the map above or below the window, but its sign has to be seen. */
+const inWindow = (y: number): string => `clamp(90px, ${y}px, 100% - 30px)`;
+
 /** The names of the levels on their map, which are the buttons that start them, and the ways to other worlds. */
 export class Menu {
   private readonly root = getElement('menu', HTMLElement);
@@ -103,7 +106,8 @@ export class Menu {
   /** Makes Enter start the next level, or go on to the next world. */
   focusNext(): void {
     const next = [...this.places, this.on][this.states.indexOf('next')] ?? this.places[0];
-    next?.focus();
+    // The page stays where it is, even if a sign is still where the last map had it.
+    next?.focus({ preventScroll: true });
   }
 
   close(): void {
@@ -119,8 +123,8 @@ export class Menu {
       place.style.left = `${clientX}px`;
       place.style.top = `${clientY}px`;
     }
-    if (back) this.back.style.top = `${back.clientY}px`;
-    if (on) this.on.style.top = `${on.clientY}px`;
+    if (back) this.back.style.top = inWindow(back.clientY);
+    if (on) this.on.style.top = inWindow(on.clientY);
   }
 
   private createPlace(level: LevelDef, i: number): HTMLButtonElement {
