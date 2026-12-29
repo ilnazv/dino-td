@@ -257,16 +257,6 @@ and other numbers are in [game-design.md](game-design.md).
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 - First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
 - Painted Cliffs, a level of the highlands with tight bends, where a cheap tower close to the road is a bait for the Ankylosaurus. Not balanced yet
-
-## Releasing worlds
-
-New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
-one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
-
-- [ ] The Red Highlands
-- [ ] The Frozen Pass
-- [ ] The Ashlands
-- [ ] The Hollow
 - The Pteranodon of the Red Highlands, which flies across bends where only what is thrown straight hits it, and drops an Oryctodromeus
 - Ice on the road, on which dinos slide, hard to slow and easy to throw back, on a small map for developers
 - Thunderfoot's look and walk, with five slabs of cliff that fall off his back.
@@ -278,6 +268,16 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. Only a test level has it:
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
+
+## Releasing worlds
+
+New worlds are only in the beta until the user releases them ([decision](decisions/0010-beta-and-gates.md)). Each of these is a pull request that opens
+one gate in `src/gates.ts`, once all steps of that world are done, it is balanced, and the user has played it.
+
+- [ ] The Red Highlands
+- [ ] The Frozen Pass
+- [ ] The Ashlands
+- [ ] The Hollow
 
 ## Next: three new dinos
 
@@ -358,10 +358,6 @@ The numbers are done: the simulated players are within their targets on all ten 
 The third world. Its rules, the ten levels and what each step is for are in [plans/red-highlands.md](plans/red-highlands.md). All levels get rough numbers first
 and are balanced together in H16.
 
-### H3. Creek Bed
-
-The rule of the ledges is done, and the simulated players know it.
-
 ### H15. Sound for the highlands' intro
 
 - [ ] It has music and sounds of its own, and a person agrees that they fit.
@@ -377,27 +373,21 @@ The rule of the ledges is done, and the simulated players know it.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P1. Pachyrhinosaurus
+### P7. White Creek
 
-- [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
-- [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
-- [ ] Its colours and its shield can be changed for another world without a new model.
+The rule of the cold is done, and the simulated players know it.
 
-### P7. Cold and campfires, and White Creek
-
-- [ ] A tower that throws needs a third longer between shots on cold ground, and not next to a fire, a spring or a tower with lava.
-- [ ] The ground shows what is warm, also before building, and the sign of a cold tower says so.
-- [ ] The simulated players know the cold.
+- [ ] White Creek can be played, along the frozen creek and with fires by the best places.
 
 ### P8. Warm Springs
 
 - [ ] A plan that uses warm tiles does clearly better than the same plan on cold ones.
 
-### P9. Ice on the road, and The Ice Bridge
+### P9. The Ice Bridge
 
-- [ ] Dinos slide over ice: tar slows them half as much, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far.
-- [ ] No dino uses a skill there for which it stands still.
-- [ ] No herd can be held forever by Quake trebuchets next to ice.
+The rule of the ice is done.
+
+- [ ] The Ice Bridge can be played, with one long stretch of ice in the middle.
 
 ### P10. Whistling Pines
 
@@ -575,21 +565,6 @@ The sixth and last world. Its rule, the ten levels, what each step is for and wh
 approved on 2026-12-28, but not the end of the story, which no step has. The map page and the levels wait for the Ashlands. All levels get rough numbers first and are balanced
 together in D20.
 
-### D2. Leaellynasaura
-
-- [ ] It can be seen in the Playground as a faint shimmer and clearly, and has a walk, defeats and calls of its own.
-- [ ] No tower aims at it until tar, poison, brew or fire is on it. A stone that lands on it harms it anyway.
-
-### D3. Nightwing's look and walk
-
-- [ ] It can be seen in the Playground on foot and in flight, with wings spotted with stars.
-
-### D4. A look for the Hollow
-
-- [ ] A test level has blue moss, a violet road, tall mushrooms, crystals, glowing ferns and the glowing stream, and all of it can be read well.
-- [ ] A second one goes from the ashes of the crater's rim into the glowing forest.
-- [ ] The other worlds look as before.
-
 ### D5. New looks for the travellers
 
 - [ ] Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon have looks for the Hollow in the Playground, and the same numbers.
@@ -599,16 +574,15 @@ together in D20.
 - [ ] When every level of the Ashlands is won, the road leads on to a sixth page of the map, and back.
 - [ ] Its first level can be played, with the four travellers and no dark.
 
-### D7. Light, and Last Embers
+### D7. Last Embers
 
-- [ ] A tower aims only at dinos that are lit, whoever lights them. Every tower has a lamp, and lava and campfires light as well.
-- [ ] Tar, lava, brew and stones that land work in the dark, and what sticks to a dino gives it away.
-- [ ] A person sees at once which part of the road is lit.
-- [ ] Levels of the other worlds play exactly as before.
+The rule of the light is done.
+
+- [ ] Last Embers can be played, past the last lava and with a dark stretch at the end.
 
 ### D8. Planning with light, and Glow Moss
 
-- [ ] While a tower is picked, its lamp and the part of the road where it could aim show before it is built.
+- [x] While a tower is picked, its lamp and the part of the road where it could aim show before it is built.
 - [ ] Crystals light up two bends, and the light of a Glowcap and of the place where a Sporeback burst counts too.
 - [ ] The simulated players know the light. A plan that uses it does clearly better than the same towers in the dark.
 - [ ] Villagers on their way to clear an object walk around campfires and crystals.
