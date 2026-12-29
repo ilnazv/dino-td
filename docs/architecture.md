@@ -174,7 +174,7 @@ tower has one attack with its own numbers.
 - A dino with a `blizzard` can also have `claws`. `src/sim/claws.ts` counts down to them from each blizzard, and keeps the spikes that are on their way in `world.spikes`.
   They stop a tower as the breath of a Cryolophosaurus does. `src/render/claws.ts` draws them.
 - A dino can have `freezes`. `src/sim/freeze.ts` stops the nearest tower with `stopTower(tower, 'ice', seconds)`, and `src/render/ice.ts` draws the breath
-  and the ice. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
+  and the ice. The command `chipIce` breaks some of it off, and the third one frees the tower. Simulated players never use it. `/beta/?level=frozen-trial` shows it. `aimAtTower` in `src/sim/aim.ts` lets a dino stop and aim, for this and for mud.
 - A dino can have `huddles`. `huddleEnemies` in `src/sim/huddle.ts` decides in each step who is `huddled`, `shareOfHarm` is what still reaches one, and
   `scatter` keeps one that a stone has hit alone for a while. `Pressing` in `src/render/pressing.ts` draws them closer together than the rules have them.
 - A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower

@@ -62,6 +62,29 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
       ['snowdrift', 1.2, 0.4, 0.28, 0.2],
     ],
   },
+  'blue-cave': {
+    things: [],
+    plants: [
+      ['iceSpikes', -1.2, 0.1, 0.9, 0.3],
+      ['iceSpikes', 1.2, -0.2, 1.1, 0.7],
+      ['snowyRock', -0.95, 0.85, 0.4, 0.2],
+      ['snowdrift', 1.1, 0.8, 0.26, 0.5],
+    ],
+    extra: once(iceCave),
+  },
+  'grey-snow': {
+    things: [
+      ['fire-pit', 0.55, 0.5, 0.75],
+      ['tent', -0.4, 0, 0.85],
+    ],
+    plants: [
+      ['burntTree', 1, -0.75, 1.5, 0.3],
+      ['burntTree', -1.2, -0.7, 1.3, 0.7],
+      ['snowyRock', -1.1, 0.75, 0.45, 0.4],
+      ['greyGrass', 1.2, 0.2, 0.4, 0.5],
+    ],
+    extra: once(greyHeaps),
+  },
   'lost-camp': {
     things: [
       ['fire-pit', 0.45, 0.45, 0.8],
@@ -169,4 +192,34 @@ function icyRoad(): Kit {
   ] as const)
     kit.box([0.3, 0.06, 0.22], [x, 0.1, z], 0xc6e9f7, [0.35, turn, 0.2]);
   return kit;
+}
+
+/** A mound of blue ice with a dark way in, which faces the front. */
+function iceCave(): Kit {
+  const kit = new Kit().ball([0, -0.01, 0.45], 0.7, 0xb4dcf0, [1.1, 0.06, 0.8]);
+  // From the snow on the outside to the dark in the middle, each ring a little further to the front.
+  for (const [x, y, z, size, color] of [
+    [0, 0.1, -0.35, 1, 0x5fb0de],
+    [0.05, 0.62, -0.42, 0.72, 0xf6fbff],
+    [0, 0.08, 0.02, 0.72, 0x8fd0ee],
+    [0, 0.06, 0.16, 0.62, 0x3f92cc],
+    [0, 0.04, 0.3, 0.5, 0x14365e],
+  ] as const)
+    kit.ball([x, y, z], size, color, [1, 1.05, 0.7]);
+  for (const [x, y, long] of [
+    [-0.34, 0.62, 0.24],
+    [-0.12, 0.76, 0.34],
+    [0.12, 0.76, 0.26],
+    [0.34, 0.62, 0.3],
+  ] as const)
+    kit.log([x, y, 0.56], [x, y - long, 0.6], 0.04, 0xe2f4fd);
+  return kit;
+}
+
+/** Heaps of snow with ash on them. */
+function greyHeaps(): Kit {
+  return new Kit()
+    .ball([-0.45, 0, 0.75], 0.3, 0xb9bdc8, [1.3, 0.35, 0.9])
+    .ball([0.1, 0, -0.75], 0.36, 0xa6a9b4, [1.4, 0.35, 0.9])
+    .ball([0.05, 0, 0.95], 0.2, 0xd2d5dc, [1.2, 0.3, 0.9]);
 }

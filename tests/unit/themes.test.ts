@@ -86,16 +86,16 @@ describe('the looks of the dinos', () => {
   it('are new in the pass for those that came from the highlands, and only for them', () => {
     const [highlands, pass] = [themeLook('highlands').dinos, themeLook('pass').dinos];
     const changed = Object.keys(highlands).filter((id) => pass[id] !== highlands[id]);
-    const travellers = ['triceratops', 'stegosaurus', 'ankylosaurus'];
+    const travellers = ['triceratops', 'stegosaurus', 'ankylosaurus', 'pteranodon'];
     expect(changed.toSorted()).toEqual(travellers.toSorted());
-    expect(themeLook('snow-line').dinos).toEqual(pass);
+    for (const theme of ['snow-line', 'grey-snow']) expect(themeLook(theme).dinos).toEqual(pass);
   });
 
   it('are new in the Ashlands for the three that came from the pass, and only for them', () => {
     const [pass, ashes] = [themeLook('pass').dinos, themeLook('ashlands').dinos];
     const changed = Object.keys(ashes).filter((id) => ashes[id] !== pass[id]);
     expect(changed.toSorted()).toEqual(['ankylosaurus', 'pachyrhinosaurus', 'triceratops']);
-    for (const theme of ['black-snow', 'burnt-pines'])
+    for (const theme of ['black-snow', 'burnt-pines', 'smoking-field', 'glass-road'])
       expect(themeLook(theme).dinos).toEqual(ashes);
   });
 

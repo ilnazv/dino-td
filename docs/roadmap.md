@@ -210,7 +210,7 @@ and other numbers are in [game-design.md](game-design.md).
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
 - Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
   the next wave says what comes
-- The Kentrosaurus, which bursts where it falls. The Hollow brings it, and no level of the Ashlands yet
+- The Kentrosaurus, which bursts where it falls. Smoking Field brings it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
 - Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
@@ -220,6 +220,9 @@ and other numbers are in [game-design.md](game-design.md).
 - First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
 - Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
   places are on its black rock. Not balanced yet
+- Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
+  is not. Not balanced yet
+- The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -269,6 +272,11 @@ and other numbers are in [game-design.md](game-design.md).
   balanced yet
 - Avalanche Gap, the seventh level of the Frozen Pass, with heaps of snow on the best tiles and Cryolophosaurus. Ice around a tower melts in half the
   time where it is warm, and the club of an Ankylosaurus breaks it. Not balanced yet
+- Ice around a tower breaks after three clicks, each of which shows and is heard. No level needs it: the simulated players win without
+- Blue Cave, the eighth level of the Frozen Pass, where the road goes over ice twice, and the Pteranodon of the pass, which drops a
+  Sinosauropteryx behind the ice. The numbers are not balanced yet
+- Grey Snow, the ninth level of the Frozen Pass, where all of its dinos come, one fire burns, and grey snow turns to ash towards the end
+  of the road. The numbers are not balanced yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -289,7 +297,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
-- The Dimetrodon, whose warmth heals the dinos near it. The Hollow brings it, and no level of the Ashlands yet
+- The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
@@ -399,20 +407,6 @@ and were balanced together in H16.
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
 
-### P13. Breaking ice by hand
-
-- [ ] Three clicks on a frozen tower free it, and each one shows and is heard.
-- [ ] Every level can be won without it.
-
-### P14. Blue Cave
-
-- [ ] The Pteranodon has its new look in the pass, and the same numbers.
-- [ ] Pteranodons drop Sinosauropteryx behind the ice, unless they are defeated first.
-
-### P15. Grey Snow
-
-- [ ] All dinos of the pass come, and grey snow turns to ash towards the end of the road.
-
 ### P18. Winterclaw's Peak
 
 - [ ] The last level can be won, with Winterclaw in its last wave and in no other level.
@@ -435,11 +429,10 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
 
-### A11. Smoking Field
-
-- [ ] Kentrosaurus come, and a tower that is two tiles from the road keeps working where one next to it stops.
-
 ### A12. The Glass Road
+
+The level is done. With hornet nests its criterion holds, but harpoons and big boulders need hardly a tower more, so the numbers of the Dimetrodon are looked
+at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
 

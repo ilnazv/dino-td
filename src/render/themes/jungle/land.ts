@@ -181,14 +181,17 @@ export const allOf = (land: Land): Country => ({ from: land, to: land, share: ()
 export const theJungle = allOf(jungleLand);
 export const theMeadow = allOf(meadowLand);
 
-/** One land where the road comes from, which ends raggedly before the middle of the map, and then another. */
-export function goingOver(from: Land, to: Land, { path }: MapDef): Country {
+/**
+ * One land where the road comes from, which ends raggedly after this share of the map, and then another. Without a share it ends
+ * before the middle.
+ */
+export function goingOver(from: Land, to: Land, { path }: MapDef, ends = 0.2): Country {
   const [start, end] = [path[0], path.at(-1)];
   if (!start || !end) return allOf(from);
   const [dx, dy] = [end.x - start.x, end.y - start.y];
   const share = (x: number, y: number) => {
     const along = ((x - start.x) * dx + (y - start.y) * dy) / (dx * dx + dy * dy);
-    return smooth(0.2, 0.42, along + (patches(x * 0.5, y * 0.5, 73) - 0.5) * 0.3);
+    return smooth(ends, ends + 0.22, along + (patches(x * 0.5, y * 0.5, 73) - 0.5) * 0.3);
   };
   return { from, to, share };
 }

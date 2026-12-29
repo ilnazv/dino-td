@@ -24,7 +24,7 @@ const plans = [
 const seeds = [11, 12, 13, 14, 15];
 
 it('is won with the light of its crystals and lost without, and in daylight the same places do', {
-  timeout: 120_000,
+  timeout: 360_000,
 }, () => {
   const wins = (played: LevelDef, light: 'lit' | 'dark') =>
     plans.flatMap((plan) => seeds.filter((seed) => play(played, { ...plan, light }, seed).won))

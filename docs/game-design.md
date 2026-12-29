@@ -65,9 +65,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. He
   comes in the last wave of Thunder Mesa, so slabs cannot be cleared there: they take building space, and that is their point.
 - A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
-  Kentrosaurus, it bursts too. One that reaches the village does not burst. It comes in the Hollow, and is not balanced yet.
+  Kentrosaurus, it bursts too. One that reaches the village does not burst. It comes from Smoking Field on, and is not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
-  burn it, but heals it at the same rate. It comes in the Hollow, and is not balanced yet.
+  burn it, but heals it at the same rate. It comes from The Glass Road on, and is not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -77,7 +77,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
-  in Bone Valley, and are not balanced yet.
+  in Bone Valley. In the Frozen Pass they come from Blue Cave on, carry a Sinosauropteryx, and are not balanced yet. Three that fly close together drop a ball.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. It
   comes in Crystal Steps, and its numbers are a first guess.
@@ -99,7 +99,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   down before he bites, he gets nothing. With nobody near he goes hungry until the next time. So bring down the dinos around him first.
 - A Cryolophosaurus stops every 7 seconds to breathe in for 1.2 seconds, and then covers the nearest tower within 2.6 tiles in ice. That tower does
   nothing for 5 seconds. Next to a fire or anything else that is warm, the ice
-  melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
+  melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower.
+  So do three clicks of the player, each of which breaks some of it off. That is a small help and never needed to win. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
   not start. A cheap tower by the road is a bait. It comes from Avalanche Gap on, and is not balanced yet.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. They come
@@ -508,18 +509,22 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 | 5. Whistling Pines | 18 × 11 | The longest road of the pass, with fires in three clearings. Pachyrhinosaurus walk close to others and take the spears meant for them                    |
 | 6. Lost Camp       | 18 × 11 | The road leads around a camp that somebody left, with four burned-out fires and no warm ground until the crew lights one. Sinosauropteryx come in crowds |
 | 7. Avalanche Gap   | 18 × 10 | Tight bends, with heaps of snow on the best tiles. Cryolophosaurus come and cover towers in ice                                                          |
+| 8. Blue Cave       | 18 × 11 | Two stretches of ice between cliffs of blue ice, one of them a bend. Pteranodons fly over both and drop Sinosauropteryx behind them                      |
+| 9. Grey Snow       | 18 × 11 | A camp in grey snow that turns to ash, with one fire that burns and two that have burned out. All dinos of the pass come                                 |
 
 ## The Ashlands
 
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level           | Map     | What is special                                                                                                                                                             |
-| --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow   | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
-| 2. Burnt Pines  | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
-| 3. First Lava   | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
-| 4. Basalt Steps | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
+| Level             | Map     | What is special                                                                                                                                                             |
+| ----------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow     | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines    | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava     | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps   | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
+| 5. Smoking Field  | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
+| 6. The Glass Road | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
 
 ## The Hollow
 
@@ -585,7 +590,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
   plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. A Troodon chatters like a
-  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, which goes on in its blizzards, ice cracks all the way to a tower when it drags its claws through the ground, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
+  magpie, and coins clink when it steals and when it loses them, and a Coelophysis croaks like a vulture and cracks bones. A Pachyrhinosaurus bellows like a musk ox. A Leaellynasaura breathes out, hollow as wind over a bone. A Dimetrodon growls, and goes out with a hiss of steam. A Kentrosaurus gulps, and then there is a deep bang. Winterclaw screams hoarsely in a howling wind, which goes on in its blizzards, ice cracks all the way to a tower when it drags its claws through the ground, and its ice breaks when it falls. A Cryolophosaurus cries shrilly, and its ice creaks and snaps shut. Each click on that ice cracks it like glass. A Sinosauropteryx squeals, and a ball of them cheeps when a stone breaks it up. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Tyrant King growls when he comes and while he draws breath, and has the loudest roar of all. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick
@@ -602,6 +607,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | Left-click          | Select a tile, and see the towers for it                 | Yes   |
 | Left-click          | Build the picked tower                                   | Yes   |
 | Left-click          | Select a tower                                           | Yes   |
+| Left-click          | Break ice off a frozen tower                             | Yes   |
 | Right-click or Esc  | Let go of an upgrade, or cancel                          | Yes   |
 | W A S D             | Move the camera                                          | Yes   |
 | Left or middle drag | Move the camera                                          | Yes   |

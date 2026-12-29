@@ -6,6 +6,8 @@ import { expectSilence, expectSound, listen } from './helpers/sound';
 
 // These tests start like a first visit, where nothing is stored yet.
 test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 480, height: 360 } });
+// They draw whole films, which takes nearly two minutes without a graphics card.
+test.describe.configure({ timeout: 360_000 });
 
 const intro = (page: Page) => page.getByRole('region', { name: 'Intro' });
 const valley = (page: Page) => page.getByRole('button', { name: /1\. Valley/ });
@@ -113,7 +115,6 @@ test('a computer that is too slow for the intro goes on to Valley', async ({ pag
 
 test('at its end the intro becomes the first level', async ({ page }) => {
   // It draws the whole film, with as few pictures as a computer may that is not too slow for it.
-  test.slow();
   await visit(page, 70);
   await button(page, 'Play').click();
   for (let i = 0; i < 12; i++) await page.clock.runFor(3000);
@@ -169,7 +170,6 @@ test('the map plays the intro again, up to its end, and gets the player back', a
 
 test('the intro is heard from its start, with the volumes of the player', async ({ page }) => {
   // Working out the sound can take long where many tests run at once. The film gives up later here, but still has to wait.
-  test.slow();
   await page.addInitScript(() => {
     const wait = window.setTimeout;
     window.setTimeout = ((callback: () => void, ms?: number) =>
@@ -213,7 +213,6 @@ const winJungle = (page: Page) =>
 test('the first level of the river starts with an intro of its own, but only once', async ({
   page,
 }) => {
-  test.slow();
   await winJungle(page);
   await pretendCard(page, 'Some graphics card');
   await setPace(page, 70);
