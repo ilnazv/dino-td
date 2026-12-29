@@ -237,7 +237,8 @@ and other numbers are in [game-design.md](game-design.md).
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
 - The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. It has no skills and no level yet
-- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
+- The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
+  that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and

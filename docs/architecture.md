@@ -289,8 +289,9 @@ one. The beta has all, the game only those that are `released`. `openWorlds` end
 a world, ask its gate in `main.ts` and pass the answer on, as `sim/`, `render/` and `ui/` know nothing about gates.
 
 In the beta every world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
-the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, also one that is on no map, which
-the game ignores. The Playground of the game shows only dinos that come in a released level.
+the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, which
+the game ignores. Levels that are on no map belong in `src/data/tryouts.ts`: the beta's map lists them under "Try out", which
+`src/ui/tryouts.ts` fills. The Playground of the game shows only dinos that come in a released level.
 
 ## Map of levels
 
@@ -481,7 +482,7 @@ To add the theme of a world:
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
    `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
-   Water that is `frozen` stands still. That is only for looks: the rules know no ice.
+   Water that is `frozen` stands still.
    `src/data/hollow.ts` has two, `/beta/?level=moss-bed` and `/beta/?level=crater-rim`.
 
 To add any other theme:
