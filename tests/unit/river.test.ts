@@ -280,6 +280,7 @@ describe('the levels of the Great River', () => {
     'avalanche-gap': 0,
     'blue-cave': 2,
     'grey-snow': 0,
+    'winterclaws-peak': 0,
     'black-snow': 0,
     'burnt-pines': 0,
     'first-lava': 0,

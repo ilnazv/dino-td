@@ -1,5 +1,6 @@
+import type { Triple } from '../../dinos/look';
 import { type CliffLook, cliffsAround, hotSpring } from '../highlands/sights';
-import type { Site } from '../jungle/sights';
+import type { Sight, Site } from '../jungle/sights';
 
 /** The rock of the highlands, cold and grey, with snow on top. */
 export const coldCliffs: CliffLook = {
@@ -16,6 +17,52 @@ const blueCliffs: CliffLook = {
   top: [0xe6f0f9, 0xffffff],
   plants: ['iceSpikes', 'iceSpikes', 'snowdrift', 'snowyConifer'],
 };
+
+/** Its summits: how far aside, forwards, how wide and how high, for a size of 1. */
+const SUMMITS = [
+  [0, 0, 0.72, 1.5],
+  [-0.5, 0.28, 0.5, 0.95],
+  [0.48, 0.34, 0.46, 0.75],
+] as const;
+
+/** A mountain with three steep summits, white from halfway up. */
+function mountain(x: number, z: number, size: number): Sight {
+  return {
+    x,
+    z,
+    radius: size,
+    height: 1.5 * size,
+    shown: true,
+    build: ({ solid }) => {
+      for (const [i, [aside, ahead, wide, high]] of SUMMITS.entries()) {
+        const at = (up: number): Triple => [aside * size, up * high * size, ahead * size];
+        // Each part is turned a little, so that neither the rock nor the edge of the snow is even.
+        for (const [k, [from, color]] of (
+          [
+            [0, 0x7c6a78],
+            [0.24, 0x9c8390],
+            [0.46, 0xc9dcee],
+            [0.6, 0xffffff],
+          ] as const
+        ).entries())
+          solid.cone(
+            at(from),
+            wide * size * (1.03 - from + 0.03 * k),
+            high * size * (1 - from + 0.02 * k),
+            color,
+            [0, 0.5 * k + i, 0],
+            7,
+          );
+      }
+    },
+  };
+}
+/** The mountains first, so that they get the best spots, and cliffs around it. */
+export function peakSights(site: Site): void {
+  for (const [i, size] of [2.3, 1.9, 1.6].entries())
+    site.add((x, z) => mountain(x, z, size), { seed: 9 + 2 * i, near: true });
+  cliffsAround(site, coldCliffs);
+}
 
 /** Hot springs near the map. */
 export function springsAround(site: Site): void {
