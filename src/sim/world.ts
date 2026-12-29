@@ -36,7 +36,7 @@ import { dropSlabs } from './slabs';
 import { dinoStats, towerStats } from './stats';
 import { stealMoney } from './stealing';
 import { stompEnemies } from './stomp';
-import { type Stop, wakeTowers, workingTowers } from './stopped';
+import { chipIce, type Stop, wakeTowers, workingTowers } from './stopped';
 import { roarAtTowers } from './terror';
 import { STEP_SECONDS, toSteps } from './time';
 import type {
@@ -356,6 +356,8 @@ export type Command =
   /** `to` is the id of one of its upgrades. */
   | { readonly type: 'upgradeTower'; readonly id: number; readonly to: string }
   | { readonly type: 'sellTower'; readonly id: number }
+  /** Breaks some of the ice around the tower with this id. */
+  | { readonly type: 'chipIce'; readonly id: number }
   /** Sends the crew to the object with this id, also from another one. */
   | { readonly type: 'sendCrew'; readonly obstacle: number }
   | { readonly type: 'callCrewBack' }
@@ -518,6 +520,9 @@ export function applyCommand(world: World, command: Command): readonly GameEvent
       break;
     case 'sellTower':
       sellTower(world, command.id, events);
+      break;
+    case 'chipIce':
+      if (!isOver(world)) chipIce(world, command.id, events);
       break;
     case 'sendCrew':
       sendCrew(world, command.obstacle);

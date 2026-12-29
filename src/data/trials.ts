@@ -2,6 +2,7 @@ import type { LevelDef, MapDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
 import {
   compy,
+  cryolophosaurus,
   oryctodromeus,
   pteranodon,
   sinosauropteryx,
@@ -235,6 +236,16 @@ export const winterclawTrial: LevelDef = {
   map: { ...coldTrial.map, id: 'winterclaw-trial' },
 };
 
+/** One Cryolophosaurus after the other, to click the ice around a tower to pieces. */
+export const frozenTrial: LevelDef = {
+  ...coldTrial,
+  id: 'frozen-trial',
+  name: 'Frozen towers',
+  waves: [[{ enemy: cryolophosaurus, count: 8, start: 0, interval: 9 }]],
+  waveRewards: [],
+  map: { ...coldTrial.map, id: 'frozen-trial' },
+};
+
 export const trialLevels: readonly LevelDef[] = [
   tunnelTrial,
   flightTrial,
@@ -243,5 +254,6 @@ export const trialLevels: readonly LevelDef[] = [
   coldTrial,
   iceTrial,
   eruptionTrial,
+  frozenTrial,
   winterclawTrial,
 ];
