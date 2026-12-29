@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { craterRimLevel, mossBedLevel } from '../../src/data/hollow';
+import { craterRimLevel, hollowLevels, mossBedLevel } from '../../src/data/hollow';
 import { riverLevels } from '../../src/data/river';
 import { plainTheme, themeLook } from '../../src/render/themes';
-import { craterRim, theHollow } from '../../src/render/themes/hollow/land';
+import { ashLand } from '../../src/render/themes/ashlands/land';
+import { craterRim, hollowLand, theHollow } from '../../src/render/themes/hollow/land';
 import { hollowPlants } from '../../src/render/themes/hollow/plants';
 import { dirtRoad } from '../../src/render/themes/jungle/dirtRoad';
 import type { PlantKind } from '../../src/render/themes/jungle/flora';
@@ -14,7 +15,7 @@ import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
 import { lightOf } from '../../src/render/themes/worldPlants';
 
-const maps = [mossBedLevel, craterRimLevel, ...riverLevels].map(({ map }) => ({
+const maps = [mossBedLevel, craterRimLevel, ...hollowLevels, ...riverLevels].map(({ map }) => ({
   name: map.id,
   map,
 }));
@@ -71,6 +72,21 @@ it('has no lava in the moss, only in the ashes', () => {
   const lava = sightsAround(map, country).filter(({ shown, height }) => shown && height < 0.15);
   expect(lava.length).toBeGreaterThan(0);
   for (const { x, z } of lava) expect(country.share(x, z)).toBeLessThan(0.3);
+});
+
+it('begins at The Way Down, from the ashes into the moss, with the four travellers and no dark', () => {
+  const [level] = hollowLevels;
+  if (!level) throw new Error('It has no level');
+  expect([level.id, level.theme]).toEqual(['the-way-down', 'crater-rim']);
+  expect(level.map.dark).toBeUndefined();
+  const dinos = new Set(level.waves.flat().map(({ enemy }) => enemy.id));
+  const travellers = ['ankylosaurus', 'dimetrodon', 'kentrosaurus', 'pachyrhinosaurus'];
+  expect([...dinos].toSorted()).toEqual(travellers);
+  const { share, from, to } = craterRim(level.map);
+  expect([from, to]).toEqual([ashLand, hollowLand]);
+  const [start, end] = [level.map.path[0], level.map.path.at(-1)];
+  expect(start && share(start.x, start.y)).toBe(0);
+  expect(end && share(end.x, end.y)).toBe(1);
 });
 
 it.each(Object.keys(hollowPlants) as PlantKind[])('grows a %s in three shapes', (kind) => {

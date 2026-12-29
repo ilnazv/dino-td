@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { theAshlands } from '../../src/data/ashlands';
 import { redHighlands } from '../../src/data/highlands';
+import { theHollow } from '../../src/data/hollow';
 import { levels } from '../../src/data/levels';
 import { frozenPass } from '../../src/data/pass';
 import { riverLevels } from '../../src/data/river';
@@ -137,4 +138,27 @@ test('every place of the Ashlands fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openBetaAt(page, 'Black Snow');
   await expectRoomForPlaces(page, theAshlands.places.length);
+});
+
+test('the road leads from the Ashlands to the Hollow and back, and its first level opens', async ({
+  page,
+}) => {
+  await openBetaAt(page, 'The Way Down');
+  const places = page.locator('#places button');
+  await expect(places).toHaveCount(theHollow.places.length);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'hollow');
+  await page.getByRole('button', { name: '← The Ashlands' }).click();
+  await expect(places).toHaveCount(theAshlands.places.length);
+  await page.getByRole('button', { name: 'The Hollow' }).click();
+  await expect(places).toHaveCount(theHollow.places.length);
+  await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
+  await places.first().click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'crater-rim');
+});
+
+test('every place of the Hollow fits in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await openBetaAt(page, 'The Way Down');
+  await expectRoomForPlaces(page, theHollow.places.length);
 });

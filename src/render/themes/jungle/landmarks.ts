@@ -4,6 +4,7 @@ import { colors, Kit, once } from '../../towers/kit';
 import { frogKit } from '../../towers/poisonFrogs';
 import { ashLandmarks } from '../ashlands/landmarks';
 import { highlandLandmarks } from '../highlands/landmarks';
+import { hollowLandmarks } from '../hollow/landmarks';
 import { passLandmarks } from '../pass/landmarks';
 import { growthOf, type PlantKind } from './flora';
 import { hut } from './huts';
@@ -38,6 +39,7 @@ const landmarks: Readonly<Record<string, Landmark>> = {
   ...highlandLandmarks,
   ...passLandmarks,
   ...ashLandmarks,
+  ...hollowLandmarks,
   valley: {
     things: [
       ['pond', 0.1, 0.1, 0.8],

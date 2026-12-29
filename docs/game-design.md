@@ -65,9 +65,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   cliff falls off his back, lands on the nearest free tile and blocks it. The crew clears it in one wave, like a boulder. If no tile is free, nothing lands. He
   comes in the last wave of Thunder Mesa, so slabs cannot be cleared there: they take building space, and that is their point. He is not balanced yet.
 - A Kentrosaurus bursts where it is defeated. Towers within 1.7 tiles stop for 4 seconds, and dinos within 1.7 tiles lose 90 health, whatever their armor and plates. If that defeats another
-  Kentrosaurus, it bursts too. One that reaches the village does not burst. No level has it yet, and its numbers are not balanced yet.
+  Kentrosaurus, it bursts too. One that reaches the village does not burst. It comes in the Hollow, and is not balanced yet.
 - A Dimetrodon gives off warmth: it heals every dino within 1.8 tiles by 12 health a second, but not itself. Several warm no faster than one, and two heal each other. Lava does not
-  burn it, but heals it at the same rate. No level has it yet, and its numbers are not balanced yet.
+  burn it, but heals it at the same rate. It comes in the Hollow, and is not balanced yet.
 - An Ankylosaurus stops beside the nearest tower within 2.1 tiles and swings the club on its tail at it. It stands still for 1.4 seconds, and the blow
   lands halfway through. The tower does nothing for 4 seconds: it leans, and stars circle over it. The next swing comes 6 seconds after the last one, and never at the
   same tower twice in a row if another is in reach. So a cheap tower close to the road is a bait. Blows do not add up. One that is defeated or thrown out of
@@ -501,6 +501,15 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 | -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
 | 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
+
+## The Hollow
+
+The sixth world is only in the beta until it is released. It opens when every level of the Ashlands is won. What is planned for it is in [plans/hollow.md](plans/hollow.md).
+Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked. Not balanced yet.
+
+| Level           | Map     | What is special                                                                                                                                    |
+| --------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The Way Down | 18 × 10 | From the ash on the rim of the crater down to the first glowing moss, all of it in daylight. Only the four that came along, with bursts and warmth |
 
 ## Map of levels
 
