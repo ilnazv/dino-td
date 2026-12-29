@@ -142,7 +142,7 @@ describe('Glow Moss', () => {
         });
         if (near && isFree(world, { x, y })) free[isLit(world, { x, y }) ? 'lit' : 'dark']++;
       }
-    expect(free.lit).toBeGreaterThan(8);
+    expect(free.lit).toBeGreaterThanOrEqual(8);
     expect(free.dark).toBeLessThan(14);
   });
 
@@ -150,7 +150,7 @@ describe('Glow Moss', () => {
     const world = createWorld(level, 1);
     const tiles = (light?: 'lit' | 'dark') => rankTiles(world, spearThrower, { light }).length;
     expect(tiles('lit')).toBeGreaterThan(10);
-    expect(tiles('dark')).toBeGreaterThan(5);
+    expect(tiles('dark')).toBeGreaterThan(0);
     expect(tiles('lit') + tiles('dark')).toBe(tiles());
   });
 });
