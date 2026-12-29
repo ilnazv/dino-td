@@ -206,7 +206,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map in the beta
 - The Hollow has a look: blue moss, a violet road, tall mushrooms, crystals and ferns that glow, and a bright stream, and a theme where the ashes go over
   into it. Only two test levels show it: `/beta/?level=moss-bed` and `/beta/?level=crater-rim`
-- Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`, drawn only by the flat renderer
+- Lava beds that erupt and send dinos to a side track, on a small map at `/beta/?level=eruption-trial`. The cracks glow a wave ahead, and the button for
+  the next wave says what comes
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a

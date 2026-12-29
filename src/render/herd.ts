@@ -3,8 +3,10 @@ import { isInAir } from '../sim/air';
 import { sizeOf } from '../sim/bones';
 import { isDiving } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
+import { bedInWave, sideTracksOf } from '../sim/eruptions';
 import { tilesFromWater } from '../sim/flood';
 import { pathLength } from '../sim/path';
+import { shortcutOf } from '../sim/shortcut';
 import { isSeen } from '../sim/sight';
 import { slabsLeft } from '../sim/slabs';
 import { dinoStats } from '../sim/stats';
@@ -24,7 +26,7 @@ import { besideDino, FallingSlab } from './fallingSlab';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
-import { laneOf, waySpot } from './lanes';
+import { CORNER, laneOf, roadSpot, type SideWay, sideWayOf, walkedOn, waySpot } from './lanes';
 import { LooseEarth } from './looseEarth';
 import { LoosePlate } from './loosePlate';
 import { grit, type PuffKind, Puffs, roundPuff } from './puffs';
@@ -94,6 +96,10 @@ interface Dino {
   readonly aside: number;
   /** Tiles walked along the path, as drawn. */
   distance: number;
+  /** The way around a lava bed that it takes now. */
+  sideWay: SideWay | null;
+  /** Tiles that it has walked more than its distance says, on earlier side tracks. */
+  further: number;
   /** Its health in the previous frame, with what it lost to harm over time, to notice when a hit takes some. */
   health: number;
   /** Seconds since that last happened. */
@@ -214,6 +220,7 @@ export class Herd {
       this.steal(world, dino);
       this.eat(world, dino, seconds);
       dino.distance = MathUtils.lerp(enemy.previousDistance, enemy.distance, blend);
+      this.takeSideWay(world, dino);
       this.place(world, dino, blend);
       this.swingClub(world, dino, blend);
       this.swing(dino);
@@ -354,6 +361,8 @@ export class Herd {
       aside: laneOf(enemy.id, body.look.halfWidth * body.scale),
       wet: 0,
       distance: 0,
+      sideWay: null,
+      further: 0,
       health,
       sinceHit: Number.POSITIVE_INFINITY,
       sincePlate: Number.POSITIVE_INFINITY,
@@ -379,6 +388,25 @@ export class Herd {
     this.model.add(dino.body.model, dino.bar.model);
     if (dino.ground) this.model.add(dino.ground.model);
     return dino;
+  }
+
+  /** Finds out whether it walks around a lava bed, from the bend before the fork to the one after the way back. */
+  private takeSideWay(world: WorldView, dino: Dino): void {
+    const { map } = world.level;
+    const { distance, enemy, sideWay } = dino;
+    const stats = dinoStats(world, enemy);
+    if (!map.lavaBeds || stats.flies || shortcutOf(map, stats)) return;
+    const taken = sideTracksOf(map).find((track, bed) => {
+      const { leaves, returns } = track;
+      if (distance <= leaves - CORNER || distance >= returns + CORNER) return false;
+      if (distance <= leaves) return bedInWave(world.level, bed, world.wave) === 'lava';
+      return enemy.sideTrack === bed || (distance >= returns && sideWay?.track === track);
+    });
+    const way = taken ? sideWayOf(map.path, taken) : null;
+    if (way === sideWay) return;
+    // Its legs must not jump when it is back on the road.
+    if (sideWay) dino.further += walkedOn(sideWay, distance) - distance;
+    dino.sideWay = way;
   }
 
   /** Lets what it carries kick and look around, until it lets go. */
@@ -566,16 +594,18 @@ export class Herd {
   }
 
   private place(world: WorldView, dino: Dino, blend: number): void {
-    const { enemy, body, dripper, wader, pecks, foodAside, distance } = dino;
+    const { enemy, body, dripper, wader, pecks, foodAside, distance, sideWay } = dino;
     // It leans over to its food, and turns to it.
     const beside = pecks * (foodAside - dino.aside);
     const aside = dino.aside + 0.5 * beside;
     const { path, land } = this;
-    const point = waySpot({ path, ...land }, dinoStats(world, enemy), distance, aside);
+    const point = sideWay
+      ? roadSpot(sideWay.path, walkedOn(sideWay, distance), aside)
+      : waySpot({ path, ...land }, dinoStats(world, enemy), distance, aside);
     const drips = coatOf(enemy) === 'tar';
     body.model.position.set(point.x, 0, point.y);
     body.model.rotation.set(0, -point.heading - Math.atan2(0.5 * beside, FOOD_AHEAD), 0);
-    body.walk(distance);
+    body.walk(dino.further + (sideWay ? walkedOn(sideWay, distance) : distance));
     if (isInAir(world, enemy)) {
       this.fall(dino, blend);
       return;
