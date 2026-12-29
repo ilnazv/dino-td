@@ -34,12 +34,13 @@ const isOnSoftGround = (map: MapDef, distance: number) =>
 /** Whether a dino is in its tunnel, as only some are on soft ground. Nothing aims at it or harms it there. */
 export function isBelow(
   world: WorldView,
-  enemy: Pick<EnemyView, 'def' | 'distance' | 'dugOut' | 'thrownBack'>,
+  enemy: Pick<EnemyView, 'def' | 'distance' | 'dugOut' | 'thrownBack' | 'falling'>,
 ): boolean {
   const { map } = world.level;
   if (!map.softGround || !dinoStats(world, enemy).digs) return false;
-  const { distance, dugOut, thrownBack } = enemy;
-  return distance >= dugOut && thrownBack === 0 && isOnSoftGround(map, distance);
+  const { distance, dugOut, thrownBack, falling } = enemy;
+  const digs = distance >= dugOut && thrownBack === 0 && falling === 0;
+  return digs && isOnSoftGround(map, distance);
 }
 
 /** Reports every dino that has just gone below, and lets those that were dug out come to themselves. */

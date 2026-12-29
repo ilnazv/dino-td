@@ -144,17 +144,18 @@ export const ankylosaurus = {
   },
 } satisfies EnemyDef;
 
-/** Flies over tar and lava. */
+/** Flies over tar, lava and the bends of the road, and brings a digger behind them. */
 export const pteranodon = {
   id: 'pteranodon',
   name: 'Pteranodon',
-  description: 'Flies, so only spears, harpoons and frogs hit it',
+  description: 'Flies, so only spears, harpoons and frogs hit it. Brings an Oryctodromeus',
   speed: 1.7,
   health: 130,
   armor: 0,
   reward: 1,
   livesLost: 1,
   flies: true,
+  carries: { enemy: oryctodromeus, fallSeconds: 0.45 },
 } satisfies EnemyDef;
 
 /** The boss of the jungle: slow, and very hard to bring down. */

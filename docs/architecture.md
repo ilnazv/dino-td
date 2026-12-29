@@ -63,10 +63,14 @@ A map can also have `softGround`: stretches of the road, each from one spot on i
 the dino stays above until the end of that stretch, which it keeps in `dugOut`. `src/render/softGround.ts` draws the ground on top of any theme's road, `Burrower`
 in `src/render/burrow.ts` lets a dino go in and come out, and `LooseEarth` in `src/render/looseEarth.ts` holds the clods of all ridges.
 
-A dino can be in the air. `isInAir` in `src/sim/air.ts` says so. It is one rule for all of them, bosses too:
+A dino can be in the air. `isInAir` in `src/sim/air.ts` says so, for one that `flies` and for one that was dropped and still falls. It is one rule for all
+of them, bosses too:
 
 - Only a `direct` attack reaches it: spears, harpoons and frogs, also those that go on through a line of dinos. `isInReach` in `combat.ts` asks for that, so
   stones, hornets, lava, tar, brew, stamps and poison that spreads leave it out. Poison from a frog works on in the air, also over water.
+- It takes the `flight` of the map, a line that starts and ends on the road. A map without one lets it follow the road. As for a swimmer, `distance` counts
+  tiles of the road, so ask `placeOf` where it is. `shortcutOf` has the line for either.
+- One that `carries` another dino drops it where the line ends (`dropLoads`), through `world.spawns`. `falling` counts the steps until that one lands.
 - Its look has `wings` and no `legs`, and its shapes are built high above y = 0. So the shadow, health bar and defeat need nothing special.
   `Herd.positionOf` gives a `height` for it, which shots fly up to. The defeats `spinDown` and `nosedive` bring it to the ground.
 
@@ -464,7 +468,7 @@ and its id, so a map always gets the same jungle, and `jungle.ts` draws it.
   `src/render/wade.ts` lets dinos sink in and splash. One that `dives` or `swims` does so with the walk `swim` of its look, and
   `isDiving` in `combat.ts` keeps everything from reaching one that dives.
 - A dino that `swims` takes the `shortcut` of the river. Its `distance` still counts tiles of the road, so ask `placeOf` in
-  `src/sim/shortcut.ts` where a dino is, never the path alone.
+  `src/sim/shortcut.ts` where a dino is, never the path alone. One that `flies` takes the `flight` of the map in the same way.
 - `world.flood` is how many tiles the river covers beyond its banks right now. `src/sim/flood.ts` moves it towards the level's `tides`, or as high as it gets while `floodLeft` runs after a boss's
   roar, so in a game ask `inWater` there, not `inRiver`, which knows only the banks. A river with an island has an `arm` as well as its `line`. `themes/jungle/flood.ts` draws that water: it is painted once, less
   solid further out, and only the limit from which it is drawn moves.
@@ -545,7 +549,7 @@ address holds the model, angle and zoom, so a link or a reload gives the same pi
 move: a dino walks on the spot at its speed in the game, is hit or is defeated in one of its ways, one with a club swings it at a tower, and a spear
 thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can lay eggs: `src/render/eggs.ts` draws the
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
-A dino that digs goes below ground and comes up, and the next time a stone brings it up halfway. A raptor runs past the tar sprayer, in and out of its range.
+A dino that digs goes below ground and comes up, and the next time a stone brings it up halfway. One that carries another dino drops it. A raptor runs past the tar sprayer, in and out of its range.
 
 It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, and with every dino at `/beta/playground.html`, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.
@@ -589,7 +593,7 @@ A table shows how often each player buys each upgrade. All of them spend money t
 builds on a free tile and upgrades the tower on a taken one.
 
 On soft ground a tile is worth less, by the share of the kinds of dinos that are below there (`tiles.ts`). The forecast leaves it out for those kinds.
-For dinos that fly it counts only the towers that throw straight.
+The line of dinos that fly counts only for towers that throw straight, in both.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
 

@@ -1,4 +1,4 @@
-import { isInAir } from './air';
+import { dropLoads, isInAir } from './air';
 import { swingClubs } from './club';
 import {
   ageShots,
@@ -89,6 +89,10 @@ export interface Enemy {
   dugOut: number;
   /** Steps that it still stands still after that. */
   stunned: number;
+  /** Steps until it lands, if another dino has just dropped it. */
+  falling: number;
+  /** Whether it still carries another dino. */
+  loaded: boolean;
   /** Steps until it may roar, if it is one that floods the banks. */
   roarIn: number;
   /** Steps until it may lay eggs, if it is one that does. */
@@ -103,7 +107,7 @@ export interface Enemy {
   thrownBack: number;
   /** Steps in which no geyser throws it back. */
   firm: number;
-  /** Tiles travelled along the path. Below 0 it is still walking towards the start. For a swimmer see `swimmerAt`. */
+  /** Tiles travelled along the path. Below 0 it is still walking towards the start. For one that swims or flies see `wayAt`. */
   distance: number;
   /** `distance` before the latest step, so rendering can blend between steps. */
   previousDistance: number;
@@ -227,6 +231,8 @@ export interface Spawn {
   readonly from: number | null;
   /** The number of the wave it belongs to. */
   readonly wave: number;
+  /** Steps that it falls first, which is 0 unless another dino drops it. */
+  readonly falls: number;
 }
 
 /** `ready` means that no dino is left and the next wave has not started. */
@@ -472,6 +478,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   blowGeysers(world, events);
   moveEnemies(world, events);
   digTunnels(world, events);
+  dropLoads(world, events);
   removeEscaped(world, events);
   brewEnemies(world);
   sufferPoison(world, events);
@@ -526,6 +533,7 @@ function startWave(world: World, bonus: number, events: GameEvent[]): void {
       step: world.waveStep + toSteps(group.start + i * group.interval),
       from: null,
       wave: world.wave,
+      falls: 0,
     })),
   );
   // Joins the dinos of a wave that is still running.
@@ -625,9 +633,10 @@ function countCrewWork(world: World, events: GameEvent[]): void {
 
 function spawnDueEnemies(world: World): void {
   while (world.spawns[0] && world.spawns[0].step <= world.waveStep) {
-    const { def, from, wave } = world.spawns[0];
+    const { def, from, wave, falls } = world.spawns[0];
     const distance = from ?? -world.level.approach;
-    const { speed, health, honk, lays, floods, plates = 0 } = dinoStats(world, world.spawns[0]);
+    const stats = dinoStats(world, world.spawns[0]);
+    const { speed, health, honk, lays, floods, carries, plates = 0 } = stats;
     world.spawns.shift();
     const variation = 1 + (nextRandom(world.rng) * 2 - 1) * SPEED_VARIATION;
     world.enemies.push({
@@ -655,6 +664,8 @@ function spawnDueEnemies(world: World): void {
       clubbed: null,
       dugOut: 0,
       stunned: 0,
+      falling: falls,
+      loaded: carries !== undefined,
       roarIn: floods ? toSteps(floods.firstAfterSeconds) : 0,
       layIn: lays ? toSteps(lays.firstAfterSeconds) : 0,
       laying: 0,
@@ -686,7 +697,8 @@ function moveEnemies(world: World, events: GameEvent[]): void {
     if (enemy.held > 0) enemy.held--;
     if (enemy.holdable > 0) enemy.holdable--;
     const { honking, laying, aiming, swinging, stunned } = enemy;
-    const stands = honking > 0 || laying > 0 || aiming > 0 || swinging > 0 || stunned > 0;
+    const isBusy = honking > 0 || laying > 0 || aiming > 0;
+    const stands = isBusy || swinging > 0 || stunned > 0 || enemy.falling > 0;
     if (enemy.honking > 0) enemy.honking--;
     if (enemy.thrownBack > 0) {
       const back = Math.min(enemy.thrownBack, THROWN_SPEED * STEP_SECONDS);
