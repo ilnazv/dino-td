@@ -1,4 +1,4 @@
-import { ashlandsTheme } from './ashlands/theme';
+import { ashlandsTheme, burntPinesTheme } from './ashlands/theme';
 import { frostTheme, goldenEdgeTheme, highlandsTheme, snowEdgeTheme } from './highlands/theme';
 import { craterRimTheme, hollowTheme } from './hollow/theme';
 import { forestEdgeTheme, jungleTheme, riverTheme } from './jungle/theme';
@@ -19,6 +19,7 @@ const themes: ReadonlyMap<string, Theme> = new Map([
   ['pass', passTheme],
   ['snow-line', snowLineTheme],
   ['ashlands', ashlandsTheme],
+  ['burnt-pines', burntPinesTheme],
   ['hollow', hollowTheme],
   ['crater-rim', craterRimTheme],
 ]);
