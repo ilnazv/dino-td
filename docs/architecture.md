@@ -56,7 +56,6 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 `src/data/trials.ts` has small levels to try a rule on before a real level uses it. They open in the same way, such as
 `/beta/?level=tunnel-trial`, and the game leaves them out.
-`/beta/?level=tunnel-trial`.
 
 A map can also have `softGround`: stretches of the road, each from one spot on it to another. A dino that `digs` is below ground there. `isBelow` in
 `src/sim/dig.ts` says so, and everything that aims, harms, slows or weakens asks for it. A shot with a splash calls `bringDownTunnels`, after which
@@ -86,7 +85,7 @@ and rings of the range stay on the ground. `src/data/trials.ts` has small levels
 A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
 `world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
 dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
-`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/?level=geyser-trial` tries them out.
+`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/beta/?level=geyser-trial` tries them out.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -449,7 +448,8 @@ To add the theme of a world:
    table to `src/render/themes/worldPlants.ts`, and `flora` can name them.
 3. `src/render/themes/<id>/theme.ts`: `landTheme(land, country, dinos)`, with the looks of its dinos.
 4. Steps 2 to 4 below. `highlands/` has an example of each file. Other worlds can use its `cliffsAround` and `pool` with colours of their own, as
-   `ashlands/` does. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/?level=cinder-field`.
+   `ashlands/` and `pass/` do. A test level like those in `src/data/highlands.ts` and `src/data/ashlands.ts` shows the theme before it has levels: `/beta/?level=cinder-field`.
+   Water that is `frozen` stands still. That is only for looks: the rules know no ice.
 
 To add any other theme:
 
