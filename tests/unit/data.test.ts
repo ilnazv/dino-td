@@ -3,6 +3,7 @@ import * as enemyData from '../../src/data/enemies';
 import { highlandLevels } from '../../src/data/highlands';
 import * as levelData from '../../src/data/levels';
 import * as obstacleData from '../../src/data/obstacles';
+import { passLevels } from '../../src/data/pass';
 import { jungle } from '../../src/data/regions';
 import { riverLevels } from '../../src/data/river';
 import * as towerData from '../../src/data/towers';
@@ -77,6 +78,7 @@ describe('ids in the data', () => {
       { level: jungle.places.at(-1)?.level.id, wave: 10, boss: 'broodMother', count: 1 },
       { level: riverLevels.at(-1)?.id, wave: 10, boss: 'oldSailjaw', count: 1 },
       { level: highlandLevels.at(-1)?.id, wave: 10, boss: 'thunderfoot', count: 1 },
+      { level: passLevels.at(-1)?.id, wave: 10, boss: 'winterclaw', count: 1 },
     ]);
   });
 

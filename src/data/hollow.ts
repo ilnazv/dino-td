@@ -607,14 +607,14 @@ export const hollowLevels: readonly LevelDef[] = [
 export const hollowSpots: readonly Spot[] = [
   // Along the rim of the crater,
   { at: spot(-6.2, 4.2), via: [spot(-8.4, 4.3)] },
-  { at: spot(-1.4, 3.8), via: [spot(-3.8, 4.5)] },
-  { at: spot(4, 4), via: [spot(1.4, 3.4)] },
+  { at: spot(-1.4, 5.6), via: [spot(-3.8, 5)] },
+  { at: spot(4, 4), via: [spot(1.4, 4.7)] },
   { at: spot(9, 2.6), via: [spot(6.8, 4.2)] },
   // back below,
   { at: spot(8.4, -2.2), via: [spot(10.6, 0.4)] },
   { at: spot(4, -4.4), via: [spot(6.6, -3.8)] },
-  { at: spot(-1.4, -4.6), via: [spot(1.4, -4.9)] },
-  { at: spot(-6.8, -3.6), via: [spot(-4.2, -4.6)] },
+  { at: spot(-1.4, -5.7), via: [spot(1.4, -5.3)] },
+  { at: spot(-6.8, -3.6), via: [spot(-4.4, -5)] },
   // and inwards to its middle.
   { at: spot(-5.4, 0.2), via: [spot(-8.4, -1.4)] },
   { at: spot(1.8, -0.6), via: [spot(-1.8, -0.5)] },
