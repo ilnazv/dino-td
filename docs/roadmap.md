@@ -222,6 +222,8 @@ and other numbers are in [game-design.md](game-design.md).
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
 - Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village. Not balanced yet
+- The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
+  bird has passed
 
 ## Releasing worlds
 
@@ -360,11 +362,6 @@ The Pteranodon and its line are done. What is left is the level.
 His slabs only take building space there. The crew's work counts once a wave has ended, and he comes in the last one.
 
 - [ ] The last level can be won, with Thunderfoot in its last wave and in no other level.
-
-### H14. The highlands' intro
-
-- [ ] It plays when the first level is started for the first time, and from the button on the map.
-- [ ] Something stands on a far rock and is gone after a bird has passed. Nothing tells what it was.
 
 ### H15. Sound for the highlands' intro
 
