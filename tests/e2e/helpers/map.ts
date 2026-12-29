@@ -17,18 +17,22 @@ export async function expectRoomForPlaces(page: Page, count: number): Promise<vo
   const places = page.locator('.place');
   await expect(places).toHaveCount(count);
   expect(await page.locator('#menu').evaluate((menu) => menu.scrollTop)).toBe(0);
-  // And the signs to the other worlds.
-  const names = [...(await places.all()), ...(await page.locator('.signpost:visible').all())];
-  const boxes = await Promise.all(names.map((each) => each.boundingBox()));
+  // The stars hang from the lower edge of their name, so only those of others count.
+  const boxes = await page.locator('.place, .signpost:visible, .place .stars').evaluateAll((all) =>
+    all.map((each) => {
+      const { x, y, width, height } = each.getBoundingClientRect();
+      const name = all.indexOf(each.closest('.place, .signpost') ?? each);
+      return { x, y, width, height, name };
+    }),
+  );
   for (const [i, box] of boxes.entries()) {
-    if (!box) throw new Error('A place is not on the page');
     expect(box.x).toBeGreaterThan(0);
     // Below the title.
     expect(box.y).toBeGreaterThan(60);
     expect(box.x + box.width).toBeLessThan(width);
     expect(box.y + box.height).toBeLessThan(height);
     for (const other of boxes.slice(i + 1)) {
-      if (!other) continue;
+      if (other.name === box.name) continue;
       const apart =
         box.x + box.width < other.x ||
         other.x + other.width < box.x ||

@@ -1,7 +1,7 @@
 # Plan: stars
 
-**Status:** proposed on 2026-12-29. The looks and the split into pull requests still need a choice. The pull requests are in
-the [roadmap](../roadmap.md#next-stars).
+**Status:** Hanging stars and Big three were chosen from a prototype on 2026-12-29. They are built, and only in the beta. The
+improvements still have to be agreed. The pull requests are in the [roadmap](../roadmap.md#next-stars).
 
 A win gives one to three stars, so that levels are worth playing again. Later the stars pay for improvements that last.
 
@@ -28,15 +28,15 @@ game's own map and levels. Any map goes with any win message.
 
 | Map                | What it is                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------- |
-| Hanging stars      | Three small stars hang from the name of each won level                                        |
+| **Hanging stars**  | Three small stars hang from the name of each won level                                        |
 | Stars in the world | Three big 3D stars float over the clearing, gold or stone, and turn as they land              |
 | Medal signs        | The number stands in a star, and the sign is framed in bronze, silver or gold: the least room |
 
-| Win message  | What it is                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------ |
-| Big three    | Three big stars slam in over the top edge of the message                                         |
-| Lives trail  | The lives left run along a bar and light a star at each goal, which explains the rule            |
-| Hanging sign | A wooden sign on ropes swings down from the top of the window, and the stars are hammered into it |
+| Win message   | What it is                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| **Big three** | Three big stars slam in over the top edge of the message                                          |
+| Lives trail   | The lives left run along a bar and light a star at each goal, which explains the rule             |
+| Hanging sign  | A wooden sign on ropes swings down from the top of the window, and the stars are hammered into it |
 
 With all of them:
 
@@ -63,12 +63,12 @@ A first idea, to be agreed before it is built. It takes the place of "Perks" in 
 - There are four lines, each bought step by step. Each step costs more than the last, such as 1, 2, 3 and 4 stars. All four
   lines cost 40 then, and the jungle has 30, so players have to choose.
 
-| Line      | Examples of steps                                                             |
-| --------- | ----------------------------------------------------------------------------- |
-| Spears    | A little more range, faster throws, a first upgrade that costs less           |
-| Catapults | A wider hit, more damage, a first upgrade that costs less                     |
+| Line      | Examples of steps                                                                |
+| --------- | -------------------------------------------------------------------------------- |
+| Spears    | A little more range, faster throws, a first upgrade that costs less              |
+| Catapults | A wider hit, more damage, a first upgrade that costs less                        |
 | Tar       | A little more range, tar that sticks for longer, a first upgrade that costs less |
-| Village   | More money at the start, faster villagers, more money back for sold towers    |
+| Village   | More money at the start, faster villagers, more money back for sold towers       |
 
 - **No improvement gives lives.** That would make three stars easier to buy than to earn, and change what "10 lives left" means.
 - **Dinos never change** ([decision 6](../decisions/0006-constant-dino-stats.md)). Improvements change towers, money and villagers only.

@@ -298,6 +298,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
 - Cold ground, on which towers that throw are a third slower, and the fires, springs and lava that keep it warm, on a small map for developers
+- In the beta, a win gives one to three stars, for the lives that are left. The win message shows them and says what gives more, and
+  they hang from the names of the levels on the map
 
 ## Releasing worlds
 
@@ -363,24 +365,8 @@ The boss of the jungle, in the last wave of Spiral. What she does and her first 
 ## Next: stars
 
 A win gives one to three stars, shown in the win message and on the map. Later they pay for improvements. The rules, the
-options for the looks and the plan for improvements are in [plans/stars.md](plans/stars.md). ST1 to ST3 wait for the choice of
-looks, and ST4 to ST8 for an agreement on the improvements. All of it is only in the beta until ST3 and ST8.
-
-### ST1. A win earns stars
-
-- [ ] In the beta, the win message shows three stars for a win without a lost life, two with 10 or more lives left, and one with
-      fewer. A test proves it for 20, 19, 10, 9 and 1 lives.
-- [ ] It says how many lives were lost and what the next star needs.
-- [ ] The best result of each level is still there after the page is loaded again, and a worse one does not replace it.
-- [ ] Levels won before count as one star. Starting over gives up all stars.
-- [ ] The released game shows no stars, but stores them.
-
-### ST2. Stars on the map
-
-- [ ] In the beta, each won level shows its stars, and the map shows how many of its world's stars are earned.
-- [ ] After a win with more stars than before, the new ones land on the map, also for a level that was won before.
-- [ ] With less motion chosen they are there at once. Screen readers hear them with the name of the level.
-- [ ] The stars hide no name or sign on any map, in windows from 1024 by 640 up.
+options for the looks and the plan for improvements are in [plans/stars.md](plans/stars.md). ST1 and ST2
+are done: stars in the win message and on the map, only in the beta until ST3. ST4 to ST8 wait for an agreement on the improvements.
 
 ### ST3. Release the stars
 

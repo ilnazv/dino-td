@@ -15,6 +15,8 @@ export const gates: Readonly<Record<string, Stage>> = {
   'frozen-pass': 'beta',
   ashlands: 'beta',
   hollow: 'beta',
+  // They are stored in the released game too, so that players keep what they earn from now on.
+  stars: 'beta',
 };
 
 /** Tells whether the version of the game that runs has a chunk of work. */

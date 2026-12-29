@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/src/ui/towerPanel.css" />
     <link rel="stylesheet" href="/src/ui/obstaclePanel.css" />
     <link rel="stylesheet" href="/src/ui/menu.css" />
+    <link rel="stylesheet" href="/src/ui/stars.css" />
     <link rel="stylesheet" href="/src/ui/caption.css" />
     <link rel="stylesheet" href="/src/ui/intro.css" />
     <link rel="stylesheet" href="/src/ui/loading.css" />
@@ -22,7 +23,10 @@
     <!-- The script shows one of these two once the game can react. -->
     <main id="menu" hidden>
       <h1>Dino TD</h1>
-      <div class="panel" id="map-actions"><button type="button" id="watch-intro"></button></div>
+      <div class="panel" id="map-actions">
+        <span class="stat" id="world-stars" data-tip="Stars" hidden><output id="star-count" aria-label="Stars"></output></span>
+        <button type="button" id="watch-intro"></button>
+      </div>
       <button type="button" class="signpost" id="world-before" hidden></button>
       <ol id="places" aria-label="Levels"></ol>
       <button type="button" class="signpost" id="world-after" hidden></button>
@@ -101,7 +105,9 @@
         </div>
       </div>
       <div class="panel" id="result" role="status" hidden>
+        <div id="result-stars" role="img" hidden></div>
         <p id="result-text"></p>
+        <p id="result-reason" hidden></p>
         <div class="upgrades-card" id="unlocked" hidden></div>
         <button type="button" id="continue" hidden>Continue</button>
         <button type="button" id="restart">Play again</button>
