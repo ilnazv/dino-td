@@ -55,6 +55,12 @@ A map can have a `river`, a line with a width that does not follow the tiles. `i
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
 the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
 
+A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
+`towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
+the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
+and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
+`/beta/?level=ledge-trial` opens.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask
@@ -159,8 +165,8 @@ when the id of a tower's definition changes.
 
 A definition holds the numbers a tower or dino starts out with. The rules, the renderer, the interface and the
 balance script read them only through `towerStats` and `dinoStats` in `src/sim/stats.ts`, which take the world
-and a built tower, a dino or a picked definition. Today they return the definition. Perks will plug
-in there. An upgrade is another definition, so it needs nothing there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
+and a built tower, a dino or a picked definition. `towerStats` also needs the tile where a tower stands or would stand, or null
+for one anywhere, as rock ledges change its range and price. Perks will plug in there. An upgrade is another definition, so it needs nothing there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
 stands will need the model told. The Playground has no world and reads definitions.
 
 ## Copying a game
@@ -577,7 +583,7 @@ balance test compares with `CROWD_LIMIT` in `targets.ts`. `suggest` keeps to it 
 
 `scripts/balance/oneJob.ts` measures what a branch of the spear thrower is good against. It finds the least money with
 which its upgrades stop a crowd of one kind of dino on two roads, and compares it with the best basic towers.
-`tests/unit/oneJob.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
+One of the `tests/unit/oneJob*.test.ts` fails if an upgrade is not clearly better at its job, or is better at too much else.
 
 `npm run balance -- triceratops.health=180 spear.damage=12` tries other numbers without changing the game, and
 shows the results before and after. It takes any number of a dino, tower or upgrade, such as
@@ -590,12 +596,19 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
-dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
-checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
-for a level, or longer with `minutes=5`.
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far:
+the money at the start, for all waves or for one, how many dinos come in a wave, and for a single group how many come, when, and how far
+apart they walk. Most steps go the way the level needs: harder if players win too often, and easier if too rarely. It never changes the
+dinos themselves, and leaves bosses alone. Every step is judged by how far the players are from their targets, by the same checks of the
+building plans as in `balance.test.ts`, and by how small the changes are.
+
+It throws out bad versions as early as it can. Those with too many dinos at once are out without a game, the others play a few games, the
+better half some more, and the best three many. Those of them that would win are then checked for what they teach: how many more steps of
+ever tougher dinos an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops
+changes that make no clear difference, and checks the result in many games that it was not chosen by. If something is off target there,
+it goes on from that result while there is time. It never suggests numbers that bring too many dinos at once or let one kind of tower win
+alone. It prints the changes in words and as code to copy into `data/`. It searches for up to three minutes, or longer with `minutes=6`, and
+takes one or two more to finish. From Horseshoe and Narrows made too easy on purpose it was back on every target within six.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the

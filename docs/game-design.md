@@ -85,6 +85,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   medallion over it that sends the villagers there or calls them back.
 - A river can flow through a map of the second world. No tower stands in it. Where the road crosses it, dinos lose
   tar, poison and brew, and nothing slows them until they are out of the water. All other harm works there too.
+- A map of the third world can have rock ledges. A tower on one reaches 30% further, also with tar and brew, and costs 50% more to build. Its
+  upgrades cost the same as anywhere, and selling pays back a share of what was really paid. Mud shortens the longer range by the same share.
+  The range and the price on the rock show before building, with a dashed ring for the usual range. No level has any ledges yet.
 - Villagers can clear these objects for free. It takes one wave for each tile the object covers. There is one crew,
   which clears one object at a time, and can be called back or sent elsewhere without losing the work done. Every
   wave started after the crew was sent counts once it has ended. A wave that was already
@@ -298,8 +301,8 @@ who won them before.
 
 Each branch is good against some dinos. The table shows the money that its two upgrades need to stop a crowd,
 compared with the best basic towers. Those of the tar sprayer are tried next to spear throwers and catapults, and the best mix
-counts. At most 80% counts as clearly better. `tests/unit/oneJob.test.ts`
-proves this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
+counts. At most 80% counts as clearly better. `tests/unit/oneJob*.test.ts`
+prove this for all dinos that the tooltip names, and that each upgrade is no better than basic towers against two others:
 
 | Branch         | Clearly better against (first and second upgrade)                                                                                                                                                               | No better than basic towers against                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |

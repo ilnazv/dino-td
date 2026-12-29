@@ -223,7 +223,7 @@ function bestFor(world: World, towers: readonly TowerDef[], wave: WaveDef): Towe
       const tile = rankTiles(world, def)[0]?.tile;
       if (!tile) return [];
       const gain = forecast(world, towersWith(world, { def, tile }), wave) - now;
-      return [{ def, worth: gain / towerStats(world, { def }).cost }];
+      return [{ def, worth: gain / towerStats(world, { def, tile }).cost }];
     })
     .filter(({ worth }) => worth > 0)
     .sort((a, b) => b.worth - a.worth);
