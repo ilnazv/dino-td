@@ -47,7 +47,7 @@ const AMBIENT = createAmbientLight().intensity;
 const HAZE = { from: 5, to: 48 };
 const DUSTY = { from: 2, to: 25 };
 /** A dark storm: the colour of its haze, of its light, and how much is left of the light of the sun and the sky. */
-const STORM = {
+export const STORM = {
   haze: new Color(0x54677f),
   light: new Color(0x8fb4e8),
   sun: 0.3,

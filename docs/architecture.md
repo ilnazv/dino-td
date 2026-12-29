@@ -592,6 +592,8 @@ game leaves it out. It takes only the interface from `src/render/`.
 - `Film` plays shots one after the other. They share one cast, which leaves the road at the start of each picture, so a shot places everybody
   it needs. The jungle has `Ride`, `Thrown`, `Run`, `Stand` and `Rise`, the river, in `river/`, has `Glide`, `Drink` and `Arrive`,
   and the highlands, in `highlands/`, have `Flock`, `FarRock` and `Settle`.
+  The pass, in `pass/`, has `Tracks`, `Fireside`, `Called` and `Clearing`. `FilmSet.gloom` turns the morning into a dark storm for them, and
+  `Dust` also draws snow.
 - `FilmSet.fly` goes from a camera near the ground to what the game shows. The camera backs off while it sees less and less, until
   nothing looks smaller further back, and the morning turns into the game's light. Its last picture is the one with which the
   level starts, so the game's height of the view, `viewHeight`, is shared.

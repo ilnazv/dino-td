@@ -1,4 +1,4 @@
-import { Group, type Mesh, MeshBasicMaterial, PointLight } from 'three';
+import { Color, Group, type Mesh, MeshBasicMaterial, PointLight } from 'three';
 import { DinoModel } from '../../dino';
 import { rand } from '../../noise';
 import { Person } from '../../person';
@@ -6,7 +6,7 @@ import { flames, flicker, hearth } from '../../themes/pass/warmth';
 import { Kit, once } from '../../towers/kit';
 import { place } from '../cast';
 import { Dust, snowy } from '../dust';
-import type { RoadPoint } from '../filmSet';
+import { type RoadPoint, STORM } from '../filmSet';
 import { tallShape } from '../shape';
 import { between } from '../shot';
 import { VioletEyes } from '../violetEyes';
@@ -38,6 +38,7 @@ export function seatOf(i: number): { at: RoadPoint; turn: number } {
   return { at, turn: turn + Math.PI };
 }
 
+const DARK = new Color(0x1a2840);
 const LIGHT = 0xff9a4a;
 const PRINTS = 34;
 
@@ -53,7 +54,7 @@ const createTracks = once(() => {
       const turned = AHEAD + 0.25 * (rand(i, row, 71) - 0.5);
       for (const toe of [-0.5, 0, 0.5]) {
         const [dx, dz] = [Math.cos(turned + toe) * 0.09, Math.sin(turned + toe) * 0.09];
-        kit.log([px, 0.002, pz], [px + dx, 0.002, pz + dz], 0.012, 0x9fb6d8);
+        kit.log([px, 0.002, pz], [px + dx, 0.002, pz + dz], 0.016, 0x8fa8cf);
       }
     }
   return kit;
@@ -88,7 +89,7 @@ export class Seekers {
   private readonly torch = burning(createTorch(), 0.2, 0.07);
   private readonly fire = burning(hearth(), 0.85, 0.06);
   /** Only a dark outline in the snow. */
-  private readonly dark = new MeshBasicMaterial({ color: 0x1a2840, transparent: true, fog: false });
+  private readonly dark = new MeshBasicMaterial({ fog: false });
   readonly shape = new Group();
   private readonly models = [
     ...[...this.people, ...this.small].map(({ model }) => model),
@@ -145,7 +146,8 @@ export class Seekers {
   /** Shows something in the snow, from 0 for nothing to 1. */
   loom(share: number): void {
     this.shape.visible = share > 0;
-    this.dark.opacity = 0.8 * share;
+    // Not see-through, or its parts would show inside of each other.
+    this.dark.color.copy(STORM.haze).lerp(DARK, 0.8 * share);
   }
 }
 
