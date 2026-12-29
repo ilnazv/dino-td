@@ -218,6 +218,8 @@ and other numbers are in [game-design.md](game-design.md).
   Black Snow, where the snow of the pass ends in ash. Triceratops Bone tank, Ankylosaurus Slagback and Pachyrhinosaurus Ashguard have new looks there,
   with the same numbers. Not balanced yet
 - First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
+- Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
+  places are on its black rock. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -437,10 +439,6 @@ The rule of the ice is done.
 
 The fifth world. Its rules, the ten levels, the choice of the boss's skills and what each step is for are in [plans/ashlands.md](plans/ashlands.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in A20.
-
-### A10. Basalt Steps
-
-- [ ] A plan that builds on the black rock and by the side track does clearly better than the same plan without them.
 
 ### A11. Smoking Field
 

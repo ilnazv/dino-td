@@ -37,7 +37,34 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(firstCracks),
   },
+  'basalt-steps': {
+    things: [],
+    plants: [
+      ['basalt', -0.75, -0.75, 1.6, 0.3],
+      ['basalt', 0.35, -1, 1.9, 0.6],
+      ['basalt', 1.1, -0.45, 1.3, 0.1],
+      ['obsidian', -1.15, 0.3, 0.45, 0.5],
+      ['greyGrass', 1.2, 0.5, 0.45, 0.6],
+    ],
+    extra: once(steps),
+  },
 };
+
+/** Columns of black rock, each a step higher than the one before. */
+function steps(): Kit {
+  const kit = new Kit();
+  for (const [x, z, high] of [
+    [-0.62, 0.42, 0.12],
+    [-0.3, 0.52, 0.22],
+    [0.02, 0.36, 0.34],
+    [0.33, 0.48, 0.48],
+    [0.62, 0.3, 0.64],
+  ] as const) {
+    kit.box([0.29, high, 0.29], [x, high / 2, z], 0x4b4350);
+    kit.box([0.31, 0.04, 0.31], [x, high, z], 0x847b86);
+  }
+  return kit;
+}
 
 /** Lava that comes up in a crack between black slabs. */
 function firstCracks(): Kit {
