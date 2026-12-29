@@ -18,7 +18,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 
 ### Rules
 
-- The player starts with 20 lives, and with 160 to 330 money, depending on the level.
+- The player starts with 20 lives, and with 120 to 350 money, depending on the level.
 - Dinos walk in from the jungle. Towers cannot notice, slow or hurt them until they are on the map.
 - The road leads to a stone-age village, which the player protects. Dinos that get through walk into it.
 - **One dino, one thing:** a dino that gets through attacks a single thing in the village and then runs off,
@@ -163,20 +163,20 @@ the first waves are small, and only the last ones are big:
 
 | Level         | Money at the start | First wave pays | Ninth wave pays | All waves pay | Dinos before the last wave pay | Money in all before the last wave |
 | ------------- | ------------------ | --------------- | --------------- | ------------- | ------------------------------ | --------------------------------- |
-| 1. Valley     | 240                | 50              | 100             | 680           | 110                            | 1030                              |
-| 2. Horseshoe  | 110                | 5               | 5               | 45            | 315                            | 470                               |
+| 1. Valley     | 240                | 50              | 100             | 680           | 106                            | 1026                              |
+| 2. Horseshoe  | 120                | 5               | 5               | 45            | 315                            | 480                               |
 | 3. Switchback | 265                | 15              | 15              | 135           | 232                            | 632                               |
-| 4. Stampede   | 245                | 32              | 72              | 528           | 138                            | 911                               |
-| 5. Waterhole  | 230                | 35              | 35              | 380           | 278                            | 888                               |
+| 4. Stampede   | 270                | 32              | 72              | 528           | 138                            | 936                               |
+| 5. Waterhole  | 230                | 40              | 40              | 425           | 278                            | 933                               |
 | 6. Narrows    | 190                | 23              | 18              | 217           | 109                            | 516                               |
-| 7. Loop       | 140                | 9               | 11              | 137           | 487                            | 764                               |
-| 8. Serpent    | 200                | 3               | 12              | 129           | 320                            | 649                               |
-| 9. Crossing   | 140                | 31              | 51              | 359           | 447                            | 946                               |
-| 10. Spiral    | 170                | 16              | 22              | 198           | 294                            | 662                               |
+| 7. Loop       | 140                | 14              | 16              | 182           | 487                            | 809                               |
+| 8. Serpent    | 200                | 3               | 12              | 129           | 306                            | 635                               |
+| 9. Crossing   | 140                | 46              | 66              | 494           | 447                            | 1081                              |
+| 10. Spiral    | 170                | 24              | 30              | 270           | 294                            | 734                               |
 
 Horseshoe pays little, as its swarms pay for themselves: every dino in them is worth 1. With more money spear throwers
 would win there alone. Stampede pays more than the levels around it. A Harpooner costs 80, and with less money nobody could buy one between two
-waves. Its many triceratops make up for that. Waterhole pays the most in the middle, 55 for waves 4 and 5, when players
+waves. Its many triceratops make up for that. Waterhole pays the most in the middle, 60 for waves 4 and 5, when players
 buy their first Poison spears. Switchback, Loop and Serpent pay little, as their crowds of small dinos pay for themselves, and with
 more money spear throwers would win there alone. Crossing pays more, so that its second upgrades can be bought. Its herds are bigger
 for it. Spiral pays the most in the middle, as good players lose there in waves 7 and 8 if they lose at all.

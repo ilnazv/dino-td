@@ -216,6 +216,7 @@ and other numbers are in [game-design.md](game-design.md).
 - `npm run balance -- suggest` also measures whether the upgrades that a level teaches help there, and never suggests too many dinos at
   once or a level that one kind of tower wins alone
 - It can change the pay of single waves and single groups of dinos too, finds good numbers sooner, and prints them ready to copy
+- Ten levels of the jungle and the river balanced again, so that on every released level each player wins as often as planned
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -773,8 +774,7 @@ Build it after U4, which changes the same files.
 - [x] `npm run balance -- branches` and `branches taught` play as the experienced player, and `branches taught` ends within 3 minutes.
 - [x] Before the expert is removed, both check the levels. They agree on which upgrades help, or the plan says
       for each difference who is right and why. Where the experienced player misjudges an upgrade, its estimate is fixed.
-- [ ] The experienced player still wins 95 to 100% on every level. Crossing (90%) and Spiral (87%) are below that since waves start
-      sooner, not because of F1, and wait for the round of balancing at the end.
+- [x] The experienced player still wins 95 to 100% on every level.
 
 F2, estimating the share of wins from fewer games, was dropped: a test showed that nothing beats plain games.
 
