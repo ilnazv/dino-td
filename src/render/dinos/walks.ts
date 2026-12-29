@@ -471,6 +471,17 @@ export const pecking = twoLegs({ reach: 0.08, planted: 0.9, lift: 0 }, () => ({
   tail: () => [0, 0.14],
 }));
 
+/** Rears up with its chest out and its beak to the sky, to blow the moment it goes on. */
+export const breathingIn = twoLegs({ reach: 0.05, planted: 0.9, lift: 0 }, () => ({
+  y: 0.03,
+  pitch: 0.34,
+  neck: 0.35,
+  head: 0.1,
+  jaw: 0.6,
+  arms: [-1, -1],
+  tail: () => [0, -0.2],
+}));
+
 /** Takes long, heavy steps. The head pushes forward and stays there, like that of a big ground bird on the hunt. */
 export const stalk = twoLegs({ reach: 0.27, planted: 0.62, lift: 0.17 }, (m) => ({
   y: -0.02 - 0.026 * wave(2 * m),

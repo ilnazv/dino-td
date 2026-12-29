@@ -230,6 +230,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. No level has it yet
 - The Pachyrhinosaurus for the Frozen Pass, whose shield takes the spears meant for others. No level has it yet
 - The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
+- The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
   meadow on the side that players come from
@@ -404,11 +405,6 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 - [ ] It can be seen in the Playground: it walks, falls in three ways and has calls of its own.
 - [ ] Spears and harpoons meant for a dino beside it hit it instead. Stones, hornets and lava reach everyone.
 - [ ] Its colours and its shield can be changed for another world without a new model.
-
-### P3. Cryolophosaurus
-
-- [ ] It can be seen in the Playground: it walks, breathes ice, falls in three ways and has calls of its own.
-- [ ] It breathes ice over the nearest tower. The tower stands still in a block of ice, and works again once that has melted.
 
 ### P4. Winterclaw's look and walk
 

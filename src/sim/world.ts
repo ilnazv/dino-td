@@ -17,6 +17,7 @@ import { hatchEggs, layEggs } from './eggs';
 import { isOnOpenBed, roadTiles, takeSideTracks } from './eruptions';
 import type { GameEvent } from './events';
 import { inWater, moveWater, roarFloods } from './flood';
+import { freezeTowers } from './freeze';
 import { blowGeysers } from './geysers';
 import { honkEnemies } from './honk';
 import { huddleEnemies } from './huddle';
@@ -87,9 +88,9 @@ export interface Enemy {
   honkIn: number;
   /** Steps that it still stands and honks. */
   honking: number;
-  /** Steps until it may spit again, if it is one that does. */
+  /** Steps until it may spit or breathe ice again, if it is one that does. */
   spitIn: number;
-  /** Steps that it still stands and aims before it spits. */
+  /** Steps that it still stands and aims before it does. */
   aiming: number;
   /** Steps until it may swing its club again, if it has one. */
   swingIn: number;
@@ -514,6 +515,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   wakeTowers(world);
   swingClubs(world, events);
   stompEnemies(world, events);
+  freezeTowers(world, events);
   eatBones(world, events);
   roarFloods(world, events);
   hatchEggs(world, events);
