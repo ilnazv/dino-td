@@ -1,5 +1,6 @@
 import { isOnMap, isStung } from './combat';
 import type { GameEvent } from './events';
+import { iceUnder } from './ice';
 import { awayFrom, nearestTower } from './nearest';
 import { dinoStats } from './stats';
 import { stopTower } from './stopped';
@@ -34,7 +35,7 @@ export function swingClubs(world: World, events: GameEvent[]): void {
     }
     if (enemy.held > 0 || !isOnMap(enemy) || isStung(world, enemy)) continue;
     if (enemy.swingIn > 0) enemy.swingIn--;
-    if (enemy.swingIn > 0) continue;
+    if (enemy.swingIn > 0 || iceUnder(world, enemy)) continue;
     const tower = nextTower(world, enemy, club);
     // It goes on until it is beside the tower.
     if (!tower || awayFrom(world, enemy, tower, AHEAD) < awayFrom(world, enemy, tower)) continue;

@@ -58,7 +58,9 @@ test('the Playground shows dinos that nobody can meet yet only in the beta', asy
     'aria-pressed',
     'true',
   );
+  await expect(dinos.getByRole('button', { name: 'Nightwing' })).toBeVisible();
   await page.goto('/playground.html?show=oryctodromeus');
   await expect(dinos.getByRole('button', { name: 'Compy' })).toBeVisible();
   await expect(dinos.getByRole('button', { name: 'Oryctodromeus' })).toHaveCount(0);
+  await expect(dinos.getByRole('button', { name: 'Nightwing' })).toHaveCount(0);
 });

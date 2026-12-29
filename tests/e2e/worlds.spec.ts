@@ -55,12 +55,13 @@ test('every place of the river fits in a small window', async ({ page }) => {
 test('the road leads from the river to the highlands and back, and their first level opens', async ({
   page,
 }) => {
+  // Then no intro comes before the first level, with or without a graphics card.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/beta/');
   const places = page.locator('#places button');
   await expect(places.first()).toHaveAccessibleName('1. Where the Grass Dries, play next');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'highlands');
-  // This world has no intro yet.
-  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeVisible();
   await page.getByRole('button', { name: '← The Great River' }).click();
   await expect(places).toHaveCount(riverLevels.length);
   await expect(page.getByRole('button', { name: 'Watch the intro' })).toBeVisible();

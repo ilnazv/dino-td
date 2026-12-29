@@ -137,6 +137,68 @@ const whereTheGrassDriesLevel: LevelDef = {
   ],
 };
 
+/** The road follows the creek, goes through it once, and ends below the one rock, where a longer reach helps only a little. */
+const creekBed: MapDef = {
+  id: 'creek-bed',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 3 },
+    { x: 2, y: 3 },
+    { x: 2, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 3 },
+    { x: 9, y: 3 },
+    { x: 9, y: 8 },
+    { x: 14, y: 8 },
+    { x: 14, y: 5 },
+    { x: 17, y: 5 },
+  ],
+  river: {
+    line: [
+      { x: 22, y: -40 },
+      { x: 17, y: -18 },
+      { x: 15.6, y: -6 },
+      { x: 14.2, y: 0 },
+      { x: 12.2, y: 3.8 },
+      { x: 9, y: 5.5 },
+      { x: 5, y: 5.2 },
+      { x: 0, y: 6 },
+      { x: -6, y: 6.8 },
+      { x: -18, y: 8 },
+      { x: -36, y: 11 },
+    ],
+    width: 1.1,
+  },
+  ledges: ledgesOn({ x: 15, y: 7 }),
+  obstacles: [
+    at(boulder, 4, 3),
+    at(mound, 2, 8),
+    at(skeleton, 11, 6),
+    at(log, 7, 0),
+    at(boulder, 6, 8),
+  ],
+};
+const creekBedLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'creek-bed',
+  name: 'Creek Bed',
+  theme: 'highlands',
+  map: creekBed,
+  waves: [
+    [spitters(2, 0, 3)],
+    [divers(3, 0, 2)],
+    [tanks(1), spitters(2, 3, 3)],
+    [shields(1), divers(3, 3, 2), spitters(1, 8)],
+    travellers(3, 7),
+    travellers(5, 6.5),
+    travellers(8, 5.8),
+    travellers(11, 5.2),
+    travellers(14, 4.6),
+    travellers(19, 4),
+  ],
+};
+
 /** Three long lanes, too far apart for most towers to cover two of them, unless they stand on a ledge in between. */
 const redSteps: MapDef = {
   id: 'red-steps',
@@ -189,6 +251,124 @@ const redStepsLevel: LevelDef = {
   ],
 };
 
+/** One long straight below a row of ledges. The ground on it is soft, but for a gap in the middle. */
+const longLedge: MapDef = {
+  id: 'the-long-ledge',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 1, y: 2 },
+    { x: 1, y: 6 },
+    { x: 15, y: 6 },
+    { x: 15, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  softGround: [
+    { from: { x: 3, y: 6 }, to: { x: 7, y: 6 } },
+    { from: { x: 9, y: 6 }, to: { x: 13, y: 6 } },
+  ],
+  ledges: ledgesOn({ x: 4, y: 4 }, { x: 7, y: 4 }, { x: 10, y: 4 }, { x: 13, y: 4 }),
+  obstacles: [
+    at(boulder, 8, 8),
+    at(mound, 5, 1),
+    at(bush, 3, 8),
+    at(stones, 11, 2),
+    at(log, 12, 8),
+    at(skeleton, 17, 7),
+  ],
+};
+/** They come in families, close together. */
+const diggers = (count: number, start = 0, interval = 0.4): EnemyGroup => ({
+  enemy: oryctodromeus,
+  count,
+  start,
+  interval,
+});
+/** Families alone first, and then below the travellers. */
+const longLedgeLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'the-long-ledge',
+  name: 'The Long Ledge',
+  theme: 'highlands',
+  map: longLedge,
+  startingMoney: 310,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [diggers(6)],
+    [tanks(1), diggers(7, 3)],
+    [shields(1), divers(2, 2, 3), diggers(7, 5)],
+    [...travellers(4, 7.5), diggers(8, 3), diggers(8, 18)],
+    [...travellers(6, 7), diggers(10, 3), diggers(10, 22)],
+    [...travellers(8, 6), diggers(12, 3), diggers(12, 18), diggers(12, 33)],
+    [...travellers(10, 5.4), diggers(14, 3), diggers(14, 20), diggers(14, 37)],
+    [...travellers(13, 4.8), diggers(16, 3), diggers(16, 21), diggers(16, 39)],
+    [...travellers(17, 4.2), diggers(18, 3), diggers(18, 20), diggers(18, 37), diggers(18, 54)],
+  ],
+};
+
+/** The road goes a long way around the bones of a giant, and Pteranodons fly straight over them. */
+const boneValley: MapDef = {
+  id: 'bone-valley',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 3, y: 2 },
+    { x: 3, y: 9 },
+    { x: 11, y: 9 },
+    { x: 11, y: 2 },
+    { x: 15, y: 2 },
+    { x: 15, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  flight: [
+    { x: 3, y: 3 },
+    { x: 11, y: 3 },
+  ],
+  // One below their way, and one behind the bend, where what they drop runs past twice.
+  ledges: ledgesOn({ x: 7, y: 5 }, { x: 13, y: 4 }),
+  obstacles: [
+    at(skeleton, 5, 7),
+    at(skeleton, 6, 6),
+    at(skeleton, 8, 7),
+    at(boulder, 9, 1),
+    at(stones, 1, 5),
+    at(mound, 13, 9),
+    at(bush, 17, 3),
+  ],
+};
+/** Each brings an Oryctodromeus. */
+const flyers = (count: number, start = 0, interval = 2): EnemyGroup => ({
+  enemy: pteranodon,
+  count,
+  start,
+  interval,
+});
+/** Pteranodons alone first, and then above the travellers. */
+const boneValleyLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'bone-valley',
+  name: 'Bone Valley',
+  theme: 'highlands',
+  map: boneValley,
+  startingMoney: 320,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [flyers(2, 0, 4)],
+    [tanks(1), flyers(3, 3, 2.5)],
+    [shields(1), divers(2, 2, 3), flyers(3, 3, 2.5)],
+    [...travellers(4, 7.5), flyers(4, 2, 6)],
+    [...travellers(6, 7), flyers(7, 2, 5)],
+    [...travellers(8, 6), flyers(10, 1, 4)],
+    [...travellers(10, 5.4), flyers(14, 1, 3.4)],
+    [...travellers(13, 4.8), flyers(18, 1, 3)],
+    [...travellers(17, 4.2), flyers(24, 1, 2.6)],
+  ],
+};
+
 /** The road goes around a mesa on all four sides. Towers on its edge reach the lanes, and those in its middle hardly any. */
 const thunderMesa: MapDef = {
   id: 'thunder-mesa',
@@ -225,8 +405,6 @@ const thunderMesa: MapDef = {
 };
 /** Few at once, as each of them stops a tower with every blow. */
 const clubs = group(ankylosaurus);
-const diggers = group(oryctodromeus);
-const flyers = group(pteranodon);
 /** Where the boss of the highlands lives. His slabs take the space for towers, and no crew can clear them any more. */
 const thunderMesaLevel: LevelDef = {
   ...whereTheGrassDriesLevel,
@@ -257,7 +435,10 @@ const thunderMesaLevel: LevelDef = {
 
 export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
+  creekBedLevel,
   redStepsLevel,
+  longLedgeLevel,
+  boneValleyLevel,
   thunderMesaLevel,
 ];
 
