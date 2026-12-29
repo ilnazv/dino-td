@@ -76,6 +76,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'bone-valley': { tuft: 4.5, pebble: 2.6, twig: 0.15, bone: 0.2 },
   // Golden grass at first, and then little that sticks out of the snow.
   'snow-line': { tuft: 3, pebble: 2.4, twig: 0.15, bone: 0.05 },
+  // Stones along the creek.
+  'white-creek': { tuft: 1.6, pebble: 3.2, twig: 0.15, bone: 0.05 },
   'twin-fords': { tuft: 5, pebble: 2.4, daisy: 2.6, bloom: 1, clover: 1.4 },
 };
 
