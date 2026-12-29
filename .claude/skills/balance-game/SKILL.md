@@ -133,4 +133,6 @@ them against at least two kinds of dino. `tests/unit/oneJob*.test.ts` prove both
 - The rules take 60 steps a second, so all throwers of a tower together throw at most 60, 30, 20 or 15 a second and so on. A rate
   between two of these changes nothing.
 - An upgrade that gets cheaper makes later levels easier too, where it is no longer the lesson. Measure all of them again.
+- On the levels of the highlands less money and bigger last waves changed next to nothing for casual players, as all lost in waves 5 to 7
+  and nobody after. 50% more dinos there, a third closer together, took them from about 80% to 40%.
 - Other sessions use the same computer. Tests that time out while it is busy are not failures: run them again alone.
