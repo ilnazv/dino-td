@@ -1,4 +1,5 @@
 import { enemies } from '../data/enemies';
+import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
 import { riverLevels } from '../data/river';
 import { towers } from '../data/towers';
@@ -14,7 +15,11 @@ import type { EnemyDef } from '../sim/types';
 import { getElement } from '../ui/dom';
 import { readAddress, writeAddress } from './address';
 import { createChargeLoop } from './chargeLoop';
+import { createClubLoop } from './clubLoop';
+import { createCrustLoop } from './crustLoop';
 import { createDefeatLoop } from './defeatLoop';
+import { createDigLoop } from './digLoop';
+import { createDropLoop } from './dropLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
@@ -25,6 +30,7 @@ import { createLayLoop } from './layLoop';
 import { type Figure, ModelView } from './modelView';
 import { createPlateLoop } from './plateLoop';
 import { createStealLoop } from './stealLoop';
+import { createStompLoop } from './stompLoop';
 import { createSwimLoop } from './swimLoop';
 import { createTarLane } from './tarLane';
 
@@ -51,17 +57,36 @@ interface Action {
   readonly create: () => Figure;
 }
 
-function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLook): Look {
-  const { charge, honk, spit, steals, lays, plates, dives, swims, floods, scavenges, guards } = def;
+function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }: DinoLook): Look {
+  const {
+    charge,
+    honk,
+    spit,
+    steals,
+    club,
+    lays,
+    plates,
+    dives,
+    swims,
+    digs,
+    flies,
+    carries,
+    floods,
+    guards,
+    scavenges,
+    sheds,
+    stomps,
+  } = def;
   return {
     name,
     height: healthBar.above,
     actions: [
-      { name: 'Walk', create: () => createWalker(def, name) },
+      { name: flies ? 'Fly' : 'Walk', create: () => createWalker(def, name) },
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
       ...(spit ? [{ name: 'Spit', create: () => createSpitLoop(def, name, spit) }] : []),
+      ...(club ? [{ name: 'Swing', create: () => createClubLoop(def, name, club) }] : []),
       ...(steals ? [{ name: 'Steal', create: () => createStealLoop(def, name, steals) }] : []),
       ...(scavenges ? [{ name: 'Eat', create: () => createEatLoop(def, name, scavenges) }] : []),
       ...(lays ? [{ name: 'Scream', create: () => createHonkLoop(def, name, lays.scream) }] : []),
@@ -76,8 +101,15 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar }: DinoLo
       ...(plates
         ? [{ name: 'Lose plates', create: () => createPlateLoop(def, name, plates) }]
         : []),
+      ...(stomps ? [{ name: 'Stomp', create: () => createStompLoop(def, name, stomps) }] : []),
+      ...(sheds
+        ? [{ name: 'Lose slabs', create: () => createPlateLoop(def, name, sheds.slabs) }]
+        : []),
       ...(dives ? [{ name: 'Dive', create: () => createSwimLoop(def, name, 'dives') }] : []),
       ...(swims ? [{ name: 'Swim', create: () => createSwimLoop(def, name, 'swims') }] : []),
+      ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
+      ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
+      ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
       ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
@@ -130,6 +162,13 @@ const allIntros = [
     label: "The river's intro",
     level: riverLevels[0],
     create: films.get('great-river'),
+  },
+  {
+    id: 'highlands-intro',
+    of: 'red-highlands',
+    label: "The highlands' intro",
+    level: highlandLevels[0],
+    create: films.get('red-highlands'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));

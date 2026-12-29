@@ -13,17 +13,22 @@ const defeats: Readonly<Record<string, EffectName>> = {
   halszkaraptor: 'halszkaraptorDefeat',
   dilophosaurus: 'dilophosaurusDefeat',
   oryctodromeus: 'oryctodromeusDefeat',
+  ankylosaurus: 'ankylosaurusDefeat',
+  pteranodon: 'pteranodonDefeat',
   troodon: 'troodonDefeat',
   coelophysis: 'coelophysisDefeat',
   pachyrhinosaurus: 'pachyrhinosaurusDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
+  thunderfoot: 'thunderfootDefeat',
+  tyrantKing: 'tyrantDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
 const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
+  thunderfoot: 'thunderfootArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
@@ -47,6 +52,18 @@ export function cueOf(event: GameEvent): EffectName | null {
       return 'honk';
     case 'mudSpat':
       return 'spit';
+    case 'towerClubbed':
+      return 'club';
+    case 'dinoDug':
+      return 'dig';
+    case 'tunnelFell':
+      return 'tunnelFalls';
+    case 'loadDropped':
+      return 'drop';
+    case 'stomped':
+      return 'stomp';
+    case 'slabFell':
+      return 'slab';
     case 'moneyStolen':
       return 'steal';
     case 'lootDropped':
@@ -59,6 +76,8 @@ export function cueOf(event: GameEvent): EffectName | null {
       return arrivals[event.enemy.def.id] ?? null;
     case 'floodRoared':
       return 'sailjawRoars';
+    case 'geyserBlew':
+      return 'geyser';
     case 'layingStarted':
       return 'layEggs';
     case 'eggsHatched':

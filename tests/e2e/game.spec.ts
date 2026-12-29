@@ -564,10 +564,10 @@ test('the next wave starts by itself, or earlier for a bonus that gets less', as
   // Each wave pays once its own dinos are gone: 50 and 55. Then the next one comes by itself.
   await passUntilBreak(page);
   await expect(money).toHaveText(String(240 + second + 50));
+  await expect(wave).toHaveText('2 / 10');
+  // The next one may come less than half a second after this, too soon to look in between.
   await passUntilBreak(page);
   await expect(money).toHaveText(String(240 + second + 105));
-  await expect(wave).toHaveText('2 / 10');
-  expect(await bonus()).toBeLessThanOrEqual(2);
   await page.clock.runFor(3_500);
   await expect(wave).toHaveText('3 / 10');
   await expect(money).toHaveText(String(240 + second + 105));
