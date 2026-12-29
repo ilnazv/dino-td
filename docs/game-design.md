@@ -230,6 +230,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Pteranodon         | Flies over bends, in no level yet   | 130    | 1.7             | 0     | 1      | 1          |
 | Brood Mother       | Boss, slow and hard to bring down   | 5000   | 0.5             | 7     | 0      | 10         |
 | Old Sailjaw        | Boss, floods the banks and dives    | 6000   | 0.55            | 5     | 0      | 10         |
+| Thunderfoot        | Boss, sheds slabs of cliff          | 8000   | 0.4             | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -446,7 +447,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 - Every kind of dino has several last calls of its own, picked at random: compys caw like crows, raptors screech, and
   triceratops grunt and fall with a thud. A Pachycephalosaurus roars like a boar, also when it charges,
   and a Parasaurolophus sounds like a war horn, also when it honks. A Stegosaurus growls like grinding metal, and each
-  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. The Brood Mother booms from her chest and screams hoarsely,
+  plate that falls off sounds like a blow on a dented gong. A Baryonyx gurgles like a crocodile, a Halszkaraptor quacks, a Dilophosaurus rattles and hisses, an Oryctodromeus barks like a marmot, and a Pteranodon cries like a gull. The claws of an Oryctodromeus scrape when it digs in, and its tunnel falls with a dull thump. An Ankylosaurus bellows like a bull, and its club cracks wood. Old Sailjaw gurgles from deep down, and his roar ends in a rush of water. Thunderfoot moans like stone that slides over stone, and falls like a hill. The Brood Mother booms from her chest and screams hoarsely,
   like a carrion bird, when she comes onto the map and when she falls. Each of her steps is a thud, and her eggs are heard
   when she lays them and when they hatch, which makes her scream.
 - A Tar sprayer bubbles while a dino is in its range, and so do its upgrades. The pots sound like what is in them: thick

@@ -480,6 +480,22 @@ export const lowAmble: Walk = {
   }),
 };
 
+/** Sets down one huge foot after the other, and sways so little that it seems to weigh as much as a hill. */
+export const ponderous: Walk = {
+  reach: 0.24,
+  planted: 0.64,
+  lift: 0.13,
+  lands: [0, 0.25, 0.5, 0.75],
+  pose: (c) => ({
+    y: 0.012 * wave(2 * c),
+    roll: 0.025 * late(c),
+    neck: 0.05 * late(c),
+    neckYaw: 0.1 * late(c / 4),
+    head: -0.06 * late(c),
+    tail: (i) => [0.16 * late(c / 2 - i * 0.12), 0.03],
+  }),
+};
+
 /** Stamps along with its tail raised, and whips it around every other step. */
 export const tailWhip: Walk = {
   reach: 0.13,

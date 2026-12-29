@@ -12,6 +12,7 @@ import { parasaurolophusLooks } from './parasaurolophus';
 import { pteranodonLooks } from './pteranodon';
 import { raptorLooks } from './raptor';
 import { stegosaurusLooks } from './stegosaurus';
+import { thunderfootLooks } from './thunderfoot';
 import { triceratopsLooks } from './triceratops';
 
 export { placeholderDino };
@@ -31,6 +32,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['pteranodon', pteranodonLooks],
   ['broodMother', broodMotherLooks],
   ['oldSailjaw', oldSailjawLooks],
+  ['thunderfoot', thunderfootLooks],
 ]);
 
 /** Every look of a kind of dino. */

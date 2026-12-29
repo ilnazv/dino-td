@@ -27,6 +27,7 @@ test('every model can be shown', async ({ page }) => {
     'Pteranodon',
     'Brood Mother',
     'Old Sailjaw',
+    'Thunderfoot',
     'Spear thrower',
     'Harpooner',
     'Bone ballista',

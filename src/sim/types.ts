@@ -163,6 +163,12 @@ export interface Load {
   readonly fallSeconds: number;
 }
 
+/** Carries rocks on its back that fall off one by one. */
+export interface Shedding {
+  /** One falls off with each equal share of its health that it loses. */
+  readonly slabs: number;
+}
+
 /** Comes in the last wave of the last level of a map. It cannot be held or thrown back. */
 export interface Boss {
   /** How much of what slows others works on it, in percent. */
@@ -227,6 +233,7 @@ export interface EnemyDef {
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;
+  readonly sheds?: Shedding;
 }
 
 /** What towers that shoot have in common. */

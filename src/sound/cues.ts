@@ -17,12 +17,14 @@ const defeats: Readonly<Record<string, EffectName>> = {
   pteranodon: 'pteranodonDefeat',
   broodMother: 'broodMotherDefeat',
   oldSailjaw: 'sailjawDefeat',
+  thunderfoot: 'thunderfootDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
 const arrivals: Readonly<Record<string, EffectName>> = {
   broodMother: 'broodMotherArrives',
   oldSailjaw: 'sailjawArrives',
+  thunderfoot: 'thunderfootArrives',
 };
 
 /** What an event sounds like, or null if it makes no sound. */
