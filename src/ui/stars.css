@@ -3,15 +3,16 @@
 }
 
 /* Before the buttons, one of which comes later. */
-#world-stars {
+#world-stars:not([hidden]) {
+  display: flex;
   order: -1;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-#world-stars[hidden] {
-  display: none;
-}
-
-.stat .star {
+#world-stars > svg {
   width: 26px;
   height: 26px;
 }
