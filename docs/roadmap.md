@@ -215,7 +215,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
   narrow creek, and a theme where the river's meadow goes over into it. It can be seen with `/beta/?level=red-earth`
 - Rock ledges, from which towers reach 30% further for 50% more money, on a small map at `/beta/?level=ledge-trial`
-- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down. No level brings it yet
+- The Oryctodromeus, the small digger of the Red Highlands, which goes below at soft ground until a stone brings its tunnel down
 - The Ankylosaurus, which stops towers with the club on its tail. No level has it yet, but the Playground of the beta shows it
 - The Ashlands have a look: ash, black cliffs, basalt, burnt trees, glowing cracks and a stream of lava. Only a test level shows it:
   `/beta/?level=cinder-field`
@@ -241,6 +241,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village. Not balanced yet
 - The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
   bird has passed
+- The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 
 ## Releasing worlds
 
@@ -355,13 +356,6 @@ The rule of the geysers is done.
 ### H6. Painted Cliffs
 
 - [ ] The Ankylosaurus comes there for the first time, and a cheap tower close to the road helps against it.
-
-### H7. The Long Ledge
-
-The Oryctodromeus and soft ground are done. What is left is the level.
-
-- [ ] A family goes under at soft ground, a ridge of earth shows where it is, and it comes up at the other end.
-- [ ] Nothing aims at it below. A stone that lands on it brings it up early.
 
 ### H8. Bone Valley
 

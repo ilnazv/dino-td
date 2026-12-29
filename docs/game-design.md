@@ -68,7 +68,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   reach before it hits does no harm, and one that is held or stung does not start. No level has it yet, and it is not balanced yet.
 - An Oryctodromeus goes below where the ground is soft, which dark, loose earth on the road shows, with a hole at each end. Nothing aims at it or harms it
   there, and it comes up at the other end, clean of tar, poison and brew. A ridge of loose earth shows where it is. A stone that lands on it does not harm it, but brings its tunnel down: it
-  comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. No level has any yet, and it is not balanced yet.
+  comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. No level has any
   yet, and it is not balanced yet.
@@ -270,7 +270,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Baryonyx           | Diver, out of reach at every ford        | 320    | 1.5             | 4     | 1      | 2          |
 | Halszkaraptor      | Swarm that swims past towers             | 24     | 2.4             | 0     | 1      | 1          |
 | Dilophosaurus      | Spits mud that blinds towers             | 150    | 1.3             | 1     | 1      | 1          |
-| Oryctodromeus      | Swarm that digs, in no level yet         | 26     | 2.2             | 0     | 1      | 1          |
+| Oryctodromeus      | Swarm that digs past towers              | 26     | 2.2             | 0     | 1      | 1          |
 | Ankylosaurus       | Stops towers with its tail club          | 650    | 0.9             | 9     | 2      | 3          |
 | Pteranodon         | Flies over bends, in no level yet        | 130    | 1.7             | 0     | 1      | 1          |
 | Troodon            | Thief, steals at towers by the road      | 130    | 1.9             | 1     | 1      | 1          |
@@ -458,6 +458,7 @@ of the river came along in new looks, with the same numbers: Triceratops, Stegos
 | 1. Where the Grass Dries | 18 × 10 | The river's meadow turns to gold. One ford early on, and a long winding road after it                             |
 | 2. Creek Bed             | 18 × 10 | The road follows the creek and crosses it in the middle. One rock ledge near the village, where it matters little |
 | 3. Red Steps             | 18 × 11 | Five rock ledges between three long lanes, which one tower can only cover from up there                           |
+| 4. The Long Ledge        | 18 × 10 | One long straight below four ledges, with two tunnels for Oryctodromeus                                           |
 
 ## Map of levels
 

@@ -1,4 +1,5 @@
 import type {
+  EnemyGroup,
   LevelDef,
   MapDef,
   ObstacleDef,
@@ -6,6 +7,7 @@ import type {
   RegionDef,
   WaveDef,
 } from '../sim/types';
+import { oryctodromeus } from './enemies';
 import { ledgesOn } from './ledges';
 import { boulder, bush, log, mound, skeleton, stones } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
@@ -245,10 +247,68 @@ const redStepsLevel: LevelDef = {
   ],
 };
 
+/** One long straight below a row of ledges. The ground on it is soft, but for a gap in the middle. */
+const longLedge: MapDef = {
+  id: 'the-long-ledge',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 1, y: 2 },
+    { x: 1, y: 6 },
+    { x: 15, y: 6 },
+    { x: 15, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  softGround: [
+    { from: { x: 3, y: 6 }, to: { x: 7, y: 6 } },
+    { from: { x: 9, y: 6 }, to: { x: 13, y: 6 } },
+  ],
+  ledges: ledgesOn({ x: 4, y: 4 }, { x: 7, y: 4 }, { x: 10, y: 4 }, { x: 13, y: 4 }),
+  obstacles: [
+    at(boulder, 8, 8),
+    at(mound, 5, 1),
+    at(bush, 3, 8),
+    at(stones, 11, 2),
+    at(log, 12, 8),
+    at(skeleton, 17, 7),
+  ],
+};
+/** They come in families, close together. */
+const diggers = (count: number, start = 0, interval = 0.4): EnemyGroup => ({
+  enemy: oryctodromeus,
+  count,
+  start,
+  interval,
+});
+/** Families alone first, and then below the travellers. */
+const longLedgeLevel: LevelDef = {
+  ...whereTheGrassDriesLevel,
+  id: 'the-long-ledge',
+  name: 'The Long Ledge',
+  theme: 'highlands',
+  map: longLedge,
+  startingMoney: 310,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waves: [
+    [spitters(3, 0, 2)],
+    [diggers(6)],
+    [tanks(1), diggers(7, 3)],
+    [shields(1), divers(2, 2, 3), diggers(7, 5)],
+    [...travellers(4, 7.5), diggers(8, 3), diggers(8, 18)],
+    [...travellers(6, 7), diggers(10, 3), diggers(10, 22)],
+    [...travellers(8, 6), diggers(12, 3), diggers(12, 18), diggers(12, 33)],
+    [...travellers(10, 5.4), diggers(14, 3), diggers(14, 20), diggers(14, 37)],
+    [...travellers(13, 4.8), diggers(16, 3), diggers(16, 21), diggers(16, 39)],
+    [...travellers(17, 4.2), diggers(18, 3), diggers(18, 20), diggers(18, 37), diggers(18, 54)],
+  ],
+};
+
 export const highlandLevels: readonly LevelDef[] = [
   whereTheGrassDriesLevel,
   creekBedLevel,
   redStepsLevel,
+  longLedgeLevel,
 ];
 
 export const highlandSpots: readonly Spot[] = [
