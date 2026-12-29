@@ -1,3 +1,4 @@
+import type { Bones } from './bones';
 import { dinosOf } from './eggs';
 import { formsOf } from './forms';
 import type { RngState } from './rng';
@@ -30,6 +31,7 @@ type SavedSpawn = Saved<
     readonly step: number;
     readonly from: number | null;
     readonly wave: number;
+    readonly falls: number;
   }
 >;
 
@@ -49,17 +51,31 @@ type SavedEnemy = Saved<
     readonly honking: number;
     readonly spitIn: number;
     readonly aiming: number;
+    readonly swingIn: number;
+    readonly swinging: number;
+    readonly clubbed: number | null;
+    readonly stompIn: number;
+    readonly stomping: number;
+    readonly slabs: number;
+    readonly dugOut: number;
+    readonly stunned: number;
+    readonly falling: number;
+    readonly loaded: boolean;
     readonly loot: number;
     readonly robbed: readonly number[];
+    readonly eating: number;
+    readonly meals: number;
     readonly roarIn: number;
     readonly layIn: number;
     readonly laying: number;
     readonly laid: number;
     readonly hurry: { readonly fasterPercent: number; readonly stepsLeft: number } | null;
     readonly thrownBack: number;
+    readonly firm: number;
     readonly tar: { readonly slowPercent: number; readonly stepsLeft: number } | null;
     readonly brew: Brew | null;
     readonly burning: number;
+    readonly warmed: number;
     readonly held: number;
     readonly holdable: number;
     readonly poison: {
@@ -69,6 +85,7 @@ type SavedEnemy = Saved<
     } | null;
     readonly distance: number;
     readonly previousDistance: number;
+    readonly sideTrack: number | null;
   }
 >;
 
@@ -134,6 +151,19 @@ type SavedPile = Saved<
   }
 >;
 
+type SavedBones = Saved<
+  Bones,
+  {
+    readonly id: number;
+    readonly def: string;
+    readonly distance: number;
+    readonly sideTrack: number | null;
+    readonly bareIn: number;
+    readonly stepsLeft: number;
+    readonly eater: number | null;
+  }
+>;
+
 type SavedObstacle = Saved<
   Obstacle,
   {
@@ -173,7 +203,9 @@ export type SavedWorld = Saved<
     readonly swarms: readonly SavedSwarm[];
     readonly nextSwarmId: number;
     readonly piles: readonly SavedPile[];
+    readonly bones: readonly SavedBones[];
     readonly obstacles: readonly SavedObstacle[];
+    readonly nextObstacleId: number;
     readonly crew: SavedCrew | null;
     readonly flood: number;
     readonly floodLeft: number;
@@ -189,6 +221,7 @@ export function saveWorld(world: World): SavedWorld {
     crew: state.crew && { ...state.crew },
     obstacles: state.obstacles.map((obstacle) => ({ ...obstacle, def: obstacle.def.id })),
     piles: state.piles.map((pile) => ({ ...pile, def: pile.def.id })),
+    bones: state.bones.map((bones) => ({ ...bones, def: bones.def.id })),
     spawns: state.spawns.map((spawn) => ({ ...spawn, def: spawn.def.id })),
     enemies: state.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
@@ -229,10 +262,10 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     throw new Error(`The game was saved on level "${saved.level}", not "${level.id}"`);
   }
   const enemyDef = finder('dino', dinosOf(level));
-  const obstacleDef = finder(
-    'object',
-    (level.map.obstacles ?? []).map(({ def }) => def),
-  );
+  const obstacleDef = finder('object', [
+    ...(level.map.obstacles ?? []).map(({ def }) => def),
+    ...dinosOf(level).flatMap(({ sheds }) => sheds?.leaves ?? []),
+  ]);
   const towerDef = finder('tower', level.towers.flatMap(formsOf));
   return {
     // For what the level decides. The seed does not matter, as the saved state replaces it.
@@ -243,6 +276,7 @@ export function loadWorld(level: LevelDef, saved: SavedWorld): World {
     crew: saved.crew && { ...saved.crew },
     obstacles: saved.obstacles.map((obstacle) => ({ ...obstacle, def: obstacleDef(obstacle.def) })),
     piles: saved.piles.map((pile) => ({ ...pile, def: enemyDef(pile.def) })),
+    bones: saved.bones.map((bones) => ({ ...bones, def: enemyDef(bones.def) })),
     spawns: saved.spawns.map((spawn) => ({ ...spawn, def: enemyDef(spawn.def) })),
     enemies: saved.enemies.map(({ poison, tar, hurry, ...enemy }) => ({
       ...enemy,
