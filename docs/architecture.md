@@ -53,7 +53,13 @@ each frame `Renderer.pageAt` says where the road starts on the page, and the but
 
 A map can have a `river`, a line with a width that does not follow the tiles. `inRiver` in `src/sim/river.ts` says whether a spot is in it.
 `canBuild` asks that for the middle of a tile. The slows, brew and poison ask it for the place of a dino, and stop there. `src/data/river.ts` has
-the levels of the second world. In development `/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
+the levels of the second world. In the beta and in development `/beta/?level=first-ford` opens one of them right away, and `renderer=2d` shows its rules.
+
+A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
+`towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, and `groundHeight` there says how high
+the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `height`, so that shots leave from the rock while drops, puddles
+and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
+`/beta/?level=ledge-trial` opens.
 
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
@@ -159,8 +165,8 @@ when the id of a tower's definition changes.
 
 A definition holds the numbers a tower or dino starts out with. The rules, the renderer, the interface and the
 balance script read them only through `towerStats` and `dinoStats` in `src/sim/stats.ts`, which take the world
-and a built tower, a dino or a picked definition. Today they return the definition. Perks will plug
-in there. An upgrade is another definition, so it needs nothing there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
+and a built tower, a dino or a picked definition. `towerStats` also needs the tile where a tower stands or would stand, or null
+for one anywhere, as rock ledges change its range and price. Perks will plug in there. An upgrade is another definition, so it needs nothing there. A tar sprayer's model takes its spray range when it is created, so a range that changes while it
 stands will need the model told. The Playground has no world and reads definitions.
 
 ## Copying a game
@@ -194,6 +200,20 @@ Sessions share nothing that changes, so to run a second game in the background, 
 `GameSession` and call its `advance` from any timer, with as much time at once as has passed, and do not
 give it to a renderer.
 
+## The game and the beta
+
+The build has two versions of each page, and both use the same code: the game at `/`, and the beta at `/beta/`. A plugin in
+`vite.config.ts` makes the pages of the beta from `index.html` and `playground.html` and marks them with `data-version`, also in the
+development server. `main.ts` and the Playground read that mark once, with `isBetaPage`.
+
+`src/gates.ts` lists the gates: each world by its id, and other chunks of work by a name. `gatesOf` tells whether a version has
+one. The beta has all, the game only those that are `released`. `openWorlds` ends the road at the first world that is closed. For a chunk that is not
+a world, ask its gate in `main.ts` and pass the answer on, as `sim/`, `render/` and `ui/` know nothing about gates.
+
+In the beta every world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
+the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, also one that is on no map, which
+the game ignores. The Playground of the game shows only dinos that come in a released level.
+
 ## Map of levels
 
 `main.ts` shows either a game or the map of levels. Its `game` holds the level, session and renderer on screen, and is
@@ -217,7 +237,7 @@ stands at each place is in `landmarks.ts`, by the level's id, made from the obje
 level has nothing there. A world
 with a `river` is drawn by the same code, with water, reeds and the meadow's plants and colours.
 
-`main.ts` has the `worlds` in order. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
+`src/data/worlds.ts` has the `worlds` in order, and `openWorlds` leaves out those that are not released. `Progress.isOpen` tells whether the road leads to one, and `Progress.statesOf` adds a
 state for that road after those of the places, so a win opens it as it opens a level. `goesOn` and `comesFrom` of a
 `RegionDef` are its bends beyond the places. `RegionView` and `Menu` each show one world at a time, and the view keeps
 the others once they are painted.
@@ -500,7 +520,7 @@ thrower or catapult attacks a moving dummy. A dino whose look has a `lay` can la
 pile, and says how far its mother crouches. The view makes room for a model that is too tall for it.
 A raptor runs past the tar sprayer, in and out of its range.
 
-It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, but nothing in
+It is built and published with the game, at <https://ilnazv.github.io/dino-td/playground.html>, and with every dino at `/beta/playground.html`, but nothing in
 the game links to it. Its code is in `src/playground/`, and the game never imports it.
 
 ## Balance
@@ -574,12 +594,14 @@ same everywhere ([decision 6](decisions/0006-constant-dino-stats.md)).
 
 `npm run balance -- suggest level=spiral` looks for better numbers for a level (`suggest.ts`), and never changes the
 game's files. It starts from the level as it is, or with changed numbers as above, and stops at once if every player is
-on target. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
+on target and every upgrade that the level teaches helps. Otherwise it takes small random steps from the best numbers so far: money at the start and for the waves, and how many
 dinos come in a wave. It never changes the dinos themselves. Every step is judged by how far the players are from their targets, by the same
 checks of the building plans as in `balance.test.ts`, and by how small the changes are. Many versions play a few games,
-and the best three play more. At the end it drops changes that make no
-clear difference, and shows how the players do in many games that the search has not seen. It takes one to three minutes
-for a level, or longer with `minutes=5`.
+and the best three play more. Those of them that would win are then checked for what they teach: how many more steps of ever tougher dinos
+an experienced player beats with each taught upgrade than without it, as in `branches taught`. At the end it drops changes that make no
+clear difference, and shows how the players do in many games that the search has not seen. It never suggests numbers that bring
+too many dinos at once or let one kind of tower win alone. It took six to eight minutes for a level when tried: three for the search, and the rest
+to finish its last round, leave out needless changes and check the result. `minutes=5` searches for longer.
 
 `tests/unit/balance.test.ts` fails if on any level one kind of tower wins alone, no mix always wins, an
 experienced player loses most games, or a casual one cannot win a level. It fails too if the
@@ -675,6 +697,8 @@ change on `main`.
 
 GitHub has no graphics card, so there the browser tests are split over four computers that each run one test at a time.
 The runs of several commits overlap, so a commit is not published once a newer one has been.
+
+The beta is published with it, at <https://ilnazv.github.io/dino-td/beta/>. To release a world, change its gate in `src/gates.ts`.
 
 The site is a folder, not the root of its address, so `vite.config.ts` makes the build use relative paths. Do
 not load files from paths that start with `/`.

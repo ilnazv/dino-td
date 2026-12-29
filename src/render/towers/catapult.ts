@@ -5,7 +5,7 @@ import { grit, type PuffKind, Puffs, roundPuff, Trail } from '../puffs';
 import type { TowerModel } from '../tower';
 import { Turntable } from '../turntable';
 import { colors } from './kit';
-import { headingTo, type Launch, overshoot, type TowerLook } from './look';
+import { type Foot, headingTo, type Launch, overshoot, type TowerLook } from './look';
 import { ARM, createArm, createBoulder, createFrame } from './mangonel';
 
 const { clamp, lerp, smoothstep } = MathUtils;
@@ -127,7 +127,7 @@ export function loadSize(time: number): number {
 /** Finds where the part with this name is on such a machine, at the moment it throws. */
 export function releaseFinder(create: () => TowerModel, name: string) {
   let found: Vector3 | undefined;
-  return (tile: Vec2, heading: number): Vector3 => {
+  return (tile: Foot, heading: number): Vector3 => {
     if (!found) {
       const machine = create();
       machine.fire(0);
@@ -138,7 +138,7 @@ export function releaseFinder(create: () => TowerModel, name: string) {
     return found
       .clone()
       .applyAxisAngle(up, -heading)
-      .add(new Vector3(tile.x, 0, tile.y));
+      .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
   };
 }
 
@@ -157,7 +157,7 @@ export function shiver(time: number, speed: number, fading: number): number {
 const baskets = new Map<CatapultParts['half'], Vector3>();
 
 /** Where the boulder leaves the basket of a catapult on this tile, or on one half of it. */
-export function releasePoint(tile: Vec2, heading: number, half?: 1 | -1): Vector3 {
+export function releasePoint(tile: Foot, heading: number, half?: 1 | -1): Vector3 {
   let basket = baskets.get(half);
   if (!basket) {
     const catapult = new Catapult({ load: createBoulder, ...(half && { half }) });
@@ -169,7 +169,7 @@ export function releasePoint(tile: Vec2, heading: number, half?: 1 | -1): Vector
   return basket
     .clone()
     .applyAxisAngle(up, -heading)
-    .add(new Vector3(tile.x, 0, tile.y));
+    .add(new Vector3(tile.x, tile.height ?? 0, tile.y));
 }
 
 /** The height of its middle when it lies on the ground. */

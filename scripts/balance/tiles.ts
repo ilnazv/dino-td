@@ -48,9 +48,9 @@ export interface RankedTile {
 export function rankTiles(world: WorldView, tower: TowerDef): RankedTile[] {
   const { map } = world.level;
   const ways = sampleWays(world);
-  const stats = towerStats(world, { def: tower });
+  const stats = towerStats(world, { def: tower, tile: null });
   const built = world.towers.map(({ def, tile }) => {
-    const { attack, range } = towerStats(world, { def });
+    const { attack, range } = towerStats(world, { def, tile });
     return { attack, covered: coverage(world, range, tile, ways) };
   });
   /** What each point of the path is worth, next to these other towers. */
@@ -110,7 +110,7 @@ export function rankObjects(world: WorldView): RankedObject[] {
     y: Math.floor(i / map.width),
   }));
   const kinds = towers.map((def) => {
-    const { range } = towerStats(world, { def });
+    const { range } = towerStats(world, { def, tile: null });
     const covered = (tile: Vec2) =>
       coverage(world, range, tile, sampleWays(world)).filter(Boolean).length;
     const free = all.filter((tile) => canBuild(rich, def.id, tile));

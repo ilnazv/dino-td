@@ -13,6 +13,16 @@ export interface MapDef {
   /** Objects that no tower can be built on. */
   readonly obstacles?: readonly PlacedObstacle[];
   readonly river?: RiverDef;
+  readonly ledges?: LedgesDef;
+}
+
+/** Rocks that lift the tower on them above the others. */
+export interface LedgesDef {
+  readonly tiles: readonly Vec2[];
+  /** How much further a tower on one reaches, in percent. */
+  readonly furtherPercent: number;
+  /** How much more building there costs, in percent. Upgrades cost the same as anywhere. */
+  readonly dearerPercent: number;
 }
 
 /** A river that flows through a map. It does not follow the tiles. */
