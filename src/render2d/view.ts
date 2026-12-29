@@ -1,6 +1,7 @@
 import type { PagePoint, Pointing, Renderer } from '../render/renderer';
 import { isDiving, isOnMap } from '../sim/combat';
 import { isBelow, tunnelsOf } from '../sim/dig';
+import { geyserState } from '../sim/geysers';
 import { ledgeAt } from '../sim/ledges';
 import { pointAt, tileKey } from '../sim/path';
 import { placeOf } from '../sim/shortcut';
@@ -72,6 +73,7 @@ export class FlatView implements Renderer {
   render(world: WorldView, blend: number, _elapsed: number, pointing: Pointing): void {
     this.clear();
     this.drawMap(world);
+    this.drawGeysers(world);
     this.drawPointing(world, pointing);
     for (const tower of world.towers) {
       // Faded while it does nothing.
@@ -143,6 +145,18 @@ export class FlatView implements Renderer {
     context.setLineDash([0.15, 0.15]);
     this.stroke('#8a6f45', 0.05);
     context.setLineDash([]);
+  }
+
+  /** As large as the area it throws dinos back from. The water rises in it until it blows. */
+  private drawGeysers(world: WorldView): void {
+    const { places = [], radius = 0 } = world.level.map.geysers ?? {};
+    for (const geyser of places) {
+      const { stage, share } = geyserState(world, geyser);
+      this.drawCircle(geyser.tile, radius, '#e8c79a');
+      const filled =
+        stage === 'calm' ? 0.15 : stage === 'bubbles' ? 0.15 + 0.35 * share : 0.5 + 0.5 * share;
+      this.drawCircle(geyser.tile, radius * filled, stage === 'steams' ? '#ffffff' : '#3fb3b0');
+    }
   }
 
   /** As wide as it is now, and only on the map. */

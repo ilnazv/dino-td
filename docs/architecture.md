@@ -69,6 +69,11 @@ the ground of a tile is. A `Launch` and the numbers of a `TowerLook` have that `
 and rings of the range stay on the ground. No level has any yet: `src/data/trials.ts` has small levels to try out such rules, which
 `/beta/?level=ledge-trial` opens.
 
+A map can have `geysers` in its road, with the numbers of `geysersAt` in `src/data/geysers.ts`. `src/sim/geysers.ts` works out from
+`world.waveStep` what each one does now (`geyserState`), so nothing about them is saved but `enemy.firm`: the steps in which no geyser moves a
+dino that a geyser or a quake has thrown back. Quake trebuchets do not ask for it, as that would change the levels there are. When one blows, there is a
+`geyserBlew` event. `src/render/geysers.ts` draws them in any theme. `/?level=geyser-trial` tries them out.
+
 A map lists the objects that block building, from `src/data/obstacles.ts`, each with its tile that has the
 lowest `x` and `y`. `obstacleAt` in `src/sim/obstacles.ts` finds the one on a tile. A world starts with
 a copy of them in `obstacles`, each with an id and the waves of work left, and loses those that are cleared. So ask

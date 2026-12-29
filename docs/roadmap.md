@@ -203,6 +203,7 @@ and other numbers are in [game-design.md](game-design.md).
   Driftwood Island and Loop, and Crossing and Spiral for experienced ones. Only Valley and Horseshoe are balanced for it: raptors open the last wave of
   Valley, and run closer together from wave 8 on Horseshoe, so that one kind of tower still never wins. The others wait for one round at the end
 - The simulated players and building plans use rock ledges where they are worth their price
+- Geysers in the road bubble, steam and then blow, and throw back the dinos on them, on a small map in the beta
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - The look of the Red Highlands: golden grass on red earth, layered cliffs, umbrella trees, hot springs, the bones of a giant and a
@@ -322,8 +323,9 @@ The rule of the ledges is done, and the simulated players know it.
 
 ### H5. Geysers, and Geyser Road
 
-- [ ] A geyser bubbles and steams before it blows, always after the same time, and throws back what stands on it.
-- [ ] No herd can be held forever by geysers and Quake trebuchets together.
+The rule of the geysers is done.
+
+- [ ] Its long road leads over two geysers.
 
 ### H6. Painted Cliffs
 

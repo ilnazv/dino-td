@@ -27,6 +27,7 @@ import { canBuild, type Shot, towerAt, workLeft } from '../sim/world';
 import type { ObstacleView, TowerView, WorldView } from '../sim/worldView';
 import { Blow, Dazed } from './dazed';
 import { Burst, clearingChips, DustCloud, Effects } from './effects';
+import { Geysers } from './geysers';
 import { createGrid, type Grid } from './grid';
 import { Herd } from './herd';
 import { createLedges, createUsualRange, groundHeight, ledgeUnder } from './ledges';
@@ -80,6 +81,7 @@ export class GameView implements Renderer {
   /** How far a picked tower would reach if it did not stand on a rock. */
   private readonly usualMarker = createUsualRange();
   private readonly ledges: readonly Mesh[];
+  private readonly geysers: Geysers;
   private readonly mapGround: Ground;
   private grid: Grid;
   private readonly towers = new Map<number, TowerModel>();
@@ -137,6 +139,8 @@ export class GameView implements Renderer {
     );
     this.ledges = createLedges(map);
     for (const ledge of this.ledges) this.scene.add(ledge);
+    this.geysers = new Geysers(map, this.effects);
+    this.scene.add(this.geysers.model);
     this.coverGround([]);
     this.placeCamera();
     this.roadEnd = look.createRoadEnd(map, this.effects);
@@ -204,6 +208,7 @@ export class GameView implements Renderer {
   reset(): void {
     this.herd.clear();
     this.piles.clear();
+    this.geysers.clear();
     this.swarms.clear();
     this.roadEnd.reset();
     this.crew.reset();
@@ -251,6 +256,7 @@ export class GameView implements Renderer {
     this.updateTowers(world, seconds);
     this.herd.update(world, blend, seconds);
     this.piles.update(world);
+    this.geysers.update(world, seconds, events);
     this.swarms.update(world, seconds);
     this.effects.update(seconds);
     this.shots.update(seconds);
