@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { leaveGame, waitForGame } from './helpers/game';
+import { GRASS, leaveGame, waitForGame } from './helpers/game';
 
 /** Opens a game with two short levels, in which time only runs when the test says so. */
 async function openTwoLevels(page: Page): Promise<void> {
@@ -67,6 +67,7 @@ test('winning a level opens the next one on the map, once', async ({ page }) => 
   await page.keyboard.press('Enter');
   await page.clock.runFor(20_000);
   await expect(page.locator('#result')).toContainText('You held the valley!');
+  await expect(page.locator('#result-stars')).toBeHidden();
   // The win message shows what it unlocked, and the dinos it is good against.
   await expect(unlocked).toContainText('Unlocked: Net of stones');
   await expect(unlocked).toContainText('Upgrade of the Catapult');
@@ -178,4 +179,59 @@ test('the hint before the first wave shows all of both upgrades in a low window'
   if (!card || !dino) throw new Error('Nothing is shown');
   expect(dino.y).toBeGreaterThan(card.y);
   expect(dino.y + dino.height).toBeLessThan(card.y + card.height);
+});
+
+/** Shows stars as in the beta, which would open every level at once. */
+async function releaseStars(page: Page): Promise<void> {
+  await page.route('**/src/gates.ts', async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const body = source.replace(/stars: ["']beta["']/, "stars: 'released'");
+    await route.fulfill({ response, body });
+  });
+}
+
+test('a win gives stars, and a better one adds to them on the map', async ({ page }) => {
+  await releaseStars(page);
+  await openTwoLevels(page);
+  const first = page.getByRole('button', { name: /1\. Valley/ });
+  const result = page.locator('#result');
+  await expect(page.locator('#star-count')).toHaveText('0 / 6');
+  await page.keyboard.press('Enter');
+  await waitForGame(page);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(20_000);
+  await expect(result.getByRole('img', { name: '2 of 3 stars' })).toBeVisible();
+  await expect(result).toContainText('1 life lost. Lose none for 3 stars.');
+  await goToStillMap(page);
+  await expect(first).toHaveAccessibleName('1. Valley, won, 2 of 3 stars');
+  await expect(page.locator('#star-count')).toHaveText('2 / 6');
+  await expect(page.locator('.stars.lands')).toHaveCount(1);
+  await page.clock.runFor(10_000);
+  await page.clock.resume();
+
+  // With a tower beside the road the dino does not get through.
+  await first.click();
+  await waitForGame(page);
+  await page.keyboard.press('1');
+  await page.mouse.click(GRASS.x, GRASS.y);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(20_000);
+  await expect(result.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  await expect(result).toContainText('No life lost.');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(first).toHaveAccessibleName('1. Valley, won, 3 of 3 stars');
+  await expect(page.locator('.lands .star.earned')).toHaveCount(3);
+
+  // A worse one takes nothing away, and nothing lands.
+  await first.click();
+  await waitForGame(page);
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(20_000);
+  await expect(result).toContainText('Your best is still 3 stars.');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(first).toHaveAccessibleName('1. Valley, won, 3 of 3 stars');
+  await expect(page.locator('.stars.lands')).toHaveCount(0);
+  await page.reload();
+  await expect(first).toHaveAccessibleName('1. Valley, won, 3 of 3 stars');
 });

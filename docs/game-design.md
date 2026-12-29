@@ -562,6 +562,9 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   for players who ask their computer for less motion. After the last level only the flag goes up, and the map says
   that every level is won. If another world comes after it, the road grows on to the edge of the map, where a sign leads
   there. A sign on the other map leads back.
+- Only in the beta so far: a win gives three stars if no life was lost, two with 10 or more lives left, and one with fewer. The win message
+  shows them and says what gives more. On the map they hang from the names of the levels, and the top right corner counts those of its
+  world. Each level keeps its best result. A win from before there were stars counts as one.
 - The browser remembers which levels are won. A game that is being played is not saved.
 - Players who come back with won levels after a big update are asked once whether to start over. Then all levels but
   the first are locked again and the intro plays, where it would for a new visitor. Escape keeps the progress.

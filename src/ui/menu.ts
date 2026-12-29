@@ -1,6 +1,8 @@
+import { MOST_STARS, type StarCount } from '../sim/stars';
 import type { LevelDef, PlaceState, RegionDef } from '../sim/types';
 import { blurAfterMouse, getElement, setIcon, setName } from './dom';
 import { heightOfSign } from './signs';
+import { createStar, createStars } from './stars';
 
 /** What a place says about its level, after its name. */
 const words: Readonly<Record<PlaceState, string>> = {
@@ -46,11 +48,15 @@ export class Menu {
   };
   private places: readonly HTMLButtonElement[] = [];
   private states: readonly PlaceState[] = [];
+  /** The stars of each level that is won, or nothing where the game shows none. */
+  private stars: readonly (StarCount | null)[] = [];
+  private readonly starCount = getElement('star-count', HTMLOutputElement);
   private roads: Pick<Spots, 'back' | 'on'> = {};
 
   private readonly watch = getElement('watch-intro', HTMLButtonElement);
 
   constructor(private readonly actions: MenuActions) {
+    this.starCount.before(createStar(true));
     const { watch } = this;
     setIcon(watch, 'film');
     setName(watch, 'Watch the intro');
@@ -104,6 +110,26 @@ export class Menu {
     this.placeSigns();
   }
 
+  /** Hangs the stars of each level from its name. Those of the level `lands` land one by one. Call after `open`. */
+  showStars(stars: readonly (StarCount | null)[], lands: number | null): void {
+    this.stars = stars;
+    for (const [i, place] of this.places.entries()) {
+      place.querySelector('.stars')?.remove();
+      const earned = stars[i];
+      if (!earned) continue;
+      const row = document.createElement('span');
+      row.className = 'stars';
+      row.classList.toggle('lands', i === lands);
+      row.append(...createStars(earned));
+      place.append(row);
+    }
+    const sum = stars.reduce<number>((all, each) => all + (each ?? 0), 0);
+    this.starCount.textContent = `${sum} / ${stars.length * MOST_STARS}`;
+    getElement('world-stars', HTMLElement).hidden = false;
+    // Their names tell the stars too, and the signs make room for them.
+    this.show(this.states);
+  }
+
   /** Makes Enter start the next level, or go on to the next world. */
   focusNext(): void {
     const next = [...this.places, this.on][this.states.indexOf('next')] ?? this.places[0];
@@ -130,7 +156,11 @@ export class Menu {
 
   /** Puts the signs where the roads leave the page, or beside a name that is there already. */
   private placeSigns(): void {
-    const names = this.places.map((place) => place.getBoundingClientRect());
+    const names = this.places.map((place) => {
+      const { left, right, top, bottom } = place.getBoundingClientRect();
+      const stars = place.querySelector('.stars')?.getBoundingClientRect();
+      return { left, right, top, bottom: Math.max(bottom, stars?.bottom ?? 0) };
+    });
     for (const [sign, road] of [
       [this.back, this.roads.back],
       [this.on, this.roads.on],
@@ -164,7 +194,9 @@ export class Menu {
     // It can still be clicked, to say how to unlock it.
     place.ariaDisabled = String(locked);
     place.tabIndex = locked ? -1 : 0;
-    place.ariaLabel = `${i + 1}. ${this.region?.places[i]?.level.name}, ${words[state]}`;
+    const earned = this.stars[i];
+    const stars = earned ? `, ${earned} of ${MOST_STARS} stars` : '';
+    place.ariaLabel = `${i + 1}. ${this.region?.places[i]?.level.name}, ${words[state]}${stars}`;
     if (place.firstElementChild) place.firstElementChild.textContent = locked ? LOCK : `${i + 1}`;
   }
 
