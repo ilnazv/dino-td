@@ -193,6 +193,19 @@ export const coelophysis = {
   },
 } satisfies EnemyDef;
 
+/** Bodyguard: spears cannot reach those beside it, but stones come down behind its shield. */
+export const pachyrhinosaurus = {
+  id: 'pachyrhinosaurus',
+  name: 'Pachyrhinosaurus',
+  description: 'Its shield catches spears and harpoons meant for dinos beside it, but not stones',
+  speed: 1,
+  health: 480,
+  armor: 6,
+  reward: 2,
+  livesLost: 2,
+  guards: 1.2,
+} satisfies EnemyDef;
+
 /** The boss of the jungle: slow, and very hard to bring down. */
 export const broodMother = {
   id: 'broodMother',
@@ -299,6 +312,7 @@ export const enemies: readonly EnemyDef[] = [
   pteranodon,
   troodon,
   coelophysis,
+  pachyrhinosaurus,
   broodMother,
   oldSailjaw,
   thunderfoot,

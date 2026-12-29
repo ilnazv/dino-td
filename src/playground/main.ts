@@ -23,6 +23,7 @@ import { createDropLoop } from './dropLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
+import { createGuardLoop } from './guardLoop';
 import { createHitLoop } from './hitLoop';
 import { createHonkLoop, createSpitLoop } from './honkLoop';
 import { createLayLoop } from './layLoop';
@@ -71,6 +72,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
     flies,
     carries,
     floods,
+    guards,
     scavenges,
     sheds,
     stomps,
@@ -108,6 +110,7 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
       ...(digs ? [{ name: 'Dig', create: () => createDigLoop(def, name, digs) }] : []),
       ...(carries ? [{ name: 'Drop', create: () => createDropLoop(def, name, carries) }] : []),
       ...(under ? [{ name: 'Lose the crust', create: () => createCrustLoop(def, name) }] : []),
+      ...(guards ? [{ name: 'Guard', create: () => createGuardLoop(def, name) }] : []),
       ...(lay ? [{ name: 'Lay eggs', create: () => createLayLoop(def, name) }] : []),
       ...defeats.map((defeat) => ({
         name: defeat.name,

@@ -232,6 +232,7 @@ const hornetNest = {
       'dilophosaurus',
       'troodon',
       'coelophysis',
+      'pachyrhinosaurus',
     ],
   },
   attack: {
@@ -332,7 +333,7 @@ const bitterBrew = {
   range: 2,
   branch: {
     name: "Witch's brew",
-    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing'],
+    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'pachyrhinosaurus'],
   },
   attack: { kind: 'slow', slowPercent: 40, brew: { armorPercent: 100, harmPercent: 60 } },
   upgrades: [witchDoctor],

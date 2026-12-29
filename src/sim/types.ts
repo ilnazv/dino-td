@@ -272,6 +272,8 @@ export interface EnemyDef {
   /** Drops it where the `flight` ends, unless it is defeated before. */
   readonly carries?: Load;
   readonly scavenges?: Scavenging;
+  /** Tiles around it in which it takes what is thrown straight at others. */
+  readonly guards?: number;
   readonly boss?: Boss;
   readonly lays?: Laying;
   readonly floods?: Flooding;

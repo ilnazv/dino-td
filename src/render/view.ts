@@ -268,6 +268,7 @@ export class GameView implements Renderer {
     this.shots.update(seconds);
     this.roadEnd.update(seconds, this.herd.nearestToEnd());
     this.launchShots(world, blend, events);
+    this.strikeShields(world, events);
     this.spitMud(world, events);
     this.showBlows(world, events);
     this.renderer.render(this.scene, this.camera);
@@ -528,6 +529,16 @@ export class GameView implements Renderer {
       if (event.type !== 'towerClubbed') continue;
       const tower = world.towers.find(({ id }) => id === event.tower.id);
       if (tower) this.effects.add(new Blow(tower.tile, groundHeight(this.map, tower.tile)));
+    }
+  }
+
+  /** Shows what is thrown straight breaking on the shields of dinos that guard others. */
+  private strikeShields(world: WorldView, events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.type !== 'dinoHit') continue;
+      if (towerStats(world, { def: event.tower.def, tile: null }).attack.kind !== 'direct')
+        continue;
+      this.herd.strikeShield(event.enemy.id);
     }
   }
 
