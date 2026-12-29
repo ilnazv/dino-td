@@ -300,6 +300,7 @@ export const theAshlands: RegionDef = {
   comesFrom: [spot(-20, 3.2), spot(-16.5, 3.4), spot(-13, 3.6)],
   home: spot(-10.4, 3.7),
   places: placesFor(ashLevels, ashSpots),
+  goesOn: [spot(8.2, -5.2), spot(11.4, -5.8), spot(15.5, -5.7), spot(20, -5.4)],
   // Of lava here. The road crosses it on a crust of rock.
   river: {
     line: [

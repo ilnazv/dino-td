@@ -4,6 +4,7 @@ import type { Result } from '../../scripts/balance/play';
 import { type PlayerName, playAs, playerNames } from '../../scripts/balance/players';
 import { judge, notBalancedYet, targets, tooLittle } from '../../scripts/balance/targets';
 import { startWorkers } from '../../scripts/balance/workers';
+import { highlandLevels } from '../../src/data/highlands';
 import { levels, valleyLevel } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
 import { laterLevels } from '../../src/data/worlds';
@@ -62,8 +63,8 @@ describe('simulated players', { timeout: 120_000 }, () => {
 });
 
 describe('targets', () => {
-  it('are waived for no level of the jungle and the river, only for known levels of later worlds', () => {
-    const balanced = [...levels, ...riverLevels].map(({ id }) => id);
+  it('are waived for no level of the first three worlds, only for known levels of later worlds', () => {
+    const balanced = [...levels, ...riverLevels, ...highlandLevels].map(({ id }) => id);
     expect(notBalancedYet.filter((id) => balanced.includes(id))).toEqual([]);
     const ids = laterLevels.map(({ id }) => id);
     for (const id of notBalancedYet) expect(ids).toContain(id);
