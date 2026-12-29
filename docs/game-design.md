@@ -104,7 +104,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. No level has them
   yet: they are for the Frozen Pass.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
-  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield. It comes in
+  boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield,
+  so it is the one spear that beats them without stones. It comes in
   Whistling Pines and in the Ashlands, and is not balanced yet.
 - Some levels of the last world will be dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, the lamp of
   any tower 1.6 tiles around it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
