@@ -57,7 +57,7 @@ Do not reverse one without asking. Add new ones here, with the reason.
 [8]: ../../../docs/decisions/0008-unlocking-upgrades.md
 
 "Clearly better" means at most 80% of the money that the best basic towers need. An upgrade also has to be no better than
-them against at least two kinds of dino. `tests/unit/oneJob.test.ts` proves both.
+them against at least two kinds of dino. `tests/unit/oneJob*.test.ts` prove both.
 
 ## Steps
 
