@@ -288,6 +288,7 @@ describe('the levels of the Great River', () => {
     'smoking-field': 0,
     'glass-road': 0,
     'two-eruptions': 0,
+    'ember-night': 0,
     'the-way-down': 0,
     'last-embers': 0,
     'glow-moss': 3,
