@@ -50,6 +50,20 @@ export const passLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(icyRoad),
   },
+  'whistling-pines': {
+    things: [
+      ['log', 0.35, 0.55, 0.75],
+      ['stump', -0.65, 0.6, 0.75],
+    ],
+    plants: [
+      ['snowyConifer', -1.15, -0.35, 2, 0.2],
+      ['snowyConifer', -0.5, -1, 2.4, 0.7],
+      ['snowyConifer', 0.35, -1.15, 1.9, 0.4],
+      ['snowyConifer', 1.1, -0.6, 2.2, 0.9],
+      ['sapling', 1.25, 0.35, 0.5, 0.3],
+      ['snowdrift', -1.2, 0.8, 0.22, 0.6],
+    ],
+  },
 };
 
 /** A pile of flat stones that marks the way, with the first snow on it and beside it. */

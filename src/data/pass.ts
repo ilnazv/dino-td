@@ -1,8 +1,8 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { ankylosaurus } from './enemies';
+import { ankylosaurus, pachyrhinosaurus } from './enemies';
 import { ice } from './ice';
-import { boulder, mound, skeleton, stones } from './obstacles';
+import { boulder, log, mound, skeleton, stones, stump } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel, shields, tanks } from './river';
 
@@ -279,11 +279,65 @@ const iceBridgeLevel: LevelDef = {
   ],
 };
 
+/** The longest road of the pass, which turns again and again through a wood, with fires in three clearings. */
+const whistlingPines: MapDef = {
+  id: 'whistling-pines',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 4 },
+    { x: 2, y: 4 },
+    { x: 2, y: 8 },
+    { x: 9, y: 8 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 9 },
+    { x: 16, y: 9 },
+    { x: 16, y: 5 },
+    { x: 17, y: 5 },
+  ],
+  cold: coldWith(fireAt(4, 6), fireAt(8, 1), fireAt(11, 6)),
+  obstacles: [
+    { def: log, tile: { x: 6, y: 6 } },
+    { def: stump, tile: { x: 11, y: 8 } },
+    { def: stump, tile: { x: 3, y: 2 } },
+    { def: boulder, tile: { x: 15, y: 2 } },
+  ],
+};
+/** Pachyrhinosaurus, each close to those it guards: a Triceratops and a Stegosaurus, for `rounds` times `gap` seconds. */
+const guarded = (rounds: number, gap: number): WaveDef => [
+  { enemy: pachyrhinosaurus, count: rounds, start: 0, interval: gap },
+  tanks(rounds, 0.7, gap),
+  shields(rounds, 1.4, gap),
+];
+const whistlingPinesLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'whistling-pines',
+  name: 'Whistling Pines',
+  theme: 'pass',
+  map: whistlingPines,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    [{ enemy: pachyrhinosaurus, count: 1, start: 0, interval: 1 }],
+    [clubs(1), shields(1, 5)],
+    guarded(2, 9),
+    guarded(4, 8.5),
+    guarded(6, 7.5),
+    [...guarded(8, 7), clubs(2, 10, 20)],
+    [...guarded(11, 6.2), clubs(3, 10, 18)],
+    [...guarded(14, 5.6), clubs(4, 10, 16)],
+  ],
+};
+
 export const passLevels: readonly LevelDef[] = [
   snowLineLevel,
   whiteCreekLevel,
   warmSpringsLevel,
   iceBridgeLevel,
+  whistlingPinesLevel,
 ];
 
 export const passSpots: readonly Spot[] = [
