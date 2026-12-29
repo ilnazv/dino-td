@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ashLevels, burntPinesLevel, cinderFieldLevel } from '../../src/data/ashlands';
+import {
+  ashLevels,
+  burntPinesLevel,
+  cinderFieldLevel,
+  firstLavaLevel,
+} from '../../src/data/ashlands';
 import { riverLevels } from '../../src/data/river';
 import { plainTheme, themeLook } from '../../src/render/themes';
 import {
@@ -18,7 +23,7 @@ import { plantShape } from '../../src/render/themes/jungle/plants';
 import { sightsAround } from '../../src/render/themes/jungle/sights';
 import { passLand } from '../../src/render/themes/pass/land';
 
-const maps = [cinderFieldLevel, burntPinesLevel, ...riverLevels].map(({ map }) => ({
+const maps = [cinderFieldLevel, burntPinesLevel, firstLavaLevel, ...riverLevels].map(({ map }) => ({
   name: map.id,
   map,
 }));

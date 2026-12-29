@@ -157,7 +157,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
-  track. Each bed erupts once. No level has any beds yet.
+  track. Each bed erupts once. First Lava is the first level with one.
 - A river of the fourth world can be frozen. Where the road leads over it or along it, dinos slide: tar slows them half as much, also tar that
   sticks to them, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far. No dino uses a skill there for
   which it stands still, but waits until the ice ends. One that was thrown back is not thrown again for 10 seconds, anywhere on such a map,
@@ -501,6 +501,7 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 | -------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Black Snow  | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                               |
 | 2. Burnt Pines | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first |
+| 3. First Lava  | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                       |
 
 ## The Hollow
 

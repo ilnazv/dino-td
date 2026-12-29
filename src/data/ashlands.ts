@@ -10,6 +10,7 @@ import type {
 } from '../sim/types';
 import { ankylosaurus, coelophysis, pachyrhinosaurus, triceratops } from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
+import { rectangle } from './rectangle';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel } from './river';
 
@@ -157,7 +158,62 @@ export const burntPinesLevel: LevelDef = {
   ],
 };
 
-export const ashLevels: readonly LevelDef[] = [blackSnowLevel, burntPinesLevel];
+/** Shortly before the village lava fills the straight road, and the dinos walk a long way around it. */
+const firstLava: MapDef = {
+  id: 'first-lava',
+  width: 18,
+  height: 10,
+  path: [
+    { x: 0, y: 2 },
+    { x: 4, y: 2 },
+    { x: 4, y: 7 },
+    { x: 9, y: 7 },
+    { x: 9, y: 2 },
+    { x: 17, y: 2 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 13, y: 0 }, { x: 14, y: 5 }),
+      sideTrack: [
+        { x: 11, y: 2 },
+        { x: 11, y: 7 },
+        { x: 16, y: 7 },
+        { x: 16, y: 2 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 6, 4),
+    at(stones, 1, 5),
+    at(skeleton, 6, 9),
+    at(log, 6, 0),
+    at(boulder, 13, 9),
+  ],
+};
+export const firstLavaLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'first-lava',
+  name: 'First Lava',
+  theme: 'ashlands',
+  map: firstLava,
+  eruptions: [5],
+  startingMoney: 360,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(2, 0, 4)],
+    [guards(1), pack(5, 5)],
+    [clubs(1), pack(6, 6)],
+    [horns(2, 0, 4), guards(1, 3), pack(8, 8)],
+    [travellers(3, 7), pack(8, 8)].flat(),
+    [travellers(5, 6.6), pack(10, 10)].flat(),
+    [travellers(7, 6), pack(10, 8), pack(10, 24)].flat(),
+    [travellers(9, 5.6), pack(12, 8), pack(12, 26)].flat(),
+    [travellers(11, 5.2), pack(12, 8), pack(12, 24), pack(12, 40)].flat(),
+    [travellers(14, 4.8), pack(14, 8), pack(14, 26), pack(14, 44)].flat(),
+  ],
+};
+
+export const ashLevels: readonly LevelDef[] = [blackSnowLevel, burntPinesLevel, firstLavaLevel];
 
 export const ashSpots: readonly Spot[] = [
   // Down from the pass along the top,
