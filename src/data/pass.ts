@@ -1,8 +1,8 @@
 import type { EnemyGroup, LevelDef, MapDef, RegionDef, WaveDef } from '../sim/types';
 import { coldWith, fireAt, springAt } from './cold';
-import { ankylosaurus, pachyrhinosaurus } from './enemies';
+import { ankylosaurus, pachyrhinosaurus, sinosauropteryx } from './enemies';
 import { ice } from './ice';
-import { boulder, log, mound, skeleton, stones, stump } from './obstacles';
+import { boulder, firePit, log, mound, skeleton, sled, stones, stump, tent } from './obstacles';
 import { placesFor, type Spot, spot } from './regions';
 import { reedBankLevel, shields, tanks } from './river';
 
@@ -332,12 +332,67 @@ const whistlingPinesLevel: LevelDef = {
   ],
 };
 
+/** The road leads around a camp that somebody left. No fire burns there until the crew lights one, and all ground is cold. */
+const lostCamp: MapDef = {
+  id: 'lost-camp',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 3, y: 1 },
+    { x: 3, y: 9 },
+    { x: 13, y: 9 },
+    { x: 13, y: 2 },
+    { x: 16, y: 2 },
+    { x: 16, y: 7 },
+    { x: 17, y: 7 },
+  ],
+  cold: coldWith(),
+  obstacles: [
+    { def: firePit, tile: { x: 5, y: 3 } },
+    { def: firePit, tile: { x: 5, y: 7 } },
+    { def: firePit, tile: { x: 11, y: 7 } },
+    { def: firePit, tile: { x: 11, y: 3 } },
+    { def: tent, tile: { x: 7, y: 4 } },
+    { def: sled, tile: { x: 8, y: 2 } },
+    { def: log, tile: { x: 8, y: 7 } },
+  ],
+};
+/** Sinosauropteryx in crowds of `size`, close enough to press into a ball, with `gap` seconds from one crowd to the next. */
+const crowds = (count: number, size: number, start = 0, gap = 8): WaveDef =>
+  Array.from({ length: count }, (_, i) => ({
+    enemy: sinosauropteryx,
+    count: size,
+    start: start + i * gap,
+    interval: 0.2,
+  }));
+const lostCampLevel: LevelDef = {
+  ...snowLineLevel,
+  id: 'lost-camp',
+  name: 'Lost Camp',
+  theme: 'pass',
+  map: lostCamp,
+  waves: [
+    [shields(1)],
+    [tanks(1)],
+    crowds(1, 4),
+    [shields(2, 0, 4)],
+    [...crowds(2, 5), tanks(2, 5, 4)],
+    [...crowds(3, 6), shields(4, 3, 3)],
+    [...crowds(4, 7), clubs(2, 4, 9), tanks(4, 6, 3)],
+    [...crowds(5, 8), shields(9, 2, 2.6), tanks(4, 6, 5)],
+    [...crowds(6, 9), clubs(4, 4, 9), tanks(9, 2, 3.4)],
+    [...crowds(7, 10, 0, 7), clubs(5, 3, 8), tanks(9, 2, 4), shields(10, 4, 3.6)],
+  ],
+};
+
 export const passLevels: readonly LevelDef[] = [
   snowLineLevel,
   whiteCreekLevel,
   warmSpringsLevel,
   iceBridgeLevel,
   whistlingPinesLevel,
+  lostCampLevel,
 ];
 
 export const passSpots: readonly Spot[] = [

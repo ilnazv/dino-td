@@ -462,7 +462,7 @@ export function isFree(world: WorldView, tile: Vec2): boolean {
     !hasLight(world.level.map, tile) &&
     !inWater(world, tile) &&
     !iceAt(world.level.map, tile) &&
-    !warmthAt(world.level.map, tile) &&
+    !warmthAt(world, tile) &&
     !isOnOpenBed(world, tile) &&
     !towerAt(world, tile)
   );

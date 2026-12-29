@@ -15,7 +15,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { coldAt, warmPlaces } from '../sim/cold';
+import { coldAt, warmPlaces, warmthOn } from '../sim/cold';
 import { findTarget } from '../sim/combat';
 import { isOnOpenBed, openBedAt } from '../sim/eruptions';
 import type { GameEvent } from '../sim/events';
@@ -453,6 +453,7 @@ export class GameView implements Renderer {
       world.flood,
       (tile) => isOnOpenBed(world, tile),
       (tile) => coldAt(world, tile) === null,
+      warmthOn(world),
     );
     this.scene.add(this.grid);
   }

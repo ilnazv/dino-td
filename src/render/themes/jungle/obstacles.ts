@@ -34,6 +34,64 @@ const OLD_BONE = 0xe6dabb;
  * cleared away yet, from 1 for a whole one to just above 0.
  */
 const builders: Readonly<Record<string, (left: number) => Piece[]>> = {
+  // Its runners have left two tracks in the snow.
+  sled: (left) => {
+    const bar = (
+      x: number,
+      y: number,
+      z: number,
+      long: number,
+      wide: number,
+      color: number,
+    ): Piece => [new BoxGeometry(long, 0.05, wide).translate(x, y, z), color];
+    return [
+      ...[-0.17, 0.17].map((z) => bar(-0.25, 0.005, z, 1.3, 0.06, 0x8fa6c0)),
+      ...[-0.17, 0.17].map((z) => bar(0.25, 0.07, z, 0.9 * worn(left), 0.05, BARK)),
+      ...Array.from({ length: Math.ceil(5 * left) }, (_, i) =>
+        bar(-0.08 + i * 0.16, 0.15, 0, 0.11, 0.46, i % 2 ? 0xa9834f : 0x94703f),
+      ),
+      [new CylinderGeometry(0.025, 0.025, 0.42, 6).rotateX(PI / 2).translate(0.72, 0.16, 0), BARK],
+    ];
+  },
+  // Hides over poles, with a side torn open and snow on it.
+  tent: (left) => [
+    [
+      new ConeGeometry(0.68 * worn(left), 1.05 * worn(left), 7, 1, true, 1.2, 4.9).translate(
+        0,
+        0.52 * worn(left),
+        0,
+      ),
+      0xa87c58,
+    ],
+    [new CylinderGeometry(0.6, 0.62, 0.02, 9).translate(0, 0.01, 0), 0x6e5a50],
+    ...Array.from({ length: Math.ceil(4 * left) }, (_, i): Piece => {
+      const pole = new CylinderGeometry(0.025, 0.03, 1.35 * worn(left), 5);
+      return [
+        pole
+          .translate(0, 0.6 * worn(left), 0)
+          .rotateZ(0.42)
+          .translate(0.26, 0, 0)
+          .rotateY(0.5 + i * 1.55),
+        BARK,
+      ];
+    }),
+    ...(left > 0.6
+      ? [rock(-0.62, 0.5, 0.14, 11, 0xf2f7fd), rock(0.6, -0.55, 0.17, 12, 0xf2f7fd)]
+      : []),
+  ],
+  // A ring of stones as around the fires that burn, with cold ash and burnt wood in it.
+  'fire-pit': (left) => [
+    [new CylinderGeometry(0.3, 0.33, 0.03, 10).translate(0, 0.02, 0), 0x57525c],
+    [new CylinderGeometry(0.13, 0.17, 0.03, 8).translate(0.04, 0.04, -0.03), 0xb4b0b8],
+    ...Array.from({ length: 9 }, (_, i): Piece => {
+      const turn = (i / 9) * 2 * PI;
+      return rock(cos(turn) * 0.37, sin(turn) * 0.37, 0.1 + 0.03 * rand(i, 1, 94), i, 0x77737f);
+    }),
+    ...Array.from({ length: Math.ceil(4 * left) }, (_, i): Piece => {
+      const wood = new CylinderGeometry(0.045, 0.05, 0.5, 6).rotateZ(PI / 2);
+      return [wood.rotateY(0.4 + i * 0.8).translate(0, 0.08 + i * 0.03, 0), 0x2f2a2c];
+    }),
+  ],
   boulder: (left) => [
     mossy(rock(0, 0, 0.4 * worn(left), 3), MOSS, 0.82),
     ...(left > 0.7 ? [rock(0.32, 0.27, 0.13, 5)] : []),

@@ -195,7 +195,32 @@ export interface RankedObject {
   readonly score: number;
 }
 
-/** The objects that can be cleared before the last wave starts and block a tile near the path, best first. */
+/**
+ * How much more the towers around a tile throw once a fire burns there, where 1 is a whole tower on the best tile. Counts
+ * the tiles that are cold now and have a tower that throws, or room for one.
+ */
+function warmthGain(
+  world: WorldView,
+  { x, y }: Vec2,
+  worthOf: (tile: Vec2) => number,
+  hasRoom: (tile: Vec2) => boolean,
+): number {
+  let gain = 0;
+  for (let i = 0; i < 9; i++) {
+    const tile = { x: x - 1 + (i % 3), y: y - 1 + Math.floor(i / 3) };
+    const cold = i === 4 ? null : coldAt(world, tile);
+    if (!cold) continue;
+    const tower = world.towers.find(({ tile: at }) => at.x === tile.x && at.y === tile.y);
+    if (tower ? !feelsCold(tower.def) : !hasRoom(tile)) continue;
+    gain += (1 - 1 / (1 + cold.longerPercent / 100)) * worthOf(tile);
+  }
+  return gain;
+}
+
+/**
+ * The objects that can be cleared before the last wave starts, best first: those that block a tile near the path, and
+ * burned-out fires with cold tiles around them.
+ */
 export function rankObjects(world: WorldView): RankedObject[] {
   const { map, towers, waves } = world.level;
   const rich: WorldView = { ...world, money: Number.POSITIVE_INFINITY };
@@ -209,15 +234,18 @@ export function rankObjects(world: WorldView): RankedObject[] {
       return coverage(world, range, tile, sampleWays(world)).filter(Boolean).length;
     };
     const free = all.filter((tile) => canBuild(rich, def.id, tile));
-    return { covered, best: Math.max(1, ...free.map(covered)) };
+    const hasRoom = (tile: Vec2) => canBuild(rich, def.id, tile);
+    return { def, covered, hasRoom, best: Math.max(1, ...free.map(covered)) };
   });
   return world.obstacles
     .filter(({ wavesLeft }) => wavesLeft < waves.length - world.wave)
     .map((object) => {
-      const worth = kinds.flatMap(({ covered, best }) =>
-        tilesOf(object).map((tile) => covered(tile) / best),
-      );
-      return { id: object.id, score: Math.max(...worth) / object.wavesLeft };
+      const worth = kinds.flatMap(({ def, covered, hasRoom, best }) => {
+        const worthOf = (tile: Vec2) => covered(tile) / best;
+        if (!object.def.lights) return tilesOf(object).map(worthOf);
+        return feelsCold(def) ? [warmthGain(world, object.tile, worthOf, hasRoom)] : [];
+      });
+      return { id: object.id, score: Math.max(0, ...worth) / object.wavesLeft };
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score);

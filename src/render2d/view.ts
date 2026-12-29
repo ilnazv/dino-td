@@ -135,7 +135,7 @@ export class FlatView implements Renderer {
       if (pathTiles.has(tileKey(tile))) return '#d9bd8b';
       const bed = bedColor(world, tile);
       if (bed) return bed;
-      if (warmthAt(level.map, tile)) return '#ff8a2a';
+      if (warmthAt(world, tile)) return '#ff8a2a';
       if (ledgeAt(level.map, tile)) return '#b0573a';
       if (level.map.cold) return coldAt(world, tile) ? '#cfe0ee' : '#c07a56';
       return '#7fae62';

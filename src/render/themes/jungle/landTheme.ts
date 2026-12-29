@@ -53,7 +53,8 @@ export const landTheme = (
     if (flood) ground.add(flood.model);
     const warmth = map.cold && new Warmth(map);
     if (warmth) ground.add(warmth.model);
-    const hearths = map.cold?.warmth.map(({ tile }) => tile) ?? [];
+    const pits = map.obstacles?.filter(({ def }) => def.lights) ?? [];
+    const hearths = [...(map.cold?.warmth ?? []), ...pits].map(({ tile }) => tile);
     return {
       model: ground,
       cover: (tiles) => details.cover([...tiles, ...hearths]),
