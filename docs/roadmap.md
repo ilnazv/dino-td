@@ -323,6 +323,33 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 - [ ] The Ashlands
 - [ ] The Hollow
 
+## Finishing the new worlds
+
+Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
+Leave P21, A20 and D20 for one balance pass once the levels are built.
+
+- [ ] Have a person listen to the new dino sounds and judge each new intro with sound (H15, P20, A19, D19).
+- [ ] Watch the Pass intro in motion. Compare the three earlier intros before and after
+      [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. That pull request lists the sounds for P20.
+- [ ] Ask the user whether Moonshield and Moonfan should always be visible to towers in the dark.
+- [ ] After D16 and **before D17 and D18**, ask the user about points 3 to 8 in
+      [the Hollow plan](plans/hollow.md#to-decide). Include the recommendations. Leave the ending unbuilt until the user decides.
+
+### Notes for P21, A20 and D20
+
+These are clues from a few simulations with rough numbers. Use the targets in `scripts/balance/targets.ts`.
+Start with waves 5 to 7, where casual players usually lost. Check for more than two Ankylosaurus together,
+especially in the Pass and when waves start early. Gaps of 27 seconds worked in the Highlands and 32 on longer Ashlands roads.
+
+- **Pass.** At Warm Springs 8 of 12 upgrade plans never won on warm tiles. Casual players won 60% at Blue Cave and Grey Snow.
+  At Winterclaw's Peak beginners won 0%, casual players 30% and experienced players 100%.
+- **Ashlands.** Casual wins were 2/4 at Burnt Pines, 6/6 at First Lava, 5/6 at Basalt Steps, 6/6 at Smoking Field,
+  3/6 at The Glass Road, 4/6 at Two Eruptions and 2/4 at The Crater's Edge. Check catapults alone at The Crater's Edge
+  (1/1, experienced players won 4/4) and Ember Night (3/3, with casual players at 5/6 before the last change).
+  Revisit A12 (healing took hornet nests from 8 to 15) and watch for Dimetrodon overtaking their shields near the village.
+- **Hollow.** Check whether Mushroom Hall needs its mushrooms to win and whether crystals at Roots of the Jungle reveal
+  Leaellynasauras too easily. The Quiet Road has no crystal on purpose. With one, players without tar lost no lives.
+
 ## Next: three new dinos
 
 What they look like, what they do and why is in [plans/new-dinos.md](plans/new-dinos.md).
@@ -432,7 +459,7 @@ fourth on were balanced together once the last one was built.
 
 The numbers are done: the simulated players are within their targets on all ten levels.
 
-- [ ] A person has played the river and agrees with how hard it is.
+- [ ] A person has played the river, especially levels 6 to 10, and agrees with how hard it is.
 
 ## Next: the Red Highlands
 
@@ -722,6 +749,9 @@ A development page for improving the visuals. It always draws with the game's ow
 - [ ] It can be frozen, played in slow motion or moved to another moment.
 
 ## Later
+
+- Before cleaning up remote branches, check each for a merged pull request and ask the user before deleting any.
+  Keep all `prototype/` branches. Keep `ash-a15-craters-edge` and `hollow-15-no-moon` until their levels are merged.
 
 Split these into pull requests with acceptance criteria before starting them.
 
