@@ -54,6 +54,18 @@ jobs:
       - run: npm ci
       - run: npm test -- --shard=${{ matrix.part }}/3
 
+  # The only check that the ruleset of main requires, so a new part of a job needs no change there.
+  # A new job for pull requests must be added to `needs`.
+  pr-ready:
+    needs: [check, unit]
+    # Without always(), a failed job would skip this one, and GitHub counts a skipped check as passed.
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+
   # Only on main, just before publishing. On a pull request these take minutes, so they are run locally instead.
   browser:
     needs: [check, unit]

@@ -38,9 +38,10 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
     or `tune`.
   - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
-- Merge only when the user asks. Do not wait for the checks on GitHub: when `npm run check` and
-  `npm run test:e2e` have passed locally on the pushed commit, with the latest `origin/main` merged in, run
-  `gh pr merge <number> --squash --match-head-commit <commit>`.
+- Merge only when the user asks. When `npm run check` and `npm run test:e2e` have passed locally on the pushed commit,
+  with the latest `origin/main` merged in, run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
+  GitHub then merges by itself once its check `pr-ready` passes. If it says that auto-merge is not allowed, wait in the
+  background with `gh pr checks <number> --watch` and merge without `--auto` when all have passed.
 - After merging, wait in the background for the CI run on `main`. If it fails, the game is not published:
   tell the user and fix it.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
