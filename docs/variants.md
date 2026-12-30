@@ -2,7 +2,7 @@
 
 Looks, sounds and other assets that were made as options and not chosen. Look here before making something new: taking
 or adapting one of these costs far less than starting again. The rule for keeping them is in
-[CLAUDE.md](../CLAUDE.md).
+[AGENTS.md](../AGENTS.md).
 
 To see one, check out its branch in a worktree and open its page. To use one, copy its code into a branch from
 `origin/main`, and remove its row here once nothing of it is left to use.

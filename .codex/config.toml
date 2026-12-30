@@ -1,0 +1,13 @@
+default_permissions = "dino-td"
+
+[permissions.dino-td]
+extends = ":workspace"
+
+# Match Claude Code's root-level environment file exclusions.
+[permissions.dino-td.filesystem.":workspace_roots"]
+".env" = "deny"
+".env.*" = "deny"
+
+# Windows needs a sandbox that can enforce deny-read rules.
+[windows]
+sandbox = "mxc"

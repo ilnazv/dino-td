@@ -22,7 +22,7 @@ Tunes are in `src/data/tunes.ts`, and `src/audio/tune.ts` explains the signs. Wh
 
 For a choice, write three that differ in tempo, scale and lead instrument, not in details. Write them on a
 branch `prototype/<topic>`, because every tune in the file gets into the game. Once one is picked, keep the others as
-"Variants" in `CLAUDE.md` says.
+"Variants" in `AGENTS.md` says.
 
 ## 2. Check
 

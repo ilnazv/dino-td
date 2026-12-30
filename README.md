@@ -6,8 +6,8 @@ A tower defense game with dinosaurs, played in the browser.
 [Try what is being built](https://ilnazv.github.io/dino-td/beta/) ·
 [Look at the dinos and towers one at a time](https://ilnazv.github.io/dino-td/playground.html)
 
-It is at an early stage: ten waves of placeholder dinos cross one map and cost you lives. Spear
-throwers and catapults defeat them for money, and tar sprayers slow them down.
+Defend your village in the jungle and along the Great River. Build and upgrade spear throwers, catapults and tar
+sprayers to stop the dinos. Send villagers to clear obstacles and make room for more towers.
 
 ## Run it
 
@@ -18,8 +18,9 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints and press Start. Add `/playground.html` to it to look at the dinos and towers one at a time,
-or `/?renderer=2d` to play with the rules drawn flat, seen from straight above.
+Open the address it prints and select **1. Valley** on the map. Build a tower and press Enter to
+start the first wave. Add `/playground.html` to the address to inspect individual models, or
+`/?renderer=2d` to play from straight above.
 
 ## Controls
 
@@ -42,6 +43,14 @@ npm run check
 npx playwright install chromium   # once
 npm run test:e2e
 ```
+
+## Working with coding agents
+
+Codex reads [AGENTS.md](AGENTS.md) directly and Claude Code imports it. Edit that file to
+change the shared development guidelines. Both tools use the same [GIF recorder](.claude/skills/record-gif/SKILL.md).
+
+On Windows, the [Codex project configuration](.codex/config.toml) selects MXC to block reads of
+root-level `.env` and `.env.*` files. The unelevated Windows sandbox cannot enforce these rules.
 
 ## Learn more
 
