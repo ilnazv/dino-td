@@ -91,6 +91,16 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
       ['obsidian', 1.2, 0.4, 0.45, 0.5],
     ],
   },
+  'craters-edge': {
+    things: [],
+    plants: [
+      ['basalt', -1.05, -0.45, 1.5, 0.1],
+      ['basalt', 1.05, -0.5, 1.2, 0.7],
+      ['obsidian', -1.1, 0.5, 0.5, 0.4],
+      ['burntTree', 0.1, -1, 1.8, 0.3],
+    ],
+    extra: once(blueCracks),
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */
@@ -151,6 +161,22 @@ function twoCones(): Kit {
     kit.ball([x, y, -0.1], size, y > 1.2 ? 0xff7d1c : 0xffc53d);
   for (const [i, size] of [0.13, 0.17, 0.2].entries())
     kit.ball([0.55 + i * 0.07, 0.8 + i * 0.22, 0.2], size, 0x9a929c);
+  return kit;
+}
+
+/** Black slabs at the edge, and blue light between them. */
+function blueCracks(): Kit {
+  const kit = new Kit();
+  for (const [x, z, long] of [
+    [-0.45, 0.2, 1.5],
+    [-0.05, 0.36, 1.7],
+    [0.4, 0.22, 1.5],
+  ] as const) {
+    kit.ball([x, 0.03, z], 0.2, 0x2f86b8, [long, 0.25, 0.8]);
+    kit.ball([x, 0.06, z], 0.13, 0xc4f6ff, [long, 0.25, 0.6]);
+    kit.ball([x, 0.09, z - 0.32], 0.22, 0x4b4350, [1.2, 0.9, 0.7]);
+    kit.ball([x + 0.05, 0.06, z + 0.28], 0.16, 0x39333f, [1.3, 0.6, 0.7]);
+  }
   return kit;
 }
 

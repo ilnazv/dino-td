@@ -26,6 +26,8 @@ interface Cracks {
   readonly dark: Rgb;
   /** In some places something glows in them, less of it on the map. */
   readonly glow: Rgb;
+  /** How strongly it glows on the map, from 0 to 1. A little, if it is not given. */
+  readonly near?: number;
 }
 
 /** The colours of a river. */
@@ -259,10 +261,11 @@ export function withCracks(
 ): Rgb {
   const { cracks } = share < 0.5 ? from : to;
   if (!cracks) return ground;
+  const { near = 0.15 } = cracks;
   const [bentX, bentY] = [8, 9].map((seed) => 0.8 * noise(x * 1.7, y * 1.7, seed));
   const away = Math.abs(noise((x + (bentX ?? 0)) * 0.75, (y + (bentY ?? 0)) * 0.75, 51) - 0.5);
   if (away > 0.05) return ground;
   const cracked = blend(ground, cracks.dark, 0.8 * smooth(0.05, 0.02, away));
-  const hot = smooth(0.5, 0.62, patches(x * 0.4, y * 0.4, 14)) * (0.15 + 0.85 * wild);
+  const hot = smooth(0.5, 0.62, patches(x * 0.4, y * 0.4, 14)) * (near + (1 - near) * wild);
   return blend(cracked, cracks.glow, hot * smooth(0.024, 0.006, away));
 }
