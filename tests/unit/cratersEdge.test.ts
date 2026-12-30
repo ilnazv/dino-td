@@ -39,7 +39,7 @@ describe("The Crater's Edge", () => {
   });
 
   it('can be won with a mix of towers', { timeout: 60_000 }, () => {
-    const plan = mixedPlans.find(({ name }) => name === 'all three, little tar');
+    const plan = mixedPlans.find(({ name }) => name === 'catapults and some tar');
     if (!plan) throw new Error('No such plan');
     expect([11, 12, 13].map((seed) => play(level, plan, seed).won)).toEqual([true, true, true]);
   });
