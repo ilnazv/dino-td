@@ -258,3 +258,46 @@ test('the map of the river plays its own intro again', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /1\. Last of the Jungle/ })).toBeVisible();
 });
+
+test('the first level of the pass starts with an intro of its own, but only once', async ({
+  page,
+}) => {
+  await pretendCard(page, 'Some graphics card');
+  await setPace(page, 70);
+  const runTo = async (what: () => Promise<void>) =>
+    expect(async () => {
+      await page.clock.runFor(500);
+      await what();
+    }).toPass();
+  const first = page.locator('#places button').first();
+  const quick = { timeout: 100 };
+  const says = () =>
+    expect(intro(page).getByRole('status')).toHaveText('We followed their tracks.', quick);
+  // The beta begins with its last world, two after this one.
+  const openPass = async () => {
+    await page.goto('/beta/');
+    for (const start of ['The Way Down', 'Black Snow', 'Snow Line']) {
+      await runTo(() => expect(first).toContainText(start, quick));
+      await runTo(() => expect(page.locator('#loading')).not.toHaveAttribute('data-open', quick));
+      if (start !== 'Snow Line') await page.locator('#world-before').click();
+    }
+  };
+  await openPass();
+  await first.click();
+  await runTo(says);
+  await button(page, 'Skip').click();
+  await page.clock.runFor(3000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'snow-line');
+
+  await openPass();
+  await page.getByRole('button', { name: 'Watch the intro' }).click();
+  await runTo(says);
+  await page.keyboard.press('Escape');
+  await runTo(() => expect(first).toBeVisible(quick));
+  await first.click();
+  await page.clock.runFor(4000);
+  await waitForGame(page);
+  await expect(intro(page)).toBeHidden();
+});

@@ -96,11 +96,7 @@ export class Warmth {
 
   update(seconds: number): void {
     this.seconds += seconds;
-    for (const [i, fire] of this.fires.entries()) {
-      const t = this.seconds * FLICKERS * 2 * Math.PI + i * 2;
-      fire.scale.set(1 + 0.06 * Math.sin(t * 1.3), 1 + 0.14 * Math.sin(t), 1);
-      fire.rotation.y = 0.2 * Math.sin(t * 0.37);
-    }
+    for (const [i, fire] of this.fires.entries()) flicker(fire, this.seconds, i);
   }
 
   private thawAround({ x, y }: Vec2): Mesh {
@@ -153,8 +149,15 @@ export class Warmth {
   }
 }
 
+/** Shows a fire as it is after some seconds. No two of them flicker together. */
+export function flicker(fire: Mesh, seconds: number, which = 0): void {
+  const t = seconds * FLICKERS * 2 * Math.PI + which * 2;
+  fire.scale.set(1 + 0.06 * Math.sin(t * 1.3), 1 + 0.14 * Math.sin(t), 1);
+  fire.rotation.y = 0.2 * Math.sin(t * 0.37);
+}
+
 /** Logs in a ring of stones. */
-const hearth = once(() => {
+export const hearth = once(() => {
   const kit = new Kit();
   for (let i = 0; i < 9; i++) {
     const turn = (i / 9) * 2 * Math.PI;
@@ -165,7 +168,8 @@ const hearth = once(() => {
   return kit;
 });
 
-function flames(): Mesh {
+/** The fire on them. */
+export function flames(): Mesh {
   const kit = new Kit();
   flame(kit, [0, 0, 0], 0.62);
   flame(kit, [-0.11, 0, 0.09], 0.38);

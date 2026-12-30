@@ -285,6 +285,7 @@ and other numbers are in [game-design.md](game-design.md).
   of the road. The numbers are not balanced yet
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
   ends are warm. The numbers are not balanced yet
+- The pass's intro, still without sound: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -453,11 +454,6 @@ and were balanced together in H16.
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
 approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
-
-### P19. The pass's intro
-
-- [ ] It plays when the first level is started for the first time, and from the button on the map.
-- [ ] Small dinos warm themselves at a fire until something calls them. A tall shape stands in the snow. Nothing tells who it is.
 
 ### P20. Sound for the pass's intro
 
