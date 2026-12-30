@@ -471,7 +471,7 @@ and were balanced together in H16.
 ### H15. Sound for the highlands' intro
 
 - [x] It has music and sounds of its own.
-- [ ] A person agrees that they fit.
+- [x] A person agrees that they fit.
 
 ### H16. Balance
 
