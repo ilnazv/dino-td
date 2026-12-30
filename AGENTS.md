@@ -37,9 +37,10 @@ Do not read `.env` or `.env.*` files.
   - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
   - Keep the worktree on the same branch while a command waits or runs. Stop its dev server before `npm run test:e2e`.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
-- Merge only when the user asks. Do not wait for the checks on GitHub: when `npm run check` and
-  `npm run test:e2e` have passed locally on the pushed commit, with the latest `origin/main` merged in, run
-  `gh pr merge <number> --squash --match-head-commit <commit>`.
+- Merge only when the user asks. When `npm run check` and `npm run test:e2e` have passed locally on the pushed commit,
+  with the latest `origin/main` merged in, run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
+  GitHub then merges by itself once its check `pr-ready` passes. If it says that auto-merge is not allowed, wait in the
+  background with `gh pr checks <number> --watch` and merge without `--auto` when all have passed.
 - After merging, wait in the background for CI on `main` before the next merge. If it fails or is cancelled,
   tell the user and fix it. After publication check both the game and the beta.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
