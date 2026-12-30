@@ -1,5 +1,6 @@
 import type { MapDef } from '../../../sim/types';
-import { allOf, type Country, goingOver, type Land } from '../jungle/land';
+import { allOf, type Country, goingOver, type Land, type Shades } from '../jungle/land';
+import type { Rgb } from '../jungle/painting';
 import { passLand } from '../pass/land';
 import { ashSights, openSights } from './sights';
 
@@ -109,6 +110,40 @@ export const glassLand: Land = {
   },
 };
 export const theGlassLand = allOf(glassLand);
+
+/** How bright each colour is at night: less red and green, and more of the blue. */
+const NIGHT = [0.66, 0.68, 0.86] as const;
+const atNight = ([red, green, blue]: Rgb): Rgb => [
+  Math.round(red * NIGHT[0]),
+  Math.round(green * NIGHT[1]),
+  Math.round(blue * NIGHT[2]),
+];
+const allAtNight = ([dark, middle, light]: Shades): Shades => [
+  atNight(dark),
+  atNight(middle),
+  atNight(light),
+];
+
+/** Ash at night. What glows is as bright as by day. */
+export const emberLand: Land = {
+  ...ashLand,
+  grass: allAtNight(ashLand.grass),
+  wild: allAtNight(ashLand.wild),
+  blades: allAtNight(ashLand.blades),
+  wildBlades: allAtNight(ashLand.wildBlades),
+  dirt: [atNight(ashLand.dirt[0]), atNight(ashLand.dirt[1])],
+  roadEdge: atNight(ashLand.roadEdge),
+  plain: atNight(ashLand.plain),
+  sun: 0,
+  tufts: [0x54504e, 0x68605e, 0x7a7270],
+  flora: {
+    ...ashLand.flora,
+    trees: ['burntTree', 'burntTree', 'basalt'],
+    low: ['vent', 'vent', 'vent', 'obsidian', 'basalt', 'greyGrass'],
+    groves: 0.6,
+  },
+};
+export const theEmberLand = allOf(emberLand);
 
 /** Snow at the start of the road, and ash at its end. */
 export const blackSnow = (map: MapDef): Country => goingOver(passLand, ashLand, map);
