@@ -38,14 +38,13 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
     or `tune`.
   - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
-- Merge only when the user asks. When `npm run check` and `npm run test:e2e` have passed locally on the pushed commit,
-  with the latest `origin/main` merged in, run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
-  GitHub then merges by itself once its check `pr-ready` passes. If it says that auto-merge is not allowed, wait in the
-  background with `gh pr checks <number> --watch` and merge without `--auto` when all have passed.
+- Merge only when the user asks. When the pushed commit has the latest `origin/main` merged in and has passed the local
+  checks it needs (see "Local checks"), run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
+  GitHub then merges by itself once its check `pr-ready` passes.
 - After merging, wait in the background for the CI run on `main`. If it fails, the game is not published:
   tell the user and fix it.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
-  your branch and run the checks again.
+  your branch and run the local checks it needs again.
 
 ## Code map
 
@@ -94,11 +93,23 @@ the ones that are not chosen, so that they can be used later without paying to m
 - Only what is chosen goes into the game's pull request. Looks that the Playground can show may go in as well.
 - In that same pull request, add the others to `docs/variants.md`: name, branch, file, and the page that shows them.
 
+## Local checks
+
+What to run on your computer before merging depends on what the pull request changes compared with `origin/main`:
+
+| Changes                                                                 | Run locally                                |
+| ----------------------------------------------------------------------- | ------------------------------------------ |
+| Only docs, `.claude/`, `.agents/`, `.codex/` or `.github/`              | Nothing: the checks on GitHub are enough   |
+| Also `scripts/` or `tests/unit/`                                        | Types, lint and the unit tests it concerns |
+| Anything else, such as `src/`, `tests/e2e/`, packages or build settings | `npm run check` and `npm run test:e2e`     |
+
+When in doubt, use the lower row. GitHub runs types, lint and all unit tests on every pull request, but the browser tests
+only after merging.
+
 ## Done means
 
-1. `npm run check` passes.
-2. For changes to rendering, input or UI: `npm run test:e2e` passes, and you have looked at the game
-   running.
+1. The local checks that the change needs have passed.
+2. For changes to rendering, input or UI: you have looked at the game running.
 3. Docs that the change made untrue are updated in the same commit.
 
 ## Pull requests
@@ -116,9 +127,8 @@ the ones that are not chosen, so that they can be used later without paying to m
   screenshots, or a GIF if it moves. It is not ready to merge without them. Upload them with
   `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit them.
 - On a pull request GitHub runs only `npm run check`, so say in the description that the browser tests passed
-  locally. After a merge it also runs the browser tests, then publishes. It skips both when only docs,
-  `.claude/`, `.agents/`, `.codex/`, `scripts/` or unit tests changed; the list is in `.github/workflows/ci.yml`. Those changes do
-  not need the browser tests locally either.
+  locally, or why they were not needed. After a merge it also runs the browser tests, then publishes. It skips both when only docs,
+  `.claude/`, `.agents/`, `.codex/`, `scripts/` or unit tests changed; the list is in `.github/workflows/ci.yml`.
 
 ## Docs
 

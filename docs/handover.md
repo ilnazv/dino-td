@@ -156,7 +156,7 @@ targets are in `scripts/balance/targets.ts`.
 One at a time, in this order:
 
 1. Merge the newest `origin/main` into the branch.
-2. Run `npm run check` and `npm run test:e2e` on exactly that commit.
+2. Run the local checks that `AGENTS.md` asks for on exactly that commit.
 3. Push it and squash-merge that commit, as `AGENTS.md` says.
 4. Wait for the run on `main` and read its result. If it failed or was cancelled, nothing was published: fix that before the next merge.
 5. Open the published game and the beta.
