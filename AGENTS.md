@@ -6,8 +6,6 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 Codex reads this file directly. Claude Code imports it from `CLAUDE.md`. Keep shared rules here.
 Do not read `.env` or `.env.*` files.
 
-Taking over from the session before? Read `docs/handover.md` first. It is temporary and says when to delete it.
-
 ## Commands
 
 - `npm run dev`: play locally; `/beta/` has the work that is not released, `/playground.html` shows single models,
@@ -37,14 +35,17 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
   - No turn is needed for one or two quick test files (`npx vitest run tests/unit/path.test.ts`), types, lint, `dev`
     or `tune`.
   - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
+  - Keep the worktree on the same branch while a command waits or runs. Stop its dev server before `npm run test:e2e`.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
 - Merge only when the user asks. Do not wait for the checks on GitHub: when `npm run check` and
   `npm run test:e2e` have passed locally on the pushed commit, with the latest `origin/main` merged in, run
   `gh pr merge <number> --squash --match-head-commit <commit>`.
-- After merging, wait in the background for the CI run on `main`. If it fails, the game is not published:
-  tell the user and fix it.
+- After merging, wait in the background for CI on `main` before the next merge. If it fails or is cancelled,
+  tell the user and fix it. After publication check both the game and the beta.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
   your branch and run the checks again.
+- If a branch builds on a pull request that was squash-merged, start from the new `origin/main` and cherry-pick only
+  the follow-up commits. Check `git diff origin/main --stat` for unrelated changes and missing files.
 
 ## Code map
 
@@ -81,6 +82,24 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
   - Look at such work, and link to it in pull requests, at `/beta/`. Prove in the browser tests that `/` does not have it.
 - A new game rule needs a unit test in `tests/unit/`.
 - Ask before adding a runtime dependency.
+
+## New levels
+
+- Read `docs/plans/new-worlds.md`, `docs/plans/story.md` and the world's plan. Keep later story hints out of names, art and text.
+- In `scripts/balance/targets.ts`, add the level to `targets` and `tooLittle`. Keep it in `notBalancedYet` until balanced.
+- Add its mix to `src/render/themes/jungle/mapDetails.ts` and its landmark to the world's `landmarks.ts`.
+- Add its ford count in `tests/unit/river.test.ts`. Extend both ends of a river more than 25 tiles beyond the map
+  (see `tests/unit/water.test.ts`).
+- Look at the whole map page at 800 × 600. Adding a place can move other names over each other, water or lava.
+  Check wider fonts with `expectRoomForPlaces`. Show a wave with dinos in the pull request.
+
+## Browser tests
+
+- On Windows, set `CI=1` to reproduce runs without the graphics card. Retry a timeout before assuming the game is broken.
+- To skip intros when testing a level, use `page.emulateMedia({ reducedMotion: 'reduce' })`.
+- When counting sounds, advance game time with `page.clock` and wait for the audio clock too. See
+  `tests/e2e/ice.spec.ts` and the gaps for each effect in `src/sound/crowd.ts`.
+- Keep the stand-in for `src/sim/stats.ts` in `tests/e2e/renderer.spec.ts` in sync with the exports it needs.
 
 ## Variants
 

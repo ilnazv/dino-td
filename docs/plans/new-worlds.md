@@ -1,12 +1,13 @@
 # Plan: new worlds
 
-**Status:** the five worlds and their bosses were chosen on 2026-12-26. The regular dinos, the new rules and the ideas are still to choose.
+**Status:** the five worlds and their bosses were chosen on 2026-12-26.
 The Great River is built, as planned in [great-river.md](great-river.md). The Red Highlands are split into steps in
 [red-highlands.md](red-highlands.md), the Frozen Pass in [frozen-pass.md](frozen-pass.md), the Hollow in [hollow.md](hollow.md) and the Ashlands in
-[ashlands.md](ashlands.md), which says what is different from here. All were approved on 2026-12-28. Nothing else is built.
+[ashlands.md](ashlands.md), which says what is different from here. All were approved on 2026-12-28. See the [roadmap](../roadmap.md) for progress.
 
 The pictures and models are throwaway code on the branch `prototype/new-worlds`, in the worktree `new-worlds`. Do not delete
-the branch. `npm run dev` there shows them: `/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
+the branch. Use `/gallery/index.html` there as the visual reference for Nightwing and the films. `npm run dev` there shows
+`/shot.html?show=level&world=river`, with `map` for the map of levels, `share=0.45` for a level at
 the border, `boss=1` or `act=flood` for a skill, and `/lineup.html?world=river` for the dinos.
 
 Until a world is complete and the user releases it, players cannot get to it. It is only in the beta, see
@@ -23,6 +24,9 @@ The story behind the journey, and what players may know in each world, is in [st
 ## The hardest move on
 
 The 3 or 4 hardest kinds of dino in a world move on to the next one. They keep their stats and their skill, and change their look to fit. All others stay behind, and new kinds take their place.
+
+An upgrade can beat several kinds, but none should beat them all. Bone ballistas can beat shields without help from stones.
+In every look the bald scalp of Pachycephalosaurus blends into the body colour so it never looks like a hat.
 
 | Dino               | Jungle  | Great River | Red Highlands | Frozen Pass | Ashlands   | Hollow      |
 | ------------------ | ------- | ----------- | ------------- | ----------- | ---------- | ----------- |
