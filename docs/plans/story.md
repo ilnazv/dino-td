@@ -1,7 +1,7 @@
 # The story
 
 **Status:** the main story and its slow reveal were decided on 2026-12-26. The scenes, the lines and the last boss's skills are proposals, with
-live prototypes on the branch `prototype/new-worlds`. The intros of the jungle and of the river are in the game. `npm run dev`
+live prototypes on the branch `prototype/new-worlds`. See the [roadmap](../roadmap.md) for the finished intros. `npm run dev`
 there shows the films at `/gallery/index.html`.
 
 > This file gives everything away. Players must not learn it early: see [What players may know](#what-players-may-know).
@@ -50,7 +50,8 @@ Rules for all texts, names, pictures and the website:
 - Up to and including the Highlands, no word about anyone behind it. Say "they", meaning the dinos.
 - In the Pass and the Ashlands say "something" or "it". Never "he".
 - "He" first appears in the Hollow. The word "shaman" never appears in the game. It is only our name for him here.
-- Violet eyes stay out of normal play before the Pass. The blink in the jungle is the only one.
+- Keep violet eyes in the intros where the story calls for them. Leave them out of levels until a step explicitly adds them.
+- Keep the tall shape in the Pass intro as it is.
 - No picture of him on the website, in the map of levels or in a list of bosses before he is reached.
 - One short line at a time, spoken by the villagers. No narrator who knows more than they do.
 

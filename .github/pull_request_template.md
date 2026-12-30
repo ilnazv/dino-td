@@ -21,8 +21,8 @@
 
 ## Checks
 
-- [ ] `npm run check` passes
-- [ ] For rendering, input or UI: `npm run test:e2e` passes and the game was looked at
+- [ ] The local checks that `AGENTS.md` asks for pass, or none are needed
+- [ ] For rendering, input or UI: the game was looked at
 - [ ] For anything a person sees differently: screenshots or a GIF are above
 - [ ] Docs match the change
 

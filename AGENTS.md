@@ -6,8 +6,6 @@ TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 Codex reads this file directly. Claude Code imports it from `CLAUDE.md`. Keep shared rules here.
 Do not read `.env` or `.env.*` files.
 
-Taking over from the session before? Read `docs/handover.md` first. It is temporary and says when to delete it.
-
 ## Commands
 
 - `npm run dev`: play locally; `/beta/` has the work that is not released, `/playground.html` shows single models,
@@ -37,15 +35,17 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
   - No turn is needed for one or two quick test files (`npx vitest run tests/unit/path.test.ts`), types, lint, `dev`
     or `tune`.
   - Do not run two heavy commands of your own at the same time either. Keep each turn short: run only what you need.
+  - Keep the worktree on the same branch while a command waits or runs. Stop its dev server before `npm run test:e2e`.
 - Say in the roadmap or the pull request what you are building, so two sessions do not build the same thing.
-- Merge only when the user asks. When `npm run check` and `npm run test:e2e` have passed locally on the pushed commit,
-  with the latest `origin/main` merged in, run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
-  GitHub then merges by itself once its check `pr-ready` passes. If it says that auto-merge is not allowed, wait in the
-  background with `gh pr checks <number> --watch` and merge without `--auto` when all have passed.
-- After merging, wait in the background for the CI run on `main`. If it fails, the game is not published:
-  tell the user and fix it.
+- Merge only when the user asks. When the pushed commit has the latest `origin/main` merged in and has passed the local
+  checks it needs (see "Local checks"), run `gh pr merge <number> --auto --squash --match-head-commit <commit>`.
+  GitHub then merges by itself once its check `pr-ready` passes.
+- After merging, wait in the background for CI on `main` before the next merge. If it fails or is cancelled,
+  tell the user and fix it. After publication check both the game and the beta.
 - Start new branches from `origin/main`. When another pull request is merged first, merge `origin/main` into
-  your branch and run the checks again.
+  your branch and run the local checks it needs again.
+- If a branch builds on a pull request that was squash-merged, start from the new `origin/main` and cherry-pick only
+  the follow-up commits. Check `git diff origin/main --stat` for unrelated changes and missing files.
 
 ## Code map
 
@@ -83,6 +83,24 @@ Taking over from the session before? Read `docs/handover.md` first. It is tempor
 - A new game rule needs a unit test in `tests/unit/`.
 - Ask before adding a runtime dependency.
 
+## New levels
+
+- Read `docs/plans/new-worlds.md`, `docs/plans/story.md` and the world's plan. Keep later story hints out of names, art and text.
+- In `scripts/balance/targets.ts`, add the level to `targets` and `tooLittle`. Keep it in `notBalancedYet` until balanced.
+- Add its mix to `src/render/themes/jungle/mapDetails.ts` and its landmark to the world's `landmarks.ts`.
+- Add its ford count in `tests/unit/river.test.ts`. Extend both ends of a river more than 25 tiles beyond the map
+  (see `tests/unit/water.test.ts`).
+- Look at the whole map page at 800 × 600. Adding a place can move other names over each other, water or lava.
+  Check wider fonts with `expectRoomForPlaces`. Show a wave with dinos in the pull request.
+
+## Browser tests
+
+- On Windows, set `CI=1` to reproduce runs without the graphics card. Retry a timeout before assuming the game is broken.
+- To skip intros when testing a level, use `page.emulateMedia({ reducedMotion: 'reduce' })`.
+- When counting sounds, advance game time with `page.clock` and wait for the audio clock too. See
+  `tests/e2e/ice.spec.ts` and the gaps for each effect in `src/sound/crowd.ts`.
+- Keep the stand-in for `src/sim/stats.ts` in `tests/e2e/renderer.spec.ts` in sync with the exports it needs.
+
 ## Variants
 
 When the user asks for several variants of anything (dinos, towers, maps, sounds, tunes, any other asset), keep
@@ -94,11 +112,23 @@ the ones that are not chosen, so that they can be used later without paying to m
 - Only what is chosen goes into the game's pull request. Looks that the Playground can show may go in as well.
 - In that same pull request, add the others to `docs/variants.md`: name, branch, file, and the page that shows them.
 
+## Local checks
+
+What to run on your computer before merging depends on what the pull request changes compared with `origin/main`:
+
+| Changes                                                                 | Run locally                                |
+| ----------------------------------------------------------------------- | ------------------------------------------ |
+| Only docs, `.claude/`, `.agents/`, `.codex/` or `.github/`              | Nothing: the checks on GitHub are enough   |
+| Also `scripts/` or `tests/unit/`                                        | Types, lint and the unit tests it concerns |
+| Anything else, such as `src/`, `tests/e2e/`, packages or build settings | `npm run check` and `npm run test:e2e`     |
+
+When in doubt, use the lower row. GitHub runs types, lint and all unit tests on every pull request, but the browser tests
+only after merging.
+
 ## Done means
 
-1. `npm run check` passes.
-2. For changes to rendering, input or UI: `npm run test:e2e` passes, and you have looked at the game
-   running.
+1. The local checks that the change needs have passed.
+2. For changes to rendering, input or UI: you have looked at the game running.
 3. Docs that the change made untrue are updated in the same commit.
 
 ## Pull requests
@@ -116,9 +146,8 @@ the ones that are not chosen, so that they can be used later without paying to m
   screenshots, or a GIF if it moves. It is not ready to merge without them. Upload them with
   `gh pr create --attach <file>` or `gh pr edit --attach <file>`, and do not commit them.
 - On a pull request GitHub runs only `npm run check`, so say in the description that the browser tests passed
-  locally. After a merge it also runs the browser tests, then publishes. It skips both when only docs,
-  `.claude/`, `.agents/`, `.codex/`, `scripts/` or unit tests changed; the list is in `.github/workflows/ci.yml`. Those changes do
-  not need the browser tests locally either.
+  locally, or why they were not needed. After a merge it also runs the browser tests, then publishes. It skips both when only docs,
+  `.claude/`, `.agents/`, `.codex/`, `scripts/` or unit tests changed; the list is in `.github/workflows/ci.yml`.
 
 ## Docs
 
