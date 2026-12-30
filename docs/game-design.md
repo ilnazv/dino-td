@@ -545,6 +545,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | 6. Crystal Steps       | 18 × 11 | Many tight bends, four of them with a crystal. Troodons come, and steal at every tower beside the road                                             |
 | 7. The Quiet Road      | 18 × 11 | Long and dark, with three sleeping mushrooms. The first Leaellynasauras come in the third wave: a mushroom shows them, and so does what sticks     |
 | 8. Roots of the Jungle | 18 × 11 | Two loops, where the road crosses itself. Troodons run ahead, and Leaellynasauras catch up with an Ankylosaurus, which shows them                  |
+| 9. No Moon             | 18 × 11 | All dinos of the Hollow, and no light but two campfires. At most two Ankylosaurus come in a wave, as they carry light with them                    |
 
 ## Map of levels
 

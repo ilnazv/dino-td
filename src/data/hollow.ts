@@ -593,6 +593,64 @@ const rootsOfTheJungleLevel: LevelDef = {
   ],
 };
 
+/** Darker than all others: two campfires, and nothing else that gives light. */
+const noMoon: MapDef = {
+  id: 'no-moon',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 2 },
+    { x: 5, y: 2 },
+    { x: 5, y: 5 },
+    { x: 2, y: 5 },
+    { x: 2, y: 9 },
+    { x: 9, y: 9 },
+    { x: 9, y: 3 },
+    { x: 13, y: 3 },
+    { x: 13, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [light('campfire', 4, 4), light('campfire', 10, 4)],
+  },
+  obstacles: [
+    at(boulder, 1, 7),
+    at(log, 7, 5),
+    at(stones, 11, 8),
+    at(skeleton, 15, 2),
+    at(boulder, 5, 7),
+  ],
+};
+/** Three kinds in turns, without the Ankylosaurus: more than two of them would light up the whole road. */
+const inTheDark = (rounds: number, gap: number): WaveDef => [
+  guards(rounds, 0, gap),
+  spores(rounds, gap * 0.33, gap),
+  fans(rounds, gap * 0.67, gap),
+];
+const noMoonLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'no-moon',
+  name: 'No Moon',
+  map: noMoon,
+  waves: [
+    [spores(3, 0, 3)],
+    [thieves(1), fans(1, 2), spores(2, 4, 4)],
+    [clubs(1), guards(2, 3, 5), wisps(4, 8, 1)],
+    [thieves(2, 0, 3), ...inTheDark(2, 7), wisps(5, 10, 1)],
+    [clubs(1), ...inTheDark(3, 7), wisps(6, 12, 0.9)],
+    [thieves(3, 0, 3), ...inTheDark(4, 6.6), wisps(8, 12, 0.9)],
+    [clubs(2, 0, 20), ...inTheDark(5, 6.2), wisps(9, 12, 0.9)],
+    [thieves(3, 0, 3), ...inTheDark(7, 5.6), wisps(10, 12, 0.8)],
+    [thieves(4, 0, 2.5), clubs(2, 4, 20), ...inTheDark(8, 5.2), wisps(12, 14, 0.8)],
+    [
+      ...[thieves(5, 0, 2.5), clubs(2, 4, 24), ...inTheDark(10, 4.7)],
+      ...[wisps(8, 10, 0.8), wisps(8, 28, 0.8)],
+    ],
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
@@ -602,6 +660,7 @@ export const hollowLevels: readonly LevelDef[] = [
   crystalStepsLevel,
   theQuietRoadLevel,
   rootsOfTheJungleLevel,
+  noMoonLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [
