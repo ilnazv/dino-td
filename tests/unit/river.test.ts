@@ -290,6 +290,7 @@ describe('the levels of the Great River', () => {
     'two-eruptions': 0,
     'ember-night': 0,
     'craters-edge': 0,
+    'throne-of-the-tyrant': 0,
     'the-way-down': 0,
     'last-embers': 0,
     'glow-moss': 3,
