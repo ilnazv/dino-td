@@ -530,6 +530,78 @@ export const emberNightLevel: LevelDef = {
   ],
 };
 
+/** Along the rim of the crater, with a bed on each of its long sides. */
+const cratersEdge: MapDef = {
+  id: 'craters-edge',
+  width: 20,
+  height: 11,
+  path: [
+    { x: 0, y: 9 },
+    { x: 3, y: 9 },
+    { x: 3, y: 1 },
+    { x: 15, y: 1 },
+    { x: 15, y: 9 },
+    { x: 19, y: 9 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 7, y: 0 }, { x: 8, y: 2 }),
+      sideTrack: [
+        { x: 6, y: 1 },
+        { x: 6, y: 4 },
+        { x: 9, y: 4 },
+        { x: 9, y: 1 },
+      ],
+    },
+    {
+      tiles: rectangle({ x: 14, y: 4 }, { x: 17, y: 5 }),
+      sideTrack: [
+        { x: 15, y: 3 },
+        { x: 12, y: 3 },
+        { x: 12, y: 6 },
+        { x: 15, y: 6 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 1, 6),
+    at(skeleton, 6, 8),
+    at(stones, 11, 8),
+    at(boulder, 17, 2),
+    at(log, 5, 6),
+  ],
+};
+export const cratersEdgeLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'craters-edge',
+  name: "The Crater's Edge",
+  theme: 'craters-edge',
+  map: cratersEdge,
+  eruptions: [4, 7],
+  startingMoney: 380,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [guards(1), pack(5, 5)],
+    [powder(2, 0, 4), horns(1, 8)],
+    [guards(1), fans(1, 5), pack(6, 8)],
+    [clubs(1), horns(2, 4, 6), pack(8, 10)],
+    [escort(1), powder(3, 8, 5), pack(8, 16)].flat(),
+    [couples(5, 5), lonely(1), powder(3, 12, 6), pack(10, 10)].flat(),
+    [escort(3), couples(5, 4.4, 14), lonely(1, 8), powder(4, 14, 5), pack(12, 26)].flat(),
+    [escort(4), couples(7, 4, 14), lonely(2, 8), powder(4, 16, 6), pack(14, 30)].flat(),
+    [
+      escort(5),
+      couples(11, 3.4, 14),
+      escort(4, 40),
+      lonely(2, 8),
+      powder(6, 16, 6),
+      pack(14, 24),
+      pack(14, 44),
+    ].flat(),
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
@@ -539,6 +611,7 @@ export const ashLevels: readonly LevelDef[] = [
   glassRoadLevel,
   twoEruptionsLevel,
   emberNightLevel,
+  cratersEdgeLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [

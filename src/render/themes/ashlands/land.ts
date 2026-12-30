@@ -2,7 +2,7 @@ import type { MapDef } from '../../../sim/types';
 import { allOf, type Country, goingOver, type Land, type Shades } from '../jungle/land';
 import type { Rgb } from '../jungle/painting';
 import { passLand } from '../pass/land';
-import { ashSights, openSights } from './sights';
+import { ashSights, edgeSights, openSights } from './sights';
 
 /** Grey ash on black rock, with cracks in it that glow. */
 export const ashLand: Land = {
@@ -144,6 +144,20 @@ export const emberLand: Land = {
   },
 };
 export const theEmberLand = allOf(emberLand);
+
+/** At the edge of the crater the cracks shine blue: the first sign of what is below. */
+export const edgeLand: Land = {
+  ...ashLand,
+  cracks: { dark: [38, 34, 48], glow: [84, 206, 246], near: 0.9 },
+  flora: {
+    ...ashLand.flora,
+    trees: ['burntTree', 'basalt', 'basalt'],
+    low: ['obsidian', 'obsidian', 'basalt', 'basalt', 'greyGrass'],
+    groves: 0.35,
+  },
+  sights: edgeSights,
+};
+export const theEdge = allOf(edgeLand);
 
 /** Snow at the start of the road, and ash at its end. */
 export const blackSnow = (map: MapDef): Country => goingOver(passLand, ashLand, map);

@@ -95,7 +95,14 @@ describe('the looks of the dinos', () => {
     const [pass, ashes] = [themeLook('pass').dinos, themeLook('ashlands').dinos];
     const changed = Object.keys(ashes).filter((id) => ashes[id] !== pass[id]);
     expect(changed.toSorted()).toEqual(['ankylosaurus', 'pachyrhinosaurus', 'triceratops']);
-    for (const theme of ['black-snow', 'burnt-pines', 'smoking-field', 'glass-road', 'ember-night'])
+    for (const theme of [
+      'black-snow',
+      'burnt-pines',
+      'smoking-field',
+      'glass-road',
+      'ember-night',
+      'craters-edge',
+    ])
       expect(themeLook(theme).dinos).toEqual(ashes);
   });
 

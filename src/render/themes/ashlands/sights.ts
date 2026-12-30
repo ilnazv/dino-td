@@ -24,6 +24,15 @@ const LAVA = [
   [0.72, 0.09, 0xff8a2a],
   [0.4, 0.09, 0xffc94a],
 ] as const;
+/** Light from far below in a hole, from the outside in. */
+const BLUE = [
+  [1.22, 0.01, 0x3e343b],
+  [1.1, 0.14, 0x54474d],
+  [1, 0.14, 0x1c4a72],
+  [0.93, 0.09, 0x2f86b8],
+  [0.72, 0.09, 0x55c4e6],
+  [0.4, 0.09, 0xc4f6ff],
+] as const;
 const STONES = [0x39333f, 0x554a53] as const;
 
 /** Black cliffs, a stream of lava, a pool of it, and the bones of a giant. */
@@ -37,6 +46,13 @@ export function openSights(site: Site): void {
   for (const piece of lavaStream(site)) site.sights.push(piece);
   site.add((x, z) => giantBones(x, z, 0.85), { seed: 3, near: true });
   site.add((x, z) => pool(x, z, 0.8, site.seed, LAVA, STONES), { seed: 5, from: 0.1, near: true });
+}
+
+/** At the edge of the crater: the same as elsewhere, and two holes from which blue light comes up. */
+export function edgeSights(site: Site): void {
+  for (const seed of [11, 12])
+    site.add((x, z) => pool(x, z, 0.7, seed, BLUE, STONES), { seed, from: 0.1, near: true });
+  ashSights(site);
 }
 
 /** A pool of lava between black stones. */
