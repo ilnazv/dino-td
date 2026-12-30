@@ -64,6 +64,17 @@ test('only the beta opens the level that the address asks for', async ({ page })
   await expect(page.locator('#hud')).toBeHidden();
 });
 
+test('only the beta opens the Nightwing trial', async ({ page }) => {
+  await page.goto('/beta/?level=nightwing-trial');
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#boss-name')).toHaveText('Nightwing');
+  await page.goto('/?level=nightwing-trial');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+});
+
 test('the Playground shows dinos that nobody can meet yet only in the beta', async ({ page }) => {
   const dinos = page.locator('#dino-list');
   await page.goto('/beta/playground.html?show=oryctodromeus');

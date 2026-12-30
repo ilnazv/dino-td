@@ -1,6 +1,9 @@
-import { type BufferGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { type BufferGeometry, type Group, MathUtils, type Mesh, Vector3 } from 'three';
+import { topple } from './dinos/defeats';
+import type { DinoLook } from './dinos/look';
 import { HEAD, HIP, JAW, NECK, nightwingShapes, SHOULDER } from './dinos/nightwing';
 import { both } from './dinos/theropod';
+import type { Pose } from './dinos/walks';
 import { WingSkin } from './wingSkin';
 
 const { PI, cos, max, sin } = Math;
@@ -33,7 +36,6 @@ const TRAILING = [0.44, 0.56, 0.52, 0.42, 0.26, 0.03] as const;
 const TUCKED = [0.1, 0.07, 0.07, 0.17, 0.13, 0.02] as const;
 const TUCKED_TO = v(-0.8, -0.6, 0);
 
-const paint = new MeshStandardMaterial({ vertexColors: true, flatShading: true });
 const UP = v(0, 1, 0);
 
 interface Side {
@@ -48,36 +50,70 @@ interface Side {
   readonly skin: WingSkin;
 }
 
-/** Nightwing, on foot and in flight. It faces +x and stands on y = 0. Its folded wings are the front legs that it walks on. */
-export class NightwingModel {
-  readonly model = new Group();
-  private readonly body = new Group();
-  private readonly neck = new Group();
-  private readonly head = new Group();
-  private readonly jaw: Mesh;
-  private readonly sides: readonly Side[];
-
-  constructor() {
+/** Nightwing has the usual body and head, but walks on the knuckles of its wings. */
+export const nightwingLook: DinoLook = {
+  name: 'Nightwing',
+  scale: SCALE,
+  build: () => {
     const shapes = nightwingShapes();
-    const mesh = (shape: BufferGeometry, to: Group = this.model) => {
-      const part = new Mesh(shape, paint);
-      part.castShadow = true;
-      to.add(part);
-      return part;
+    return {
+      body: shapes.body,
+      middle: MIDDLE,
+      neck: { pivot: NECK.toArray(), shape: shapes.neck },
+      head: { pivot: HEAD.toArray(), shape: shapes.head },
+      jaw: { pivot: JAW.toArray(), shape: shapes.jaw },
+      tail: [],
+      legs: [],
+      foldingWings: (model, body, mesh) => new FoldingWings(model, body, mesh, shapes),
     };
-    mesh(shapes.body, this.body);
-    mesh(shapes.neck, this.neck);
-    mesh(shapes.head, this.head);
-    this.jaw = mesh(shapes.jaw, this.head);
-    this.jaw.position.copy(JAW).sub(HEAD);
-    this.head.position.copy(HEAD).sub(NECK);
-    this.neck.position.copy(NECK);
-    this.neck.add(this.head);
-    this.body.add(this.neck);
-    this.model.add(this.body);
+  },
+  walk: {
+    reach: REACH,
+    planted: PLANTED,
+    lift: LIFT,
+    lands: FEET,
+    pose: (cycles) => stalk(cycles, 0, 0),
+  },
+  defeats: [topple(0.7)],
+  halfWidth: 0.26,
+  healthBar: { width: 1.5, above: 3.4 },
+  raid: { favorite: 'posts', carriesOff: false },
+};
+
+function stalk(cycles: number, beats: number, air: number): Pose {
+  const mix = (foot: number, flight: number) => MathUtils.lerp(foot, flight, air);
+  const dart = wave(2 * cycles - 0.1);
+  return {
+    roll: mix(0.035 * late(cycles), 0),
+    yaw: mix(0.05 * wave(cycles), 0),
+    pitch: mix(0.02 * late(2 * cycles), -0.3 + 0.06 * late(beats)),
+    y: mix(0.014 * wave(2 * cycles), -0.09 * wave(beats)),
+    neckYaw: mix(0.16 * late(cycles / 4), 0.1 * late(beats / 5)),
+    neck: mix(-0.1 - 0.09 * dart, -0.55 + 0.05 * late(beats - 0.1)),
+    headRoll: mix(0.1 * late(cycles / 4), 0),
+    headYaw: mix(0.3 * late(cycles / 4), 0.12 * late(beats / 5)),
+    head: mix(0.08 + 0.1 * dart, 0.62 - 0.05 * late(beats - 0.1)),
+    jaw: 0.03 + 0.3 * max(0, mix(late(cycles / 3), late(beats / 4))) ** 12,
+  };
+}
+
+export class FoldingWings {
+  private readonly sides: readonly Side[];
+  private readonly body: Group;
+  private beats = 0;
+  private air = 0;
+  private cycles = 0;
+
+  constructor(
+    model: Group,
+    body: Group,
+    mesh: (shape: BufferGeometry) => Mesh,
+    shapes: ReturnType<typeof nightwingShapes>,
+  ) {
+    this.body = body;
     this.sides = both.map((z) => {
       const skin = new WingSkin();
-      this.model.add(skin.model);
+      model.add(skin.model);
       const hand = mesh(shapes.hand);
       hand.scale.z = z;
       return {
@@ -92,53 +128,36 @@ export class NightwingModel {
         skin,
       };
     });
-    this.model.scale.setScalar(SCALE);
-    this.pose(0, 0, 0);
   }
 
-  /**
-   * Poses it after walking a distance in tiles and beating its wings a number of times. `air` goes from 0 when it is on foot
-   * to 1 when it flies.
-   */
-  pose(distance: number, beats: number, air: number): void {
-    const cycles = (distance * PLANTED) / (2 * REACH * SCALE);
-    this.poseBody(cycles, beats, air);
+  fly(model: Group, beats: number, air: number): void {
+    this.beats = beats;
+    this.air = air;
+    model.position.y = ALOFT * SCALE * air;
+  }
+
+  pose(cycles: number): Pose {
+    this.cycles = cycles;
+    return stalk(cycles, this.beats, this.air);
+  }
+
+  /** Tuck the wings in as a defeated flyer drops to the ground. */
+  fold(remaining: number): void {
+    this.air = Math.min(this.air, remaining);
+  }
+
+  bend(): void {
+    const { cycles, beats, air } = this;
     this.sides.forEach((side, i) => {
       this.poseLeg(side, cycles - (FEET[i] ?? 0), beats, air);
       this.poseWing(side, cycles - (HANDS[i] ?? 0), beats, air);
     });
   }
 
-  private poseBody(cycles: number, beats: number, air: number): void {
-    const { body, neck, head, jaw } = this;
-    const mix = (foot: number, flight: number) => MathUtils.lerp(foot, flight, air);
-    // It stalks like a stork: the head stays back a little, and then darts forward with each step.
-    const dart = wave(2 * cycles - 0.1);
-    body.rotation.set(
-      mix(0.035 * late(cycles), 0),
-      mix(0.05 * wave(cycles), 0),
-      mix(0.02 * late(2 * cycles), -0.3 + 0.06 * late(beats)),
-    );
-    body.position.set(0, MIDDLE, 0).applyEuler(body.rotation).negate();
-    body.position.y += MIDDLE + mix(0.014 * wave(2 * cycles), ALOFT - 0.09 * wave(beats));
-    neck.rotation.set(
-      0,
-      mix(0.16 * late(cycles / 4), 0.1 * late(beats / 5)),
-      mix(-0.1 - 0.09 * dart, -0.55 + 0.05 * late(beats - 0.1)),
-    );
-    head.rotation.set(
-      mix(0.1 * late(cycles / 4), 0),
-      mix(0.3 * late(cycles / 4), 0.12 * late(beats / 5)),
-      mix(0.08 + 0.1 * dart, 0.62 - 0.05 * late(beats - 0.1)),
-    );
-    jaw.rotation.z = -0.03 - 0.3 * max(0, mix(late(cycles / 3), late(beats / 4))) ** 12;
-    body.updateMatrix();
-  }
-
   private poseLeg({ z, thigh, shin, foot }: Side, phase: number, beats: number, air: number): void {
     const hip = this.onBody(HIP, z);
     const { along, up, toes } = stepAt(phase);
-    const down = v(HIP.x + 0.04 + along, 0.05 + up + ALOFT * air, z * 0.12);
+    const down = v(HIP.x + 0.04 + along, 0.05 + up, z * 0.12);
     const trailing = hip.clone().add(v(-0.5, -0.1 + 0.03 * late(beats - 0.2), z * 0.03));
     const ankle = down.lerp(trailing, air);
     const knee = bend(hip, ankle, THIGH, SHIN, v(1, 0.2, z * 0.25));
@@ -153,7 +172,7 @@ export class NightwingModel {
     const shoulder = this.onBody(SHOULDER, z);
     const mix = (foot: readonly Vector3[], flight: readonly Vector3[]) =>
       foot.map((place, i) => place.clone().lerp(flight[i] as Vector3, air));
-    const folded = foldWing(shoulder, z, phase, air);
+    const folded = foldWing(shoulder, z, phase);
     const spread = spreadWing(shoulder, z, beats);
     const front = mix(folded, spread);
     const back = mix(
@@ -174,9 +193,9 @@ export class NightwingModel {
 }
 
 /** The joints of a wing that it walks on, from the shoulder to the tip. */
-function foldWing(shoulder: Vector3, z: number, phase: number, air: number): readonly Vector3[] {
+function foldWing(shoulder: Vector3, z: number, phase: number): readonly Vector3[] {
   const { along, up } = stepAt(phase);
-  const knuckles = v(SHOULDER.x + 0.12 + along, 0.04 + up + ALOFT * air, z * 0.2);
+  const knuckles = v(SHOULDER.x + 0.12 + along, 0.04 + up, z * 0.2);
   const elbow = bend(shoulder, knuckles, UPPER_ARM, FOREARM, v(-1, 0.1, z * 0.5));
   let last = knuckles;
   const finger = FINGER.map((length, i) => {

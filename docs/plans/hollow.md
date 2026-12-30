@@ -123,8 +123,8 @@ Decided on 2026-12-28, as recommended:
 Decided on 2026-12-29: **lamps reach 1 tile**, and not 1.6. With 1.6 each tower lit enough of the road for itself, so simulated plans did nearly as well anywhere
 as by the crystals. With 1 the light decides, unless tar shows the dinos. If a person finds 1 too strict, try 1.2.
 
-Ask the user whether Moonshield and Moonfan should always be targets in the dark. Their glow in
-[new-worlds.md](new-worlds.md) describes how they look. It does not settle what towers can see.
+**Moonshield and Moonfan follow the usual rules for light and tar.** Their glow in [new-worlds.md](new-worlds.md) is only
+for show. Towers still need light or something that sticks to aim at them. Nightwing alone is always visible in the dark.
 
 Still open is the end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
 

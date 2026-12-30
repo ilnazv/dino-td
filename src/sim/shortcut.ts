@@ -4,7 +4,7 @@ import type { EnemyDef, MapDef, Vec2 } from './types';
 import type { EnemyView, WorldView } from './worldView';
 
 /** What a dino can do that lets it leave the road. */
-export type Leaver = Pick<EnemyDef, 'swims' | 'flies'> & {
+export type Leaver = Pick<EnemyDef, 'swims' | 'flies' | 'takesWing'> & {
   /** The number of the lava bed whose side track it takes, if any. */
   readonly sideTrack?: number | null;
 };
@@ -28,9 +28,9 @@ const shortcuts = new WeakMap<readonly Vec2[], Shortcut>();
  */
 export function shortcutOf(
   { path, river, flight, lavaBeds }: Ways,
-  { swims, flies, sideTrack }: Leaver,
+  { swims, flies, takesWing, sideTrack }: Leaver,
 ): Shortcut | null {
-  if (flies) return flight ? along(path, flight) : null;
+  if (flies || takesWing) return flight ? along(path, flight) : null;
   if (swims && river?.shortcut) return along(path, river.shortcut);
   const bed = typeof sideTrack === 'number' ? lavaBeds?.[sideTrack] : undefined;
   return bed ? along(path, bed.sideTrack) : null;
@@ -88,8 +88,8 @@ export type Placed = Pick<EnemyView, 'def' | 'distance' | 'sideTrack'>;
 
 /** What a dino can do and which side track it is on, to find its way. */
 export const leaverOf = (world: WorldView, enemy: Placed): Leaver => {
-  const { swims, flies } = dinoStats(world, enemy);
-  return { swims, flies, sideTrack: enemy.sideTrack };
+  const { swims, flies, takesWing } = dinoStats(world, enemy);
+  return { swims, flies, takesWing, sideTrack: enemy.sideTrack };
 };
 
 /** Where a dino is. */
