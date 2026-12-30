@@ -1,3 +1,4 @@
+import { createAshFilm } from './ashlands/ashFilm';
 import { Cast } from './cast';
 import { Film } from './film';
 import type { FilmSet } from './filmSet';
@@ -27,4 +28,5 @@ export const films: ReadonlyMap<string, FilmMaker> = new Map([
   ['great-river', createRiverFilm],
   ['red-highlands', createHighlandsFilm],
   ['frozen-pass', createPassFilm],
+  ['ashlands', createAshFilm],
 ]);
