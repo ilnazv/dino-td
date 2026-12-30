@@ -5,10 +5,12 @@ import {
   ashLand,
   blackSnow,
   burntPinesLand,
+  emberLand,
   glassLand,
   smokingLand,
   theAshlands,
   theBurntPines,
+  theEmberLand,
   theGlassLand,
   theSmokingField,
 } from './land';
@@ -24,6 +26,7 @@ export const ashDinos: DinoChoice = {
 export const ashlandsTheme = landTheme(ashLand, () => theAshlands, ashDinos);
 export const smokingFieldTheme = landTheme(smokingLand, () => theSmokingField, ashDinos);
 export const glassRoadTheme = landTheme(glassLand, () => theGlassLand, ashDinos);
+export const emberNightTheme = landTheme(emberLand, () => theEmberLand, ashDinos);
 export const burntPinesTheme = landTheme(burntPinesLand, () => theBurntPines, ashDinos);
 /** Snow and cold cliffs at the start of the road, and ash at its end. */
 export const blackSnowTheme = landTheme(ashLand, blackSnow, ashDinos);

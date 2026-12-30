@@ -167,7 +167,8 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A map of the fifth world can have lava beds, strips of cracked ground across the road, each with a side track around it. Both are there from the start. In the wave that
   the level says, a bed fills with lava for that wave and the next. Dinos that come to the fork meanwhile take the side track, and cross the
   bed again afterwards. Lava harms nobody. A tower can stand on a bed only once it has cooled to black rock, and never on a side
-  track. Each bed erupts once. First Lava is the first level with one.
+  track. Each bed erupts once. First Lava is the first level with one. Three arrows on the road behind each
+  fork always show the way that the next dino takes there.
 - A river of the fourth world can be frozen. Where the road leads over it or along it, dinos slide: tar slows them half as much, also tar that
   sticks to them, a Tar idol holds them half as long, and a Quake trebuchet throws them back twice as far. No dino uses a skill there for
   which it stands still, but waits until the ice ends. One that was thrown back is not thrown again for 10 seconds, anywhere on such a map,
@@ -526,6 +527,8 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 | 4. Basalt Steps   | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
 | 5. Smoking Field  | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
 | 6. The Glass Road | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
+| 7. Two Eruptions  | 18 × 11 | Two beds. The first one erupts in wave 4 and cools in wave 6, in which the second one erupts, so the way changes three times                                                |
+| 8. Ember Night    | 20 × 11 | A long road at night, with a bed that erupts in wave 6. Pachyrhinosaurus walk around Dimetrodon and catch the spears for them, while the Dimetrodon heal the shields        |
 
 ## The Hollow
 
