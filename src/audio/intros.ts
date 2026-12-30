@@ -1,4 +1,5 @@
 import type { Stereo } from './film/studio';
+import { renderHighlandsEffects, renderHighlandsMusic } from './highlandsIntro';
 import { renderIntroEffects } from './introEffects';
 import { renderIntroMusic } from './introMusic';
 import { renderRiverEffects, renderRiverMusic } from './riverIntro';
@@ -15,4 +16,5 @@ export interface IntroSound {
 export const introSounds: Readonly<Record<string, IntroSound>> = {
   jungle: { music: renderIntroMusic, effects: renderIntroEffects },
   'great-river': { music: renderRiverMusic, effects: renderRiverEffects },
+  'red-highlands': { music: renderHighlandsMusic, effects: renderHighlandsEffects },
 };

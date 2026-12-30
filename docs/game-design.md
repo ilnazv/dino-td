@@ -594,6 +594,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   the run, spears that fly past, and a choir that climbs with the camera to the title.
 - The river's intro begins with water, a lonely tune and two low notes that come closer. All of it stops when the dinos look up the stream. Then something
   low answers from far away, and drums and a choir climb to the title.
+- In the highlands' intro the drums run with the herd, with wind and wings close to the ears. A single note hangs over the far rock.
+  A Pteranodon rushes past from left to right. The drums come back as the watcher turns home.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
