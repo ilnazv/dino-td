@@ -92,7 +92,8 @@ when it passes the fork, and `sideTrack` on it says which one it is on. Its `dis
 `placeOf` where it is. Bones keep the `sideTrack` of their dino. Other things that lie on the road at a `distance`, such as eggs, do not know side tracks, and tunnels, so a test keeps
 them out of these levels. One that flies goes straight over the lava. `world.pathTiles` has the side tracks too. First Lava has one, and `/beta/?level=eruption-trial` has
 two. `src/render/lavaBeds.ts` draws the beds, and `sideWayOf` in `lanes.ts` gives the road with a side track in it, on which `Herd` lets
-dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` shows where one leads while
+dinos walk around round corners. `dirtRoad` paints the side tracks in every theme. `TrackArrows` always shows the way behind each fork, which
+`leadsAside` knows, and the whole side track while
 a player points at its bed.
 
 A map can be `cold`, with its fires and springs in `warmth`. `coldWith` in `src/data/cold.ts` has the numbers. `coldAt` in `src/sim/cold.ts` says whether
