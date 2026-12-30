@@ -28,6 +28,16 @@ export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
       ['littleCaps', -0.85, 0.55, 0.5, 0.1],
     ],
   },
+  // One campfire among black rock and palms, and nothing that glows.
+  'no-moon': {
+    things: [['fire-pit', 0.1, 0.45, 0.9]],
+    plants: [
+      ['nightPalm', -1, -0.5, 2.3, 0.6],
+      ['basalt', -0.15, -1, 1.3, 0.2],
+      ['nightPalm', 0.95, -0.6, 2.5, 0.3],
+      ['obsidian', 1.1, 0.5, 0.5, 0.8],
+    ],
+  },
   // Palms close together, and what grows at their roots.
   'roots-of-the-jungle': {
     things: [],
