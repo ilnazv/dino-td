@@ -375,6 +375,161 @@ export const glassRoadLevel: LevelDef = {
   ],
 };
 
+/** Triceratops and Pachyrhinosaurus one after the other in turns, for `rounds` times `gap` seconds. */
+const couples = (rounds: number, gap: number, start = 0): WaveDef => [
+  horns(rounds, start, gap),
+  guards(rounds, start + gap * 0.45, gap),
+];
+/** Ankylosaurus so far apart that no more than two are on the road at once. */
+const lonely = (count: number, start = 3): WaveDef => [clubs(count, start, 32)];
+
+/** Two beds on two lanes. The second one erupts in the wave in which the first one cools, so the way changes three times. */
+const twoEruptions: MapDef = {
+  id: 'two-eruptions',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 8 },
+    { x: 2, y: 8 },
+    { x: 2, y: 3 },
+    { x: 9, y: 3 },
+    { x: 9, y: 8 },
+    { x: 17, y: 8 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 5, y: 0 }, { x: 6, y: 4 }),
+      sideTrack: [
+        { x: 4, y: 3 },
+        { x: 4, y: 6 },
+        { x: 7, y: 6 },
+        { x: 7, y: 3 },
+      ],
+    },
+    {
+      tiles: rectangle({ x: 12, y: 6 }, { x: 13, y: 10 }),
+      sideTrack: [
+        { x: 11, y: 8 },
+        { x: 11, y: 4 },
+        { x: 14, y: 4 },
+        { x: 14, y: 8 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 0, 5),
+    at(skeleton, 4, 9),
+    at(log, 11, 1),
+    at(stones, 15, 1),
+    at(boulder, 16, 6),
+  ],
+};
+export const twoEruptionsLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'two-eruptions',
+  name: 'Two Eruptions',
+  theme: 'ashlands',
+  map: twoEruptions,
+  eruptions: [4, 6],
+  startingMoney: 360,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [horns(1), pack(5, 6)],
+    [guards(1), pack(6, 5)],
+    [powder(2, 0, 3), horns(1, 8)],
+    [clubs(1), guards(2, 3, 5), pack(8, 8)],
+    [couples(4, 6), lonely(1), powder(3, 6, 5), pack(8, 12)].flat(),
+    [couples(7, 4.6), lonely(1), pack(12, 8), fans(2, 10, 9)].flat(),
+    [couples(11, 4), lonely(2), pack(14, 8), pack(12, 26), powder(4, 12, 7)].flat(),
+    [couples(15, 3.5), lonely(2), pack(14, 8), pack(14, 26), fans(4, 10, 11)].flat(),
+    [
+      couples(21, 3),
+      lonely(3),
+      pack(14, 8),
+      pack(14, 28),
+      pack(14, 46),
+      powder(5, 10, 10),
+      fans(4, 14, 13),
+    ].flat(),
+  ],
+};
+
+/** A long way through the night, with one bed halfway. */
+const emberNight: MapDef = {
+  id: 'ember-night',
+  width: 20,
+  height: 11,
+  path: [
+    { x: 0, y: 1 },
+    { x: 4, y: 1 },
+    { x: 4, y: 5 },
+    { x: 1, y: 5 },
+    { x: 1, y: 9 },
+    { x: 8, y: 9 },
+    { x: 8, y: 1 },
+    { x: 13, y: 1 },
+    { x: 13, y: 8 },
+    { x: 19, y: 8 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 6, y: 5 }, { x: 9, y: 6 }),
+      sideTrack: [
+        { x: 8, y: 8 },
+        { x: 11, y: 8 },
+        { x: 11, y: 3 },
+        { x: 8, y: 3 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 3, 7),
+    at(log, 10, 10),
+    at(stones, 16, 3),
+    at(skeleton, 16, 10),
+    at(boulder, 6, 2),
+  ],
+};
+/**
+ * One Pachyrhinosaurus far ahead, as Dimetrodon are a little faster, and then a group in which shields catch the spears for the
+ * Dimetrodon, while those heal the shields.
+ */
+const escort = (healers: number, start = 0): WaveDef => [
+  guards(1, start),
+  guards(healers + 2, start + 6, 1.5),
+  fans(healers, start + 10.5, 1.5),
+];
+export const emberNightLevel: LevelDef = {
+  ...reedBankLevel,
+  id: 'ember-night',
+  name: 'Ember Night',
+  theme: 'ember-night',
+  map: emberNight,
+  eruptions: [6],
+  startingMoney: 380,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [horns(1)],
+    [guards(1), pack(5, 5)],
+    [guards(2, 0, 1.5), fans(1, 5)],
+    [horns(2, 0, 6), pack(8, 8)],
+    [escort(1), lonely(1, 14), pack(6, 16)].flat(),
+    [escort(3), pack(12, 12)].flat(),
+    [escort(4), powder(4, 18, 4), lonely(1, 24), pack(12, 14)].flat(),
+    [escort(5), couples(6, 4, 18), pack(14, 24)].flat(),
+    [escort(6), couples(7, 3.6, 20), escort(5, 44), pack(14, 32), lonely(2, 10)].flat(),
+    [
+      escort(8),
+      couples(9, 3.4, 24),
+      escort(8, 52),
+      powder(5, 30, 6),
+      pack(14, 40),
+      lonely(3, 10),
+    ].flat(),
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
@@ -382,22 +537,24 @@ export const ashLevels: readonly LevelDef[] = [
   basaltStepsLevel,
   smokingFieldLevel,
   glassRoadLevel,
+  twoEruptionsLevel,
+  emberNightLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [
   // Down from the pass along the top,
   { at: spot(-6.2, 4.2), via: [spot(-8.4, 4.3)] },
-  { at: spot(-1.4, 3.4), via: [spot(-3.8, 4.4)] },
+  { at: spot(-1, 3.4), via: [spot(-3.8, 4.4)] },
   { at: spot(4, 4.2), via: [spot(1.4, 3.3)] },
   { at: spot(9, 3), via: [spot(6.8, 4.4)] },
   // back in the middle,
-  { at: spot(5.6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
-  { at: spot(0, 0.2), via: [spot(2.8, 0.9)] },
-  { at: spot(-5, -0.4), via: [spot(-2.4, -0.6)] },
+  { at: spot(6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
+  { at: spot(-1.3, 0.4), via: [spot(2.8, 0.9)] },
+  { at: spot(-5.8, -0.7), via: [spot(-2.6, -0.4)] },
   // and on to the mountain of fire.
   { at: spot(-7.4, -3.8), via: [spot(-8.6, -0.9), spot(-9.6, -2.4)] },
   { at: spot(-2, -4.6), via: [spot(-4.8, -4.4)] },
-  { at: spot(5.4, -4), via: [spot(1.6, -4.7)] },
+  { at: spot(4.8, -3.7), via: [spot(1.6, -4.7)] },
 ];
 
 export const theAshlands: RegionDef = {

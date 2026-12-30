@@ -70,6 +70,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   // Hardly any small bones in Burnt Pines, so that they are not taken for those that dinos leave.
   'black-snow': { tuft: 2, pebble: 3, twig: 0.3, bone: 0.05 },
   'crystal-steps': { tuft: 4.4, pebble: 3, twig: 0.05, bone: 0.04 },
+  'the-quiet-road': { tuft: 5.2, pebble: 1.6, twig: 0.1, bone: 0.06 },
+  'roots-of-the-jungle': { tuft: 5, pebble: 1.8, twig: 0.3, bone: 0.03 },
   'firefly-bridge': { tuft: 5.2, pebble: 2, twig: 0.05, bone: 0.03 },
   'mushroom-hall': { tuft: 5.4, pebble: 1.4, twig: 0.05, bone: 0.03 },
   'glow-moss': { tuft: 5, pebble: 1.8, twig: 0.05, bone: 0.04 },
@@ -80,6 +82,8 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'basalt-steps': { tuft: 1.8, pebble: 4, twig: 0.15, bone: 0.02 },
   'smoking-field': { tuft: 1.8, pebble: 3.4, twig: 0.15, bone: 0.02 },
   'glass-road': { tuft: 1.4, pebble: 4.4, twig: 0.1, bone: 0.02 },
+  'two-eruptions': { tuft: 1.8, pebble: 3.8, twig: 0.2, bone: 0.02 },
+  'ember-night': { tuft: 1.8, pebble: 3, twig: 0.3, bone: 0.02 },
   'red-steps': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.08 },
   'geyser-road': { tuft: 5, pebble: 4, twig: 0.06, bone: 0.04 },
   'the-long-ledge': { tuft: 5, pebble: 2.4, twig: 0.1, bone: 0.05 },

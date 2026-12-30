@@ -70,6 +70,27 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
       ['obsidian', 0.4, 0.45, 0.5, 0.2],
     ],
   },
+  'two-eruptions': {
+    things: [],
+    plants: [
+      ['burntTree', 0.1, -1.1, 1.9, 0.4],
+      ['obsidian', -1.15, 0.45, 0.45, 0.2],
+      ['basalt', 1.2, -0.45, 1, 0.6],
+      ['greyGrass', 0.2, 0.95, 0.45, 0.5],
+    ],
+    extra: once(twoCones),
+  },
+  'ember-night': {
+    things: [],
+    plants: [
+      ['burntTree', -0.95, -0.5, 1.8, 0.1],
+      ['burntTree', 0.95, -0.65, 2.1, 0.7],
+      ['vent', 0.05, -0.9, 1.1, 0.4],
+      ['vent', -0.5, 0.3, 0.7, 0.8],
+      ['vent', 0.6, 0.35, 0.8, 0.2],
+      ['obsidian', 1.2, 0.4, 0.45, 0.5],
+    ],
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */
@@ -102,6 +123,34 @@ function firstCracks(): Kit {
     kit.ball([x, 0.06, z - 0.26], 0.17, 0x4b4350, [1.2, 0.6, 0.7]);
     kit.ball([x + 0.05, 0.05, z + 0.24], 0.14, 0x39333f, [1.3, 0.6, 0.7]);
   }
+  return kit;
+}
+
+/** Two small mountains of fire side by side: one throws up lava, and the other only smokes. */
+function twoCones(): Kit {
+  const kit = new Kit();
+  for (const [x, z, reach, high] of [
+    [-0.45, -0.1, 0.62, 0.95],
+    [0.55, 0.2, 0.48, 0.66],
+  ] as const) {
+    kit.log([x, 0, z], [x, high, z], reach, 0x4b4350, { r2: reach * 0.36, sides: 9 });
+    kit.log([x, high, z], [x, high + 0.03, z], reach * 0.36, 0x39333f, {
+      sides: 9,
+      cap: x < 0 ? 0xffc53d : 0x5a3038,
+    });
+  }
+  // Down the side that a player sees.
+  for (const [i, y] of [0.8, 0.58, 0.36, 0.14].entries())
+    kit.ball([-0.4 + i * 0.03, y, 0.18 + i * 0.13], 0.09 + i * 0.012, 0xff7d1c, [0.9, 1.1, 0.7]);
+  for (const [x, y, size] of [
+    [-0.45, 1.1, 0.13],
+    [-0.58, 1.28, 0.09],
+    [-0.33, 1.34, 0.08],
+    [-0.47, 1.5, 0.06],
+  ] as const)
+    kit.ball([x, y, -0.1], size, y > 1.2 ? 0xff7d1c : 0xffc53d);
+  for (const [i, size] of [0.13, 0.17, 0.2].entries())
+    kit.ball([0.55 + i * 0.07, 0.8 + i * 0.22, 0.2], size, 0x9a929c);
   return kit;
 }
 

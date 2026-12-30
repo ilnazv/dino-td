@@ -79,12 +79,16 @@ export const targets: Readonly<Record<string, Readonly<Record<PlayerName, Range>
   'basalt-steps': { beginner: [0, 20], casual: [22, 42], experienced: [95, 100] },
   'smoking-field': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
   'glass-road': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
+  'two-eruptions': { beginner: [0, 20], casual: [20, 40], experienced: [95, 100] },
+  'ember-night': { beginner: [0, 15], casual: [18, 38], experienced: [95, 100] },
   'the-way-down': { beginner: [0, 25], casual: [28, 50], experienced: [95, 100] },
   'last-embers': { beginner: [0, 25], casual: [25, 45], experienced: [95, 100] },
   'glow-moss': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'mushroom-hall': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'firefly-bridge': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
   'crystal-steps': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'the-quiet-road': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
+  'roots-of-the-jungle': { beginner: [0, 20], casual: [25, 45], experienced: [95, 100] },
 };
 
 /** What a share of games won, in percent, says about a level. */
@@ -122,12 +126,16 @@ export const notBalancedYet: readonly string[] = [
   'basalt-steps',
   'smoking-field',
   'glass-road',
+  'two-eruptions',
+  'ember-night',
   'the-way-down',
   'last-embers',
   'glow-moss',
   'mushroom-hall',
   'firefly-bridge',
   'crystal-steps',
+  'the-quiet-road',
+  'roots-of-the-jungle',
 ];
 
 /**
@@ -189,10 +197,14 @@ export const tooLittle: Readonly<Record<string, number>> = {
   'basalt-steps': 0.45,
   'smoking-field': 0.45,
   'glass-road': 0.45,
+  'two-eruptions': 0.45,
+  'ember-night': 0.45,
   'the-way-down': 0.4,
   'last-embers': 0.4,
   'glow-moss': 0.4,
   'mushroom-hall': 0.4,
   'firefly-bridge': 0.4,
   'crystal-steps': 0.4,
+  'the-quiet-road': 0.4,
+  'roots-of-the-jungle': 0.4,
 };

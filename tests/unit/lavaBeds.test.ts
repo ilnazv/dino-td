@@ -120,11 +120,13 @@ describe('a dino that walks around lava', () => {
 describe('pointing at a lava bed', () => {
   it('shows arrows along its side track, and none for a bed that has cooled', () => {
     const arrows = new TrackArrows(map);
-    const shown = () => arrows.model.children.map(({ visible }) => visible);
+    // The others are those behind the forks.
+    const shown = () =>
+      arrows.model.children.filter((_, i) => i % 2 === 0).map(({ visible }) => visible);
     expect(shown()).toEqual([false, false]);
-    arrows.update(openBedAt(worldIn(1), { x: 5, y: 2 }), 0.1);
+    arrows.update(worldIn(1), openBedAt(worldIn(1), { x: 5, y: 2 }), 0.1);
     expect(shown()).toEqual([true, false]);
-    arrows.update(openBedAt(worldIn(4), { x: 5, y: 2 }), 0.1);
+    arrows.update(worldIn(4), openBedAt(worldIn(4), { x: 5, y: 2 }), 0.1);
     expect(shown()).toEqual([false, false]);
   });
 

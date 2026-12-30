@@ -41,6 +41,11 @@ export function openBedAt({ level, wave }: WorldView, tile: Vec2 | null): number
   return bed === null || bedInWave(level, bed, wave) === 'rock' ? null : bed;
 }
 
+/** Whether the next dino that comes to the fork before this bed takes the side track. Between two waves that is one of the next. */
+export function leadsAside({ level, wave, status }: WorldView, bed: number): boolean {
+  return bedInWave(level, bed, status === 'wave' ? wave : wave + 1) === 'lava';
+}
+
 /** Whether no tower can stand here because it is a lava bed that has not cooled yet. */
 export function isOnOpenBed(world: WorldView, tile: Vec2): boolean {
   return openBedAt(world, tile) !== null;
