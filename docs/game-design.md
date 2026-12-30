@@ -579,7 +579,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   it runs too slowly.
 - The river has an intro of its own, a film of 16 seconds. It plays when its first level is started for the first time, and turns into that level.
   Skip and Escape work as in the first one, and so do the reasons not to play it. The button on the river's map plays it again.
-- The Frozen Pass has one as well, of 17 seconds and still without sound. With a torch through a snowstorm, tracks lead to a fire where small dinos
+- The Frozen Pass has one as well, of 17.5 seconds. The wind, steps and music fall silent for half a second before a distant call. With a torch through a snowstorm, tracks lead to a fire where small dinos
   warm themselves, until something calls them. Their eyes light up violet there, which they never do in the levels. A tall shape stands in the snow, and nothing tells what it is.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
