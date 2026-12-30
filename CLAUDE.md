@@ -3,6 +3,8 @@
 A browser tower defense game with a 2.5D look: a real 3D scene seen by a fixed, tilted camera.
 TypeScript, Vite and Three.js, with an HTML overlay for the interface.
 
+Taking over from the session before? Read `docs/handover.md` first. It is temporary and says when to delete it.
+
 ## Commands
 
 - `npm run dev`: play locally; `/beta/` has the work that is not released, `/playground.html` shows single models,
