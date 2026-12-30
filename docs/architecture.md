@@ -809,7 +809,7 @@ again. Read the difference: a script's commands may have become too costly and n
 GitHub Pages serves the game at <https://ilnazv.github.io/dino-td/>. When a change reaches `main` and the
 browser tests pass, `.github/workflows/ci.yml` publishes the build that they tested. A change that skips the
 browser tests cannot affect the game, so it publishes nothing. Pull requests do not run the browser tests on
-GitHub; they are run locally before merging. To go back to an older version, revert the
+GitHub; when a change can affect the game, they are run locally before merging. To go back to an older version, revert the
 change on `main`.
 
 GitHub has no graphics card, so there the browser tests are split over six computers that each run one test at a time. The unit tests are split
