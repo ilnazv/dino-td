@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The code map in CLAUDE.md as a test. See docs/decisions/0002-separate-simulation.md and
+// The code map in AGENTS.md as a test. See docs/decisions/0002-separate-simulation.md and
 // 0004-renderer-contract.md.
 const mayImport: Readonly<Record<string, readonly string[]>> = {
   sim: ['sim', 'data'],

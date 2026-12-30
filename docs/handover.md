@@ -3,9 +3,9 @@
 **This file is temporary. Delete it when you have taken everything over:**
 
 1. Read it, and check what it says against the repository, which wins if they differ.
-2. Move what should last into the permanent docs: rules into `CLAUDE.md`, open steps into the [roadmap](roadmap.md), decisions into
+2. Move what should last into the permanent docs: rules into `AGENTS.md`, open steps into the [roadmap](roadmap.md), decisions into
    `docs/decisions/` or the plan of their world.
-3. Delete this file and the lines in `CLAUDE.md` that point to it, in a pull request of its own.
+3. Delete this file and the lines in `AGENTS.md` that point to it, in a pull request of its own.
 
 It was written on 2026-12-30 by the session that built the new worlds, their story and their intros, for a session that knows only this
 repository. "The owner" is the person who owns the game and decides about it.
@@ -19,7 +19,7 @@ The [beta](https://ilnazv.github.io/dino-td/beta/) has everything, also what is 
 
 Read in this order:
 
-1. [CLAUDE.md](../CLAUDE.md): commands, code map and rules. They hold for everybody, whatever tool they use.
+1. [AGENTS.md](../AGENTS.md): commands, code map and rules. They hold for everybody, whatever tool they use.
 2. [Game design](game-design.md) and [architecture](architecture.md).
 3. [Decision 10](decisions/0010-beta-and-gates.md) about the beta and its gates.
 4. [New worlds](plans/new-worlds.md) and the [story](plans/story.md).
@@ -157,7 +157,7 @@ One at a time, in this order:
 
 1. Merge the newest `origin/main` into the branch.
 2. Run `npm run check` and `npm run test:e2e` on exactly that commit.
-3. Push it and squash-merge that commit, as `CLAUDE.md` says.
+3. Push it and squash-merge that commit, as `AGENTS.md` says.
 4. Wait for the run on `main` and read its result. If it failed or was cancelled, nothing was published: fix that before the next merge.
 5. Open the published game and the beta.
 

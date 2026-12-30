@@ -78,7 +78,7 @@ them against at least two kinds of dino. `tests/unit/oneJob*.test.ts` prove both
    into `src/data/`. Start with it. It also says
    whether each upgrade that the level teaches helps. It misjudges the Volcano: see `docs/plans/faster-balancing.md`.
 
-5. Run `npm test -- balance oneJob players`, then everything in "Done means" in `CLAUDE.md`.
+5. Run `npm test -- balance oneJob players`, then everything in "Done means" in `AGENTS.md`.
 6. Update the tables in `docs/game-design.md`, and the decisions above if there is a new one.
 7. Tell the user what changed for a player, and ask them to play it.
 

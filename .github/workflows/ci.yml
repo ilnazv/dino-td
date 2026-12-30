@@ -24,7 +24,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs' ':!.claude' ':!scripts' ':!tests/unit'; then
+          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs' ':!.claude' ':!.agents' ':!.codex' ':!scripts' ':!tests/unit'; then
             echo "game=false" >> "$GITHUB_OUTPUT"
           else
             echo "game=true" >> "$GITHUB_OUTPUT"

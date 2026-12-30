@@ -840,7 +840,7 @@ agrees with what a click will do. The selected tower is whichever one stands on 
 ## What enforces this
 
 - `tsconfig.sim.json` type-checks `sim/`, `data/` and `audio/` without any browser types.
-- `tests/unit/boundaries.test.ts` checks the imports of every folder against the code map in `CLAUDE.md`, and
+- `tests/unit/boundaries.test.ts` checks the imports of every folder against the code map in `AGENTS.md`, and
   rejects real time and unseeded randomness in `sim/`, `data/` and `audio/`.
 - The same test rejects reading a tower's or dino's number straight from a `def` outside `src/sim/stats.ts`.
 - `tests/unit/worldView.test.ts` fails the type check if a `WorldView` can be changed.
