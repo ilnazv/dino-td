@@ -298,8 +298,7 @@ and other numbers are in [game-design.md](game-design.md).
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
 - Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village
-- The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
-  bird has passed
+- Drums, wind and wingbeats in the highlands' intro. A flock flies over a herd of many kinds. Something on a far rock is gone after a Pteranodon flies past.
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 - First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
@@ -473,7 +472,8 @@ and were balanced together in H16.
 
 ### H15. Sound for the highlands' intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own.
+- [x] A person agrees that they fit.
 
 ### H16. Balance
 
