@@ -101,6 +101,17 @@ export const ashLandmarks: Readonly<Record<string, Landmark>> = {
     ],
     extra: once(blueCracks),
   },
+  'throne-of-the-tyrant': {
+    things: [['skeleton', 0.1, 0.68, 0.85, 0.15]],
+    plants: [
+      ['basalt', -0.85, -0.35, 1.55, 0.35],
+      ['basalt', 0, -0.85, 2.2, 0.1],
+      ['basalt', 0.85, -0.35, 1.55, 0.7],
+      ['vent', -1.12, 0.5, 0.7, 0.15],
+      ['vent', 1.12, 0.5, 0.7, 0.6],
+    ],
+    extra: once(firstCracks),
+  },
 };
 
 /** Columns of black rock, each a step higher than the one before. */

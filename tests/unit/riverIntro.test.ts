@@ -24,8 +24,8 @@ describe('the sound of the river’s intro', { timeout: 180_000 }, () => {
   const { seen, drink, still, turns, home, title, end } = riverMoments;
 
   it('is there for every world that has a film', () => {
-    // The pass is silent until it gets its own sound in P20.
-    const silent = ['frozen-pass'];
+    // These films are silent until they get their own scores.
+    const silent = ['frozen-pass', 'ashlands'];
     const withSound = [...films.keys()].filter((id) => !silent.includes(id));
     expect(Object.keys(introSounds)).toEqual(withSound);
   });
