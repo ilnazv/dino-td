@@ -42,8 +42,14 @@ describe('fireflies', () => {
     for (const { at } of places) expect(isFree(world, at)).toBe(false);
   });
 
-  it('are on no other map', () => {
-    for (const other of hollowLevels) if (other !== level) expect(firefliesIn(other, 1)).toBeNull();
+  it('return at the Roost after Firefly Bridge', () => {
+    const lit = hollowLevels.filter((other) => firefliesIn(other, 1));
+    expect(lit.map(({ id }) => id)).toEqual(['firefly-bridge', 'nightwings-roost']);
+    for (const other of lit) {
+      const visits = other.waves.map((_, i) => firefliesIn(other, i + 1));
+      expect(visits).not.toContain(null);
+      expect(new Set(visits).size).toBe(2);
+    }
   });
 });
 
