@@ -317,7 +317,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Tyrant King        | Boss, stops people, eats dinos           | 7000   | 0.55            | 6     | 0      | 10         |
 | Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
 | Winterclaw         | Boss, raises blizzards, freezes towers   | 7000   | 0.5             | 6     | 0      | 10         |
-| Nightwing          | Boss, flies over a loop of the road      | 3500   | 0.55            | 2     | 0      | 20         |
+| Nightwing          | Boss, flies over a loop of the road      | 2500   | 0.55            | 6     | 0      | 20         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
