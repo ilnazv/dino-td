@@ -24,7 +24,7 @@ import { reedBankLevel } from './river';
 
 /**
  * The Ashlands, the fifth world. It is only in the beta, where `/beta/?level=black-snow` opens one of its levels right
- * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
+ * away.
  */
 
 const group =
@@ -164,7 +164,7 @@ export const burntPinesLevel: LevelDef = {
     [travellers(6, 6), pack(10, 8), pack(10, 24)].flat(),
     [travellers(8, 5.6), pack(12, 8), pack(12, 26)].flat(),
     [travellers(10, 5.2), pack(12, 8), pack(12, 24), pack(12, 40)].flat(),
-    [travellers(13, 4.8), pack(14, 8), pack(14, 26), pack(14, 44)].flat(),
+    [travellers(13, 4.6), pack(14, 8), pack(14, 26), pack(14, 44)].flat(),
   ],
 };
 

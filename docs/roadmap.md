@@ -522,7 +522,7 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 ### A20. Balance
 
 - [x] The simulated players are within their targets on all ten levels.
-      In 100 games per player and level, in map order, beginners won 7, 5, 5, 10, 11, 7, 4, 7, 4 and 2.
+      In 100 games per player and level, in map order, beginners won 7, 4, 5, 10, 11, 7, 4, 7, 4 and 2.
       Casual players won 41, 32, 38, 36, 30, 37, 25, 26, 18 and 17. Experienced players won all 100 on each level.
       The last three levels can be won with big boulders in a mix. The earlier herds have at most two Ankylosaurus per wave.
 
