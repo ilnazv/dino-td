@@ -11,7 +11,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { type Lit, lightsOn, type Planned, roadInRange } from '../sim/light';
+import { isOut, type Lit, lightsOn, type Planned, roadInRange } from '../sim/light';
 import { canWake } from '../sim/mushrooms';
 import type { DarkDef, MapDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
@@ -49,6 +49,7 @@ export class Darkness {
   private readonly texture: CanvasTexture;
   private readonly fires = new Fumes();
   private readonly fireflies: Fireflies;
+  private readonly crystals: { at: Vec2; color: Color }[] = [];
   private readonly fireplaces: { readonly at: Vector3; due: number }[];
   /** Where on the road a tower would work, and where not. */
   private readonly dots: InstancedMesh;
@@ -80,6 +81,7 @@ export class Darkness {
       // `Mushrooms` and `Fireflies` draw those.
       if (kind === 'mushroom' || kind === 'fireflies') continue;
       const light = createLight(kind);
+      if (light instanceof Mesh) this.crystals.push({ at, color: light.material.color });
       light.position.set(at.x, 0, at.y);
       this.model.add(light);
     }
@@ -108,22 +110,24 @@ export class Darkness {
     this.fires.update(seconds);
     this.fireflies.update(world, seconds);
     this.markRoad(world, shown);
-    const lights: Lit[] = lightsOn(world, planned ? [...world.towers, planned] : world.towers);
-    if (hovered && canWake(world, hovered)) {
+    const towers = planned ? [...world.towers, planned] : world.towers;
+    const lights: Lit[] = lightsOn(world, towers);
+    if (hovered && !isOut(world, hovered) && canWake(world, hovered)) {
       const isHere = ({ at }: Lit) => at.x === hovered.x && at.y === hovered.y;
       lights.push(...(world.level.map.dark?.lights.filter(isHere) ?? []));
     }
-    const wanted = lights.map(({ at, radius }) => `${at.x},${at.y},${radius}`).join();
-    if (wanted === this.painted) return;
-    this.painted = wanted;
-    this.paint(lights);
-    const lamps = lights.filter(({ kind }) => kind === 'lamp');
-    const posts = lamps.map(({ at }) => `${at.x},${at.y}`).join();
+    const wanted = lights.map(({ kind, at, radius }) => `${kind},${at.x},${at.y},${radius}`).join();
+    if (wanted !== this.painted) {
+      this.painted = wanted;
+      this.paint(lights);
+    }
+    for (const { at, color } of this.crystals) color.setScalar(isOut(world, at) ? 0.1 : 1);
+    const posts = towers.map(({ tile }) => `${tile.x},${tile.y},${isOut(world, tile)}`).join();
     if (posts === this.posts) return;
     this.posts = posts;
     this.lamps.clear();
-    for (const { at } of lamps) {
-      const lamp = createLamp();
+    for (const { tile: at } of towers) {
+      const lamp = createLamp(!isOut(world, at));
       lamp.position.set(at.x + LAMP_ASIDE.x, 0, at.y + LAMP_ASIDE.z);
       this.lamps.add(lamp);
     }

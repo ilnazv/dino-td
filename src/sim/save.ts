@@ -1,3 +1,4 @@
+import type { Blackout } from './blackout';
 import type { Storm } from './blizzard';
 import type { Bones } from './bones';
 import type { Glow } from './burst';
@@ -234,6 +235,7 @@ export type SavedWorld = Saved<
     readonly flood: number;
     readonly floodLeft: number;
     readonly blizzard: Readonly<Storm> | null;
+    readonly blackout: Blackout | null;
     readonly spikes: readonly SavedSpikes[];
     readonly glows: readonly Glow[];
     readonly awake: readonly Awake[];

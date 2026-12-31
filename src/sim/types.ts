@@ -440,6 +440,8 @@ export interface EnemyDef {
   readonly huddles?: Huddle;
   readonly freezes?: Freeze;
   readonly blizzard?: Blizzard;
+  /** One beat halfway across a flight puts out the lights. When the first and last come back. */
+  readonly wingbeat?: { readonly firstSeconds: number; readonly lastSeconds: number };
   readonly claws?: Claws;
   readonly boss?: Boss;
   readonly lays?: Laying;
