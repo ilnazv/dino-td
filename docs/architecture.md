@@ -599,6 +599,8 @@ game leaves it out. It takes only the interface from `src/render/`.
   and the highlands, in `highlands/`, have `Flock`, `FarRock` and `Settle`.
   The pass, in `pass/`, has `Tracks`, `Fireside`, `Called` and `Clearing`. `FilmSet.gloom` turns the morning into a dark storm for them, and
   `Dust` also draws snow.
+  The Ashlands, in `ashlands/`, have `Call`, `Memory` and `Ash`. `FilmSet.flashback` dresses the road in jungle scenery for the first two shots.
+  `Call` reuses the poses from `Ride` and `Thrown` with another camera and adds a rider. `Mask` draws the eye holes and cracks in front of that camera.
 - `FilmSet.fly` goes from a camera near the ground to what the game shows. The camera backs off while it sees less and less, until
   nothing looks smaller further back, and the morning turns into the game's light. Its last picture is the one with which the
   level starts, so the game's height of the view, `viewHeight`, is shared.
@@ -789,9 +791,9 @@ calculated in stereo:
 - `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
 - `water.ts`: a stream, those who move through it, and old wood that creaks.
 
-`introMusic.ts` and `introEffects.ts` put them together for the jungle, and `riverIntro.ts` for the river, music and effects apart, so that each has
-the player's volume. `intros.ts` lists them by world. Their moments repeat times of the films, and
-`tests/unit/introScore.test.ts` and `riverIntro.test.ts` fail when they no longer fit. Two workers calculate it while the first picture waits for Play. `IntroPlayer`
+`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands and `passIntro.ts` for the pass.
+Music and effects stay apart so each has its own volume. `intros.ts` lists them by world. Their moments repeat times of the films.
+The tests in `tests/unit/` compare them with the shots. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
 starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes them as sound files.
 
 ## Recorded games

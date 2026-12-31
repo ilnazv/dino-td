@@ -77,3 +77,13 @@ test('the Playground shows dinos that nobody can meet yet only in the beta', asy
   await expect(dinos.getByRole('button', { name: 'Oryctodromeus' })).toHaveCount(0);
   await expect(dinos.getByRole('button', { name: 'Nightwing' })).toHaveCount(0);
 });
+
+test("the Ashlands' intro plays in the beta Playground only", async ({ page }) => {
+  const film = page.getByRole('button', { name: "The Ashlands' intro" });
+  await page.goto('/beta/playground.html?show=ashlands-intro');
+  await expect(film).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas.film')).toBeVisible();
+  await page.goto('/playground.html?show=ashlands-intro');
+  await expect(film).toHaveCount(0);
+  await expect(page.locator('canvas.film')).toHaveCount(0);
+});
