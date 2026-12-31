@@ -45,6 +45,7 @@ export class Tracks implements Shot {
       person.wave(0.5, 0.35);
     });
     cast.hold(seconds, from(0.7, 0.42, eye[1] - 0.2 + 0.02 * Math.sin(seconds * 5)));
+    cast.warmUp(seconds - this.seconds);
     cast.burn(seconds, 1);
     // Down at the tracks first, and then to where they lead.
     const up = smooth(0.35, 0.85, share);
