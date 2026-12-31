@@ -47,7 +47,12 @@ export function parseChanges(texts: readonly string[], level: LevelDef): Change[
 
 /** The same level, played by the changed numbers. */
 export function withChanges(level: LevelDef, changes: readonly Change[]): LevelDef {
+  if (!changes.length) return level;
+  // dinosOf counts kinds by identity, including those that arrive in several waves.
+  const kinds = new Map<EnemyDef, EnemyDef>();
   const dino = (def: EnemyDef): EnemyDef => {
+    const known = kinds.get(def);
+    if (known) return known;
     const values = valuesFor(changes, def.id);
     const own = Object.entries(values).filter(([field]) => field in def);
     const changed = withParts({ ...def, ...Object.fromEntries(own) }, values);
@@ -56,11 +61,13 @@ export function withChanges(level: LevelDef, changes: readonly Change[]): LevelD
     const broods = lays?.broods.map((brood) =>
       brood.map((group) => ({ ...group, enemy: dino(group.enemy) })),
     );
-    return {
+    const result = {
       ...changed,
       ...(lays && broods && { lays: { ...lays, broods } }),
       ...(carries && { carries: { ...carries, enemy: dino(carries.enemy) } }),
     };
+    kinds.set(def, result);
+    return result;
   };
   const tower = (def: TowerDef): TowerDef => {
     const values = valuesFor(changes, def.id);

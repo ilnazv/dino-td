@@ -23,7 +23,6 @@ const FOLDER = 'node_modules/.cache/balance/results';
 const DAYS_KEPT = 14;
 /** Code that does not change how a game goes. The rest counts, new files too. */
 const NOT_RULES = [
-  'changes.ts',
   'memory.ts',
   'plans.ts',
   'report.ts',

@@ -100,8 +100,8 @@ describe('remembered results', () => {
     };
     follow('scripts/balance/jobs.ts');
     expect(found.size).toBeGreaterThan(15);
-    // What these two give is part of each job.
-    const inJobs = ['scripts/balance/changes.ts', 'scripts/balance/plans.ts'];
+    // The plan is serialized in full. Shared dino references from changes.ts are not.
+    const inJobs = ['scripts/balance/plans.ts'];
     const missing = [...found].filter((file) => !ruleFiles().includes(file));
     expect(missing.sort()).toEqual(inJobs);
   });
