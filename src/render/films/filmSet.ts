@@ -71,6 +71,7 @@ export class FilmSet {
   readonly map: MapDef;
   private readonly village: Village;
   private readonly ground: Ground;
+  private readonly land = new Group();
   /** Holds what plays on the road. Its x goes along the road from the end of the path, and its z to the right. */
   readonly road = new Group();
   readonly camera = new PerspectiveCamera(60, 1, 0.05, SKY.size * 1.1);
@@ -118,20 +119,35 @@ export class FilmSet {
     this.sky = createSky(new Vector3(...SUN.glow).applyEuler(this.road.rotation).normalize());
     this.far = createFarLand(this.road.position, look.background, look.nearGround?.hills);
     this.ground = look.createGround(map);
+    this.land.add(this.meadow, this.ground.model, look.createScenery(map, true));
     this.scene.add(
-      this.meadow,
+      this.land,
       this.sky,
       this.far,
       this.objects,
       this.ambient,
       this.sun,
-      this.ground.model,
-      look.createScenery(map, true),
       this.village.model,
       this.road,
     );
     this.shine(0, false);
     this.scene.updateMatrixWorld();
+  }
+
+  /** Returns a switch between the jungle of the first morning and the land of this level. */
+  flashback(): (remember: boolean) => void {
+    const look = themeLook('jungle');
+    const past = new Group().add(
+      look.createGround(this.map).model,
+      look.createScenery(this.map, true),
+    );
+    addMeadow(past, this.map);
+    past.visible = false;
+    this.scene.add(past);
+    return (remember) => {
+      this.land.visible = !remember;
+      past.visible = remember;
+    };
   }
 
   /** The width of the picture for each unit of height. */
