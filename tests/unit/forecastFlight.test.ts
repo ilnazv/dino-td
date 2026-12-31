@@ -76,12 +76,19 @@ describe('forecasting a flight between two walks', () => {
 
   it('still values the loop for ordinary walkers and never reveals them with Nightwing', () => {
     const world = createWorld(nightwingTrial, 1);
-    const plain = { ...nightwing, takesWing: undefined, shines: false };
+    const plain = { ...nightwing, takesWing: undefined, wingbeat: undefined, shines: false };
     const ground = [{ enemy: plain, count: 1, interval: 1, start: 0 }];
     const atLoop = [{ def: spearThrower, tile: skipped }];
     expect(forecast(world, atLoop, ground)).toBeGreaterThan(0);
     const tower = [{ def: spearThrower, tile: walk }];
-    expect(forecast(world, tower, [...wave, ...ground])).toBe(forecast(world, tower, wave));
+    // The trial has a crystal over the approach. Remove it to isolate Nightwing's own light.
+    expect(forecast(world, tower, ground)).toBeGreaterThan(0);
+    const dark = createWorld(
+      { ...nightwingTrial, map: { ...nightwingTrial.map, dark: { lamp: 1, lights: [] } } },
+      1,
+    );
+    expect(forecast(dark, tower, ground)).toBe(0);
+    expect(forecast(dark, tower, [...wave, ...ground])).toBe(forecast(dark, tower, wave));
     const mixed = createWorld({ ...nightwingTrial, waves: [wave, ground] }, 1);
     expect(
       rankTiles(mixed, spearThrower).some(
