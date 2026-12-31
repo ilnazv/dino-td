@@ -23,8 +23,8 @@ describe('the sound of the river’s intro', { timeout: 180_000 }, () => {
   };
   const { seen, drink, still, turns, home, title, end } = riverMoments;
 
-  it('is there for every film except the Hollow, pending D19', () => {
-    expect(Object.keys(introSounds)).toEqual([...films.keys()].filter((id) => id !== 'hollow'));
+  it('is there for every film', () => {
+    expect(Object.keys(introSounds)).toEqual([...films.keys()]);
   });
 
   it('fits the picture', () => {

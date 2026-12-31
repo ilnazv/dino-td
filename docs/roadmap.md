@@ -243,7 +243,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras. Not balanced yet
 - Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together. Not balanced yet
 - No Moon, the ninth level of the Hollow, with all of its regular dinos and two campfires as the only lights. Not balanced yet
-- The Hollow's 29-second intro, from the village of bones to the night the mask found him. Silent until D19
+- The Hollow's 29-second intro, from the village of bones to the night the mask found him. Music and effects ready for listening in D19
 - Nightwing's Roost, the tenth level of the Hollow, with a campfire at each end of the loop. Nightwing comes only in its last wave. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before

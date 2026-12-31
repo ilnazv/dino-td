@@ -796,7 +796,7 @@ calculated in stereo:
 - `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
 - `water.ts`: a stream, those who move through it, and old wood that creaks.
 
-`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands, `passIntro.ts` for the pass and `ashIntro.ts` for the Ashlands.
+`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands, `passIntro.ts` for the pass, `ashIntro.ts` for the Ashlands and `hollowIntro.ts` for the Hollow.
 Music and effects stay apart so each has its own volume. `intros.ts` lists them by world. Their moments repeat times of the films.
 The tests in `tests/unit/` compare them with the shots. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
 starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes them as sound files.
