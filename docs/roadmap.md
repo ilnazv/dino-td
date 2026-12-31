@@ -290,7 +290,7 @@ and other numbers are in [game-design.md](game-design.md).
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
   ends are warm. The numbers are not balanced yet
 - The Ashlands' intro, still without sound, shows the first morning through the eyes of what called the dinos
-- The pass's intro, still without sound: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
+- The pass's intro with music, snow and fire: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -489,7 +489,14 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P20. Sound for the pass's intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own.
+- [x] The owner approved the music and sounds with the intro on 2026-12-30.
+
+### P20a. Show the dinos as the villagers approach the fire
+
+- [ ] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
+- [ ] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
+- [ ] Their eyes light up only after they look up, in time with the approved soundtrack.
 
 ### P21. Balance
 
