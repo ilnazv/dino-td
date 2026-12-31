@@ -300,6 +300,7 @@ describe('the levels of the Great River', () => {
     'the-quiet-road': 0,
     'roots-of-the-jungle': 0,
     'no-moon': 0,
+    'nightwings-roost': 0,
   };
 
   it.each(laterLevels)(

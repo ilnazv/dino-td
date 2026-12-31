@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ashLevels } from '../../src/data/ashlands';
 import * as enemyData from '../../src/data/enemies';
 import { highlandLevels } from '../../src/data/highlands';
+import { hollowLevels } from '../../src/data/hollow';
 import * as levelData from '../../src/data/levels';
 import * as obstacleData from '../../src/data/obstacles';
 import { passLevels } from '../../src/data/pass';
@@ -81,6 +82,7 @@ describe('ids in the data', () => {
       { level: highlandLevels.at(-1)?.id, wave: 10, boss: 'thunderfoot', count: 1 },
       { level: passLevels.at(-1)?.id, wave: 10, boss: 'winterclaw', count: 1 },
       { level: ashLevels.at(-1)?.id, wave: 10, boss: 'tyrantKing', count: 1 },
+      { level: hollowLevels.at(-1)?.id, wave: 10, boss: 'nightwing', count: 1 },
     ]);
   });
 
