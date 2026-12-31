@@ -1,8 +1,13 @@
+import { Group, PerspectiveCamera } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loudnessOf, peakOf } from '../../scripts/tune/measure';
 import { ashMoments, renderAshEffects, renderAshMusic } from '../../src/audio/ashIntro';
 import { samples } from '../../src/audio/film/studio';
+import { introSounds } from '../../src/audio/intros';
 import { rideTune } from '../../src/data/tunes';
+import { CLOSE, CRACK, createAshFilm, STOP } from '../../src/render/films/ashlands/ashFilm';
+import type { FilmSet } from '../../src/render/films/filmSet';
+import { BLINK, FALL, REARS } from '../../src/render/films/thrown';
 import { HEADROOM } from '../../src/sound/output';
 
 describe('the sound of the Ashlands’ intro', { timeout: 180_000 }, () => {
@@ -11,6 +16,28 @@ describe('the sound of the Ashlands’ intro', { timeout: 180_000 }, () => {
   const effects = renderAshEffects();
   const loud = (ear: Float32Array, from: number, to: number) =>
     loudnessOf(ear.subarray(samples(from), samples(to)));
+
+  it('matches each cue to the film, from the ride to the title', () => {
+    expect(introSounds.ashlands).toEqual({ music: renderAshMusic, effects: renderAshEffects });
+    const film = createAshFilm({
+      road: new Group(),
+      camera: new PerspectiveCamera(),
+      flashback: () => () => {},
+    } as unknown as FilmSet);
+    const [, past = 0, present] = film.starts;
+    expect(ashMoments).toEqual({
+      still: STOP,
+      blink: STOP + BLINK.at,
+      rears: STOP + REARS.from,
+      lands: STOP + FALL.to,
+      crack: CRACK,
+      memory: past,
+      closes: past + CLOSE,
+      ash: present,
+      title: film.lines.find((line) => line.title)?.from,
+      end: film.seconds,
+    });
+  });
 
   it('lets the jungle stop before the blink and the mask crack through the quiet', () => {
     for (const ear of [effects.left, effects.right]) {

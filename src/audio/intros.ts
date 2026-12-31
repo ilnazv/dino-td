@@ -1,3 +1,4 @@
+import { renderAshEffects, renderAshMusic } from './ashIntro';
 import type { Stereo } from './film/studio';
 import { renderIntroEffects } from './introEffects';
 import { renderIntroMusic } from './introMusic';
@@ -15,4 +16,5 @@ export interface IntroSound {
 export const introSounds: Readonly<Record<string, IntroSound>> = {
   jungle: { music: renderIntroMusic, effects: renderIntroEffects },
   'great-river': { music: renderRiverMusic, effects: renderRiverEffects },
+  ashlands: { music: renderAshMusic, effects: renderAshEffects },
 };
