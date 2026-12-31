@@ -591,6 +591,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   warm themselves, until something calls them. Their eyes light up violet there, which they never do in the levels. A tall shape stands in the snow, and nothing tells what it is.
 - The Ashlands have an intro of 18 seconds. Through a mask we see the ride home again, this time from beside the road.
   Only the flute comes through the mask. When it cracks, the kalimba returns with a golden memory of a child and a Triceratops before we see Black Snow.
+- In the Hollow's 29-second intro, villagers find a copy of their home made of bones and recognize the man asleep between the ribs.
+  By the fire long ago they see his gift and draw back in fear. He leaves alone. A mask finds him. The film is silent until D19.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
