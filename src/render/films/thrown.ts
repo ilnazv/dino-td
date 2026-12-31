@@ -9,7 +9,7 @@ export const BLINK = { at: 1.4, half: 0.27 } as const;
 export const REARS = { from: 1.9, to: 2.9 } as const;
 export const FALL = { from: 2, to: 2.65 } as const;
 /** Where you land, and what you look up at. */
-const GROUND: RoadPoint = [RIDE.end + 1.15, 0.27, 1.12];
+export const GROUND: RoadPoint = [RIDE.end + 1.15, 0.27, 1.12];
 /** How far the friend is turned towards you then, in radians, and how far it has backed off. */
 const FACING = { turn: 0.78, back: 0.35 } as const;
 /** Where the compys stand by then: tiles from the friend, along the road and aside. */
@@ -30,10 +30,22 @@ export class Thrown implements Shot {
   ) {}
 
   show(seconds: number): void {
-    const { set, cast } = this;
-    const quiet = smooth(0, 0.7, seconds);
     const fallen = part(seconds, FALL.from, FALL.to);
-    this.placeDinos(seconds, fallen);
+    this.pose(seconds);
+    this.look(seconds, fallen);
+    // The dust hangs in the air until the friend moves.
+    this.set.drift(RIDE.seconds + Math.max(0, seconds - REARS.from));
+    const thud =
+      part(seconds, FALL.to - 0.1, FALL.to) * (1 - part(seconds, FALL.to, FALL.to + 0.4));
+    const quiet = smooth(0, 0.7, seconds);
+    this.set.veil(0x1c1c3c, Math.max(0.3 * quiet * (1 - 0.5 * fallen), 0.95 * thud));
+  }
+
+  /** The same fall from both sides of the road. */
+  pose(seconds: number): void {
+    const { cast } = this;
+    const quiet = smooth(0, 0.7, seconds);
+    this.placeDinos(seconds, part(seconds, FALL.from, FALL.to));
 
     const scared = part(seconds, REARS.from, REARS.from + 0.3);
     const arms = mix(mix(1.2, -0.9, quiet), 1.6, scared);
@@ -45,13 +57,6 @@ export class Thrown implements Shot {
       place(person, [along, 0, aside + Math.sign(aside) * scared * 0.8], turn);
       person.wave(mix(1.2, -0.9, quiet), i % 2 ? mix(1.1, -0.9, quiet) : -0.9);
     });
-
-    this.look(seconds, fallen);
-    // The dust hangs in the air until the friend moves.
-    set.drift(RIDE.seconds + Math.max(0, seconds - REARS.from));
-    const thud =
-      part(seconds, FALL.to - 0.1, FALL.to) * (1 - part(seconds, FALL.to, FALL.to + 0.4));
-    set.veil(0x1c1c3c, Math.max(0.3 * quiet * (1 - 0.5 * fallen), 0.95 * thud));
   }
 
   private placeDinos(seconds: number, fallen: number): void {

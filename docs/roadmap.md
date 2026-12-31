@@ -289,6 +289,7 @@ and other numbers are in [game-design.md](game-design.md).
   of the road. The numbers are not balanced yet
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
   ends are warm. The numbers are not balanced yet
+- The Ashlands' intro, still without sound, shows the first morning through the eyes of what called the dinos
 - The pass's intro, still without sound: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
@@ -505,11 +506,6 @@ The level is done. With hornet nests its criterion holds, but harpoons and big b
 at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
-
-### A18. The Ashlands' intro
-
-- [ ] It plays when the first level is started for the first time, and from the button on the map.
-- [ ] The first morning is seen again from the other side, and the mask cracks for a moment. Nobody says "he".
 
 ### A19. Sound for the Ashlands' intro
 
