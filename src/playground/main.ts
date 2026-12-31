@@ -29,7 +29,7 @@ import { createDropLoop } from './dropLoop';
 import { createEatLoop } from './eatLoop';
 import { FilmLoop } from './filmLoop';
 import { createFiringRange } from './firingRange';
-import { createFlight, createStalk, createTakeOff } from './flyLoop';
+import { createFlight, createTakeOff } from './flyLoop';
 import { createFreezeLoop } from './freezeLoop';
 import { createGuardLoop } from './guardLoop';
 import { createHideLoop } from './hideLoop';
@@ -100,9 +100,15 @@ function createDinoLook(def: EnemyDef, { name, defeats, lay, healthBar, under }:
   } = def;
   return {
     name,
-    height: healthBar.above,
+    height: def.takesWing ? 4.4 : healthBar.above,
     actions: [
       { name: flies ? 'Fly' : 'Walk', create: () => createWalker(def, name) },
+      ...(def.takesWing
+        ? [
+            { name: 'Fly', create: createFlight },
+            { name: 'Take off', create: () => createTakeOff(def.speed) },
+          ]
+        : []),
       { name: 'Hit', create: () => createHitLoop(def, name) },
       ...(charge ? [{ name: 'Charge', create: () => createChargeLoop(def, name, charge) }] : []),
       ...(honk ? [{ name: 'Honk', create: () => createHonkLoop(def, name, honk) }] : []),
@@ -162,30 +168,13 @@ const levelsToPlay = openWorlds(worlds, isOpen).flatMap(({ places }) =>
 const dinosToMeet = new Set(levelsToPlay.flatMap(dinosOf));
 /** Dinos that no player can meet yet are only in the beta. */
 const shownDinos = enemies.filter((def) => isBeta || dinosToMeet.has(def));
-/** The boss of the last world. It only has a look so far, and no rules. */
-const nightwing: Exhibit = {
-  id: 'nightwing',
-  label: 'Nightwing',
-  looks: [
-    {
-      name: 'Nightwing',
-      height: 4.4,
-      actions: [
-        { name: 'Walk', create: createStalk },
-        { name: 'Fly', create: createFlight },
-        { name: 'Take off', create: createTakeOff },
-      ],
-    },
-  ],
-};
 /** Those that do something else in another world, by the look that they have there. */
 const elsewhere: ReadonlyMap<string, EnemyDef> = new Map([['Snowsail', snowyPteranodon]]);
-const ordinary = shownDinos.map((def): Exhibit => {
+const dinos = shownDinos.map((def): Exhibit => {
   const [first, ...others] = dinoLooks(def.id);
   const looks = others.map((look) => createDinoLook(elsewhere.get(look.name) ?? def, look));
   return { id: def.id, label: def.name, looks: [createDinoLook(def, first), ...looks] };
 });
-const dinos: readonly Exhibit[] = isOpen('hollow') ? [...ordinary, nightwing] : ordinary;
 const towerModels: readonly Exhibit[] = towers.flatMap(formsOf).map((def) => {
   const { id, name, attack } = def;
   const action: Action =

@@ -54,7 +54,8 @@ export class Darkness {
   private readonly dots: InstancedMesh;
   /** One beside each tower. */
   private readonly lamps = new Group();
-  private painted = '';
+  // An empty string is the first frame of a dark map without any lights.
+  private painted: string | null = null;
   private posts = '';
 
   constructor(map: MapDef, dark: DarkDef) {

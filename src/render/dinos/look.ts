@@ -1,4 +1,12 @@
-import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import {
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  type Group,
+  type Mesh,
+} from 'three';
+import type { FoldingWings } from '../nightwing';
 import { type Defeat, topple } from './defeats';
 import { scurry, type Walk } from './walks';
 
@@ -57,6 +65,12 @@ export interface Build {
   readonly plates?: readonly Joint[];
   /** Left and right, for one that flies. */
   readonly wings?: readonly Wing[];
+  /** For one that walks on its wings and stretches their skin in flight. */
+  readonly foldingWings?: (
+    model: Group,
+    body: Group,
+    mesh: (shape: BufferGeometry) => Mesh,
+  ) => FoldingWings;
   /** Where its feet hold what it carries, in the coordinates of the whole dino. */
   readonly grip?: Triple;
   /** On its body, for a kind that steals. It hangs from its pivot and gets bigger with what is in it. */
