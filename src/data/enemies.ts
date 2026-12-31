@@ -410,7 +410,7 @@ export const winterclaw = {
   },
 } satisfies EnemyDef;
 
-/** The boss of the Hollow. Only in a trial until its level is ready. */
+/** The boss of the Hollow. An escape costs every starting life at the Roost. */
 export const nightwing = {
   id: 'nightwing',
   name: 'Nightwing',
@@ -420,10 +420,10 @@ export const nightwing = {
   takesWing: 1.65,
   wingbeat: { firstSeconds: 3, lastSeconds: 8 },
   shines: true,
-  health: 7000,
+  health: 2500,
   armor: 6,
   reward: 0,
-  livesLost: 10,
+  livesLost: 20,
   boss: { slowedPercent: 50 },
 } satisfies EnemyDef;
 

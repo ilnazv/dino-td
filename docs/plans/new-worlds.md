@@ -256,4 +256,4 @@ From building Stampede, Waterhole, Narrows and Serpent, mostly in simulated game
 - Dino stats stay the same everywhere, as decision 6 says. A new look on a traveller changes nothing about how it fights.
 - The Pachycephalosaurus has a bald scalp in place of the painted dome. The jungle’s own one has changed too.
 - Parasaurolophus and Pachycephalosaurus are the only two outside the jungle whose skill is about speed, and only on the river. None of the 14 new kinds has a speed skill.
-- Rules kept: a boss comes only in the last wave of the last level, costs 10 lives, is slowed half as much by tar, and cannot be held or thrown back.
+- Rules kept: a boss comes only in the last wave of the last level, costs 10 lives (20 for Nightwing), is slowed half as much by tar, and cannot be held or thrown back.
