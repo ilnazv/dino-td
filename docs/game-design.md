@@ -519,17 +519,18 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
 Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
 
-| Level                | Map     | What is special                                                                                                                                                             |
-| -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Black Snow        | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
-| 2. Burnt Pines       | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
-| 3. First Lava        | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
-| 4. Basalt Steps      | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
-| 5. Smoking Field     | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
-| 6. The Glass Road    | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
-| 7. Two Eruptions     | 18 × 11 | Two beds. The first one erupts in wave 4 and cools in wave 6, in which the second one erupts, so the way changes three times                                                |
-| 8. Ember Night       | 20 × 11 | A long road at night, with a bed that erupts in wave 6. Pachyrhinosaurus walk around Dimetrodon and catch the spears for them, while the Dimetrodon heal the shields        |
-| 9. The Crater's Edge | 20 × 11 | Along the rim, with beds that erupt in waves 4 and 7. All dinos of the Ashlands come, and the first blue light shines in the cracks                                         |
+| Level                    | Map     | What is special                                                                                                                                                             |
+| ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Black Snow            | 18 × 10 | The last snow of the pass ends in ash. Only the three that came along                                                                                                       |
+| 2. Burnt Pines           | 18 × 11 | Winds through a burnt forest. Packs of Coelophysis run after the big ones and eat what falls, so they have to be brought down first                                         |
+| 3. First Lava            | 18 × 10 | One lava bed near the village, which erupts in wave 5. The way around it is 10 tiles longer, which gives time                                                               |
+| 4. Basalt Steps          | 18 × 11 | A lava bed inside a wide bend erupts in wave 4. Until it cools, the dinos leave out the bend, so towers by the short way count. After that the black rock is the best place |
+| 5. Smoking Field         | 18 × 11 | Tight bends, so most places are next to the road, where the burst of a Kentrosaurus stops a tower. Two tiles away it is safe                                                |
+| 6. The Glass Road        | 19 × 10 | One long straight past black glass. Dimetrodon walk in the middle of a herd and heal it, so they have to go first                                                           |
+| 7. Two Eruptions         | 18 × 11 | Two beds. The first one erupts in wave 4 and cools in wave 6, in which the second one erupts, so the way changes three times                                                |
+| 8. Ember Night           | 20 × 11 | A long road at night, with a bed that erupts in wave 6. Pachyrhinosaurus walk around Dimetrodon and catch the spears for them, while the Dimetrodon heal the shields        |
+| 9. The Crater's Edge     | 20 × 11 | Along the rim, with beds that erupt in waves 4 and 7. All dinos of the Ashlands come, and the first blue light shines in the cracks                                         |
+| 10. Throne of the Tyrant | 20 × 11 | Around a crater that erupts in wave 6. The bed cools in wave 8, and the Tyrant King arrives with his herd in wave 10                                                        |
 
 ## The Hollow
 

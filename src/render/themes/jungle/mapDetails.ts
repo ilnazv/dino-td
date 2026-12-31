@@ -86,6 +86,7 @@ export const mixes: Readonly<Record<string, Mix>> = {
   'two-eruptions': { tuft: 1.8, pebble: 3.8, twig: 0.2, bone: 0.02 },
   'ember-night': { tuft: 1.8, pebble: 3, twig: 0.3, bone: 0.02 },
   'craters-edge': { tuft: 1.4, pebble: 4, twig: 0.1, bone: 0.03 },
+  'throne-of-the-tyrant': { tuft: 0.6, pebble: 4, twig: 0.1, bone: 0.22 },
   'red-steps': { tuft: 5, pebble: 3, twig: 0.12, bone: 0.08 },
   'geyser-road': { tuft: 5, pebble: 4, twig: 0.06, bone: 0.04 },
   'the-long-ledge': { tuft: 5, pebble: 2.4, twig: 0.1, bone: 0.05 },
