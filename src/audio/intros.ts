@@ -1,6 +1,7 @@
 import { renderAshEffects, renderAshMusic } from './ashIntro';
 import type { Stereo } from './film/studio';
 import { renderHighlandsEffects, renderHighlandsMusic } from './highlandsIntro';
+import { renderHollowEffects, renderHollowMusic } from './hollowIntro';
 import { renderIntroEffects } from './introEffects';
 import { renderIntroMusic } from './introMusic';
 import { renderPassEffects, renderPassMusic } from './passIntro';
@@ -21,4 +22,5 @@ export const introSounds: Readonly<Record<string, IntroSound>> = {
   'red-highlands': { music: renderHighlandsMusic, effects: renderHighlandsEffects },
   'frozen-pass': { music: renderPassMusic, effects: renderPassEffects },
   ashlands: { music: renderAshMusic, effects: renderAshEffects },
+  hollow: { music: renderHollowMusic, effects: renderHollowEffects },
 };

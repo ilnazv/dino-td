@@ -592,7 +592,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 - The Ashlands have an intro of 18 seconds. Through a mask we see the ride home again, this time from beside the road.
   Only the flute comes through the mask. When it cracks, the kalimba returns with a golden memory of a child and a Triceratops before we see Black Snow.
 - In the Hollow's 29-second intro, villagers find a copy of their home made of bones and recognize the man asleep between the ribs.
-  By the fire long ago they see his gift and draw back in fear. He leaves alone. A mask finds him. The film is silent until D19.
+  By the fire long ago they see his gift and draw back in fear. He leaves alone. A mask finds him.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
@@ -608,6 +608,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   low answers from far away, and drums and a choir climb to the title.
 - In the highlands' intro the drums run with the herd, with wind and wings close to the ears. A single note hangs over the far rock.
   A Pteranodon rushes past from left to right. The drums come back as the watcher turns home.
+- In the Hollow, three notes ring through the bone village. At the fire a fourth note answers them. His steps and his breath stop for half a second as the mask rises,
+  then a heartbeat quickens and the three notes play backwards.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.
