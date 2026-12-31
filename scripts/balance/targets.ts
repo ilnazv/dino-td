@@ -109,22 +109,10 @@ const skilledLevels: readonly string[] = [];
 export const isForSkilled = (level: string): boolean => skilledLevels.includes(level);
 
 /**
- * Levels whose numbers are a first guess, by their ids. The balance test lets them be too easy, but still proves that they
- * can be played and won. The list must be empty again after the complete balancing at the end. Levels of the jungle, the
- * river, highlands, pass and Ashlands are balanced and never belong here.
+ * Levels waiting for balance may be too easy, but the tests still require a winning strategy.
+ * Remove each level once its budget and waves are final.
  */
-export const notBalancedYet: readonly string[] = [
-  'the-way-down',
-  'last-embers',
-  'glow-moss',
-  'mushroom-hall',
-  'firefly-bridge',
-  'crystal-steps',
-  'the-quiet-road',
-  'roots-of-the-jungle',
-  'no-moon',
-  'nightwings-roost',
-];
+export const notBalancedYet: readonly string[] = [];
 
 /**
  * How many dinos may be on the map at once, as `mostAtOnce` counts them. More are hard to tell apart. A level may have

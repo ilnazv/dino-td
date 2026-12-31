@@ -24,7 +24,7 @@ import { reedBankLevel } from './river';
 
 /**
  * The Hollow, the sixth world. It is only in the beta, where `/beta/?level=the-way-down` opens one of its levels right
- * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
+ * away.
  */
 
 const group =
@@ -128,12 +128,12 @@ export const darkTrial: LevelDef = {
   },
 };
 
-/** The four that came along from the ash, one after the other in turns, for `rounds` times `gap` seconds. */
+/** The four from the ash take turns, with at most two Ankylosaurus in a wave. */
 const travellers = (rounds: number, gap: number): WaveDef => [
   guards(rounds, 0, gap),
   spores(rounds, gap * 0.25, gap),
   fans(rounds, gap * 0.5, gap),
-  clubs(Math.ceil(rounds / 2), gap * 0.75, gap * 2),
+  clubs(Math.min(2, Math.ceil(rounds / 2)), gap * 0.75, 32),
 ];
 /** Down from the rim of the crater, in the last daylight. */
 const theWayDown: MapDef = {
@@ -164,8 +164,8 @@ const theWayDownLevel: LevelDef = {
   name: 'The Way Down',
   theme: 'crater-rim',
   map: theWayDown,
-  startingMoney: 360,
-  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  startingMoney: 340,
+  waveRewards: [10, 15, 20, 25, 30, 30, 30, 30, 30],
   waves: [
     [spores(2, 0, 4)],
     [fans(1), spores(1, 3)],
@@ -218,7 +218,8 @@ const lastEmbersLevel: LevelDef = {
   id: 'last-embers',
   name: 'Last Embers',
   map: lastEmbers,
-  startingMoney: 380,
+  startingMoney: 290,
+  waveRewards: [15, 20, 25, 30, 35, 35, 35, 35, 35],
   waves: [
     [spores(3, 0, 3)],
     [fans(1), spores(2, 2, 3)],
@@ -299,7 +300,8 @@ const glowMossLevel: LevelDef = {
   name: 'Glow Moss',
   theme: 'hollow',
   map: glowMoss,
-  startingMoney: 400,
+  startingMoney: 260,
+  waveRewards: [30, 35, 40, 40, 45, 45, 45, 45, 45],
   waves: [
     [spores(3, 0, 3)],
     [fans(2, 0, 4), spores(2, 2, 4)],
@@ -353,7 +355,8 @@ const mushroomHallLevel: LevelDef = {
   id: 'mushroom-hall',
   name: 'Mushroom Hall',
   map: mushroomHall,
-  startingMoney: 440,
+  startingMoney: 340,
+  waveRewards: [15, 20, 25, 30, 35, 35, 35, 35, 35],
   waves: [
     [spores(3, 0, 3)],
     [fans(1), spores(2, 2, 4)],
@@ -418,6 +421,8 @@ const fireflyBridgeLevel: LevelDef = {
   id: 'firefly-bridge',
   name: 'Firefly Bridge',
   map: fireflyBridge,
+  startingMoney: 440,
+  waveRewards: [5, 10, 15, 20, 25, 25, 25, 25, 25],
   waves: [
     [spores(3, 0, 3)],
     [clubs(1), spores(2, 3, 4)],
@@ -476,6 +481,8 @@ const crystalStepsLevel: LevelDef = {
   id: 'crystal-steps',
   name: 'Crystal Steps',
   map: crystalSteps,
+  startingMoney: 240,
+  waveRewards: [25, 30, 35, 40, 45, 45, 45, 45, 45],
   // Seventeen thieves in all, so that a player who lets every one of them through can still win.
   waves: [
     [spores(3, 0, 3)],
@@ -529,6 +536,8 @@ const theQuietRoadLevel: LevelDef = {
   id: 'the-quiet-road',
   name: 'The Quiet Road',
   map: theQuietRoad,
+  startingMoney: 360,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
   // The two waves before the first Leaellynasauras leave time to build something that sticks to them.
   waves: [
     [spores(3, 0, 3)],
@@ -579,6 +588,8 @@ const rootsOfTheJungleLevel: LevelDef = {
   id: 'roots-of-the-jungle',
   name: 'Roots of the Jungle',
   map: rootsOfTheJungle,
+  startingMoney: 320,
+  waveRewards: [15, 20, 25, 30, 35, 35, 35, 35, 35],
   // Thieves run ahead. Leaellynasauras catch up with an Ankylosaurus, which shows them.
   waves: [
     [spores(3, 0, 3)],
@@ -625,29 +636,31 @@ const noMoon: MapDef = {
   ],
 };
 /** Three kinds in turns, without the Ankylosaurus: more than two of them would light up the whole road. */
-const inTheDark = (rounds: number, gap: number): WaveDef => [
-  guards(rounds, 0, gap),
-  spores(rounds, gap * 0.33, gap),
-  fans(rounds, gap * 0.67, gap),
+const inTheDark = (rounds: number, gap: number, interval = gap): WaveDef => [
+  guards(rounds, 0, interval),
+  spores(rounds, gap * 0.33, interval),
+  fans(rounds, gap * 0.67, interval),
 ];
 const noMoonLevel: LevelDef = {
   ...mushroomHallLevel,
   id: 'no-moon',
   name: 'No Moon',
   map: noMoon,
+  startingMoney: 390,
+  waveRewards: [5, 10, 15, 5, 10, 10, 10, 10, 10],
   waves: [
     [spores(3, 0, 3)],
     [thieves(1), fans(1, 2), spores(2, 4, 4)],
     [clubs(1), guards(2, 3, 5), wisps(4, 8, 1)],
     [thieves(2, 0, 3), ...inTheDark(2, 7), wisps(5, 10, 1)],
-    [clubs(1), ...inTheDark(3, 7), wisps(6, 12, 0.9)],
-    [thieves(3, 0, 3), ...inTheDark(4, 6.6), wisps(8, 12, 0.9)],
-    [clubs(2, 0, 20), ...inTheDark(5, 6.2), wisps(9, 12, 0.9)],
-    [thieves(3, 0, 3), ...inTheDark(7, 5.6), wisps(10, 12, 0.8)],
-    [thieves(4, 0, 2.5), clubs(2, 4, 20), ...inTheDark(8, 5.2), wisps(12, 14, 0.8)],
+    [clubs(1), ...inTheDark(3, 7, 4.2), wisps(6, 12, 0.54)],
+    [thieves(3, 0, 1.8), ...inTheDark(4, 6.6, 3.96), wisps(8, 12, 0.54)],
+    [clubs(2, 0, 20), ...inTheDark(5, 6.2, 3.72), wisps(9, 12, 0.54)],
+    [thieves(3, 0, 1.8), ...inTheDark(7, 5.6, 3.36), wisps(10, 12, 0.48)],
+    [thieves(4, 0, 1.5), clubs(2, 4, 20), ...inTheDark(8, 5.2, 3.12), wisps(12, 14, 0.48)],
     [
-      ...[thieves(5, 0, 2.5), clubs(2, 4, 24), ...inTheDark(10, 4.7)],
-      ...[wisps(8, 10, 0.8), wisps(8, 28, 0.8)],
+      ...[thieves(5, 0, 1.5), clubs(2, 4, 24), ...inTheDark(10, 4.7, 2.82)],
+      ...[wisps(8, 10, 0.48), wisps(8, 28, 0.48)],
     ],
   ],
 };
@@ -702,6 +715,8 @@ const roostLevel: LevelDef = {
   id: 'nightwings-roost',
   name: "Nightwing's Roost",
   map: roost,
+  startingMoney: 440,
+  waveRewards: [65, 70, 75, 80, 85, 85, 85, 85, 85],
   waves: [
     [fans(1), spores(2, 2, 4)],
     [guards(2, 0, 4), spores(2, 2, 4)],

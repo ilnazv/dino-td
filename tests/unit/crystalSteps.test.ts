@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { mixedPlans } from '../../scripts/balance/plans';
 import { play, type Result } from '../../scripts/balance/play';
 import { hollowLevels } from '../../src/data/hollow';
 import type { EnemyDef, LevelDef } from '../../src/sim/types';
@@ -28,10 +27,19 @@ it('has fewer thieves than the player has lives', () => {
 it('can be won although every thief gets through, which costs a lot of money', {
   timeout: 120_000,
 }, () => {
+  // Both can stop the herds on a reduced budget. One slows them with tar, the other adds spears.
+  const plans = [
+    {
+      name: 'trebuchets and tar',
+      buy: ['spear', 'catapult', 'bigBoulder', 'tar', 'quakeTrebuchet'],
+    },
+    {
+      name: 'trebuchets and extra spears',
+      buy: ['spear', 'catapult', 'bigBoulder', 'quakeTrebuchet', 'spear'],
+    },
+  ] as const;
   const games = (change: Partial<EnemyDef>) =>
-    mixedPlans
-      .slice(0, 2)
-      .flatMap((plan) => [1, 2].map((seed) => play(withThieves(change), plan, seed)));
+    plans.flatMap((plan) => [1, 2].map((seed) => play(withThieves(change), plan, seed)));
   /** Before the last wave steals as well. */
   const earned = (results: readonly Result[]) =>
     results.reduce((sum, { waves }) => sum + (waves.at(-1)?.earned ?? 0), 0) / results.length;

@@ -3,7 +3,7 @@
 **Status:** split into steps and approved on 2026-12-28, with the rule of the light as recommended. The choices for the end of the story are in points 3 to 8 at the
 end of this plan. What the world is, its dinos and its boss
 are in [new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
-[roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
+[roadmap](../roadmap.md). D20 balanced the ten levels in beta. The numbers here are the original estimates.
 
 ## How players get there
 

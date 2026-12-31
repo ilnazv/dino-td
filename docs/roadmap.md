@@ -230,19 +230,19 @@ and other numbers are in [game-design.md](game-design.md).
 - Throne of the Tyrant, the tenth level of the Ashlands. The lava cools before the Tyrant King arrives in the final wave.
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
-  Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
-- Last Embers, the second level of the Hollow and the first dark one, where pools of lava light all of the road but its end. Not balanced yet
+  Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers.
+- Last Embers, the second level of the Hollow and the first dark one, where pools of lava light all of the road but its end.
 - Glow Moss, the third level of the Hollow, with crystals at two bends and a stream along the dark road. A Glowcap and the place where a Sporeback
   burst light up the dark too, and villagers walk around campfires and crystals. Lamps reach 1 tile, so there plans that use the light win far more often than the same towers
-  in the dark. Not balanced yet
-- Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave. Not balanced yet
-- Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other. Not balanced yet
-- Crystal Steps, the sixth level of the Hollow, with many tight bends and the first Troodons. Not balanced yet
-- The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras. Not balanced yet
-- Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together. Not balanced yet
-- No Moon, the ninth level of the Hollow, with all of its regular dinos and two campfires as the only lights. Not balanced yet
+  in the dark.
+- Mushroom Hall, the fourth level of the Hollow, where a tap wakes one of three mushrooms for each wave.
+- Firefly Bridge, the fifth level of the Hollow, where fireflies light the bend on one side of a stream or the other.
+- Crystal Steps, the sixth level of the Hollow, with many tight bends and the first Troodons.
+- The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras.
+- Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together.
+- No Moon, the ninth level of the Hollow, with all of its regular dinos and two campfires as the only lights.
 - The Hollow's 29-second intro, from the village of bones to the night the mask found him. Music and effects approved with the film on 2026-12-31
-- Nightwing's Roost, the tenth level of the Hollow, with a campfire at each end of the loop. Nightwing comes only in its last wave. Not balanced yet
+- Nightwing's Roost, the tenth level of the Hollow, with a campfire at each end of the loop. Nightwing comes only in its last wave.
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
 - Red Steps, a level of the highlands where rock ledges between three lanes decide
@@ -330,7 +330,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 ## Finishing the new worlds
 
 Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
-P21 and A20 cover the pass and the Ashlands. D20 follows for the Hollow.
+P21, A20 and D20 cover the pass, the Ashlands and the Hollow. All three remain in beta.
 
 - [ ] Have a person listen to the new dino sounds.
 - [x] Watch the Pass intro in motion. Compare the three earlier intros before and after
@@ -595,8 +595,7 @@ better, and the limits in `effects.test.ts` still hold.
 ## Next: the Hollow
 
 The sixth and last world. Its rule, the ten levels, what each step is for and the decisions about the ending are in [plans/hollow.md](plans/hollow.md). The split was
-approved on 2026-12-28 for the ten levels. All levels get rough numbers first and are balanced
-together in D20.
+approved on 2026-12-28 for the ten levels. D20 balanced the ten levels together.
 
 ### D19. Sound for the Hollow's intro
 
@@ -604,7 +603,11 @@ together in D20.
 
 ### D20. Balance
 
-- [ ] The simulated players are within their targets on all ten levels.
+- [x] The simulated players are within their targets on all ten levels.
+      In 100 games per player and level, in map order, beginners won 10, 6, 14, 10, 12, 6, 10, 7, 11 and 2.
+      Casual players won 37, 32, 39, 35, 38, 44, 25, 38, 35 and 24. Experienced players won all 100 on each level.
+      Mushroom Hall and the Roost can be won without waking mushrooms. The crystals at Roots still leave the road
+      dangerous for spears and catapults. No Moon brings its herds closer together after the first four waves.
 
 ## Next: the end of the story
 

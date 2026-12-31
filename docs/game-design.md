@@ -541,7 +541,7 @@ Three dinos of the pass come along in new looks, with the same numbers: Ankylosa
 ## The Hollow
 
 The sixth world is only in the beta until it is released. It opens when every level of the Ashlands is won. What is planned for it is in [plans/hollow.md](plans/hollow.md).
-Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked. Not balanced yet.
+Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon. All branches are unlocked.
 
 | Level                  | Map     | What is special                                                                                                                                    |
 | ---------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
