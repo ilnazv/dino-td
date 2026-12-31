@@ -82,7 +82,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   Only spears, harpoons and frogs reach it in the air. Its wings shine, so towers can always see it, even in the dark.
   Halfway across, one beat of its wings puts out every light except campfires and lava. After 3 seconds the lights return one by one,
   nearest the village first. By 8 seconds they are all back. Tar, brew and poison keep dinos visible throughout.
-  Try it at `/beta/?level=nightwing-trial`. Its numbers are a first guess.
+  It arrives in the last wave of Nightwing's Roost. Try it on its own at `/beta/?level=nightwing-trial`. Its numbers are a first guess.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. It
   comes in Crystal Steps, and its numbers are a first guess.
@@ -553,7 +553,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | 6. Crystal Steps       | 18 × 11 | Many tight bends, four of them with a crystal. Troodons come, and steal at every tower beside the road                                             |
 | 7. The Quiet Road      | 18 × 11 | Long and dark, with three sleeping mushrooms. The first Leaellynasauras come in the third wave: a mushroom shows them, and so does what sticks     |
 | 8. Roots of the Jungle | 18 × 11 | Two loops, where the road crosses itself. Troodons run ahead, and Leaellynasauras catch up with an Ankylosaurus, which shows them                  |
-| 9. No Moon             | 18 × 11 | All dinos of the Hollow, and no light but two campfires. At most two Ankylosaurus come in a wave, as they carry light with them                    |
+| 9. No Moon             | 18 × 11 | All the regular dinos of the Hollow, and no light but two campfires. At most two Ankylosaurus come in a wave, as they carry light with them        |
+| 10. Nightwing's Roost  | 18 × 11 | Nightwing flies between two campfires while the others take a long loop past crystals, fireflies and mushrooms                                     |
 
 ## Map of levels
 

@@ -14,6 +14,7 @@ import {
   dimetrodon,
   kentrosaurus,
   leaellynasaura,
+  nightwing,
   pachyrhinosaurus,
   troodon,
 } from './enemies';
@@ -651,6 +652,76 @@ const noMoonLevel: LevelDef = {
   ],
 };
 
+/** Nightwing crosses between the fires while the herd climbs to the crystals and back. */
+const roost: MapDef = {
+  id: 'nightwings-roost',
+  width: 18,
+  height: 11,
+  path: [
+    { x: 0, y: 4 },
+    { x: 2, y: 4 },
+    { x: 2, y: 8 },
+    { x: 5, y: 8 },
+    { x: 5, y: 1 },
+    { x: 12, y: 1 },
+    { x: 12, y: 8 },
+    { x: 15, y: 8 },
+    { x: 15, y: 4 },
+    { x: 17, y: 4 },
+  ],
+  flight: [
+    { x: 5, y: 8 },
+    { x: 12, y: 8 },
+  ],
+  dark: {
+    lamp: LAMP,
+    ...GLOWS,
+    lights: [
+      light('campfire', 4, 7),
+      light('campfire', 13, 7),
+      light('crystal', 6, 2),
+      light('crystal', 11, 2),
+      light('mushroom', 3, 5),
+      light('mushroom', 14, 5),
+      light('fireflies', 6, 5),
+      light('fireflies', 11, 5),
+    ],
+    firefliesAt: [0, 1, 0, 1, 1, 0, 1, 0, 0, 1],
+  },
+  obstacles: [
+    at(boulder, 1, 7),
+    at(log, 4, 2),
+    at(skeleton, 8, 4),
+    at(stones, 14, 2),
+    at(boulder, 14, 9),
+  ],
+};
+
+const roostLevel: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'nightwings-roost',
+  name: "Nightwing's Roost",
+  map: roost,
+  waves: [
+    [fans(1), spores(2, 2, 4)],
+    [guards(2, 0, 4), spores(2, 2, 4)],
+    [thieves(2, 0, 3), clubs(1, 3), wisps(5, 6, 1)],
+    [...inTheDark(3, 8), wisps(6, 10, 0.9)],
+    [thieves(3, 0, 3), ...inTheDark(4, 7), wisps(8, 12, 0.9)],
+    [clubs(2, 0, 22), ...inTheDark(5, 6.6), wisps(10, 12, 0.9)],
+    [thieves(4, 0, 3), ...inTheDark(6, 6.2), wisps(12, 14, 0.8)],
+    [clubs(2, 0, 24), ...inTheDark(8, 5.6), wisps(14, 14, 0.8)],
+    [thieves(5, 0, 2.5), ...inTheDark(10, 5), wisps(8, 10, 0.8), wisps(8, 30, 0.8)],
+    [
+      ...inTheDark(8, 5),
+      clubs(2, 3, 25),
+      group(nightwing)(1, 9),
+      thieves(4, 15, 2.5),
+      wisps(12, 22, 0.8),
+    ],
+  ],
+};
+
 export const hollowLevels: readonly LevelDef[] = [
   theWayDownLevel,
   lastEmbersLevel,
@@ -661,6 +732,7 @@ export const hollowLevels: readonly LevelDef[] = [
   theQuietRoadLevel,
   rootsOfTheJungleLevel,
   noMoonLevel,
+  roostLevel,
 ];
 
 export const hollowSpots: readonly Spot[] = [
@@ -694,7 +766,7 @@ export const theHollow: RegionDef = {
       spot(1.4, 3.4),
       spot(-0.6, 2),
       spot(-2.1, 0.7),
-      spot(-2.1, -1.2),
+      spot(-2.9, -1.8),
       spot(-0.2, -2.8),
       spot(1.1, -3.8),
       spot(1.2, -5),

@@ -28,6 +28,19 @@ export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
       ['littleCaps', -0.85, 0.55, 0.5, 0.1],
     ],
   },
+  // Two fire pits at the foot of the roost.
+  'nightwings-roost': {
+    things: [
+      ['fire-pit', -0.85, 0.55, 0.8],
+      ['fire-pit', 0.85, 0.55, 0.8],
+    ],
+    plants: [
+      ['basalt', 0, -0.95, 1.1, 0.4],
+      ['crystal', -0.75, -0.65, 1.4, 0.2],
+      ['crystal', 0.75, -0.65, 1.4, 0.7],
+      ['littleCaps', 0.05, 0.7, 0.5, 0.6],
+    ],
+  },
   // One campfire among black rock and palms, and nothing that glows.
   'no-moon': {
     things: [['fire-pit', 0.1, 0.45, 0.9]],

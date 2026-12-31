@@ -64,6 +64,15 @@ test('only the beta opens the level that the address asks for', async ({ page })
   await expect(page.locator('#hud')).toBeHidden();
 });
 
+test("only the beta opens Nightwing's Roost", async ({ page }) => {
+  await page.goto('/beta/?level=nightwings-roost');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'hollow');
+  await expect(page.locator('#wave')).toHaveText('0 / 10');
+  await page.goto('/?level=nightwings-roost');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+});
+
 test('only the beta opens the Nightwing trial', async ({ page }) => {
   await page.goto('/beta/?level=nightwing-trial');
   await expect(page.locator('#hud')).toBeVisible();

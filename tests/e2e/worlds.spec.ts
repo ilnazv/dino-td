@@ -166,4 +166,8 @@ test('every place of the Hollow fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openBetaAt(page, 'The Way Down');
   await expectRoomForPlaces(page, theHollow.places.length);
+  await page.setViewportSize({ width: 480, height: 360 });
+  await expectRoomForPlaces(page, theHollow.places.length);
+  await page.locator('#world-before').click();
+  await expect(page.locator('#places button').first()).toContainText('Black Snow');
 });
