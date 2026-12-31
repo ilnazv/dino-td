@@ -1,4 +1,5 @@
 import type { Landmark } from '../jungle/landmarks';
+import { hut } from './boneHut';
 
 /** What stands at the places of the Hollow's levels, by the level's id. */
 export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
@@ -27,6 +28,21 @@ export const hollowLandmarks: Readonly<Record<string, Landmark>> = {
       ['nightPalm', 1.1, -0.35, 1.7, 0.4],
       ['littleCaps', -0.85, 0.55, 0.5, 0.1],
     ],
+  },
+  'bone-village': {
+    things: [],
+    plants: [
+      ['crystal', -1, 0.4, 1.3, 0.3],
+      ['glowFern', 0.9, -0.7, 0.7, 0.2],
+      ['littleCaps', 0.25, 1, 0.45, 0.6],
+    ],
+    extra: () => {
+      const home = hut();
+      home.rotation.y = -Math.PI / 4;
+      home.position.set(-0.88, 0, 2.45);
+      home.scale.setScalar(0.72);
+      return home;
+    },
   },
   // Two fire pits at the foot of the roost.
   'nightwings-roost': {

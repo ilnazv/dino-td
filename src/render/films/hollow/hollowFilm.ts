@@ -2,11 +2,12 @@ import { Group, Mesh, PlaneGeometry, PointLight, ShaderMaterial } from 'three';
 import { DinoModel } from '../../dino';
 import { smooth } from '../../noise';
 import { Person } from '../../person';
+import { hut } from '../../themes/hollow/boneHut';
 import { flames, flicker, hearth } from '../../themes/pass/warmth';
 import { place } from '../cast';
 import { Film } from '../film';
 import type { FilmSet } from '../filmSet';
-import { Friend, halo, hut, mask, shell } from './bones';
+import { Friend, halo, mask, shell } from './bones';
 
 const GOLD = 0xffd26c;
 const NIGHT = 0x160b26;

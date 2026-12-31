@@ -32,14 +32,16 @@ test('the stars have room on every map in a small window', async ({ page }) => {
   await openMap(page, 'beta', 2);
   const first = page.locator('.place').first();
   // The beta begins with the last world.
-  for (const { places } of [...worlds].reverse()) {
+  for (const { id, places } of [...worlds].reverse()) {
     const { length } = places;
+    // Winning the Roost reveals one more place that this save has never played.
+    const visible = id === 'hollow' ? length + 1 : length;
     await expect(first).toContainText(places[0]?.level.name ?? '');
     await expect(first).toHaveAccessibleName(/, won, 2 of 3 stars$/);
     await expect(page.locator('.place .star.earned')).toHaveCount(2 * length);
-    await expect(page.locator('#star-count')).toHaveText(`${2 * length} / ${3 * length}`);
+    await expect(page.locator('#star-count')).toHaveText(`${2 * length} / ${3 * visible}`);
     await expect(page.locator('#loading')).not.toHaveAttribute('data-open');
-    await expectRoomForPlaces(page, length);
+    await expectRoomForPlaces(page, visible);
     if (places !== worlds[0]?.places) await page.locator('#world-before').click();
   }
 });

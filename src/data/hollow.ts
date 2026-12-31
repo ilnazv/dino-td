@@ -710,7 +710,7 @@ const roost: MapDef = {
   ],
 };
 
-const roostLevel: LevelDef = {
+export const roostLevel: LevelDef = {
   ...mushroomHallLevel,
   id: 'nightwings-roost',
   name: "Nightwing's Roost",
@@ -758,7 +758,7 @@ export const hollowSpots: readonly Spot[] = [
   { at: spot(9, 2.6), via: [spot(6.8, 4.2)] },
   // back below,
   { at: spot(8.4, -2.2), via: [spot(10.6, 0.4)] },
-  { at: spot(4, -4.4), via: [spot(6.6, -3.8)] },
+  { at: spot(5.2, -4.85), via: [spot(6.6, -3.8)] },
   { at: spot(-1.4, -5.7), via: [spot(1.4, -5.3)] },
   { at: spot(-6.8, -3.6), via: [spot(-4.4, -5)] },
   // and inwards to its middle.
@@ -790,4 +790,62 @@ export const theHollow: RegionDef = {
     ],
     width: 1.1,
   },
+};
+
+/** A pair of fires beside the hairpin and one last fire on the way home. */
+export const boneVillage: LevelDef = {
+  ...mushroomHallLevel,
+  id: 'bone-village',
+  name: 'Village of Bones',
+  map: {
+    id: 'bone-village',
+    width: 18,
+    height: 11,
+    path: [
+      { x: 0, y: 3 },
+      { x: 3, y: 3 },
+      { x: 3, y: 8 },
+      { x: 8, y: 8 },
+      { x: 8, y: 2 },
+      { x: 13, y: 2 },
+      { x: 13, y: 5 },
+      { x: 17, y: 5 },
+    ],
+    dark: {
+      lamp: LAMP,
+      ...GLOWS,
+      lights: [
+        light('campfire', 4, 7),
+        light('campfire', 9, 3),
+        light('campfire', 14, 4),
+        light('crystal', 2, 2),
+        light('crystal', 7, 6),
+        light('mushroom', 11, 1),
+      ],
+    },
+    obstacles: [at(skeleton, 5, 3), at(boulder, 1, 7), at(log, 10, 7), at(stones, 15, 2)],
+  },
+  startingMoney: 400,
+  waveRewards: [40, 45, 50, 55, 60, 65, 70, 75, 80],
+  waves: [
+    [guards(1), spores(2, 4, 3)],
+    [fans(1), wisps(5, 4, 1)],
+    [clubs(1), thieves(2, 4, 3)],
+    [...inTheDark(2, 7), wisps(6, 8, 1)],
+    [...travellers(3, 7), thieves(3, 9, 3)],
+    [...inTheDark(5, 6), wisps(8, 12, 0.9)],
+    [...travellers(6, 6), thieves(4, 12, 2.5)],
+    [...inTheDark(7, 5.5), wisps(10, 10, 0.8)],
+    [...travellers(8, 5), thieves(5, 15, 2.5), wisps(12, 18, 0.8)],
+    [...inTheDark(9, 5), clubs(2, 5, 26), wisps(14, 12, 0.8)],
+  ],
+};
+
+/** Keep the ordinary trail intact, even its last bend, until the Roost is won. */
+export const theHollowWithVillage: RegionDef = {
+  ...theHollow,
+  places: [
+    ...theHollow.places,
+    { level: boneVillage, at: spot(1.3, -2.55), via: [spot(2.4, -1.7)] },
+  ],
 };

@@ -1,3 +1,4 @@
+import { boneVillage, roostLevel, theHollow, theHollowWithVillage } from './data/hollow';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { tryouts } from './data/tryouts';
@@ -51,11 +52,18 @@ const View: new (host: HTMLElement, level: LevelDef) => Renderer =
 const isBeta = isBetaPage();
 /** A level that a developer or someone in the beta wants to open right away. The game ignores this. */
 const asked = (import.meta.env.DEV || isBeta) && new URLSearchParams(location.search).get('level');
-const trial = asked ? [...laterLevels, ...tryouts].find(({ id }) => id === asked) : undefined;
 const progress = new Progress(() => localStorage, { isBeta });
 /** In the order in which the road leads through them, without those that are not released yet. */
 const isOpen = gatesOf(isBeta);
-const worlds = openWorlds(allWorlds, isOpen);
+const ordinary = openWorlds(allWorlds, isOpen);
+const withVillage = ordinary.map((one) => (one === theHollow ? theHollowWithVillage : one));
+const visibleWorlds = () =>
+  isOpen('ending') && progress.isFinished(roostLevel) ? withVillage : ordinary;
+let worlds = visibleWorlds();
+const directLevels = worlds.includes(theHollowWithVillage)
+  ? [...laterLevels, boneVillage]
+  : laterLevels;
+const trial = asked ? [...directLevels, ...tryouts].find(({ id }) => id === asked) : undefined;
 /** The world on the map: at first the last one that the road leads to. */
 let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
@@ -90,9 +98,9 @@ const loading = new Loading();
 /** Whether a level is being built. */
 let opening = false;
 /** What the map of each world showed when it was last open in this visit. */
-const seen = new Map<RegionDef, readonly PlaceState[]>();
+const seen = new Map<string, readonly PlaceState[]>();
 /** And the stars on it. */
-const seenStars = new Map<RegionDef, readonly (StarCount | null)[]>();
+const seenStars = new Map<string, readonly (StarCount | null)[]>();
 let selected: Vec2 | null = null;
 let picked: TowerDef | null = null;
 /** How many times faster than normal the game runs. The player's choice, so new games keep it. */
@@ -261,9 +269,9 @@ function showUnlocked({ level, session }: Game): void {
 function showStars(): void {
   if (!isOpen('stars')) return;
   const stars = world.places.map(({ level }) => progress.starsOf(level));
-  const before = seenStars.get(world);
+  const before = seenStars.get(world.id);
   const lands = before ? stars.findIndex((each, i) => (each ?? 0) > (before[i] ?? 0)) : -1;
-  seenStars.set(world, stars);
+  seenStars.set(world.id, stars);
   menu.showStars(stars, lands < 0 ? null : lands);
 }
 
@@ -280,12 +288,15 @@ function openMenu(): void {
   hud.visible = false;
   music.play(mapTune);
   soundControl.placeIn(getElement('map-actions', HTMLElement));
+  // A win or a fresh start can change the trail while this map is off screen.
+  worlds = visibleWorlds();
+  world = worlds.find(({ id }) => id === world.id) ?? jungle;
   document.documentElement.dataset.theme = world.theme;
   const states = progress.statesOf(worlds, world);
-  const before = seen.get(world);
+  const before = seen.get(world.id);
   const news = before && newsSince(before, states);
   preparePictures(world);
-  seen.set(world, states);
+  seen.set(world.id, states);
   const i = worlds.indexOf(world);
   const around = {
     before: worlds[i - 1],

@@ -17,7 +17,7 @@ const VERSION_KEY = 'game-version';
 
 interface Options {
   readonly version?: number;
-  /** In the beta every world and level is open to try, and what is won there does not count in the game. */
+  /** In the beta every place on a visible trail is open to try, and what is won there does not count in the game. */
   readonly isBeta?: boolean;
 }
 
@@ -204,6 +204,8 @@ export interface News {
 export function newsSince(before: readonly PlaceState[], now: readonly PlaceState[]): News | null {
   const won = now.findIndex((state, i) => state === 'won' && before[i] !== 'won');
   if (won < 0) return null;
-  const opens = now.findIndex((state, i) => state !== 'locked' && before[i] === 'locked');
+  const opens = now.findIndex(
+    (state, i) => state !== 'locked' && (before[i] === 'locked' || before[i] === undefined),
+  );
   return { won, opens: opens < 0 ? null : opens };
 }

@@ -37,6 +37,7 @@ export class Village implements RoadEnd {
   /** Every thing on its own, so that only what breaks is built again. */
   private readonly things = new Map<Breakable, Mesh>();
   private readonly villagers: Villagers;
+  private readonly boneHuts: boolean;
   private readonly exit: PathPoint;
   private readonly effects: Effects;
   private raids: Raid[] = [];
@@ -55,6 +56,7 @@ export class Village implements RoadEnd {
     private readonly whole = false,
   ) {
     this.exit = exitOf(map);
+    this.boneHuts = map.id === 'bone-village';
     this.effects = effects;
     this.villagers = new Villagers(this.exit);
     const buildings = new Group();
@@ -147,7 +149,7 @@ export class Village implements RoadEnd {
       ? thing.loot?.crumbs
       : thing.states[this.damage.get(thing) ?? 0];
     const { x, y, heading } = this.exit;
-    const shape = (look?.(TO_FRONT + heading) ?? new Kit()).build();
+    const shape = (look?.(TO_FRONT + heading, this.boneHuts) ?? new Kit()).build();
     // Each gets smaller where it stands. The fence keeps its size, so that it has no gaps and big dinos fit the gate.
     const size = wall.includes(thing) ? 1 : VILLAGE_SIZE;
     shape.translate(-thing.x, 0, -thing.z).scale(size, size, size).translate(thing.x, 0, thing.z);

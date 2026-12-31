@@ -622,8 +622,10 @@ Keep the ending in beta. Check at every step that the public game gives nothing 
 
 ### E2. The village of bones
 
-- [ ] Any saved win at the Roost, including an older one, opens a path below the tenth place to a playable eleventh. Bone huts echo the village in the intro.
-- [ ] A trial, loss or new start leaves only ten places, even in the star total. No path, lock, direct address or tryout gives it away.
+- [x] Any saved win at the Roost, including an older one, opens a path below the tenth place to a playable eleventh. Bone huts echo the village in the intro.
+- [x] A trial, loss or new start leaves only ten places, even in the star total. No path, lock, direct address or tryout gives it away.
+
+Village of Bones has ten provisional waves. E3 adds the shell to the last wave. Balance follows the boss skills.
 
 ### E3. The shell
 

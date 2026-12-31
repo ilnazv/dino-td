@@ -2,6 +2,7 @@ import { Matrix4, Vector3 } from 'three';
 import type { Favorite, Triple } from '../../dinos/look';
 import { rand } from '../../noise';
 import { colors, Kit } from '../../towers/kit';
+import { boneHut } from '../hollow/boneHut';
 import { hut, hutRuin, hutWithBrokenWall, hutWithTornRoof } from './huts';
 import { HUTS, VILLAGE } from './jungleLayout';
 import { DARK, FLAMES, flame, lying, stump } from './rubble';
@@ -36,7 +37,7 @@ export interface Breakable {
    * Its shapes: whole first, and then after each time it is broken. `front` is the turn that faces the
    * camera, in radians from +z.
    */
-  readonly states: readonly ((front: number) => Kit)[];
+  readonly states: readonly ((front: number, bones: boolean) => Kit)[];
   /** Where a dino stands to attack it. */
   readonly from: { readonly x: number; readonly z: number };
   /** What a small dino carries off, which leaves only `crumbs` behind. */
@@ -49,7 +50,8 @@ export const allHuts = HUTS.map(([x, z, size], i): Breakable => {
   const place = new Matrix4().makeRotationY(turn).scale(new Vector3(size, size, size));
   place.setPosition(x, 0, z);
   const states = [hut, hutWithTornRoof, hutWithBrokenWall, hutRuin].map(
-    (build) => () => new Kit().join(build(i + 1, paint), place),
+    (build, damage) => (_front: number, bones: boolean) =>
+      new Kit().join(bones ? boneHut(damage) : build(i + 1, paint), place),
   );
   const from = { x, z: Math.sign(z) * (Math.abs(z) - size * 0.75 - 0.75) };
   return { x, z, size, from, states };

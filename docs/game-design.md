@@ -556,6 +556,10 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
 | 9. No Moon             | 18 × 11 | All the regular dinos of the Hollow, and no light but two campfires. At most two Ankylosaurus come in a wave, as they carry light with them        |
 | 10. Nightwing's Roost  | 18 × 11 | Nightwing flies between two campfires while the others take a long loop past crystals, fireflies and mushrooms                                     |
 
+In beta, winning Nightwing's Roost reveals Village of Bones below it. A saved win counts even from before the village was built.
+Only then does the Hollow have eleven places and 33 possible stars. Three fires light the winding road to the huts from the intro.
+The waves are provisional while the ending is in progress.
+
 ## Map of levels
 
 - The game opens on a map in 2.5D: a road that winds through the rainforest in three rows, with a clearing for each level
