@@ -243,6 +243,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras. Not balanced yet
 - Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together. Not balanced yet
 - No Moon, the ninth level of the Hollow, with all of its regular dinos and two campfires as the only lights. Not balanced yet
+- The Hollow's 29-second intro, from the village of bones to the night the mask found him. Silent until D19
 - Nightwing's Roost, the tenth level of the Hollow, with a campfire at each end of the loop. Nightwing comes only in its last wave. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
@@ -595,11 +596,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D18. The Hollow's intro
-
-- [ ] It plays when the first level is started for the first time, and from the button on the map.
-- [ ] It shows what the story's row for the Hollow allows, and nothing of the end.
 
 ### D19. Sound for the Hollow's intro
 

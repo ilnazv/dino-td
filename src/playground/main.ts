@@ -1,6 +1,7 @@
 import { ashLevels } from '../data/ashlands';
 import { enemies } from '../data/enemies';
 import { highlandLevels } from '../data/highlands';
+import { hollowLevels } from '../data/hollow';
 import { levels } from '../data/levels';
 import { passLevels, snowyPteranodon } from '../data/pass';
 import { riverLevels } from '../data/river';
@@ -225,6 +226,13 @@ const allIntros = [
     label: "The Ashlands' intro",
     level: ashLevels[0],
     create: films.get('ashlands'),
+  },
+  {
+    id: 'hollow-intro',
+    of: 'hollow',
+    label: "The Hollow's intro",
+    level: hollowLevels[0],
+    create: films.get('hollow'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));

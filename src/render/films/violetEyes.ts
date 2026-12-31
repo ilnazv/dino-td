@@ -63,7 +63,7 @@ export class VioletEyes {
 }
 
 /** A white spot that fades towards its edge. */
-function softDot(): DataTexture {
+export function softDot(): DataTexture {
   const size = 32;
   const pixels = new Uint8Array(size * size * 4);
   for (let i = 0; i < size * size; i++) {

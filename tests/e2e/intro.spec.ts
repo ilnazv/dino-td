@@ -262,6 +262,12 @@ test('the map of the river plays its own intro again', async ({ page }) => {
 for (const { world, level, theme, line } of [
   { world: 'pass', level: 'Snow Line', theme: 'snow-line', line: 'We followed their tracks.' },
   {
+    world: 'Hollow',
+    level: 'The Way Down',
+    theme: 'crater-rim',
+    line: 'Somebody had built our home again.',
+  },
+  {
     world: 'Ashlands',
     level: 'Black Snow',
     theme: 'black-snow',
