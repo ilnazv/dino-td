@@ -1,3 +1,4 @@
+import { renderAshEffects, renderAshMusic } from './ashIntro';
 import type { Stereo } from './film/studio';
 import { renderHighlandsEffects, renderHighlandsMusic } from './highlandsIntro';
 import { renderIntroEffects } from './introEffects';
@@ -19,4 +20,5 @@ export const introSounds: Readonly<Record<string, IntroSound>> = {
   'great-river': { music: renderRiverMusic, effects: renderRiverEffects },
   'red-highlands': { music: renderHighlandsMusic, effects: renderHighlandsEffects },
   'frozen-pass': { music: renderPassMusic, effects: renderPassEffects },
+  ashlands: { music: renderAshMusic, effects: renderAshEffects },
 };

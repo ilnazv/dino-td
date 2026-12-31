@@ -586,7 +586,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   Skip and Escape work as in the first one, and so do the reasons not to play it. The button on the river's map plays it again.
 - The Frozen Pass has one as well, of 17.5 seconds. The wind, steps and music fall silent for half a second before a distant call. With a torch through a snowstorm, tracks lead to a fire where small dinos
   warm themselves, until something calls them. Their eyes light up violet there, which they never do in the levels. A tall shape stands in the snow, and nothing tells what it is.
-- The Ashlands have a silent intro of 18 seconds. Through a mask we see the ride home again, this time from beside the road. A crack lets in a golden memory of a child and a Triceratops before we see Black Snow.
+- The Ashlands have an intro of 18 seconds. Through a mask we see the ride home again, this time from beside the road.
+  Only the flute comes through the mask. When it cracks, the kalimba returns with a golden memory of a child and a Triceratops before we see Black Snow.
 - During a game, Restart begins the level again and Level map leaves it. Both give up the game being played, so
   they ask first, as progress in a level is not saved, unless the game is over. The game is paused meanwhile.
 - Buttons follow the theme: planks in the jungle.
