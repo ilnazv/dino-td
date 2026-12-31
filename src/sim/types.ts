@@ -430,6 +430,10 @@ export interface EnemyDef {
   readonly digs?: Digging;
   /** Is always in the air, where only what is thrown straight hits it, and takes the `flight` of the map. */
   readonly flies?: boolean;
+  /** Walks except along the map's flight line, where it flies this many tiles a second. */
+  readonly takesWing?: number;
+  /** Its own light lets towers aim at it even in the dark. */
+  readonly shines?: boolean;
   /** Drops it where the `flight` ends, unless it is defeated before. */
   readonly carries?: Load;
   readonly scavenges?: Scavenging;

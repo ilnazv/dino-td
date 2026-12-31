@@ -63,6 +63,7 @@ export class DefeatShow implements Effect {
     const { scale } = dino;
     const frame = defeat.frame(age, size, this.side);
     const { x = 0, up = 0, roll = 0, pitch = 0, yaw = 0, squash = [1, 1] } = frame;
+    dino.foldingWings?.fold(Math.max(0, 1 - age / LANDS));
     dino.pose(frame.pose);
     if (frame.legs) dino.dangle(frame.legs);
     else dino.stand();

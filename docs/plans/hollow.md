@@ -43,10 +43,10 @@ a mushroom: a lamp only just reaches the road.
 | Dino             | What the rules need                                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Travellers       | Pachyrhinosaurus, Ankylosaurus, Kentrosaurus and Dimetrodon in new looks, with the same numbers and skills. That some of them glow belongs to this world's light, and not to their stats                            |
-| Pachyrhinosaurus | Its shield shines, so it is always seen. Those it guards are not                                                                                                                                                    |
+| Pachyrhinosaurus | Its shield shines for show. It follows the usual rules for light and tar, like the dinos it guards                                                                                                                  |
 | Ankylosaurus     | Lights 1.5 tiles around it, brightly enough for Will-o-wisps, so whoever walks next to it is seen                                                                                                                   |
 | Kentrosaurus     | Where it bursts, the place stays lit for 6 seconds                                                                                                                                                                  |
-| Dimetrodon       | Its sail shines, so it is always seen                                                                                                                                                                               |
+| Dimetrodon       | Its sail shines for show. It follows the usual rules for light and tar                                                                                                                                              |
 | Troodon          | Takes 2 money from the player at each tower that it walks past close by, once at each, and never more than there is. Its bag gets fuller. When it is defeated, all of it comes back. If it gets through, it is gone |
 | Leaellynasaura   | Nothing can aim at it until something sticks to it or it walks into a light that is stronger than a lamp. Stones that land on it harm it anyway                                                                     |
 
@@ -123,8 +123,8 @@ Decided on 2026-12-28, as recommended:
 Decided on 2026-12-29: **lamps reach 1 tile**, and not 1.6. With 1.6 each tower lit enough of the road for itself, so simulated plans did nearly as well anywhere
 as by the crystals. With 1 the light decides, unless tar shows the dinos. If a person finds 1 too strict, try 1.2.
 
-Ask the user whether Moonshield and Moonfan should always be targets in the dark. Their glow in
-[new-worlds.md](new-worlds.md) describes how they look. It does not settle what towers can see.
+**Moonshield and Moonfan follow the usual rules for light and tar.** Their glow in [new-worlds.md](new-worlds.md) is only
+for show. Towers still need light or something that sticks to aim at them. Nightwing alone is always visible in the dark.
 
 Still open is the end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
 

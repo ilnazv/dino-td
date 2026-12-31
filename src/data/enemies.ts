@@ -410,6 +410,22 @@ export const winterclaw = {
   },
 } satisfies EnemyDef;
 
+/** The boss of the Hollow. Only in a trial until its level is ready. */
+export const nightwing = {
+  id: 'nightwing',
+  name: 'Nightwing',
+  description:
+    'Flies over a loop of the road to the shining ring. Only spears, harpoons and frogs hit it in the air. Its wings give it away even in the dark',
+  speed: 0.55,
+  takesWing: 1.65,
+  shines: true,
+  health: 7000,
+  armor: 6,
+  reward: 0,
+  livesLost: 10,
+  boss: { slowedPercent: 50 },
+} satisfies EnemyDef;
+
 /** Every kind of dino. */
 export const enemies: readonly EnemyDef[] = [
   compy,
@@ -437,4 +453,5 @@ export const enemies: readonly EnemyDef[] = [
   thunderfoot,
   tyrantKing,
   winterclaw,
+  nightwing,
 ];

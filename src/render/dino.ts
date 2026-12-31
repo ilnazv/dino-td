@@ -12,6 +12,7 @@ import { dinoLook } from './dinos';
 import type { Size } from './dinos/defeats';
 import type { Build, DinoLook, Joint, Leg } from './dinos/look';
 import { between, type Pose, type Walk } from './dinos/walks';
+import type { FoldingWings } from './nightwing';
 
 /** How long a hit dino flashes, in seconds. */
 const FLASH_SECONDS = 0.1;
@@ -127,6 +128,7 @@ export class DinoModel {
   private readonly plates: readonly Group[];
   /** Each with its arm and its hand. */
   private readonly wings: readonly (readonly [Group, Group])[];
+  readonly foldingWings?: FoldingWings;
   private readonly grip = new Group();
   private readonly bag: Group | null;
   private readonly meshes: Mesh[] = [];
@@ -184,6 +186,11 @@ export class DinoModel {
     this.bag = build.bag ? this.createJoint(this.body, build.bag) : null;
     this.fillBag(0);
     this.model.add(this.body);
+    this.foldingWings = build.foldingWings?.(this.model, this.body, (shape) => {
+      const mesh = this.createMesh(shape);
+      this.model.add(mesh);
+      return mesh;
+    });
     // Legs hang from the model, not the body, so that feet stay down while the body moves.
     this.legs = build.legs.map((leg) => this.createLeg(leg));
     this.model.scale.setScalar(this.scale);
@@ -198,7 +205,7 @@ export class DinoModel {
     const { gait } = this;
     this.distance = distance;
     const cycles = this.cyclesAt(distance);
-    this.pose(gait.pose(cycles));
+    this.pose(this.foldingWings?.pose(cycles) ?? gait.pose(cycles));
     this.legs.forEach((leg, i) => {
       this.moveLeg(leg, MathUtils.euclideanModulo(cycles - (gait.lands[i] ?? 0), 1));
     });
@@ -408,6 +415,7 @@ export class DinoModel {
     body.position.x += pose.x ?? 0;
     body.position.y += pose.y ?? 0;
     body.updateMatrix();
+    this.foldingWings?.bend();
     neck.rotation.set(0, pose.neckYaw ?? 0, (pose.neck ?? 0) + 0.3 * jerk);
     head.rotation.set(pose.headRoll ?? 0, pose.headYaw ?? 0, (pose.head ?? 0) + 0.25 * jerk);
     jaw.rotation.z = -Math.max(pose.jaw ?? 0, 0.55 * jerk);
@@ -530,9 +538,13 @@ export class DinoModel {
   }
 
   private createGroup(shape: BufferGeometry): Group {
+    return new Group().add(this.createMesh(shape));
+  }
+
+  private createMesh(shape: BufferGeometry): Mesh {
     const mesh = new Mesh(shape, clean);
     mesh.castShadow = true;
     this.meshes.push(mesh);
-    return new Group().add(mesh);
+    return mesh;
   }
 }

@@ -1,3 +1,4 @@
+import { nightwingLook } from '../nightwing';
 import { ankylosaurusLooks } from './ankylosaurus';
 import { baryonyxLooks } from './baryonyx';
 import { broodMotherLooks } from './broodMother';
@@ -53,6 +54,7 @@ const looks: ReadonlyMap<string, DinoLooks> = new Map([
   ['thunderfoot', thunderfootLooks],
   ['tyrantKing', tyrantKingLooks],
   ['winterclaw', winterclawLooks],
+  ['nightwing', [nightwingLook]],
 ]);
 
 /** Every look of a kind of dino. */

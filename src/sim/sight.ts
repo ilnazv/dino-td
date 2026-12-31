@@ -14,7 +14,7 @@ function isMarked({ slowPercent, tar, poison, brew, burning }: EnemyView): boole
  * On a dark map it has to be in some light, and one that hides in a strong one. What sticks to a dino always gives it away.
  */
 export function isSeen(world: WorldView, enemy: EnemyView): boolean {
-  const { hides } = dinoStats(world, enemy);
-  if ((!hides && !world.level.map.dark) || isMarked(enemy)) return true;
+  const { hides, shines } = dinoStats(world, enemy);
+  if (shines || (!hides && !world.level.map.dark) || isMarked(enemy)) return true;
   return isLit(world, placeOf(world, enemy), hides);
 }
