@@ -665,7 +665,9 @@ A table shows how often each player buys each upgrade. All of them spend money t
 builds on a free tile and upgrades the tower on a taken one.
 
 On soft ground a tile is worth less, by the share of the kinds of dinos that are below there (`tiles.ts`). The forecast leaves it out for those kinds.
-The line of dinos that fly counts only for towers that throw straight, in both.
+The line of dinos that fly counts only for towers that throw straight, in both. For Nightwing, `sampleCrossing` measures
+the two walks and the shorter flight between them. The forecast uses the speed of each part and allows direct shots
+at Nightwing in the dark without revealing other dinos.
 
 The experienced player judges towers with a rough estimate, in `forecast.ts`. The players are guesses at how people play, not measured.
 On a dark map, all players and plans choose tiles and judge towers by what can be seen from there (`seenAlong` in `tiles.ts`).
