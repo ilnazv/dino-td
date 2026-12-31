@@ -25,7 +25,14 @@ const harpooner = {
   range: 3,
   branch: {
     name: 'Harpoons',
-    goodAgainst: ['triceratops', 'broodMother', 'oldSailjaw', 'tyrantKing', 'winterclaw'],
+    goodAgainst: [
+      'triceratops',
+      'broodMother',
+      'oldSailjaw',
+      'tyrantKing',
+      'winterclaw',
+      'nightwing',
+    ],
   },
   attack: {
     kind: 'direct',

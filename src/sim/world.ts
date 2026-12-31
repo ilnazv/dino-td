@@ -830,10 +830,11 @@ function moveEnemies(world: World, events: GameEvent[]): void {
   const caught = caughtPrey(world);
   for (const enemy of world.enemies) {
     enemy.previousDistance = enemy.distance;
-    const { boss } = dinoStats(world, enemy);
+    const { boss, takesWing } = dinoStats(world, enemy);
     const slowedPercent = enemy.charging || enemy.hurry ? 0 : (boss?.slowedPercent ?? 100);
     const faster = fasterBy(world, enemy);
-    const speed = enemy.speed * (1 + faster / 100);
+    const pace = takesWing && isInAir(world, enemy) ? takesWing : enemy.speed;
+    const speed = pace * (1 + faster / 100);
     const slowPercent = (strongestSlow(world, enemy, speed, slowing) * slowedPercent) / 100;
     const wasOnMap = isOnMap(enemy);
     enemy.slowPercent = enemy.held > 0 ? 100 : slowPercent;
@@ -904,7 +905,11 @@ function strongestSlow(
   speed: number,
   slowing: readonly Slowing[],
 ): number {
-  if (isInAir(world, enemy)) return 0;
+  if (isInAir(world, enemy)) {
+    // Tar from before takeoff wears off even while it cannot slow the dino.
+    if (enemy.tar && --enemy.tar.stepsLeft === 0) enemy.tar = null;
+    return 0;
+  }
   if (!isOnMap(enemy) || (slowing.length === 0 && !enemy.tar)) return 0;
   const { x, y } = placeOf(world, enemy);
   if (isBelow(world, enemy) || inWater(world, { x, y })) {

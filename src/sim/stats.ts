@@ -27,6 +27,8 @@ export type DinoStats = Pick<
   | 'swims'
   | 'digs'
   | 'flies'
+  | 'takesWing'
+  | 'shines'
   | 'carries'
   | 'scavenges'
   | 'guards'

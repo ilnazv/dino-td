@@ -3,6 +3,7 @@ import { coldWith, fireAt, springAt } from './cold';
 import {
   compy,
   cryolophosaurus,
+  nightwing,
   oryctodromeus,
   pteranodon,
   sinosauropteryx,
@@ -246,6 +247,36 @@ export const frozenTrial: LevelDef = {
   map: { ...coldTrial.map, id: 'frozen-trial' },
 };
 
+/** Nightwing crosses the dark middle of the loop, then walks the rest of the way. */
+export const nightwingTrial: LevelDef = {
+  ...firstFordLevel,
+  id: 'nightwing-trial',
+  name: 'Nightwing',
+  approach: 1,
+  theme: 'hollow',
+  startingMoney: 2000,
+  waves: [[{ enemy: nightwing, count: 1, start: 0, interval: 1 }]],
+  waveRewards: [],
+  map: {
+    id: 'nightwing-trial',
+    width: 16,
+    height: 11,
+    path: [
+      { x: 0, y: 5 },
+      { x: 4, y: 5 },
+      { x: 4, y: 1 },
+      { x: 11, y: 1 },
+      { x: 11, y: 5 },
+      { x: 15, y: 5 },
+    ],
+    flight: [
+      { x: 4, y: 5 },
+      { x: 11, y: 5 },
+    ],
+    dark: { lamp: 1, lights: [] },
+  },
+};
+
 export const trialLevels: readonly LevelDef[] = [
   tunnelTrial,
   flightTrial,
@@ -256,4 +287,5 @@ export const trialLevels: readonly LevelDef[] = [
   eruptionTrial,
   frozenTrial,
   winterclawTrial,
+  nightwingTrial,
 ];

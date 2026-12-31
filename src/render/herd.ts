@@ -30,6 +30,7 @@ import { FireStep } from './fireSteps';
 import { Fumes } from './fumes';
 import { HealthBar } from './healthBar';
 import { HonkRings } from './honkRings';
+import { Landing } from './landing';
 import {
   CORNER,
   laneOf,
@@ -97,6 +98,7 @@ interface Dino {
   /** Its health says how it left the world: at 0 or less it was defeated, otherwise it escaped. */
   readonly enemy: EnemyView;
   readonly body: DinoModel;
+  readonly landing: Landing | null;
   readonly bar: HealthBar;
   readonly dripper: Dripper;
   readonly wader: Wader;
@@ -300,6 +302,7 @@ export class Herd {
       if (!defeated && !escaped) continue;
       this.dinos.delete(id);
       this.model.remove(body.model, bar.model);
+      if (dino.landing) this.model.remove(dino.landing.model);
       this.cool(dino);
       if (defeated) {
         const eater = this.eaterOf(id);
@@ -377,7 +380,9 @@ export class Herd {
 
   private add(world: WorldView, enemy: EnemyView): Dino {
     const { id } = enemy.def;
-    const { dives, swims, digs, carries, health, warms } = dinoStats(world, enemy);
+    const stats = dinoStats(world, enemy);
+    const { dives, swims, digs, carries, health, warms, takesWing } = stats;
+    const line = takesWing && shortcutOf(world.level.map, stats);
     const wading = dives ? 'dives' : swims ? 'swims' : 'wades';
     const body = new DinoModel(id, this.looks[id]);
     const load =
@@ -388,6 +393,7 @@ export class Herd {
     const dino: Dino = {
       enemy,
       body,
+      landing: line && takesWing ? new Landing(line, takesWing) : null,
       bar: new HealthBar(body.look.healthBar, this.facing),
       dripper: new Dripper(),
       wader: new Wader(wading, body.scale),
@@ -432,6 +438,7 @@ export class Herd {
     };
     this.dinos.set(enemy.id, dino);
     this.model.add(dino.body.model, dino.bar.model);
+    if (dino.landing) this.model.add(dino.landing.model);
     if (dino.ground) this.model.add(dino.ground.model);
     return dino;
   }
@@ -728,6 +735,7 @@ export class Herd {
     if (land.river?.ice && tilesFromRiver(land, { x: point.x, y: point.y }) < 0)
       dino.slid += SLIDES * (distance - dino.placedAt);
     dino.placedAt = distance;
+    dino.landing?.update(body, distance);
     body.walk(dino.further + (sideWay ? walkedOn(sideWay, distance) : distance) - dino.slid);
     if (isInAir(world, enemy)) {
       this.fall(dino, blend);

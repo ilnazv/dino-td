@@ -10,6 +10,7 @@ import {
   halszkaraptor,
   kentrosaurus,
   leaellynasaura,
+  nightwing,
   oldSailjaw,
   oryctodromeus,
   pachycephalosaurus,
@@ -72,6 +73,7 @@ export const crowds = {
   thunderfoot: [crowd(thunderfoot, 1, 0)],
   tyrantKing: [crowd(tyrantKing, 1, 0)],
   winterclaw: [crowd(winterclaw, 1, 0)],
+  nightwing: [crowd(nightwing, 1, 0)],
   /** Those that soak up the hits meant for the compys. */
   compysAndStegosaurus: [crowd(compy, 200, 0.12), crowd(stegosaurus, 20, 1.2)],
 } as const satisfies Record<string, readonly EnemyGroup[]>;

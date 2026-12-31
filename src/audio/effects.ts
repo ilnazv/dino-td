@@ -42,6 +42,7 @@ import {
 } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
+import * as nightwing from './nightwingCalls';
 import * as sailjaw from './sailjawCalls';
 import * as thunderfoot from './thunderfootCalls';
 import * as tyrant from './tyrantCalls';
@@ -139,6 +140,8 @@ export const effects = {
   thunderfootDefeat: thunderfoot.defeats,
   tyrantDefeat: tyrant.defeats,
   winterclawDefeat: winterclaw.defeats,
+  nightwingDefeat: nightwing.defeats,
+  nightwingArrives: nightwing.arrives,
   /** He draws breath, and then his roar stops the people on towers. */
   tyrantBreath: tyrant.breath,
   tyrantRoars: tyrant.roars,

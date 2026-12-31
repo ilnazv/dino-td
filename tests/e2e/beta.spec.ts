@@ -64,6 +64,17 @@ test('only the beta opens the level that the address asks for', async ({ page })
   await expect(page.locator('#hud')).toBeHidden();
 });
 
+test('only the beta opens the Nightwing trial', async ({ page }) => {
+  await page.goto('/beta/?level=nightwing-trial');
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#boss-name')).toHaveText('Nightwing');
+  await page.goto('/?level=nightwing-trial');
+  await expect(page.locator('#menu')).toBeVisible();
+  await expect(page.locator('#hud')).toBeHidden();
+});
+
 test('the Playground shows dinos that nobody can meet yet only in the beta', async ({ page }) => {
   const dinos = page.locator('#dino-list');
   await page.goto('/beta/playground.html?show=oryctodromeus');
@@ -76,4 +87,14 @@ test('the Playground shows dinos that nobody can meet yet only in the beta', asy
   await expect(dinos.getByRole('button', { name: 'Compy' })).toBeVisible();
   await expect(dinos.getByRole('button', { name: 'Oryctodromeus' })).toHaveCount(0);
   await expect(dinos.getByRole('button', { name: 'Nightwing' })).toHaveCount(0);
+});
+
+test("the Ashlands' intro plays in the beta Playground only", async ({ page }) => {
+  const film = page.getByRole('button', { name: "The Ashlands' intro" });
+  await page.goto('/beta/playground.html?show=ashlands-intro');
+  await expect(film).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas.film')).toBeVisible();
+  await page.goto('/playground.html?show=ashlands-intro');
+  await expect(film).toHaveCount(0);
+  await expect(page.locator('canvas.film')).toHaveCount(0);
 });

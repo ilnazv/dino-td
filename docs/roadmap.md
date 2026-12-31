@@ -229,6 +229,7 @@ and other numbers are in [game-design.md](game-design.md).
   balanced yet
 - The Crater's Edge, the ninth level of the Ashlands, along the rim with two lava beds. All dinos of the Ashlands come, and the cracks in the ground shine blue.
   Not balanced yet
+- Throne of the Tyrant, the tenth level of the Ashlands. The lava cools before the Tyrant King arrives in the final wave. Not balanced yet
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -288,7 +289,8 @@ and other numbers are in [game-design.md](game-design.md).
   of the road. The numbers are not balanced yet
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
   ends are warm. The numbers are not balanced yet
-- The pass's intro, still without sound: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
+- The Ashlands' intro, still without sound, shows the first morning through the eyes of what called the dinos
+- The pass's intro with music, snow and fire: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
 - The third page of the map, which opens when every level of the river is won, and its first level, Where the Grass Dries, with green
@@ -296,8 +298,7 @@ and other numbers are in [game-design.md](game-design.md).
 - New looks in the highlands for the four dinos that came along: Triceratops Sunset, Stegosaurus Shieldbearer, Baryonyx Redfin and
   Dilophosaurus Dustcrest, with the same numbers
 - Creek Bed, the second level of the highlands: a road along the creek, and the first rock ledge near the village
-- The highlands' intro, still without sound: with a flock over a herd of many kinds, and something on a far rock that is gone after a
-  bird has passed
+- Drums, wind and wingbeats in the highlands' intro. A flock flies over a herd of many kinds. Something on a far rock is gone after a Pteranodon flies past.
 - The Long Ledge, a level of the highlands with a long straight below four rock ledges, where families of Oryctodromeus dig past the towers
 - Bone Valley, a level of the highlands with a wide bend around old bones, which Pteranodons cut across
 - First Frost, the ninth level of the highlands, with all its dinos and the first snow, which lies on Thunder Mesa too
@@ -308,7 +309,8 @@ and other numbers are in [game-design.md](game-design.md).
 - Thunderfoot's skills: a stomp that stops towers, and slabs that block tiles until the crew clears them
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
-- Nightwing, the boss of the last world, in the Playground: on foot, in flight and taking off, without any rules yet
+- Nightwing, the boss of the Hollow, in the Playground and at `/beta/?level=nightwing-trial`. It flies across a loop to a ring on the road.
+  Only spears, harpoons and frogs can hit it in flight. Not balanced yet
 - The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
@@ -334,7 +336,7 @@ Leave P21, A20 and D20 for one balance pass once the levels are built.
 - [ ] Have a person listen to the new dino sounds and judge each new intro with sound (H15, P20, A19, D19).
 - [ ] Watch the Pass intro in motion. Compare the three earlier intros before and after
       [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. That pull request lists the sounds for P20.
-- [ ] Ask the user whether Moonshield and Moonfan should always be visible to towers in the dark.
+- [x] Moonshield and Moonfan keep the usual rules for light and tar. Their glow is only for show.
 - [ ] After D16 and **before D17 and D18**, ask the user about points 3 to 8 in
       [the Hollow plan](plans/hollow.md#to-decide). Include the recommendations. Leave the ending unbuilt until the user decides.
 
@@ -471,7 +473,8 @@ and were balanced together in H16.
 
 ### H15. Sound for the highlands' intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own.
+- [x] A person agrees that they fit.
 
 ### H16. Balance
 
@@ -487,7 +490,14 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P20. Sound for the pass's intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own.
+- [x] The owner approved the music and sounds with the intro on 2026-12-30.
+
+### P20a. Show the dinos as the villagers approach the fire
+
+- [ ] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
+- [ ] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
+- [ ] Their eyes light up only after they look up, in time with the approved soundtrack.
 
 ### P21. Balance
 
@@ -504,15 +514,6 @@ The level is done. With hornet nests its criterion holds, but harpoons and big b
 at again in A20.
 
 - [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
-
-### A17. Throne of the Tyrant
-
-- [ ] The last level can be won, with the Tyrant King in its last wave and in no other level.
-
-### A18. The Ashlands' intro
-
-- [ ] It plays when the first level is started for the first time, and from the button on the map.
-- [ ] The first morning is seen again from the other side, and the mask cracks for a moment. Nobody says "he".
 
 ### A19. Sound for the Ashlands' intro
 
@@ -593,10 +594,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D15. Nightwing takes wing
-
-- [ ] It flies over a loop of the road, a ring shows where it lands, and only spears, harpoons and frogs hit it in the air.
 
 ### D16. Nightwing puts out the lights
 
