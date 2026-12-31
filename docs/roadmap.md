@@ -495,9 +495,9 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P20a. Show the dinos as the villagers approach the fire
 
-- [ ] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
-- [ ] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
-- [ ] Their eyes light up only after they look up, in time with the approved soundtrack.
+- [x] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
+- [x] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
+- [x] Their eyes light up only after they look up, in time with the approved soundtrack.
 
 ### P21. Balance
 

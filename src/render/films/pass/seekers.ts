@@ -1,6 +1,6 @@
 import { Color, Group, type Mesh, MeshBasicMaterial, PointLight } from 'three';
 import { DinoModel } from '../../dino';
-import { rand } from '../../noise';
+import { mix, rand } from '../../noise';
 import { Person } from '../../person';
 import { flames, flicker, hearth } from '../../themes/pass/warmth';
 import { Kit, once } from '../../towers/kit';
@@ -131,6 +131,27 @@ export class Seekers {
     this.snow.show(seconds, eye);
   }
 
+  /** Time is relative to the close-up so that the same shiver carries across the cut. */
+  warmUp(seconds: number, called = 0): void {
+    this.small.forEach((dino, i) => {
+      const { at, turn } = seatOf(i);
+      place(dino, at, turn);
+      const shiver = Math.sin(seconds * 26 + i * 2) * 0.012 * (1 - called);
+      const breath = Math.sin(seconds * 2.2 + i) * 0.02;
+      const nod = Math.sin(seconds * 0.9 + i * 1.7) * 0.12;
+      dino.pose({
+        // Down on the ground, close to the warmth.
+        y: mix(-0.3, -0.04, called) + breath,
+        roll: shiver,
+        neck: mix(-0.15 + nod, 0.35, called),
+        head: mix(-0.1, 0.1, called),
+        neckYaw: called * headTurn(at, turn),
+        tail: (k) => [0.25 + 0.05 * Math.sin(seconds + i + k), 0.05],
+      });
+      dino.stand();
+    });
+  }
+
   /** Lets the fire burn, from 0 for not at all to 1, with the tracks that lead to it. */
   burn(seconds: number, share: number): void {
     this.tracks.visible = true;
@@ -172,4 +193,10 @@ function glow({ model, flame, light }: Burning, seconds: number, share: number, 
   flicker(flame, seconds);
   flame.scale.multiplyScalar(Math.max(0.001, share));
   light.intensity = power * share * (1 + 0.12 * Math.sin(seconds * 11) * Math.sin(seconds * 7.3));
+}
+
+/** How far one at this place has to turn its head to look at what calls it. */
+function headTurn([x, , z]: RoadPoint, turn: number): number {
+  const away = turn - Math.atan2(FAR[2] - z, FAR[0] - x);
+  return 0.9 * Math.max(-1.3, Math.min(1.3, Math.atan2(Math.sin(away), Math.cos(away))));
 }
