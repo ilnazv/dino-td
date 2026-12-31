@@ -184,3 +184,28 @@
   left: 50%;
   translate: -50% 0;
 }
+
+/* Leave room for both signposts on the ten-stop Ashlands map in a small window. */
+@media (max-width: 759px), (max-height: 559px) {
+  [data-theme="ashlands"] .place {
+    gap: 2px;
+    padding: 2px 4px 2px 2px;
+    font-size: clamp(11px, min(2.25vw, 3vh), 16px);
+  }
+
+  [data-theme="ashlands"] .place b {
+    width: 18px;
+    height: 18px;
+    font-size: clamp(11px, min(2.25vw, 3vh), 16px);
+  }
+
+  [data-theme="ashlands"] .place .star {
+    width: 18px;
+    height: 18px;
+  }
+
+  [data-theme="ashlands"] .signpost {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+}

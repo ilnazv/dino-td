@@ -15,6 +15,7 @@ import {
   kentrosaurus,
   pachyrhinosaurus,
   triceratops,
+  tyrantKing,
 } from './enemies';
 import { boulder, log, skeleton, stones } from './obstacles';
 import { rectangle } from './rectangle';
@@ -602,6 +603,70 @@ export const cratersEdgeLevel: LevelDef = {
   ],
 };
 
+/** The herd skirts the crater. During the eruption it takes the high road past the bones. */
+const throne: MapDef = {
+  id: 'throne-of-the-tyrant',
+  width: 20,
+  height: 11,
+  path: [
+    { x: 0, y: 5 },
+    { x: 2, y: 5 },
+    { x: 2, y: 1 },
+    { x: 6, y: 1 },
+    { x: 6, y: 8 },
+    { x: 15, y: 8 },
+    { x: 15, y: 2 },
+    { x: 19, y: 2 },
+  ],
+  lavaBeds: [
+    {
+      tiles: rectangle({ x: 9, y: 6 }, { x: 11, y: 9 }),
+      sideTrack: [
+        { x: 8, y: 8 },
+        { x: 8, y: 4 },
+        { x: 12, y: 4 },
+        { x: 12, y: 8 },
+      ],
+    },
+  ],
+  obstacles: [
+    at(boulder, 4, 3),
+    at(stones, 3, 8),
+    at(skeleton, 10, 3),
+    at(log, 13, 6),
+    at(boulder, 17, 7),
+  ],
+};
+const throneLevel: LevelDef = {
+  ...reedBankLevel,
+  id: throne.id,
+  name: 'Throne of the Tyrant',
+  theme: 'ashlands',
+  map: throne,
+  eruptions: [6],
+  startingMoney: 380,
+  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waves: [
+    [guards(1)],
+    [horns(1), pack(6, 5)],
+    [clubs(1), powder(2, 6, 4)],
+    [guards(2, 0, 3), fans(1, 6), pack(8, 10)],
+    [...couples(3, 6), powder(2, 8, 5), pack(10, 12)],
+    [...escort(2), clubs(1, 4), powder(3, 10, 6), pack(10, 16)],
+    [...couples(6, 5), ...lonely(1), powder(4, 10, 5), pack(12, 14)],
+    [...escort(3), ...couples(6, 4.5, 14), ...lonely(2), pack(12, 22)],
+    [...escort(4), ...couples(8, 4, 16), ...lonely(2), powder(5, 15, 5), pack(14, 28)],
+    [
+      group(tyrantKing)(1),
+      ...escort(3, 4),
+      pack(8, 10),
+      ...couples(7, 5, 18),
+      powder(4, 22, 6),
+      pack(12, 36),
+    ],
+  ],
+};
+
 export const ashLevels: readonly LevelDef[] = [
   blackSnowLevel,
   burntPinesLevel,
@@ -612,6 +677,7 @@ export const ashLevels: readonly LevelDef[] = [
   twoEruptionsLevel,
   emberNightLevel,
   cratersEdgeLevel,
+  throneLevel,
 ];
 
 export const ashSpots: readonly Spot[] = [
@@ -623,11 +689,11 @@ export const ashSpots: readonly Spot[] = [
   // back in the middle,
   { at: spot(6, 0.2), via: [spot(10.6, 1.4), spot(8.4, 0)] },
   { at: spot(-1.3, 0.4), via: [spot(2.8, 0.9)] },
-  { at: spot(-5.8, -0.7), via: [spot(-2.6, -0.4)] },
+  { at: spot(-6.2, -1.15), via: [spot(-2.6, -0.4)] },
   // and on to the mountain of fire.
-  { at: spot(-7.4, -3.8), via: [spot(-8.6, -0.9), spot(-9.6, -2.4)] },
-  { at: spot(-2, -4.6), via: [spot(-4.8, -4.4)] },
-  { at: spot(4.8, -3.7), via: [spot(1.6, -4.7)] },
+  { at: spot(-7.8, -3.45), via: [spot(-8.6, -0.9), spot(-9.6, -2.4)] },
+  { at: spot(-2.45, -5.05), via: [spot(-4.8, -4.4)] },
+  { at: spot(4.95, -3.45), via: [spot(1.6, -4.7)] },
 ];
 
 export const theAshlands: RegionDef = {
