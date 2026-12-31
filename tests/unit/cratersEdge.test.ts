@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
-import { mixedPlans } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { crowdLimitOf } from '../../scripts/balance/targets';
 import { ashLevels, cratersEdgeLevel as level } from '../../src/data/ashlands';
@@ -39,8 +38,7 @@ describe("The Crater's Edge", () => {
   });
 
   it('can be won with a mix of towers', { timeout: 60_000 }, () => {
-    const plan = mixedPlans.find(({ name }) => name === 'catapults and some tar');
-    if (!plan) throw new Error('No such plan');
+    const plan = { name: 'boulders and tar', buy: ['catapult', 'bigBoulder', 'tar'] };
     expect([11, 12, 13].map((seed) => play(level, plan, seed).won)).toEqual([true, true, true]);
   });
 

@@ -54,6 +54,20 @@ describe('The Glass Road', () => {
     expect(withWarm).toBeGreaterThanOrEqual(1.5 * (withCold ?? 0));
   });
 
+  it('needs at least a quarter more nests to stop the first herd on wave five when its Dimetrodon heals', () => {
+    const wave = level.waves[4];
+    if (!wave) throw new Error('No fifth wave');
+    const { warms: _, ...cold } = dimetrodon;
+    const alone = wave.filter(({ enemy }) => enemy.id !== cold.id);
+    const unheated = wave.map((group) =>
+      group.enemy.id === cold.id ? { ...group, enemy: cold } : group,
+    );
+    const withWarm = nestsFor(wave);
+    expect(withWarm).toBeLessThan(places.length);
+    expect(withWarm).toBeGreaterThanOrEqual(1.25 * nestsFor(alone));
+    expect(withWarm).toBeGreaterThanOrEqual(1.25 * nestsFor(unheated));
+  });
+
   it('is lost by a plan that would win if Dimetrodon did not heal', { timeout: 180_000 }, () => {
     const plan = mixedPlans.find(({ name }) => name === 'all three in turn');
     if (!plan) throw new Error('No such plan');

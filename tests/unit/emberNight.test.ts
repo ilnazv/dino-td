@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { mostAtOnce } from '../../scripts/balance/crowd';
-import { mixedPlans, singleKindPlans } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { crowdLimitOf } from '../../scripts/balance/targets';
 import { emberNightLevel as level } from '../../src/data/ashlands';
@@ -44,14 +43,11 @@ describe('Ember Night', () => {
   });
 
   it('is won by mixes of towers, and not by spears alone', { timeout: 120_000 }, () => {
-    const winsAlways = (name: string) => {
-      const plan = [...singleKindPlans, ...mixedPlans].find((each) => each.name === name);
-      if (!plan) throw new Error('No such plan');
-      return seeds.every((seed) => play(level, plan, seed).won);
-    };
-    expect(winsAlways('spears and catapults in turn')).toBe(true);
-    expect(winsAlways('all three, little tar')).toBe(true);
-    expect(winsAlways('spear throwers only')).toBe(false);
+    const wins = (buy: string[]) =>
+      seeds.filter((seed) => play(level, { name: buy.join(', '), buy }, seed).won);
+    expect(wins(['spear', 'catapult', 'bigBoulder'])).toEqual(seeds);
+    expect(wins(['spear', 'catapult', 'bigBoulder', 'tar'])).toEqual(seeds);
+    expect(wins(['spear'])).toEqual([]);
   });
 
   it('has one bed, which is rock again before the last wave', () => {

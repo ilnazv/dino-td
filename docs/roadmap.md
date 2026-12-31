@@ -213,23 +213,21 @@ and other numbers are in [game-design.md](game-design.md).
 - The Kentrosaurus, which bursts where it falls. Smoking Field brings it
 - The Tyrant King's roar, which stops the towers with people on the worse side of the road, and shows beforehand how far it reaches,
   and his meals: he snaps up a smaller dino near him and gets health back
-- Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls. Not balanced yet
+- Burnt Pines, the second level of the Ashlands, where Coelophysis eat what falls.
 - The fifth page of the map, the Ashlands, with a stream of lava and a mountain of fire. It opens when every level of the pass is won. Its first level is
   Black Snow, where the snow of the pass ends in ash. Triceratops Bone tank, Ankylosaurus Slagback and Pachyrhinosaurus Ashguard have new looks there,
-  with the same numbers. Not balanced yet
-- First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long. Not balanced yet
+  with the same numbers.
+- First Lava, the third level of the Ashlands. Its one bed erupts near the village in wave 5, and the side track around it is long.
 - Basalt Steps, the fourth level of the Ashlands, with a bed inside a wide bend. While it is full of lava the dinos leave the bend out, and later the best
-  places are on its black rock. Not balanced yet
+  places are on its black rock.
 - Smoking Field, the fifth level of the Ashlands, with tight bends and Kentrosaurus. A tower two tiles from the road is safe from their bursts, and one next to it
-  is not. Not balanced yet
-- The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them. Not balanced yet
+  is not.
+- The Glass Road, the sixth level of the Ashlands, one long straight past black glass, where Dimetrodon heal the herd around them.
 - Two Eruptions, the seventh level of the Ashlands. The second bed erupts in the wave in which the first one cools. Behind every fork before a lava bed three arrows on the
-  road show the way that the next dino takes. Not balanced yet
-- Ember Night, the eighth level of the Ashlands, a long road at night with one lava bed. Pachyrhinosaurus catch the spears for the Dimetrodon that heal them. Not
-  balanced yet
+  road show the way that the next dino takes.
+- Ember Night, the eighth level of the Ashlands, a long road at night with one lava bed. Pachyrhinosaurus catch the spears for the Dimetrodon that heal them.
 - The Crater's Edge, the ninth level of the Ashlands, along the rim with two lava beds. All dinos of the Ashlands come, and the cracks in the ground shine blue.
-  Not balanced yet
-- Throne of the Tyrant, the tenth level of the Ashlands. The lava cools before the Tyrant King arrives in the final wave. Not balanced yet
+- Throne of the Tyrant, the tenth level of the Ashlands. The lava cools before the Tyrant King arrives in the final wave.
 - The sixth page of the map, the Hollow, whose road follows the rim of the crater and then winds inwards. It opens when every level of the Ashlands is
   won. Its first level is The Way Down, from the ash into the moss, without any dark. Pachyrhinosaurus Moonshield, Ankylosaurus Glowcap,
   Kentrosaurus Sporeback and Dimetrodon Moonfan have new looks there, with the same numbers. Not balanced yet
@@ -332,7 +330,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 ## Finishing the new worlds
 
 Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
-P21 covers the pass. A20 and D20 follow for the Ashlands and Hollow.
+P21 and A20 cover the pass and the Ashlands. D20 follows for the Hollow.
 
 - [ ] Have a person listen to the new dino sounds.
 - [x] Watch the Pass intro in motion. Compare the three earlier intros before and after
@@ -514,10 +512,8 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### A12. The Glass Road
 
-The level is done. With hornet nests its criterion holds, but harpoons and big boulders need hardly a tower more, so the numbers of the Dimetrodon are looked
-at again in A20.
-
-- [ ] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
+- [x] Dimetrodon come, and a herd with one needs clearly more towers than the same herd without it.
+      In three games with the same towers the herd got through each time with healing and never without it.
 
 ### A19. Sound for the Ashlands' intro
 
@@ -525,7 +521,10 @@ at again in A20.
 
 ### A20. Balance
 
-- [ ] The simulated players are within their targets on all ten levels.
+- [x] The simulated players are within their targets on all ten levels.
+      In 100 games per player and level, in map order, beginners won 7, 4, 5, 10, 11, 7, 4, 7, 4 and 2.
+      Casual players won 41, 32, 38, 36, 30, 37, 25, 26, 18 and 17. Experienced players won all 100 on each level.
+      The last three levels can be won with big boulders in a mix. The earlier herds have at most two Ankylosaurus per wave.
 
 ## Next: better sounds
 
