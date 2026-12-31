@@ -3,6 +3,7 @@ import { Cast } from './cast';
 import { Film } from './film';
 import type { FilmSet } from './filmSet';
 import { createHighlandsFilm } from './highlands/highlandsFilm';
+import { createHollowFilm } from './hollow/hollowFilm';
 import { lines } from './lines';
 import { createPassFilm } from './pass/passFilm';
 import { Ride } from './ride';
@@ -29,4 +30,5 @@ export const films: ReadonlyMap<string, FilmMaker> = new Map([
   ['red-highlands', createHighlandsFilm],
   ['frozen-pass', createPassFilm],
   ['ashlands', createAshFilm],
+  ['hollow', createHollowFilm],
 ]);

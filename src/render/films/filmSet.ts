@@ -134,14 +134,14 @@ export class FilmSet {
     this.scene.updateMatrixWorld();
   }
 
-  /** Returns a switch between the jungle of the first morning and the land of this level. */
-  flashback(): (remember: boolean) => void {
-    const look = themeLook('jungle');
+  /** Returns a switch between the setting of a memory and the land of this level. */
+  flashback(theme = 'jungle'): (remember: boolean) => void {
+    const look = themeLook(theme);
     const past = new Group().add(
       look.createGround(this.map).model,
       look.createScenery(this.map, true),
     );
-    addMeadow(past, this.map);
+    addMeadow(past, this.map, look.nearGround?.tufts);
     past.visible = false;
     this.scene.add(past);
     return (remember) => {

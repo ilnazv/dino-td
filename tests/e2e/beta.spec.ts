@@ -107,3 +107,13 @@ test("the Ashlands' intro plays in the beta Playground only", async ({ page }) =
   await expect(film).toHaveCount(0);
   await expect(page.locator('canvas.film')).toHaveCount(0);
 });
+
+test("the Hollow's intro plays in the beta Playground only", async ({ page }) => {
+  const film = page.getByRole('button', { name: "The Hollow's intro" });
+  await page.goto('/beta/playground.html?show=hollow-intro');
+  await expect(film).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas.film')).toBeVisible();
+  await page.goto('/playground.html?show=hollow-intro');
+  await expect(film).toHaveCount(0);
+  await expect(page.locator('canvas.film')).toHaveCount(0);
+});
