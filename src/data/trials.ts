@@ -273,7 +273,17 @@ export const nightwingTrial: LevelDef = {
       { x: 4, y: 5 },
       { x: 11, y: 5 },
     ],
-    dark: { lamp: 1, lights: [] },
+    dark: {
+      lamp: 1,
+      lights: [
+        { kind: 'crystal', at: { x: 2, y: 4 }, radius: 2.5 },
+        { kind: 'campfire', at: { x: 5, y: 6 }, radius: 1.75 },
+        { kind: 'fireflies', at: { x: 5, y: 2 }, radius: 2 },
+        { kind: 'mushroom', at: { x: 8, y: 3 }, radius: 2.5 },
+        { kind: 'crystal', at: { x: 10, y: 2 }, radius: 2 },
+        { kind: 'crystal', at: { x: 12, y: 6 }, radius: 2.5 },
+      ],
+    },
   },
 };
 

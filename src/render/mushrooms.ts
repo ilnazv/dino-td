@@ -6,6 +6,7 @@ import {
   MeshBasicMaterial,
   RingGeometry,
 } from 'three';
+import { isOut } from '../sim/light';
 import { canWake, isAwake } from '../sim/mushrooms';
 import type { MapDef, Vec2 } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
@@ -56,7 +57,7 @@ class Mushroom {
     const wave = 0.5 - 0.5 * Math.cos(this.time * PULSE.perSecond * 2 * Math.PI);
     const calls = PULSE.from + (PULSE.to - PULSE.from) * wave;
     const rest = ready ? calls : ASLEEP.bright;
-    this.paint.color.setScalar(rest + (1.25 - rest) * this.awake);
+    this.paint.color.setScalar(isOut(world, this.at) ? 0.1 : rest + (1.25 - rest) * this.awake);
     this.plant.scale.y = ASLEEP.low + (1 - ASLEEP.low) * this.awake;
     this.ring.visible = ready;
     this.ring.material.opacity = 0.35 + 0.5 * wave;

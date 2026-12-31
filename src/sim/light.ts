@@ -1,5 +1,5 @@
 import { comesAndGoes, shinesNow } from './fireflies';
-import { pathLength, pointAt } from './path';
+import { pathLength, pointAt, tileKey } from './path';
 import { placeOf } from './shortcut';
 import { burns, towerStats } from './stats';
 import type { LightDef, MapDef, TowerDef, Vec2 } from './types';
@@ -12,6 +12,8 @@ export interface Lit {
   readonly radius: number;
   /** All but lamps show even dinos that hide. */
   readonly kind: LightDef['kind'] | 'lamp' | 'glow';
+  /** For a glow that moves with a dino. */
+  readonly enemy?: number;
 }
 
 /** A tower that stands on the map, or one that is only thought of, to see what its light would add. */
@@ -20,7 +22,21 @@ export interface Planned {
   readonly tile: Vec2;
 }
 
-type Test = (kind: Lit['kind'], at: Vec2, radius: number) => boolean;
+type Test = (kind: Lit['kind'], at: Vec2, radius: number, enemy?: number) => boolean;
+
+export function isFire(kind: Lit['kind']): boolean {
+  return kind === 'campfire' || kind === 'lava';
+}
+
+/** A moving light keeps its turn even as it walks past other lights. */
+export function lightKey(at: Vec2, enemy?: number): string {
+  return enemy === undefined ? tileKey(at) : String(enemy);
+}
+
+/** Lights added after the wingbeat wait for the last ones. */
+export function isOut({ blackout, waveStep }: WorldView, at: Vec2, enemy?: number): boolean {
+  return !!blackout && waveStep < (blackout.returns[lightKey(at, enemy)] ?? blackout.ends);
+}
 
 /**
  * Whether `test` is true for a light of a dark map: one that stands on it, the lamp of a tower, or lava, and if `passing`
@@ -28,12 +44,16 @@ type Test = (kind: Lit['kind'], at: Vec2, radius: number) => boolean;
  */
 function someLight(
   world: WorldView,
-  test: Test,
+  reaches: Test,
   towers: readonly Planned[],
   passing: boolean,
 ): boolean {
   const { dark } = world.level.map;
   if (!dark) return false;
+  const test: Test = world.blackout
+    ? (kind, at, radius, enemy) =>
+        (isFire(kind) || !isOut(world, at, enemy)) && reaches(kind, at, radius, enemy)
+    : reaches;
   return (
     dark.lights.some((each) => !comesAndGoes(each) && test(each.kind, each.at, each.radius)) ||
     towers.some((tower) => {
@@ -58,15 +78,15 @@ function someGlow(world: WorldView, test: Test): boolean {
   if (!glowing) return false;
   return world.enemies.some((enemy) => {
     const radius = glowing[enemy.def.id];
-    return radius !== undefined && test('glow', placeOf(world, enemy), radius);
+    return radius !== undefined && test('glow', placeOf(world, enemy), radius, enemy.id);
   });
 }
 
 /** Every light of a dark map with these towers on it, and none on one that is not dark. */
 export function lightsOn(world: WorldView, towers: readonly Planned[] = world.towers): Lit[] {
   const lights: Lit[] = [];
-  const collect: Test = (kind, at, radius) => {
-    lights.push({ kind, at, radius });
+  const collect: Test = (kind, at, radius, enemy) => {
+    lights.push({ kind, at, radius, enemy });
     return false;
   };
   someLight(world, collect, towers, true);
