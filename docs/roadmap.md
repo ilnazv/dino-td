@@ -267,30 +267,29 @@ and other numbers are in [game-design.md](game-design.md).
   It can be seen with `/beta/?level=first-snow`
 - The Troodon in the Playground, which steals money at towers and loses all of it when it is defeated. Crystal Steps brings it
 - Coelophysis, for the Ashlands: it eats the bones of dinos that fell, and gets bigger and tougher with each meal. Burnt Pines brings it
-- The Pachyrhinosaurus, whose shield takes the spears meant for others. The Ashlands bring it, and no level of the Frozen Pass yet
-- The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. No level has them yet
-- The Cryolophosaurus for the Frozen Pass, which freezes towers. No level has it yet
-- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds. No level has it yet
+- The Pachyrhinosaurus, whose shield takes the spears meant for others. It first appears at Whistling Pines
+- The Sinosauropteryx for the Frozen Pass, which press into a ball until a stone scatters them. They first appear at Lost Camp
+- The Cryolophosaurus for the Frozen Pass, which freezes towers from Avalanche Gap on
+- Winterclaw, the boss of the Frozen Pass, with its look, walk and sounds at Winterclaw's Peak
 - Winterclaw's blizzard, in which towers in the cold see half as far, on a small map at `/beta/?level=winterclaw-trial`
 - Winterclaw's ice claws, which send spikes of ice to the two nearest towers, on the same map
 - The fourth page of the map, the Frozen Pass, which opens when every level of the highlands is won, and its first level, Snow Line, where golden
   grass ends in snow. Triceratops Woolly, Stegosaurus Icicle and Ankylosaurus Icebreaker have new looks there, with the same numbers
-- White Creek, the second level of the Frozen Pass, along a frozen creek with fires by the best places. Not balanced yet
-- Warm Springs, the third level of the Frozen Pass, where a plan on warm tiles does clearly better than the same one in the cold. Not balanced yet
-- The Ice Bridge, the fourth level of the Frozen Pass, whose road runs over a frozen river for a long stretch. Not balanced yet
+- White Creek, the second level of the Frozen Pass, along a frozen creek with fires by the best places
+- Warm Springs, the third level of the Frozen Pass, where a plan on warm tiles does clearly better than the same one in the cold
+- The Ice Bridge, the fourth level of the Frozen Pass, whose road runs over a frozen river for a long stretch
 - Whistling Pines, the fifth level of the Frozen Pass, where Pachyrhinosaurus guard others, so that spears need stones beside them. Only Bone
-  ballistas do without, as they go on through a shield. Not balanced yet
-- Burned-out campfires that the crew lights, and Lost Camp, the sixth level of the Frozen Pass, with four of them and Sinosauropteryx in crowds. Not
-  balanced yet
+  ballistas do without, as they go on through a shield
+- Burned-out campfires that the crew lights, and Lost Camp, the sixth level of the Frozen Pass, with four of them and Sinosauropteryx in crowds
 - Avalanche Gap, the seventh level of the Frozen Pass, with heaps of snow on the best tiles and Cryolophosaurus. Ice around a tower melts in half the
-  time where it is warm, and the club of an Ankylosaurus breaks it. Not balanced yet
+  time where it is warm, and the club of an Ankylosaurus breaks it
 - Ice around a tower breaks after three clicks, each of which shows and is heard. No level needs it: the simulated players win without
 - Blue Cave, the eighth level of the Frozen Pass, where the road goes over ice twice, and the Pteranodon of the pass, which drops a
-  Sinosauropteryx behind the ice. The numbers are not balanced yet
+  Sinosauropteryx behind the ice
 - Grey Snow, the ninth level of the Frozen Pass, where all of its dinos come, one fire burns, and grey snow turns to ash towards the end
-  of the road. The numbers are not balanced yet
+  of the road
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
-  ends are warm. The numbers are not balanced yet
+  ends are warm
 - The Ashlands' intro shows the first morning through the eyes of what called the dinos. The tune of the ride returns as the mask cracks
 - The pass's intro with music, snow and fire: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
@@ -333,7 +332,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 ## Finishing the new worlds
 
 Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
-Leave P21, A20 and D20 for one balance pass once the levels are built.
+P21 covers the pass. A20 and D20 follow for the Ashlands and Hollow.
 
 - [ ] Have a person listen to the new dino sounds.
 - [x] Watch the Pass intro in motion. Compare the three earlier intros before and after
@@ -488,7 +487,7 @@ and were balanced together in H16.
 ## Next: the Frozen Pass
 
 The fourth world. Its rules, the ten levels and what each step is for are in [plans/frozen-pass.md](plans/frozen-pass.md). The split was
-approved on 2026-12-28. All levels get rough numbers first and are balanced together in P21.
+approved on 2026-12-28. P21 adjusts the budgets and waves across the pass.
 
 ### P20. Sound for the pass's intro
 
@@ -503,7 +502,10 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P21. Balance
 
-- [ ] The simulated players are within their targets on all ten levels.
+- [x] The simulated players are within their targets on all ten levels. In 100 games per player and level, beginners won
+      0–7%, casual players 27–39% and experienced players 100%. Every level also meets the targets over the first 20 seeds.
+- [x] No more than two Ankylosaurus share the road within a wave if nobody stops them. The usual checks for single tower
+      types, early starts and small budgets now run for the pass.
 
 ## Next: the Ashlands
 

@@ -2,7 +2,7 @@
 
 **Status:** split into steps and approved on 2026-12-28. What the world is, its dinos and its boss are in
 [new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
-[roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
+[roadmap](../roadmap.md). The budgets in the game were tested across all ten levels in P21.
 
 ## How players get there
 

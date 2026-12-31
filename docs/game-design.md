@@ -53,7 +53,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - Winterclaw, the boss of the Frozen Pass, spreads its arms 9 seconds after it has come and then every 20 seconds, but not on ice. It stands still for 1.6 seconds, and
   a blizzard blows for 7 seconds. Towers in the cold see half as far in it, also with tar, which is always enough to reach a road next to them.
   Towers near a fire, a spring or lava see as always. A ring shows how far each tower sees: blue in the cold, orange where it is warm. Mud and a
-  blizzard do not add up. Tar slows it half as much, and nothing holds it or throws it back. It comes in Winterclaw's Peak, and is not balanced yet.
+  blizzard do not add up. Tar slows it half as much, and nothing holds it or throws it back. It comes in Winterclaw's Peak.
 - Winterclaw also drags its claws through the ground, 10 seconds after each of its blizzards, or as soon as a tower is within 6 tiles and it is off the ice. It raises them first and
   stands still for 1.6 seconds. Spikes of ice then run to the two nearest towers, 3.5 tiles in a second, and freeze each for 5 seconds. A tower that
   is frozen already does not stay so for longer than that. If it is defeated before its claws hit the ground, no spikes come.
@@ -77,7 +77,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   comes up at once, stands still for 1.2 seconds, and stays above until the next soft ground. They come from The Long Ledge on, and are not balanced yet.
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
-  in Bone Valley. In the Frozen Pass they come from Blue Cave on, carry a Sinosauropteryx, and are not balanced yet. Three that fly close together drop a ball.
+  in Bone Valley. In the Frozen Pass they appear from Blue Cave on and carry a Sinosauropteryx. Three that fly close together drop a ball.
 - Nightwing walks up to a loop of the road and flies straight over it at 1.65 tiles a second. A ring shows where it lands and starts walking again.
   Only spears, harpoons and frogs reach it in the air. Its wings shine, so towers can always see it, even in the dark.
   Halfway across, one beat of its wings puts out every light except campfires and lava. After 3 seconds the lights return one by one,
@@ -106,14 +106,14 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   nothing for 5 seconds. Next to a fire or anything else that is warm, the ice
   melts in half the time, and the club of an Ankylosaurus breaks it, which frees the tower.
   So do three clicks of the player, each of which breaks some of it off. That is a small help and never needed to win. Ice on ice does not add up. One that is defeated while it breathes in freezes nothing, and one that is held or stung does
-  not start. A cheap tower by the road is a bait. It comes from Avalanche Gap on, and is not balanced yet.
+  not start. A cheap tower by the road is a bait. It comes from Avalanche Gap on.
 - Three or more Sinosauropteryx within 0.8 tiles of each other press into one ball. Each of them takes half the harm from spears, harpoons, poison,
   hornets and lava. A stone does full harm, and those it hits run alone for 3 seconds. A nest of hornets does not scatter them. They come
-  from Lost Camp on, and are not balanced yet.
+  from Lost Camp on.
 - A Pachyrhinosaurus takes every spear and harpoon that is thrown at a dino within 1.2 tiles of it, unless that is one of its own kind or a
   boss. Stones, hornets, tar and lava reach everyone, and a Bone ballista goes on through its shield,
   so it is the one spear that beats them without stones. It comes in
-  Whistling Pines and in the Ashlands, and is not balanced yet.
+  Whistling Pines and in the Ashlands.
 - Some levels of the last world are dark. There a tower aims only at dinos that are lit, whoever lights them: a campfire or a crystal 2 tiles around it, a pool of lava 3 tiles, the lamp of
   any tower 1 tile around it, which is only just the middle of a road beside it, or lava as far as it reaches. Tar, lava and brew work in the dark, a stone harms everyone where it lands, and a dino with
   something on it is always seen. A lamp is too weak to show a Leaellynasaura. No tower can stand on any of these lights. While a tower
@@ -505,7 +505,7 @@ first five levels, and 45% on the others.
 ## The Frozen Pass
 
 The fourth world is only in the beta until it is released. It opens when every level of the highlands is won. What is planned for it is in [plans/frozen-pass.md](plans/frozen-pass.md).
-Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked. Not balanced yet.
+Three dinos of the highlands come along in new looks, with the same numbers: Ankylosaurus, Triceratops and Stegosaurus. All branches are unlocked.
 
 | Level                 | Map     | What is special                                                                                                                                          |
 | --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
