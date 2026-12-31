@@ -310,7 +310,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the Hollow, in the Playground and at `/beta/?level=nightwing-trial`. It flies across a loop to a ring on the road.
-  Only spears, harpoons and frogs can hit it in flight. Not balanced yet
+  Only spears, harpoons and frogs can hit it in flight. Halfway across, it puts out all lights but fire. They return one by one within 8 seconds. Not balanced yet
 - The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
@@ -594,10 +594,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D16. Nightwing puts out the lights
-
-- [ ] After one beat of its wings all lights but fire go dark, and come back one by one within 8 seconds.
 
 ### D17. Nightwing's Roost
 

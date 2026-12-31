@@ -182,6 +182,7 @@ tower has one attack with its own numbers.
   with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
   splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
 - Nightwing `shines`, so towers see it in the dark. In `src/render/nightwing.ts`, `FoldingWings` lets it walk on its knuckles and
+  `src/sim/blackout.ts` schedules each light’s return at mid-flight by tile or moving dino. Both sight and drawing use `src/sim/light.ts`.
   `WingSkin` stretches between the joints. `Landing` raises the model and marks where it will land while it crosses the loop.
 - A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it

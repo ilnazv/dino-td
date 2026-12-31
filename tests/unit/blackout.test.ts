@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ankylosaurus, compy, pteranodon } from '../../src/data/enemies';
+import { ankylosaurus, compy, nightwing } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { spearThrower, tarSprayer } from '../../src/data/towers';
-import { wingbeat } from '../../src/data/wingbeat';
 import { isLit, lightsOn } from '../../src/sim/light';
 import { isAwake } from '../../src/sim/mushrooms';
 import { loadWorld, saveWorld } from '../../src/sim/save';
@@ -11,7 +10,6 @@ import { toSteps } from '../../src/sim/time';
 import type { LevelDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld, type World } from '../../src/sim/world';
 
-const flyer = { ...pteranodon, carries: undefined, wingbeat };
 const at = (x: number) => ({ x, y: 1 });
 const [, lava] = tarSprayer.upgrades;
 
@@ -21,7 +19,7 @@ const trial: LevelDef = {
   approach: 0,
   startingMoney: 1000,
   towers: [spearThrower, tarSprayer, lava],
-  waves: [[{ enemy: flyer, count: 1, interval: 1, start: 0 }]],
+  waves: [[{ enemy: nightwing, count: 1, interval: 1, start: 0 }]],
   map: {
     id: 'wingbeat',
     width: 36,
@@ -123,7 +121,7 @@ describe('one beat of wings', () => {
       ],
     });
     world.towers = [];
-    const boss = world.enemies.find(({ def }) => def.id === flyer.id);
+    const boss = world.enemies.find(({ def }) => def.id === nightwing.id);
     const glowcap = world.enemies.find(({ def }) => def.id === ankylosaurus.id);
     if (!boss || !glowcap) throw new Error('Missing enemies');
     boss.distance = 9.999;
@@ -159,7 +157,7 @@ describe('one beat of wings', () => {
     expect(lit(world)).toEqual([30]);
   });
 
-  it('keeps tar visible while a crystal is dark, even after the flyer has gone', () => {
+  it('keeps tar visible while a crystal is dark, even after Nightwing has gone', () => {
     const world = start({
       ...trial,
       waves: [[...(trial.waves[0] ?? []), { enemy: compy, count: 2, interval: 0, start: 0 }]],
@@ -179,7 +177,7 @@ describe('one beat of wings', () => {
     expect(world.blackout).toBeNull();
   });
 
-  it('leaves the lights alone if the flyer is defeated before its beat', () => {
+  it('leaves the lights alone if Nightwing is defeated before its beat', () => {
     const world = start();
     world.enemies = [];
     stepWorld(world);
