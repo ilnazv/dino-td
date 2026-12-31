@@ -187,33 +187,3 @@ export function shell() {
   sleeper.model.position.set(0.04, 0.81, 0);
   return new Group().add(head, cage(), sleeper.model);
 }
-
-/** A familiar round hut, made entirely of bones. */
-export const hut = once(() => {
-  const k = new Kit().cone([0, 0.85, 0], 1, 0.94, ROOT);
-  k.log([0, 0, 0], [0, 0.91, 0], 0.64, DARK);
-  k.around(18, (part, i) => {
-    if (i > 1 && i < 17) part.log([0.72, 0, 0], [0.7, 0.95, 0], 0.112, BONE);
-    part.bend(
-      [
-        [0, 1.79, 0],
-        [0.55, 1.51, 0],
-        [1, 0.83, 0],
-      ],
-      (t) => 0.05 + 0.06 * t,
-      i % 2 ? BONE : 0xab987b,
-    );
-  });
-  for (const z of SIDES)
-    k.bend(
-      [
-        [0.8, 0, z * 0.4],
-        [0.86, 0.65, z * 0.35],
-        [0.92, 0.93, 0],
-      ],
-      () => 0.075,
-      BONE,
-    );
-  k.log([0, 1.4, -0.12], [0, 2, 0.26], 0.065, BONE).log([0, 1.4, 0.12], [0, 2, -0.26], 0.065, BONE);
-  return k;
-});

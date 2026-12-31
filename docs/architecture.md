@@ -295,7 +295,7 @@ development server. `main.ts` and the Playground read that mark once, with `isBe
 one. The beta has all, the game only those that are `released`. `openWorlds` ends the road at the first world that is closed. For a chunk that is not
 a world, ask its gate in `main.ts` and pass the answer on, as `sim/`, `render/` and `ui/` know nothing about gates.
 
-In the beta every world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
+In the beta every regular world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
 the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, which
 the game ignores. Levels that are on no map belong in `src/data/tryouts.ts`: the beta's map lists them under "Try out", which
 `src/ui/tryouts.ts` fills. The Playground of the game shows only dinos that come in a released level.
@@ -309,7 +309,10 @@ leaving it shuts them down, so nothing of the old game is kept.
 `levels` in `src/data/levels.ts` lists every level in playing order. `src/data/regions.ts` puts them on a map: a
 `RegionDef` has a theme and a place for each level, with the bends of the road that leads to it, in tiles from the
 middle of the screen. Each road has ten spots, and `placesFor` spreads the levels over them, so a new level gets
-its place by itself and the others move along. An eleventh would need another spot, or a test fails.
+its place by itself and the others move along. The Hollow has [one exception](decisions/0011-hidden-finale.md).
+With the ending gate open and a saved Roost win, `main.ts` substitutes `theHollowWithVillage`, which adds a place to the trail.
+That place is absent from `laterLevels` and the tryouts. The direct address uses the same visibility check.
+Map history follows the world id across the change, while the renderer caches the two trails separately.
 
 `RegionView` in `src/render/regionView.ts` draws the map, and `Menu` in `src/ui/menu.ts` lays a button over each
 place. The view tells where the places are on the page whenever the window changes. Both get a `PlaceState` for each

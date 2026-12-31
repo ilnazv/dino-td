@@ -248,6 +248,10 @@ describe('what is new on the map', () => {
     expect(newsSince(before, ['won', 'won', 'next', 'locked'])).toEqual({ won: 1, opens: 2 });
   });
 
+  it('reveals a place that was absent from the previous trail', () => {
+    expect(newsSince(['open', 'next'], ['open', 'won', 'open'])).toEqual({ won: 1, opens: 2 });
+  });
+
   it('is only the win when it opened nothing', () => {
     expect(newsSince(['won', 'next'], ['won', 'won'])).toEqual({ won: 1, opens: null });
   });
