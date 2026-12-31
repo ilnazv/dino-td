@@ -69,11 +69,11 @@ export const cinderFieldLevel: LevelDef = {
   theme: 'ashlands',
 };
 
-/** The three that came along from the pass, one after the other in turns, for `rounds` times `gap` seconds. */
+/** Horns and guards take turns. Two Ankylosaurus follow, spaced out even in the last waves. */
 const travellers = (rounds: number, gap: number): WaveDef => [
   horns(rounds, 0, gap),
   guards(rounds, gap * 0.35, gap),
-  clubs(Math.ceil(rounds / 2), gap * 0.7, gap * 2),
+  clubs(2, gap * 0.7, 32),
 ];
 /** Down from the pass, where the last snow lies on black rock. */
 const blackSnow: MapDef = {
@@ -105,7 +105,7 @@ const blackSnowLevel: LevelDef = {
   theme: 'black-snow',
   map: blackSnow,
   startingMoney: 350,
-  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
+  waveRewards: [50, 55, 60, 20, 25, 25, 25, 25, 25],
   waves: [
     [horns(1)],
     [guards(1)],
@@ -153,7 +153,7 @@ export const burntPinesLevel: LevelDef = {
   theme: 'burnt-pines',
   map: burntPines,
   startingMoney: 360,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [10, 15, 20, 25, 30, 30, 30, 30, 30],
   waves: [
     [horns(2, 0, 4)],
     [guards(1), pack(5, 5)],
@@ -208,7 +208,7 @@ export const firstLavaLevel: LevelDef = {
   map: firstLava,
   eruptions: [5],
   startingMoney: 360,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [20, 25, 30, 35, 40, 40, 40, 40, 40],
   waves: [
     [horns(2, 0, 4)],
     [guards(1), pack(5, 5)],
@@ -264,15 +264,15 @@ export const basaltStepsLevel: LevelDef = {
   theme: 'ashlands',
   map: basaltSteps,
   eruptions: [4],
-  startingMoney: 360,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  startingMoney: 310,
+  waveRewards: [30, 35, 40, 60, 65, 65, 65, 65, 65],
   waves: [
     [horns(1)],
     [guards(1)],
     [pack(6, 0)],
     [horns(2, 0, 7)],
     [clubs(1), guards(2, 3, 5), pack(8, 8)],
-    [travellers(3, 7), pack(8, 10)].flat(),
+    [travellers(3, 7), pack(8, 10), horns(2, 2, 7)].flat(),
     [travellers(5, 6.4), pack(10, 8), pack(8, 24)].flat(),
     [travellers(9, 5.4), pack(12, 8), pack(12, 26)].flat(),
     [travellers(13, 4.6), pack(14, 8), pack(14, 24), pack(14, 40)].flat(),
@@ -312,7 +312,7 @@ export const smokingFieldLevel: LevelDef = {
   theme: 'smoking-field',
   map: smokingField,
   startingMoney: 360,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [5, 10, 15, 20, 25, 25, 25, 25, 25],
   waves: [
     [powder(1)],
     [horns(1), powder(1, 4)],
@@ -348,30 +348,32 @@ const glassRoad: MapDef = {
     at(log, 17, 7),
   ],
 };
-/** A herd so close together that whoever heals in its middle reaches several. */
+/** Each faster Dimetrodon sets off 2.6 seconds behind its shield, catching up near the village. */
 const herd = (count: number, healers: number, start = 0): WaveDef => [
-  horns(count, start, 1.2),
-  guards(Math.ceil(count / 2), start + 0.6, 2.4),
-  fans(healers, start + 1.5, 2.4),
+  horns(count, start, 0.3),
+  guards(Math.ceil(count / 2), start + 0.6, 0.6),
+  fans(healers, start + 3.2, 0.6),
 ];
+/** Spread out behind the herd so one stone cannot hit the whole pack. */
+const scavengers = () => group(coelophysis)(10, 5, 1.6);
 export const glassRoadLevel: LevelDef = {
   ...reedBankLevel,
   id: 'glass-road',
   name: 'The Glass Road',
   theme: 'glass-road',
   map: glassRoad,
-  startingMoney: 380,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  startingMoney: 200,
+  waveRewards: [55, 60, 65, 30, 35, 35, 35, 35, 35],
   waves: [
-    [horns(1)],
+    [guards(1)],
     [fans(1)],
     [horns(1), fans(1, 1)],
     [guards(1), fans(1, 1), pack(5, 8)],
-    herd(2, 1),
+    [...herd(2, 1), scavengers()],
     [herd(3, 1), pack(8, 12)].flat(),
-    [herd(4, 2), powder(3, 14, 3)].flat(),
+    [herd(4, 2), powder(3, 14, 3), scavengers()].flat(),
     [herd(5, 2), herd(3, 1, 20), pack(10, 12)].flat(),
-    [herd(6, 2), herd(5, 2, 20), powder(4, 14, 3), pack(10, 36)].flat(),
+    [herd(6, 2), herd(5, 2, 20), powder(4, 14, 3), pack(10, 36), scavengers()].flat(),
     [herd(7, 3), herd(7, 3, 20), herd(5, 2, 42), pack(12, 14), pack(12, 36)].flat(),
   ],
 };
@@ -432,8 +434,8 @@ export const twoEruptionsLevel: LevelDef = {
   theme: 'ashlands',
   map: twoEruptions,
   eruptions: [4, 6],
-  startingMoney: 360,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  startingMoney: 310,
+  waveRewards: [30, 35, 40, 45, 50, 50, 50, 50, 50],
   waves: [
     [horns(1)],
     [horns(1), pack(5, 6)],
@@ -509,7 +511,7 @@ export const emberNightLevel: LevelDef = {
   map: emberNight,
   eruptions: [6],
   startingMoney: 380,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [5, 10, 15, 20, 25, 25, 25, 25, 25],
   waves: [
     [horns(1)],
     [guards(1), pack(5, 5)],
@@ -580,7 +582,7 @@ export const cratersEdgeLevel: LevelDef = {
   map: cratersEdge,
   eruptions: [4, 7],
   startingMoney: 380,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [10, 15, 20, 25, 30, 30, 30, 30, 30],
   waves: [
     [horns(1)],
     [guards(1), pack(5, 5)],
@@ -645,7 +647,7 @@ const throneLevel: LevelDef = {
   map: throne,
   eruptions: [6],
   startingMoney: 380,
-  waveRewards: [55, 60, 65, 70, 75, 75, 75, 75, 75],
+  waveRewards: [10, 15, 20, 25, 30, 30, 30, 30, 30],
   waves: [
     [guards(1)],
     [horns(1), pack(6, 5)],

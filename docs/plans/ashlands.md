@@ -1,8 +1,7 @@
 # Plan: building the Ashlands
 
 **Status:** split into steps and approved on 2026-12-28, with the Tyrant King's Molten dropped as a skill and kept for show. What the world is, its dinos and its boss are in [new-worlds.md](new-worlds.md), and what its story may give
-away is in [story.md](story.md). The steps with their criteria are in the [roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once,
-after the last level is built.
+away is in [story.md](story.md). The steps with their criteria are in the [roadmap](../roadmap.md). A20 balanced all ten levels in beta. The numbers below are the original estimates.
 
 ## How players get there
 

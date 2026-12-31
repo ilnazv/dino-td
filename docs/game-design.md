@@ -523,7 +523,7 @@ Three dinos of the highlands come along in new looks, with the same numbers: Ank
 ## The Ashlands
 
 The fifth world is only in the beta until it is released. It opens when every level of the pass is won. What is planned for it is in [plans/ashlands.md](plans/ashlands.md).
-Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked. Not balanced yet.
+Three dinos of the pass come along in new looks, with the same numbers: Ankylosaurus, Pachyrhinosaurus and Triceratops. All branches are unlocked.
 
 | Level                    | Map     | What is special                                                                                                                                                             |
 | ------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

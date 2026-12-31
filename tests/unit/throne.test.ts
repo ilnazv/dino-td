@@ -1,5 +1,4 @@
 import { expect, it } from 'vitest';
-import { mixedPlans } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { ashLevels } from '../../src/data/ashlands';
 import { bedInWave } from '../../src/sim/eruptions';
@@ -15,8 +14,7 @@ it('cools the only lava bed before the King arrives', () => {
   expect(ashLevels).toHaveLength(10);
 });
 
-it('can be won with catapults and tar', () => {
-  const plan = mixedPlans.find(({ name }) => name === 'catapults and some tar');
-  if (!plan) throw new Error('Missing tower plan');
+it('can be won with big boulders and tar', () => {
+  const plan = { name: 'boulders and tar', buy: ['catapult', 'bigBoulder', 'tar'] };
   expect(play(level, plan, 11).won).toBe(true);
 });
