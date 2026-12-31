@@ -1,6 +1,6 @@
 # The story
 
-**Status:** the main story and its slow reveal were decided on 2026-12-26. The scenes, the lines and the last boss's skills are proposals, with
+**Status:** the main story and its slow reveal were decided on 2026-12-26. The ending and the last boss's skills were decided on 2026-12-31. The scenes and lines are proposals, with
 live prototypes on the branch `prototype/new-worlds`. See the [roadmap](../roadmap.md) for the finished intros. `npm run dev`
 there shows the films at `/gallery/index.html`.
 
@@ -68,28 +68,26 @@ own camera, and can be skipped. Every line is a proposal.
 | Frozen Pass   | 16      | A villager with a torch       | Tracks in a snowstorm lead to small dinos warming themselves at a fire. Their eyes light up, and they run off into the dark                                                                               | "We followed their tracks." "They were only cold, like us." "Then something called them."                                               |
 | Ashlands      | 18      | The one in the mask           | The first morning again, from the other side. Then the mask cracks for a moment                                                                                                                           | "That morning, it was calling them." "Whose eyes are these?"                                                                            |
 | The Hollow    | 29      | A villager, then him          | A village of bones that looks like ours. He turns around. By the fire long ago, the night he left, and the mask that found him                                                                            | "Somebody had built our home again." "We knew his name." "He could speak with them." "We were afraid of him." "Something else was not." |
-| The end       | 26      | Him                           | The mask breaks and falls away piece by piece, and colour comes back. He wakes up in front of a child and an old friend. The ride of the first intro again, now on his Triceratops                        | "It was never him." "And he remembered." "Welcome home."                                                                                |
+| The end       | 26      | Him                           | The mask breaks and falls away piece by piece, and colour comes back. He wakes up in front of a child and an old friend. The ride of the first intro again, now on his Triceratops                        | "It was never him." "And he remembered." "We are sorry." "Welcome home."                                                                                |
 
 The jungle's intro also greets visitors of the website, so it moves from the first second and gives nothing away.
 How it is built is in [jungle-intro.md](jungle-intro.md).
 
 ## The last boss
 
-- **Where:** one extra level below the Hollow, in the village of bones. Nightwing stays the boss of the Hollow.
-- **Name in the game:** none. Its health bar says "?" until the shell breaks. His real name is still open, and is spoken only at the end.
+- **Where:** one extra level below the Hollow, in the village of bones. Only a win at the Roost with Nightwing defeated reveals it. Nightwing stays the boss of the Hollow.
+- **Name in the game:** none. Its health bar says "?" until the shell breaks. The villagers remember his name, but never say it.
 - **Look, the shell:** twice as tall as a hut. A dino's skull as a mask, with horns and a crown of feathers. Arms of roots with claws, rags instead of
   legs, six small masks that circle it, one for each world. Violet light. Between its ribs hangs a sleeping man.
 - **Look, the man:** a blue-green robe among orange ones, a crown of young twigs, paint on his cheeks, dino feathers on his back, a kind face. Gold light.
-- **Skill 1, the call:** it raises its arms, and one dino of an earlier world joins it, with violet eyes. Each call uses up one of its six masks.
-- **Skill 2, the old fear:** it whispers to the people on the nearest towers. They stop for some seconds, unless a fire is close.
-- **How it ends:** its health is the shell. Parts break off as it goes down, first the shoulders and arms, last the mask. When it reaches zero nobody
+- **Skill 1, the call:** it raises its arms, and one dino of an earlier world joins it, with violet eyes. Each call uses up one of its six masks, one per world. A low horn sounds with each call.
+- **Skill 2, the old fear:** it whispers to the people on the nearest towers. They stop for some seconds, unless a fire is close. Stones keep going.
+- **How it ends:** an escape means a retry. Its health is the shell. Parts break off as it goes down, first the shoulders and arms, last the mask. When it reaches zero nobody
   dies: the man sinks to the ground, and the dinos that are left stop, look around and walk home.
 
-This fits [decision 7](../decisions/0007-bosses.md) on bosses: two skills, in the last wave of a last level. An extra level after the Hollow is new, and still has to be agreed.
+The exception to the usual boss rule is in [decision 11](../decisions/0011-hidden-finale.md).
 
-## Still open
+## Home again
 
-- His real name, or whether he stays without one.
-- Whether the villagers say sorry, in one line at the end.
-- What the dinos do in the jungle's levels after the end: perhaps a peaceful level to walk through.
-- Sound. The prototypes are silent, and a horn or a low voice for the call would do a lot.
+The last film shows the reunion. The villagers say sorry for driving him away, in one short line.
+After that, peaceful dinos can be seen among the huts on the jungle map of levels. The battles can still be replayed.
