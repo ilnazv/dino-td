@@ -243,7 +243,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The Quiet Road, the seventh level of the Hollow, long and dark, with the first Leaellynasauras. Not balanced yet
 - Roots of the Jungle, the eighth level of the Hollow, two loops where Troodons, Leaellynasauras and the travellers come together. Not balanced yet
 - No Moon, the ninth level of the Hollow, with all of its regular dinos and two campfires as the only lights. Not balanced yet
-- The Hollow's 29-second intro, from the village of bones to the night the mask found him. Music and effects ready for listening in D19
+- The Hollow's 29-second intro, from the village of bones to the night the mask found him. Music and effects approved with the film on 2026-12-31
 - Nightwing's Roost, the tenth level of the Hollow, with a campfire at each end of the loop. Nightwing comes only in its last wave. Not balanced yet
 - `npm run balance -- branches taught` compares the upgrades that each level teaches: alone, together, and with all that were
   unlocked before
@@ -335,7 +335,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
 Leave P21, A20 and D20 for one balance pass once the levels are built.
 
-- [ ] Have a person listen to the new dino sounds and judge the Hollow intro with sound (D19).
+- [ ] Have a person listen to the new dino sounds.
 - [x] Watch the Pass intro in motion. Compare the three earlier intros before and after
       [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. All 36 frames sampled across those films matched. The Pass approach was fixed in #342.
 - [x] Moonshield and Moonfan keep the usual rules for light and tar. Their glow is only for show.
@@ -599,7 +599,7 @@ together in D20.
 
 ### D19. Sound for the Hollow's intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own, and a person agrees that they fit. Approved with the film on 2026-12-31.
 
 ### D20. Balance
 
