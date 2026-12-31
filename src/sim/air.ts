@@ -1,5 +1,5 @@
 import type { GameEvent } from './events';
-import { shortcutOf } from './shortcut';
+import { isOnShortcut, shortcutOf } from './shortcut';
 import { dinoStats } from './stats';
 import { toSteps } from './time';
 import type { World } from './world';
@@ -9,8 +9,14 @@ import type { EnemyView, WorldView } from './worldView';
  * Whether a dino is in the air, because it flies or because it was dropped and still falls. Only what is thrown straight at
  * it reaches it there. Nothing that lies or lands on the ground does: no stones, tar, lava, brew or hornets.
  */
-export function isInAir(world: WorldView, enemy: Pick<EnemyView, 'def' | 'falling'>): boolean {
-  return enemy.falling > 0 || dinoStats(world, enemy).flies === true;
+export function isInAir(
+  world: WorldView,
+  enemy: Pick<EnemyView, 'def' | 'falling' | 'distance'>,
+): boolean {
+  const stats = dinoStats(world, enemy);
+  if (enemy.falling > 0 || stats.flies) return true;
+  const flight = stats.takesWing && shortcutOf(world.level.map, stats);
+  return !!flight && isOnShortcut(flight, enemy.distance);
 }
 
 /**

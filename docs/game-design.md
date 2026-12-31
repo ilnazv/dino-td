@@ -78,6 +78,9 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
 - A Pteranodon flies along a line of the map, across a bend of the road and over tar and lava. In the air only what is thrown straight hits it: spears, harpoons
   and frogs. It carries an Oryctodromeus and drops it where the line ends, unless it is defeated first. That one falls for a moment, runs on, and costs a life of its own. They come
   in Bone Valley. In the Frozen Pass they come from Blue Cave on, carry a Sinosauropteryx, and are not balanced yet. Three that fly close together drop a ball.
+- Nightwing walks up to a loop of the road and flies straight over it at 1.65 tiles a second. A ring shows where it lands and starts walking again.
+  Only spears, harpoons and frogs reach it in the air. Its wings shine, so towers can always see it, even in the dark.
+  Try it at `/beta/?level=nightwing-trial`. Its numbers are a first guess.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. It
   comes in Crystal Steps, and its numbers are a first guess.
@@ -312,6 +315,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Tyrant King        | Boss, stops people, eats dinos           | 7000   | 0.55            | 6     | 0      | 10         |
 | Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
 | Winterclaw         | Boss, raises blizzards, freezes towers   | 7000   | 0.5             | 6     | 0      | 10         |
+| Nightwing          | Boss, flies over a loop of the road      | 7000   | 0.55            | 6     | 0      | 10         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
@@ -580,7 +584,7 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   it runs too slowly.
 - The river has an intro of its own, a film of 16 seconds. It plays when its first level is started for the first time, and turns into that level.
   Skip and Escape work as in the first one, and so do the reasons not to play it. The button on the river's map plays it again.
-- The Frozen Pass has one as well, of 17 seconds and still without sound. With a torch through a snowstorm, tracks lead to a fire where small dinos
+- The Frozen Pass has one as well, of 17.5 seconds. The wind, steps and music fall silent for half a second before a distant call. With a torch through a snowstorm, tracks lead to a fire where small dinos
   warm themselves, until something calls them. Their eyes light up violet there, which they never do in the levels. A tall shape stands in the snow, and nothing tells what it is.
 - The Ashlands have an intro of 18 seconds. Through a mask we see the ride home again, this time from beside the road.
   Only the flute comes through the mask. When it cracks, the kalimba returns with a golden memory of a child and a Triceratops before we see Black Snow.
@@ -597,6 +601,8 @@ Four dinos come along in new looks, with the same numbers: Pachyrhinosaurus, Ank
   the run, spears that fly past, and a choir that climbs with the camera to the title.
 - The river's intro begins with water, a lonely tune and two low notes that come closer. All of it stops when the dinos look up the stream. Then something
   low answers from far away, and drums and a choir climb to the title.
+- In the highlands' intro the drums run with the herd, with wind and wings close to the ears. A single note hangs over the far rock.
+  A Pteranodon rushes past from left to right. The drums come back as the watcher turns home.
 - During a wave deep drums, a rattle and a flute join on the beat, and fade out when it is over. With a quarter of the
   lives or fewer left, a horn joins them. Between waves it is always calm, so that the player can take a breath.
 - Winning ends with a short cheer, and losing with a tune that stumbles. Then the calm music comes back.

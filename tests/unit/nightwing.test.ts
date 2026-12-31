@@ -1,12 +1,13 @@
 import { Box3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { NightwingModel } from '../../src/render/nightwing';
+import { DinoModel } from '../../src/render/dino';
 
-const dino = new NightwingModel();
+const dino = new DinoModel('nightwing');
 
 /** How far it reaches in each direction, in tiles. */
 function reach(distance: number, beats: number, air: number): Box3 {
-  dino.pose(distance, beats, air);
+  dino.foldingWings?.fly(dino.model, beats, air);
+  dino.walk(distance);
   dino.model.updateMatrixWorld(true);
   // The skin of its wings moves without a new shape, so its old bounds do not count.
   dino.model.traverse((part) => {

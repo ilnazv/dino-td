@@ -62,7 +62,7 @@ A map can also have `softGround`: stretches of the road, each from one spot on i
 the dino stays above until the end of that stretch, which it keeps in `dugOut`. `src/render/softGround.ts` draws the ground on top of any theme's road, `Burrower`
 in `src/render/burrow.ts` lets a dino go in and come out, and `LooseEarth` in `src/render/looseEarth.ts` holds the clods of all ridges.
 
-A dino can be in the air. `isInAir` in `src/sim/air.ts` says so, for one that `flies` and for one that was dropped and still falls. It is one rule for all
+A dino can be in the air. `isInAir` in `src/sim/air.ts` says so for one that `flies`, one that `takesWing` while on its shortcut and one that was dropped and still falls. It is one rule for all
 of them, bosses too:
 
 - Only a `direct` attack reaches it: spears, harpoons and frogs, also those that go on through a line of dinos. `isInReach` in `combat.ts` asks for that, so
@@ -73,8 +73,8 @@ of them, bosses too:
 - Its look has `wings` and no `legs`, and its shapes are built high above y = 0. So the shadow, health bar and defeat need nothing special.
   `Herd.positionOf` gives a `height` for it, which shots fly up to. The defeats `spinDown` and `nosedive` bring it to the ground.
 
-To add another one, such as a boss, give its definition `flies` and its look `wings`. A dino that is only sometimes in the air needs a state of its own that
-`isInAir` asks for, and its model raised in `Herd`.
+Give a dino that always flies the flag `flies` and its look `wings`. For one that walks up to the shortcut and again after landing,
+`takesWing` gives its speed in flight. Its distance along the road determines when it is airborne, including after loading a game.
 
 A map can mark tiles as `ledges`, rocks on which a tower reaches further and costs more. `ledgesOn` in `src/data/ledges.ts` has the numbers, and
 `towerStats` applies them, so give it the tile. `src/render/ledges.ts` draws the rocks in any theme, with its `ledgeTops` on them if it has some, and `groundHeight` there says how high
@@ -181,8 +181,8 @@ tower has one attack with its own numbers.
 - A dino can have `guards`, the tiles around it in which it takes what is thrown straight at others. `guardOf` in `src/sim/guard.ts` finds it when a tower
   with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
   splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
-- Nightwing is only a look so far: `NightwingModel` in `src/render/nightwing.ts` poses it on foot, in the air and in between, and
-  `WingSkin` stretches between the joints of a wing. No rules know it, so the Playground adds it to the dinos itself.
+- Nightwing `shines`, so towers see it in the dark. In `src/render/nightwing.ts`, `FoldingWings` lets it walk on its knuckles and
+  `WingSkin` stretches between the joints. `Landing` raises the model and marks where it will land while it crosses the loop.
 - A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it
   is `roaring`, and then stops the towers there that are `byHand` in their `TowerDef`. `src/render/roar.ts` turns the dino and draws the ground and the waves, and
@@ -791,9 +791,9 @@ calculated in stereo:
 - `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
 - `water.ts`: a stream, those who move through it, and old wood that creaks.
 
-`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river and `ashIntro.ts` for the Ashlands.
-Music and effects stay separate so the player can set each volume. `intros.ts` lists them by world. Their moments repeat times of the films, and
-`tests/unit/introScore.test.ts`, `riverIntro.test.ts` and `ashIntro.test.ts` fail when they no longer fit. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
+`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands, `passIntro.ts` for the pass and `ashIntro.ts` for the Ashlands.
+Music and effects stay apart so each has its own volume. `intros.ts` lists them by world. Their moments repeat times of the films.
+The tests in `tests/unit/` compare them with the shots. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
 starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes them as sound files.
 
 ## Recorded games

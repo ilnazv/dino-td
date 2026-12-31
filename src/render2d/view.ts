@@ -250,7 +250,12 @@ export class FlatView implements Renderer {
     const isFlying = isInAir(world, enemy);
     if (isFlying) this.drawCircle(place, 0.2, '#00000050');
     const [x, y] = [place.x, place.y - (isFlying ? 0.5 : 0)];
-    const { health, warms } = dinoStats(world, enemy);
+    const { health, warms, takesWing } = dinoStats(world, enemy);
+    const landing = world.level.map.flight?.at(-1);
+    if (isFlying && takesWing && landing) {
+      this.drawCircle(landing, 0.7, '#64ceda44');
+      this.stroke('#b9fff5', 0.08);
+    }
     // Tougher kinds are bigger.
     const radius = Math.min(0.4, 0.16 + Math.sqrt(health) / 100);
 

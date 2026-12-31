@@ -28,6 +28,7 @@ const defeats: Readonly<Record<string, EffectName>> = {
   thunderfoot: 'thunderfootDefeat',
   tyrantKing: 'tyrantDefeat',
   winterclaw: 'winterclawDefeat',
+  nightwing: 'nightwingDefeat',
 };
 
 /** What bosses sound like as they come onto the map. */
@@ -36,6 +37,7 @@ const arrivals: Readonly<Record<string, EffectName>> = {
   oldSailjaw: 'sailjawArrives',
   thunderfoot: 'thunderfootArrives',
   winterclaw: 'winterclawArrives',
+  nightwing: 'nightwingArrives',
   tyrantKing: 'tyrantBreath',
 };
 
