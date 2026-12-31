@@ -1,4 +1,5 @@
 import { dropLoads, isInAir } from './air';
+import { type Blackout, beatWings } from './blackout';
 import { raiseBlizzards, type Storm } from './blizzard';
 import { type Bones, eatBones } from './bones';
 import { burstFallen, type Glow } from './burst';
@@ -341,6 +342,8 @@ export interface World {
   floodLeft: number;
   /** Null while there is none. */
   blizzard: Storm | null;
+  /** Lights put out by one beat of wings, until the last comes back. */
+  blackout: Blackout | null;
   /** Those that run to towers right now. */
   spikes: Spikes[];
   /** Places on a dark map where dinos have burst. */
@@ -402,6 +405,7 @@ export function createWorld(level: LevelDef, seed: number): World {
     flood: 0,
     floodLeft: 0,
     blizzard: null,
+    blackout: null,
     spikes: [],
     glows: [],
     awake: [],
@@ -570,6 +574,7 @@ export function stepWorld(world: World): readonly GameEvent[] {
   layEggs(world, events);
   blowGeysers(world, events);
   moveEnemies(world, events);
+  beatWings(world);
   takeSideTracks(world);
   digTunnels(world, events);
   dropLoads(world, events);
@@ -591,8 +596,10 @@ export function stepWorld(world: World): readonly GameEvent[] {
   } else if (world.spawns.length + world.enemies.length + world.piles.length === 0) {
     world.status = world.wave === world.level.waves.length ? 'won' : 'ready';
   }
-  if (world.status !== 'wave')
+  if (world.status !== 'wave') {
+    world.blackout = null;
     [world.swarms, world.bones, world.blizzard, world.spikes, world.glows] = [[], [], null, [], []];
+  }
   if (isOver(world)) world.nextWaveIn = null;
   endWaves(world, events);
   return events;

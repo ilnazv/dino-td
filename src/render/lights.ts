@@ -15,13 +15,17 @@ const CRYSTAL = { height: 1.15, width: 0.52 } as const;
 const shining = new MeshBasicMaterial({ vertexColors: true });
 
 /** What gives light on a dark map, around the middle of its tile. */
-export function createLight(kind: Exclude<LightDef['kind'], 'mushroom' | 'fireflies'>): Object3D {
+export function createLight(kind: Exclude<LightDef['kind'], 'mushroom' | 'fireflies'>) {
   if (kind === 'campfire') return new Group().add(hearth(), flames());
   return kind === 'lava' ? new Group().add(crust(), pool()) : crystal();
 }
 
 /** The lamp of a tower. */
-export const createLamp = (): Object3D => new Group().add(post(), light());
+export function createLamp(lit = true): Object3D {
+  const lamp = new Group().add(post());
+  if (lit) lamp.add(light());
+  return lamp;
+}
 
 const crystal = () => createPlantModel('crystal', CRYSTAL);
 
@@ -29,13 +33,14 @@ const crystal = () => createPlantModel('crystal', CRYSTAL);
 export function createPlantModel(
   kind: PlantKind,
   { height, width }: { readonly height: number; readonly width: number },
-): Object3D {
+) {
   const { positions, colors: tints } = plantShape(kind, 0);
   const shape = new BufferGeometry()
     .setAttribute('position', new Float32BufferAttribute(positions, 3))
     .setAttribute('color', new Float32BufferAttribute(tints, 3))
     .scale(width, height, width);
-  return new Mesh(shape, shining);
+  // Crystals dim one by one.
+  return new Mesh(shape, kind === 'crystal' ? shining.clone() : shining);
 }
 
 /** Stones around crossed logs. */

@@ -182,6 +182,7 @@ tower has one attack with its own numbers.
   with a `direct` attack fires, and the `Shot` is then aimed at the guard, so nothing else has to know. Its look has a `shield`, the colours of the
   splinters that fly off it. `pachyrhinosaurus.ts` makes each of its looks from a table of colours, one for each world.
 - Nightwing `shines`, so towers see it in the dark. In `src/render/nightwing.ts`, `FoldingWings` lets it walk on its knuckles and
+  `src/sim/blackout.ts` schedules each light’s return at mid-flight by tile or moving dino. Both sight and drawing use `src/sim/light.ts`.
   `WingSkin` stretches between the joints. `Landing` raises the model and marks where it will land while it crosses the loop.
 - A dino that `hides` is only aimed at while `isSeen` in `src/sim/sight.ts` says so, but can always be harmed. `DinoModel.hide` lets it shimmer.
 - A dino can have `terrifies`. `src/sim/terror.ts` picks the side of the road with more people on towers, keeps the direction in the `Enemy` as `roarsTo` while it
@@ -793,7 +794,7 @@ calculated in stereo:
 - `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
 - `water.ts`: a stream, those who move through it, and old wood that creaks.
 
-`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands and `passIntro.ts` for the pass.
+`introMusic.ts` and `introEffects.ts` put them together for the jungle, `riverIntro.ts` for the river, `highlandsIntro.ts` for the highlands, `passIntro.ts` for the pass and `ashIntro.ts` for the Ashlands.
 Music and effects stay apart so each has its own volume. `intros.ts` lists them by world. Their moments repeat times of the films.
 The tests in `tests/unit/` compare them with the shots. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
 starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes them as sound files.

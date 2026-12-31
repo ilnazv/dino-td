@@ -7,6 +7,7 @@ import {
   Vector3,
 } from 'three';
 import { firefliesIn } from '../sim/fireflies';
+import { isOut } from '../sim/light';
 import type { DarkDef } from '../sim/types';
 import type { WorldView } from '../sim/worldView';
 import { createPlantModel } from './lights';
@@ -43,9 +44,11 @@ export class Fireflies {
     this.model.add(this.flies);
   }
 
-  update({ level, wave }: WorldView, seconds: number): void {
+  update(world: WorldView, seconds: number): void {
+    const { level, wave } = world;
     const now = firefliesIn(level, wave);
     if (!now) return;
+    this.flies.visible = !isOut(world, now.at);
     this.time += seconds;
     const goal = new Vector3(now.at.x, HEIGHT, now.at.y);
     if (this.started) this.middle.lerp(goal, 1 - Math.exp((-4 / FLIES) * seconds));

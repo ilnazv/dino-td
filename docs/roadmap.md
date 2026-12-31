@@ -289,7 +289,7 @@ and other numbers are in [game-design.md](game-design.md).
   of the road. The numbers are not balanced yet
 - Winterclaw's Peak, the last level of the Frozen Pass, with Winterclaw in its last wave. The road winds up around a peak, and only its two
   ends are warm. The numbers are not balanced yet
-- The Ashlands' intro, still without sound, shows the first morning through the eyes of what called the dinos
+- The Ashlands' intro shows the first morning through the eyes of what called the dinos. The tune of the ride returns as the mask cracks
 - The pass's intro with music, snow and fire: in a snowstorm, tracks lead to small dinos that warm themselves at a fire, until something calls them
 - The beta at `/beta/` has everything that is not released, and a gate for each world keeps it out of the game. Its map lists the levels
   that are on no map, to try them out
@@ -310,7 +310,7 @@ and other numbers are in [game-design.md](game-design.md).
 - The look and the walk of the Tyrant King, the boss of the Ashlands: his crust falls off below half his health
 - The Leaellynasaura in the Playground, at which no tower aims until something sticks to it. It waits for the last world too
 - Nightwing, the boss of the Hollow, in the Playground and at `/beta/?level=nightwing-trial`. It flies across a loop to a ring on the road.
-  Only spears, harpoons and frogs can hit it in flight. Not balanced yet
+  Only spears, harpoons and frogs can hit it in flight. Halfway across, it puts out all lights but fire. They return one by one within 8 seconds. Not balanced yet
 - The Dimetrodon, whose warmth heals the dinos near it. The Glass Road brings it
 - Maps can be dark: towers aim only at what campfires, crystals, lava and the lamps of towers light up, or at dinos that something sticks to. For trying it out there is
   `/beta/?level=dark-trial`. A picked tower shows its light and where on the road it would aim
@@ -333,7 +333,7 @@ one gate in `src/gates.ts`, once all steps of that world are done, it is balance
 Finish the Pass, Ashlands and Hollow in map order. Keep going between steps without waiting for a play test.
 Leave P21, A20 and D20 for one balance pass once the levels are built.
 
-- [ ] Have a person listen to the new dino sounds and judge each new intro with sound (H15, P20, A19, D19).
+- [ ] Have a person listen to the new dino sounds and judge the Hollow intro with sound (D19).
 - [ ] Watch the Pass intro in motion. Compare the three earlier intros before and after
       [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. That pull request lists the sounds for P20.
 - [x] Moonshield and Moonfan keep the usual rules for light and tar. Their glow is only for show.
@@ -495,9 +495,9 @@ approved on 2026-12-28. All levels get rough numbers first and are balanced toge
 
 ### P20a. Show the dinos as the villagers approach the fire
 
-- [ ] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
-- [ ] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
-- [ ] Their eyes light up only after they look up, in time with the approved soundtrack.
+- [x] In the opening shot of the Frozen Pass intro, the small dinos are already visible warming themselves as the villagers approach the fire.
+- [x] Watch the cut at 4.6 seconds in motion. The same dinos stay in the same places around the fire, without suddenly appearing.
+- [x] Their eyes light up only after they look up, in time with the approved soundtrack.
 
 ### P21. Balance
 
@@ -517,7 +517,7 @@ at again in A20.
 
 ### A19. Sound for the Ashlands' intro
 
-- [ ] It has music and sounds of its own, and a person agrees that they fit.
+- [x] It has music and sounds of its own, and a person agrees that they fit. Approved with the film on 2026-12-31.
 
 ### A20. Balance
 
@@ -594,10 +594,6 @@ better, and the limits in `effects.test.ts` still hold.
 The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
 approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
 together in D20.
-
-### D16. Nightwing puts out the lights
-
-- [ ] After one beat of its wings all lights but fire go dark, and come back one by one within 8 seconds.
 
 ### D17. Nightwing's Roost
 
