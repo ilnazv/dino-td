@@ -1,7 +1,7 @@
 # Plan: building the Hollow
 
-**Status:** split into steps and approved on 2026-12-28, with the rule of the light as recommended. The end of the story is still open, points 3 to 8 at the
-end of this plan: nothing of it is built or split before it is decided. What the world is, its dinos and its boss
+**Status:** split into steps and approved on 2026-12-28, with the rule of the light as recommended. The choices for the end of the story are in points 3 to 8 at the
+end of this plan. What the world is, its dinos and its boss
 are in [new-worlds.md](new-worlds.md), and what its story may give away is in [story.md](story.md). The steps with their criteria are in the
 [roadmap](../roadmap.md). Numbers here are first guesses, and are balanced once, after the last level is built.
 
@@ -126,14 +126,11 @@ as by the crystals. With 1 the light decides, unless tar shows the dinos. If a p
 **Moonshield and Moonfan follow the usual rules for light and tar.** Their glow in [new-worlds.md](new-worlds.md) is only
 for show. Towers still need light or something that sticks to aim at them. Nightwing alone is always visible in the dark.
 
-Still open is the end of the story, from "The last boss" and "Still open" in [story.md](story.md). Nothing of it is built or split into steps before these are decided:
+Decided on 2026-12-31 for [the ending](story.md#the-last-boss):
 
-3. **Is there an extra level below the Hollow?** Decision 7 gives every map of levels one boss. Recommended: yes, as an eleventh level with a new decision
-   record. It is not on the map, not even as a locked place, until Nightwing is defeated.
-4. **Are its two skills the right ones?** Recommended: yes. The first brings back one dino of each earlier world. The second stops people but not stones, and fire
-   protects from it, as it does in the Pass and here.
-5. **Does he have a name?** Recommended: none. A villager says "We knew his name", and that is stronger if players never hear it.
-6. **Do the villagers say sorry?** Recommended: yes, in one short line in the last film, as the story says that they have to face it.
-7. **What changes in the jungle afterwards?** Recommended: at first only the last film, and then the map of levels with peaceful dinos on it. A level to walk through is
-   a game of its own, so it can come later.
-8. **How does the call sound?** Recommended: a low horn made in code, like all other sounds, and judged by a person as the intros were.
+3. **A hidden eleventh level.** Nightwing stays the boss of the ten levels. It costs 20 lives. Any win at the Roost reveals the way below the Hollow.
+4. **Two skills.** One call for each of the six worlds brings a dino from there. Fear stops nearby tower crews. Fire protects them and stones keep going.
+5. **No name.** The villagers say "We knew his name" and the player never hears it.
+6. **An apology.** The villagers say sorry in one short line in the last film.
+7. **Home again.** The reunion comes in the film. Afterwards peaceful dinos live on the jungle map of levels.
+8. **A low horn.** Make the call in code and have the user listen to it before settling on it.

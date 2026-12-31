@@ -336,11 +336,11 @@ Finish the Pass, Ashlands and Hollow in map order. Keep going between steps with
 Leave P21, A20 and D20 for one balance pass once the levels are built.
 
 - [ ] Have a person listen to the new dino sounds and judge the Hollow intro with sound (D19).
-- [ ] Watch the Pass intro in motion. Compare the three earlier intros before and after
-      [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. That pull request lists the sounds for P20.
+- [x] Watch the Pass intro in motion. Compare the three earlier intros before and after
+      [#327](https://github.com/ilnazv/dino-td/pull/327), which changed the shared film set and dust. All 36 frames sampled across those films matched. The Pass approach was fixed in #342.
 - [x] Moonshield and Moonfan keep the usual rules for light and tar. Their glow is only for show.
-- [ ] After D16 and **before D17 and D18**, ask the user about points 3 to 8 in
-      [the Hollow plan](plans/hollow.md#to-decide). Include the recommendations. Leave the ending unbuilt until the user decides.
+- [x] After D16 and before D17, the user was asked about points 3 to 8 in
+      [the Hollow plan](plans/hollow.md#to-decide). All six recommendations were accepted on 2026-12-31.
 
 ### Notes for P21, A20 and D20
 
@@ -593,8 +593,8 @@ better, and the limits in `effects.test.ts` still hold.
 
 ## Next: the Hollow
 
-The sixth and last world. Its rule, the ten levels, what each step is for and what is still to decide are in [plans/hollow.md](plans/hollow.md). The split was
-approved on 2026-12-28, but not the end of the story, which no step has. All levels get rough numbers first and are balanced
+The sixth and last world. Its rule, the ten levels, what each step is for and the decisions about the ending are in [plans/hollow.md](plans/hollow.md). The split was
+approved on 2026-12-28 for the ten levels. All levels get rough numbers first and are balanced
 together in D20.
 
 ### D19. Sound for the Hollow's intro
@@ -605,7 +605,65 @@ together in D20.
 
 - [ ] The simulated players are within their targets on all ten levels.
 
-The end of the story comes after that. It is split into steps once the user has decided what [plans/hollow.md](plans/hollow.md#to-decide) asks.
+## Next: the end of the story
+
+Split and win conditions approved on 2026-12-31. The 20-life rule in E1 comes before balance. Start E2 after D20. One pull request per step.
+Follow [the story](plans/story.md) and [decision 11](decisions/0011-hidden-finale.md).
+Keep the ending in beta. Check at every step that the public game gives nothing away.
+
+### E1. Nightwing costs 20 lives
+
+- [x] At the Roost and in the trial, an escape loses the battle even at full lives.
+- [x] The Roost can still be won by defeating Nightwing.
+
+### E2. The village of bones
+
+- [ ] Any saved win at the Roost, including an older one, opens a path below the tenth place to a playable eleventh. Bone huts echo the village in the intro.
+- [ ] A trial, loss or new start leaves only ten places, even in the star total. No path, lock, direct address or tryout gives it away.
+
+### E3. The shell
+
+- [ ] A towering masked figure appears only in the last wave of the eleventh level. Six small masks circle it.
+      The man sleeps inside. Its health bar shows "?".
+- [ ] If the shell gets through, the level must be retried. Breaking it wins, even with other dinos on the road.
+
+### E4. The call
+
+- [ ] With each call a mask goes and one dino joins the fight with violet eyes. Six calls bring one from each world in order.
+- [ ] Each has its usual stats. No seventh call can happen.
+
+### E5. The old fear
+
+- [ ] Nearby tower crews stop briefly at the whisper and recover. Fire protects them. Stones already in flight still hit.
+- [ ] Players can tell who is afraid and who is safe.
+
+### E6. The sound of the shell
+
+- [ ] A low horn accompanies the call and a whisper warns of fear. The user has heard and approved the sounds in play.
+
+### E7. Breaking free
+
+- [ ] As health falls the shoulders and arms come away, then the mask. The man sinks safely to the ground.
+- [ ] Surviving dinos stop, lose the violet light and walk home. Nobody attacks during the retreat.
+
+### E8. The last battle
+
+- [ ] The battle can be won with a mix of towers. The simulated players meet the last level's targets.
+- [ ] A person can follow the two powers in a full battle and tell why a tower stopped.
+
+### E9. The last film
+
+- [ ] Victory plays a skippable film through his eyes. Colour returns, the child and an old friend greet him and the ride home repeats.
+- [ ] The villagers apologize in one short line. Nobody says his name. The film can be replayed after victory.
+
+### E10. The sound of home
+
+- [ ] The reunion and ride have music and effects of their own, judged with the film by the user.
+
+### E11. Peace in the jungle
+
+- [ ] After victory peaceful dinos appear on the jungle map, also on a later visit. Earlier battles still play as before.
+- [ ] Starting over restores the old map.
 
 ## Next: first playable version
 
