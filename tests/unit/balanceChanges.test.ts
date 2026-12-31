@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { parseChanges, withChanges } from '../../scripts/balance/changes';
+import { hollowLevels } from '../../src/data/hollow';
 import { valleyLevel } from '../../src/data/levels';
+import { dinosOf } from '../../src/sim/eggs';
 import { towerStats } from '../../src/sim/stats';
 import { createWorld } from '../../src/sim/world';
 
 const parse = (...texts: string[]) => parseChanges(texts, valleyLevel);
 
 describe('numbers to try', () => {
+  it('counts each kind once when planning for the flight at the Roost', () => {
+    const roost = hollowLevels.find(({ id }) => id === 'nightwings-roost');
+    if (!roost) throw new Error('Missing Roost');
+    const kinds = dinosOf(roost);
+    expect(dinosOf(withChanges(roost, []))).toEqual(kinds);
+    const changed = withChanges(roost, parseChanges(['troodon.health=123'], roost));
+    expect(dinosOf(changed)).toEqual(
+      kinds.map((def) => (def.id === 'troodon' ? { ...def, health: 123 } : def)),
+    );
+  });
+
   it('replace those of a tower, its attack, a dino and the level, and leave the game alone', () => {
     const before = structuredClone(valleyLevel);
     const changes = parse('spear.cost=60', 'spear.damage=15', 'triceratops.armor=0');
