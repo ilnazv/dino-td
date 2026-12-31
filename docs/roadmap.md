@@ -611,19 +611,19 @@ together in D20.
 
 ## Next: the end of the story
 
-Split and win conditions approved on 2026-12-31. Start after D20. One pull request per step.
+Split and win conditions approved on 2026-12-31. The 20-life rule in E1 comes before balance. Start E2 after D20. One pull request per step.
 Follow [the story](plans/story.md) and [decision 11](decisions/0011-hidden-finale.md).
 Keep the ending in beta. Check at every step that the public game gives nothing away.
 
-### E1. Remember Nightwing's defeat
+### E1. Nightwing costs 20 lives
 
-- [ ] A win at the Roost in which Nightwing falls is remembered across reloads. A trial, loss or escape does not count.
-- [ ] Starting over clears that memory. Old stars stay intact. The beta and public game remember wins separately.
+- [x] At the Roost and in the trial, an escape loses the battle even at full lives.
+- [x] The Roost can still be won by defeating Nightwing.
 
 ### E2. The village of bones
 
-- [ ] After that defeat, a path leads below the tenth place to a playable eleventh. Bone huts echo the village in the intro.
-- [ ] Until then there are only ten places, even in the star total. No path, lock, direct address or tryout gives it away.
+- [ ] Any saved win at the Roost, including an older one, opens a path below the tenth place to a playable eleventh. Bone huts echo the village in the intro.
+- [ ] A trial, loss or new start leaves only ten places, even in the star total. No path, lock, direct address or tryout gives it away.
 
 ### E3. The shell
 

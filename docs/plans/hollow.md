@@ -128,7 +128,7 @@ for show. Towers still need light or something that sticks to aim at them. Night
 
 Decided on 2026-12-31 for [the ending](story.md#the-last-boss):
 
-3. **A hidden eleventh level.** Nightwing stays the boss of the ten levels. Only defeating it reveals the way below the Hollow.
+3. **A hidden eleventh level.** Nightwing stays the boss of the ten levels. It costs 20 lives. Any win at the Roost reveals the way below the Hollow.
 4. **Two skills.** One call for each of the six worlds brings a dino from there. Fear stops nearby tower crews. Fire protects them and stones keep going.
 5. **No name.** The villagers say "We knew his name" and the player never hears it.
 6. **An apology.** The villagers say sorry in one short line in the last film.

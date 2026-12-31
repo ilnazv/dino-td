@@ -75,7 +75,7 @@ How it is built is in [jungle-intro.md](jungle-intro.md).
 
 ## The last boss
 
-- **Where:** one extra level below the Hollow, in the village of bones. Only a win at the Roost with Nightwing defeated reveals it. Nightwing stays the boss of the Hollow.
+- **Where:** one extra level below the Hollow, in the village of bones. Any win at the Roost reveals it. Nightwing stays the boss of the Hollow.
 - **Name in the game:** none. Its health bar says "?" until the shell breaks. The villagers remember his name, but never say it.
 - **Look, the shell:** twice as tall as a hut. A dino's skull as a mask, with horns and a crown of feathers. Arms of roots with claws, rags instead of
   legs, six small masks that circle it, one for each world. Violet light. Between its ribs hangs a sleeping man.

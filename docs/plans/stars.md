@@ -13,8 +13,8 @@ A win gives one to three stars, so that levels are worth playing again. Later th
 | 2     | 10 or more lives left    |
 | 1     | Fewer than 10 lives left |
 
-- Every level starts with 20 lives, so exactly 10 left gives two stars. A boss that gets through costs 10 lives, so two
-  stars are still possible then if nothing else gets through.
+- Every level starts with 20 lives, so exactly 10 left gives two stars. Most bosses cost 10 lives, so two
+  stars are still possible then if nothing else gets through. Nightwing costs all 20.
 - A level keeps its best result. Winning it again with fewer stars takes none away.
 - Losing gives no stars. Stars open no levels: one star is enough to go on.
 - The jungle has 30 stars, and each world of ten levels adds 30.

@@ -3,7 +3,9 @@ import { upgradePlans } from '../../scripts/balance/plans';
 import { play } from '../../scripts/balance/play';
 import { nightwing } from '../../src/data/enemies';
 import { hollowLevels } from '../../src/data/hollow';
+import { nightwingTrial } from '../../src/data/trials';
 import { shortcutOf } from '../../src/sim/shortcut';
+import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
 
 const roost = hollowLevels.at(-1);
 if (roost?.id !== 'nightwings-roost') throw new Error('Missing Hollow finale');
@@ -26,4 +28,15 @@ it('can be won with harpoons without waking any mushrooms', () => {
   const result = play(level, plan, 11);
   expect(result.won).toBe(true);
   expect(result.waves.at(-1)?.livesLost).toBe(0);
+});
+
+it.each([level, nightwingTrial])('loses all 20 lives if Nightwing escapes in $id', (stage) => {
+  const boss = stage.waves.at(-1)?.find(({ enemy }) => enemy === nightwing);
+  if (!boss) throw new Error('Nightwing missing from last wave');
+  const world = createWorld({ ...stage, waves: [[boss]], waveRewards: [] }, 1);
+  expect(world.lives).toBe(20);
+  expect(boss.enemy.livesLost).toBe(20);
+  applyCommand(world, { type: 'startWave' });
+  while (world.status === 'wave') stepWorld(world);
+  expect(world).toMatchObject({ status: 'lost', lives: 0 });
 });

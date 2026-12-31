@@ -82,7 +82,7 @@ simulated games. Once something is built, its numbers live in `src/data/` and th
   Only spears, harpoons and frogs reach it in the air. Its wings shine, so towers can always see it, even in the dark.
   Halfway across, one beat of its wings puts out every light except campfires and lava. After 3 seconds the lights return one by one,
   nearest the village first. By 8 seconds they are all back. Tar, brew and poison keep dinos visible throughout.
-  It arrives in the last wave of Nightwing's Roost. Try it on its own at `/beta/?level=nightwing-trial`. Its numbers are a first guess.
+  It arrives in the last wave of Nightwing's Roost. If it gets through, it costs all 20 lives. Try it on its own at `/beta/?level=nightwing-trial`. Its numbers are a first guess.
 - A Troodon takes 2 money at every tower that it comes past within 1.5 tiles, once at each, and never more than the player has. The
   coins fly into the bag on its back, which gets fuller. When it is defeated, all of it comes back. If it gets through, the money is gone. It
   comes in Crystal Steps, and its numbers are a first guess.
@@ -317,7 +317,7 @@ not add up, nor with a honk or a charge. She does not get faster herself.
 | Tyrant King        | Boss, stops people, eats dinos           | 7000   | 0.55            | 6     | 0      | 10         |
 | Sinosauropteryx    | Presses into a ball that stones break up | 80     | 1.9             | 0     | 1      | 1          |
 | Winterclaw         | Boss, raises blizzards, freezes towers   | 7000   | 0.5             | 6     | 0      | 10         |
-| Nightwing          | Boss, flies over a loop of the road      | 7000   | 0.55            | 6     | 0      | 10         |
+| Nightwing          | Boss, flies over a loop of the road      | 7000   | 0.55            | 6     | 0      | 20         |
 
 Armor is subtracted from every hit. The thick skull of a Pachycephalosaurus leaves 1 of a spear's 11, but that is enough to
 make it charge.
