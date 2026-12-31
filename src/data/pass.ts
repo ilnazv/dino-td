@@ -26,7 +26,7 @@ import { reedBankLevel, shields, tanks } from './river';
 
 /**
  * The Frozen Pass, the fourth world. It is only in the beta, where `/beta/?level=snow-line` opens one of its levels right
- * away. The numbers are a first guess, as the levels are balanced together once all of them are there.
+ * away. The ten levels use the same tower costs and dino stats as the rest of the game.
  */
 
 /** Only for looking at the pass while it is built. It is on no map of levels. */
@@ -102,13 +102,18 @@ const clubs = (count: number, start = 0, interval = 1): EnemyGroup => ({
   interval,
 });
 /**
- * Those that came along from the highlands, in turns, for `rounds` times `gap` seconds. An Ankylosaurus comes only every
- * second time, as many at once would keep all towers stopped.
+ * Those that came along from the highlands, in turns, for `rounds` times `gap` seconds. Leave room between the clubs so
+ * several Ankylosaurus cannot keep all the towers stopped.
  */
-const travellers = (rounds: number, gap: number): WaveDef => [
+const travellers = (
+  rounds: number,
+  gap: number,
+  count = Math.min(3, Math.ceil(rounds / 2)),
+  clubGap = 27,
+): WaveDef => [
   tanks(rounds, 0, gap),
   shields(rounds, gap * 0.35, gap),
-  clubs(Math.ceil(rounds / 2), gap * 0.7, gap * 2),
+  clubs(count, gap * 0.7, clubGap),
 ];
 const snowLineLevel: LevelDef = {
   ...reedBankLevel,
@@ -116,8 +121,8 @@ const snowLineLevel: LevelDef = {
   name: 'Snow Line',
   theme: 'snow-line',
   map: snowLine,
-  startingMoney: 300,
-  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
+  startingMoney: 325,
+  waveRewards: [20, 25, 30, 35, 40, 40, 40, 40, 40],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -179,6 +184,8 @@ const whiteCreekLevel: LevelDef = {
   name: 'White Creek',
   theme: 'pass',
   map: whiteCreek,
+  startingMoney: 310,
+  waveRewards: [35, 40, 45, 50, 55, 55, 55, 55, 55],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -221,17 +228,19 @@ const warmSpringsLevel: LevelDef = {
   name: 'Warm Springs',
   theme: 'pass',
   map: warmSprings,
+  startingMoney: 300,
+  waveRewards: [45, 50, 55, 58, 63, 63, 63, 63, 63],
   waves: [
     [shields(1)],
     [tanks(1)],
     [clubs(1)],
     [shields(2, 0, 4)],
-    travellers(3, 7),
-    travellers(5, 6.5),
-    travellers(7, 5.8),
-    travellers(10, 5.2),
-    travellers(14, 4.6),
-    travellers(18, 4.2),
+    travellers(3, 7, 1, 24),
+    travellers(5, 6.5, 2, 24),
+    travellers(7, 5.8, 2, 24),
+    travellers(10, 5.2, 3, 24),
+    travellers(14, 4.6, 3, 24),
+    travellers(18, 4.2, 4, 24),
   ],
 };
 
@@ -283,6 +292,8 @@ const iceBridgeLevel: LevelDef = {
   name: 'The Ice Bridge',
   theme: 'pass',
   map: iceBridge,
+  startingMoney: 300,
+  waveRewards: [50, 55, 60, 65, 70, 70, 70, 70, 70],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -291,7 +302,7 @@ const iceBridgeLevel: LevelDef = {
     travellers(3, 7),
     [tanks(6, 0, 1.6), clubs(1, 12)],
     travellers(7, 5.8),
-    [shields(9, 0, 1.4), tanks(5, 14, 1.6), clubs(3, 16, 5)],
+    [shields(9, 0, 1.4), tanks(5, 14, 1.6), clubs(2, 8, 24)],
     travellers(14, 4.6),
     travellers(18, 4.1),
   ],
@@ -336,6 +347,8 @@ const whistlingPinesLevel: LevelDef = {
   name: 'Whistling Pines',
   theme: 'pass',
   map: whistlingPines,
+  startingMoney: 300,
+  waveRewards: [40, 45, 50, 55, 60, 60, 60, 60, 60],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -345,8 +358,8 @@ const whistlingPinesLevel: LevelDef = {
     guarded(4, 8.5),
     guarded(6, 7.5),
     [...guarded(8, 7), clubs(2, 10, 20)],
-    [...guarded(11, 6.2), clubs(3, 10, 18)],
-    [...guarded(14, 5.6), clubs(4, 10, 16)],
+    [...guarded(11, 6.2), clubs(3, 10, 30)],
+    [...guarded(14, 5.6), clubs(3, 10, 30), tanks(12, 50, 2)],
   ],
 };
 
@@ -390,6 +403,8 @@ const lostCampLevel: LevelDef = {
   name: 'Lost Camp',
   theme: 'pass',
   map: lostCamp,
+  startingMoney: 290,
+  waveRewards: [15, 20, 25, 30, 55, 55, 95, 55, 55],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -399,8 +414,8 @@ const lostCampLevel: LevelDef = {
     [...crowds(3, 6), shields(4, 3, 3)],
     [...crowds(4, 7), clubs(2, 4, 9), tanks(4, 6, 3)],
     [...crowds(5, 8), shields(9, 2, 2.6), tanks(4, 6, 5)],
-    [...crowds(6, 9), clubs(4, 4, 9), tanks(9, 2, 3.4)],
-    [...crowds(7, 10, 0, 7), clubs(5, 3, 8), tanks(9, 2, 4), shields(10, 4, 3.6)],
+    [...crowds(6, 9), clubs(2, 4, 27), tanks(9, 2, 3.4)],
+    [...crowds(7, 10, 0, 7), clubs(3, 3, 27), tanks(9, 2, 4), shields(10, 4, 3.6)],
   ],
 };
 
@@ -450,6 +465,8 @@ const avalancheGapLevel: LevelDef = {
   name: 'Avalanche Gap',
   theme: 'pass',
   map: avalancheGap,
+  startingMoney: 300,
+  waveRewards: [35, 40, 45, 50, 55, 55, 55, 55, 55],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -458,9 +475,9 @@ const avalancheGapLevel: LevelDef = {
     [breathers(3), tanks(3, 2, 4)],
     [breathers(3, 2, 6), clubs(2, 5, 9), shields(5, 0, 3.4)],
     [breathers(6, 1, 4), tanks(8, 0, 3)],
-    [breathers(7, 1, 4.4), clubs(4, 4, 7.5), shields(10, 0, 3)],
-    [breathers(9, 1, 4), clubs(4, 4, 9), tanks(12, 0, 3)],
-    [breathers(12, 1, 3.6), clubs(5, 4, 8.5), tanks(10, 0, 4.2), shields(11, 2, 4)],
+    [breathers(7, 1, 4.4), clubs(2, 4, 27), shields(10, 0, 3)],
+    [breathers(9, 1, 4), clubs(2, 4, 27), tanks(12, 0, 3)],
+    [breathers(12, 1, 3.6), clubs(3, 4, 27), tanks(10, 0, 4.2), shields(11, 2, 4)],
   ],
 };
 
@@ -530,13 +547,15 @@ const blueCaveLevel: LevelDef = {
   name: 'Blue Cave',
   theme: 'pass',
   map: blueCave,
+  startingMoney: 230,
+  waveRewards: [35, 40, 45, 50, 55, 55, 55, 55, 55],
   waves: [
     [shields(1)],
     [tanks(1)],
     [{ enemy: snowyPteranodon, count: 2, start: 0, interval: 5 }],
     [shields(2, 0, 4)],
     [...flocks(2, 3, 9), tanks(3, 0, 4)],
-    [...flocks(3, 2, 8), shields(5, 0, 3.6), clubs(1, 6)],
+    [...flocks(3, 2, 8), shields(5, 0, 3.6), clubs(1, 6), ...flocks(1, 8)],
     [...flocks(5, 2, 7), tanks(9, 0, 3.4)],
     [...flocks(6, 2, 6.6), shields(11, 0, 3.4), clubs(2, 5, 27)],
     [...flocks(7, 2, 6), tanks(13, 0, 3.2), clubs(2, 4, 27)],
@@ -583,6 +602,8 @@ const greySnowLevel: LevelDef = {
   name: 'Grey Snow',
   theme: 'grey-snow',
   map: greySnow,
+  startingMoney: 200,
+  waveRewards: [45, 50, 55, 60, 65, 65, 65, 65, 65],
   waves: [
     [shields(1)],
     [tanks(1)],
@@ -641,6 +662,7 @@ const peakLevel: LevelDef = {
   theme: 'pass',
   map: peak,
   startingMoney: 320,
+  waveRewards: [40, 45, 50, 55, 60, 60, 60, 60, 60],
   waves: [
     [shields(1)],
     [tanks(1)],
