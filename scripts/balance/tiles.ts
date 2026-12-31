@@ -83,7 +83,7 @@ export function rankTiles(
   const valuesAmong = (others: typeof built) =>
     ways.map((_, i) => {
       const covering = others.filter(({ covered }) => covered[i]);
-      const tarred = covering.some(({ attack }) => attack.kind === 'slow');
+      const tarred = !open[i]?.air && covering.some(({ attack }) => attack.kind === 'slow');
       // The small base value lets a first tar sprayer be placed before any attacker.
       if (usual.attack.kind === 'slow') return tarred ? 0 : 0.01 + covering.length;
       return tarred ? 1.5 : 1;
@@ -101,10 +101,11 @@ export function rankTiles(
     coverage(world, range, tile, ways).forEach((isCovered, i) => {
       const share = shares[i] ?? 0;
       const works = usual.attack.kind === 'slow' || !seenWith || seenWith[i];
-      if (isCovered && works) score += (values[i] ?? 0) * share * (open[i] ?? 1);
+      const { lit = 1, dark = 0 } = open[i] ?? {};
+      if (isCovered) score += (values[i] ?? 0) * share * (works ? lit : dark);
       // What it shows to the others.
       if (seenWith?.[i] && !seen?.[i])
-        score += share * aiming.filter(({ covered }) => covered[i]).length;
+        score += share * (lit - dark) * aiming.filter(({ covered }) => covered[i]).length;
     });
     if (score > 0)
       ranked.push({
@@ -161,18 +162,39 @@ function nextCost(world: WorldView, { upgrades = [] }: TowerDef): number {
  * For each point of the ways, the share of the kinds of dinos that a tower can reach there. On soft ground those that dig are
  * out of reach. Only towers that throw straight reach those that fly.
  */
-function openShares(world: WorldView, { attack }: TowerDef, count: number): readonly number[] {
+function openShares(world: WorldView, { attack }: TowerDef, count: number) {
   const { level } = world;
   const { map } = level;
-  const dinos = map.softGround || map.flight ? dinosOf(level) : [];
-  const shareOf = (isOut: (dino: EnemyDef) => boolean | undefined) =>
-    dinos.filter((dino) => !isOut(dino)).length / Math.max(1, dinos.length);
-  const above = shareOf(({ digs }) => digs !== undefined);
-  const flying = attack.kind === 'direct' ? shareOf(({ flies }) => !flies) : 0;
+  const dinos = map.softGround || map.flight || map.dark ? dinosOf(level) : [];
+  const shares = (weight: (dino: EnemyDef) => number, air = false) => {
+    let lit = 0;
+    let dark = 0;
+    for (const dino of dinos) {
+      const value = weight(dino);
+      lit += value;
+      if (dino.shines) dark += value;
+    }
+    return {
+      lit: dinos.length ? lit / dinos.length : 1,
+      dark: dark / Math.max(1, dinos.length),
+      air,
+    };
+  };
+  const road = shares(() => 1);
+  const above = shares(({ digs }) => (digs ? 0 : 1));
+  const around = shares(({ takesWing }) => (takesWing ? 0 : 1));
+  const flying = shares(({ flies, takesWing, speed }) => {
+    if (attack.kind !== 'direct') return 0;
+    // A tile of flight gives a tower less time than a tile of walking.
+    return takesWing ? speed / takesWing : flies ? 1 : 0;
+  }, true);
   const flights = count - flightPoints(map).length;
-  return Array.from({ length: count }, (_, i) =>
-    i >= flights ? flying : isSoftAt(map, i) ? above : 1,
-  );
+  const flight = shortcutOf(map, { flies: true });
+  return Array.from({ length: count }, (_, i) => {
+    if (i >= flights) return flying;
+    if (flight && isOnShortcut(flight, i * SAMPLE_GAP)) return around;
+    return isSoftAt(map, i) ? above : road;
+  });
 }
 
 /** Whether the ground is soft at one of the points of `samplePath`. */
@@ -337,6 +359,41 @@ function pointsOf(shortcut: Shortcut | null): readonly Vec2[] {
 }
 
 const flightPoints = (map: MapDef) => pointsOf(shortcutOf(map, { flies: true }));
+
+interface Crossing {
+  readonly points: readonly Vec2[];
+  readonly inAir: readonly boolean[];
+  readonly lengths: readonly number[];
+}
+
+const crossings = new WeakMap<MapDef, Crossing>();
+
+/** Sample the two walks and the flight between them by distance travelled, skipping the road under the flight. */
+export function sampleCrossing(map: MapDef): Crossing | null {
+  const flight = shortcutOf(map, { flies: true });
+  if (!flight) return null;
+  const known = crossings.get(map);
+  if (known) return known;
+  const points: Vec2[] = [];
+  const inAir: boolean[] = [];
+  const lengths: number[] = [];
+  const part = (line: readonly Vec2[], start: number, length: number, flying: boolean) => {
+    if (length <= 0) return;
+    const count = Math.ceil(length / SAMPLE_GAP);
+    const gap = length / count;
+    for (let i = 0; i < count; i++) {
+      points.push(pointAt(line, start + (i + 0.5) * gap));
+      inAir.push(flying);
+      lengths.push(gap);
+    }
+  };
+  part(map.path, 0, flight.leaves, false);
+  part(flight.line, 0, flight.length, true);
+  part(map.path, flight.returns, pathLength(map.path) - flight.returns, false);
+  const crossing = { points, inAir, lengths };
+  crossings.set(map, crossing);
+  return crossing;
+}
 
 const flown = new WeakMap<object, readonly Vec2[]>();
 

@@ -3,7 +3,15 @@ import { type DinoStats, dinoStats, type TowerStats, towerStats } from '../../sr
 import type { Brew, EnemyGroup, LobbedAttack, TowerDef, Vec2, WaveDef } from '../../src/sim/types';
 import { slowOf } from '../../src/sim/world';
 import type { WorldView } from '../../src/sim/worldView';
-import { coverage, isSoftAt, type Placed, SAMPLE_GAP, sampleFlight, seenAlong } from './tiles';
+import {
+  coverage,
+  isSoftAt,
+  type Placed,
+  SAMPLE_GAP,
+  sampleCrossing,
+  sampleFlight,
+  seenAlong,
+} from './tiles';
 
 /**
  * A rough guess, as a person might make, of how well these towers would do against a wave. Only good for
@@ -19,19 +27,29 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
   let total = 0;
   for (const group of wave) {
     const dino = dinoStats(world, { def: group.enemy });
-    const reaching = dino.flies
-      ? throwingUp(world, placed)
-      : dino.digs
-        ? aboveGround(world, placed)
-        : placed;
-    const seen = seenAlong(world, towers, dino.hides, dino.flies ? sampleFlight(world) : undefined);
+    const crossing = dino.takesWing ? sampleCrossing(world.level.map) : null;
+    const reaching =
+      crossing || dino.flies
+        ? throwingUp(world, placed, crossing)
+        : dino.digs
+          ? aboveGround(world, placed)
+          : placed;
+    const seen = dino.shines
+      ? null
+      : seenAlong(world, towers, dino.hides, dino.flies ? sampleFlight(world) : crossing?.points);
     const working = inSight(reaching, seen);
-    const brews = dino.flies ? [] : allBrews;
+    const brews = crossing ? brewsAlong(reaching) : dino.flies ? [] : allBrews;
+    const free = crossing ? swarmsAlone(reaching) : alone;
     const slowed = withCharge(reaching, slowsAlong(reaching, dino.speed), dino);
+    const slowedBy = dino.takesWing ? (dino.boss?.slowedPercent ?? 100) / 100 : 1;
+    const speedAt = (i: number) => {
+      if (crossing?.inAir[i] && dino.takesWing) return dino.takesWing;
+      const slow = (slowed[i] ?? 0) * slowedBy;
+      return dino.speed * (1 - slow / 100);
+    };
+    const times = slowed.map((_, i) => (crossing?.lengths[i] ?? SAMPLE_GAP) / speedAt(i));
     let harm =
-      group.count *
-      (burnsAlong(reaching, slowed, dino.speed, wave) +
-        poisonAlong(working, slowed, dino.speed, group));
+      group.count * (burnsAlong(reaching, times, wave) + poisonAlong(working, times, group));
     // What hits do, and how many there are. The first ones only cost a dino its plates.
     let [harmOfHits, strikes] = [0, 0];
     for (const [index, { stats, covered }] of working.entries()) {
@@ -45,10 +63,9 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       let piercing = 0;
       covered.forEach((inRange, i) => {
         if (!inRange) return;
-        const speed = dino.speed * (1 - (slowed[i] ?? 0) / 100);
-        const time = SAMPLE_GAP / speed;
+        const time = times[i] ?? 0;
         seconds += time;
-        hits += time * dinosHit(attack, group, speed);
+        hits += time * dinosHit(attack, group, speedAt(i));
         const { armorPercent, harmPercent } = brews[i] ?? noBrew;
         const left = dino.armor * (1 - armorPercent / 100);
         const factor = 1 + harmPercent / 100;
@@ -73,7 +90,7 @@ export function forecast(world: WorldView, towers: readonly Placed[], wave: Wave
       if (attack.kind === 'lobbed' && attack.swarm) {
         const { swarm } = attack;
         // Swarms do not add up, so more than one at a time is no better, also from several towers.
-        const together = Math.min(1, attack.shotsPerSecond * swarm.seconds) * (alone[index] ?? 1);
+        const together = Math.min(1, attack.shotsPerSecond * swarm.seconds) * (free[index] ?? 1);
         const stung = swarmStings(attack, group, dino.speed, hits / seconds);
         harm += stingHarm(swarm, armor / seconds) * (more / seconds) * busy * together * stung;
       }
@@ -98,17 +115,20 @@ function aboveGround<T extends { readonly covered: readonly boolean[] }>(
   }));
 }
 
-/** The towers that reach a dino in the air, and what they cover of its way. */
+/** Only straight shots reach a dino in flight. If it walks before and after, keep the others for those parts. */
 function throwingUp<T extends { readonly stats: TowerStats; readonly tile: Vec2 }>(
   world: WorldView,
   placed: readonly T[],
+  crossing: ReturnType<typeof sampleCrossing>,
 ) {
+  const points = crossing?.points ?? sampleFlight(world);
   return placed
-    .filter(({ stats }) => stats.attack.kind === 'direct')
-    .map(({ stats, tile }) => ({
-      stats,
-      covered: coverage(world, stats.range, tile, sampleFlight(world)),
-    }));
+    .filter(({ stats }) => crossing || stats.attack.kind === 'direct')
+    .map(({ stats, tile }) => {
+      const covered = coverage(world, stats.range, tile, points);
+      if (!crossing || stats.attack.kind === 'direct') return { stats, covered };
+      return { stats, covered: covered.map((inRange, i) => inRange && !crossing.inAir[i]) };
+    });
 }
 
 /** The same towers, where those that aim cover only what is `seen` of the path. What pours tar or lava needs no light. */
@@ -208,8 +228,7 @@ function withCharge(
 /** How much health lava takes from one dino on its way along the path. */
 function burnsAlong(
   placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
-  slowed: readonly number[],
-  speed: number,
+  times: readonly number[],
   wave: WaveDef,
 ): number {
   const burning = placed.flatMap(({ stats: { attack }, covered }) => {
@@ -226,9 +245,9 @@ function burnsAlong(
   });
   if (burning.length === 0) return 0;
   let harm = 0;
-  slowed.forEach((slow, i) => {
+  times.forEach((time, i) => {
     const most = Math.max(0, ...burning.map(({ burns, covered }) => (covered[i] ? burns : 0)));
-    harm += (most * SAMPLE_GAP) / (speed * (1 - slow / 100));
+    harm += most * time;
   });
   return harm;
 }
@@ -236,11 +255,9 @@ function burnsAlong(
 /** How much health poison takes from one dino on its way along the path. Several doses at once are no better than one. */
 function poisonAlong(
   placed: readonly { readonly stats: TowerStats; readonly covered: readonly boolean[] }[],
-  slowed: readonly number[],
-  speed: number,
+  times: readonly number[],
   { count, interval }: EnemyGroup,
 ): number {
-  const times = slowed.map((slow) => SAMPLE_GAP / (speed * (1 - slow / 100)));
   const doses = placed.flatMap(({ stats: { attack }, covered }) => {
     if (attack.kind !== 'direct' || !attack.poison) return [];
     const { harmPerSecond, seconds: lasting } = attack.poison;
