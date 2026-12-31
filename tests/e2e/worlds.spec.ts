@@ -138,6 +138,11 @@ test('every place of the Ashlands fits in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
   await openBetaAt(page, 'Black Snow');
   await expectRoomForPlaces(page, theAshlands.places.length);
+  // The ten names must leave the road back to the pass clickable at the intro tests' size too.
+  await page.setViewportSize({ width: 480, height: 360 });
+  await expectRoomForPlaces(page, theAshlands.places.length);
+  await page.locator('#world-before').click();
+  await expect(page.locator('#places button').first()).toContainText('Snow Line');
 });
 
 test('the road leads from the Ashlands to the Hollow and back, and its first level opens', async ({

@@ -1,3 +1,4 @@
+import { ashLevels } from '../data/ashlands';
 import { enemies } from '../data/enemies';
 import { highlandLevels } from '../data/highlands';
 import { levels } from '../data/levels';
@@ -217,6 +218,13 @@ const allIntros = [
     label: "The pass's intro",
     level: passLevels[0],
     create: films.get('frozen-pass'),
+  },
+  {
+    id: 'ashlands-intro',
+    of: 'ashlands',
+    label: "The Ashlands' intro",
+    level: ashLevels[0],
+    create: films.get('ashlands'),
   },
 ] as const;
 const intros = allIntros.filter(({ of }) => isOpen(of));

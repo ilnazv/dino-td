@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { tyrantKing } from '../../src/data/enemies';
-import { levels } from '../../src/data/levels';
-import { riverLevels } from '../../src/data/river';
 import { towers as basics, catapult, spearThrower, tarSprayer } from '../../src/data/towers';
 import { formsOf } from '../../src/sim/forms';
 import { loadWorld, saveWorld } from '../../src/sim/save';
@@ -112,11 +110,6 @@ describe('the roar of the Tyrant King', () => {
     const { roaring, roarsTo, roarIn } = enemy;
     expect(roaring).toBeGreaterThan(0);
     expect(loaded.enemies[0]).toMatchObject({ roaring, roarsTo, roarIn });
-  });
-
-  it('comes in no level yet', () => {
-    const dinos = [...levels, ...riverLevels].flatMap(({ waves }) => waves.flat());
-    expect(dinos.map(({ enemy }) => enemy.id)).not.toContain(tyrantKing.id);
   });
 });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ashLevels } from '../../src/data/ashlands';
 import * as enemyData from '../../src/data/enemies';
 import { highlandLevels } from '../../src/data/highlands';
 import * as levelData from '../../src/data/levels';
@@ -79,6 +80,7 @@ describe('ids in the data', () => {
       { level: riverLevels.at(-1)?.id, wave: 10, boss: 'oldSailjaw', count: 1 },
       { level: highlandLevels.at(-1)?.id, wave: 10, boss: 'thunderfoot', count: 1 },
       { level: passLevels.at(-1)?.id, wave: 10, boss: 'winterclaw', count: 1 },
+      { level: ashLevels.at(-1)?.id, wave: 10, boss: 'tyrantKing', count: 1 },
     ]);
   });
 
