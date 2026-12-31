@@ -52,15 +52,35 @@ describe('the intro of the pass', () => {
     expect(films.get(frozenPass.id)).toBe(createPassFilm);
   });
 
-  it('comes closer to the fire through the storm, and does not show who sits there', () => {
+  it('shows the dinos at the fire as the villagers approach through the storm', () => {
     const gap = (seconds: number) => {
       film.show(seconds);
       expect(gloom).toBe(1);
       expect(people.every(({ visible }) => visible)).toBe(true);
-      expect(small.some(({ visible }) => visible)).toBe(false);
+      for (const dino of small) {
+        expect(dino.visible).toBe(true);
+        expect(away(dino, FIRE)).toBeLessThan(1);
+      }
+      expect(shining()).toEqual([]);
+      expect(shape.visible).toBe(false);
       return new Vector3(...eye).distanceTo(new Vector3(...FIRE));
     };
     expect(gap(FIRESIDE - 0.01)).toBeLessThan(gap(0) - 3);
+  });
+
+  it('keeps the same seats and poses through the cut to the fire', () => {
+    const poses = (seconds: number) => {
+      film.show(seconds);
+      road.updateMatrixWorld();
+      const parts: Vector3[] = [];
+      for (const dino of small)
+        dino.traverse((part) => parts.push(new Vector3().setFromMatrixPosition(part.matrixWorld)));
+      return parts;
+    };
+    const before = poses(FIRESIDE - 0.001);
+    const after = poses(FIRESIDE);
+    expect(after).toHaveLength(before.length);
+    for (const [i, at] of after.entries()) expect(before[i]?.distanceTo(at)).toBeLessThan(0.001);
   });
 
   it('lets small dinos sit around the fire, and nothing else be seen', () => {

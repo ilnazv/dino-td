@@ -11,8 +11,10 @@ import { Mask } from './mask';
 
 const GOLD = 0xffdf8b;
 const DARK = 0x170e24;
-const STOP = 4;
-const CRACK = 7.6;
+export const STOP = 4;
+export const CRACK = 7.6;
+/** Seconds into the memory when the crack starts to close. */
+export const CLOSE = 3.7;
 
 /** The people and dinos from the jungle. This time the rider is in sight as well. */
 class Morning {
@@ -126,10 +128,10 @@ class Memory implements Shot {
       1.65,
     );
     set.drift(seconds);
-    const closing = smooth(3.7, this.seconds, seconds);
+    const closing = smooth(CLOSE, this.seconds, seconds);
     morning.mask.show(0, 1 - closing);
     if (closing > 0) set.veil(DARK, closing);
-    else set.veil(GOLD, 1 - 0.86 * smooth(0, 0.8, seconds) - 0.14 * smooth(3.2, 3.7, seconds));
+    else set.veil(GOLD, 1 - 0.86 * smooth(0, 0.8, seconds) - 0.14 * smooth(3.2, CLOSE, seconds));
   }
 }
 
