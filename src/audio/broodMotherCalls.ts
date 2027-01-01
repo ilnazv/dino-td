@@ -1,52 +1,95 @@
-import { cracks, deep, sound, voice, weight, wet } from './bossSounds';
+import type { Rng } from '../sim/rng';
+import { cracks, sound, voice, wet } from './bossSounds';
+import { scene } from './bossStudio';
+import { SAMPLE_RATE } from './mix';
+import { drive, shape } from './studio/studio';
+import { breath, footfall, growl } from './studio/wild';
+import { rise, TURN } from './waves';
 
-/**
- * What the Brood Mother sounds like: booms in her chest under torn, hoarse screams, like a carrion bird. Nothing
- * here is clear or high, as that would be cute.
- */
+/** A harsh double voice. The high register breaks into a rattling croak as the beak closes. */
+function cry(seconds: number, pitch: string, rng: Rng) {
+  const upper = growl(
+    seconds,
+    {
+      pitch,
+      throat: '0:505 0.12:1079 0.42:835 1.4:461',
+      mouth: '0:1479 0.18:2523 0.68:1827 1.4:853',
+      rough: 0.45,
+      under: 0.58,
+      breath: 0.2,
+      flutter: 34,
+    },
+    rng,
+  );
+  const lower = growl(
+    seconds,
+    {
+      pitch: '0:70 0.15:120 0.4:91 1.4:44',
+      throat: '0:213 0.2:452 1.4:157',
+      mouth: '0:618 0.35:1027 1.4:444',
+      rough: 0.94,
+      under: 0.73,
+      breath: 0.33,
+      flutter: 19,
+    },
+    rng,
+  );
+  const rasp = drive(lower, 7);
+  return shape(drive(upper, 6), (v, t) => {
+    const open = rise(t, 0.035) * rise(seconds - t, seconds * 0.41);
+    const rattle = 1 - 0.43 * (t / seconds) * (1 + Math.sin(TURN * (19 * t - 4 * t * t)));
+    return open * rattle * (0.96 * v + 1.08 * (rasp[Math.round(t * SAMPLE_RATE)] ?? 0));
+  });
+}
 
+export const arrives = scene(3.1, (desk, rng) => {
+  for (const at of [0, 0.46]) {
+    desk.lay(footfall(1, rng), { at, gain: 0.21, hall: 0.6 });
+    desk.lay(cry(0.28, '0:260 0.065:365 0.21:91', rng), {
+      at: at + 0.035,
+      gain: 0.16,
+      pan: at - 0.23,
+      hall: 0.45,
+    });
+  }
+  desk.lay(breath(0.45, 1650, rng), { at: 0.69, gain: 0.31 });
+  desk.lay(cry(1.64, '0:152 0.13:353 0.31:483 0.46:328 0.64:404 1:228 1.64:71', rng), {
+    at: 1.04,
+    gain: 0.25,
+    hall: 0.57,
+  });
+});
+
+export const screams = scene(2.3, (desk, rng) => {
+  desk.lay(cry(0.37, '0:185 0.09:479 0.37:244', rng), { at: 0, gain: 0.155, pan: -0.17 });
+  desk.lay(cry(1.38, '0:227 0.1:512 0.27:437 0.44:492 0.75:332 1.38:113', rng), {
+    at: 0.42,
+    gain: 0.155,
+    hall: 0.62,
+  });
+  desk.lay(breath(0.68, 1850, rng), { at: 1.22, gain: 0.29, pan: 0.24 });
+});
+
+function fall(pitch: string, land: number) {
+  return scene(2.9, (desk, rng) => {
+    desk.lay(cry(land, pitch, rng), { at: 0, gain: 0.37, hall: 0.48 });
+    desk.lay(footfall(1, rng), { at: land - 0.12, gain: 0.37, hall: 0.52 });
+    desk.lay(footfall(0.65, rng), { at: land + 0.08, gain: 0.21, pan: 0.37 });
+    desk.lay(cry(0.49, '0:138 0.14:104 0.49:58', rng), { at: land + 0.14, gain: 0.17 });
+    desk.lay(breath(0.86, 820, rng), { at: land, gain: 0.42, pan: 0.21 });
+  });
+}
+
+export const defeats = [
+  fall('0:441 0.25:319 0.55:357 1.2:72', 1.22),
+  fall('0:177 0.18:412 0.34:517 0.7:214 1.6:77', 1.65),
+  fall('0:319 0.21:227 0.29:388 0.42:268 0.53:328 1.3:54', 1.43),
+];
 const torn = {
   chest: '0:210 3:180',
   throat: '0:900 0.3:1250 2:800',
   mouth: '0:2300 0.3:2900 2:1900',
 };
-
-const boom = {
-  ...deep,
-  pitch: '0:62 0.15:52 0.45:44',
-  loud: '0:0 0.05:1 0.45:0',
-  rough: 0.2,
-  breath: 0.2,
-  drive: 7,
-};
-
-/** Two booms, and then a scream. */
-export const arrives = sound(
-  3.1,
-  0.125,
-  voice(boom),
-  voice({ ...boom, at: 0.55 }),
-  voice({
-    ...torn,
-    at: 1.1,
-    pitch: '0:150 0.15:236 0.8:205 1.5:110',
-    loud: '0:0 0.08:0.7 0.9:0.7 1.6:0',
-    rough: 0.95,
-    breath: 1.1,
-    drive: 5,
-    under: 0.75,
-    flutter: ['0:37 1.5:22', 0.6],
-  }),
-  voice({
-    ...deep,
-    at: 1.1,
-    pitch: '0:58 1.6:40',
-    loud: '0:0 0.1:0.8 1:0.7 1.6:0',
-    rough: 0.4,
-    breath: 0.4,
-    drive: 7,
-  }),
-);
 
 /** She croaks as she presses, and something wet slaps down. */
 export const lays = sound(
@@ -69,77 +112,3 @@ export const lays = sound(
 
 /** Shells break all over a pile. */
 export const hatch = sound(0.7, 0.17, cracks([0, 0.07, 0.19, 0.26, 0.31, 0.42], 0.9));
-
-/** She screams, as her eggs hatch. */
-export const screams = sound(
-  2.3,
-  0.058,
-  voice({
-    ...torn,
-    at: 0.32,
-    pitch: '0:180 0.08:285 0.6:250 0.66:190 1.4:130',
-    loud: '0:0 0.04:0.8 0.9:0.8 1.5:0',
-    rough: 1,
-    breath: 1.3,
-    drive: 6,
-    under: 0.8,
-    flutter: ['0:43 1.4:30', 0.6],
-  }),
-  voice({
-    ...deep,
-    at: 0.32,
-    pitch: '0:70 0.2:84 1.4:48',
-    loud: '0:0 0.06:1 1:0.9 1.5:0',
-    rough: 0.5,
-    breath: 0.5,
-    drive: 9,
-    flutter: ['0:28', 0.5],
-  }),
-);
-
-/** A last scream that gives out over a groan from her chest, and the fall of her body. */
-const dies = (pitch: string, loud: string, groan: string) =>
-  sound(
-    2.9,
-    0.145,
-    voice({
-      ...torn,
-      pitch,
-      loud,
-      rough: 1,
-      breath: 1.3,
-      drive: 5,
-      under: 0.8,
-      flutter: ['0:35 1.5:14 2.3:7', 0.8],
-    }),
-    voice({
-      ...deep,
-      pitch: groan,
-      loud: '0:0 0.1:0.8 1.2:0.6 2.2:0',
-      rough: 0.5,
-      breath: 0.4,
-      drive: 7,
-    }),
-    weight(1.5, 1.3),
-  );
-
-export const defeats = [
-  // The scream breaks once.
-  dies(
-    '0:240 0.2:270 0.7:170 0.75:215 1.6:90 2.3:55',
-    '0:0 0.05:0.8 0.65:0.7 0.72:0.2 0.8:0.7 2.3:0',
-    '0:74 1.2:46 2.2:30',
-  ),
-  // One long scream that sinks.
-  dies(
-    '0:200 0.25:285 0.9:205 1.6:95 2.3:50',
-    '0:0 0.06:0.8 1:0.75 2.3:0',
-    '0:66 0.3:78 1.2:48 2.2:28',
-  ),
-  // It breaks twice, and gets lower each time.
-  dies(
-    '0:260 0.4:200 0.45:235 0.9:150 0.95:185 1.6:80 2.3:52',
-    '0:0 0.05:0.8 0.38:0.7 0.43:0.15 0.5:0.8 0.88:0.6 0.93:0.15 1:0.7 2.3:0',
-    '0:80 1:50 2.2:30',
-  ),
-];

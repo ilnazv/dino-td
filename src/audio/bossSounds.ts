@@ -178,6 +178,3 @@ export const deep = {
   throat: '0:330 1:390 3:300',
   mouth: '0:900 3:750',
 };
-
-/** One foot of a boss, with claws that click. */
-export const step = sound(0.8, 0.155, weight(0, 0.9), cracks([0.03, 0.06], 0.35));
