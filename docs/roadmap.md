@@ -553,11 +553,11 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S3b. Levels sound like their maps
 
-- [ ] Water is louder on maps with more of it: The Rapids sound wilder than Lily Pools, and Last of the Jungle has the river only far away.
-- [ ] In High Water the water gets louder as the river rises, and quieter as it falls.
-- [ ] Ponds have a sound of their own, such as frogs.
-- [ ] Birds fall silent when a boss arrives, and come back once it is gone.
-- [ ] All of it follows from what is on the map, so a new level needs no work of its own.
+- [x] Water is louder on maps with more of it: The Rapids sound wilder than Lily Pools, and Last of the Jungle has the river only far away.
+- [x] In High Water the water gets louder as the river rises, and quieter as it falls.
+- [x] Ponds have a sound of their own, such as frogs.
+- [x] Birds fall silent when a boss arrives, and come back once it is gone.
+- [x] All of it follows from what is on the map, so a new level needs no work of its own.
 
 ### S4. Win and defeat
 

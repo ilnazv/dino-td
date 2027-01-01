@@ -1,10 +1,19 @@
 import { expect, it } from 'vitest';
 import { clicksAtLoop, loudnessOf, peakOf } from '../../scripts/tune/measure';
-import { ambientWorlds, renderAmbience } from '../../src/audio/ambience';
+import { ambientWorlds, renderAmbience, renderFrogs, renderWater } from '../../src/audio/ambience';
 import { worlds } from '../../src/data/worlds';
 
 it('gives every world a background', () => {
   expect([...ambientWorlds].sort()).toEqual(worlds.map((w) => w.id).sort());
+});
+
+it.each([renderFrogs, renderWater])('repeats %s without clicks', { timeout: 30000 }, (render) => {
+  const { left, right } = render();
+  for (const channel of [left, right]) {
+    expect(clicksAtLoop(channel)).toBe(false);
+    expect(peakOf(channel)).toBeGreaterThan(0.01);
+    expect(peakOf(channel)).toBeLessThan(0.13);
+  }
 });
 
 it.each(ambientWorlds)(

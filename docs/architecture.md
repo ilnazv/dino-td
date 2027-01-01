@@ -793,6 +793,9 @@ the loudest music, is louder than the calm music, or plays more than 10 sounds a
 In beta, the first interaction lets a separate worker render a 16-second stereo loop for the current world.
 The loop overlaps its tail with the start for 0.6 seconds. It continues from the map into levels of that world,
 follows the effects volume and drops to half gain during waves. Travel, films and endings fade it out.
+Birds have their own volume so they can fall silent while a boss is on the map. Only levels with ponds
+ask for frogs. The amount of river in view and its distance from the centre set the water volume at both
+low and high tide. The game interpolates between them as the banks flood. Ice stays silent.
 Run `npm run tune -- ambience` to hear the six loops separately.
 
 ### The sound of the intros

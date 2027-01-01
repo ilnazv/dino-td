@@ -1,8 +1,8 @@
 import { createRng, type Rng } from '../sim/rng';
 import { wide } from './studio/orchestra';
-import { Desk, filter, type Mono, make, type Stereo, samples, shape } from './studio/studio';
+import { Desk, drive, filter, type Mono, make, type Stereo, samples, shape } from './studio/studio';
 import { stream } from './studio/water';
-import { jungle } from './studio/wild';
+import { growl, jungle } from './studio/wild';
 import { bubble, crackOf, noise, rise, TURN } from './waves';
 
 const SECONDS = 16;
@@ -26,16 +26,23 @@ function wind(rng: Rng, hz: number, resonance: number) {
   });
 }
 
-type Landscape = (desk: Desk, rng: Rng) => void;
+function forest(gain: number) {
+  return (desk: Desk, rng: Rng) => {
+    const calls = new Desk(length);
+    desk.lay(jungle(length, rng, calls), { at: 0, gain, hall: 0 });
+    const birds = calls.finish(0.8, 1.6);
+    return {
+      left: loop(birds.left).map((v) => v * gain),
+      right: loop(birds.right).map((v) => v * gain),
+    };
+  };
+}
+
+type Landscape = (desk: Desk, rng: Rng) => Stereo | undefined;
 
 const landscapes: Readonly<Record<string, Landscape>> = {
-  jungle(desk, rng) {
-    desk.lay(jungle(length, rng), { at: 0, gain: 0.38, hall: 0 });
-  },
-  'great-river'(desk, rng) {
-    desk.lay(jungle(length, rng), { at: 0, gain: 0.29, hall: 0 });
-    desk.lay(stream(length, rng), { at: 0, gain: 0.155, pan: 0.1 });
-  },
+  jungle: forest(0.38),
+  'great-river': forest(0.29),
   'red-highlands'(desk, rng) {
     desk.lay(wind(rng, 460, 0.9), { at: 0, gain: 0.15 });
     // Pebbles loosen in groups down the face of the cliff.
@@ -104,11 +111,70 @@ function loop(channel: Mono) {
 }
 
 export const ambientWorlds = Object.keys(landscapes);
-export function renderAmbience(world: string): Stereo {
+
+function finish(desk: Desk, decay: number) {
+  const { left, right } = desk.finish(0.12, decay);
+  return { left: loop(left), right: loop(right) };
+}
+
+export function renderWorld(world: string) {
   const landscape = landscapes[world];
   if (!landscape) throw new Error(`No ambience for ${world}`);
   const desk = new Desk(length);
-  landscape(desk, createRng(73));
-  const { left, right } = desk.finish(0.12, world === 'hollow' ? 3.2 : 1.45);
-  return { left: loop(left), right: loop(right) };
+  const rng = createRng(73);
+  const birds = landscape(desk, rng);
+  const base = finish(desk, world === 'hollow' ? 3.2 : 1.45);
+  return { base, birds, water: world === 'great-river' ? renderWater(rng) : undefined };
+}
+
+export function renderWater(rng = createRng(147)) {
+  const desk = new Desk(length);
+  desk.lay(stream(length, rng), { at: 0, gain: 0.155, pan: 0.1 });
+  return finish(desk, 1.45);
+}
+
+/** Short paired croaks from different parts of a pond. */
+export function renderFrogs() {
+  const rng = createRng(319);
+  const desk = new Desk(length);
+  for (let at = 0.56; at < SECONDS; at += 1.7 + 1.6 * rng()) {
+    const pan = 1.5 * rng() - 0.75;
+    const size = rng();
+    for (let n = 0; n < (size > 0.6 ? 1 : 2); n++) {
+      const span = 0.24 + 0.12 * size;
+      const hz = 126 - 48 * size + 14 * n;
+      const voice = growl(
+        span,
+        {
+          pitch: `0:${hz} 0.08:${hz * 1.35} 0.29:${hz * 0.86}`,
+          throat: '0:410 0.07:625 0.26:360',
+          mouth: '0:1100 0.1:1420 0.27:880',
+          rough: 0.14,
+          under: 0.15,
+          breath: 0.055,
+          flutter: 37,
+        },
+        rng,
+      );
+      const croak = shape(
+        drive(voice, 8),
+        (v, t) =>
+          v * rise(t, 0.036) * rise(span - t, 0.092) * (0.66 + 0.34 * Math.sin(TURN * 18 * t)),
+      );
+      desk.lay(croak, { at: at + 0.39 * n, pan, gain: 0.075 - 0.017 * n, hall: 0.32 });
+    }
+  }
+  return finish(desk, 1.45);
+}
+
+/** What plays on the world map, with birds and the Great River at their usual volume. */
+export function renderAmbience(world: string): Stereo {
+  const { base, birds, water } = renderWorld(world);
+
+  for (const key of ['left', 'right'] as const) {
+    const channel = base[key];
+    for (let i = 0; i < channel.length; i++)
+      channel[i] = (channel[i] ?? 0) + (birds?.[key][i] ?? 0) + (water?.[key][i] ?? 0);
+  }
+  return base;
 }

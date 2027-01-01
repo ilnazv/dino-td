@@ -6,6 +6,7 @@ import { dinoLook } from '../../src/render/dinos';
 import type { GameEvent } from '../../src/sim/events';
 import type { EnemyDef, TowerDef } from '../../src/sim/types';
 import { applyCommand, createWorld, stepWorld } from '../../src/sim/world';
+import { birdsAreQuiet } from '../../src/sound/ambience';
 import { cueOf } from '../../src/sound/cues';
 import { Footsteps, STRIDE } from '../../src/sound/footsteps';
 import { fight } from './helpers/fight';
@@ -49,6 +50,19 @@ function walk(enemy: EnemyDef) {
 }
 
 describe('a boss', () => {
+  it('silences the birds only while on the map', () => {
+    const world = walk(barren);
+    expect(birdsAreQuiet(world)).toBe(false);
+    let hushed = false;
+    while (world.status === 'wave') {
+      for (const event of stepWorld(world)) {
+        if (event.type === 'bossArrived') hushed = true;
+        if (event.type === 'dinoEscaped') hushed = false;
+      }
+      if (birdsAreQuiet(world) !== hushed) throw new Error('Birds out of sync with boss');
+    }
+    expect(birdsAreQuiet(world)).toBe(false);
+  });
   it('is slowed half as much by tar', () => {
     const { slowPercent } = tarSprayer.attack;
     expect(endure(tarSprayer, triceratops).slowest).toBe(slowPercent);
