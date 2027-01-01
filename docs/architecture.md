@@ -788,6 +788,13 @@ sound have a dino in range. `EffectPlayer` fades them in and out. A new tower of
 last level at triple speed, with 30 towers. `tests/unit/effects.test.ts` fails if that battle is distorted together with
 the loudest music, is louder than the calm music, or plays more than 10 sounds a second.
 
+### World ambience
+
+In beta, the first interaction lets a separate worker render a 16-second stereo loop for the current world.
+The loop overlaps its tail with the start for 0.6 seconds. It continues from the map into levels of that world,
+follows the effects volume and drops to half gain during waves. Travel, films and endings fade it out.
+Run `npm run tune -- ambience` to hear the six loops separately.
+
 ### The sound of the intros
 
 The intros and effects share `src/audio/studio/`. An effect may return a mono wave or a stereo mix. The worker sends each buffer once, and the browser plays the original number of channels.

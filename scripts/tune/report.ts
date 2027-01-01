@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { ambientWorlds, renderAmbience } from '../../src/audio/ambience';
 import { effectNames, renderEffect } from '../../src/audio/effects';
 import { introSounds } from '../../src/audio/intros';
 import { loopNames, renderLoop } from '../../src/audio/loops';
@@ -20,6 +21,7 @@ const FOLDER = 'tunes';
 const EFFECTS = 'effects';
 /** The word that asks for the sound of the intros. */
 const INTRO = 'intro';
+const AMBIENCE = 'ambience';
 /** Fully upgraded towers in the battle, about as many as fit. */
 const TOWERS = 30;
 
@@ -30,8 +32,10 @@ export function report(ids: readonly string[]): void {
     (ids[0] === 'before' ? snapshot : compare)(FOLDER);
     return;
   }
-  const known = [...tunes.map(({ id }) => id), EFFECTS, INTRO, 'before', 'compare'].join(', ');
-  const wanted = ids.filter((id) => id !== EFFECTS && id !== INTRO);
+  const known = [...tunes.map(({ id }) => id), EFFECTS, INTRO, AMBIENCE, 'before', 'compare'].join(
+    ', ',
+  );
+  const wanted = ids.filter((id) => id !== EFFECTS && id !== INTRO && id !== AMBIENCE);
   const chosen = wanted.map((id) => {
     const tune = tunes.find((one) => one.id === id);
     if (!tune) throw new Error(`There is no tune "${id}". There are: ${known}`);
@@ -40,6 +44,14 @@ export function report(ids: readonly string[]): void {
   mkdirSync(FOLDER, { recursive: true });
   for (const tune of ids.length > 0 ? chosen : tunes) reportTune(tune);
   if (ids.length === 0 || ids.includes(EFFECTS)) reportEffects();
+  if (ids.length === 0 || ids.includes(AMBIENCE)) {
+    for (const world of ambientWorlds) {
+      const { left, right } = renderAmbience(world);
+      const file = `${FOLDER}/ambient-${world}.wav`;
+      writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
+      console.log(file, 'loudness', Math.max(loudnessOf(left), loudnessOf(right)).toFixed(1));
+    }
+  }
   if (ids.length === 0 || ids.includes(INTRO))
     for (const world of Object.keys(introSounds)) reportIntro(world);
 }

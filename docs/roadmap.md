@@ -547,9 +547,9 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S3a. A background for each world
 
-- [ ] Birds, insects and leaves are heard quietly in the jungle, and water as well at the river, on the map and in all levels.
-- [ ] They repeat without a gap, follow the volume of the effects, and get quieter during a wave.
-- [ ] Every world has a background of its own, and a test fails for a new world without one.
+- [x] Birds, insects and leaves are heard quietly in the jungle, and water as well at the river, on the map and in all levels.
+- [x] They repeat without a gap, follow the volume of the effects, and get quieter during a wave.
+- [x] Every world has a background of its own, and a test fails for a new world without one.
 
 ### S3b. Levels sound like their maps
 
