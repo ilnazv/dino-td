@@ -5,7 +5,7 @@ import { drums } from '../../src/audio/studio/orchestra';
 import { Desk, make, samples, shape } from '../../src/audio/studio/studio';
 import { barsIn, hertzOf, notesOf, STEPS, secondsPerStep, type Tune } from '../../src/audio/tune';
 import { rise } from '../../src/audio/waves';
-import { dawn, trail, watch } from '../../src/data/themes';
+import { dawn, giants, trail, watch } from '../../src/data/themes';
 import { createRng } from '../../src/sim/rng';
 import { clicksAtLoop, loudnessOf, peakOf } from './measure';
 import { wavOf } from './wav';
@@ -72,4 +72,4 @@ function play(tune: Tune) {
   writeFileSync(`tunes/${tune.id}-calm.wav`, wavOf(l, SAMPLE_RATE, r));
 }
 
-for (const tune of [dawn, trail, watch]) play(tune);
+for (const tune of [dawn, giants, trail, watch]) play(tune);

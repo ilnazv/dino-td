@@ -23,3 +23,10 @@ node scripts/tune/listen.mjs
 Open [the listening room](http://127.0.0.1:5431/). The first command checks the scores and writes mono mixes.
 The second writes the three stereo versions. The last starts the local server.
 
+## Full arrangement
+
+Run `npm run tune -- map dawn trail watch giants` and then `node scripts/tune/themes.mjs`.
+Start `node scripts/tune/listen.mjs --full` and open [Little Giants](http://127.0.0.1:5432/).
+The full theme keeps the 114 BPM pulse through five eight-bar sections. Use the buttons to jump
+to the opening hook, flute variation, quiet horn bridge, ensemble or reprise. The player also
+offers the original sketch and current map tune for comparison.

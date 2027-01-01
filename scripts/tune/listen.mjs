@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
+const full = process.argv.includes('--full');
+const port = full ? 5432 : 5431;
 const audio = '../../tunes/';
-const allowed = /^\/(dawn|trail|watch|map)-calm\.wav$/;
+const allowed = /^\/(giants|dawn|trail|watch|map)-calm\.wav$/;
 createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const page = req.url === '/';
@@ -12,7 +14,10 @@ createServer(async (req, res) => {
   }
   try {
     const body = await readFile(
-      new URL(page ? 'themes.html' : audio + req.url.slice(1), import.meta.url),
+      new URL(
+        page ? (full ? 'full.html' : 'themes.html') : audio + req.url.slice(1),
+        import.meta.url,
+      ),
     );
     res.writeHead(200, {
       'Content-Type': page ? 'text/html; charset=utf-8' : 'audio/wav',
@@ -22,4 +27,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(5431, '127.0.0.1', () => console.log('http://127.0.0.1:5431/'));
+}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`));
