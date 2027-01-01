@@ -165,7 +165,7 @@ describe('many effects at once', { timeout: 90_000 }, () => {
 
     // Also with the loudest music, and both volumes all the way up.
     const music = Math.max(...tunes.flatMap(inspect).map(({ peak }) => peak));
-    // Reserve room for half the maximum ambient peak during a wave.
-    expect(HEADROOM * (Math.max(...channels.map(peakOf)) + music + 0.13 / 2)).toBeLessThan(1);
+    // Reserve room for the quieter mix of landscape, birds and flooded water during a wave.
+    expect(HEADROOM * (Math.max(...channels.map(peakOf)) + music + 0.35 / 2)).toBeLessThan(1);
   });
 });

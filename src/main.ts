@@ -499,7 +499,7 @@ function frame(time: number): void {
   else if (!intro) regionView.move(elapsed);
   const status = game?.session.world.status;
   const quiet = intro || status === 'won' || status === 'lost';
-  ambience?.follow(quiet ? null : (game?.region ?? world.id), status === 'wave');
+  ambience?.follow(quiet ? null : (game?.region ?? world.id), game?.session.world);
 }
 
 function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: number): void {

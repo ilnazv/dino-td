@@ -38,3 +38,20 @@ test('the beta keeps one background from map to level, on the effects slider and
   await expect.poll(volume).toBeCloseTo(0.5, 1);
   expect(await page.evaluate(() => window.backgrounds.length)).toBe(1);
 });
+
+test('direct beta levels play their own river according to the shape of the map', async ({
+  page,
+}) => {
+  await listen(page);
+  for (const [level, minimum, maximum] of [
+    ['last-of-the-jungle', 0.35, 0.5],
+    ['the-rapids', 1.3, 1.5],
+  ] as const) {
+    await page.goto(`/beta/?level=${level}`);
+    await waitForGame(page);
+    await page.getByRole('button', { name: 'Sound', exact: true }).click();
+    const river = () => page.evaluate(() => window.backgrounds[2]?.value ?? 0);
+    await expect.poll(river).toBeGreaterThan(minimum);
+    expect(await river()).toBeLessThan(maximum);
+  }
+});

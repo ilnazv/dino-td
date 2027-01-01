@@ -26,7 +26,7 @@ const birds = [
 ] as const;
 
 /** A warm day in the jungle: leaves in the wind, insects all around, and birds near and far. */
-export function jungle(seconds: number, rng: Rng): Stereo {
+export function jungle(seconds: number, rng: Rng, birdsOnly?: Desk): Stereo {
   const desk = new Desk(seconds);
   const leaves = () => {
     const [slow, start] = [0.21 + 0.1 * rng(), rng()];
@@ -61,7 +61,7 @@ export function jungle(seconds: number, rng: Rng): Stereo {
     const [pan, far] = [1.8 * rng() - 0.9, rng()];
     for (let n = 0; n < notes; n++) {
       const place = { at: at + n * wait, gain: 0.05 - 0.036 * far, pan, hall: 0.5 + far };
-      desk.lay(bird(bends, one.seconds, warble, rng), place);
+      (birdsOnly ?? desk).lay(bird(bends, one.seconds, warble, rng), place);
     }
   }
   return desk.finish(0.8, 1.6);
