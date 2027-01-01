@@ -7,6 +7,12 @@ or adapting one of these costs far less than starting again. The rule for keepin
 To see one, check out its branch in a worktree and open its page. To use one, copy its code into a branch from
 `origin/main`, and remove its row here once nothing of it is left to use.
 
+## Map music
+
+First Light (bone flute at sunrise) and The Long Watch (a low horn and a high flute) are on
+`prototype/main-theme` in `src/data/themes.ts`. The [listening room](http://127.0.0.1:5431/) compares both with the
+Little Giants sketch. See `docs/main-theme.md` on that branch to render them and start the player.
+
 ## In the code already
 
 These can be seen in the Playground. No theme uses them yet.

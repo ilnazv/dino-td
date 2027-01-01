@@ -564,11 +564,16 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 - [ ] Both tunes are in stereo, with several players, big drums and the hall, and the same melodies.
 - [ ] The calm music comes back after them as before.
 
-### S5. Music of the levels and the map
+### S5a. Little Giants on the map
 
-- [ ] All five instruments sound richer, and the tunes are the same notes.
+- [x] In beta the map plays the approved 40 bars of Little Giants in stereo. The public map keeps its old tune.
+- [x] The full track takes over from the opening in time, even when the opening has repeated.
+- [x] The first tune is ready no later than before, measured in the browser.
+
+### S5b. Music of the levels
+
+- [ ] A new level theme based on Little Giants changes from calm to wave to danger in beta.
 - [ ] Parts still join and leave on the beat, and the tunes repeat without a gap.
-- [ ] The first tune is ready no later than before, measured in the browser.
 
 ### S6. Towers and hits
 

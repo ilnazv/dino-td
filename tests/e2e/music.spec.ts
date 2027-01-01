@@ -2,6 +2,13 @@ import { expect, type Page, test } from '@playwright/test';
 import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted } from './helpers/sound';
 
+const mapLoops = (page: Page) =>
+  page.evaluate(() =>
+    window.layers
+      .filter(({ loop }) => loop)
+      .map(({ channels, seconds }) => ({ channels, seconds: Number(seconds.toFixed(2)) })),
+  );
+
 const state = (page: Page) => page.evaluate(() => window.heard[0]?.context.state);
 
 test('music starts with the first click, and changes between the map and a level', async ({
@@ -14,7 +21,7 @@ test('music starts with the first click, and changes between the map and a level
 
   await page.getByRole('heading', { name: 'Dino TD' }).click({ force: true });
   await expectSound(page);
-  expect((await tunesStarted(page)).length).toBe(1);
+  expect(await mapLoops(page)).toEqual([{ channels: 1, seconds: 25.26 }]);
 
   await page.getByRole('button', { name: /1\. Valley/ }).click();
   await waitForGame(page);
@@ -26,6 +33,23 @@ test('music starts with the first click, and changes between the map and a level
   const [map, level, mapAgain] = await tunesStarted(page);
   expect(mapAgain).toEqual(map);
   expect(level).not.toEqual(map);
+  await expectSound(page);
+});
+
+test('the beta map plays the full stereo Little Giants theme', async ({ page }) => {
+  await listen(page);
+  await page.goto('/beta/');
+  await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  const theme = { channels: 2, seconds: 84.21 };
+  await expect.poll(() => mapLoops(page), { timeout: 60_000 }).toContainEqual(theme);
+  // Check that the full loop picks up where the opening left off.
+  const opening = { channels: 2, seconds: 4.21 };
+  expect(await mapLoops(page)).toEqual([opening, theme]);
+  const drift = await page.evaluate(() => {
+    const [a, b] = window.layers.filter((layer) => layer.loop);
+    return a && b ? b.offset - ((b.start - a.start) % a.seconds) : Infinity;
+  });
+  expect(Math.abs(drift)).toBeLessThan(0.001);
   await expectSound(page);
 });
 

@@ -1,3 +1,4 @@
+import { giants, opening as mapOpening } from './data/giants';
 import { boneVillage, roostLevel, theHollow, theHollowWithVillage } from './data/hollow';
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
@@ -69,7 +70,12 @@ const trial = asked ? [...directLevels, ...tryouts].find(({ id }) => id === aske
 let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ?? jungle;
 const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
-const music = new Music([mapTune, levelTune, winTune, loseTune], output);
+const theme = isOpen('littleGiants') ? giants : mapTune;
+const music = new Music(
+  [theme, levelTune, winTune, loseTune],
+  output,
+  theme === giants ? mapOpening : undefined,
+);
 const effects = new EffectPlayer(output);
 const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({
@@ -290,7 +296,7 @@ function openMenu(): void {
   leaveIntro();
   leaveGame();
   hud.visible = false;
-  music.play(mapTune);
+  music.play(theme);
   soundControl.placeIn(getElement('map-actions', HTMLElement));
   // A win or a fresh start can change the trail while this map is off screen.
   worlds = visibleWorlds();

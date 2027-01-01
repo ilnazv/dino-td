@@ -12,7 +12,14 @@ declare global {
     /** The loops of towers started so far. */
     loops: { seconds: number; volume: AudioParam }[];
     /** Every layer of a tune started so far. */
-    layers: { seconds: number; loop: boolean; start: number; offset: number; volume: AudioParam }[];
+    layers: {
+      channels: number;
+      seconds: number;
+      loop: boolean;
+      start: number;
+      offset: number;
+      volume: AudioParam;
+    }[];
   }
 }
 
@@ -35,27 +42,36 @@ export async function listen(page: Page): Promise<void> {
       }
     };
     const connect = AudioNode.prototype.connect as (to: AudioNode) => AudioNode;
-    const volumes = new Map<AudioNode, AudioParam>();
+    const outputs = new WeakMap<AudioNode, GainNode>();
+    let effects: AudioNode | undefined;
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
       if (to === this.context.destination) {
         const context = this.context as AudioContext;
         const meter = context.createAnalyser();
         connect.call(this, meter);
+        if (window.heard.length === 1) effects = this;
         window.heard.push({ context, meter });
       }
-      if (to instanceof GainNode) volumes.set(this, to.gain);
+      if (to instanceof GainNode) outputs.set(this, to);
       return connect.call(this, to);
     } as typeof AudioNode.prototype.connect;
     const { start } = AudioBufferSourceNode.prototype;
     AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0) {
-      const volume = volumes.get(this);
-      if (!volume) throw new Error('A layer has no volume of its own');
+      const node = outputs.get(this);
+      if (!node) throw new Error('A layer has no volume of its own');
+      const volume = node.gain;
       const seconds = this.buffer?.duration ?? 0;
-      // Only the ambient loops use stereo. Separate the remaining voices by length.
-      if (this.loop && this.buffer?.numberOfChannels === 2) window.backgrounds.push(volume);
-      else if (seconds < 2) window.effects.push(seconds);
-      else if (seconds < 5) window.loops.push({ seconds, volume });
-      else window.layers.push({ seconds, loop: this.loop, start: when, offset, volume });
+      const channels = this.buffer?.numberOfChannels ?? 0;
+      // The short map opening can be the length of a tower loop. Follow the gain nodes
+      // to the output channel so both mono and stereo tunes stay with the music.
+      let output = node;
+      for (let next = outputs.get(output); next; next = outputs.get(output)) output = next;
+      if (output === effects && this.loop) {
+        if (seconds < 5) window.loops.push({ seconds, volume });
+        else window.backgrounds.push(volume);
+      } else if (output === effects && seconds < 5) window.effects.push(seconds);
+      // The two tracks of a film are also measured together.
+      else window.layers.push({ channels, seconds, loop: this.loop, start: when, offset, volume });
       start.call(this, when, offset);
     };
   });
