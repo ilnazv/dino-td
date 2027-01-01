@@ -103,7 +103,7 @@ interface Throat {
   readonly flutter: number;
 }
 
-function growl(seconds: number, sound: Throat, rng: Rng): Mono {
+export function growl(seconds: number, sound: Throat, rng: Rng): Mono {
   const pitch = slowly(sound.pitch);
   let [beat, odd, speed, strength] = [0, false, 1, 1];
   const cords = make(seconds, (t) => {

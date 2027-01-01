@@ -1,5 +1,5 @@
 import { createRng, type Rng } from '../sim/rng';
-import { step } from './bossSounds';
+import * as studio from './bossStudio';
 import * as broodMother from './broodMotherCalls';
 import {
   ankylosaurusCalls,
@@ -165,7 +165,7 @@ export const effects = {
   /** The river comes over its banks. */
   sailjawRoars: sailjaw.roars,
   broodMotherArrives: broodMother.arrives,
-  bossStep: step,
+  bossStep: studio.tread,
   layEggs: broodMother.lays,
   hatch: broodMother.hatch,
   /** Her eggs have hatched, and she drives the others on. */

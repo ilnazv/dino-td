@@ -542,8 +542,8 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S2. Bosses
 
-- [ ] The Brood Mother and Old Sailjaw arrive, roar and fall with the throat and the hall of the intros.
-- [ ] Their steps can be felt, also on the speakers of a laptop, and stay below the music.
+- [x] The Brood Mother and Old Sailjaw arrive, roar and fall with the throat and the hall of the intros.
+- [x] Their steps can be felt, also on the speakers of a laptop, and stay below the music.
 
 ### S3a. A background for each world
 
