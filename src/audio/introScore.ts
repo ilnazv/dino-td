@@ -1,5 +1,5 @@
 import type { Rng } from '../sim/rng';
-import { Desk, type Mono, type Place, type Stereo } from './film/studio';
+import { Desk, type Mono, type Place, type Stereo } from './studio/studio';
 
 /**
  * Seconds of the jungle's intro at which something is heard. A test compares them with the film, which cannot

@@ -3,10 +3,12 @@ import { effectNames, renderEffect } from '../../src/audio/effects';
 import { introSounds } from '../../src/audio/intros';
 import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
+import { channelsOf, type Sound } from '../../src/audio/studio/studio';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
 import { rideTune, tunes } from '../../src/data/tunes';
 import { HEADROOM } from '../../src/sound/output';
 import { soundOfBattle } from './battle';
+import { compare, snapshot } from './compare';
 import { inspect, type PartReport } from './inspect';
 import { loudnessOf, peakOf } from './measure';
 import { wavOf } from './wav';
@@ -23,7 +25,12 @@ const TOWERS = 30;
 
 /** Describes the tunes with the given ids, or everything, and writes each as sound files. */
 export function report(ids: readonly string[]): void {
-  const known = [...tunes.map(({ id }) => id), EFFECTS, INTRO].join(', ');
+  if (ids.length === 1 && (ids[0] === 'before' || ids[0] === 'compare')) {
+    report([]);
+    (ids[0] === 'before' ? snapshot : compare)(FOLDER);
+    return;
+  }
+  const known = [...tunes.map(({ id }) => id), EFFECTS, INTRO, 'before', 'compare'].join(', ');
   const wanted = ids.filter((id) => id !== EFFECTS && id !== INTRO);
   const chosen = wanted.map((id) => {
     const tune = tunes.find((one) => one.id === id);
@@ -54,16 +61,22 @@ function reportIntro(world: string): void {
 }
 
 function reportEffects(): void {
-  const write = (name: string, sound: Float32Array) => {
+  const write = (name: string, source: Sound) => {
+    const channels = channelsOf(source);
+    const [sound, right] = channels;
     const file = `${FOLDER}/effect-${name}.wav`;
-    writeFileSync(file, wavOf(sound, SAMPLE_RATE));
+    writeFileSync(file, wavOf(sound, SAMPLE_RATE, right));
     // Loudness is measured over 0.4 seconds, which some are shorter than.
-    const padded = new Float32Array(Math.max(sound.length, 0.4 * SAMPLE_RATE));
-    padded.set(sound);
+    const measure = (channel: Float32Array) => {
+      const padded = new Float32Array(Math.max(sound.length, 0.4 * SAMPLE_RATE));
+      padded.set(channel);
+      return loudnessOf(padded);
+    };
     const seconds = `${(sound.length / SAMPLE_RATE).toFixed(2)} s`;
-    const loudness = loudnessOf(padded).toFixed(1);
+    const peak = Math.max(...channels.map(peakOf)).toFixed(2);
+    const loudness = Math.max(...channels.map(measure)).toFixed(1);
     console.log(
-      `  ${name.padEnd(20)}${seconds.padStart(8)}${loudness.padStart(10)}${peakOf(sound).toFixed(2).padStart(6)}  ${file}`,
+      `  ${name.padEnd(20)}${seconds.padStart(8)}${loudness.padStart(10)}${peak.padStart(6)}  ${file}`,
     );
   };
   console.log(
@@ -80,7 +93,7 @@ function reportEffects(): void {
   const { sound, asked, played } = soundOfBattle(TOWERS);
   console.log(`\nthe last wave of the last level at triple speed, with ${TOWERS} towers`);
   write('battle', sound);
-  const perSecond = (count = 0) => ((count * SAMPLE_RATE) / sound.length).toFixed(1);
+  const perSecond = (count = 0) => ((count * SAMPLE_RATE) / channelsOf(sound)[0].length).toFixed(1);
   for (const [name, count] of asked) {
     console.log(
       `  ${name.padEnd(20)}${perSecond(played.get(name))} of ${perSecond(count)} a second are played`,

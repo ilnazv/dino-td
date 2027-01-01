@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { soundOfBattle } from '../../scripts/tune/battle';
 import { inspect } from '../../scripts/tune/inspect';
 import { clicksAtLoop, loudnessOf, peakOf } from '../../scripts/tune/measure';
-import { effectNames, renderEffect } from '../../src/audio/effects';
+import { effectNames, renderEffect, versionsOf } from '../../src/audio/effects';
 import { loopNames, renderLoop } from '../../src/audio/loops';
+import { SAMPLE_RATE } from '../../src/audio/mix';
+import { channelsOf } from '../../src/audio/studio/studio';
+import { rise } from '../../src/audio/waves';
 import { compy, enemies } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
@@ -18,8 +21,24 @@ import { HEADROOM } from '../../src/sound/output';
 import { loopsOf, loopsOfTowers } from '../../src/sound/spraying';
 
 describe('effects', () => {
+  it.each(effectNames)('%s preserves each sample of the original mono voices', (name) => {
+    const rendered = renderEffect(name);
+    versionsOf(name).forEach(({ seconds, play }, i) => {
+      const voice = play(createRng(1));
+      if (typeof voice !== 'function') return;
+      const actual = rendered[i];
+      if (!(actual instanceof Float32Array)) throw new Error('Mono effect became stereo');
+      expect(actual.length).toBe(Math.round(seconds * SAMPLE_RATE));
+      expect(
+        actual.findIndex((value, index) => {
+          const t = index / SAMPLE_RATE;
+          return value !== Math.fround(voice(t) * rise(seconds - t, 0.03));
+        }),
+      ).toBe(-1);
+    });
+  });
   it.each(effectNames)('%s can be heard, is not distorted and does not click', (name) => {
-    for (const sound of renderEffect(name)) {
+    for (const sound of renderEffect(name).flatMap(channelsOf)) {
       expect(peakOf(sound)).toBeGreaterThan(0.1);
       expect(peakOf(sound)).toBeLessThan(0.7);
       expect(Math.abs(sound[0] ?? 1)).toBeLessThan(0.02);
@@ -134,17 +153,18 @@ describe('many effects at once', { timeout: 90_000 }, () => {
     const { sound, asked, played, loops } = soundOfBattle(towers);
     const sum = (counts: ReadonlyMap<string, number>) =>
       [...counts.values()].reduce((a, b) => a + b);
-    const seconds = sound.length / 48000;
+    const channels = channelsOf(sound);
+    const seconds = channels[0].length / 48000;
     expect(sum(asked) / seconds).toBeGreaterThan(30);
     // 23 a second were too intense for a player.
     expect(sum(played) / seconds).toBeLessThan(10);
     // The calmest music of a level is at -20, and a fight should not be louder.
-    expect(loudnessOf(sound)).toBeLessThan(-21);
+    for (const channel of channels) expect(loudnessOf(channel)).toBeLessThan(-21);
     expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
     if (towers === 30) expect(loops).toEqual(loopNames);
 
     // Also with the loudest music, and both volumes all the way up.
     const music = Math.max(...tunes.flatMap(inspect).map(({ peak }) => peak));
-    expect(HEADROOM * (peakOf(sound) + music)).toBeLessThan(1);
+    expect(HEADROOM * (Math.max(...channels.map(peakOf)) + music)).toBeLessThan(1);
   });
 });

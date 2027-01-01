@@ -1,11 +1,11 @@
 import { renderAshEffects, renderAshMusic } from './ashIntro';
-import type { Stereo } from './film/studio';
 import { renderHighlandsEffects, renderHighlandsMusic } from './highlandsIntro';
 import { renderHollowEffects, renderHollowMusic } from './hollowIntro';
 import { renderIntroEffects } from './introEffects';
 import { renderIntroMusic } from './introMusic';
 import { renderPassEffects, renderPassMusic } from './passIntro';
 import { renderRiverEffects, renderRiverMusic } from './riverIntro';
+import type { Stereo } from './studio/studio';
 import type { Tune } from './tune';
 
 /** The two halves of an intro's sound, each with a volume of its own. */

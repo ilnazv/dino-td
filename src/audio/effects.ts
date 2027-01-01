@@ -44,15 +44,18 @@ import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import * as nightwing from './nightwingCalls';
 import * as sailjaw from './sailjawCalls';
+import type { Sound, Stereo } from './studio/studio';
 import * as thunderfoot from './thunderfootCalls';
 import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
 import * as winterclaw from './winterclawCalls';
 
-export interface Effect {
+export interface Effect<T = Wave> {
   readonly seconds: number;
-  readonly play: (rng: Rng) => Wave;
+  readonly play: (rng: Rng) => T;
 }
+
+type AnyEffect = Effect<Wave | Stereo>;
 
 const { sin, exp } = Math;
 
@@ -222,24 +225,26 @@ export const effects = {
     play: () => (t) =>
       0.12 * (ping(t, 2637, 16) + ping(t - 0.07, 3136, 16) + ping(t - 0.15, 2349, 12)),
   },
-} as const satisfies Record<string, Effect | readonly Effect[]>;
+} as const satisfies Record<string, AnyEffect | readonly AnyEffect[]>;
 
 export type EffectName = keyof typeof effects;
 export const effectNames = Object.keys(effects) as EffectName[];
 
-export function versionsOf(name: EffectName): readonly Effect[] {
-  const effect: Effect | readonly Effect[] = effects[name];
-  return 'play' in effect ? [effect] : effect;
+export function versionsOf(name: EffectName): readonly AnyEffect[] {
+  const AnyEffect: AnyEffect | readonly AnyEffect[] = effects[name];
+  return 'play' in AnyEffect ? [AnyEffect] : AnyEffect;
 }
 
-/** The sound of each version of an effect. They fade out at the end, so that they do not click. */
-export const renderEffect = (name: EffectName): Float32Array<ArrayBuffer>[] =>
-  versionsOf(name).map(({ seconds, play }) => {
-    const wave = play(createRng(1));
-    const sound = new Float32Array(Math.round(seconds * SAMPLE_RATE));
-    for (let i = 0; i < sound.length; i++) {
-      const t = i / SAMPLE_RATE;
-      sound[i] = wave(t) * rise(seconds - t, 0.03);
-    }
-    return sound;
-  });
+/** A studio mix already has its fade. The original mono voices fade as they are sampled. */
+export function renderVersion({ seconds, play }: AnyEffect): Sound {
+  const wave = play(createRng(1));
+  if (typeof wave !== 'function') return wave;
+  const sound = new Float32Array(Math.round(seconds * SAMPLE_RATE));
+  for (let i = 0; i < sound.length; i++) {
+    const t = i / SAMPLE_RATE;
+    sound[i] = wave(t) * rise(seconds - t, 0.03);
+  }
+  return sound;
+}
+
+export const renderEffect = (name: EffectName): Sound[] => versionsOf(name).map(renderVersion);

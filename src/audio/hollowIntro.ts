@@ -1,8 +1,8 @@
 import { createRng, type Rng } from '../sim/rng';
-import { choir, drums, heartbeat, impact, riser, strings } from './film/orchestra';
-import { filter, type Mono, make, reversed, type Stereo } from './film/studio';
-import { breath, flyby, footfall, jungle } from './film/wild';
 import { cut, LOUDEST, Scene, someOf } from './introScore';
+import { choir, drums, heartbeat, impact, riser, strings } from './studio/orchestra';
+import { filter, type Mono, make, reversed, type Stereo } from './studio/studio';
+import { breath, flyby, footfall, jungle } from './studio/wild';
 import { hertzOf } from './tune';
 import { glide, knock, noise, ping, rise, TURN } from './waves';
 

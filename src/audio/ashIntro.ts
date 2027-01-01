@@ -1,9 +1,9 @@
 import { createRng, type Rng } from '../sim/rng';
-import { braam, drums, impact, riser, shimmer, strings, wide } from './film/orchestra';
-import { filter, type Mono, make, type Stereo, samples, shape } from './film/studio';
-import { breath, flyby, footfall, jungle, roar } from './film/wild';
 import { LOUDEST, moments, Scene, someOf, steps } from './introScore';
 import { renderPart } from './mix';
+import { braam, drums, impact, riser, shimmer, strings, wide } from './studio/orchestra';
+import { filter, type Mono, make, type Stereo, samples, shape } from './studio/studio';
+import { breath, flyby, footfall, jungle, roar } from './studio/wild';
 import type { Tune } from './tune';
 import { noise, ping, rise } from './waves';
 

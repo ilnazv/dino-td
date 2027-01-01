@@ -1,10 +1,10 @@
 import { Group } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loudnessOf, peakOf } from '../../scripts/tune/measure';
-import type { Stereo } from '../../src/audio/film/studio';
 import { introSounds } from '../../src/audio/intros';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { renderRiverEffects, renderRiverMusic, riverMoments } from '../../src/audio/riverIntro';
+import type { Stereo } from '../../src/audio/studio/studio';
 import type { FilmSet } from '../../src/render/films/filmSet';
 import { films } from '../../src/render/films/films';
 import { LOOK_UP, TURN } from '../../src/render/films/river/drink';

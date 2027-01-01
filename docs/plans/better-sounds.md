@@ -1,14 +1,14 @@
 # Plan: better sounds
 
-**Status:** proposed. The steps and their acceptance criteria are in the [roadmap](../roadmap.md#next-better-sounds).
+**Status:** split approved. Each audible change awaits a listening comparison before merging. The steps and their acceptance criteria are in the [roadmap](../roadmap.md#next-better-sounds).
 
 ## Goal
 
-The intros sound much better than the game itself. They have tools of their own in `src/audio/film/`, while the effects and the music
+At the start of this plan the intros sounded much better than the game itself. They had tools of their own in `src/audio/film/`, while the effects and the music
 still use the first, simpler ones. After this plan everything that is heard comes from the same studio. All of it is still calculated by our own
 code, as [decision 5](../decisions/0005-sound-from-code.md) says: no recordings and no new dependency.
 
-## What we have
+## Before S1
 
 | Sound                                     | Made with                                        | What is missing                                                                 |
 | ----------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |

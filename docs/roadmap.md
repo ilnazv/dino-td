@@ -534,9 +534,11 @@ better, and the limits in `effects.test.ts` still hold.
 
 ### S1. One studio for all sounds
 
-- [ ] All sounds are the same as before, sample by sample, which a test proves.
-- [ ] An effect can be in stereo and in a small room.
-- [ ] `npm run tune -- compare` writes one file with the old and the new version of each changed sound after another.
+- [x] All sounds are the same as before, sample by sample, which a test proves.
+- [x] An effect can be in stereo and in a small room.
+- [x] `npm run tune -- compare` writes one file with the old and the new version of each changed sound after another.
+
+The original and migrated renders matched across all 141 WAV files. Save originals with `npm run tune -- before` before editing.
 
 ### S2. Bosses
 
