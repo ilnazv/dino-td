@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { peakOf } from '../../scripts/tune/measure';
-import { concertHall, Desk, filter, make, slowly } from '../../src/audio/film/studio';
+import { renderVersion } from '../../src/audio/effects';
 import { SAMPLE_RATE } from '../../src/audio/mix';
+import { concertHall, Desk, filter, make, slowly } from '../../src/audio/studio/studio';
 import { curve } from '../../src/audio/waves';
 
 const tone = (hertz: number, seconds = 0.5) =>
@@ -10,6 +11,28 @@ const tone = (hertz: number, seconds = 0.5) =>
 const left = (sound: Float32Array) => peakOf(sound.subarray(sound.length / 2));
 
 describe('the studio', () => {
+  it('renders stereo effects with a short room around the source', () => {
+    const sound = renderVersion({
+      seconds: 1,
+      play: () => {
+        const desk = new Desk(1);
+        desk.lay(
+          make(1, (t) => (t === 0 ? 1 : 0)),
+          { at: 0, hall: 0.5 },
+        );
+        return desk.finish(1, 0.28, 0.03, 'small');
+      },
+    });
+    if (!('left' in sound)) throw new Error('Stereo effect became mono');
+    const { left, right } = sound;
+    expect(left).toHaveLength(SAMPLE_RATE);
+    expect(right.length).toBe(left.length);
+    // The small room already reflects sound before the first wall of the concert hall.
+    expect(peakOf(left.subarray(400, 900))).toBeGreaterThan(0.01);
+    expect(left.some((sample, i) => Math.abs(sample - (right[i] ?? 0)) > 0.01)).toBe(true);
+    expect(peakOf(left.subarray(SAMPLE_RATE / 2))).toBeLessThan(0.001);
+  });
+
   it('has filters that keep what is below, around or above a pitch', () => {
     const [low, high] = [tone(100), tone(7000)];
     expect(left(filter(low, 'low', 1000))).toBeCloseTo(1, 1);

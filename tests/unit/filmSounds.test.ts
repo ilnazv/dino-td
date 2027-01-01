@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loudnessOf, peakOf } from '../../scripts/tune/measure';
-import * as orchestra from '../../src/audio/film/orchestra';
-import { filter, type Mono, type Stereo } from '../../src/audio/film/studio';
-import * as wild from '../../src/audio/film/wild';
 import { SAMPLE_RATE } from '../../src/audio/mix';
+import * as orchestra from '../../src/audio/studio/orchestra';
+import { filter, type Mono, type Stereo } from '../../src/audio/studio/studio';
+import * as wild from '../../src/audio/studio/wild';
 import { createRng, type Rng } from '../../src/sim/rng';
 
 const swell = '0:0 0.5:1 1:0';

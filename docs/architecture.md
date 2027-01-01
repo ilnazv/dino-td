@@ -790,10 +790,9 @@ the loudest music, is louder than the calm music, or plays more than 10 sounds a
 
 ### The sound of the intros
 
-The intros sound like film trailers, for which the instruments of the game are too small. `src/audio/film/` has what it takes, all of it
-calculated in stereo:
+The intros and effects share `src/audio/studio/`. An effect may return a mono wave or a stereo mix. The worker sends each buffer once, and the browser plays the original number of channels.
 
-- `studio.ts`: filters, and a `Desk` on which each sound gets its time, side and share of the echo of one concert hall. A limiter keeps
+- `studio.ts`: filters, and a `Desk` on which each sound gets its time, side and share of the echo of a concert hall or small room. A limiter keeps
   the sum from being distorted.
 - `orchestra.ts`: strings, choir, low brass, groups of drums, deep impacts and swells that lead to a moment.
 - `wild.ts`: the jungle with its birds and insects, footsteps, roars, spears that fly past, and people who shout.
@@ -803,6 +802,8 @@ calculated in stereo:
 Music and effects stay apart so each has its own volume. `intros.ts` lists them by world. Their moments repeat times of the films.
 The tests in `tests/unit/` compare them with the shots. Two workers calculate the sound while the first picture waits for Play. `IntroPlayer`
 starts it at the second where the film is, and again when the two drift apart. `npm run tune -- intro` writes them as sound files.
+
+Run `npm run tune -- before` to save a reference in `tunes/before/`. After editing, `npm run tune -- compare` writes changed sounds to `tunes/compare.wav`, original first, and prints their start times.
 
 ## Recorded games
 

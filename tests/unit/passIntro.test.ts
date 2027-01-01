@@ -1,8 +1,8 @@
 import { Group } from 'three';
 import { describe, expect, it } from 'vitest';
 import { peakOf } from '../../scripts/tune/measure';
-import { samples } from '../../src/audio/film/studio';
 import { passMoments, renderPassEffects, renderPassMusic } from '../../src/audio/passIntro';
+import { samples } from '../../src/audio/studio/studio';
 import type { FilmSet } from '../../src/render/films/filmSet';
 import { SEEN } from '../../src/render/films/pass/called';
 import { LIT, UP } from '../../src/render/films/pass/fireside';

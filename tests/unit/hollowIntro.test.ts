@@ -1,9 +1,9 @@
 import { Group, PerspectiveCamera } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loudnessOf, peakOf } from '../../scripts/tune/measure';
-import { samples } from '../../src/audio/film/studio';
 import { hollowMoments, renderHollowEffects, renderHollowMusic } from '../../src/audio/hollowIntro';
 import { introSounds } from '../../src/audio/intros';
+import { samples } from '../../src/audio/studio/studio';
 import type { FilmSet } from '../../src/render/films/filmSet';
 import { createHollowFilm } from '../../src/render/films/hollow/hollowFilm';
 import { HEADROOM } from '../../src/sound/output';

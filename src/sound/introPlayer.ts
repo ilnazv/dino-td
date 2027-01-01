@@ -1,6 +1,6 @@
-import type { Stereo } from '../audio/film/studio';
+import type { Stereo } from '../audio/studio/studio';
 import type { Tune } from '../audio/tune';
-import { createStereoBuffer } from './buffer';
+import { createBuffer } from './buffer';
 import type { IntroOrder } from './introWorker';
 import { type Channel, channels, type Output } from './output';
 
@@ -84,7 +84,7 @@ function workOut(order: IntroOrder): Promise<AudioBuffer | null> {
   return new Promise((resolve) => {
     worker.onmessage = ({ data }: MessageEvent<Stereo | null>) => {
       worker.terminate();
-      resolve(data && createStereoBuffer(data));
+      resolve(data && createBuffer(data));
     };
     worker.postMessage(order);
   });

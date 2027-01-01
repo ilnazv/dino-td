@@ -1,8 +1,8 @@
 import { createRng, type Rng } from '../sim/rng';
-import * as orchestra from './film/orchestra';
-import { filter, type Mono, make, type Stereo, shape } from './film/studio';
-import * as wild from './film/wild';
 import { beatAt, cut, LOUDEST, moments, Scene, someOf, steps } from './introScore';
+import * as orchestra from './studio/orchestra';
+import { filter, type Mono, make, type Stereo, shape } from './studio/studio';
+import * as wild from './studio/wild';
 import { noise, rise } from './waves';
 
 /** All other sounds of the intro, from its start to its end. */

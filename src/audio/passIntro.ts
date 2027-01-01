@@ -1,8 +1,8 @@
 import { createRng, type Rng } from '../sim/rng';
-import { braam, choir, shimmer, strings } from './film/orchestra';
-import { filter, make, type Stereo, shape } from './film/studio';
-import { breath, footfall, roar } from './film/wild';
 import { cut, LOUDEST, Scene, someOf } from './introScore';
+import { braam, choir, shimmer, strings } from './studio/orchestra';
+import { filter, make, type Stereo, shape } from './studio/studio';
+import { breath, footfall, roar } from './studio/wild';
 import { noise, rise } from './waves';
 
 /** Seconds from the start of the film. The test checks these against the shots. */

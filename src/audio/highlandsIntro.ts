@@ -1,9 +1,9 @@
 import { createRng, type Rng } from '../sim/rng';
-import { braam, choir, drums, impact, shimmer, strings, stroke, wide } from './film/orchestra';
-import { filter, make, type Stereo, shape } from './film/studio';
-import { creak } from './film/water';
-import { breath, flyby, footfall, roar } from './film/wild';
 import { LOUDEST, Scene, someOf } from './introScore';
+import { braam, choir, drums, impact, shimmer, strings, stroke, wide } from './studio/orchestra';
+import { filter, make, type Stereo, shape } from './studio/studio';
+import { creak } from './studio/water';
+import { breath, flyby, footfall, roar } from './studio/wild';
 import { noise, rise } from './waves';
 
 /** Seconds in the film. The test compares these with the shots and the moment the wings hide the rock. */

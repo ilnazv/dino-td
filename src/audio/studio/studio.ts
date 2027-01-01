@@ -9,6 +9,10 @@ export interface Stereo {
   readonly right: Mono;
 }
 
+export type Sound = Mono | Stereo;
+export const channelsOf = (sound: Sound): [Mono] | [Mono, Mono] =>
+  'left' in sound ? [sound.left, sound.right] : [sound];
+
 const { cos, exp, max, min, PI, sin, tan, tanh } = Math;
 
 export const samples = (seconds: number) => Math.round(seconds * SAMPLE_RATE);
@@ -113,9 +117,10 @@ export class Desk {
   }
 
   /** The sum of all, never louder than `loudest`. The end fades out in `fade` seconds. */
-  finish(loudest: number, echo: number, fade = 0.03): Stereo {
+  finish(loudest: number, echo: number, fade = 0.03, room: 'hall' | 'small' = 'hall'): Stereo {
     const [left, right] = this.send.map((one) => filter(one, 'high', 140)) as [Mono, Mono];
-    const wet = concertHall({ left, right }, echo);
+    const wet =
+      room === 'small' ? smallRoom({ left, right }, echo) : concertHall({ left, right }, echo);
     const end = this.left.length;
     for (let i = 0; i < end; i++) {
       const out = min(1, (end - i) / samples(fade));
@@ -133,15 +138,29 @@ const FIRST = 0.022;
 
 /** Only the echo of a big hall. `seconds` is how long it takes to fade out. */
 export function concertHall({ left, right }: Stereo, seconds: number): Stereo {
-  const lines = WAYS.map((way) => new Float32Array(way));
-  const keep = WAYS.map((way) => 10 ** ((-3 * way) / SAMPLE_RATE / seconds));
+  return reflections({ left, right }, seconds, WAYS, FIRST);
+}
+
+/** Short paths and a nearby back wall keep rapid impacts distinct. */
+export function smallRoom(sound: Stereo, seconds = 0.28): Stereo {
+  return reflections(sound, seconds, [241, 307, 373, 421, 487, 557, 617, 683], 0.004);
+}
+
+function reflections(
+  { left, right }: Stereo,
+  seconds: number,
+  ways: readonly number[],
+  first: number,
+): Stereo {
+  const lines = ways.map((way) => new Float32Array(way));
+  const keep = ways.map((way) => 10 ** ((-3 * way) / SAMPLE_RATE / seconds));
   const dull = new Float32Array(8);
   const back = new Float32Array(8);
   const out: Stereo = {
     left: new Float32Array(left.length),
     right: new Float32Array(left.length),
   };
-  const wait = samples(FIRST);
+  const wait = samples(first);
   for (let i = wait; i < left.length; i++) {
     let sum = 0;
     for (let n = 0; n < 8; n++) {

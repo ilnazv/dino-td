@@ -1,9 +1,9 @@
 import { createRng } from '../sim/rng';
-import * as orchestra from './film/orchestra';
-import { filter, type Mono, make, type Stereo, shape } from './film/studio';
-import * as water from './film/water';
-import * as wild from './film/wild';
 import { cut, LOUDEST, Scene, someOf } from './introScore';
+import * as orchestra from './studio/orchestra';
+import { filter, type Mono, make, type Stereo, shape } from './studio/studio';
+import * as water from './studio/water';
+import * as wild from './studio/wild';
 import { noise, rise } from './waves';
 
 /**

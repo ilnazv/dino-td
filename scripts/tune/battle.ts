@@ -1,6 +1,7 @@
 import { type EffectName, effectNames, renderEffect } from '../../src/audio/effects';
 import { type LoopName, loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
+import type { Sound } from '../../src/audio/studio/studio';
 import { levels } from '../../src/data/levels';
 import { pathTiles, tileKey } from '../../src/sim/path';
 import { createRng } from '../../src/sim/rng';
@@ -28,7 +29,7 @@ const slowing = [
 ];
 
 export interface Battle {
-  readonly sound: Float32Array<ArrayBuffer>;
+  readonly sound: Sound;
   /** How often each effect was asked for. */
   readonly asked: ReadonlyMap<EffectName, number>;
   /** How often it was played. */
@@ -72,7 +73,7 @@ export function soundOfBattle(count: number): Battle {
   const loops = loopNames.map((name) => ({ name, sound: renderLoop(name), gains: [] as number[] }));
   const asked = new Map<EffectName, number>();
   const played = new Map<EffectName, number>();
-  const starts: { at: number; rate: number; volume: number; sound: Float32Array }[] = [];
+  const starts: { at: number; rate: number; volume: number; sound: Sound }[] = [];
   const increase = (map: Map<EffectName, number>, name: EffectName) =>
     map.set(name, (map.get(name) ?? 0) + 1);
   applyCommand(world, { type: 'startWave' });
@@ -99,23 +100,28 @@ export function soundOfBattle(count: number): Battle {
     const gains = loopsOf(world);
     for (const loop of loops) loop.gains.push(gains.get(loop.name) ?? 0);
   }
-  const sum = new Float32Array(Math.ceil((now + 2) * SAMPLE_RATE));
-  for (const { at, rate, volume, sound } of starts) {
-    for (let i = 0; i * rate < sound.length; i++) {
-      sum[at + i] = (sum[at + i] ?? 0) + volume * (sound[Math.floor(i * rate)] ?? 0);
+  const mix = (side: 'left' | 'right') => {
+    const sum = new Float32Array(Math.ceil((now + 2) * SAMPLE_RATE));
+    for (const { at, rate, volume, sound: source } of starts) {
+      const sound = 'left' in source ? source[side] : source;
+      for (let i = 0; i * rate < sound.length; i++) {
+        sum[at + i] = (sum[at + i] ?? 0) + volume * (sound[Math.floor(i * rate)] ?? 0);
+      }
     }
-  }
-  const samplesPerStep = (STEP_SECONDS / SPEED) * SAMPLE_RATE;
-  for (const { sound, gains } of loops) {
-    let gain = 0;
-    for (let i = 0; i < sum.length; i++) {
-      const wanted = gains[Math.floor(i / samplesPerStep)] ?? 0;
-      gain += ((wanted - gain) * 3) / ((wanted > gain ? FADE_IN : FADE_OUT) * SAMPLE_RATE);
-      sum[i] = (sum[i] ?? 0) + gain * (sound[i % sound.length] ?? 0);
+    const samplesPerStep = (STEP_SECONDS / SPEED) * SAMPLE_RATE;
+    for (const { sound, gains } of loops) {
+      let gain = 0;
+      for (let i = 0; i < sum.length; i++) {
+        const wanted = gains[Math.floor(i / samplesPerStep)] ?? 0;
+        gain += ((wanted - gain) * 3) / ((wanted > gain ? FADE_IN : FADE_OUT) * SAMPLE_RATE);
+        sum[i] = (sum[i] ?? 0) + gain * (sound[i % sound.length] ?? 0);
+      }
     }
-  }
+    return sum;
+  };
+  const left = mix('left');
   return {
-    sound: sum,
+    sound: starts.some(({ sound }) => 'left' in sound) ? { left, right: mix('right') } : left,
     asked,
     played,
     loops: loops.filter(({ gains }) => gains.some((one) => one > 0)).map(({ name }) => name),

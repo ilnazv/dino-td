@@ -1,8 +1,8 @@
 import { createRng } from '../sim/rng';
-import * as orchestra from './film/orchestra';
-import type { Mono, Stereo } from './film/studio';
 import { beatAt, cut, LOUDEST, moments, Scene, someOf } from './introScore';
 import { renderPart } from './mix';
+import * as orchestra from './studio/orchestra';
+import type { Mono, Stereo } from './studio/studio';
 import type { Tune } from './tune';
 
 /** All music of the intro, from its start to its end. `ride` is the tune of the ride home. */
