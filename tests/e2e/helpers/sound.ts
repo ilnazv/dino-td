@@ -6,6 +6,7 @@ declare global {
     heard: { context: AudioContext; meter: AnalyserNode }[];
     /** Whether the effects have been calculated. Until then, none is played. */
     effectsReady: boolean;
+    backgrounds: AudioParam[];
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
     /** The loops of towers started so far. */
@@ -23,6 +24,7 @@ export async function listen(page: Page): Promise<void> {
     window.effects = [];
     window.loops = [];
     window.effectsReady = false;
+    window.backgrounds = [];
     window.Worker = class extends Worker {
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
@@ -49,8 +51,9 @@ export async function listen(page: Page): Promise<void> {
       const volume = volumes.get(this);
       if (!volume) throw new Error('A layer has no volume of its own');
       const seconds = this.buffer?.duration ?? 0;
-      // Every tune is longer than any loop, and every loop longer than any effect.
-      if (seconds < 2) window.effects.push(seconds);
+      // Only the ambient loops use stereo. Separate the remaining voices by length.
+      if (this.loop && this.buffer?.numberOfChannels === 2) window.backgrounds.push(volume);
+      else if (seconds < 2) window.effects.push(seconds);
       else if (seconds < 5) window.loops.push({ seconds, volume });
       else window.layers.push({ seconds, loop: this.loop, start: when, offset, volume });
       start.call(this, when, offset);

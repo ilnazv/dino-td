@@ -22,6 +22,7 @@ import { type StarCount, starsFor } from './sim/stars';
 import type { LevelDef, PlaceState, RegionDef, TowerDef, Vec2 } from './sim/types';
 import { newlyTaught, withLocks } from './sim/unlocks';
 import { canStartWave, isFree, towerAt } from './sim/world';
+import { Ambience } from './sound/ambience';
 import { EffectPlayer } from './sound/effectPlayer';
 import { IntroPlayer } from './sound/introPlayer';
 import { moodOf } from './sound/mood';
@@ -70,6 +71,7 @@ const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
 const music = new Music([mapTune, levelTune, winTune, loseTune], output);
 const effects = new EffectPlayer(output);
+const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({
   onToggleMuted: () => {
     volume.toggleMuted();
@@ -87,6 +89,7 @@ function showVolume(): void {
 showVolume();
 
 interface Game {
+  readonly region: string;
   readonly level: LevelDef;
   readonly view: Renderer;
   readonly session: GameSession;
@@ -126,7 +129,8 @@ async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
   await cover.show(level.name);
   menu.close();
   const session = new GameSession(withPlayersLocks(level), Date.now());
-  game = { level, session, view: new View(host, level) };
+  const region = worlds.find((one) => one.places.some((place) => place.level === level)) ?? world;
+  game = { region: region.id, level, session, view: new View(host, level) };
   document.documentElement.dataset.theme = level.theme;
   hud.showLevel(level, album.picturesOf(session.world));
   hud.visible = true;
@@ -493,6 +497,9 @@ function frame(time: number): void {
   if (intro) showIntro(intro, elapsed, waited);
   if (game) advance(game, elapsed);
   else if (!intro) regionView.move(elapsed);
+  const status = game?.session.world.status;
+  const quiet = intro || status === 'won' || status === 'lost';
+  ambience?.follow(quiet ? null : (game?.region ?? world.id), status === 'wave');
 }
 
 function showIntro({ film, greets, pace }: Intro, elapsed: number, waited: number): void {
