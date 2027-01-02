@@ -297,8 +297,8 @@ a world, ask its gate in `main.ts` and pass the answer on, as `sim/`, `render/` 
 
 In the beta every regular world and level is open, and `Progress` stores what is won there under names of its own. It opens on the map of
 the newest world, without the intro of the jungle. `/beta/?level=red-earth` opens a level right away, which
-the game ignores. Levels that are on no map belong in `src/data/tryouts.ts`: the beta's map lists them under "Try out", which
-`src/ui/tryouts.ts` fills. The Playground of the game shows only dinos that come in a released level.
+the game ignores. Levels that are on no map belong in `src/data/tryouts.ts`: only their address in the beta opens them.
+The Playground of the game shows only dinos that come in a released level.
 
 ## Map of levels
 

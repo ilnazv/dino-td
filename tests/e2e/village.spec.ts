@@ -9,7 +9,6 @@ async function expectOnlyTen(page: Page): Promise<void> {
   await expect(page.locator('#places button')).toHaveCount(10);
   await expect(page.locator('#places button').last()).toContainText("Nightwing's Roost");
   await expect(page.locator('#star-count')).toHaveText('0 / 30');
-  await expect(page.locator('#tryouts a[href*="bone-village"]')).toHaveCount(0);
   await expect(page.locator('#menu')).not.toContainText('Village of Bones');
 }
 

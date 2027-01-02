@@ -9,7 +9,7 @@ const isLevel = (it: unknown): it is LevelDef =>
   typeof it === 'object' && it !== null && 'waves' in it && 'map' in it;
 
 describe('the beta', () => {
-  it('can reach every level on a map or from its list after winning the Roost', () => {
+  it('can reach every level on a map or by its address after winning the Roost', () => {
     const files = import.meta.glob<Record<string, unknown>>('../../src/data/*.ts', { eager: true });
     const all = Object.values(files).flatMap((file) => Object.values(file).flat().filter(isLevel));
     const onMaps = worlds.flatMap(({ places }) => places.map(({ level }) => level));

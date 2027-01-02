@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { levels } from '../../src/data/levels';
 import { riverLevels } from '../../src/data/river';
-import { tryouts } from '../../src/data/tryouts';
 import { worlds } from '../../src/data/worlds';
 import { gates } from '../../src/gates';
 
@@ -22,18 +21,6 @@ test('the beta says what it is, and every world and level in it is open', async 
   await places.last().click();
   await expect(page.locator('#wave')).toHaveText(/^0 \/ \d+$/);
   expect(errors).toEqual([]);
-});
-
-test('the beta lists the levels that are on no map', async ({ page }) => {
-  await page.goto('/beta/');
-  const list = page.locator('#tryouts');
-  await list.getByText('Try out').click();
-  await expect(list.getByRole('link')).toHaveCount(tryouts.length);
-  await list.getByRole('link').first().click();
-  await expect(page.locator('#hud')).toBeVisible();
-  await page.goto('/');
-  await expect(page.locator('#menu')).toBeVisible();
-  await expect(list).toBeHidden();
 });
 
 test('the game ends at the last world that is released, for someone who has won all', async ({
