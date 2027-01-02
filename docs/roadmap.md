@@ -561,8 +561,8 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S4. Win and defeat
 
-- [ ] Both tunes are in stereo, with several players, big drums and the hall, and the same melodies.
-- [ ] The calm music comes back after them as before.
+- [x] In beta both tunes keep their melodies in stereo with brighter kalimbas and pitched drums. The public game keeps the original mono tunes.
+- [x] The calm music comes back after them as before.
 
 ### S5a. Little Giants on the map
 

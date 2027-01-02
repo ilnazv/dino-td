@@ -22,7 +22,8 @@ self.onmessage = ({ data: tune }: MessageEvent<Tune>) => {
     : moods.flatMap((mood): LayerSound[] => {
         const parts = tune.parts.filter(({ from }) => from === mood);
         if (parts.length === 0) return [];
-        if (tune.studioGain !== undefined) return [{ mood, sound: studioTune(tune) }];
+        if (tune.result || tune.studioGain !== undefined)
+          return [{ mood, sound: studioTune(tune) }];
         return [{ mood, sound: mix(parts.map((part) => renderPart(tune, part))) }];
       });
   const answer: TuneSound = { id: tune.id, layers };

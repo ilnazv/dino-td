@@ -12,7 +12,7 @@ import { HEADROOM } from '../../src/sound/output';
 import { soundOfBattle } from './battle';
 import { compare, snapshot } from './compare';
 import { inspect, type PartReport } from './inspect';
-import { clicksAtLoop, loudnessOf, peakOf } from './measure';
+import { clicksAtLoop, endsInSilence, loudnessOf, peakOf } from './measure';
 import { wavOf } from './wav';
 
 /** Where the sound files go. Git ignores it. */
@@ -117,7 +117,7 @@ function reportEffects(): void {
 function reportTune(tune: Tune): void {
   const { id, tempo, root, scale } = tune;
   console.log(`${id}: ${tempo} beats per minute, ${root} ${scale}, ${barsIn(tune)} bars`);
-  if (tune.levelGains || tune.studioGain !== undefined) {
+  if (tune.result || tune.levelGains || tune.studioGain !== undefined) {
     const layers = tune.levelGains
       ? levelLayers(tune)
       : [{ mood: 'calm', sound: studioTune(tune) }];
@@ -129,7 +129,9 @@ function reportTune(tune: Tune): void {
       writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
       for (const channel of [left, right]) {
         console.log(file, loudnessOf(channel).toFixed(2), 'LUFS, peak', peakOf(channel).toFixed(2));
-        if (clicksAtLoop(channel) || peakOf(channel) > 0.9) throw Error('Check loop and peak');
+        if (peakOf(channel) > 0.9) throw Error('Check peak');
+        if (tune.once ? !endsInSilence(channel) : clicksAtLoop(channel))
+          throw Error('Check the end of the tune');
       }
     }
     return;

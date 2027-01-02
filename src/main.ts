@@ -4,12 +4,14 @@ import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { tryouts } from './data/tryouts';
 import {
+  defeatTune,
   levelOpening,
   levelTune,
   longLevel,
   loseTune,
   mapTune,
   rideTune,
+  victoryTune,
   winTune,
 } from './data/tunes';
 import { worlds as allWorlds, laterLevels } from './data/worlds';
@@ -82,7 +84,9 @@ const levelMusic = isOpen('levelMusic') ? longLevel : levelTune;
 const openings = new Map<typeof theme, typeof theme>();
 if (theme === giants) openings.set(theme, mapOpening);
 if (levelMusic === longLevel) openings.set(levelMusic, levelOpening);
-const music = new Music([theme, levelMusic, winTune, loseTune], output, openings);
+const win = isOpen('resultMusic') ? victoryTune : winTune;
+const loss = isOpen('resultMusic') ? defeatTune : loseTune;
+const music = new Music([theme, levelMusic, win, loss], output, openings);
 const effects = new EffectPlayer(output);
 const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({
@@ -543,8 +547,8 @@ function advance(playing: Game, elapsed: number): void {
     showUnlocked(playing);
     if (session.world.status === 'won' && isOpen('stars')) hud.showStars(session.world, best);
     else hud.hideStars();
-    if (session.world.status === 'won') music.playEnding(winTune);
-    if (session.world.status === 'lost') music.playEnding(loseTune);
+    if (session.world.status === 'won') music.playEnding(win);
+    if (session.world.status === 'lost') music.playEnding(loss);
   }
 
   const { right, up } = controls.panDirection();
