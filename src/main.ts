@@ -90,6 +90,7 @@ const music = new Music([theme, levelMusic, win, loss], output, openings);
 const effects = new EffectPlayer(output, {
   naturalTowers: isOpen('naturalTowers'),
   wildDinos: isOpen('wildDinos'),
+  refinedPots: isOpen('refinedPots'),
 });
 const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({

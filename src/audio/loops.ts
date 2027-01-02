@@ -3,10 +3,14 @@ import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
 import { bubble, knock, noise, ping, rise, softNoise, TURN } from './waves';
 
+// Both sides use exactly the same sources and random sequence as the original.
+type Mix = (t: number, a: number, b: number, c: number, d?: number) => number;
+const mono: Mix = (_, a, b, c, d = 0) => a + b + c + d;
+
 /** A sound that goes on for as long as a tower works. */
 interface Loop {
   readonly seconds: number;
-  readonly play: (rng: Rng) => Wave;
+  readonly play: (rng: Rng, mix?: Mix) => Wave;
 }
 
 const { sin, exp } = Math;
@@ -42,18 +46,23 @@ export const loops = {
   /** A pot of tar: thick bubbles, and drops that splatter around it. */
   tar: {
     seconds: 4.3,
-    play: (rng) => {
+    play: (rng: Rng, mix: Mix = mono) => {
       const spray = softNoise(rng);
       const bubbles = many(rng, 9, 0.2, (t, random) => bubble(t, 130 + 230 * random));
       const drops = many(rng, 16, 0.05, (t, random) => bubble(t, 500 + 500 * random));
       return (t) =>
-        0.1 * bubbles(t) + 0.03 * drops(t) + 0.12 * spray(750) * (1 + 0.4 * sin(TURN * 1.9 * t));
+        mix(
+          t,
+          0.1 * bubbles(t),
+          0.03 * drops(t),
+          0.12 * spray(750) * (1 + 0.4 * sin(TURN * 1.9 * t)),
+        );
     },
   },
   /** A pot of lava: it seethes and crackles. */
   lava: {
     seconds: 4.1,
-    play: (rng) => {
+    play: (rng: Rng, mix: Mix = mono) => {
       const [seething, hissing] = [softNoise(rng), softNoise(rng)];
       const bubbles = many(rng, 6, 0.25, (t, random) => bubble(t, 85 + 120 * random));
       const crackles = many(
@@ -63,16 +72,19 @@ export const loops = {
         (t, random) => random ** 2 * noise(rng) * exp(-220 * t) * rise(t, 0.001),
       );
       return (t) =>
-        0.09 * bubbles(t) +
-        0.09 * crackles(t) +
-        0.35 * seething(170) +
-        0.035 * hissing(5000) * (1 + 0.5 * sin(TURN * 1.3 * t));
+        mix(
+          t,
+          0.09 * bubbles(t),
+          0.09 * crackles(t),
+          0.35 * seething(170),
+          0.035 * hissing(5000) * (1 + 0.5 * sin(TURN * 1.3 * t)),
+        );
     },
   },
   /** A mountain that rumbles and spits. */
   volcano: {
     seconds: 4.7,
-    play: (rng) => {
+    play: (rng: Rng, mix: Mix = mono) => {
       const [rumble, blast] = [softNoise(rng), softNoise(rng)];
       const bursts = many(
         rng,
@@ -81,25 +93,25 @@ export const loops = {
         (t, random) => (0.5 + random) * rise(t, 0.03) * exp(-7 * t),
       );
       const rocks = many(rng, 7, 0.09, (t, random) => random * knock(t, 180 + 240 * random));
-      return (t) => 0.6 * rumble(150) + 0.65 * bursts(t) * blast(800) + 0.08 * rocks(t);
+      return (t) => mix(t, 0.6 * rumble(150), 0.65 * bursts(t) * blast(800), 0.08 * rocks(t));
     },
   },
   /** A pot of brew: thin, quick bubbles that sparkle. */
   brew: {
     seconds: 4.5,
-    play: (rng) => {
+    play: (rng: Rng, mix: Mix = mono) => {
       const fizz = softNoise(rng);
       const bubbles = many(rng, 11, 0.06, (t, random) => bubble(t, 330 + 520 * random));
       const sparkles = many(rng, 2.6, 0.7, (t, random) =>
         ping(t, SPARKLES[Math.floor(random * SPARKLES.length)] ?? 0, 8),
       );
-      return (t) => 0.09 * bubbles(t) + 0.018 * sparkles(t) + 0.03 * fizz(2500);
+      return (t) => mix(t, 0.09 * bubbles(t), 0.018 * sparkles(t), 0.03 * fizz(2500));
     },
   },
   /** The witch doctor shakes bones on each step, knocks with the staff on every other, and hums. */
   dance: {
     seconds: 8 * DANCE_STEP,
-    play: (rng) => {
+    play: (rng: Rng, mix: Mix = mono) => {
       const voice = softNoise(rng);
       return (t) => {
         // The first step comes a little after the start, which is quiet and so a good place to repeat from.
@@ -115,7 +127,7 @@ export const loops = {
             0.5 * sin(TURN * 2 * hertz * t) +
             0.35 * sin(TURN * 3 * hertz * t)) *
           sin(Math.PI * rise(at, DANCE_STEP)) ** 2;
-        return 0.035 * shake * rise(at, 0.004) + 0.1 * staff + 0.035 * hum + 0.02 * voice(400);
+        return mix(t, 0.035 * shake * rise(at, 0.004), 0.1 * staff, 0.035 * hum, 0.02 * voice(400));
       };
     },
   },
@@ -128,9 +140,9 @@ export const loopNames = Object.keys(loops) as LoopName[];
 const SEAM = 0.1;
 
 /** The sound of a loop, which can be repeated without a gap. */
-export function renderLoop(name: LoopName): Float32Array<ArrayBuffer> {
+export function renderLoop(name: LoopName, mix: Mix = mono): Float32Array<ArrayBuffer> {
   const { seconds, play } = loops[name];
-  const wave = play(createRng(1));
+  const wave = play(createRng(1), mix);
   const sound = new Float32Array(Math.round(seconds * SAMPLE_RATE));
   for (let i = 0; i < sound.length; i++) {
     const t = i / SAMPLE_RATE;

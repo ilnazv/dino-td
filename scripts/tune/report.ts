@@ -2,8 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { ambientWorlds, renderAmbience } from '../../src/audio/ambience';
 import { effectNames, renderEffect } from '../../src/audio/effects';
 import { introSounds } from '../../src/audio/intros';
-import { loopNames, renderLoop } from '../../src/audio/loops';
+import { loopNames } from '../../src/audio/loops';
 import { mix, SAMPLE_RATE } from '../../src/audio/mix';
+import { refinedLoop } from '../../src/audio/refinedPots';
 import { channelsOf, type Sound } from '../../src/audio/studio/studio';
 import { levelLayers, studioTune } from '../../src/audio/studioTune';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
@@ -101,9 +102,13 @@ function reportEffects(): void {
       write(versions.length > 1 ? `${name}${i + 1}` : name, sound);
   }
   console.log('\nloops of towers that slow dinos');
-  for (const name of loopNames) write(name, renderLoop(name));
+  for (const name of loopNames) write(name, refinedLoop(name));
 
-  const { sound, asked, played } = soundOfBattle(TOWERS, { naturalTowers: true, wildDinos: true });
+  const { sound, asked, played } = soundOfBattle(TOWERS, {
+    naturalTowers: true,
+    wildDinos: true,
+    refinedPots: true,
+  });
   console.log(`\nthe last wave of the last level at triple speed, with ${TOWERS} towers`);
   write('battle', sound);
   const perSecond = (count = 0) => ((count * SAMPLE_RATE) / channelsOf(sound)[0].length).toFixed(1);

@@ -9,11 +9,12 @@ declare global {
     effectsReady: boolean;
     /** Number of channels in each take sent by the effects worker. */
     effectChannels: Record<string, number[]>;
+    loopChannels: Record<string, number>;
     backgrounds: AudioParam[];
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
     /** The loops of towers started so far. */
-    loops: { seconds: number; volume: AudioParam }[];
+    loops: { channels: number; seconds: number; volume: AudioParam }[];
     /** Every layer of a tune started so far. */
     layers: {
       channels: number;
@@ -46,6 +47,9 @@ export async function listen(page: Page): Promise<void> {
               takes.map((take) => ('left' in take ? 2 : 1)),
             ]),
           );
+          window.loopChannels = Object.fromEntries(
+            data.loops.map(([name, sound]) => [name, sound instanceof Float32Array ? 1 : 2]),
+          );
           window.effectsReady = true;
         });
       }
@@ -76,7 +80,7 @@ export async function listen(page: Page): Promise<void> {
       let output = node;
       for (let next = outputs.get(output); next; next = outputs.get(output)) output = next;
       if (output === effects && this.loop) {
-        if (seconds < 5) window.loops.push({ seconds, volume });
+        if (seconds < 5) window.loops.push({ channels, seconds, volume });
         else window.backgrounds.push(volume);
       } else if (output === effects && seconds < 5) window.effects.push(seconds);
       // The two tracks of a film are also measured together.

@@ -5,6 +5,7 @@ import { clicksAtLoop, loudnessOf, peakOf } from '../../scripts/tune/measure';
 import { effectNames, renderEffect, versionsOf } from '../../src/audio/effects';
 import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
+import { refinedLoop } from '../../src/audio/refinedPots';
 import { channelsOf } from '../../src/audio/studio/studio';
 import { rise } from '../../src/audio/waves';
 import { hasWildSound } from '../../src/audio/wildSounds';
@@ -100,6 +101,15 @@ describe('effects', () => {
     expect(clicksAtLoop(sound)).toBe(false);
     expect(loudnessOf(sound)).toBeGreaterThan(-37);
     expect(loudnessOf(sound)).toBeLessThan(-27);
+    const { left, right } = refinedLoop(name);
+    expect(left.some((v, i) => v !== right[i])).toBe(true);
+    const original = loudnessOf(sound);
+    for (const channel of [left, right]) {
+      expect(channel.length).toBe(sound.length);
+      expect(clicksAtLoop(channel)).toBe(false);
+      expect(peakOf(channel)).toBeLessThan(0.3);
+      expect(Math.abs(loudnessOf(channel) - original)).toBeLessThan(0.3);
+    }
   });
 });
 
@@ -207,6 +217,7 @@ describe('many effects at once', { timeout: 90_000 }, () => {
     const { sound, asked, played, loops } = soundOfBattle(towers, {
       naturalTowers: beta,
       wildDinos: beta,
+      refinedPots: beta,
     });
     const sum = (counts: ReadonlyMap<string, number>) =>
       [...counts.values()].reduce((a, b) => a + b);
