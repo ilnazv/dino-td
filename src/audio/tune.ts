@@ -33,6 +33,8 @@ export interface Part {
 
 export interface Tune {
   readonly id: string;
+  /** When set, mix in stereo in the hall at this gain. */
+  readonly studioGain?: number;
   /** Beats per minute. */
   readonly tempo: number;
   /** The lowest note, such as `G3` or `F#3`. */

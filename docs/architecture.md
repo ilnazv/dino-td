@@ -739,7 +739,7 @@ money. Everything else is tested there too. The list must be empty after the com
 
 ## Tunes
 
-`src/data/tunes.ts` holds the tunes as text. Each part of a tune is an instrument with its bars, in which every
+`src/data/tunes.ts` lists the tunes, including the beta map score in `src/data/giants.ts`. Each part of a tune is an instrument with its bars, in which every
 sign is one step, a quarter of a beat. `src/audio/tune.ts` explains the signs and rejects mistakes.
 
 `src/audio/instruments.ts` calculates the sound wave of a note for each instrument. `renderPart` in `mix.ts` adds up
@@ -763,6 +763,11 @@ the game stutter. The worker returns one sound for each mood of a tune, with the
 these layers at the same time and lets them run on, silently if need be, so they never drift apart. `moodOf` in
 `mood.ts` picks the mood from the world, and `setMood` fades layers in on the next beat and out over four. The tune that
 ends a game is played `once`, while the music is silent but runs on. The music does not know the speed of the game.
+
+In beta, the worker renders the first two bars of Little Giants before the level music. It renders the full
+40-bar score when the player opens sound on the map. A short crossfade carries the current position in the
+opening loop into the full track. Both the worker and `npm run tune -- giants` use `studioTune.ts` for the
+stereo mix, including the previous four seconds of music so the hall still rings across the loop.
 
 `Volume` keeps the player's choice in the browser's storage. `main.ts` moves the one `SoundControl` between the map of
 levels and the HUD.

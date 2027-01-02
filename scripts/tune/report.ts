@@ -5,13 +5,14 @@ import { introSounds } from '../../src/audio/intros';
 import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { channelsOf, type Sound } from '../../src/audio/studio/studio';
+import { studioTune } from '../../src/audio/studioTune';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
 import { rideTune, tunes } from '../../src/data/tunes';
 import { HEADROOM } from '../../src/sound/output';
 import { soundOfBattle } from './battle';
 import { compare, snapshot } from './compare';
 import { inspect, type PartReport } from './inspect';
-import { loudnessOf, peakOf } from './measure';
+import { clicksAtLoop, loudnessOf, peakOf } from './measure';
 import { wavOf } from './wav';
 
 /** Where the sound files go. Git ignores it. */
@@ -116,6 +117,16 @@ function reportEffects(): void {
 function reportTune(tune: Tune): void {
   const { id, tempo, root, scale } = tune;
   console.log(`${id}: ${tempo} beats per minute, ${root} ${scale}, ${barsIn(tune)} bars`);
+  if (tune.studioGain !== undefined) {
+    const { left, right } = studioTune(tune);
+    const file = `${FOLDER}/${id}-calm.wav`;
+    writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
+    for (const channel of [left, right]) {
+      console.log(file, loudnessOf(channel).toFixed(2), 'LUFS, peak', peakOf(channel).toFixed(2));
+      if (clicksAtLoop(channel) || peakOf(channel) > 0.9) throw Error('Check loop and peak');
+    }
+    return;
+  }
   for (const { mood, sound, loudness, peak, parts, problems } of inspect(tune)) {
     const file = `${FOLDER}/${id}-${mood}.wav`;
     writeFileSync(file, wavOf(sound, SAMPLE_RATE));
