@@ -21,8 +21,12 @@ export class EffectPlayer {
   private readonly crowd = new Crowd();
   private readonly footsteps = new Footsteps();
 
-  constructor(private readonly output: Output) {
+  constructor(
+    private readonly output: Output,
+    naturalTowers: boolean,
+  ) {
     const worker = new Worker(new URL('./effectWorker.ts', import.meta.url), { type: 'module' });
+    worker.postMessage({ naturalTowers });
     worker.onmessage = ({ data }: MessageEvent<EffectSounds>) => {
       for (const [name, sounds] of data.effects) this.buffers.set(name, sounds.map(createBuffer));
       for (const [name, sound] of data.loops) this.loopBuffers.set(name, createBuffer(sound));

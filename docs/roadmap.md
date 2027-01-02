@@ -578,8 +578,8 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S6. Towers and hits
 
-- [ ] With closed eyes, a person can tell a spear, a boulder, a hit and a crash apart.
-- [ ] The battle with 30 towers is as clear as before.
+- [x] With closed eyes, a person can tell a spear, a boulder, a hit and a crash apart.
+- [x] The battle with 30 towers is as clear as before.
 
 ### S7. Calls and moves of the dinos
 

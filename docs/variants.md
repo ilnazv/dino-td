@@ -7,6 +7,12 @@ or adapting one of these costs far less than starting again. The rule for keepin
 To see one, check out its branch in a worktree and open its page. To use one, copy its code into a branch from
 `origin/main`, and remove its row here once nothing of it is left to use.
 
+## Tower shots and hits
+
+On `prototype/tower-audio`, Refined and Field are in `src/audio/towerTakes.ts` and Arcade is in `src/audio/arcade.ts`.
+The [comparison player](http://127.0.0.1:5442/) also includes the original and the chosen Natural set.
+See `docs/tower-audio.md` on that branch to render the clips and start the player.
+
 ## Map music
 
 First Light (bone flute at sunrise) and The Long Watch (a low horn and a high flute) are on
