@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino TD · Victory &amp; defeat</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0b171b;--panel:#112328;--border:#294047;--text:#fff8e9;--muted:#a0b7b9;--a:#73dbc7;--b:#ffbd66}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 20%,#123335 0,transparent 58%),var(--base);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main,nav{max-width:1070px;margin:auto;padding:0 32px}
+button,a{font:inherit;color:inherit;cursor:pointer;background:none;text-decoration:none;border:0;border-radius:10px;padding:0;touch-action:manipulation}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+nav,.brand,.reel,.transport,.timeline,.controls,.modes,.mode,.pair,.heading,li button{display:flex;align-items:center}
+nav{height:80px;justify-content:space-between;border-bottom:1px solid #ffffff14}
+.brand{font-weight:850;font-size:23px;letter-spacing:-.8px;gap:12px}
+.brand small{border-left:1px solid #ffffff42;padding-left:14px;margin-left:2px;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:650;color:var(--muted)}
+.reel{gap:9px;padding:9px 14px;border:1px solid #ffffff30;color:#d9ebe7;font-weight:600;font-size:14px}
+h1{font-size:clamp(34px,4vw,47px);letter-spacing:-1.85px;line-height:1.05;margin:32px 0 10px}
+p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:31% minmax(0,1fr);align-items:start;gap:24px;margin:27px 0 42px}
+aside,article{background:var(--panel);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+aside{padding:4px 12px 13px}
+h3{margin:15px 11px 6px;font-size:11px;text-transform:uppercase;letter-spacing:1.65px;color:var(--muted)}
+ol{margin:0;padding:0;list-style:none}
+li button{width:100%;padding:8px 11px;gap:13px;font-size:14px;font-weight:550;min-height:36px;border-radius:8px;text-align:left}
+.num,.time,.total{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);font-weight:500;min-width:16px}
+li button{padding:16px;font-size:16px}
+button:hover,a:hover{background:#ffffff0b}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+li button svg{margin-left:auto;opacity:0;width:17px;height:17px}
+.brand svg{height:34px;width:34px;color:#0a1e22;background:var(--b);border-radius:11px;padding:5px}
+.scene svg{pointer-events:none;position:absolute;inset:0;height:100%;width:100%;stroke:none}
+.scene svg{transition:filter .25s}
+li button:hover svg,li button[aria-current] svg{opacity:1}
+.scene[data-ending=lose] svg{filter:hue-rotate(70deg) saturate(.75) brightness(.66)}
+.scene[data-ending=lose] #camp path[fill]{fill:#152f30}
+li button[aria-current]{background:#244a46;color:#a1f2de}
+li button[aria-current] .num{color:inherit}
+article{box-shadow:0 22px 40px #020e122b}
+.scene{height:176px;display:grid;position:relative;align-content:center;padding:0 30px;background:linear-gradient(115deg,#10292e,#2d6466)}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10272df2 0%,#10292e8f 38%,#10292e00 62%)}
+h2,.caption{position:relative;z-index:1;max-width:62%}
+.caption{letter-spacing:2px;font-size:11px;color:#bbeddc;font-weight:700;text-transform:uppercase}
+h2{font-size:clamp(29px,3vw,39px);line-height:1.1;margin:7px 0 0;letter-spacing:-1px}
+.deck{padding:23px 28px 20px}
+.modes{gap:10px}
+.mode{flex:1;justify-content:center;gap:10px;border:1px solid #385157;border-radius:12px;padding:13px;font-weight:650;color:#c7d7d9}
+.key{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:13px;font-weight:750;background:#264047}
+.mode[aria-pressed=true]{color:var(--mode);background:color-mix(in srgb,var(--mode) 9%,transparent);border-color:var(--mode)}
+.mode[aria-pressed=true] .key{background:var(--mode);color:#082227}
+.track{position:relative;height:90px;margin:20px 0 4px;display:grid;align-items:center}
+.track canvas,.track input{width:100%;height:100%;position:absolute;margin:0}
+.track input{opacity:0;cursor:pointer}
+.track:focus-within{outline:1px solid var(--muted);border-radius:6px}
+.timeline{justify-content:space-between;height:20px;gap:8px}
+.time{color:var(--text)}
+#status{font-size:12px;text-align:center;color:var(--muted)}
+.controls{justify-content:space-between;margin-top:16px;gap:15px}
+.transport{gap:10px}
+.round{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#d5e6e3}
+#play{background:#fff7e2;color:#0c2022;width:50px;height:50px}
+#play:hover{background:#ffdfad}
+#play svg{fill:currentColor;stroke:none;width:24px;height:24px}
+#loop{color:var(--muted)}
+#loop[aria-pressed=true]{color:var(--a);background:#73dbc715}
+.pair{justify-content:center;gap:10px;background:var(--b);color:#2e1f10;padding:12px 18px;font-weight:700;font-size:14px}
+.pair:hover{background:#ffd096}
+.pair[aria-pressed=true]{box-shadow:0 0 0 3px #ffbd6644}
+.shortcuts{display:flex;gap:18px;justify-content:center;padding:15px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+kbd{font:inherit;font-weight:600;color:#d8e6e7;border:1px solid #3b555a;border-radius:5px;padding:1px 5px;margin-right:3px}
+@media(min-width:781px){article{position:sticky;top:16px}}
+@media(max-width:780px){
+ main,nav{padding:0 18px}nav{height:64px}.grid{grid-template-columns:1fr;gap:16px;margin-top:19px}article{grid-row:1}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}aside section:last-child{grid-column:span 2}aside section:last-child ol{display:grid;grid-template-columns:1fr 1fr}
+ h1{margin-top:22px}.scene{height:135px;padding:0 20px}.deck{padding:17px}.track{height:67px;margin-top:16px}.shortcuts,.brand small{display:none}
+}
+@media(max-width:480px){
+ nav,main{padding:0 13px}.brand{font-size:20px;gap:7px}.brand svg{width:30px;height:30px}.reel{font-size:12px;padding:8px;gap:6px}
+ .controls{gap:6px}.pair{padding:12px;font-size:13px;gap:6px}.transport{gap:3px}#play{height:43px;width:43px}.round{width:31px;height:34px}.deck{padding:14px}
+ .mode{padding:10px;font-size:14px}.scene{height:115px;padding-left:15px}.caption{font-size:10px;letter-spacing:1px}h2{font-size:26px}p{font-size:14px}
+ li button{gap:8px;padding:9px 7px}h3{letter-spacing:.8px;margin-left:7px}aside{padding:2px 6px 9px}.track{height:55px}
+}
+@media(max-width:375px){.pair svg{display:none}.controls{flex-wrap:wrap;justify-content:center}.pair{flex:1;white-space:nowrap}.deck{padding:12px}}
+
+@media(max-width:780px){article{grid-row:2}li button{padding:10px;font-size:14px}aside h3{display:none}aside{padding:7px}}
+.listening{display:flex;align-items:center;gap:14px;margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+.listening p{font-size:13px;flex:1}
+#context{padding:10px 12px;border:1px solid #385157;font-weight:650;display:flex;align-items:center;gap:8px;font-size:14px;min-width:151px;justify-content:center}
+#context[aria-pressed=true]{border-color:var(--a);color:var(--a);background:#73dbc715}
+#context svg{width:16px;height:16px}
+@media(max-width:545px){.listening{flex-direction:column;align-items:stretch;gap:8px;margin-top:14px;padding-top:12px}.listening p{text-align:center;font-size:12px}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q2 1 0 2L8 21q-2 1-2-1z" fill="currentColor"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M19 5v14"/></symbol>
+<symbol id="loopIcon" viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 013-3h14m-3-3 3 3-3 3M21 13v2a3 3 0 01-3 3H4m3-3-3 3 3 3"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+<symbol id="palm" viewBox="0 0 90 125">
+<path fill="currentColor" d="M39 124Q55 75 40 34L22 47l3-9L0 56Q6 28 36 29L15 20l5-3L4 10Q30 7 42 25L34 0l11 8 4 15Q59 7 87 11L67 21l4 2-18 7Q76 26 90 53L64 39l2 8-16-11Q67 70 51 124Z"/>
+</symbol>
+</defs></svg>
+<nav><div class="brand"><svg aria-hidden="true"><use href="#wave"/></svg>Dino TD<small>Sound room</small></div>
+</nav>
+<main>
+<h1>Victory &amp; defeat</h1>
+<p>Choose an ending. Switch versions as it plays, or hear both in order.</p>
+<div class="grid">
+<aside aria-label="Victory &amp; defeat" id="library"></aside>
+<article aria-label="Comparison player">
+<div class="scene">
+<svg viewBox="0 0 660 185" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0.15" y2="1"><stop stop-color="#336969"/><stop offset="1" stop-color="#a7bb91"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffebae"/><stop offset="1" stop-color="#ffb571"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h660v185H0z"/>
+<circle cx="497" cy="85" r="65" fill="#ffe5a7" opacity=".12"/>
+<circle cx="497" cy="85" r="54" fill="url(#sun)"/>
+<path fill="#407373" d="M0 108 142 6 288 125 391 49 462 117 548 94 599 33 660 85V185H0z"/>
+<path fill="#528985" d="m391 49-21 75-82 1zm208-16-5 82-46-21z"/>
+<path fill="#25585a" d="M0 138 105 93 251 154 358 114 426 138 570 111 660 85v100H0z"/>
+<path fill="#a3d8c6" opacity=".62" d="M305 53h115l-25-3-22-9-28 9zm238 17h88l-18-2-22-6-29 5z"/>
+<g id="camp" fill="#152f30">
+<path d="M373 162v-36h-9l43-42 45 42h-10v36zm95 0v-58l13-6V61h-17l43-40 43 40h-17v37l13 6v58zm90 0v-31h-9l36-38 36 38h-8v31z"/>
+<path fill="#e69f52" d="M489 61h35v27h-35zM400 135h14v22h-14zm180 1h11v21h-11z"/>
+<path d="m485 61 39 22v5h-8l-29-18zm38 0-35 22v5h6l30-19z"/>
+</g>
+<path d="M0 137q199-48 303 21l40-3 29 7 41-10 60 8 33-11 38 3 116-38v71H0z" fill="#102e30"/>
+<g color="#163d40"><use href="#palm" x="257" y="46" width="104" height="144"/><use href="#palm" x="592" y="31" width="102" height="142"/></g>
+<g color="#0b2429"><use href="#palm" x="179" y="4" width="150" height="210"/><use href="#palm" x="598" y="-22" width="164" height="227"/></g>
+<path d="M0 179 231 130 317 156l23-18-11 24 28-4-16 9 109-3 22 4 39-5-10-14 17 11-2-18 14 18 10-18 3 11 117-37v69H0z" fill="#0b2429"/>
+</svg>
+<div class="caption" id="category">Game over</div>
+<h2 id="sound">Victory</h2>
+</div>
+<div class="deck">
+<div class="modes">
+<button type="button" id="old" class="mode" style="--mode:var(--a)" aria-pressed="true"><span class="key">A</span> {{left}}</button>
+<button type="button" id="new" class="mode" style="--mode:var(--b)" aria-pressed="false"><span class="key">B</span> {{right}}</button>
+</div>
+<div class="track"><canvas aria-hidden="true" id="peaks"></canvas><input id="seek" aria-label="Playback position" type="range" min="0" max="1" step=".001" value="0"></div>
+<div class="timeline"><span class="time" id="time">0.00</span><span id="status" role="status">Loading…</span><span class="total" id="duration"></span></div>
+<div class="controls">
+<div class="transport">
+<button type="button" class="round" id="prev" title="Previous tune" aria-label="Previous tune"><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#skip"/></svg></button>
+<button type="button" class="round" id="play" title="Play" aria-label="Play"><svg aria-hidden="true"><use href="#tri"/></svg></button>
+<button type="button" class="round" id="next" title="Next tune" aria-label="Next tune"><svg aria-hidden="true"><use href="#skip"/></svg></button>
+<button type="button" class="round" id="loop" title="Repeat" aria-label="Repeat" aria-pressed="false"><svg aria-hidden="true"><use href="#loopIcon"/></svg></button>
+</div>
+<button type="button" class="pair" id="pair" aria-pressed="false">Play A then B <svg aria-hidden="true"><use href="#nextIcon"/></svg></button>
+</div>
+<div class="listening">
+<button type="button" id="context" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#wave"/></svg><span>Play in context</span></button>
+<p id="explain">Hear four seconds of the calm theme, the ending, then the theme returning.</p>
+</div>
+</div>
+<div class="shortcuts"><span><kbd>Space</kbd> Play or pause</span><span><kbd>A</kbd><kbd>B</kbd> Switch</span><span><kbd>R</kbd> Repeat</span></div>
+</article>
+</div>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const clips = []
+for(const [group, label, name, entries] of [['endings','Game over','',[['win','Victory'],['lose','Defeat']]]]){
+  const section = document.createElement('section')
+  section.innerHTML=`<h3>${label}</h3><ol></ol>`
+  $('library').append(section)
+  for(const [suffix, title] of entries){
+    const id = name + suffix, i = clips.length
+    const li = document.createElement('li')
+    li.innerHTML=`<button type="button" data-id="${id}" aria-label="${label} · ${title}"><span class="num">${String(i+1).padStart(2,'0')}</span>${title}<svg aria-hidden="true"><use href="#wave"/></svg></button>`
+    section.lastChild.append(li)
+    const button = li.firstElementChild
+    button.onclick = () => select(i,false)
+    clips.push({group,label,title,id,button})
+  }
+}
+let dry={}, sceneMix={}, contextual=false, bed
+function inContext(tune,calm){
+  const before=4, duck=.3, rise=1.2, after=4
+  const start=before+duck, end=start+tune.duration, finish=end+after
+  const mix=new OfflineAudioContext(2,Math.ceil(finish*context.sampleRate),context.sampleRate)
+  const theme=mix.createBufferSource(), gain=mix.createGain(), result=mix.createBufferSource()
+  theme.buffer=calm
+  theme.loop=true
+  theme.connect(gain).connect(mix.destination)
+  gain.gain.setValueAtTime(0,0).linearRampToValueAtTime(1,.02)
+  gain.gain.setValueAtTime(1,before).linearRampToValueAtTime(0,start)
+  gain.gain.setValueAtTime(0,end).linearRampToValueAtTime(1,end+rise)
+  gain.gain.setValueAtTime(1,finish-.25).linearRampToValueAtTime(0,finish)
+  theme.start()
+  result.buffer=tune
+  result.connect(mix.destination)
+  result.start(start)
+  return mix.startRendering()
+}
+function showContext(){
+  $('context').disabled=!sceneMix[side]
+  $('context').setAttribute('aria-pressed',String(contextual))
+  $('context').querySelector('span').textContent=contextual?'Play ending alone':'Play in context'
+  $('explain').textContent=contextual?'Context on. Both versions use the same calm intro and return.':'Hear four seconds of the calm theme, the ending, then the theme returning.'
+}
+$('context').onclick=()=>{
+  stop()
+  contextual=!contextual
+  both=false
+  buffers=contextual?sceneMix:dry
+  showContext()
+  play(side)
+}
+let context, current=0, generation=0, side='old', at=0, active, both=false, repeat=false, pending, frame, buffers={}, peaks=[]
+const other = () => side==='old'?'new':'old'
+const time = () => active ? Math.min(buffers[side].duration,Math.max(0,context.currentTime-active.started)) : at
+const fmt = seconds => `${seconds.toFixed(2)} s`
+const canvas=$('peaks'), paint=canvas.getContext('2d')
+function redraw(){
+  const {width:w,height:h}=canvas.getBoundingClientRect()
+  if(!w || !h)return
+  const ratio=window.devicePixelRatio || 1
+  canvas.width=w*ratio
+  canvas.height=h*ratio
+  paint.scale(ratio,ratio)
+  const data = buffers[side]
+  peaks=[]
+  if(data){
+    const count=Math.floor(w/4), channels=Array.from({length:data.numberOfChannels},(_,i)=>data.getChannelData(i))
+    for(let i=0;i<count;i++){
+      const lo=Math.floor(i*data.length/count),hi=Math.floor((i+1)*data.length/count)
+      let peak=0
+      for(const samples of channels)for(let k=lo;k<hi;k++)peak=Math.max(peak,Math.abs(samples[k]))
+      peaks.push(peak)
+    }
+  }
+  draw()
+}
+function draw(){
+  const {width:w,height:h}=canvas.getBoundingClientRect(), elapsed=time(), length=buffers[side]?.duration||0
+  $('time').textContent=fmt(elapsed)
+  $('seek').value=length ? elapsed/length : 0
+  $('seek').setAttribute('aria-valuetext',fmt(elapsed))
+  paint.clearRect(0,0,w,h)
+  const cursor=w*Number($('seek').value), color=side==='old'?'#73dbc7':'#ffbd66'
+  for(const [i,peak] of peaks.entries()){
+    const x=i*4+1, extent=Math.max(3,Math.min(h-8,Math.sqrt(peak)*h*1.52))
+    paint.fillStyle=x<cursor?color:side==='old'?'#4a8f84':'#a47c51'
+    paint.fillRect(x,(h-extent)/2,2.6,extent)
+  }
+  if(contextual&&length){
+    paint.fillStyle='#fff8e987'
+    for(const boundary of [4.3,4.3+dry[side].duration])paint.fillRect(Math.floor(w*boundary/length),0,1,h)
+  }
+  paint.fillStyle='#fff7e2'
+  paint.fillRect(Math.min(w-2,cursor),1,2,h-2)
+}
+function tick(){
+  draw()
+  if(active)frame=requestAnimationFrame(tick)
+}
+new ResizeObserver(redraw).observe(canvas)
+function refresh(){
+  for(const kind of ['old','new']){
+    $(kind).setAttribute('aria-pressed',String(side===kind))
+    $(kind).disabled=!buffers[kind]
+  }
+  const enabled=!!buffers[side]
+  $('duration').textContent=enabled?fmt(buffers[side].duration):'—'
+  $('seek').disabled=$('play').disabled=!enabled
+  $('pair').disabled=!buffers.old||!buffers.new
+  $('pair').setAttribute('aria-pressed',String(both))
+  $('loop').setAttribute('aria-pressed',String(repeat))
+  $('play').querySelector('use').setAttribute('href',active?'#bars':'#tri')
+  $('play').title=active?'Pause':'Play'
+  $('play').setAttribute('aria-label',$('play').title)
+  $('status').textContent=!enabled?'Loading…':!buffers.new?'{{left}} only':!buffers.old?'{{right}} only':both?(side==='old'?'A · {{left}}':'B · {{right}}'):active?(side==='old'?'{{left}}':'{{right}}'):(at?'Paused':'Ready')
+  redraw()
+}
+function stop(){
+  clearTimeout(pending)
+  cancelAnimationFrame(frame)
+  if(!active)return
+  const {node,gain}=active
+  active=null
+  node.onended=null
+  const now=context.currentTime
+  gain.gain.cancelScheduledValues(now)
+  gain.gain.setTargetAtTime(0,now,0.004)
+  node.stop(now+0.023)
+}
+function play(kind,start=0){
+  stop()
+  const buffer=buffers[kind]
+  if(!buffer)return
+  side=kind
+  at=start>=buffer.duration?0:start
+  context.resume()
+  const node=context.createBufferSource(), gain=context.createGain()
+  node.buffer=buffer
+  node.connect(gain).connect(context.destination)
+  const now=context.currentTime
+  const level=0.55*0.85**2
+  gain.gain.value=level
+  if(at>0){gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(level,now+0.012)}
+  node.onended=()=>{
+    if(active?.node!==node)return
+    active=null
+    cancelAnimationFrame(frame)
+    at=0
+    const again=repeat||both&&side==='old'
+    if(!again)both=false
+    refresh()
+    if(again)pending=setTimeout(()=>play(both?other():side),260)
+  }
+  active={node,gain,started:now-at}
+  node.start(now,at)
+  refresh()
+  tick()
+}
+async function load(url){
+  const res=await fetch(url,{cache:'no-store'})
+  if(!res.ok)throw Error('Missing audio')
+  return context.decodeAudioData(await res.arrayBuffer())
+}
+async function select(index,autostart){
+  const ticket=++generation
+  stop()
+  both=false
+  at=0
+  buffers=dry=sceneMix={}
+  showContext()
+  current=(index+clips.length)%clips.length
+  const {group,label,title,id}=clips[current]
+  $('category').textContent=label
+  $('sound').textContent=title
+  document.querySelector('.scene').dataset.ending=id
+  clips.forEach((clip,i)=>{if(i===current)clip.button.setAttribute('aria-current','true');else clip.button.removeAttribute('aria-current')})
+  refresh()
+  context??=new AudioContext()
+  if(autostart)context.resume()
+  const [old,updated]=await Promise.allSettled([load(`/${id}-a.wav`),load(`/${id}-b.wav`)])
+  if(ticket!==generation)return
+  dry={old:old.value,new:updated.value}
+  if(!dry[side])side=other()
+  if(!contextual){buffers=dry;refresh()}
+  if(!dry[side]){$('status').textContent='Audio unavailable. Select to retry.';return}
+  try{
+    bed??=load('/calm.wav')
+    const calm=await bed
+    if(ticket!==generation)return
+    const [a,b]=await Promise.all([dry.old&&inContext(dry.old,calm),dry.new&&inContext(dry.new,calm)])
+    if(ticket!==generation)return
+    sceneMix={old:a,new:b}
+    buffers=contextual?sceneMix:dry
+    showContext()
+  }catch{
+    if(ticket!==generation)return
+    bed=null
+    contextual=false
+    buffers=dry
+    showContext()
+    $('explain').textContent='The calm theme is unavailable. Select the ending again to retry.'
+  }
+  refresh()
+  if(!buffers[side]){$('status').textContent='Audio unavailable. Select to retry.';return}
+  if(autostart)play(side)
+}
+for(const kind of ['old','new'])$(kind).onclick=()=>{
+  both=false
+  play(kind,kind!==side?time():active?0:at)
+}
+$('play').onclick=()=>{
+  if(active){
+    at=time()
+    stop()
+    refresh()
+  } else play(side,at)
+}
+$('pair').onclick=()=>{both=true;play('old')}
+$('prev').onclick=()=>select(current-1,false)
+$('next').onclick=()=>select(current+1,false)
+$('loop').onclick=()=>{repeat=!repeat;refresh()}
+$('seek').oninput=()=>{
+  at=Number($('seek').value)*buffers[side].duration
+  if(active)play(side,at)
+  else refresh()
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  const id=({' ':'play',a:'old',b:'new',r:'loop'})[e.key.toLowerCase()]
+  if(id){e.preventDefault();$(id).click()}
+})
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return
+ at=time()
+ stop()
+ both=false
+ refresh()
+})
+select(0,false)
+</script>
+</body>
+</html>
