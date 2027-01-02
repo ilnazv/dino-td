@@ -13,6 +13,15 @@ First Light (bone flute at sunrise) and The Long Watch (a low horn and a high fl
 `prototype/main-theme` in `src/data/themes.ts`. The [listening room](http://127.0.0.1:5431/) compares both with the
 Little Giants sketch. See `docs/main-theme.md` on that branch to render them and start the player.
 
+## Level music
+
+On `prototype/main-theme`, see `docs/main-theme.md` for the rendering commands and local players.
+
+- [On the Trail](http://127.0.0.1:5433/) in `src/data/track.ts` is a 16-bar variation of the map theme.
+- [Short arrangement](http://127.0.0.1:5434/) in `scripts/tune/rich.ts` gives the original eight bars a stereo mix.
+- [Previous ending](http://127.0.0.1:5436/) in `src/data/extended.ts` returns to the hook in bar 25.
+  The same player compares it to the chosen ending in `src/data/finale.ts`.
+
 ## In the code already
 
 These can be seen in the Playground. No theme uses them yet.

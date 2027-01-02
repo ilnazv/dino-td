@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
-import { expectSilence, expectSound, listen, tunesStarted } from './helpers/sound';
+import { expectSilence, expectSound, listen, tunesStarted, volumesOf } from './helpers/sound';
 
-const mapLoops = (page: Page) =>
+const musicLoops = (page: Page) =>
   page.evaluate(() =>
     window.layers
       .filter(({ loop }) => loop)
@@ -21,11 +21,12 @@ test('music starts with the first click, and changes between the map and a level
 
   await page.getByRole('heading', { name: 'Dino TD' }).click({ force: true });
   await expectSound(page);
-  expect(await mapLoops(page)).toEqual([{ channels: 1, seconds: 25.26 }]);
+  expect(await musicLoops(page)).toEqual([{ channels: 1, seconds: 25.26 }]);
 
   await page.getByRole('button', { name: /1\. Valley/ }).click();
   await waitForGame(page);
   await expect.poll(() => tunesStarted(page)).toHaveLength(2);
+  expect((await musicLoops(page)).slice(1)).toEqual(Array(3).fill({ channels: 1, seconds: 16.55 }));
   // Starting the level again does not start its music again.
   await restartGame(page);
   await leaveGame(page);
@@ -41,16 +42,63 @@ test('the beta map plays the full stereo Little Giants theme', async ({ page }) 
   await page.goto('/beta/');
   await page.getByRole('button', { name: 'Sound', exact: true }).click();
   const theme = { channels: 2, seconds: 84.21 };
-  await expect.poll(() => mapLoops(page), { timeout: 60_000 }).toContainEqual(theme);
+  await expect.poll(() => musicLoops(page), { timeout: 60_000 }).toContainEqual(theme);
   // Check that the full loop picks up where the opening left off.
   const opening = { channels: 2, seconds: 4.21 };
-  expect(await mapLoops(page)).toEqual([opening, theme]);
+  expect(await musicLoops(page)).toEqual([opening, theme]);
   const drift = await page.evaluate(() => {
     const [a, b] = window.layers.filter((layer) => layer.loop);
     return a && b ? b.offset - ((b.start - a.start) % a.seconds) : Infinity;
   });
   expect(Math.abs(drift)).toBeLessThan(0.001);
   await expectSound(page);
+});
+
+test('the beta level keeps its three stereo layers together and adds drums on the beat', async ({
+  page,
+}) => {
+  await listen(page);
+  await page.goto('/beta/?level=last-of-the-jungle');
+  await waitForGame(page);
+  const sound = page.getByRole('button', { name: 'Sound', exact: true });
+  await sound.click();
+  await sound.click();
+
+  const full = Array(3).fill({ channels: 2, seconds: 66.21 });
+  const opening = Array(3).fill({ channels: 2, seconds: 16.55 });
+  await expect
+    .poll(async () => (await musicLoops(page)).slice(-3), { timeout: 95_000 })
+    .toEqual(full);
+  expect([full, [...opening, ...full]]).toContainEqual(await musicLoops(page));
+  const tunes = await tunesStarted(page);
+  const level = tunes.length - 1;
+  expect(new Set(tunes[level]?.seconds).size).toBe(1);
+  expect(await volumesOf(page, level)).toEqual([1, 0, 0]);
+  await expectSound(page);
+
+  // Measure when the drums reach full volume in audio time, independent of how fast Chrome draws.
+  const beat = await page.evaluateHandle(() => {
+    const layers = window.layers.slice(-3);
+    const wave = layers[1];
+    if (
+      !wave ||
+      !layers.every((layer) => layer.start === wave.start && layer.offset === wave.offset)
+    )
+      throw new Error('The three layers did not start in sync');
+    const result = { joined: -1 };
+    const ramp = wave.volume.linearRampToValueAtTime.bind(wave.volume);
+    wave.volume.linearRampToValueAtTime = (value, end) => {
+      if (value === 1) result.joined = ((end - wave.start + wave.offset) * 116) / 60;
+      return ramp(value, end);
+    };
+    return result;
+  });
+  await page.locator('#start-wave').click();
+  await expect.poll(() => volumesOf(page, level)).toEqual([1, 1, 0]);
+  const joined = await beat.evaluate((result) => result.joined);
+  expect(joined).toBeGreaterThan(0);
+  expect(joined).toBeCloseTo(Math.round(joined), 3);
+  expect(await tunesStarted(page)).toEqual(tunes);
 });
 
 test('the player can mute the sound and set two volumes, also for the next visit', async ({

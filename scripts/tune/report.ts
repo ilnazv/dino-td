@@ -3,9 +3,9 @@ import { ambientWorlds, renderAmbience } from '../../src/audio/ambience';
 import { effectNames, renderEffect } from '../../src/audio/effects';
 import { introSounds } from '../../src/audio/intros';
 import { loopNames, renderLoop } from '../../src/audio/loops';
-import { SAMPLE_RATE } from '../../src/audio/mix';
+import { mix, SAMPLE_RATE } from '../../src/audio/mix';
 import { channelsOf, type Sound } from '../../src/audio/studio/studio';
-import { studioTune } from '../../src/audio/studioTune';
+import { levelLayers, studioTune } from '../../src/audio/studioTune';
 import { barsIn, nameOf, type Tune } from '../../src/audio/tune';
 import { rideTune, tunes } from '../../src/data/tunes';
 import { HEADROOM } from '../../src/sound/output';
@@ -117,13 +117,20 @@ function reportEffects(): void {
 function reportTune(tune: Tune): void {
   const { id, tempo, root, scale } = tune;
   console.log(`${id}: ${tempo} beats per minute, ${root} ${scale}, ${barsIn(tune)} bars`);
-  if (tune.studioGain !== undefined) {
-    const { left, right } = studioTune(tune);
-    const file = `${FOLDER}/${id}-calm.wav`;
-    writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
-    for (const channel of [left, right]) {
-      console.log(file, loudnessOf(channel).toFixed(2), 'LUFS, peak', peakOf(channel).toFixed(2));
-      if (clicksAtLoop(channel) || peakOf(channel) > 0.9) throw Error('Check loop and peak');
+  if (tune.levelGains || tune.studioGain !== undefined) {
+    const layers = tune.levelGains
+      ? levelLayers(tune)
+      : [{ mood: 'calm', sound: studioTune(tune) }];
+    for (const [i, { mood }] of layers.entries()) {
+      const heard = layers.slice(0, i + 1);
+      const left = mix(heard.map((layer) => layer.sound.left));
+      const right = mix(heard.map((layer) => layer.sound.right));
+      const file = `${FOLDER}/${id}-${mood}.wav`;
+      writeFileSync(file, wavOf(left, SAMPLE_RATE, right));
+      for (const channel of [left, right]) {
+        console.log(file, loudnessOf(channel).toFixed(2), 'LUFS, peak', peakOf(channel).toFixed(2));
+        if (clicksAtLoop(channel) || peakOf(channel) > 0.9) throw Error('Check loop and peak');
+      }
     }
     return;
   }

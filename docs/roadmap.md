@@ -572,8 +572,9 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S5b. Music of the levels
 
-- [ ] A new level theme based on Little Giants changes from calm to wave to danger in beta.
-- [ ] Parts still join and leave on the beat, and the tunes repeat without a gap.
+- [x] In beta the original eight bars lead into an answer, a bridge and a new finale. The released game keeps the original eight bars in mono.
+- [x] The three stereo mixes follow calm, wave and danger at the original 116 BPM.
+- [x] Parts still join and leave on the beat, and the tunes repeat without a gap.
 
 ### S6. Towers and hits
 

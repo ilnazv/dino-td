@@ -3,7 +3,15 @@ import { boneVillage, roostLevel, theHollow, theHollowWithVillage } from './data
 import { levels } from './data/levels';
 import { jungle } from './data/regions';
 import { tryouts } from './data/tryouts';
-import { levelTune, loseTune, mapTune, rideTune, winTune } from './data/tunes';
+import {
+  levelOpening,
+  levelTune,
+  longLevel,
+  loseTune,
+  mapTune,
+  rideTune,
+  winTune,
+} from './data/tunes';
 import { worlds as allWorlds, laterLevels } from './data/worlds';
 import { gatesOf, isBetaPage, openWorlds } from './gates';
 import { Controls } from './input/controls';
@@ -70,11 +78,11 @@ let world: RegionDef = worlds.findLast((one) => progress.isOpen(worlds, one)) ??
 const volume = new Volume(() => localStorage);
 const output = new Output(volume.gains);
 const theme = isOpen('littleGiants') ? giants : mapTune;
-const music = new Music(
-  [theme, levelTune, winTune, loseTune],
-  output,
-  theme === giants ? mapOpening : undefined,
-);
+const levelMusic = isOpen('levelMusic') ? longLevel : levelTune;
+const openings = new Map<typeof theme, typeof theme>();
+if (theme === giants) openings.set(theme, mapOpening);
+if (levelMusic === longLevel) openings.set(levelMusic, levelOpening);
+const music = new Music([theme, levelMusic, winTune, loseTune], output, openings);
 const effects = new EffectPlayer(output);
 const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({
@@ -130,7 +138,7 @@ const withPlayersLocks = (level: LevelDef) =>
 async function play(level: LevelDef, cover: Cover = loading): Promise<void> {
   if (opening) return;
   opening = true;
-  music.play(levelTune);
+  music.play(levelMusic);
   await cover.show(level.name);
   menu.close();
   const session = new GameSession(withPlayersLocks(level), Date.now());
@@ -262,7 +270,7 @@ function restart(): void {
   letGo();
   // Winning may have unlocked something.
   game.session.restart(Date.now(), withPlayersLocks(game.level));
-  music.play(levelTune);
+  music.play(levelMusic);
   game.view.reset();
 }
 
