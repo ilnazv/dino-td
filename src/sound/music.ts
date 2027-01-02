@@ -38,22 +38,19 @@ export class Music {
   /** The tune that ends a game, played once over the music, which is silent meanwhile. */
   private ending: Playing | null = null;
 
-  private readonly map: Tune | undefined;
-  private requestedMap = false;
+  private readonly requested = new Set<Tune>();
 
-  /** Prepare the opening and short tunes first. Render a long map only when needed. */
+  /** Prepare short openings first. Ask for each long arrangement only on first use. */
   constructor(
     tunes: readonly Tune[],
     private readonly output: Output,
-    private readonly opening?: Tune,
+    private readonly openings: ReadonlyMap<Tune, Tune> = new Map(),
   ) {
-    const [map, ...rest] = tunes;
-    this.map = map;
-    const queue = opening ? [opening, ...rest] : tunes;
+    const queue = tunes.map((tune) => openings.get(tune) ?? tune);
     this.worker.onmessage = ({ data }: MessageEvent<TuneSound>) => {
       const layers = data.layers.map(({ mood, sound }) => ({ mood, buffer: createBuffer(sound) }));
       this.sounds.set(data.id, layers);
-      if (this.sounds.size === tunes.length + (opening ? 1 : 0)) this.worker.terminate();
+      if (this.sounds.size === tunes.length + openings.size) this.worker.terminate();
       this.change();
     };
     for (const tune of queue) this.worker.postMessage(tune);
@@ -96,6 +93,13 @@ export class Music {
     const ending = this.sound(tune, start, 1);
     if (!ending) return;
     this.ending = ending;
+    // A longer loop may have become ready while the result was playing.
+    for (const layer of ending.layers)
+      layer.source.onended = () => {
+        if (this.ending !== ending) return;
+        this.ending = null;
+        this.change(true);
+      };
     const end =
       start + Math.max(...ending.layers.map(({ source }) => source.buffer?.duration ?? 0));
     if (playing) {
@@ -110,14 +114,15 @@ export class Music {
   }
 
   /** Starts the wanted tune once it is ready and allowed. Until then, the one before goes on. */
-  private change(): void {
-    const { playing, opening } = this;
+  private change(afterEnding = false): void {
+    const { playing } = this;
     const { speakers } = this.output;
-    if (!speakers) return;
+    if (!speakers || this.ending) return;
     let wanted = this.wanted;
-    if (opening && wanted && wanted === this.map && !this.sounds.has(wanted.id)) {
-      if (!this.requestedMap) {
-        this.requestedMap = true;
+    const opening = wanted && this.openings.get(wanted);
+    if (opening && wanted && !this.sounds.has(wanted.id)) {
+      if (!this.requested.has(wanted)) {
+        this.requested.add(wanted);
         this.worker.postMessage(wanted);
       }
       wanted = opening;
@@ -130,10 +135,10 @@ export class Music {
       return;
     }
     // Continue from the same point in the opening phrase, even if it has repeated.
-    const continuing = playing && playing.tune === opening && wanted === this.map;
+    const continuing = playing && playing.tune === opening && wanted !== opening;
     const duration = playing?.layers[0]?.source.buffer?.duration;
     const offset = continuing && duration ? (now - playing.start) % duration : 0;
-    const fade = continuing ? 0.06 : CHANGE_SECONDS;
+    const fade = continuing && !afterEnding ? 0.06 : CHANGE_SECONDS;
     const next = this.sound(wanted, now, 0, offset);
     if (!next) return;
     if (playing) stop(playing, now, fade);

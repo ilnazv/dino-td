@@ -769,6 +769,12 @@ In beta, the worker renders the first two bars of Little Giants before the level
 opening loop into the full track. Both the worker and `npm run tune -- giants` use `studioTune.ts` for the
 stereo mix, including the previous four seconds of music so the hall still rings across the loop.
 
+The beta level music starts with an eight-bar stereo opening. The full arrangement keeps those bars
+and adds 24 more in `src/data/levelMusic.ts`. The worker renders each mood separately, then applies
+one gain curve to the three layers so their sum stays below the peak limit. The handoff preserves
+the playhead and waits for any victory or defeat sound to finish. Run `npm run tune -- finale` to
+hear each combined mix. The released game keeps the eight-bar mono level tune.
+
 `Volume` keeps the player's choice in the browser's storage. `main.ts` moves the one `SoundControl` between the map of
 levels and the HUD.
 

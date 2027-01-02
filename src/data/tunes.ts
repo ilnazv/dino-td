@@ -1,5 +1,6 @@
 import type { Tune } from '../audio/tune';
 import { giants } from './giants';
+import { arrangeLevel } from './levelMusic';
 
 /** Drums and a restless kalimba, for every level. */
 export const levelTune: Tune = {
@@ -190,4 +191,10 @@ export const rideTune: Tune = {
   ],
 };
 
-export const tunes: readonly Tune[] = [mapTune, levelTune, winTune, loseTune, giants];
+export const longLevel = arrangeLevel(levelTune);
+export const levelOpening: Tune = {
+  ...longLevel,
+  id: 'level-opening',
+  parts: longLevel.parts.map((part) => ({ ...part, bars: part.bars.slice(0, 8) })),
+};
+export const tunes: readonly Tune[] = [mapTune, levelTune, winTune, loseTune, giants, longLevel];
