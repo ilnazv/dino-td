@@ -1,0 +1,395 @@
+:root {
+  color: #133933;
+  background: #f6f2e6;
+  font:
+    16px / 1.45 "Segoe UI",
+    sans-serif;
+  --deep: #133933;
+  --line: #cfcfba;
+  --amber: #f5bb6e;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+.brand,
+label,
+.heading,
+.buttons,
+footer,
+.deck,
+.wave div,
+:where(nav button) {
+  display: flex;
+  align-items: center;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: transparent;
+}
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background 0.12s;
+}
+:where(button:hover) {
+  background: #e5e9d8;
+}
+:where(button:focus-visible),
+:where(input:focus-visible) {
+  outline: 3px solid #d48731;
+  outline-offset: 1px;
+}
+header {
+  height: 74px;
+  padding: 0 max(calc((100vw - 1130px) / 2), 4vw);
+  background: var(--deep);
+  color: #fffdf1;
+  gap: 21px;
+}
+.brand {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.7px;
+  gap: 11px;
+}
+:where(header span),
+label,
+:where(.scene) span {
+  font-size: 11px;
+  letter-spacing: 1.9px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+header span {
+  padding-left: 21px;
+  border-left: 1px solid #ffffff44;
+  color: #c1d5ca;
+}
+#tour {
+  margin-left: auto;
+  background: var(--amber);
+  color: var(--deep);
+  border: 0;
+  padding: 11px 20px;
+}
+#tour:hover {
+  background: #ffd499;
+}
+main {
+  width: min(1130px, 92vw);
+  margin: 26px auto;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+h1 {
+  font-size: clamp(35px, 4vw, 50px);
+}
+h2 {
+  font-size: clamp(27px, 3vw, 40px);
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.intro,
+#description {
+  color: #52645b;
+  margin: 8px 0 21px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 29% 1fr;
+  gap: 22px;
+}
+aside,
+article {
+  background: #fffdf6;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 12px;
+}
+label,
+.wave div {
+  justify-content: space-between;
+}
+input {
+  width: 100%;
+  padding: 8px 12px;
+}
+nav {
+  flex: 1;
+  height: 0;
+  overflow: auto;
+  scrollbar-color: #b8c5b7 transparent;
+  scrollbar-width: thin;
+}
+nav button {
+  border: 0;
+  text-align: left;
+  width: 100%;
+  padding: 10px 8px;
+  gap: 12px;
+  font-size: 15px;
+}
+nav span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+nav [aria-current="true"],
+.buttons [aria-pressed="true"] {
+  background: var(--deep);
+  color: white;
+}
+nav :where([aria-current="true"]) span {
+  color: var(--amber);
+  opacity: 1;
+}
+.scene {
+  height: clamp(220px, 32vh, 350px);
+  position: relative;
+  background:
+    radial-gradient(circle at 56% 45%, #fff5cd 0 15%, transparent 15.2%),
+    linear-gradient(173deg, #ebc484, #fbe2a5 55%);
+}
+.scene svg,
+#model {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.scene span {
+  position: absolute;
+  top: 15px;
+  padding: 5px 10px;
+  background: #fffbdfac;
+  border-radius: 20px;
+  pointer-events: none;
+}
+#number {
+  left: 16px;
+}
+.drag {
+  right: 16px;
+  letter-spacing: 0.5px;
+  text-transform: none;
+}
+#model {
+  touch-action: none;
+  cursor: grab;
+}
+#model:active {
+  cursor: grabbing;
+}
+.details {
+  padding: 21px 26px 16px;
+}
+.heading,
+.buttons {
+  gap: 8px;
+}
+.heading button {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 21px;
+}
+.buttons {
+  flex-wrap: wrap;
+}
+.buttons button {
+  flex: auto;
+}
+#move,
+#extra {
+  background: #f9deb0;
+  border-color: #e7c288;
+  color: var(--deep);
+}
+#move[aria-pressed="true"],
+#extra[aria-pressed="true"] {
+  background: #b35721;
+  color: white;
+}
+.deck {
+  gap: 16px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: #e8ede1;
+  border-radius: 12px;
+}
+#play {
+  background: var(--deep);
+  color: #fffdf1;
+  font-size: 17px;
+  border-radius: 50%;
+  width: 47px;
+  height: 47px;
+  padding: 0;
+  border: 0;
+}
+.wave {
+  flex: 1;
+  min-width: 0;
+}
+#wave {
+  width: 100%;
+  height: 40px;
+  display: block;
+  margin-bottom: 3px;
+}
+.wave div,
+footer {
+  font-size: 12px;
+  color: #51655c;
+}
+footer {
+  justify-content: center;
+  gap: 22px;
+  margin-top: 15px;
+}
+b {
+  margin-right: 4px;
+  color: var(--deep);
+}
+@media (max-width: 940px) {
+  .layout {
+    grid-template-columns: 260px 1fr;
+    gap: 12px;
+  }
+  aside {
+    padding: 12px;
+  }
+  .details {
+    padding: 16px;
+  }
+  .buttons button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  header {
+    height: 60px;
+  }
+  :where(header span),
+  footer {
+    display: none;
+  }
+  main {
+    margin: 15px auto;
+  }
+  .intro {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 8px;
+    gap: 5px 14px;
+  }
+  label {
+    gap: 8px;
+    padding-left: 4px;
+  }
+  input {
+    padding: 5px 10px;
+  }
+  nav {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    height: auto;
+    scrollbar-width: none;
+  }
+  nav button {
+    white-space: nowrap;
+    gap: 6px;
+    padding: 6px 9px;
+    width: auto;
+    font-size: 14px;
+  }
+  .scene {
+    height: clamp(168px, 25vh, 245px);
+  }
+  .details {
+    padding: 12px;
+  }
+  .scene span {
+    top: 8px;
+    font-size: 10px;
+  }
+  #number {
+    left: 8px;
+  }
+  .drag {
+    right: 8px;
+  }
+  .heading button {
+    width: 30px;
+    height: 30px;
+  }
+  .heading {
+    gap: 4px;
+  }
+  h2 {
+    font-size: clamp(20px, 5.9vw, 31px);
+  }
+  #description {
+    font-size: 14px;
+    margin: 6px 0 12px;
+  }
+  .buttons {
+    gap: 5px;
+  }
+  .buttons button {
+    padding: 9px 5px;
+    font-size: 12px;
+  }
+  .deck {
+    margin-top: 12px;
+    padding: 10px;
+    gap: 11px;
+  }
+  #wave {
+    height: 28px;
+  }
+}
+@media (min-width: 781px) {
+  aside {
+    contain: size;
+  }
+  nav {
+    min-height: 0;
+  }
+}

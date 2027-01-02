@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino TD · Field guide to voices</title>
+<link rel="stylesheet" href="/scripts/tune/voices/player.css">
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#edab53"/><path d="M8 20h2m3-5v10m4-15v20m4-16v12m4-14v16m4-11v6" stroke="#133933" stroke-width="2.5" stroke-linecap="round"/></svg> Dino TD</div>
+ <span>Sound room</span>
+ <button id="tour" type="button" aria-pressed="false">▶ &nbsp; Play tour</button>
+</header>
+<main>
+<h1>Field guide to voices</h1>
+<p class="intro">Listen to each dino’s final call and fall. The tour plays one call per species, starting with your selection.</p>
+<div class="layout">
+<aside>
+ <label for="filter">Species <span id="count"></span></label>
+ <input id="filter" type="search" placeholder="Find a dino" autocomplete="off">
+ <nav id="list" aria-label="Species"></nav>
+</aside>
+<article>
+ <div class="scene">
+ <svg viewBox="0 0 900 280" preserveAspectRatio="none" aria-hidden="true">
+ <path fill="#bbb989" d="M0 26 45 42 100 82 158 70 245 145 380 155 510 140 640 164 780 52 830 66 900 1V280H0Z"/>
+ <path fill="#87a188" d="M0 80 107 102 220 166 410 197 559 156 710 163 779 120 900 86V280H0Z"/>
+ <path fill="#577c69" d="M0 140 80 114 207 163 345 213 550 227 760 166 835 140 900 124V280H0Z"/>
+ <path fill="#36594c" d="M0 185 60 162 168 203 303 222 610 234 890 157 900 160V280H0Z"/>
+ <path fill="#bba570" d="M0 226 190 210 634 220 900 230V280H0Z"/>
+ <path fill="#9a895d" d="M0 227 159 226 101 235 220 252 74 245 96 259 0 268ZM900 233 716 232 796 246 658 261 900 255Z"/>
+ </svg>
+ <canvas id="model" aria-label="Dino model. Drag to rotate."></canvas>
+ <span id="number"></span><span class="drag">Drag to rotate ↔</span>
+ </div>
+ <div class="details">
+ <div class="heading"><h2 id="name">Compy</h2>
+ <button type="button" id="prev" title="Previous species" aria-label="Previous species">←</button>
+ <button type="button" id="next" title="Next species" aria-label="Next species">→</button></div>
+ <p id="description"></p>
+ <div class="buttons">
+ <button type="button" data-take="1">▶ &nbsp;Take 1</button>
+ <button type="button" data-take="2">▶ &nbsp;Take 2</button>
+ <button type="button" data-take="3">▶ &nbsp;Take 3</button>
+ <button type="button" id="three">All three</button>
+ <button type="button" id="move" hidden></button><button type="button" id="extra" hidden></button>
+ </div>
+ <div class="deck">
+ <button id="play" aria-label="Play selected take" type="button">▶</button>
+ <div class="wave"><canvas id="wave" aria-hidden="true"></canvas><div><span id="status" role="status"></span><span id="duration"></span></div></div>
+ </div>
+ <footer><span><b>1 – 3</b> Take</span><span><b>M</b> Move</span><span><b>Space</b> Play / stop</span><span><b>← →</b> Species</span></footer>
+ </div>
+</article>
+</div>
+</main>
+<script type="module" src="/scripts/tune/voices/player.ts"></script>
+</body></html>
+
+
