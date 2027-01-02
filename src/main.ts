@@ -38,7 +38,6 @@ import { type Cover, Loading, nextFrame } from './ui/loading';
 import { Menu } from './ui/menu';
 import { NewStart } from './ui/newStart';
 import { SoundControl } from './ui/soundControl';
-import { showTryouts } from './ui/tryouts';
 
 /** Camera speed in world units per second. */
 const PAN_SPEED = 9;
@@ -470,7 +469,6 @@ const newStart = new NewStart({
   },
   onKeep: () => progress.keep(),
 });
-if (isBeta) showTryouts(tryouts);
 if (trial) play(trial);
 else if (progress.shouldOfferNewStart()) {
   openMenu();

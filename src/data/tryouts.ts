@@ -5,7 +5,7 @@ import { craterRimLevel, darkTrial, mossBedLevel } from './hollow';
 import { firstSnowLevel } from './pass';
 import { trialLevels } from './trials';
 
-/** Levels that are on no map, made to try out a rule or to look at a world. The beta lists them all. */
+/** Levels that are on no map, made to try out a rule or to look at a world. Only the beta opens them, by address. */
 export const tryouts: readonly LevelDef[] = [
   ...trialLevels,
   darkTrial,
