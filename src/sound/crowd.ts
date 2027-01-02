@@ -1,4 +1,5 @@
 import { type EffectName, versionsOf } from '../audio/effects';
+import { hasWildSound } from '../audio/wildSounds';
 
 interface Limit {
   /** Seconds from one to the next at least, while little else is heard. */
@@ -129,14 +130,18 @@ const SOFTER = 0.92;
 
 /** Decides which effects are played when a lot happens at once. */
 export class Crowd {
+  constructor(private readonly wildDinos = false) {}
   private readonly starts = new Map<EffectName, number[]>();
   /** When the sounds of fighting in the last second started. */
   private recent: number[] = [];
 
   /** How loud to play an effect now, or 0 to leave it out. `now` is in seconds. */
-  admit(effect: EffectName, now: number): number {
+  admit(
+    effect: EffectName,
+    now: number,
+    seconds = Math.max(...versionsOf(effect).map((v) => v.seconds)),
+  ): number {
     const { gap, most } = limits[effect];
-    const seconds = Math.max(...versionsOf(effect).map((version) => version.seconds));
     this.recent = this.recent.filter((start) => now - start < 1);
     const crowded = fighting.has(effect) ? Math.max(0, this.recent.length - FEW) : 0;
     const starts = this.starts.get(effect) ?? [];
@@ -146,6 +151,8 @@ export class Crowd {
     if (sounding.length >= most) return 0;
     this.starts.set(effect, [...sounding, now]);
     if (fighting.has(effect)) this.recent.push(now);
-    return QUIETER ** sounding.length * SOFTER ** crowded;
+    // Leave room for the rest of the battle under the longer stereo calls.
+    const gain = this.wildDinos && hasWildSound(effect) ? 0.82 : 1;
+    return gain * QUIETER ** sounding.length * SOFTER ** crowded;
   }
 }

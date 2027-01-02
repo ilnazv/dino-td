@@ -49,6 +49,7 @@ import type { Sound, Stereo } from './studio/studio';
 import * as thunderfoot from './thunderfootCalls';
 import * as tyrant from './tyrantCalls';
 import { bubble, glide, knock, noise, ping, rise, softNoise, TURN, thud } from './waves';
+import { wildSounds } from './wildSounds';
 import * as winterclaw from './winterclawCalls';
 
 export interface Effect<T = Wave> {
@@ -248,7 +249,18 @@ export function renderVersion({ seconds, play }: AnyEffect): Sound {
   return sound;
 }
 
-export function renderEffect(name: EffectName, naturalTowers = false): Sound[] {
+export interface EffectOptions {
+  naturalTowers?: boolean;
+  wildDinos?: boolean;
+}
+export function renderEffect(
+  name: EffectName,
+  { naturalTowers, wildDinos }: EffectOptions = {},
+): Sound[] {
+  if (wildDinos) {
+    const sounds = wildSounds(name);
+    if (sounds) return sounds;
+  }
   if (
     naturalTowers &&
     (name === 'throwSpear' || name === 'throwStone' || name === 'hit' || name === 'crash')

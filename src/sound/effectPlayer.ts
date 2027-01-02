@@ -1,4 +1,4 @@
-import type { EffectName } from '../audio/effects';
+import type { EffectName, EffectOptions } from '../audio/effects';
 import type { LoopName } from '../audio/loops';
 import type { GameEvent } from '../sim/events';
 import type { WorldView } from '../sim/worldView';
@@ -18,15 +18,16 @@ export class EffectPlayer {
   private readonly loopBuffers = new Map<LoopName, AudioBuffer>();
   /** The loops heard so far. They go on silently, and `gain` is what each was last set to. */
   private readonly loops = new Map<LoopName, { node: GainNode; gain: number }>();
-  private readonly crowd = new Crowd();
+  private readonly crowd: Crowd;
   private readonly footsteps = new Footsteps();
 
   constructor(
     private readonly output: Output,
-    naturalTowers: boolean,
+    options: EffectOptions,
   ) {
+    this.crowd = new Crowd(options.wildDinos);
     const worker = new Worker(new URL('./effectWorker.ts', import.meta.url), { type: 'module' });
-    worker.postMessage({ naturalTowers });
+    worker.postMessage(options);
     worker.onmessage = ({ data }: MessageEvent<EffectSounds>) => {
       for (const [name, sounds] of data.effects) this.buffers.set(name, sounds.map(createBuffer));
       for (const [name, sound] of data.loops) this.loopBuffers.set(name, createBuffer(sound));
@@ -48,7 +49,11 @@ export class EffectPlayer {
     const versions = this.buffers.get(effect);
     if (speakers?.context.state !== 'running' || !versions) return;
     const { context, channels } = speakers;
-    const gain = this.crowd.admit(effect, context.currentTime);
+    const gain = this.crowd.admit(
+      effect,
+      context.currentTime,
+      Math.max(...versions.map((v) => v.duration)),
+    );
     if (gain === 0) return;
     const version = nextVersion(versions.length, this.versions.get(effect), Math.random());
     this.versions.set(effect, version);

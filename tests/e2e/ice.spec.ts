@@ -1,5 +1,4 @@
 import { expect, type Page, test } from '@playwright/test';
-import { chipIce } from '../../src/audio/dinoMoves';
 import { waitForGame } from './helpers/game';
 import { listen } from './helpers/sound';
 
@@ -10,7 +9,7 @@ const TOWER = { x: 659, y: 319 };
 const cracks = (page: Page) =>
   page.evaluate(
     (length) => window.effects.filter((each) => Math.abs(each - length) < 0.002).length,
-    chipIce.seconds,
+    0.28,
   );
 
 /** Waits until a tenth of a second of sound has been played, as cracks at nearly the same moment are heard as one. */

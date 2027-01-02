@@ -87,7 +87,10 @@ if (levelMusic === longLevel) openings.set(levelMusic, levelOpening);
 const win = isOpen('resultMusic') ? victoryTune : winTune;
 const loss = isOpen('resultMusic') ? defeatTune : loseTune;
 const music = new Music([theme, levelMusic, win, loss], output, openings);
-const effects = new EffectPlayer(output, isOpen('naturalTowers'));
+const effects = new EffectPlayer(output, {
+  naturalTowers: isOpen('naturalTowers'),
+  wildDinos: isOpen('wildDinos'),
+});
 const ambience = isOpen('ambience') ? new Ambience(output) : null;
 const soundControl = new SoundControl({
   onToggleMuted: () => {

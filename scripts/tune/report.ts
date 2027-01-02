@@ -96,14 +96,14 @@ function reportEffects(): void {
     `\neffects\n  ${'name'.padEnd(20)}${'length'.padStart(8)}${'loudness'.padStart(10)}${'peak'.padStart(6)}`,
   );
   for (const name of effectNames) {
-    const versions = renderEffect(name, true);
+    const versions = renderEffect(name, { naturalTowers: true, wildDinos: true });
     for (const [i, sound] of versions.entries())
       write(versions.length > 1 ? `${name}${i + 1}` : name, sound);
   }
   console.log('\nloops of towers that slow dinos');
   for (const name of loopNames) write(name, renderLoop(name));
 
-  const { sound, asked, played } = soundOfBattle(TOWERS, true);
+  const { sound, asked, played } = soundOfBattle(TOWERS, { naturalTowers: true, wildDinos: true });
   console.log(`\nthe last wave of the last level at triple speed, with ${TOWERS} towers`);
   write('battle', sound);
   const perSecond = (count = 0) => ((count * SAMPLE_RATE) / channelsOf(sound)[0].length).toFixed(1);

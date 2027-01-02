@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { enemies } from '../../src/data/enemies';
 import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted, volumesOf } from './helpers/sound';
 
@@ -213,12 +214,39 @@ test('music stops while the page is hidden', async ({ page }) => {
   await expect.poll(() => state(page)).toBe('running');
 });
 
+const moves = [
+  'charge',
+  'honk',
+  'plate',
+  'spit',
+  'dig',
+  'tunnelFalls',
+  'club',
+  'drop',
+  'steal',
+  'loot',
+  'feed',
+  'freeze',
+  'chipIce',
+  'scatter',
+  'burst',
+];
 for (const path of ['/', '/beta/']) {
-  test(`tower shot and impact buffers at ${path}`, async ({ page }) => {
+  test(`tower and dino sound buffers at ${path}`, async ({ page }) => {
     await listen(page);
     await page.goto(path);
     await expect
-      .poll(() => page.evaluate(() => window.towerChannels))
-      .toEqual(Array(4).fill(path === '/' ? [1] : [2, 2, 2]));
+      .poll(() => page.evaluate(() => window.effectsReady), { timeout: 60_000 })
+      .toBe(true);
+    const channels = await page.evaluate(() => window.effectChannels);
+    const beta = path === '/beta/';
+    for (const name of ['throwSpear', 'throwStone', 'hit', 'crash'])
+      expect(channels[name], name).toEqual(beta ? [2, 2, 2] : [1]);
+    for (const { id, boss } of enemies) {
+      if (boss) continue;
+      const originalTakes = ['compy', 'raptor', 'triceratops'].includes(id) ? 4 : 3;
+      expect(channels[`${id}Defeat`], id).toEqual(beta ? [2, 2, 2] : Array(originalTakes).fill(1));
+    }
+    for (const name of moves) expect(channels[name], name).toEqual(beta ? [2] : [1]);
   });
 }
