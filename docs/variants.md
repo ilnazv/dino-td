@@ -22,6 +22,13 @@ On `prototype/main-theme`, see `docs/main-theme.md` for the rendering commands a
 - [Previous ending](http://127.0.0.1:5436/) in `src/data/extended.ts` returns to the hook in bar 25.
   The same player compares it to the chosen ending in `src/data/finale.ts`.
 
+## Victory and defeat
+
+On `prototype/result-sounds`, `scripts/tune/results/ending.ts` has the first stereo arrangement with
+seed rattles and `scripts/tune/results/clean.ts` has the softer version with pitched percussion.
+See `docs/results.md` there to run the [comparison player](http://127.0.0.1:5439/) with the chosen
+brighter arrangement in `scripts/tune/results/bright.ts`.
+
 ## In the code already
 
 These can be seen in the Playground. No theme uses them yet.

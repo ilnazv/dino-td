@@ -191,10 +191,31 @@ export const rideTune: Tune = {
   ],
 };
 
+/** Keep the same pitched notes and resting bar. The stereo mixes leave out the seed rattle. */
+function resultTune(tune: Tune, result: 'victory' | 'defeat'): Tune {
+  return {
+    ...tune,
+    id: result,
+    result,
+    parts: tune.parts.filter((part) => part.instrument !== 'rattle'),
+  };
+}
+export const victoryTune = resultTune(winTune, 'victory');
+export const defeatTune = resultTune(loseTune, 'defeat');
+
 export const longLevel = arrangeLevel(levelTune);
 export const levelOpening: Tune = {
   ...longLevel,
   id: 'level-opening',
   parts: longLevel.parts.map((part) => ({ ...part, bars: part.bars.slice(0, 8) })),
 };
-export const tunes: readonly Tune[] = [mapTune, levelTune, winTune, loseTune, giants, longLevel];
+export const tunes: readonly Tune[] = [
+  mapTune,
+  levelTune,
+  winTune,
+  loseTune,
+  giants,
+  longLevel,
+  victoryTune,
+  defeatTune,
+];

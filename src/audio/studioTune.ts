@@ -1,6 +1,7 @@
 import { createRng } from '../sim/rng';
 import { instruments } from './instruments';
 import { SAMPLE_RATE } from './mix';
+import { renderResult } from './result';
 import { drums } from './studio/orchestra';
 import { Desk, make, type Stereo, samples, shape } from './studio/studio';
 import { barsIn, hertzOf, moods, notesOf, STEPS, secondsPerStep, type Tune } from './tune';
@@ -8,6 +9,7 @@ import { rise } from './waves';
 
 /** Same score as npm run tune. Play a few seconds of the previous turn to carry the hall across the join. */
 export function studioTune(tune: Tune): Stereo {
+  if (tune.result) return renderResult(tune);
   const step = secondsPerStep(tune);
   const seconds = step * STEPS * barsIn(tune);
   // A short opening only needs the last beat and its echoes during the fade in.

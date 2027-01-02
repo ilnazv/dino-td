@@ -44,6 +44,8 @@ export interface Tune {
   readonly scale: keyof typeof scales;
   /** Whether it is played only once. Then it must end in silence, such as with an empty bar. */
   readonly once?: boolean;
+  /** Play a one-shot melody on the stereo result instruments. */
+  readonly result?: 'victory' | 'defeat';
   readonly parts: readonly Part[];
 }
 

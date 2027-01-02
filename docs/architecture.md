@@ -775,6 +775,12 @@ one gain curve to the three layers so their sum stays below the peak limit. The 
 the playhead and waits for any victory or defeat sound to finish. Run `npm run tune -- finale` to
 hear each combined mix. The released game keeps the eight-bar mono level tune.
 
+In beta the victory and defeat tunes use `src/audio/result.ts`. The two kalimbas and pitched drums
+follow the original score, leaving out the rattle. The flute follows the victory phrase and a low
+horn answers the defeat melody. The hall fades during the final empty bar. Run
+`npm run tune -- victory defeat` to hear both stereo mixes, or `npm run tune -- win lose` for the
+released mono tunes.
+
 `Volume` keeps the player's choice in the browser's storage. `main.ts` moves the one `SoundControl` between the map of
 levels and the HUD.
 
