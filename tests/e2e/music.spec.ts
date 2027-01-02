@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { enemies } from '../../src/data/enemies';
+import { worlds } from '../../src/data/worlds';
 import { GRASS, leaveGame, restartGame, startGame, waitForGame } from './helpers/game';
 import { expectSilence, expectSound, listen, tunesStarted, volumesOf } from './helpers/sound';
 
@@ -178,7 +179,14 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
 for (const path of ['/', '/beta/']) {
   test(`a tar sprayer is heard while dinos are near it at ${path}`, async ({ page }) => {
     await listen(page);
-    await startGame(page, path);
+    if (path === '/beta/') {
+      // Match the public test profile. Valley is only reachable through the map.
+      await page.addInitScript(() => localStorage.setItem('dino-td.beta.intro-played', 'yes'));
+      await page.goto(path);
+      for (let i = 1; i < worlds.length; i++) await page.locator('#world-before').click();
+      await page.getByRole('button', { name: /1\. Valley/ }).click();
+      await waitForGame(page);
+    } else await startGame(page);
     const volumes = () =>
       page.evaluate(() => window.loops.map(({ volume }) => Math.round(volume.value * 10) / 10));
     await page.keyboard.press('3');
