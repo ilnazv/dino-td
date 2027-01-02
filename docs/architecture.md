@@ -794,6 +794,10 @@ hundred sounds a second. The pitch differs a little each time. An effect can hav
 `nextVersion` picks one at random, but never the last one again. `dinoCalls.ts` describes the calls of dinos as curves of
 pitch and loudness. A new dino needs calls there and an entry in `cues.ts`.
 
+The effects worker receives the `naturalTowers` gate from the page. In beta, `src/audio/natural.ts` makes three stereo
+takes each for the spear, catapult, hit and crash. They keep the timing of the released mono effects.
+The effects report uses this beta mix. The battle tests cover both mixes.
+
 The steps of a boss are no events either, since only the sound needs them: `Footsteps` in `footsteps.ts` compares how far it
 has walked in each frame with its stride, which a test keeps equal to how its look walks.
 

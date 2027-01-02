@@ -8,14 +8,16 @@ export interface EffectSounds {
   readonly loops: readonly (readonly [LoopName, Mono])[];
 }
 
-const sounds: EffectSounds = {
-  effects: effectNames.map((name) => [name, renderEffect(name)]),
-  loops: loopNames.map((name) => [name, renderLoop(name)]),
+self.onmessage = ({ data }: MessageEvent<{ naturalTowers: boolean }>) => {
+  const sounds: EffectSounds = {
+    effects: effectNames.map((name) => [name, renderEffect(name, data.naturalTowers)]),
+    loops: loopNames.map((name) => [name, renderLoop(name)]),
+  };
+  const all = [
+    ...sounds.effects.flatMap(([, versions]) => versions),
+    ...sounds.loops.map(([, one]) => one),
+  ];
+  self.postMessage(sounds, {
+    transfer: [...new Set(all.flatMap(channelsOf).map(({ buffer }) => buffer))],
+  });
 };
-const all = [
-  ...sounds.effects.flatMap(([, versions]) => versions),
-  ...sounds.loops.map(([, one]) => one),
-];
-self.postMessage(sounds, {
-  transfer: [...new Set(all.flatMap(channelsOf).map(({ buffer }) => buffer))],
-});

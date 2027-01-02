@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import type { EffectSounds } from '../../../src/sound/effectWorker';
 
 declare global {
   interface Window {
@@ -6,6 +7,7 @@ declare global {
     heard: { context: AudioContext; meter: AnalyserNode }[];
     /** Whether the effects have been calculated. Until then, none is played. */
     effectsReady: boolean;
+    towerChannels: number[][];
     backgrounds: AudioParam[];
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
@@ -36,7 +38,11 @@ export async function listen(page: Page): Promise<void> {
       constructor(url: string | URL, options?: WorkerOptions) {
         super(url, options);
         if (!String(url).includes('effectWorker')) return;
-        this.addEventListener('message', () => {
+        this.addEventListener('message', ({ data }: MessageEvent<EffectSounds>) => {
+          const effects = new Map(data.effects);
+          window.towerChannels = (['throwSpear', 'throwStone', 'hit', 'crash'] as const).map(
+            (name) => effects.get(name)?.map((sound) => ('left' in sound ? 2 : 1)) ?? [],
+          );
           window.effectsReady = true;
         });
       }

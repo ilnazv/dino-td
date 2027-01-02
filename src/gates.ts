@@ -20,6 +20,7 @@ export const gates: Readonly<Record<string, Stage>> = {
   littleGiants: 'beta',
   levelMusic: 'beta',
   resultMusic: 'beta',
+  naturalTowers: 'beta',
   // They are stored in the released game too, so that players keep what they earn from now on.
   stars: 'beta',
 };

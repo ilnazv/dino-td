@@ -39,7 +39,7 @@ export interface Battle {
 }
 
 /** The effects of the last wave of the last level at triple speed, with this many fully upgraded towers. */
-export function soundOfBattle(count: number): Battle {
+export function soundOfBattle(count: number, naturalTowers = false): Battle {
   const last = levels.at(-1);
   const wave = last?.waves.at(-1);
   if (!last || !wave) throw new Error('There is no last wave');
@@ -68,7 +68,7 @@ export function soundOfBattle(count: number): Battle {
   const crowd = new Crowd();
   const footsteps = new Footsteps();
   const rng = createRng(1);
-  const sounds = new Map(effectNames.map((name) => [name, renderEffect(name)]));
+  const sounds = new Map(effectNames.map((name) => [name, renderEffect(name, naturalTowers)]));
   const versions = new Map<EffectName, number>();
   const loops = loopNames.map((name) => ({ name, sound: renderLoop(name), gains: [] as number[] }));
   const asked = new Map<EffectName, number>();

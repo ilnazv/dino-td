@@ -42,6 +42,7 @@ import {
 } from './dinoMoves';
 import type { Wave } from './instruments';
 import { SAMPLE_RATE } from './mix';
+import { towerSounds } from './natural';
 import * as nightwing from './nightwingCalls';
 import * as sailjaw from './sailjawCalls';
 import type { Sound, Stereo } from './studio/studio';
@@ -247,4 +248,11 @@ export function renderVersion({ seconds, play }: AnyEffect): Sound {
   return sound;
 }
 
-export const renderEffect = (name: EffectName): Sound[] => versionsOf(name).map(renderVersion);
+export function renderEffect(name: EffectName, naturalTowers = false): Sound[] {
+  if (
+    naturalTowers &&
+    (name === 'throwSpear' || name === 'throwStone' || name === 'hit' || name === 'crash')
+  )
+    return towerSounds(name);
+  return versionsOf(name).map(renderVersion);
+}

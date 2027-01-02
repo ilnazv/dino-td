@@ -212,3 +212,13 @@ test('music stops while the page is hidden', async ({ page }) => {
   await hide(false);
   await expect.poll(() => state(page)).toBe('running');
 });
+
+for (const path of ['/', '/beta/']) {
+  test(`tower shot and impact buffers at ${path}`, async ({ page }) => {
+    await listen(page);
+    await page.goto(path);
+    await expect
+      .poll(() => page.evaluate(() => window.towerChannels))
+      .toEqual(Array(4).fill(path === '/' ? [1] : [2, 2, 2]));
+  });
+}
