@@ -1,13 +1,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type LoopName, loopNames, renderLoop } from '../../../src/audio/loops';
 import { SAMPLE_RATE } from '../../../src/audio/mix';
-import { pot } from '../../../src/audio/pots';
+import { refined } from '../../../src/audio/refinedPots';
 import { channelsOf, type Sound, samples } from '../../../src/audio/studio/studio';
 import { soundOfBattle } from '../battle';
 import { clicksAtLoop, loudnessOf, peakOf } from '../measure';
 import { wavOf } from '../wav';
 
-const dir = 'tunes/pots/';
+const dir = 'tunes/refined/';
 mkdirSync(dir, { recursive: true });
 function save(id: string, sound: Sound) {
   const [left, right] = channelsOf(sound);
@@ -20,7 +20,7 @@ const bank = new Map<LoopName, Sound>();
 const gains: Record<string, number> = {};
 for (const name of loopNames) {
   const a = renderLoop(name),
-    b = pot(name);
+    b = refined(name);
   const target = loudnessOf(a);
   const sides = [b.left, b.right];
   if (sides.some((s) => s.length !== a.length)) throw Error(name);

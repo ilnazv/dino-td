@@ -17,37 +17,37 @@ const clips = [
     'tar',
     'Tar sprayer',
     'Tar',
-    'Listen for the weight of the bubbles breaking and the sticky drops landing.',
+    'The same thick bubbles, with a softer spray and drops spread across the pot.',
   ],
   [
     'lava',
     'Boiling lava',
     'Lava',
-    'Listen for the rolling heat of the pot and the crackle at the surface.',
+    'The original boil comes forward as the hiss and sharp crackles recede.',
   ],
   [
     'volcano',
     'Volcano',
     'Volcano',
-    'Listen for the low rumble, bursts of pressure and loose stones.',
+    'A fuller rumble under the same bursts, with quieter stone knocks.',
   ],
   [
     'brew',
     'Bitter brew',
     'Brew',
-    'Listen for quick bubbles and thin splashes from the brewing pot.',
+    'The quick bubbles stay clear, with softer sparkles and less fizz.',
   ],
   [
     'dance',
     'Dance alone',
     'Dance',
-    'The witch doctor’s movements in isolation. Listen for the footwork and staff.',
+    'The original hum and staff rhythm, with a softer shake on each step.',
   ],
   [
     'witch',
     'Witch doctor',
     'Brew + dance',
-    'The two layers together at their in-game balance. Listen for the steps over the bubbling brew.',
+    'The two layers together at their in-game balance. Listen for the hum over the bubbling brew.',
   ],
   [
     'battle',
@@ -162,7 +162,7 @@ function paint() {
   get('status').textContent = loading
     ? 'Loading…'
     : (pair ? 'Comparing' : busy ? 'Looping' : offset ? 'Paused' : 'Ready') +
-      (side === 'a' ? ' · A · Current' : ' · B · New stereo');
+      (side === 'a' ? ' · A · Current' : ' · B · Refined');
 }
 function cancel() {
   for (const job of jobs) clearTimeout(job);
@@ -213,7 +213,7 @@ async function play(compare = false) {
   try {
     const id = clips[index]?.[0];
     const [buffers] = await Promise.all([
-      Promise.all(sides.map((k) => load(`/tunes/pots/${id}-${k}.wav`))),
+      Promise.all(sides.map((k) => load(`/tunes/refined/${id}-${k}.wav`))),
       ctx.resume(),
     ]);
     if (token !== epoch) return;
