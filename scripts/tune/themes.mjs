@@ -1,3 +1,4 @@
 import { runnerImport } from 'vite';
 
-await runnerImport('./scripts/tune/themes.ts');
+const { module } = await runnerImport('./scripts/tune/arrange.ts');
+module.themes();

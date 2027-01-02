@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino TD · Little Giants — On the Trail</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#fff8e9;--muted:#a0b7b9;--line:#294147;--base:#0a161b;--panel:#102329;--gold:#ffbf78;--tint:#ffd098}
+body{margin:0;background:radial-gradient(ellipse at 48% 0%,#183437,transparent 65%) var(--base);min-height:100vh;color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main,header{width:min(1120px,94%);margin:auto}
+header,.brand,.row,.controls,.timing,.meta,.choice,.modes,.shortcuts{display:flex;align-items:center}
+header{height:74px;border-bottom:1px solid #ffffff14;justify-content:space-between}
+.brand{font-size:23px;font-weight:850;letter-spacing:-.8px;gap:12px}
+svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{height:34px;width:34px;color:#0a1e22;background:var(--gold);border-radius:11px;padding:5px}
+small,.overline{color:var(--muted);font-size:11px;letter-spacing:1.9px;text-transform:uppercase;font-weight:700}
+.brand small{border-left:1px solid #ffffff42;padding-left:14px}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.6px;line-height:1.1;margin:24px 0 20px}
+h2,h3,p{margin:0}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.16;letter-spacing:-.9px}
+.grid{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(285px,1fr);gap:22px;align-items:start}
+article,aside{border-radius:21px;border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+article{box-shadow:0 20px 60px #03111852}
+#landscape{width:100%;height:auto;aspect-ratio:920/345;stroke:none;fill:currentColor;overflow:hidden}
+.deck{padding:21px 26px 23px}
+button,input{color:inherit;cursor:pointer;font:inherit;border:none;margin:0;padding:0;background:none;touch-action:manipulation}
+button:hover{background:#ffffff08}
+.scrub{position:relative;height:78px;margin:17px 0 0;border-radius:6px;overflow:hidden}
+button:focus-visible,input:focus-visible,.scrub:focus-within{outline:2px solid white;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.row,.controls,.timing{justify-content:space-between;gap:10px}
+.meta{gap:9px;color:var(--muted);margin-top:5px;font-size:14px}
+.meta::before{content:'';border-radius:50%;width:7px;height:7px;background:var(--tint)}
+#tempo{color:var(--tint);white-space:nowrap;font-weight:700;font-size:14px;letter-spacing:.35px}
+canvas,#seek{width:100%;height:100%;position:absolute;inset:0}
+#seek{opacity:0}
+.timing{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:4px 0 17px}
+#elapsed{color:var(--text)}
+#status{text-align:center}
+#play{display:flex;justify-content:center;align-items:center;width:54px;height:54px;border-radius:50%;flex:none;background:var(--tint);color:#102328}
+#play:hover{filter:brightness(1.12)}
+.modes{gap:10px}
+.mode{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#d0dfdc;padding:11px 15px;border:1px solid #3c555b;border-radius:11px;white-space:nowrap}
+.mode svg{width:18px;height:18px}
+.mode[aria-pressed=true]{color:var(--tint);background:color-mix(in srgb,var(--tint) 9%,transparent);border-color:var(--tint)}
+aside{padding:17px 13px 13px}
+aside h3{margin:0 10px 10px}
+.choice{gap:13px;border:1px solid transparent;width:100%;text-align:left;border-radius:13px;padding:13px 11px;margin:4px 0}
+.choice[aria-current]{background:color-mix(in srgb,var(--color) 8%,transparent);border-color:color-mix(in srgb,var(--color) 65%,transparent)}
+.badge{display:grid;place-items:center;flex:none;width:39px;height:39px;font-size:14px;font-weight:700;border-radius:50%;color:var(--color);background:color-mix(in srgb,var(--color) 11%,transparent)}
+.choice[aria-current] .badge{color:#102127;background:var(--color)}
+.choice strong{display:block;letter-spacing:-.35px;font-size:17px;color:var(--text);line-height:1.22}
+.choice[aria-current] strong{color:var(--color)}
+.choice .mood{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.choice svg{margin-left:auto;color:var(--color);opacity:0;flex:none;width:19px}
+.choice[aria-current] svg{opacity:1}
+#play svg{stroke:none;fill:currentColor;width:26px;height:26px}
+#reference{border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+.shortcuts{justify-content:center;gap:25px;padding:23px 0;color:var(--muted);font-size:13px}
+kbd{font:inherit;font-weight:600;color:#d8e6e7;border:1px solid #3b555a;border-radius:5px;padding:1px 5px;margin-right:3px}
+@media(max-width:820px){
+ header,main{width:min(94%,650px)}header{height:58px}.brand{font-size:21px}h1{font-size:30px;margin:15px 0}
+ .grid{grid-template-columns:1fr;gap:13px}
+ aside{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ aside h3{display:none}#reference{margin:0;padding:0;border:0}
+ .choice{margin:0;padding:10px 8px;gap:9px;height:100%}.badge{width:29px;height:29px;font-size:12px}.choice strong{font-size:15px}.choice svg{display:none}
+ .choice .mood{font-size:12px}.shortcuts{gap:14px;font-size:12px;flex-wrap:wrap;padding:16px 0}
+ .deck{padding:16px 19px}.scrub{height:61px;margin-top:13px}
+}
+@media(max-width:500px){
+ .brand small{font-size:10px;padding-left:11px}.brand svg{height:29px;width:29px}.brand{font-size:19px;gap:9px}header{height:49px}
+ h1{font-size:26px;margin:13px 0}article,aside{border-radius:16px}
+ .deck{padding:14px}.scrub{height:53px;margin-top:11px}.timing{margin:3px 0 12px}.meta{font-size:13px;margin-top:3px}
+ .mode{font-size:12px;padding:9px;gap:6px}.mode svg{width:16px;height:16px}.modes{gap:7px}#play{width:44px;height:44px}
+ #tempo{font-size:12px}#landscape{height:clamp(139px,38vw,180px)}.shortcuts{display:none}
+ .choice{gap:6px;padding:9px 5px}.choice strong{font-size:14px}.choice .mood{font-size:11px}.badge{width:24px;height:24px;font-size:11px}
+ aside{gap:4px;padding:6px;margin-bottom:12px}.choice{border-radius:9px}
+}
+@media(max-width:364px){.choice .badge{display:none}.choice{padding:10px 7px}.mode svg{display:none}.mode{padding:9px}.modes{gap:5px}}
+
+#sections{min-width:0;padding:0;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:14px 0 0}
+#sections[hidden]{display:none}
+#sections button{display:grid;gap:3px;align-content:center;justify-items:center;min-height:40px;border-radius:9px;color:#c5dcd9;border:1px solid #345055;font-size:14px;font-weight:600}
+#sections button[aria-pressed=true]{background:#1b423e;color:var(--tint);border-color:#5c9680}
+#sections time{font-weight:500;opacity:.8;font-size:12px;font-variant-numeric:tabular-nums}
+#sections button:disabled{opacity:.55}
+@media(max-width:820px){#reference{grid-column:span 1}}
+@media(max-width:520px){#sections{gap:3px;margin-top:8px}#sections time{font-size:10px}}
+ #sections{margin:0}#hint{font-size:13px;color:var(--muted);margin:10px 0 15px}#sections [data-pending]{border-color:#ffbf78;color:#ffbf78} #sections button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 9%,transparent);border-color:var(--tint)} @media(max-width:820px){#reference{grid-column:auto}} @media(max-width:500px){h1{font-size:23px}#hint{font-size:12px}} </style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></symbol>
+<symbol id="tri" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q2 1 0 2L8 21q-2 1-2-1z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 013-3h14m-3-3 3 3-3 3M21 13v2a3 3 0 01-3 3H4m3-3-3 3 3 3"/></symbol>
+
+</defs></svg>
+<header><div class="brand"><svg aria-hidden="true"><use href="#wave"/></svg>Dino TD<small>Sound room</small></div></header>
+<main>
+<h1>Little Giants — On the Trail</h1>
+<div class="grid">
+<article aria-label="Theme player">
+<svg id="landscape" viewBox="0 0 920 345" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dinosaurs on a jungle ridge">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".76" stop-color="var(--haze)"/></linearGradient>
+<linearGradient id="planet" x2="0" y2="1"><stop stop-color="var(--sun)"/><stop offset="1" stop-color="var(--haze)"/></linearGradient>
+<g id="palm">
+<path d="M-5 0Q-1-38-11-71L-8-73Q5-40 5 0ZM-9-67Q-39-69-54-43L-49-46-53-37Q-40-62-9-67ZM-7-68Q-47-91-69-64L-49-69-54-64Q-19-75-7-63ZM-7-69Q-28-109-54-89L-41-86-44-83Q-20-81-7-63ZM-8-67Q-17-89-6-103L-3-87-1-93Q0-80-8-67ZM-11-68Q12-102 44-86L24-82 29-78Q10-81-10-66ZM-8-68Q24-87 55-55L43-60 46-55Q15-74-8-64ZM-8-68Q25-72 28-29L20-39 21-33Q16-57-8-68ZM-10-68Q-35-55-27-26L-22-43-20-37Q-19-59-10-68Z"/>
+</g>
+<path id="fern" d="M0 0Q-7-19-38-20L-12-9Q-36-14-42-5L0 0Q-14-25-24-36L-16-30-20-39Q0-23 0 0Q-1-33 10-48L8-32 13-38Q14-16 0 0Q20-29 41-28L24-18 33-20Q26-10 0 0Q26-18 45-9Z"/>
+<path id="bird" d="M0 0Q10-5 21 3Q27-7 42-7Q28-3 24 6L20 7Q13 1 0 0Z"/>
+<g id="longneck">
+<path d="M0 14Q67 54 133 12C180-20 211-27 252-10C286 3 302-14 324-83Q344-150 384-152L392-158 408-157 419-153 435-151 440-144 435-139 406-138Q393-134 378-139C354-129 356-80 345-36Q332 23 291 42L283 75 293 81 291 87 268 87Q261 83 263 70L258 43Q217 55 189 42L171 60 162 82 171 87 144 87 145 77 156 44 156 25Q86 68 14 25Z"/>
+<path d="M258 31L283 34 301 62 305 73 316 81 315 86 294 86 289 80 275 59ZM165 26H198L200 58 196 77 208 84 207 88 182 88 175 51Z"/>
+<path d="M174-5Q217-29 253-10Q267-6 280-9Q269-3 250-8Q218-20 174-5Z" fill="var(--tint)" opacity=".55"/>
+<circle cx="405" cy="-151" r="1.8" fill="var(--tint)"/>
+</g>
+<g id="stego">
+<path d="M0 10Q75 29 120-7Q183-66 259-20Q296 5 327 18L352 20 364 31 375 37 370 44 345 45 329 35 289 35 284 72 296 80 293 85 270 85 260 40 242 68 249 80 225 80 224 66 231 41 185 40 174 69 189 81 164 83 156 65 152 39 134 56 119 74 125 82 102 82 106 64 122 39 126 21Q73 43 0 10Z"/>
+<path d="M99 10L78-8 79-19 107-12 118 0 106-19 115-41 139-35 152-21 139-46 156-71 182-57 187-31 184-58 207-87 231-58 221-26 235-52 259-65 274-41 258-15 281-29 299-23 300-5 286 6 312-3 320 12 309 25 212 8Z"/>
+<path d="M36 21L11-8 48 19 39-12 59 20 74-5 70 27Z"/>
+<circle cx="348" cy="30" r="2" fill="var(--tint)"/>
+</g>
+<g id="crest">
+<path d="M0 17C64 26 104-10 161-37Q188-50 249-46Q275-51 292-89L315-126Q284-150 244-149L243-159Q281-166 333-139L353-136 372-117 398-108 405-100 400-95 376-94 343-106 325-94C315-50 302-16 279-4L288 21 305 30 302 37 281 32 258 9 228 15 215 36 228 56 251 65 248 70 211 69 173 25 155 5Q64 39 0 17Z"/>
+<path d="M153-16L196 4 165 38 144 59 160 68 125 69 137 52 151 20ZM226-4L249 1 254 26 271 41 266 47 244 34Z"/>
+<circle cx="347" cy="-126" r="2.4" fill="var(--tint)"/>
+</g>
+</defs>
+<rect width="920" height="345" fill="url(#sky)"/>
+<g id="disc"><circle r="126" opacity=".09" fill="var(--sun)"/><circle r="105" opacity=".13" fill="var(--sun)"/><circle r="88" fill="url(#planet)"/></g>
+<g id="stars" fill="#edfff8"><circle cx="341" cy="27" r="1.5"/><circle cx="287" cy="85" r="2"/><circle cx="494" cy="42" r="1"/><circle cx="772" cy="51" r="2"/><circle cx="402" cy="68" r="1"/><path d="M383 105l3-12 3 12 9 2-9 2-3 12-3-12-9-2Z"/></g>
+<path opacity=".36" fill="var(--sun)" d="M165 104h263l-49-6-38-1-24-11-36-2-29 12h-32ZM602 67h256l-38-8-26 1-51-14-52 15Z"/>
+<g fill="var(--ridge)" opacity=".55"><path d="M0 164L182 84 235 161 292 130 364 170 424 127 523 168 576 142 630 172 735 87 787 119 823 87 920 143V298H0Z"/></g>
+<path fill="var(--ridge)" d="M0 178L161 140 217 173 276 166 321 204 380 184 474 210 529 182 633 219 706 147 768 175 822 115 920 137V289H0Z"/>
+<path fill="var(--green)" d="M0 152Q183 172 213 189T350 222L405 201 443 214 490 196 597 235 658 206 707 215 746 181 777 196 865 147 920 179V312H0Z"/>
+<g fill="var(--green)">
+<use href="#palm" transform="translate(222 224) scale(.8)"/><use href="#palm" transform="translate(260 225) scale(-.54 .54)"/>
+<use href="#palm" transform="translate(724 232) scale(-.99 .99)"/><use href="#palm" transform="translate(678 235) scale(.57)"/>
+<use href="#bird" transform="translate(282 65) scale(.78)"/><use href="#bird" transform="translate(239 87) scale(.57)"/><use href="#bird" transform="translate(320 83) scale(.4)"/>
+</g>
+<path fill="var(--haze)" opacity=".68" d="M0 237H920V315H0Z"/>
+<path fill="var(--sun)" opacity=".75" d="M394 238h267l-52 3H454ZM349 251h311l-90 4-68-2ZM621 263h102l-126 4Z"/>
+<g fill="var(--ink)">
+<path d="M0 198L101 223 165 258 229 277 317 266 377 268 404 259 471 262 509 254 611 257 658 266 703 261 743 270 800 248 920 225V345H0Z"/>
+<g id="level"><use href="#longneck" transform="translate(213 184) scale(.95)"/><use href="#longneck" transform="translate(164 240) scale(.4)"/></g>
+<g id="track"><use href="#stego" transform="translate(254 163) scale(1.2)"/><use href="#stego" transform="translate(125 223) scale(.58)"/><use href="#stego" transform="translate(624 239) scale(.36)"/></g>
+
+<use href="#palm" transform="translate(126 282) scale(2.4)"/><use href="#palm" transform="translate(813 282) scale(-2 2)"/>
+<use href="#fern" transform="translate(241 275) scale(1.25)"/><use href="#fern" transform="translate(686 267) scale(.79)"/>
+</g>
+<g fill="#07181f">
+<use href="#palm" transform="translate(21 285) scale(-3.2 3.2)"/><use href="#palm" transform="translate(918 280) scale(3.1)"/>
+<path d="M0 252L108 280 187 306 303 329 420 309 556 321 650 295 706 301 821 268 920 228V345H0Z"/>
+<use href="#fern" transform="translate(121 326) scale(3.3)"/><use href="#fern" transform="translate(224 342) scale(2.15)"/><use href="#fern" transform="translate(368 345) scale(.96)"/><use href="#fern" transform="translate(740 337) scale(2.53)"/><use href="#fern" transform="translate(815 303) scale(-2.61 2.61)"/>
+</g>
+</svg>
+<div class="deck">
+<div class="row"><h2 id="title">On the Trail</h2><span id="tempo">120 BPM</span></div>
+<p class="meta" id="instrument">G minor pentatonic</p>
+<div class="scrub"><canvas id="waveform" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1" value="0" step=".001" aria-label="Playback position"></div>
+<div class="timing"><span id="elapsed">0:00.0</span><span id="status" role="status">Loading…</span><span id="duration">–</span></div>
+<fieldset id="sections" aria-label="Choose a mood"></fieldset><p id="hint">Switch moods on the next beat, or play a four-bar demo of each.</p>
+<div class="controls">
+<button type="button" id="play" aria-label="Play" title="Play" disabled><svg aria-hidden="true"><use href="#tri"/></svg></button>
+<div class="modes"><button type="button" class="mode" id="demo" aria-pressed="false" title="Play four bars of each mood, then return to calm">Auto demo</button>
+<button type="button" id="loop" class="mode" aria-pressed="false" title="Repeat this theme"><svg aria-hidden="true"><use href="#repeat"/></svg>Loop</button>
+
+</div>
+</div></div>
+</article>
+<aside aria-label="Theme choices">
+<h3 class="overline">Themes</h3>
+<div id="reference"><h3 class="overline">Reference</h3></div>
+</aside>
+</div>
+<div class="shortcuts"><span><kbd>1</kbd><kbd>2</kbd> Themes</span><span><kbd>C</kbd><kbd>W</kbd><kbd>D</kbd> Mood</span><span><kbd>Space</kbd> Play or pause</span></div>
+</main>
+
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const tracks=[
+ ['track','On the Trail','G minor pentatonic',120,'16 bars · Stereo',521,'#95eac3','#5ebfb8','#fff3ae','#fffad6','#63af94','#2e7764','#123437'],
+ ['level','Current level','E minor pentatonic',116,'8 bars · Mono',562,'#ffcb86','#ce786e','#ffdb95','#fff7cc','#b16c63','#754557','#1c2a35']
+]
+const moods=['Calm','Wave','Danger'],order=[0,1,2,0]
+let ctx,active,current=0,mode=0,demo=false,repeat=false,loading=true,ticket=0,offset=0,animation,queued
+let buffers=[],peaks=[]
+const choices=tracks.map(([id,title,,,detail,,tint],i)=>{
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.className='choice'
+ btn.dataset.id=id
+ btn.style.setProperty('--color',tint)
+ btn.innerHTML=`<span class="badge">${i+1}</span><span><strong>${title}</strong><span class="mood">${detail}</span></span><svg aria-hidden="true"><use href="#wave"/></svg>`
+ btn.setAttribute('aria-label',title)
+ if(i===1)$('reference').append(btn)
+ else $('reference').before(btn)
+ btn.onclick=()=>select(i)
+ return btn
+})
+const buttons=moods.map((name,i)=>{
+ const b=document.createElement('button')
+ b.type='button'
+ b.dataset.mood=name.toLowerCase()
+ b.textContent=name
+ b.onclick=()=>manual(i)
+ $('sections').append(b)
+ return b
+})
+const cache=new Map()
+function load(file){
+ if(!cache.has(file)){
+   const task=fetch(`./${file}.wav`,{cache:'no-store'}).then(async response=>{
+     if(!response.ok)throw Error('Missing audio')
+     return ctx.decodeAudioData(await response.arrayBuffer())
+   }).catch(error=>{cache.delete(file);throw error})
+   cache.set(file,task)
+ }
+ return cache.get(file)
+}
+const stamp=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`
+const bars=()=>current?8:16
+const span=()=>demo?16:bars()
+const bar=()=>buffers.length?buffers[0].duration/bars():240/tracks[current][3]
+const duration=()=>span()*bar()
+const position=()=>active?Math.max(0,ctx.currentTime-active.start)%duration():offset
+const canvas=$('waveform'),pen=canvas.getContext('2d')
+function redraw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,scale=devicePixelRatio||1
+ canvas.width=w*scale
+ canvas.height=h*scale
+ pen.scale(scale,scale)
+ const count=bars()*Math.max(1,Math.floor(w/(4*span())))
+ peaks=buffers.map(buffer=>{
+   const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i))
+   return Array.from({length:count},(_,i)=>{
+     let peak=0
+     const lo=Math.floor(buffer.length*i/count),hi=Math.floor(buffer.length*(i+1)/count)
+     for(const samples of channels)for(let k=lo;k<hi;k++)peak=Math.max(peak,Math.abs(samples[k]))
+     return peak
+   })
+ })
+ draw()
+}
+function draw(){
+ const t=position(),frac=t/duration()
+ if(active&&queued&&ctx.currentTime>=queued.at){mode=queued.index;queued=null}
+ if(demo)mode=order[Math.min(3,Math.floor(frac*4))]
+ buttons.forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(i===mode))
+   b.toggleAttribute('data-pending',queued?.index===i)
+ })
+ const label=loading?'Loading…':!buffers.length?'Select again to retry':queued?`${moods[mode]} → ${moods[queued.index]}`:`${moods[mode]} · Bar ${Math.min(span(),Math.floor(t/bar())+1)} of ${span()}`
+ if($('status').textContent!==label)$('status').textContent=label
+ $('elapsed').textContent=stamp(t)
+ $('seek').value=frac
+ $('seek').setAttribute('aria-valuetext',stamp(t))
+ const w=canvas.clientWidth,h=canvas.clientHeight,cursor=frac*w
+ pen.clearRect(0,0,w,h)
+ pen.font='10px Segoe UI, sans-serif'
+ const tint=tracks[current][6]
+ for(let i=0;i<span();i++){
+   const x=i*w/span()
+   pen.fillStyle=i%4===0?'#d3e2e088':'#d3e2e022'
+   pen.fillRect(x,14,1,h-14)
+   pen.fillStyle=i===Math.floor(frac*span())?tint:'#a0b7b9'
+   pen.fillText(i+1,x+1,9)
+ }
+ if(!peaks.length)return
+ const n=peaks[0].length,count=n*span()/bars(),step=w/count
+ for(let i=0;i<count;i++){
+   const layer=demo?order[Math.floor(i*4/count)]:mode
+   const x=step*i+1.5,size=Math.max(2,Math.min(h-15,Math.sqrt(peaks[layer][i%n])*(h-15)))
+   pen.fillStyle=x<cursor?tint:'#57787d'
+   pen.fillRect(x,14+(h-14-size)/2,step-1.6,size)
+ }
+ pen.fillStyle='#fff9e3'
+ pen.fillRect(Math.min(w-2,cursor),13,2,h-13)
+}
+new ResizeObserver(redraw).observe(canvas)
+function tick(){
+ if(active&&repeat&&demo&&ctx.currentTime>=active.start+active.next*duration()-.3){
+   schedule(active.start+active.next*duration())
+   active.next++
+ }
+ draw()
+ if(active)animation=requestAnimationFrame(tick)
+}
+function refresh(){
+ const on=!!active
+ const action=on?'Pause':'Play'
+ $('play').title=action
+ $('play').setAttribute('aria-label',action)
+ $('play').querySelector('use').setAttribute('href',on?'#pause':'#tri')
+ $('play').disabled=$('seek').disabled=$('demo').disabled=!buffers.length
+ for(const button of buttons)button.disabled=!buffers.length
+ $('loop').setAttribute('aria-pressed',String(repeat))
+ $('demo').setAttribute('aria-pressed',String(demo))
+ $('hint').textContent=demo?'Four bars each · Calm → Wave → Danger → Calm':'Choose a mood on the next beat, or hear all three in Auto demo.'
+ $('duration').textContent=buffers.length?stamp(duration()):'–'
+ draw()
+}
+function stop(){
+ queued=null
+ cancelAnimationFrame(animation)
+ if(!active)return
+ const {layers,master}=active
+ active=null
+ const now=ctx.currentTime
+ master.gain.cancelScheduledValues(now)
+ master.gain.setTargetAtTime(0,now,.004)
+ for(const {node} of layers){node.onended=null;node.stop(now+.025)}
+}
+function schedule(start){
+ for(let k=1;k<order.length;k++){
+   const at=start+k*4*bar()
+   if(at<=ctx.currentTime)continue
+   for(const [i,{gain}] of active.layers.entries()){
+     gain.setValueAtTime(i===order[k-1]?1:0,Math.max(ctx.currentTime,at-.04))
+     gain.linearRampToValueAtTime(i===order[k]?1:0,at)
+   }
+ }
+}
+function play(){
+ stop()
+ if(!buffers.length)return
+ ctx.resume()
+ offset%=duration()
+ if(demo)mode=order[Math.floor(offset/bar()/4)]
+ const master=new GainNode(ctx)
+ master.connect(ctx.destination)
+ const now=ctx.currentTime+.012
+ if(offset){master.gain.setValueAtTime(0,now);master.gain.linearRampToValueAtTime(1,now+.008)}
+ const layers=buffers.map((buffer,i)=>{
+   const node=new AudioBufferSourceNode(ctx,{buffer,loop:true})
+   const channel=new GainNode(ctx,{gain:i===mode?1:0})
+   node.connect(channel).connect(master)
+   node.start(now,offset%buffer.duration)
+   if(!repeat)node.stop(now+duration()-offset)
+   return {node,gain:channel.gain}
+ })
+ active={layers,master,start:now-offset,next:1}
+ if(demo)schedule(active.start)
+ layers[0].node.onended=()=>{
+   if(active?.layers!==layers)return
+   cancelAnimationFrame(animation)
+   active=queued=null
+   offset=0
+   refresh()
+ }
+ refresh()
+ tick()
+}
+function manual(index){
+ if(!buffers.length)return
+ if(demo){
+   offset=position()
+   const playing=!!active
+   stop()
+   demo=false
+   offset%=duration()
+   redraw()
+   if(playing)play()
+ }
+ if(!active){mode=index;play();return}
+ const now=ctx.currentTime
+ const beat=bar()/4
+ const at=active.start+Math.ceil((now+.04-active.start)/beat)*beat
+ if(queued&&queued.at<=now)mode=queued.index
+ queued={index,at}
+ for(const [i,{gain}] of active.layers.entries()){
+   gain.cancelScheduledValues(now)
+   gain.setValueAtTime(gain.value,now)
+   gain.setValueAtTime(i===mode?1:0,at-.04)
+   gain.linearRampToValueAtTime(i===index?1:0,at)
+ }
+ draw()
+}
+async function select(i){
+ const serial=++ticket
+ const playing=!!active
+ const barsPlayed=position()/bar(); const previousMode=mode
+ stop()
+ current=i
+ loading=true
+ buffers=[]
+ offset=0
+ const [id,title,instrument,bpm,,x,...palette]=tracks[i]
+ choices.forEach((choice,n)=>{
+   if(n===i)choice.setAttribute('aria-current','true')
+   else choice.removeAttribute('aria-current')
+   $(tracks[n][0]).setAttribute('display',n===i?'inline':'none')
+ })
+ ;['tint','sky','haze','sun','ridge','green','ink'].forEach((key,n)=>{document.documentElement.style.setProperty(`--${key}`,palette[n])})
+ $('disc').setAttribute('transform',`translate(${x} 127)`)
+ $('stars').setAttribute('display','none')
+ $('title').textContent=title
+ $('tempo').textContent=`${bpm} BPM`
+ $('instrument').textContent=instrument
+ redraw()
+ refresh()
+ try{
+   ctx??=new AudioContext()
+   if(playing)ctx.resume()
+   const result=await Promise.all(moods.map(name=>load(`${id}-${name.toLowerCase()}`)))
+   if(serial!==ticket)return
+   if(result.some(b=>b.length!==result[0].length))throw Error('Mismatched layers')
+   buffers=result; mode=previousMode
+   offset=barsPlayed%span()*bar()
+   loading=false
+   redraw()
+   if(playing&&!document.hidden)play()
+   else refresh()
+ }catch{
+   if(serial!==ticket)return
+   loading=false
+   refresh()
+ }
+}
+function pause(){
+ offset=position()
+ stop()
+ refresh()
+}
+$('play').onclick=()=>active?pause():play()
+$('loop').onclick=()=>{
+ const wasPlaying=!!active
+ offset=position()
+ stop()
+ repeat=!repeat
+ if(wasPlaying)play()
+ else refresh()
+}
+$('demo').onclick=()=>{
+ const where=position()
+ stop()
+ demo=!demo
+ offset=demo?0:where%duration()
+ redraw()
+ play()
+}
+$('seek').oninput=()=>{
+ if(!buffers.length)return
+ const playing=!!active
+ stop()
+ offset=Number($('seek').value)*duration()
+ if(playing)play()
+ else refresh()
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+ const button={' ':$('play'),'1':choices[0],'2':choices[1],c:buttons[0],w:buttons[1],d:buttons[2]}[e.key.toLowerCase()]
+ if(button){e.preventDefault();button.click()}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+select(0)
+</script>
+</body></html>
+

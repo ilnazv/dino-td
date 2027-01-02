@@ -30,3 +30,30 @@ Start `node scripts/tune/listen.mjs --full` and open [Little Giants](http://127.
 The full theme keeps the 114 BPM pulse through five eight-bar sections. Use the buttons to jump
 to the opening hook, flute variation, quiet horn bridge, ensemble or reprise. The player also
 offers the original sketch and current map tune for comparison.
+
+## Level music
+
+Run `npm run tune -- level track` for the reference and the score checks.
+Then run `node scripts/tune/level-player.mjs` and `node scripts/tune/listen.mjs --rich`.
+The [comparison](http://127.0.0.1:5434/) keeps the original eight-bar tune and switches
+between the stereo and mono arrangements at the same position. Auto demo covers two loops.
+
+To hear the earlier 16-bar On the Trail variation, run `node scripts/tune/trail-player.mjs`
+and `node scripts/tune/listen.mjs --trail` and open [its player](http://127.0.0.1:5433/).
+
+## Longer arrangement
+
+Run the level commands above, then `npm run tune -- extended` to check the notes.
+Render the stereo mix with `node scripts/tune/level-player.mjs --extended`.
+Run `node scripts/tune/listen.mjs --extended` for the [three-way comparison](http://127.0.0.1:5435/).
+Press 1 for the 32-bar version, 2 for the shorter arrangement or 3 for the original.
+All three start on the same beat. The short versions loop four times.
+
+## Revised finale
+
+Run the earlier level commands first to prepare the reference and the first long arrangement.
+Run `npm run tune -- finale` to check the revised score, then `node scripts/tune/level-player.mjs --finale`
+and `node scripts/tune/listen.mjs --finale`. Open the [ending comparison](http://127.0.0.1:5436/).
+Choose Finale at 0:50 and switch between the new ending (1), previous ending (2) and original tune (3).
+The first 24 bars have the same notes in both long arrangements.
+The approved beta choice is the 32-bar arrangement with the revised finale.

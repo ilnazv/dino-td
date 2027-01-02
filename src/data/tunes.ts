@@ -1,5 +1,8 @@
 import type { Tune } from '../audio/tune';
+import { extend } from './extended';
+import { finale } from './finale';
 import { dawn, giants, trail, watch } from './themes';
+import { track } from './track';
 
 /** Drums and a restless kalimba, for every level. */
 export const levelTune: Tune = {
@@ -190,7 +193,12 @@ export const rideTune: Tune = {
   ],
 };
 
+export const extended = extend(levelTune);
+export const revised = finale(extended);
 export const tunes: readonly Tune[] = [
+  revised,
+  extended,
+  track,
   mapTune,
   levelTune,
   winTune,
