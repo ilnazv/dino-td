@@ -7,6 +7,12 @@ or adapting one of these costs far less than starting again. The rule for keepin
 To see one, check out its branch in a worktree and open its page. To use one, copy its code into a branch from
 `origin/main`, and remove its row here once nothing of it is left to use.
 
+## Tower loops
+
+The first redesign of tar, lava, volcano, brew and dance is on `prototype/pot-sounds` at commit `dd253140`.
+See `src/audio/pots.ts`. Run `npm run in-turn -- scripts/tune/pots/run.mjs` and `npm run dev`, then open
+`/pots.html`. The branch tip plays the approved refined mix instead.
+
 ## Tower shots and hits
 
 On `prototype/tower-audio`, Refined and Field are in `src/audio/towerTakes.ts` and Arcade is in `src/audio/arcade.ts`.

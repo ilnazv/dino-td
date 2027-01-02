@@ -175,29 +175,34 @@ test('building, upgrading, selling and fighting make sounds', async ({ page }) =
     .toContain('0.50');
 });
 
-test('a tar sprayer is heard while dinos are near it', async ({ page }) => {
-  await listen(page);
-  await startGame(page);
-  const volumes = () =>
-    page.evaluate(() => window.loops.map(({ volume }) => Math.round(volume.value * 10) / 10));
-  await page.keyboard.press('3');
-  await page.locator('#game').click({ position: GRASS });
-  await page.keyboard.press('Enter');
-  // Pauses in the same moment as it is heard: on a slow computer the wave can be over before a click arrives.
-  const pauseOnceHeard = () =>
-    page.evaluate(() => {
-      const heard = window.loops.some(({ volume }) => volume.value > 0.9);
-      if (heard) document.querySelector<HTMLButtonElement>('#pause')?.click();
-      return heard;
-    });
-  await expect.poll(pauseOnceHeard, { timeout: 60_000 }).toBe(true);
-  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
-  await expect.poll(volumes).toEqual([0]);
-  await page.getByRole('button', { name: 'Resume' }).click();
-  await page.getByRole('button', { name: 'x3' }).click();
-  // Nobody is left at the end of the wave.
-  await expect.poll(volumes, { timeout: 40_000 }).toEqual([0]);
-});
+for (const path of ['/', '/beta/']) {
+  test(`a tar sprayer is heard while dinos are near it at ${path}`, async ({ page }) => {
+    await listen(page);
+    await startGame(page, path);
+    const volumes = () =>
+      page.evaluate(() => window.loops.map(({ volume }) => Math.round(volume.value * 10) / 10));
+    await page.keyboard.press('3');
+    await page.locator('#game').click({ position: GRASS });
+    await page.keyboard.press('Enter');
+    // Pauses in the same moment as it is heard: on a slow computer the wave can be over before a click arrives.
+    const pauseOnceHeard = () =>
+      page.evaluate(() => {
+        const heard = window.loops.some(({ volume }) => volume.value > 0.9);
+        if (heard) document.querySelector<HTMLButtonElement>('#pause')?.click();
+        return heard;
+      });
+    await expect.poll(pauseOnceHeard, { timeout: 60_000 }).toBe(true);
+    expect(await page.evaluate(() => window.loops.map((loop) => loop.channels))).toEqual([
+      path === '/' ? 1 : 2,
+    ]);
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await expect.poll(volumes).toEqual([0]);
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await page.getByRole('button', { name: 'x3' }).click();
+    // Nobody is left at the end of the wave.
+    await expect.poll(volumes, { timeout: 40_000 }).toEqual([0]);
+  });
+}
 
 test('music stops while the page is hidden', async ({ page }) => {
   await listen(page);
@@ -240,6 +245,9 @@ for (const path of ['/', '/beta/']) {
       .toBe(true);
     const channels = await page.evaluate(() => window.effectChannels);
     const beta = path === '/beta/';
+    const loops = await page.evaluate(() => window.loopChannels);
+    for (const name of ['tar', 'lava', 'volcano', 'brew', 'dance'])
+      expect(loops[name], name).toBe(beta ? 2 : 1);
     for (const name of ['throwSpear', 'throwStone', 'hit', 'crash'])
       expect(channels[name], name).toEqual(beta ? [2, 2, 2] : [1]);
     for (const { id, boss } of enemies) {

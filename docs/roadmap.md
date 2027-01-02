@@ -588,7 +588,7 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S8. Pots, volcano and dance
 
-- [ ] Tar, lava and brew sound as thick or thin as they look, and all five loops are in stereo.
+- [x] Tar, lava and brew sound as thick or thin as they look, and all five loops are in stereo.
 
 ### S9. Building, upgrading, selling and a lost life
 

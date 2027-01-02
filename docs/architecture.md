@@ -800,6 +800,8 @@ The separate `wildDinos` gate selects three stereo calls per non-boss species an
 `wildVoice.ts` models breath, throat resonances and landing weight. `wildMoves.ts` supplies physical actions.
 `wildSounds.ts` sets the gains and seeds from the approved voice guide. Crowd uses rendered durations
 and plays these effects at 82% of their solo level. Boss sounds keep their own settings.
+The `refinedPots` gate selects the stereo mix of the five tower loops in `refinedPots.ts`.
+Both channels reuse the original layers and random sequence in `loops.ts`, keeping the rhythm and loop lengths.
 The effects report uses the beta mix. The battle tests cover both mixes.
 
 The steps of a boss are no events either, since only the sound needs them: `Footsteps` in `footsteps.ts` compares how far it

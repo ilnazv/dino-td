@@ -252,6 +252,7 @@ export function renderVersion({ seconds, play }: AnyEffect): Sound {
 export interface EffectOptions {
   naturalTowers?: boolean;
   wildDinos?: boolean;
+  refinedPots?: boolean;
 }
 export function renderEffect(
   name: EffectName,
