@@ -44,7 +44,11 @@ export interface Battle {
 }
 
 /** The effects of the last wave of the last level at triple speed, with this many fully upgraded towers. */
-export function soundOfBattle(count: number, options: EffectOptions = {}): Battle {
+export function soundOfBattle(
+  count: number,
+  options: EffectOptions = {},
+  loopBank?: ReadonlyMap<LoopName, Sound>,
+): Battle {
   const last = levels.at(-1);
   const wave = last?.waves.at(-1);
   if (!last || !wave) throw new Error('There is no last wave');
@@ -75,7 +79,11 @@ export function soundOfBattle(count: number, options: EffectOptions = {}): Battl
   const rng = createRng(1);
   const sounds = new Map(effectNames.map((name) => [name, renderEffect(name, options)]));
   const versions = new Map<EffectName, number>();
-  const loops = loopNames.map((name) => ({ name, sound: renderLoop(name), gains: [] as number[] }));
+  const loops = loopNames.map((name) => ({
+    name,
+    sound: loopBank?.get(name) ?? renderLoop(name),
+    gains: [] as number[],
+  }));
   const asked = new Map<EffectName, number>();
   const played = new Map<EffectName, number>();
   const starts: { at: number; rate: number; volume: number; sound: Sound }[] = [];
@@ -118,7 +126,8 @@ export function soundOfBattle(count: number, options: EffectOptions = {}): Battl
       }
     }
     const samplesPerStep = (STEP_SECONDS / SPEED) * SAMPLE_RATE;
-    for (const { sound, gains } of loops) {
+    for (const { sound: source, gains } of loops) {
+      const sound = 'left' in source ? source[side] : source;
       let gain = 0;
       for (let i = 0; i < sum.length; i++) {
         const wanted = gains[Math.floor(i / samplesPerStep)] ?? 0;
@@ -130,7 +139,10 @@ export function soundOfBattle(count: number, options: EffectOptions = {}): Battl
   };
   const left = mix('left');
   return {
-    sound: starts.some(({ sound }) => 'left' in sound) ? { left, right: mix('right') } : left,
+    sound:
+      loops.some(({ sound }) => 'left' in sound) || starts.some(({ sound }) => 'left' in sound)
+        ? { left, right: mix('right') }
+        : left,
     asked,
     played,
     loops: loops.filter(({ gains }) => gains.some((one) => one > 0)).map(({ name }) => name),

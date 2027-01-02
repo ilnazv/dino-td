@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino TD · Pots and potions</title>
+<link rel="stylesheet" href="/scripts/tune/pots/player.css">
+</head>
+<body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><circle cx="21" cy="21" r="21" fill="#ffc16b"/><path d="M10 19v4m5-9v14m6-20v26m6-20v14m5-9v4" stroke="#132729" stroke-width="3" stroke-linecap="round"/></svg> Dino TD</div><small>Sound room</small></header>
+<main>
+<h1>Pots and potions</h1>
+<p>Pick a scene, then switch between A and B at the same point in the sound.</p>
+<div class="layout">
+<aside><small>Scenes</small><nav class="scenes" id="list" aria-label="Scenes"></nav></aside>
+<article>
+<div class="stage">
+<svg aria-hidden="true" viewBox="0 0 800 260" preserveAspectRatio="none">
+<circle cx="635" cy="98" r="63" fill="#ffe5ab"/>
+<path fill="#527771" d="M0 121L71 98 136 120 265 71 377 102 457 56 539 109 574 89 638 136 753 73 800 99V260H0Z"/>
+<path fill="#345650" d="M0 80L114 115 189 156 314 130 423 176 563 125 625 165 707 101 800 79V260H0Z"/>
+<path fill="#243f3d" d="M0 110L53 125 112 182 277 199 342 185 483 197 591 176 653 133 752 150 800 136V260H0Z"/>
+<path fill="#a38d68" d="M0 215L123 185 318 155 511 160 800 220V260H0Z"/>
+<path fill="#c7ad7f" d="M0 252L155 190 342 161 542 182 676 213 800 259V260H0Z"/>
+<path fill="#102b2b" d="M0 167L34 188 42 218 73 196 62 226 119 219 76 251 177 260H0ZM800 151L778 217 752 178 754 223 721 205 735 237 672 229 705 260H800Z"/>
+</svg>
+<canvas id="model" aria-label="Animated tower preview"></canvas>
+<small id="tag"></small>
+</div>
+<section>
+<h2 id="name">Tar sprayer</h2>
+<p id="info"></p>
+<div class="choices"><button type="button" id="a"><b>A</b>Current</button><button type="button" id="b"><b>B</b>New stereo</button></div>
+<div class="meter"><div id="progress"></div></div>
+<div class="line"><span id="status" role="status">Ready</span><span id="time"></span></div>
+<div class="controls"><button type="button" id="play">▶ Play</button><button type="button" id="pair">Play A then B</button><label>Volume <input type="range" min="0" max="1" step=".01" value=".85" id="volume"></label></div>
+<footer><span><kbd>Space</kbd> Play / pause</span><span><kbd>A</kbd> <kbd>B</kbd> Switch</span><span><kbd>1–7</kbd> Scene</span></footer>
+</section>
+</article>
+</div>
+</main>
+<script type="module" src="/scripts/tune/pots/player.ts"></script>
+</body>
+</html>
