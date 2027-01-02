@@ -7,7 +7,8 @@ declare global {
     heard: { context: AudioContext; meter: AnalyserNode }[];
     /** Whether the effects have been calculated. Until then, none is played. */
     effectsReady: boolean;
-    towerChannels: number[][];
+    /** Number of channels in each take sent by the effects worker. */
+    effectChannels: Record<string, number[]>;
     backgrounds: AudioParam[];
     /** The lengths in seconds of the effects played so far. */
     effects: number[];
@@ -39,9 +40,11 @@ export async function listen(page: Page): Promise<void> {
         super(url, options);
         if (!String(url).includes('effectWorker')) return;
         this.addEventListener('message', ({ data }: MessageEvent<EffectSounds>) => {
-          const effects = new Map(data.effects);
-          window.towerChannels = (['throwSpear', 'throwStone', 'hit', 'crash'] as const).map(
-            (name) => effects.get(name)?.map((sound) => ('left' in sound ? 2 : 1)) ?? [],
+          window.effectChannels = Object.fromEntries(
+            data.effects.map(([name, takes]) => [
+              name,
+              takes.map((take) => ('left' in take ? 2 : 1)),
+            ]),
           );
           window.effectsReady = true;
         });

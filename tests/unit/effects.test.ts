@@ -7,6 +7,7 @@ import { loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import { channelsOf } from '../../src/audio/studio/studio';
 import { rise } from '../../src/audio/waves';
+import { hasWildSound } from '../../src/audio/wildSounds';
 import { compy, enemies } from '../../src/data/enemies';
 import { valleyLevel } from '../../src/data/levels';
 import { catapult, spearThrower, tarSprayer, towers } from '../../src/data/towers';
@@ -21,12 +22,39 @@ import { HEADROOM } from '../../src/sound/output';
 import { loopsOf, loopsOfTowers } from '../../src/sound/spraying';
 
 describe('effects', () => {
+  it('keeps all 75 wild dino takes distinct, stereo and free of clipping', () => {
+    const energies = new Set<number>();
+    for (const name of effectNames.filter(hasWildSound)) {
+      const takes = renderEffect(name, { wildDinos: true });
+      expect(takes).toHaveLength(name.endsWith('Defeat') ? 3 : 1);
+      for (const take of takes) {
+        const sides = channelsOf(take);
+        expect(sides).toHaveLength(2);
+        for (const side of sides) {
+          const peak = peakOf(side);
+          expect(peak).toBeGreaterThan(0.02);
+          expect(peak).toBeLessThan(0.66);
+          expect(Math.abs(side[0] ?? 1)).toBeLessThan(0.01);
+          expect(Math.abs(side.at(-1) ?? 1)).toBeLessThan(0.01);
+        }
+        energies.add(sides[0].reduce((energy, v) => energy + v * v, 0));
+      }
+    }
+    expect(energies.size).toBe(75);
+  });
+  it('counts overlapping calls for their rendered duration', () => {
+    const crowd = new Crowd(true);
+    expect(crowd.admit('triceratopsDefeat', 0, 0.97)).toBeGreaterThan(0);
+    expect(crowd.admit('triceratopsDefeat', 0.4, 0.97)).toBeGreaterThan(0);
+    expect(crowd.admit('triceratopsDefeat', 0.9, 0.97)).toBe(0);
+    expect(crowd.admit('triceratopsDefeat', 1, 0.97)).toBeGreaterThan(0);
+  });
   it.each(['throwSpear', 'throwStone', 'hit', 'crash'] as const)(
     '%s keeps its timing across three different stereo takes in beta',
     (name) => {
       const original = renderEffect(name);
       expect(original).toHaveLength(1);
-      const takes = renderEffect(name, true);
+      const takes = renderEffect(name, { naturalTowers: true });
       expect(takes).toHaveLength(3);
       const peaks = new Set<number>();
       for (const take of takes) {
@@ -175,26 +203,26 @@ describe('many effects at once', { timeout: 90_000 }, () => {
     [30, false],
     [12, true],
     [30, true],
-  ] as const)(
-    'stay clear at triple speed with %i towers and naturalTowers=%s',
-    (towers, naturalTowers) => {
-      const { sound, asked, played, loops } = soundOfBattle(towers, naturalTowers);
-      const sum = (counts: ReadonlyMap<string, number>) =>
-        [...counts.values()].reduce((a, b) => a + b);
-      const channels = channelsOf(sound);
-      const seconds = channels[0].length / 48000;
-      expect(sum(asked) / seconds).toBeGreaterThan(30);
-      // 23 a second were too intense for a player.
-      expect(sum(played) / seconds).toBeLessThan(10);
-      // The calmest music of a level is at -20, and a fight should not be louder.
-      for (const channel of channels) expect(loudnessOf(channel)).toBeLessThan(-21);
-      expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
-      if (towers === 30) expect(loops).toEqual(loopNames);
+  ] as const)('stay clear at triple speed with %i towers and beta=%s', (towers, beta) => {
+    const { sound, asked, played, loops } = soundOfBattle(towers, {
+      naturalTowers: beta,
+      wildDinos: beta,
+    });
+    const sum = (counts: ReadonlyMap<string, number>) =>
+      [...counts.values()].reduce((a, b) => a + b);
+    const channels = channelsOf(sound);
+    const seconds = channels[0].length / 48000;
+    expect(sum(asked) / seconds).toBeGreaterThan(30);
+    // 23 a second were too intense for a player.
+    expect(sum(played) / seconds).toBeLessThan(10);
+    // The calmest music of a level is at -20, and a fight should not be louder.
+    for (const channel of channels) expect(loudnessOf(channel)).toBeLessThan(-21);
+    expect([...played.keys()].sort()).toEqual([...asked.keys()].sort());
+    if (towers === 30) expect(loops).toEqual(loopNames);
 
-      // Also with the loudest music, and both volumes all the way up.
-      const music = Math.max(...tunes.flatMap(inspect).map(({ peak }) => peak));
-      // Reserve room for the quieter mix of landscape, birds and flooded water during a wave.
-      expect(HEADROOM * (Math.max(...channels.map(peakOf)) + music + 0.35 / 2)).toBeLessThan(1);
-    },
-  );
+    // Also with the loudest music, and both volumes all the way up.
+    const music = Math.max(...tunes.flatMap(inspect).map(({ peak }) => peak));
+    // Reserve room for the quieter mix of landscape, birds and flooded water during a wave.
+    expect(HEADROOM * (Math.max(...channels.map(peakOf)) + music + 0.35 / 2)).toBeLessThan(1);
+  });
 });

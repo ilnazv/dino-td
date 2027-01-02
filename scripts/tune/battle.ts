@@ -1,4 +1,9 @@
-import { type EffectName, effectNames, renderEffect } from '../../src/audio/effects';
+import {
+  type EffectName,
+  type EffectOptions,
+  effectNames,
+  renderEffect,
+} from '../../src/audio/effects';
 import { type LoopName, loopNames, renderLoop } from '../../src/audio/loops';
 import { SAMPLE_RATE } from '../../src/audio/mix';
 import type { Sound } from '../../src/audio/studio/studio';
@@ -39,7 +44,7 @@ export interface Battle {
 }
 
 /** The effects of the last wave of the last level at triple speed, with this many fully upgraded towers. */
-export function soundOfBattle(count: number, naturalTowers = false): Battle {
+export function soundOfBattle(count: number, options: EffectOptions = {}): Battle {
   const last = levels.at(-1);
   const wave = last?.waves.at(-1);
   if (!last || !wave) throw new Error('There is no last wave');
@@ -65,10 +70,10 @@ export function soundOfBattle(count: number, naturalTowers = false): Battle {
       build(slowing[world.towers.length % slowing.length] ?? [], { x, y });
   for (const tile of tiles) build(shooting[world.towers.length % shooting.length] ?? [], tile);
 
-  const crowd = new Crowd();
+  const crowd = new Crowd(options.wildDinos);
   const footsteps = new Footsteps();
   const rng = createRng(1);
-  const sounds = new Map(effectNames.map((name) => [name, renderEffect(name, naturalTowers)]));
+  const sounds = new Map(effectNames.map((name) => [name, renderEffect(name, options)]));
   const versions = new Map<EffectName, number>();
   const loops = loopNames.map((name) => ({ name, sound: renderLoop(name), gains: [] as number[] }));
   const asked = new Map<EffectName, number>();
@@ -85,7 +90,11 @@ export function soundOfBattle(count: number, naturalTowers = false): Battle {
       const choice = effect && sounds.get(effect);
       if (!effect || !choice) continue;
       increase(asked, effect);
-      const volume = crowd.admit(effect, now);
+      const volume = crowd.admit(
+        effect,
+        now,
+        Math.max(...choice.map((v) => ('left' in v ? v.left : v).length)) / SAMPLE_RATE,
+      );
       if (volume === 0) continue;
       increase(played, effect);
       const version = nextVersion(choice.length, versions.get(effect), rng());

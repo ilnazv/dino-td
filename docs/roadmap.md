@@ -583,8 +583,8 @@ The original and migrated renders matched across all 141 WAV files. Save origina
 
 ### S7. Calls and moves of the dinos
 
-- [ ] Each kind has a throat of its own size, and big ones fall with a thud.
-- [ ] A person can still name each kind by its call.
+- [x] Each kind has a throat of its own size, and big ones fall with a thud.
+- [x] A person can still name each kind by its call.
 
 ### S8. Pots, volcano and dance
 

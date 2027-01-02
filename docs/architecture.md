@@ -796,7 +796,11 @@ pitch and loudness. A new dino needs calls there and an entry in `cues.ts`.
 
 The effects worker receives the `naturalTowers` gate from the page. In beta, `src/audio/natural.ts` makes three stereo
 takes each for the spear, catapult, hit and crash. They keep the timing of the released mono effects.
-The effects report uses this beta mix. The battle tests cover both mixes.
+The separate `wildDinos` gate selects three stereo calls per non-boss species and 15 action sounds.
+`wildVoice.ts` models breath, throat resonances and landing weight. `wildMoves.ts` supplies physical actions.
+`wildSounds.ts` sets the gains and seeds from the approved voice guide. Crowd uses rendered durations
+and plays these effects at 82% of their solo level. Boss sounds keep their own settings.
+The effects report uses the beta mix. The battle tests cover both mixes.
 
 The steps of a boss are no events either, since only the sound needs them: `Footsteps` in `footsteps.ts` compares how far it
 has walked in each frame with its stride, which a test keeps equal to how its look walks.
